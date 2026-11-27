@@ -137,10 +137,11 @@ func TestHttpServerRawMalformed(t *testing.T) {
 	})
 }
 
-// httpRawCases32 exercise values a 32-bit usize cannot hold; the parsers must
-// answer None, not panic, and a zero-padded chunk size is still valid.
+// httpRawCases32 check that a large but valid Content-Length is refused by the
+// configured body limit, not by arithmetic, and that a zero-padded chunk size
+// remains valid on a 32-bit target.
 var httpRawCases32 = []struct{ name, send, want string }{
-	{"content length overflow", "POST / HTTP/1.1\r\nHost: t\r\nContent-Length: 9999999999\r\n\r\n", "HTTP/1.1 400 "},
+	{"content length above limit", "POST / HTTP/1.1\r\nHost: t\r\nContent-Length: 9999999999\r\n\r\n", "HTTP/1.1 413 "},
 	{"leading zero chunk size", "POST / HTTP/1.1\r\nHost: t\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0000000000001\r\na\r\n0\r\n\r\n", "HTTP/1.1 200 "},
 }
 
