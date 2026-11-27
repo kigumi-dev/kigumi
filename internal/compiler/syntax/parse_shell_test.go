@@ -25,6 +25,10 @@ func TestShellLiteralRejectsEmptyOperands(t *testing.T) {
 		{`$"cat <"`, "redirect needs a target"},
 		{`$"echo >"`, "redirect needs a target"},
 		{`$"echo > ;"`, "redirect needs a target"},
+		{`$"echo hi 2>>&1"`, "mixes an append redirect"},
+		{`$"echo >&foo"`, "needs a numeric target"},
+		{`$"cat <&fd"`, "needs a numeric target"},
+		{`$"echo >&${fd}"`, "needs a numeric target"},
 	}
 	for _, c := range cases {
 		t.Run(strings.Trim(c.lit, `$"`), func(t *testing.T) {
@@ -42,6 +46,8 @@ func TestShellLiteralAcceptsCompleteOperands(t *testing.T) {
 		`$"echo a | grep b | wc -l"`,
 		`$"cat < in > out 2>&1"`,
 		`$"printf x >> out"`,
+		`$"cat <&0 >&2"`,
+		`$"echo hi 2>> log"`,
 		`$"echo ''"`,
 		`$""`,
 	}

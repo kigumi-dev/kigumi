@@ -9,10 +9,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
 
+	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/driver"
 )
 
@@ -77,6 +79,7 @@ var httpRawCases = []struct{ name, send, want string }{
 	{"bare LF chunk trailer", "POST / HTTP/1.1\r\nHost: t\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0\r\nX: y\n\r\n", "HTTP/1.1 400 "},
 	{"BWS chunk size", "POST / HTTP/1.1\r\nHost: t\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n 3\r\nabc\r\n0\r\n\r\n", "HTTP/1.1 400 "},
 	{"leading zero length", "POST / HTTP/1.1\r\nHost: t\r\nContent-Length: 0000000000000003\r\nConnection: close\r\n\r\nabc", "HTTP/1.1 200 "},
+	{"leading zero chunk size", "POST / HTTP/1.1\r\nHost: t\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0000000000001\r\na\r\n0\r\n\r\n", "HTTP/1.1 200 "},
 	{"tab in request line", "GET\t/ HTTP/1.1\r\nHost: t\r\n\r\n", "HTTP/1.1 400 "},
 	{"slow head", "GET / HTTP/1.1\r\nHost: t\r\n", "HTTP/1.1 408 "},
 	{"idle", "", ""},
@@ -110,8 +113,35 @@ func TestHttpServerRawMalformed(t *testing.T) {
 		name string
 		cmd  *exec.Cmd
 	}{{"native", exec.Command(exe)}, {"vm", vm}} {
-		t.Run(c.name, func(t *testing.T) { checkHTTPRaw(t, c.cmd) })
+		t.Run(c.name, func(t *testing.T) { checkHTTPRaw(t, c.cmd, httpRawCases) })
 	}
+	t.Run("native32", func(t *testing.T) {
+		if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+			t.Skip("the 32-bit usize regression runs a linux/386 binary on an amd64 kernel")
+		}
+		requireZig(t)
+		target, err := buildconfig.ParseTarget(testCompiler(), "x86-linux", "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		m32, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Target: target})
+		if err != nil {
+			t.Fatal(err)
+		}
+		exe32 := filepath.Join(root, "prog32")
+		var buildErr bytes.Buffer
+		if ok, err := driver.BuildWith(m32, exe32, &buildErr, driver.BuildOptions{Target: target}); err != nil || !ok {
+			t.Fatalf("build: %v\n%s", err, buildErr.String())
+		}
+		checkHTTPRaw(t, exec.Command(exe32), httpRawCases32)
+	})
+}
+
+// httpRawCases32 exercise values a 32-bit usize cannot hold; the parsers must
+// answer None, not panic, and a zero-padded chunk size is still valid.
+var httpRawCases32 = []struct{ name, send, want string }{
+	{"content length overflow", "POST / HTTP/1.1\r\nHost: t\r\nContent-Length: 9999999999\r\n\r\n", "HTTP/1.1 400 "},
+	{"leading zero chunk size", "POST / HTTP/1.1\r\nHost: t\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n0000000000001\r\na\r\n0\r\n\r\n", "HTTP/1.1 200 "},
 }
 
 func writeHTTPRawModule(t *testing.T) string {
@@ -132,7 +162,7 @@ func runHTTPRawVM(t *testing.T) {
 	}
 }
 
-func checkHTTPRaw(t *testing.T, cmd *exec.Cmd) {
+func checkHTTPRaw(t *testing.T, cmd *exec.Cmd, cases []struct{ name, send, want string }) {
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		t.Fatal(err)
@@ -153,7 +183,7 @@ func checkHTTPRaw(t *testing.T, cmd *exec.Cmd) {
 	if port == 0 {
 		t.Fatalf("no ports line\nstderr:\n%s", errOut.String())
 	}
-	for _, c := range httpRawCases {
+	for _, c := range cases {
 		got := rawHTTPExchange(t, port, c.send, c.name == "short body then half close" || c.name == "incomplete head then half close")
 		if !strings.HasPrefix(got, c.want) || (c.want == "" && got != "") {
 			t.Errorf("%s: got %q, want prefix %q", c.name, got, c.want)

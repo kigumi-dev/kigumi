@@ -34,6 +34,7 @@ func buildDeclaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID, pkg stri
 	case sem.EntStatic:
 		decl.Kind = KindStatic
 		decl.Metadata = metadataOf(res, t, res.Static(ent).Metadata)
+		decl.StaticType = typeRef(res, e.Type)
 	case sem.EntInterface:
 		decl.Kind = KindInterface
 	default:

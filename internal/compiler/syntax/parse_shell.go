@@ -148,14 +148,21 @@ func (s *shellParser) redirect(tok uint32) NodeID {
 		}
 	}
 	s.pos += n
+	appendOp := false
 	if c, n, _ = s.at(s.pos); c == '>' && op == RedirOut {
 		op = RedirAppend
+		appendOp = true
 		s.pos += n
 	} else if c == '<' && op == RedirIn {
 		s.errorf(start, "here documents are not supported")
 		s.pos += n
 	}
+	dup := false
 	if c, n, _ = s.at(s.pos); c == '&' {
+		dup = true
+		if appendOp {
+			s.errorf(start, "`>>&` mixes an append redirect with file descriptor duplication")
+		}
 		s.pos += n
 		if op == RedirIn {
 			op = RedirDupIn
@@ -169,5 +176,29 @@ func (s *shellParser) redirect(tok uint32) NodeID {
 		return s.p.tree.addRec(ShellRedirect, tok, []uint32{op, fd, 0})
 	}
 	target := s.word(tok)
+	if dup && !s.numericRedirectTarget(target) {
+		s.errorf(start, "file descriptor duplication needs a numeric target")
+	}
 	return s.p.tree.addRec(ShellRedirect, tok, []uint32{op, fd, uint32(target)})
+}
+
+// numericRedirectTarget reports whether a `<&` / `>&` target is one text piece
+// that decodes to digits, the only file descriptor form the plan runtime can
+// duplicate. A quoted or interpolated name would not name a descriptor.
+func (s *shellParser) numericRedirectTarget(target NodeID) bool {
+	parts := s.p.tree.List(target)
+	if parts.Len() != 1 || parts.At(0).Kind() != ShellText {
+		return false
+	}
+	text := parts.At(0).AsShellText()
+	value := DecodeShellText(s.src[text.Start():text.End()], text.Quote())
+	if value == "" {
+		return false
+	}
+	for i := range len(value) {
+		if value[i] < '0' || value[i] > '9' {
+			return false
+		}
+	}
+	return true
 }

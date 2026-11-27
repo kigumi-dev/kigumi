@@ -64,6 +64,11 @@ func describe(res *sem.Result, ent sem.EntityID, at sem.TypeID) string {
 		}
 		sig := res.TypeString(res.Fn(ent).Sig)
 		i := strings.Index(sig, "fn")
+		if i < 0 {
+			// A poisoned or unresolved function has no signature (`<none>`),
+			// so there is no `fn` marker to splice the name into.
+			return "fn " + name
+		}
 		return sig[:i] + "fn " + name + sig[i+2:]
 	case sem.EntType, sem.EntAlias, sem.EntInterface:
 		return e.Kind.String() + " " + e.Name

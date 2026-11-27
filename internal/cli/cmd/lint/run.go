@@ -22,14 +22,23 @@ func run(io session.IO, opts options) error {
 		if m.HasParseErrors() {
 			rep.Text("kigumi: not applying fixes while the module has parse errors\n")
 		} else if res != nil {
-			changed, err := applySafeFixes(m, append(res.DiagnosticsAll(), m.ParseDiags()...))
-			if err != nil {
-				return err
-			}
-			if changed {
-				m, res, err = load(opts)
+			ds := append(res.DiagnosticsAll(), m.ParseDiags()...)
+			// A fix is only trustworthy once the module checks: rewriting a
+			// file whose errors may themselves be fixed can leave the module
+			// in a worse state, and an error's own fix (E700) does not remove
+			// the error on its own.
+			if hasErrorDiagnostic(ds) {
+				rep.Text("kigumi: not applying fixes while the module has errors\n")
+			} else {
+				changed, err := applySafeFixes(m, ds)
 				if err != nil {
 					return err
+				}
+				if changed {
+					m, res, err = load(opts)
+					if err != nil {
+						return err
+					}
 				}
 			}
 		}
@@ -59,6 +68,17 @@ func load(opts options) (*driver.Module, *sem.Result, error) {
 		return nil, nil, errors.WrapErr(err, "check module")
 	}
 	return m, res, nil
+}
+
+// hasErrorDiagnostic reports whether any diagnostic would fail the run, so the
+// fix writer can leave the source alone.
+func hasErrorDiagnostic(ds []diag.Diagnostic) bool {
+	for _, d := range ds {
+		if d.Severity == diag.Error {
+			return true
+		}
+	}
+	return false
 }
 
 func sources(m *driver.Module, res *sem.Result) diag.Sources {

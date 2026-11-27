@@ -28,6 +28,7 @@ const (
 	DiagCHeaderDuplicateName   = "header-duplicate-name"
 	DiagCHeaderCycle           = "header-cycle"
 	DiagCHeaderEmptyRecord     = "header-empty-record"
+	DiagCHeaderReservedName    = "header-reserved-name"
 )
 
 // CHeaderOptions configures EmitCHeader.
@@ -58,7 +59,7 @@ type CHeader struct {
 // declaration with no C representation is reported in Diagnostics and left
 // out, the way a C-header importer lists what it skipped.
 func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
-	w := &headerWriter{byID: map[string]*Declaration{}}
+	w := &headerWriter{byID: map[string]*Declaration{}, bad: map[string]bool{}}
 	for _, d := range mod.Declarations {
 		w.byID[d.ID] = d
 	}
@@ -67,7 +68,7 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 		guard = defaultGuard(mod)
 	}
 
-	var opaques, records, fns []*Declaration
+	var opaques, records, fns, statics []*Declaration
 	for _, d := range mod.Declarations {
 		switch {
 		case d.Kind == KindType && d.Opaque:
@@ -76,6 +77,8 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 			records = append(records, d)
 		case d.Kind == KindFn && d.ABI != nil:
 			fns = append(fns, d)
+		case d.Kind == KindStatic && d.ABI != nil:
+			statics = append(statics, d)
 		case d.ABI != nil:
 			w.report(DiagCHeaderUnsupportedDecl, d, "a %s declaration cannot cross the C ABI", d.Kind)
 		}
@@ -87,6 +90,12 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 			return si < sj
 		}
 		return fns[i].ID < fns[j].ID
+	})
+	sort.SliceStable(statics, func(i, j int) bool {
+		if si, sj := w.symbolOf(statics[i]), w.symbolOf(statics[j]); si != sj {
+			return si < sj
+		}
+		return statics[i].ID < statics[j].ID
 	})
 
 	ordered := w.orderRecords(records)
@@ -113,6 +122,21 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "struct", Symbol: d.Name})
 	}
 	seenSymbol := map[string]string{}
+	for _, d := range statics {
+		text, symbol, ok := w.staticText(d)
+		if !ok {
+			continue
+		}
+		if prev, dup := seenSymbol[symbol]; dup {
+			if prev != text {
+				w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by another declaration", symbol)
+			}
+			continue
+		}
+		seenSymbol[symbol] = text
+		body = append(body, text)
+		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "static", Symbol: symbol})
+	}
 	for _, d := range fns {
 		text, symbol, ok := w.fnText(d)
 		if !ok {
@@ -167,7 +191,11 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 }
 
 type headerWriter struct {
-	byID  map[string]*Declaration
+	byID map[string]*Declaration
+	// bad marks a declaration whose C name cannot be emitted (not an
+	// identifier, a reserved word, or a duplicate), so a reference to it
+	// fails instead of leaking an invalid C tag.
+	bad   map[string]bool
 	diags []Diagnostic
 	// usedBool/usedInt/usedSize track which headers the emitted declarations need.
 	usedBool, usedInt, usedSize bool
@@ -203,10 +231,17 @@ func (w *headerWriter) symbolOf(d *Declaration) string {
 func (w *headerWriter) claimName(seen map[string]bool, d *Declaration) bool {
 	if !isCIdent(d.Name) {
 		w.report(DiagCHeaderDuplicateName, d, "`%s` is not a C identifier", d.Name)
+		w.bad[d.ID] = true
+		return false
+	}
+	if cKeyword(d.Name) {
+		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C type", d.Name)
+		w.bad[d.ID] = true
 		return false
 	}
 	if seen[d.Name] {
 		w.report(DiagCHeaderDuplicateName, d, "the C type name `%s` is already declared by another type", d.Name)
+		w.bad[d.ID] = true
 		return false
 	}
 	seen[d.Name] = true
@@ -260,14 +295,9 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 		w.report(DiagCHeaderDuplicateName, d, "`%s` is not a C identifier", symbol)
 		return "", "", false
 	}
-	ret := "void"
-	if d.Return != nil {
-		text, ok := w.typeName(d.Return, 0)
-		if !ok {
-			w.report(DiagCHeaderUnsupportedType, d, "the return type `%s` has no C representation", displayOf(d.Return))
-			return "", "", false
-		}
-		ret = text
+	if cKeyword(symbol) {
+		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C function", symbol)
+		return "", "", false
 	}
 	var params []string
 	for i, p := range d.Params {
@@ -289,7 +319,85 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 	if len(params) != 0 {
 		list = "(" + strings.Join(params, ", ") + ")"
 	}
-	return fmt.Sprintf("/* %s */\n%s %s%s;", originComment(d), ret, symbol, list), symbol, true
+	sig, ok := w.fnSignature(d.Return, symbol, list, 0)
+	if !ok {
+		w.report(DiagCHeaderUnsupportedType, d, "the return type `%s` has no C representation", displayOf(d.Return))
+		return "", "", false
+	}
+	return fmt.Sprintf("/* %s */\n%s;", originComment(d), sig), symbol, true
+}
+
+// staticText renders an extern/export(C) static as the C object declaration
+// `extern int32_t counter;`, the type the backends give the global.
+func (w *headerWriter) staticText(d *Declaration) (string, string, bool) {
+	if d.ABI.Name != "C" {
+		w.report(DiagCHeaderNotCABI, d, "`%s(%s)` has no C declaration", d.ABI.Block, d.ABI.Name)
+		return "", "", false
+	}
+	symbol := w.symbolOf(d)
+	if !isCIdent(symbol) {
+		w.report(DiagCHeaderDuplicateName, d, "`%s` is not a C identifier", symbol)
+		return "", "", false
+	}
+	if cKeyword(symbol) {
+		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C static", symbol)
+		return "", "", false
+	}
+	if d.StaticType == nil {
+		w.report(DiagCHeaderUnsupportedType, d, "static `%s` has no declared type", d.Name)
+		return "", "", false
+	}
+	text, ok := w.declType(d.StaticType, symbol, 0)
+	if !ok {
+		w.report(DiagCHeaderUnsupportedType, d, "static `%s` has type `%s`, which has no C representation", d.Name, displayOf(d.StaticType))
+		return "", "", false
+	}
+	return fmt.Sprintf("/* %s */\nextern %s;", originComment(d), text), symbol, true
+}
+
+// declaratorPlaceholder marks where a function declarator's name belongs while
+// declType spells a pointer-shaped return type.
+const declaratorPlaceholder = "\x00"
+
+// fnSignature renders a function's `ret name(params)` declaration. A return
+// type that is a pointer to an array or to a function must move the parameter
+// list into its parenthesized declarator — `const uint8_t (*make(void))[4]` or
+// `int32_t (*handler(void))(const uint8_t *)` — so declType spells the return
+// and the placeholder is replaced with the function's own declarator.
+func (w *headerWriter) fnSignature(ret *TypeRef, name, list string, depth int) (string, bool) {
+	if ret == nil {
+		return "void " + name + list, true
+	}
+	if w.declaratorReturn(w.resolve(ret, depth), depth) {
+		text, ok := w.declType(ret, declaratorPlaceholder, depth)
+		if !ok {
+			return "", false
+		}
+		return strings.Replace(text, declaratorPlaceholder, name+list, 1), true
+	}
+	text, ok := w.typeName(ret, depth)
+	if !ok {
+		return "", false
+	}
+	return text + " " + name + list, true
+}
+
+// declaratorReturn reports a return type that C can only spell inside the
+// function's own declarator: a function type or a pointer to a function or to
+// a fixed array. Ordinary pointers keep typeName's `T *` spelling so existing
+// headers stay byte-identical.
+func (w *headerWriter) declaratorReturn(tr *TypeRef, depth int) bool {
+	if tr == nil {
+		return false
+	}
+	if tr.Kind == TRFn {
+		return true
+	}
+	if tr.Kind != TRPointer || tr.Elem == nil {
+		return false
+	}
+	elem := w.resolve(tr.Elem, depth)
+	return elem != nil && (elem.Kind == TRFn || (elem.Kind == TRNamed && elem.WellKnown == WKFixedArray))
 }
 
 // orderRecords sorts records so a by-value field's struct is complete before
@@ -380,7 +488,7 @@ func (w *headerWriter) opaqueStruct(tr *TypeRef) (string, bool) {
 		return "", false
 	}
 	d := w.byID[declIDOf(tr)]
-	if d == nil || d.Kind != KindType || !d.Opaque || d.Layout != "" {
+	if d == nil || d.Kind != KindType || !d.Opaque || d.Layout != "" || w.bad[d.ID] {
 		return "", false
 	}
 	return "struct " + d.Name, true
@@ -419,7 +527,7 @@ func (w *headerWriter) typeName(tr *TypeRef, depth int) (string, bool) {
 		return base + " *", true
 	case TRNamed:
 		d := w.byID[declIDOf(tr)]
-		if d == nil || d.Kind != KindType || d.Layout == "" {
+		if d == nil || d.Kind != KindType || d.Layout == "" || w.bad[d.ID] {
 			return "", false
 		}
 		return "struct " + d.Name, true
@@ -445,6 +553,10 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 			return "", false
 		}
 		return base + " " + name, true
+	case TRFn:
+		// A bare `fn(...)` parameter or return is a C function pointer; a
+		// return is spelled by fnSignature, which splices the outer list in.
+		return w.fnPointer(tr, name, depth)
 	case TRPointer:
 		if tr.Elem == nil {
 			return "void *" + name, true
@@ -480,7 +592,7 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 			return w.declType(tr.Args[0], name+"["+n+"]", depth+1)
 		}
 		d := w.byID[declIDOf(tr)]
-		if d == nil || d.Kind != KindType || d.Layout == "" {
+		if d == nil || d.Kind != KindType || d.Layout == "" || w.bad[d.ID] {
 			return "", false
 		}
 		return "struct " + d.Name + " " + name, true

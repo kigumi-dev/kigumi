@@ -230,3 +230,23 @@ func TestLintFixSkipsUnparsedModule(t *testing.T) {
 		t.Errorf("missing skip notice: %q", errOut)
 	}
 }
+
+// A compile error blocks every fix, including those attached to other
+// diagnostics (E700 and W100 below), so --fix leaves the source untouched.
+func TestLintFixSkipsModuleWithErrors(t *testing.T) {
+	src := "import math from std/math\n\nfn f() -> Int! {\n    1\n}\n\nfn main() -> Void {\n    f()\n}\n"
+	dir := module(t, "main.kg", src)
+	code, _, errOut := execute(t, "lint", "--fix", dir)
+	if code != 1 {
+		t.Fatalf("exit = %d, want 1; stderr %q", code, errOut)
+	}
+	if got := read(t, dir); got != src {
+		t.Errorf("--fix changed a module with errors:\n%s", got)
+	}
+	if !strings.Contains(errOut, "not applying fixes") {
+		t.Errorf("missing skip notice: %q", errOut)
+	}
+	if !strings.Contains(errOut, "E700") {
+		t.Errorf("want an E700 diagnostic, got %q", errOut)
+	}
+}

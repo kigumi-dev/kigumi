@@ -84,6 +84,31 @@ func TestResolveDirTargetAmbiguousScripts(t *testing.T) {
 	}
 }
 
+// A multi-file package inside a module (no main.kg) is still a package in that module: it must not become a
+// manifest-less root, or its imports of sibling packages would fail as unresolved.
+func TestResolveDirTargetInternalPackageKeepsModuleRoot(t *testing.T) {
+	root := t.TempDir()
+	for _, p := range []string{"mod.kg", "other/other.kg", "util/a.kg", "util/b.kg"} {
+		os.MkdirAll(filepath.Dir(filepath.Join(root, p)), 0o755)
+		os.WriteFile(filepath.Join(root, p), []byte("print 1\n"), 0o644)
+	}
+	dir := filepath.Join(root, "util")
+	gotRoot, entry, scriptOnly, err := resolveDirTarget(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gotRoot != root || entry != "" || scriptOnly {
+		t.Errorf("resolveDirTarget(%s) = %s, %q, scriptOnly=%v; want the enclosing module root and no single entry", dir, gotRoot, entry, scriptOnly)
+	}
+	// A directory without a manifest keeps its old standalone behavior.
+	standalone := t.TempDir()
+	os.WriteFile(filepath.Join(standalone, "a.kg"), []byte("print 1\n"), 0o644)
+	os.WriteFile(filepath.Join(standalone, "b.kg"), []byte("print 2\n"), 0o644)
+	if _, _, _, err := resolveDirTarget(standalone); err == nil {
+		t.Error("manifest-less multi-file directory must stay an ambiguity error")
+	}
+}
+
 // A mod.kg directory keeps package=directory: the target stays the module root, and all its .kg files stay in the load.
 func TestResolveDirTargetModuleStaysDirectory(t *testing.T) {
 	dir := t.TempDir()

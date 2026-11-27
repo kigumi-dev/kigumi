@@ -126,6 +126,12 @@ func resolveDirTarget(dir string) (string, string, bool, error) {
 	}
 	target := packageEntry(dir)
 	if !strings.HasSuffix(target, ".kg") {
+		// An internal package with no single entry file (several .kg files and
+		// no main.kg) keeps the enclosing module: the directory is a package,
+		// not a manifest-less root, so the whole module stays in the load.
+		if root, ok := manifestRoot(dir); ok && !module.IsModuleRoot(dir) {
+			return root, "", false, nil
+		}
 		return target, "", false, nil
 	}
 	root := moduleRoot(target)

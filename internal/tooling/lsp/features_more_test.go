@@ -97,6 +97,27 @@ func TestHoverImportAlias(t *testing.T) {
 	}
 }
 
+// Hovering a function poisoned by a name collision must not panic: such an
+// entity never gets a signature, so there is no `fn` marker to splice into.
+func TestHoverPoisonedFunction(t *testing.T) {
+	src := "type dup = Int\nfn dup() -> Int {\n    1\n}\n"
+	s, ctx, doc, _ := openModule(t, src)
+	h, err := s.Hover(ctx, &protocol.HoverParams{TextDocumentPositionParams: at(doc, 1, 4)})
+	if err != nil {
+		t.Fatalf("hover on a poisoned function: %v", err)
+	}
+	if h == nil {
+		t.Fatal("hover on a poisoned function returned nothing")
+	}
+	if got := h.Contents.(*protocol.MarkupContent).Value; !strings.Contains(got, "fn dup") {
+		t.Fatalf("hover on a poisoned function: %q", got)
+	}
+	// The server must stay alive for the next request.
+	if again, err := s.Hover(ctx, &protocol.HoverParams{TextDocumentPositionParams: at(doc, 0, 5)}); err != nil || again == nil {
+		t.Fatalf("hover after a poisoned function: %v %+v", err, again)
+	}
+}
+
 func TestHoverDefinedValue(t *testing.T) {
 	src := "type UserId = u64\n\nfn raw(id: UserId) -> u64 {\n    id.value\n}\n"
 	s, ctx, doc, _ := openModule(t, src)

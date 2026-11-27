@@ -55,6 +55,9 @@ type Declaration struct {
 	Form string `json:"form,omitempty"`
 	// Underlying is a defined type's representation (`type A = T`).
 	Underlying *TypeRef `json:"underlying,omitempty"`
+	// StaticType is a static's declared type: the C object's type for an
+	// extern/export static.
+	StaticType *TypeRef `json:"staticType,omitempty"`
 	// Layout is a `layout(...)` tag: "C" or "packed"; empty otherwise.
 	Layout string `json:"layout,omitempty"`
 	// Align is `layout(C, align: N)`'s N, 0 when unset.

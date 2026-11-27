@@ -126,20 +126,43 @@ fn parseDecimal(text: String) -> usize? {
         if d < 48 || d > 57 {
             return None
         }
-        n = n * 10 + (d - 48).toUsize()
+        let scaled = n.mulWithOverflow(10)
+        if scaled.overflowed {
+            return None
+        }
+        let next = scaled.value.addWithOverflow((d - 48).toUsize())
+        if next.overflowed {
+            return None
+        }
+        n = next.value
     }
     Some(n)
 }
 
 fn parseHex(text: String) -> usize? {
     let b = text.bytes()
-    if b.len() == 0 || b.len() > 12 {
+    if b.len() == 0 {
+        return None
+    }
+    let mut start: usize = 0
+    for start + 1 < b.len() && (b.get(start) || 0) == 48 {
+        start = start + 1
+    }
+    if b.len() - start > 12 {
         return None
     }
     let mut n: usize = 0
-    for i in 0..b.len() {
+    for i in start..b.len() {
         let v = hexValue(b.get(i) || 0) || return None
-        n = n * 16 + (v.toUsize() || 0)
+        let scaled = n.mulWithOverflow(16)
+        if scaled.overflowed {
+            return None
+        }
+        let next = scaled.value.addWithOverflow(v.toUsize() || 0)
+        if next.overflowed {
+            return None
+        }
+        n = next.value
     }
     Some(n)
 }

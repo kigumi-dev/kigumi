@@ -83,7 +83,7 @@ func TestEmitCHeaderStable(t *testing.T) {
 func TestEmitCHeaderSkipsNonCDeclarations(t *testing.T) {
 	src := `
 extern(C) {
-    static errno: i32
+    type Alias = i32
     fn kg_test_probe(path: *const u8) -> i32
 }
 `
@@ -191,5 +191,112 @@ extern(C) { fn fill(data: *mut FixedArray[u8, 16]) }
 		if !strings.Contains(h.Text, want) {
 			t.Errorf("missing %q in:\n%s", want, h.Text)
 		}
+	}
+}
+
+func TestEmitCHeaderFunctionPointers(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    fn qsort(base: *mut u8, nmemb: usize, size: usize, cmp: extern(C) fn(*const u8, *const u8) -> i32)
+    fn signal(handler: extern(C) fn(i32) -> Void) -> extern(C) fn(i32) -> Void
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{
+		"void qsort(uint8_t *base, size_t nmemb, size_t size, int32_t (*cmp)(const uint8_t *arg0, const uint8_t *arg1));",
+		"void (*signal(void (*handler)(int32_t arg0)))(int32_t arg0);",
+		"#include <stddef.h>",
+	} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}
+
+func TestEmitCHeaderArrayPointerReturn(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    fn get_id() -> *const FixedArray[u8, 4]
+    fn get_rows() -> *mut FixedArray[FixedArray[u8, 4], 2]
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{
+		"const uint8_t (*get_id(void))[4];",
+		"uint8_t (*get_rows(void))[2][4];",
+	} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}
+
+func TestEmitCHeaderStatics(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    static errno: i32
+}
+export(C) {
+    pub static mut counter: i32 = 0
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{"extern int32_t counter;", "extern int32_t errno;"} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+	var statics int
+	for _, d := range h.Declarations {
+		if d.Kind == "static" {
+			statics++
+		}
+	}
+	if statics != 2 {
+		t.Errorf("emitted %d static declarations, want 2: %+v", statics, h.Declarations)
+	}
+}
+
+func TestEmitCHeaderReservedWords(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    type int layout(C) = { pub a i32 }
+    fn union(a: i32)
+    fn ok(a: i32)
+}
+export(C) {
+    pub fn struct(a: i32) {}
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	var reserved int
+	for _, d := range h.Diagnostics {
+		if d.Code == schema.DiagCHeaderReservedName {
+			reserved++
+		}
+	}
+	if reserved != 3 {
+		t.Fatalf("want 3 reserved-word diagnostics, got %+v", h.Diagnostics)
+	}
+	for _, bad := range []string{"struct int ", "typedef struct int int;", "void union(", "void struct("} {
+		if strings.Contains(h.Text, bad) {
+			t.Errorf("emitted invalid C %q in:\n%s", bad, h.Text)
+		}
+	}
+	if !strings.Contains(h.Text, "void ok(int32_t a);") {
+		t.Errorf("the valid declaration was dropped too:\n%s", h.Text)
 	}
 }
