@@ -34,10 +34,18 @@ func (g Git) Clone(r module.Require, dir string) (string, error) {
 	}
 	defer os.RemoveAll(tmp)
 	var commit string
-	if module.IsCommitHash(r.Version) {
+	switch {
+	case module.IsCommitHash(r.Version):
 		commit, err = g.cloneCommit(url, r.Version, tmp)
-	} else {
-		commit, err = g.cloneTag(url, module.TagOf(subdir, r.Version), tmp)
+	default:
+		// A pseudo-version is not a git ref: its trailing revision names the
+		// commit to fetch, and its timestamp/base are evidence, not a name.
+		// Everything else is a tag/branch candidate handled by cloneTag.
+		if p, perr := module.ParsePseudoVersion(r.Version); perr == nil {
+			commit, err = g.cloneCommit(url, p.Rev, tmp)
+		} else {
+			commit, err = g.cloneTag(url, module.TagOf(subdir, r.Version), tmp)
+		}
 	}
 	if err != nil {
 		return "", err

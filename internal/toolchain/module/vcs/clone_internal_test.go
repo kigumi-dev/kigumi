@@ -5,10 +5,13 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"kigumi/internal/base/errors"
+	"kigumi/internal/toolchain/module"
 )
 
 func testGit(log io.Writer) Git {
@@ -120,5 +123,40 @@ func TestCloneCommitAbbreviatedHashSkipsShallowFetch(t *testing.T) {
 	}
 	if full != head || out.Len() != 0 {
 		t.Fatalf("resolved %s (want %s) with output %q", full, head, out.String())
+	}
+}
+
+// A pseudo-version is not a tag or branch: Clone must fetch the commit named
+// by its revision suffix.
+func TestCloneFetchesPseudoVersionCommit(t *testing.T) {
+	repo, _ := repoWithHistory(t, 2)
+	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\", kigumi: \"0.1\" }\n"), 0o644)
+	gitOrSkip(t, repo, "add", module.ManifestName)
+	gitOrSkip(t, repo, "commit", "--quiet", "-m", "module")
+	head := gitOrSkip(t, repo, "rev-parse", "HEAD")
+	secondsText := gitOrSkip(t, repo, "show", "-s", "--format=%ct", "HEAD")
+	seconds, err := strconv.ParseInt(secondsText, 10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	commit, err := module.ParseFullCommitHex(head)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pseudo, err := module.NewPseudoVersion("example.com/dep", nil, time.Unix(seconds, 0).UTC(), commit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := module.Require{Name: "example.com/dep", Version: pseudo.String(), URL: "file://" + repo}
+	dir := filepath.Join(t.TempDir(), "mod", "dep@"+pseudo.String())
+	got, err := testGit(io.Discard).Clone(r, dir)
+	if err != nil {
+		t.Fatalf("clone pseudo-version %s: %v", pseudo, err)
+	}
+	if got != head {
+		t.Fatalf("resolved %s, want %s", got, head)
+	}
+	if _, err := os.Stat(filepath.Join(dir, module.ManifestName)); err != nil {
+		t.Fatalf("cached tree missing manifest: %v", err)
 	}
 }

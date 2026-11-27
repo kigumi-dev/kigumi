@@ -95,7 +95,15 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 	if t.lockPath != "" {
 		var err error
 		if lock, err = module.ReadLockFile(t.lockPath); err != nil {
-			return errors.WrapErr(err, "read lock")
+			if !module.LockRegenerable(err) {
+				return errors.WrapErr(err, "read lock")
+			}
+			// An old headerless lock, or one written by a format this build
+			// does not know, cannot guide this fetch. It is exactly the file
+			// get exists to replace, so start from an empty view and rewrite
+			// it after resolving rather than making the user delete it.
+			fmt.Fprintf(io.Err, "replacing unreadable lock %s\n", t.lockPath)
+			lock = module.Lock{Entries: map[string]module.LockEntry{}}
 		}
 	}
 	local, err := opts.session.ReadLocal(t.dir)

@@ -273,6 +273,10 @@ func (r *LockUpgradeRegistry) ApplyPlan(state LockState, plan LockUpgradePlan, e
 		return state, fmt.Errorf("lock upgrade plan starts at %s %d, state is %s %d", plan.Kind, plan.From, state.Kind, state.Format)
 	}
 	current := state.Clone()
+	// Evidence is for the plan's EnrichPinned step(s). A Pure step runs before
+	// that step and simply has nothing to consume: rejecting the evidence
+	// there would make Plan's own Pure-then-EnrichPinned path impossible.
+	remaining := append([]PinnedEvidence(nil), evidence...)
 	for _, id := range plan.Steps {
 		step, ok := r.Step(current.Kind, current.Format)
 		if !ok {
@@ -284,15 +288,13 @@ func (r *LockUpgradeRegistry) ApplyPlan(state LockState, plan LockUpgradePlan, e
 		var matched []PinnedEvidence
 		switch step.Class {
 		case LockUpgradePure:
-			if len(evidence) != 0 {
-				return state, fmt.Errorf("lock upgrade step %q is Pure but evidence was supplied", step.ID)
-			}
+			// Pure steps use only the lock's own bytes.
 		case LockUpgradeEnrichPinned:
 			requests, err := step.Evidence(current)
 			if err != nil {
 				return state, fmt.Errorf("lock upgrade step %q: %w", step.ID, err)
 			}
-			matched, err = matchPinnedEvidence(requests, evidence)
+			matched, remaining, err = takePinnedEvidence(requests, remaining)
 			if err != nil {
 				return state, fmt.Errorf("lock upgrade step %q: %w", step.ID, err)
 			}
@@ -320,6 +322,9 @@ func (r *LockUpgradeRegistry) ApplyPlan(state LockState, plan LockUpgradePlan, e
 	}
 	if current.Format != plan.To {
 		return state, fmt.Errorf("lock upgrade plan ended at %s %d, want %d", current.Kind, current.Format, plan.To)
+	}
+	if len(remaining) != 0 {
+		return state, fmt.Errorf("%w: evidence supplied for an unrequested or unpinned revision", ErrLockInvalid)
 	}
 	return current, nil
 }
@@ -511,6 +516,30 @@ func validateEvidenceRequests(requests []PinnedEvidenceRequest) error {
 		}
 	}
 	return nil
+}
+
+// takePinnedEvidence splits out the evidence a step asked for, returning the
+// matched entries and the evidence left for later steps. matchPinnedEvidence
+// still validates and rejects duplicates; only the filtering is new, so an
+// earlier Pure step can leave a later EnrichPinned step's evidence untouched.
+func takePinnedEvidence(requests []PinnedEvidenceRequest, evidence []PinnedEvidence) (matched, rest []PinnedEvidence, err error) {
+	wanted := make(map[string]bool, len(requests))
+	for _, req := range requests {
+		wanted[req.SourceID+"\x00"+req.Commit.String()] = true
+	}
+	relevant := make([]PinnedEvidence, 0, len(requests))
+	for _, ev := range evidence {
+		if wanted[ev.SourceID+"\x00"+ev.Commit.String()] {
+			relevant = append(relevant, ev)
+		} else {
+			rest = append(rest, ev)
+		}
+	}
+	matched, err = matchPinnedEvidence(requests, relevant)
+	if err != nil {
+		return nil, nil, err
+	}
+	return matched, rest, nil
 }
 
 func matchPinnedEvidence(requests []PinnedEvidenceRequest, evidence []PinnedEvidence) ([]PinnedEvidence, error) {

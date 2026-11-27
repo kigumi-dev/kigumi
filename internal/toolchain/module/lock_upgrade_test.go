@@ -549,3 +549,79 @@ func TestUpgradeDetectsInputMutation(t *testing.T) {
 		t.Fatalf("mutating step error = %v", err)
 	}
 }
+
+// Plan emits Pure steps followed by one EnrichPinned step. ApplyPlan must let
+// the evidence cross the Pure steps untouched; only the EnrichPinned step
+// consumes it.
+func TestApplyPlanPureThenEnrichPinned(t *testing.T) {
+	reg := module.NewLockUpgradeRegistry()
+	if err := reg.Register(module.LockUpgradeStep{
+		Kind: module.LockKindModule, From: 1, To: 2, ID: "pure", Class: module.LockUpgradePure,
+		Transform: func(in module.LockState, _ []module.PinnedEvidence) (module.LockState, error) {
+			out := in.Clone()
+			out.Format = 2
+			return out, nil
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := reg.Register(module.LockUpgradeStep{
+		Kind: module.LockKindModule, From: 2, To: 3, ID: "enrich", Class: module.LockUpgradeEnrichPinned,
+		Evidence: func(in module.LockState) ([]module.PinnedEvidenceRequest, error) {
+			res := in.Resolutions[0]
+			return []module.PinnedEvidenceRequest{{
+				SourceID: res.SourceID,
+				Source:   in.Sources[0].Identity,
+				Commit:   res.Commit,
+				Needs:    []module.PinnedEvidenceKind{module.PinnedEvidenceManifest},
+				Existing: module.LockPinnedEvidence{Manifest: res.Manifest},
+			}}, nil
+		},
+		Transform: func(in module.LockState, evidence []module.PinnedEvidence) (module.LockState, error) {
+			if len(evidence) != 1 {
+				t.Fatalf("transform got %d evidence entries, want 1", len(evidence))
+			}
+			out := in.Clone()
+			out.Format = 3
+			return out, nil
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	state := sampleLockState(t, module.LockKindModule)
+	plan, err := reg.Plan(state, 3, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := strings.Join(plan.Steps, ","), "pure,enrich"; got != want {
+		t.Fatalf("plan steps = %q, want %q", got, want)
+	}
+	res := state.Resolutions[0]
+	out, err := reg.ApplyPlan(state, plan, []module.PinnedEvidence{{
+		SourceID: res.SourceID,
+		Commit:   res.Commit,
+		Manifest: res.Manifest,
+	}})
+	if err != nil {
+		t.Fatalf("ApplyPlan: %v", err)
+	}
+	if out.Format != 3 {
+		t.Fatalf("format = %d, want 3", out.Format)
+	}
+
+	// Evidence for a revision the EnrichPinned step did not request is still
+	// refused, and a plan with no EnrichPinned step consumes no evidence.
+	bad := []module.PinnedEvidence{{
+		SourceID: res.SourceID,
+		Commit:   mustCommit(t, lockCommit('b')),
+		Manifest: res.Manifest,
+	}}
+	if _, err := reg.ApplyPlan(state, plan, bad); err == nil {
+		t.Fatal("accepted evidence for an unrequested revision")
+	}
+	pureOnly := module.LockUpgradePlan{Kind: state.Kind, From: state.Format, To: 2, Steps: []string{"pure"}}
+	if _, err := reg.ApplyPlan(state, pureOnly, bad[:1]); err == nil {
+		t.Fatal("accepted evidence for a plan with no EnrichPinned step")
+	}
+}

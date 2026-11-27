@@ -29,11 +29,76 @@ func TestLockViewRoundTrip(t *testing.T) {
 		t.Fatalf("named entry = %+v", named)
 	}
 	aliased := got.Entries["libalias"]
-	if aliased.Name != "example.com/lib/a" || aliased.Alias != "libalias" || aliased.Version != "v1.2.3" {
+	if aliased.Name != "example.com/lib/a" || aliased.Alias != "libalias" || aliased.Version != "aaaaaaa" {
 		t.Fatalf("aliased entry = %+v", aliased)
 	}
-	if r := aliased.Require(); r.Name != "example.com/lib/a" || r.Alias != "libalias" || r.Version != "v1.2.3" {
+	if r := aliased.Require(); r.Name != "example.com/lib/a" || r.Alias != "libalias" || r.Version != "aaaaaaa" {
 		t.Fatalf("Require() = %+v", r)
+	}
+}
+
+// A complete lock stores the manifest's raw request only on its Resolution.
+// The view must expose that request, or a short-hash or pseudo-version
+// Require looks unlocked to the driver and to verify/tidy/vendor.
+func TestLockViewExposesResolutionRequested(t *testing.T) {
+	identity, err := module.NewSourceIdentity("example.com/lib/a", "https://example.com/lib/a", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceID := module.LockSourceID(identity)
+	commit := mustCommit(t, lockCommit('a'))
+	tm := lockTime(t)
+	pseudo, err := module.NewPseudoVersion(identity.Name, nil, tm, commit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name      string
+		requested string
+		version   module.CanonicalVersion
+	}{
+		{name: "short hash", requested: "aaaaaaa", version: mustCanonical(t, "v1.2.3")},
+		{name: "pseudo-version", requested: pseudo.String(), version: pseudo},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			state := module.LockState{
+				Kind:     module.LockKindModule,
+				Format:   module.LockFormat1,
+				Resolver: module.LockResolverOrderedV1,
+				Inputs:   lockDigest('1'),
+				Sources:  []module.LockSource{{ID: sourceID, Identity: identity}},
+				Resolutions: []module.LockResolution{{
+					ID:        module.LockResolutionID(sourceID, tc.requested),
+					SourceID:  sourceID,
+					Requested: tc.requested,
+					Version:   tc.version,
+					Commit:    commit,
+					Time:      tm,
+					Manifest:  lockDigest('2'),
+				}},
+				Locks: []module.LockBinding{{
+					Name:         identity.Name,
+					SourceID:     sourceID,
+					ResolutionID: module.LockResolutionID(sourceID, tc.requested),
+					Version:      tc.version,
+					Commit:       commit,
+					Hash:         lockDigest('3'),
+					URL:          identity.URL,
+				}},
+			}
+			path := filepath.Join(t.TempDir(), module.LockName)
+			if err := module.WriteLockStateFile(path, state); err != nil {
+				t.Fatal(err)
+			}
+			got, err := module.ReadLockFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if v := got.Entries[identity.Name].Version; v != tc.requested {
+				t.Fatalf("view version = %q, want the requested %q", v, tc.requested)
+			}
+		})
 	}
 }
 

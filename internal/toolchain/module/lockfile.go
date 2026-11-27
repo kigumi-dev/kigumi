@@ -24,7 +24,10 @@ type Lock struct {
 type LockEntry struct {
 	// Name is the real module name; Alias is the import prefix the Require
 	// gave it ("" for a plain name-keyed dependency).
-	Name, Alias           string
+	Name, Alias string
+	// Version is the request the manifest made — a tag, pseudo-version or
+	// commit hash — not necessarily the canonical version a Resolution
+	// records, because the view exists to be compared with the Require.
 	Version, Commit, Hash string
 	URL                   string
 }
@@ -38,12 +41,30 @@ func (e LockEntry) Require() Require {
 // key. It is the read model used by the driver and CLI; a LockState writer is
 // the only way to produce the document those entries came from.
 func (s LockState) LockView() Lock {
+	resolutions := make(map[string]LockResolution, len(s.Resolutions))
+	for _, r := range s.Resolutions {
+		resolutions[r.ID] = r
+	}
 	lk := Lock{Entries: make(map[string]LockEntry, len(s.Locks))}
 	for _, b := range s.Locks {
+		// A complete binding records the canonical version, but the request
+		// the manifest made (a short hash, a pseudo-version or a tag) lives
+		// only on its Resolution. The view is what selection and verification
+		// compare with the Require, so it must expose that request.
+		requested := b.Requested
+		if requested == "" {
+			if res, ok := resolutions[b.ResolutionID]; ok {
+				requested = res.Requested
+			}
+		}
+		version := b.Version.String()
+		if requested != "" {
+			version = requested
+		}
 		lk.Entries[b.Key()] = LockEntry{
 			Name:    b.Name,
 			Alias:   b.Alias,
-			Version: b.SelectedVersion(),
+			Version: version,
 			Commit:  b.Commit.String(),
 			Hash:    b.Hash,
 			URL:     b.URL,
@@ -68,6 +89,18 @@ func ReadLockFile(path string) (Lock, error) {
 		return Lock{Entries: map[string]LockEntry{}}, err
 	}
 	return state.LockView(), nil
+}
+
+// LockRegenerable reports whether err means the lock cannot be read by this
+// build but `get` may replace it wholesale. A headerless (older toolchain) or
+// empty file, an unknown format, and an unknown resolver have no decoder
+// here; keeping them would leave the project unable to run `get` at all. Any
+// other error is a real read or semantic failure and must be reported.
+func LockRegenerable(err error) bool {
+	return errors.Is(err, ErrLockMissingHeader) ||
+		errors.Is(err, ErrLockEmpty) ||
+		errors.Is(err, ErrLockUnsupportedFormat) ||
+		errors.Is(err, ErrLockUnknownResolver)
 }
 
 // ReadLockState decodes root/mod.lock.kg as kind. Unlike ReadLock it keeps

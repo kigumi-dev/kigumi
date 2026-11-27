@@ -155,7 +155,7 @@ func writeRecord(sb *strings.Builder, kind string, kv ...string) {
 	var fields []string
 	for i := 0; i+1 < len(kv); i += 2 {
 		if kv[i+1] != "" {
-			fields = append(fields, fmt.Sprintf("%s: %q", kv[i], kv[i+1]))
+			fields = append(fields, kv[i]+": "+kigumiQuote(kv[i+1]))
 		}
 	}
 	if len(fields) == 1 {
@@ -167,4 +167,34 @@ func writeRecord(sb *strings.Builder, kind string, kv ...string) {
 		fmt.Fprintf(sb, "    %s\n", f)
 	}
 	sb.WriteString("}\n")
+}
+
+// kigumiQuote renders s as a Kigumi string literal. Go's %q emits \xNN
+// escapes, which Kigumi reads literally, leaves ${...} to interpolate and
+// writes `\uXXXX` where only `\u{...}` is a valid escape, so a record must
+// never be written with it: the next reader would reject the file.
+func kigumiQuote(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range s {
+		switch r {
+		case '\\', '"', '$':
+			b.WriteByte('\\')
+			b.WriteRune(r)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\r':
+			b.WriteString(`\r`)
+		case '\t':
+			b.WriteString(`\t`)
+		default:
+			if r < 0x20 || r == 0x7f {
+				fmt.Fprintf(&b, `\u{%x}`, r)
+			} else {
+				b.WriteRune(r)
+			}
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
 }
