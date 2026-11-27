@@ -84,11 +84,11 @@ fn W.onFail(move self, fine: Bool) -> Result[Int, Int] {
     Err(2)
 }
 
-noalloc fn W.uncond(move self, put: fn(Buf) -> Bool) -> Bool {
+fn W.uncond(move self, put: fn(Buf) -> Bool) -> Bool {
     put(move self.h)
 }
 
-noalloc fn pass(b: Buf, i: Int, put: fn(Buf) -> Bool) -> Bool {
+fn pass(b: Buf, i: Int, put: fn(Buf) -> Bool) -> Bool {
     put(b)
 }
 
@@ -97,20 +97,20 @@ fn W.qArg(move self, o: Result[Int, Int]) -> Result[Bool, Int] {
     Ok(r)
 }
 
-noalloc fn W.qBefore(move self, o: Result[Int, Int], put: fn(Buf) -> Bool) -> Result[Bool, Int] {
+fn W.qBefore(move self, o: Result[Int, Int], put: fn(Buf) -> Bool) -> Result[Bool, Int] {
     let r = pass(move self.h, 1, put)
     let v = o?
     Ok(r)
 }
 
-noalloc fn W.bothPaths(move self, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
+fn W.bothPaths(move self, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
     if flag {
         return put(move self.h)
     }
     put(move self.h)
 }
 
-noalloc fn W.deferTry(move self, o: Result[Int, Int], put: fn(Buf) -> Bool) -> Result[Bool, Int] {
+fn W.deferTry(move self, o: Result[Int, Int], put: fn(Buf) -> Bool) -> Result[Bool, Int] {
     defer {
         let ok = put(move self.h)
     }
@@ -118,7 +118,7 @@ noalloc fn W.deferTry(move self, o: Result[Int, Int], put: fn(Buf) -> Bool) -> R
     Ok(true)
 }
 
-noalloc fn W.deferBefore(move self, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
+fn W.deferBefore(move self, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
     defer {
         let ok = put(move self.h)
     }

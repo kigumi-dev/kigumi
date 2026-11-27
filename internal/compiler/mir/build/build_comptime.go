@@ -25,6 +25,28 @@ func (b *builder) comptime(e *hir.Expr) midir.LocalID {
 	cb := &builder{p: b.p, r: b.r, fn: f, locals: map[sem.EntityID]midir.LocalID{}, shared: map[midir.LocalID]bool{}, unowned: map[midir.LocalID]bool{}, ret: ret}
 	cb.newBlock()
 	cb.pushScope()
+	// A const generic parameter the block reads arrives as a leading
+	// argument, so the block's own function is evaluated with the value its
+	// instantiation fixed rather than an unset local.
+	var consts []sem.EntityID
+	for _, site := range b.r.Comptime {
+		if site.File != b.fn.File || site.Node != e.Node {
+			continue
+		}
+		consts = site.Consts
+		break
+	}
+	for _, p := range consts {
+		local, ok := b.r.ConstParamLocal(b.fn.Ent, p)
+		if !ok {
+			continue
+		}
+		le := b.r.Entity(local)
+		id := midir.LocalID(len(f.Locals))
+		f.Locals = append(f.Locals, midir.Local{Name: le.Name, Type: le.Type, Ent: local})
+		f.Params = append(f.Params, id)
+		cb.locals[local] = id
+	}
 	v := cb.detach(cb.expr(inner))
 	cb.exitScope()
 	cb.returnValue(v)
@@ -33,12 +55,13 @@ func (b *builder) comptime(e *hir.Expr) midir.LocalID {
 	slot := len(b.p.Comptime)
 	dst := b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "comptime", Index: slot, Node: e.Node})
 	b.p.Comptime = append(b.p.Comptime, &mir.ComptimeFunc{
-		Site:  sem.ComptimeSite{File: b.fn.File, Node: e.Node, Fn: b.fn.Ent},
-		Func:  f,
-		Owner: b.fn,
-		Block: b.cur,
-		Slot:  slot,
-		Type:  e.Type,
+		Site:   sem.ComptimeSite{File: b.fn.File, Node: e.Node, Fn: b.fn.Ent, Consts: consts},
+		Func:   f,
+		Owner:  b.fn,
+		Block:  b.cur,
+		Slot:   slot,
+		Type:   e.Type,
+		Consts: consts,
 	})
 	return dst
 }

@@ -162,5 +162,12 @@ func (s *specializer) instanceOnly() map[sem.EntityID]bool {
 			out[ent] = true
 		}
 	}
+	// A body whose comptime block reads const parameters runs as its
+	// instances only, each folding the values its instantiation fixed.
+	for _, f := range s.p.Funcs {
+		if s.p.R.HasConstComptime(f.Ent) {
+			out[f.Ent] = true
+		}
+	}
 	return out
 }

@@ -47,6 +47,9 @@ func (c *checker) patternFacts(p syntax.NodeID, place PlaceID) (pos, neg []Narro
 	if place == 0 {
 		return nil, nil
 	}
+	if c.t.Kind(p) == syntax.PatOr {
+		return c.orPatternFacts(p, place)
+	}
 	info, ok := c.info.Pats[p]
 	if !ok || info.Kind != PatVariant || info.Variant == 0 {
 		return nil, nil
@@ -56,6 +59,56 @@ func (c *checker) patternFacts(p syntax.NodeID, place PlaceID) (pos, neg []Narro
 		neg = []NarrowFact{{Place: place, Kind: FactIsNot, Variant: info.Variant}}
 	}
 	return pos, neg
+}
+
+// orPatternFacts narrows `A | B` to the union of its alternatives: the
+// positive branch rules out every other variant of the scrutinee's ADT, and
+// the negative branch rules out each alternative. A positive branch that
+// cannot name its alternatives (a wildcard or literal among them) narrows
+// nothing, so an inner match cannot be judged exhaustive on a guess.
+func (c *checker) orPatternFacts(p syntax.NodeID, place PlaceID) (pos, neg []NarrowFact) {
+	typ := c.vars.resolve(c.info.Types[p])
+	n := c.r.Types.Node(typ)
+	if n.Kind != KNamed || c.r.Entities[n.Ent].Kind != EntType {
+		return nil, nil
+	}
+	alts := c.flattenOr(p)
+	in := map[EntityID]bool{}
+	narrow := len(alts) > 0
+	for _, alt := range alts {
+		ent := c.info.Uses[alt]
+		if ent == 0 || c.r.Entities[ent].Kind != EntVariant || c.r.Entities[ent].Parent != n.Ent {
+			narrow = false
+			continue
+		}
+		in[ent] = true
+		if c.allBindings(alt) {
+			neg = append(neg, NarrowFact{Place: place, Kind: FactIsNot, Variant: ent})
+		}
+	}
+	if !narrow {
+		return nil, neg
+	}
+	for _, v := range c.r.typeDecl(n.Ent).Variants {
+		if !in[v] {
+			pos = append(pos, NarrowFact{Place: place, Kind: FactIsNot, Variant: v})
+		}
+	}
+	return pos, neg
+}
+
+// flattenOr lists the leaf alternatives of an or-pattern, looking through
+// nested `|` groups.
+func (c *checker) flattenOr(p syntax.NodeID) []syntax.NodeID {
+	var out []syntax.NodeID
+	for alt := range c.t.List(p).IDs() {
+		if c.t.Kind(alt) == syntax.PatOr {
+			out = append(out, c.flattenOr(alt)...)
+			continue
+		}
+		out = append(out, alt)
+	}
+	return out
 }
 
 func (c *checker) allBindings(p syntax.NodeID) bool {

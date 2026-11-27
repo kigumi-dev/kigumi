@@ -8,8 +8,10 @@ import (
 )
 
 // cScalarType adds i8 for Bool and i32 for Char, which extern(C) signatures
-// cannot carry (E924) but CValue may.
+// cannot carry (E924) but CValue may. Defined types unwrap first, so a
+// `type Flag = Bool` gets the same 1-byte slot its C layout already has.
 func (e *emitter) cScalarType(t sem.TypeID) string {
+	t = e.r.UnderlyingRepr(t)
 	switch t {
 	case sem.TyBool:
 		return "i8"
@@ -26,6 +28,7 @@ func (e *emitter) storeScalar(sb *strings.Builder, v string, t sem.TypeID, ptr s
 }
 
 func (e *emitter) storeScalarQ(sb *strings.Builder, v string, t sem.TypeID, ptr, q string) {
+	t = e.r.UnderlyingRepr(t)
 	switch t {
 	case sem.TyBool:
 		b := e.irb(sb).Call(rtTruth, vptr(v)).Text
@@ -48,6 +51,7 @@ func (e *emitter) loadScalar(sb *strings.Builder, t sem.TypeID, ptr string) stri
 }
 
 func (e *emitter) loadScalarQ(sb *strings.Builder, t sem.TypeID, ptr, q string) string {
+	t = e.r.UnderlyingRepr(t)
 	switch t {
 	case sem.TyBool:
 		raw := e.newTmp()

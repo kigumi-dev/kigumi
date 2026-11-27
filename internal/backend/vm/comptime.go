@@ -89,8 +89,15 @@ func evalComptimeBounded(prog *mir.Program, cf *mir.ComptimeFunc, memoryLimit in
 	}
 	var out byteCounter
 	m := newMachine(prog, Options{Sandbox: true, StepLimit: comptimeStepLimit, DepthLimit: comptimeDepthLimit, MemoryLimit: memoryLimit}, &out, &out)
+	args := make([]*obj, len(cf.Args))
+	for i, lit := range cf.Args {
+		if i >= len(cf.Func.Params) {
+			break
+		}
+		args[i] = m.constant(&midir.Inst{Lit: lit, Type: cf.Func.Locals[cf.Func.Params[i]].Type})
+	}
 	var v *obj
-	cerr := m.catchAtUser(func() { v = deref(m.call(cf.Func, nil)) })
+	cerr := m.catchAtUser(func() { v = deref(m.call(cf.Func, args)) })
 	if cerr != nil {
 		if p, ok := cerr.(*Panic); ok {
 			return lit, int(out), &ComptimeFailure{Msg: p.Msg, Site: p.Site, Limit: p.Limit}
@@ -172,6 +179,12 @@ type ComptimeError struct {
 func FoldComptime(prog *mir.Program) []ComptimeError {
 	var errs []ComptimeError
 	for _, cf := range prog.Comptime {
+		// The uninstantiated body of a generic function names const
+		// parameters it has no value for, so its block folds nowhere: each
+		// instantiation's copy carries the values that specialization fixed.
+		if !cf.Foldable() {
+			continue
+		}
 		lit, printed, err := evalComptime(prog, cf)
 		if err != nil {
 			errs = append(errs, ComptimeError{Site: cf.Site, Err: err})

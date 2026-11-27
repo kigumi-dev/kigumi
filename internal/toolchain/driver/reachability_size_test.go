@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"debug/elf"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -101,5 +102,24 @@ func TestHostedBinaryOmitsInt128Runtime(t *testing.T) {
 	wide := buildObs(t, "let a: u128 = 5\nprint \"${a * a}\"\n")
 	if len(wideRuntimeSymbols(t, wide)) == 0 {
 		t.Fatal("a program using u128 links no w128 runtime")
+	}
+}
+
+// A static's i128 literal is built by the runtime initializer, so the link
+// must pull in rt_const_int128 even when no function uses the type.
+func TestHostedBinaryLinksStaticOnlyInt128(t *testing.T) {
+	if testCompiler().CCompiler() == nil {
+		t.Skip("no C compiler")
+	}
+	exe := buildObs(t, "static big: i128 = 1\n\nfn main() {\n    print \"ok\"\n}\n")
+	if len(wideRuntimeSymbols(t, exe)) == 0 {
+		t.Fatal("a program whose only 128-bit value is a static links no w128 runtime")
+	}
+	out, err := exec.Command(exe).CombinedOutput()
+	if err != nil {
+		t.Fatalf("run: %v\n%s", err, out)
+	}
+	if string(out) != "ok\n" {
+		t.Errorf("got %q, want %q", out, "ok\n")
 	}
 }

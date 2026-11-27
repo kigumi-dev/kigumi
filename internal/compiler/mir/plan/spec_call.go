@@ -37,7 +37,8 @@ func (s *specializer) instance(f *midir.Func, ctx *spec, in midir.Inst) ([]sem.T
 		}
 	}
 	args = r.EraseLifetimes(args)
-	if !r.SpecializeArgs(args) && !s.protoInstance(gen, args) && !s.scalarArgs(args) && !shape || !shape && s.grows(ctx, args) {
+	constFold := r.HasConstComptime(gen)
+	if !r.SpecializeArgs(args) && !s.protoInstance(gen, args) && !s.scalarArgs(args) && !shape && !constFold || !shape && s.grows(ctx, args) {
 		return nil, nil, false
 	}
 	if in.Op == midir.OpFnItem {

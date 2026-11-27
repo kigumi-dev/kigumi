@@ -42,7 +42,7 @@ fn earlyWhole(b: Buf, flag: Bool) -> Bool {
     keep(b)
 }
 
-noalloc fn afterExit(flag: Bool, mk: fn() -> Buf, put: fn(Buf) -> Bool) -> Bool {
+fn afterExit(flag: Bool, mk: fn() -> Buf, put: fn(Buf) -> Bool) -> Bool {
     if flag {
         return false
     }
@@ -50,7 +50,7 @@ noalloc fn afterExit(flag: Bool, mk: fn() -> Buf, put: fn(Buf) -> Bool) -> Bool 
     put(b)
 }
 
-noalloc fn movedByExit(b: Buf, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
+fn movedByExit(b: Buf, flag: Bool, put: fn(Buf) -> Bool) -> Bool {
     if flag {
         return put(b)
     }

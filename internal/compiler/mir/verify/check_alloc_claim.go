@@ -62,7 +62,7 @@ func (p *claims) boxClaims(f *midir.Func, code string) []AllocClaim {
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
 			if typ := p.boxedType(f, in); typ != 0 && (declared || in.Op != midir.OpBorrow) {
-				out = append(out, p.claimAt(f, c, in.Node, typ))
+				out = append(out, p.claimAt(f, c, p.SiteNode(f, in), typ))
 			}
 		}
 	}

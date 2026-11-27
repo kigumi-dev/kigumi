@@ -26,7 +26,11 @@ type spec struct {
 	dead    bool
 	scalar  bool
 	shape   bool
-	held    *heldRoot
+	// required marks an instance a comptime block needs: it folds the const
+	// values specialization fixed, so it runs whether or not its unboxed
+	// crossings would pay.
+	required bool
+	held     *heldRoot
 }
 
 // callSite is a call of the instantiation, or, with desc, a box or record whose descriptor reaches it.
@@ -198,10 +202,11 @@ func (s *specializer) get(f *midir.Func, ctx *spec, in midir.Inst, args []sem.Ty
 	}
 	g := s.p.ByEnt[gen]
 	shape := s.shapeArgs(gen, args)
+	required := s.p.R.HasConstComptime(gen)
 	if shape && held == nil && s.p.DeclaredNoalloc(g) {
 		held = s.rooted[g]
 	}
-	if s.noSpec[gen] || held != nil && s.overHeldLimit(f, in, held, gen, args) || held == nil && !shape && s.overBudget(ctx) {
+	if s.noSpec[gen] || held != nil && s.overHeldLimit(f, in, held, gen, args) || held == nil && !shape && !required && s.overBudget(ctx) {
 		return nil
 	}
 	sub := s.p.R.InstanceSubst(gen, args)
@@ -231,7 +236,7 @@ func (s *specializer) get(f *midir.Func, ctx *spec, in midir.Inst, args []sem.Ty
 		s.noSpec[gen] = true
 		return nil
 	}
-	sp := &spec{key: key, ent: ent, gen: gen, args: args, wit: wit, parent: ctx, fn: fn, sub: sub, clones: clones, scalar: s.scalars, shape: shape, held: held}
+	sp := &spec{key: key, ent: ent, gen: gen, args: args, wit: wit, parent: ctx, fn: fn, sub: sub, clones: clones, scalar: s.scalars, shape: shape, required: required, held: held}
 	charge(sp, ctx)
 	s.p.Funcs = append(s.p.Funcs, fn)
 	s.p.ByEnt[ent] = fn

@@ -162,6 +162,9 @@ func (c *checker) synthIs(n syntax.NodeID) TypeID {
 		c.checkPatternOn(pat, subject, scrutinee, false, c.scope)
 		c.taintPatternBindings(pat, rp)
 	}
+	if c.pathMode(subject) == pathTemp {
+		c.dropUnboundPattern(pat, c.scrutineeOf(scrutinee))
+	}
 	c.info.Narrow[n] = c.snapshotFacts()
 	c.info.Matches[n] = MatchInfo{}
 	return TyBool

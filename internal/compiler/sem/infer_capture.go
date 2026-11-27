@@ -80,6 +80,11 @@ func (c *checker) noteCaptureWrite(n syntax.NodeID, ent EntityID, selfCall bool)
 	if c.r.Entities[ent].Kind == EntParam && (c.r.Entities[ent].Flags&(EfSelf|EfMut) == EfSelf|EfMut || c.paramBackedByCaller(ent, n)) {
 		c.edge(EffectEdge{Kind: EdgeMutateCaller, Target: ent, Node: n})
 	}
+	// A local that moved a parameter's value still holds what the caller lent,
+	// so writing through the `&mut` inside it changes the caller too.
+	if c.r.Entities[ent].Kind == EntLocal && c.localReachesCaller(ent, n) {
+		c.edge(EffectEdge{Kind: EdgeMutateCaller, Target: ent, Node: n})
+	}
 	// A write through a borrow changes the referent, not the local.
 	if c.r.Types.Kind(c.r.Entities[ent].Type) == KRef {
 		return
@@ -92,6 +97,29 @@ func (c *checker) noteCaptureWrite(n syntax.NodeID, ent EntityID, selfCall bool)
 		c.edge(EffectEdge{Kind: EdgeMutateCaller, Target: ent, Node: n})
 	}
 	c.promoteCaptures(n, ent, selfCall)
+}
+
+// localReachesCaller reports whether a write at n through local ent lands in
+// storage a parameter lent: the local was initialized from (or rebound to) a
+// parameter that carries a `&mut`, possibly wrapped in a record.
+func (c *checker) localReachesCaller(ent EntityID, n syntax.NodeID) bool {
+	if !c.holdsLentRef(c.r.Entities[ent].Type) {
+		return false
+	}
+	roots, _ := c.exclusiveRoots(ent, 0)
+	for _, root := range roots {
+		if root == ent {
+			continue
+		}
+		e := &c.r.Entities[root]
+		if e.Kind != EntParam || e.Parent != c.fn {
+			continue
+		}
+		if c.paramBackedByCaller(root, n) {
+			return true
+		}
+	}
+	return false
 }
 
 // markImmediate records a lambda passed to a verified non-escaping parameter; only then may its

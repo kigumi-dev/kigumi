@@ -115,6 +115,15 @@ func (p *planner) rewriteCopy(f *midir.Func, in *midir.Inst, plan *Plan, st *rcS
 	case midir.OpNewCell:
 		st.borrowed[in.Dst] = in.Lent
 		return
+	case midir.OpUnboxDirect:
+		st.borrowed[in.Dst] = in.Lent
+		return
+	case midir.OpMove:
+		// A move of a borrow keeps holding no count, so copies of it stay aliases.
+		if len(in.Args) == 1 && p.countless(f, st, st.origin(in.Args[0])) {
+			st.viaBorrow[in.Dst] = true
+		}
+		return
 	case midir.OpAlias:
 		// A defined-type wrap or unwrap emits this, and origin() still needs its chain.
 		if len(in.Args) == 1 {
@@ -139,6 +148,7 @@ func (p *planner) rewriteCopy(f *midir.Func, in *midir.Inst, plan *Plan, st *rcS
 	case f.Locals[in.Dst].Ent == 0 && plan.Defs[in.Dst] <= 1 && !plan.Materialize[in.Dst]:
 		in.Op = midir.OpAlias
 		st.alias[in.Dst] = src
+		st.viaBorrow[in.Dst] = p.countless(f, st, src)
 	case plan.Defs[in.Dst] <= 1 && p.countless(f, st, src):
 		in.Op = midir.OpAlias
 		st.viaBorrow[in.Dst] = true

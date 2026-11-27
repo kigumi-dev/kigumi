@@ -33,6 +33,10 @@ func (c *checker) synthCallWith(n, callee syntax.NodeID, args []syntax.NodeID, w
 			callee = inner
 		}
 	}
+	if v := c.wantVariant(callee, want); v != 0 {
+		c.info.Uses[callee] = v
+		return c.callVariant(n, headRef{kind: headVariant, ent: v}, args, want)
+	}
 	head := c.resolveHead(callee)
 	switch head.kind {
 	case headFn:

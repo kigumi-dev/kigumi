@@ -1,0 +1,21 @@
+-- module --
+mir: planned
+-- src --
+import simd from std/simd
+
+fn main() {
+    let v = simd.Vec.splat[i8, 9223372036854775824](1) //~ ERROR it is 73786976294838206592 bits
+    print "${v.lane(0)}" //~ ERROR it is 73786976294838206592 bits
+}
+-- expect --
+error[E976]: `Vec[i8, 9223372036854775824]` cannot be a SIMD vector: it is 73786976294838206592 bits, but a vector holds exactly 128
+ --> main.kg:4:13
+  |
+4 |     let v = simd.Vec.splat[i8, 9223372036854775824](1) //~ ERROR it is 73786976294838206592 bits
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E976]: `Vec[i8, 9223372036854775824]` cannot be a SIMD vector: it is 73786976294838206592 bits, but a vector holds exactly 128
+ --> main.kg:5:14
+  |
+5 |     print "${v.lane(0)}" //~ ERROR it is 73786976294838206592 bits
+  |              ^^^^^^^^

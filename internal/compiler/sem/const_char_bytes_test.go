@@ -1,6 +1,7 @@
 package sem_test
 
 import (
+	"strings"
 	"testing"
 
 	"kigumi/internal/compiler/sem"
@@ -87,5 +88,118 @@ print "${CHAR_EQ}"
 		if lit.Bool != value {
 			t.Errorf("%s = %v, want %v", name, lit.Bool, value)
 		}
+	}
+}
+
+// Const evaluation orders String and Bytes by their bytes, the order the
+// runtime `compareTo` uses: unsigned lexicographic, shorter prefix first.
+func TestConstStringAndBytesOrdering(t *testing.T) {
+	t.Parallel()
+	src := `const STRING_LT: Bool = "abc" < "abd"
+const STRING_LT_FALSE: Bool = "abd" < "abc"
+const STRING_LE: Bool = "abc" <= "abc"
+const STRING_LE_FALSE: Bool = "abd" <= "abc"
+const STRING_GT: Bool = "abd" > "abc"
+const STRING_GT_FALSE: Bool = "abc" > "abd"
+const STRING_GE: Bool = "abc" >= "abc"
+const STRING_GE_FALSE: Bool = "abc" >= "abd"
+const STRING_PREFIX_LT: Bool = "ab" < "abc"
+const STRING_PREFIX_GT: Bool = "abc" > "ab"
+const STRING_EMPTY_LT: Bool = "" < "a"
+const STRING_EMPTY_GT: Bool = "" > "a"
+const STRING_UTF8_GT_ASCII: Bool = "é" > "z"
+const STRING_UTF8_LT_ASCII: Bool = "z" < "é"
+const STRING_EQ: Bool = "abc" == "abc"
+const STRING_NE: Bool = "abc" != "abc"
+const STRING_LEFT: String = "abc"
+const STRING_RIGHT: String = "abd"
+const STRING_CONST_LT: Bool = STRING_LEFT < STRING_RIGHT
+const STRING_CONST_GE: Bool = STRING_LEFT >= STRING_RIGHT
+const BYTES_LT: Bool = b"abc" < b"abd"
+const BYTES_LT_FALSE: Bool = b"abd" < b"abc"
+const BYTES_LE: Bool = b"abc" <= b"abc"
+const BYTES_LE_FALSE: Bool = b"abd" <= b"abc"
+const BYTES_GT: Bool = b"abd" > b"abc"
+const BYTES_GE: Bool = b"abc" >= b"abc"
+const BYTES_GE_FALSE: Bool = b"abc" >= b"abd"
+const BYTES_PREFIX_LT: Bool = b"ab" < b"abc"
+const BYTES_EMPTY_LT: Bool = b"" < b"\x00"
+const BYTES_HIGH_GT: Bool = b"\xff" > b"\x7f"
+const BYTES_HIGH_LT: Bool = b"\x7f" < b"\xff"
+const BYTES_LEFT: Bytes = b"abc"
+const BYTES_RIGHT: Bytes = b"abd"
+const BYTES_CONST_LT: Bool = BYTES_LEFT < BYTES_RIGHT
+print "${STRING_LT}"
+`
+	main := &sem.Package{Path: "main"}
+	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte(src)))
+	main.Files = []*syntax.Tree{main.Entry}
+	res := sem.CheckWith(&sem.Module{Packages: append(semfixture.LoadStd(t, "../../../std"), main)}, schema.GenerateDerive)
+	if res.HasErrors() {
+		t.Fatalf("unexpected errors:\n%s", res.Render())
+	}
+	want := map[string]bool{
+		"STRING_LT":            true,
+		"STRING_LT_FALSE":      false,
+		"STRING_LE":            true,
+		"STRING_LE_FALSE":      false,
+		"STRING_GT":            true,
+		"STRING_GT_FALSE":      false,
+		"STRING_GE":            true,
+		"STRING_GE_FALSE":      false,
+		"STRING_PREFIX_LT":     true,
+		"STRING_PREFIX_GT":     true,
+		"STRING_EMPTY_LT":      true,
+		"STRING_EMPTY_GT":      false,
+		"STRING_UTF8_GT_ASCII": true,
+		"STRING_UTF8_LT_ASCII": true,
+		"STRING_EQ":            true,
+		"STRING_NE":            false,
+		"STRING_CONST_LT":      true,
+		"STRING_CONST_GE":      false,
+		"BYTES_LT":             true,
+		"BYTES_LT_FALSE":       false,
+		"BYTES_LE":             true,
+		"BYTES_LE_FALSE":       false,
+		"BYTES_GT":             true,
+		"BYTES_GE":             true,
+		"BYTES_GE_FALSE":       false,
+		"BYTES_PREFIX_LT":      true,
+		"BYTES_EMPTY_LT":       true,
+		"BYTES_HIGH_GT":        true,
+		"BYTES_HIGH_LT":        true,
+		"BYTES_CONST_LT":       true,
+	}
+	for name, value := range want {
+		ent := res.PackageMember(res.PackageByPath("main"), name)
+		if ent == 0 {
+			t.Fatalf("const %q not found", name)
+		}
+		lit, ok := res.ConstValueOf(ent)
+		if !ok || lit.Kind != sem.LitBool {
+			t.Fatalf("%s: value = %+v, %v, want a Bool literal", name, lit, ok)
+		}
+		if lit.Bool != value {
+			t.Errorf("%s = %v, want %v", name, lit.Bool, value)
+		}
+	}
+}
+
+// Ordering comparisons still reject mixed String/Bytes operands and other
+// operators on them with E238.
+func TestConstStringAndBytesOrderingRejectsInvalidOperands(t *testing.T) {
+	t.Parallel()
+	src := `const MIXED_LT: Bool = "a" < b"a"
+const MIXED_GE: Bool = b"a" >= "a"
+const CONCAT: Bool = "a" + "b" == "ab"
+print "${MIXED_LT}"
+`
+	main := &sem.Package{Path: "main"}
+	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte(src)))
+	main.Files = []*syntax.Tree{main.Entry}
+	res := sem.CheckWith(&sem.Module{Packages: append(semfixture.LoadStd(t, "../../../std"), main)}, schema.GenerateDerive)
+	out := res.Render()
+	if !res.HasErrors() || strings.Count(out, "E238") != 3 {
+		t.Fatalf("expected three E238 diagnostics, got:\n%s", out)
 	}
 }

@@ -1,0 +1,28 @@
+-- src --
+// A comptime block reads a const generic parameter as the compile-time
+// constant its instantiation fixes, for a free function, a method and a
+// const parameter the caller forwards.
+fn table[const N: usize]() -> usize { comptime { N * 2 } }
+
+fn outer[const N: usize]() -> usize { table[N]() + comptime { N } }
+
+type Hold[const N: usize] = { pub tag usize }
+
+fn Hold[N].twice(self) -> usize { comptime { N * 2 } }
+
+fn Hold[N].plus[const M: usize](self) -> usize { comptime { N + M } }
+
+fn pick[const B: Bool]() -> Int { comptime { if B { 1 } else { 0 } } }
+
+fn main() {
+    print "${table[8]()} ${table[3]()}"
+    print "${outer[4]()} ${outer[7]()}"
+    let h = Hold[5] { tag: 0 }
+    print "${h.twice()} ${h.plus[3]()}"
+    print "${pick[true]()} ${pick[false]()}"
+}
+-- stdout --
+16 6
+12 21
+10 8
+1 0

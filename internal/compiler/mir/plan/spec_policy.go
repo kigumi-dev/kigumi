@@ -42,7 +42,7 @@ func (s *specializer) dryRun(live []*spec, pins map[*midir.Func][]bool) bool {
 	s.reboxFlows = nil
 	fixed := map[*midir.Func][]bool{}
 	for _, sp := range live {
-		if sp.shape {
+		if sp.shape || sp.required {
 			continue
 		}
 		changed = s.revertCostly(sp, fixed) || changed

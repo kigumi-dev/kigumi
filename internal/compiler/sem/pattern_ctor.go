@@ -17,6 +17,11 @@ func (c *checker) resolveCtorPath(p, path syntax.NodeID, scrutinee TypeID) (Enti
 		if vs := c.r.variantNames[c.pkg][name]; len(vs) == 1 {
 			return vs[0], true
 		} else if len(vs) > 1 {
+			// The scrutinee's type decides which ADT a shared variant name
+			// belongs to; only an unconstrained pattern is ambiguous.
+			if v := c.variantByType(vs, scrutinee); v != 0 {
+				return v, true
+			}
 			c.errAt(p, cVariantAmbiguous, name, c.r.entityName(c.r.Entities[vs[0]].Parent), c.r.entityName(c.r.Entities[vs[1]].Parent))
 			return 0, false
 		}

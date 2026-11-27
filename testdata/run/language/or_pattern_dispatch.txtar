@@ -1,0 +1,43 @@
+-- src --
+type K = A | B | C
+
+// Two same-package ADTs share a variant name; the scrutinee's type and the
+// function's result type decide which one `One` means.
+type U = One | Two
+type V = One | Three
+
+fn label(k: K) -> Int {
+    match k {
+        A | B -> 1,
+        C -> 2,
+    }
+}
+
+fn viaIs(k: K) -> Int {
+    if k is A | B {
+        match k { A -> 10, B -> 11 }
+    } else {
+        20
+    }
+}
+
+fn fromU(u: U) -> Int {
+    match u { One -> 100, Two -> 101 }
+}
+
+fn fromV(v: V) -> Int {
+    match v { One -> 200, Three -> 201 }
+}
+
+fn makeU() -> U { One }
+fn makeV() -> V { One }
+
+fn main() {
+    print "${label(A)} ${label(B)} ${label(C)}"
+    print "${viaIs(A)} ${viaIs(B)} ${viaIs(C)}"
+    print "${fromU(makeU())} ${fromU(Two)} ${fromV(makeV())} ${fromV(Three)}"
+}
+-- stdout --
+1 1 2
+10 11 20
+100 101 200 201

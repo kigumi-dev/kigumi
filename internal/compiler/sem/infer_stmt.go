@@ -164,6 +164,9 @@ func (c *checker) letStmt(n syntax.NodeID) {
 	c.held.patWhole = true
 	pi := c.checkPatternOn(s.Pattern, s.Init, got, mut, c.scope)
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
+	// A destructuring `let` materializes its initializer in a temporary and
+	// drops whatever the pattern does not bind when the statement ends.
+	c.dropUnboundPattern(s.Pattern, c.scrutineeOf(got))
 	if !c.irrefutable(s.Pattern, got) {
 		c.errAt(s.Pattern, cPatternRefutable, c.witnessText(s.Pattern, got))
 	}
@@ -186,6 +189,11 @@ func (c *checker) letElse(n syntax.NodeID, s letSlots, got TypeID) {
 	c.held.patWhole = true
 	c.checkPatternOn(s.Pattern, s.Init, got, s.Flags&syntax.FlagMut != 0, c.scope)
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
+	// When the pattern does not match, the whole initializer drops; the arm
+	// that does match still drops whatever the pattern leaves unbound.
+	if !c.info.Pats[s.Pattern].Borrow {
+		c.dropTemporary(s.Init, c.scrutineeOf(got))
+	}
 	if c.irrefutable(s.Pattern, got) {
 		c.errAt(s.Pattern, cLetElseIrrefutable)
 	}

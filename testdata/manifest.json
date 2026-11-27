@@ -7050,6 +7050,17 @@
       ]
     },
     {
+      "id": "run/comptime_const_generic",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/comptime_const_generic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/comptime_direct_copies",
       "kind": "run",
       "group": "compiler",
@@ -14073,6 +14084,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/option_take.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/or_pattern_dispatch",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/or_pattern_dispatch.txtar",
       "mode": [
         "vm",
         "native"
@@ -24787,6 +24809,16 @@
       "group": "std",
       "stage": "planned",
       "path": "testdata/sem/std/simd_generic_shape.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/simd_huge_lane_count",
+      "kind": "sem",
+      "group": "std",
+      "stage": "planned",
+      "path": "testdata/sem/std/simd_huge_lane_count.txtar",
       "mode": [
         "check"
       ]

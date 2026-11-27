@@ -85,30 +85,31 @@ func (e *emitter) tryVolatileAt(sb *strings.Builder, f *midir.Func, in midir.Ins
 	addr, _ := e.scalarOperand(sb, f, in.Args[0])
 	p := e.newTmp()
 	fmt.Fprintf(sb, "  %s = inttoptr i64 %s to ptr\n", p, addr.Text)
+	// An explicitly addressed location carries no alignment promise (an MMIO
+	// register can sit at any byte offset), so the access claims align 1 only.
 	if in.Str == "volatile.write" {
 		v, _ := e.scalarOperand(sb, f, in.Args[1])
-		ty, t := e.volatileWidth(f.Locals[in.Args[1]].Type)
-		fmt.Fprintf(sb, "  store volatile %s %s, ptr %s, align %d\n", ty, e.narrowTo(sb, v, ty), p, t)
+		ty := e.volatileWidth(f.Locals[in.Args[1]].Type)
+		fmt.Fprintf(sb, "  store volatile %s %s, ptr %s, align 1\n", ty, e.narrowTo(sb, v, ty), p)
 		e.store(sb, in.Dst, e.irb(sb).Call(rtUnit).Text)
 		return true
 	}
 	dst := f.Locals[in.Dst].Type
-	ty, t := e.volatileWidth(dst)
+	ty := e.volatileWidth(dst)
 	raw := e.newTmp()
-	fmt.Fprintf(sb, "  %s = load volatile %s, ptr %s, align %d\n", raw, ty, p, t)
+	fmt.Fprintf(sb, "  %s = load volatile %s, ptr %s, align 1\n", raw, ty, p)
 	e.storeScalarResult(sb, f, in.Dst, e.widenFrom(sb, raw, ty, dst))
 	return true
 }
 
-func (e *emitter) volatileWidth(t sem.TypeID) (string, int) {
+func (e *emitter) volatileWidth(t sem.TypeID) string {
 	if t == sem.TyBool {
-		return "i8", 1
+		return "i8"
 	}
 	if t == sem.TyChar {
-		return "i32", 4
+		return "i32"
 	}
-	bits := e.r.Types.Width(t)
-	return fmt.Sprintf("i%d", bits), bits / 8
+	return fmt.Sprintf("i%d", e.r.Types.Width(t))
 }
 
 func (e *emitter) narrowTo(sb *strings.Builder, v Value, ty string) string {

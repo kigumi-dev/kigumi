@@ -90,10 +90,35 @@ func (p *planner) cloneComptime(g, f *midir.Func, bid midir.BlockID, slot int, s
 			Block:  bid,
 			Slot:   slot,
 			Type:   p.R.Types.Subst(cf.Type, subst),
+			Consts: cf.Consts,
+			Args:   constArgsOf(p.R, cf.Consts, subst),
 			Cloned: true,
 		})
 		return
 	}
+}
+
+// constArgsOf reads the value each const generic parameter the block reads
+// was instantiated with; nil when subst does not fix them all, which is the
+// uninstantiated body of a generic function.
+func constArgsOf(r *sem.Result, consts []sem.EntityID, subst map[sem.EntityID]sem.TypeID) []sem.Literal {
+	if len(consts) == 0 {
+		return nil
+	}
+	out := make([]sem.Literal, len(consts))
+	for i, p := range consts {
+		t, ok := subst[p]
+		if !ok || !r.Types.IsConst(t) {
+			return nil
+		}
+		v, ty := r.Types.ConstValueBig(t)
+		if ty == sem.TyBool {
+			out[i] = sem.Literal{Kind: sem.LitBool, Bool: v.Sign() != 0}
+			continue
+		}
+		out[i] = sem.Literal{Kind: sem.LitInt, Int: v}
+	}
+	return out
 }
 
 func (p *planner) dropStaleComptime() {

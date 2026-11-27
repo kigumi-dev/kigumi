@@ -2,6 +2,7 @@ package sem
 
 import (
 	"math/big"
+	"strings"
 
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/token"
@@ -93,17 +94,18 @@ func (r *Result) constBinary(f FileID, n syntax.NodeID, op token.Kind, a, b cons
 			return constValue{Kind: constBool, Bool: a.Bool != b.Bool}, true
 		}
 	}
-	if a.Kind == constString && b.Kind == constString && (op == token.EqEq || op == token.NotEq) {
-		return constValue{Kind: constBool, Bool: (a.Str == b.Str) == (op == token.EqEq)}, true
+	if (a.Kind == constString && b.Kind == constString) || (a.Kind == constBytes && b.Kind == constBytes) {
+		// String and Bytes order by their bytes, as `compareTo` does at runtime; Go's string
+		// comparison is the same unsigned lexicographic order.
+		if compareOp(op) {
+			return constValue{Kind: constBool, Bool: compareResult(op, strings.Compare(a.Str, b.Str))}, true
+		}
 	}
 	if a.Kind == constChar && b.Kind == constChar {
 		switch op {
 		case token.EqEq, token.NotEq, token.Lt, token.LtEq, token.Gt, token.GtEq:
 			return constValue{Kind: constBool, Bool: compareResult(op, cmpRune(a.Char, b.Char))}, true
 		}
-	}
-	if a.Kind == constBytes && b.Kind == constBytes && (op == token.EqEq || op == token.NotEq) {
-		return constValue{Kind: constBool, Bool: (a.Str == b.Str) == (op == token.EqEq)}, true
 	}
 	return fail()
 }

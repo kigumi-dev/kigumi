@@ -30,6 +30,9 @@ func TestSimdRejectsUnsupportedVectorShapes(t *testing.T) {
 		{"too few lanes", "simd.Vec.splat[i32, 3](1)", "96 bits"},
 		{"i128 lane", "simd.Vec.splat[i128, 1](1)", "not a lane type"},
 		{"bool lane", "simd.Vec.splat[Bool, 16](true)", "not a lane type"},
+		// 2^63 + 16 fits usize but wrapped to a negative int64, whose
+		// product with an i8 lane's 8 bits once passed for 128.
+		{"usize past int64", "simd.Vec.splat[i8, 9223372036854775824](1)", "73786976294838206592 bits"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

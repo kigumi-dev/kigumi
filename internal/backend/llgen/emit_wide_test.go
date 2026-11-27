@@ -61,6 +61,19 @@ func TestInt128RuntimeIsAskedForOnlyWhenUsed(t *testing.T) {
 	}
 }
 
+// A static's literal is built in kg_init_immortals even when no function local
+// mentions the type, so the flag must consider the static's type too.
+func TestStaticOnlyInt128AsksForTheRuntime(t *testing.T) {
+	prog := plannedProgram(t, "static big: i128 = 1\n\nfn main() -> Void! {\n    print \"ok\"\n}\n")
+	out := llgen.EmitProgram(prog, llgen.EmitOptions{Reachable: mirreach.Reachable(prog.R, prog.Entry, prog.Funcs, prog.ByEnt)})
+	if !out.Int128 {
+		t.Error("a program whose only 128-bit integer is a static does not ask for the 128-bit runtime")
+	}
+	if !strings.Contains(out.IR, "@rt_const_int128(") {
+		t.Errorf("the static's initializer does not build a 128-bit literal:\n%s", out.IR)
+	}
+}
+
 func TestWideLiteralsReachTheRuntimeAsWords(t *testing.T) {
 	ir := emitIR(t, `
 fn main() -> Void! {

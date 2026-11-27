@@ -145,6 +145,9 @@ func (c *checker) synthIfLet(n syntax.NodeID, want TypeID) TypeID {
 	c.pushScope(ScopeArm, n)
 	c.checkPatternOn(s.Pattern, s.Init, init, s.Flags&syntax.FlagMut != 0, c.scope)
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
+	if c.pathMode(s.Init) == pathTemp {
+		c.dropUnboundPattern(s.Pattern, c.scrutineeOf(init))
+	}
 	pos, neg := c.patternFacts(s.Pattern, place)
 	c.addFacts(pos)
 	var postCond []NarrowFact

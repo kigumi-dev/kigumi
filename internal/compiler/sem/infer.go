@@ -54,6 +54,11 @@ func (c *checker) check(n syntax.NodeID, want TypeID) TypeID {
 	if t := c.info.Types[n]; t != 0 {
 		return c.coerce(n, t, want)
 	}
+	// A bare variant name shared by two ADTs is unambiguous once the
+	// expected type names one of them.
+	if v := c.wantVariant(n, want); v != 0 {
+		return c.coerce(n, c.setType(n, c.variantValue(n, v, nil)), want)
+	}
 	switch c.t.Kind(n) {
 	case syntax.CallExpr, syntax.WsCallExpr, syntax.RecordLit, syntax.TupleLit, syntax.Lambda, syntax.BorrowExpr:
 		return c.coerce(n, c.setType(n, c.synthKind(n, want)), want)

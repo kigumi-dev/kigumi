@@ -56,11 +56,13 @@ func (c *checker) condFacts(n syntax.NodeID) (pos, neg []NarrowFact) {
 
 func (c *checker) scopedChain(n syntax.NodeID) (pos, neg []NarrowFact) {
 	saved, negated := c.scope, c.negated
+	savedFacts := c.snapshotFacts()
 	c.pushScope(ScopeArm, n)
 	c.negated = false
 	pos, neg = c.condFacts(n)
 	c.negated = negated
 	c.popScope(saved)
+	c.facts = savedFacts
 	return pos, neg
 }
 
@@ -89,11 +91,13 @@ func (c *checker) isFacts(n syntax.NodeID) (pos, neg []NarrowFact) {
 	if len(pos) == 0 {
 		return nil, nil
 	}
-	v := pos[0].Variant
-	if is, isNot := c.knownVariant(place, v); is {
-		c.errAt(n, cIsAlwaysTrue, c.placeName(isExpr.Left().ID()), c.r.Entities[v].Name)
-	} else if isNot {
-		c.errAt(n, cIsAlwaysFalse, c.placeName(isExpr.Left().ID()), c.r.Entities[v].Name)
+	if pos[0].Kind == FactIs {
+		v := pos[0].Variant
+		if is, isNot := c.knownVariant(place, v); is {
+			c.errAt(n, cIsAlwaysTrue, c.placeName(isExpr.Left().ID()), c.r.Entities[v].Name)
+		} else if isNot {
+			c.errAt(n, cIsAlwaysFalse, c.placeName(isExpr.Left().ID()), c.r.Entities[v].Name)
+		}
 	}
 	return pos, neg
 }

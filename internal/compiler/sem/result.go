@@ -101,6 +101,8 @@ type Result struct {
 	declScopes      map[EntityID]ScopeID
 	aliasState      map[EntityID]uint8
 	aliasParams     map[EntityID][]EntityID
+	// constComptime caches HasConstComptime for the plan's specialization check.
+	constComptime map[EntityID]bool
 	// byValueMemo caches containsByValue answers for the current top-level checkFiniteSize walk; the type table is
 	// a DAG, so walking it per path is exponential in its depth.
 	byValueMemo     map[byValueKey]bool

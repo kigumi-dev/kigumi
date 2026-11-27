@@ -39,7 +39,7 @@ func (p *planner) planAliases(f *midir.Func, isTemp func(midir.LocalID) bool, de
 			if in.Op == midir.OpDrop && len(in.Args) == 1 {
 				a := in.Args[0]
 				dropsOf[a] = append(dropsOf[a], site{b, k})
-				if o := origin[a]; o != a {
+				if o, ok := origin[a]; ok && o != a {
 					dropsOf[o] = append(dropsOf[o], site{b, k})
 				}
 			}

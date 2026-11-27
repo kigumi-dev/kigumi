@@ -13,25 +13,25 @@ fn keep(b: Buf) -> Bool {
     true
 }
 
-noalloc fn W.refill(move self, fresh: Buf, put: fn(Buf) -> Bool) -> W {
+fn W.refill(move self, fresh: Buf, put: fn(Buf) -> Bool) -> W {
     let ok = put(move self.h)
     self.h = fresh
     self
 }
 
-noalloc fn relay(a: Buf, b: Buf, put: fn(Buf) -> Bool) -> Buf {
+fn relay(a: Buf, b: Buf, put: fn(Buf) -> Bool) -> Buf {
     let mut x = a
     let ok = put(x)
     x = b
     x
 }
 
-noalloc fn W.rechain(move self, g: fn(Buf) -> Buf) -> W {
+fn W.rechain(move self, g: fn(Buf) -> Buf) -> W {
     self.h = g(move self.h)
     self
 }
 
-noalloc fn chain(a: Buf, g: fn(Buf) -> Buf) -> Buf {
+fn chain(a: Buf, g: fn(Buf) -> Buf) -> Buf {
     let mut x = a
     x = g(x)
     x

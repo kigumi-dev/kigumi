@@ -71,7 +71,9 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 			}
 			c.info.Uses[n] = fld
 			c.placeOf(n)
-			return c.fieldType(recv, fld)
+			t := c.fieldType(recv, fld)
+			c.dropMemberBase(base, recv, fld, t)
+			return t
 		}
 	}
 	if set := c.memberSetHere(recv, name); set != 0 {

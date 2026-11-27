@@ -20,6 +20,11 @@ func (c *checker) synthFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
 	}
 	c.info.Calls[n] = CallInfo{Kind: CallFallback, Callee: witness}
 	c.reservePayloadTake(lhs, l, v)
+	// On the miss path MIR extracts the failure payload and drops it when no
+	// arm parameter binds it; the hit payload moves out to the result.
+	if r != 0 && r != TyUnit && c.t.Kind(rhs) != syntax.Lambda {
+		c.dropTemporary(lhs, r)
+	}
 	c.touched = append(c.touched, n)
 	result := v
 	if want != 0 {

@@ -97,6 +97,9 @@ func (e *emitter) storeGlobal(sb *strings.Builder, ent sem.EntityID, v string) {
 		ct := e.cType(typ)
 		raw := e.unbox(sb, v, typ, ct)
 		fmt.Fprintf(sb, "  store %s %s, ptr @%s\n", ct, raw, e.r.StaticSymbolOf(ent))
+		// OpGlobalSet consumes its argument box (BoxConsumed), so this path
+		// owns v just as the direct-static one does and must release it.
+		e.irb(sb).Call(rtRelease, vptr(v))
 		return
 	}
 	old := e.newTmp()
@@ -128,8 +131,8 @@ func cLiteralText(lit sem.Literal, ct string) string {
 		}
 		return "0"
 	}
-	if lit.Int.IsInt64() {
-		return lit.Int.String()
-	}
-	return fmt.Sprintf("%d", int64(lit.Int.Uint64()))
+	// LLVM IR integers are arbitrary precision, so a u128/i128 initializer
+	// must be printed in full: truncating to 64 bits silently zeroes a wide
+	// export(C) static while the VM keeps the original value.
+	return lit.Int.String()
 }

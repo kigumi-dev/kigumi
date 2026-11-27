@@ -1,12 +1,20 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"slices"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // ComptimeSite is a `comptime { ... }` block.
 type ComptimeSite struct {
 	File FileID
 	Node syntax.NodeID
 	Fn   EntityID
+	// Consts are the const generic parameters of Fn the block reads, in the
+	// order it first reads them: their values are compile-time arguments of
+	// the block's own function, one per instantiation.
+	Consts []EntityID
 }
 
 func (c *checker) synthComptimeBlock(n, inner syntax.NodeID) TypeID {
@@ -18,6 +26,10 @@ func (c *checker) synthComptimeBlock(n, inner syntax.NodeID) TypeID {
 		c.errAt(n, cComptimeResultType, c.r.TypeString(c.vars.settleLiterals(t)))
 	}
 	block := c.t.Span(inner)
+	// A block in a lambda is lowered as part of the closure, which captures
+	// the const parameter as an ordinary runtime local again.
+	inLambda := len(c.lambdas) > 0
+	var consts []EntityID
 	c.walkNodes(inner, func(id syntax.NodeID) {
 		ent := c.info.Uses[id]
 		if ent == 0 {
@@ -28,11 +40,73 @@ func (c *checker) synthComptimeBlock(n, inner syntax.NodeID) TypeID {
 			return
 		}
 		if def := c.t.Span(e.Node); e.File != c.f || def.Start < block.Start || def.End > block.End {
+			// A const generic parameter is a compile-time constant, so its
+			// value travels into the block's function as an argument.
+			if !inLambda {
+				if p, ok := c.r.comptimeConstParam(c.fn, ent); ok {
+					if !slices.Contains(consts, p) {
+						consts = append(consts, p)
+					}
+					return
+				}
+			}
 			c.errAt(id, cComptimeRuntimeLocal, e.Name)
 		}
 	})
-	c.r.Comptime = append(c.r.Comptime, ComptimeSite{File: c.f, Node: n, Fn: c.fn})
+	c.r.Comptime = append(c.r.Comptime, ComptimeSite{File: c.f, Node: n, Fn: c.fn, Consts: consts})
 	return t
+}
+
+// comptimeConstParam reports the const generic parameter fn's hidden local l
+// carries. Only a block in fn's own body may read it: a closure's copy is a
+// captured runtime local again.
+func (r *Result) comptimeConstParam(fn, l EntityID) (EntityID, bool) {
+	if fn == 0 || l == 0 {
+		return 0, false
+	}
+	if e := r.Entities[l]; e.Kind != EntLocal || e.Parent != fn {
+		return 0, false
+	}
+	params := r.constParamsOf(fn)
+	locals := r.Fn(fn).ConstParams
+	for i, local := range locals {
+		if local == l && i < len(params) {
+			return params[i], true
+		}
+	}
+	return 0, false
+}
+
+// ConstParamLocal is the hidden local fn declares to carry param's value.
+func (r *Result) ConstParamLocal(fn, param EntityID) (EntityID, bool) {
+	params := r.constParamsOf(fn)
+	locals := r.Fn(fn).ConstParams
+	for i, p := range params {
+		if p == param && i < len(locals) {
+			return locals[i], true
+		}
+	}
+	return 0, false
+}
+
+// HasConstComptime reports whether fn's own body holds a comptime block that
+// reads a const generic parameter, so each instantiation must fold its own.
+func (r *Result) HasConstComptime(fn EntityID) bool {
+	if r.constComptime == nil {
+		r.constComptime = map[EntityID]bool{}
+	}
+	if v, ok := r.constComptime[fn]; ok {
+		return v
+	}
+	v := false
+	for _, site := range r.Comptime {
+		if site.Fn == fn && len(site.Consts) > 0 {
+			v = true
+			break
+		}
+	}
+	r.constComptime[fn] = v
+	return v
 }
 
 // leavesComptime reports whether a `?` or `await` at the current point would act on the comptime block itself.

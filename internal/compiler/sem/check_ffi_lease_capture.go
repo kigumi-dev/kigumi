@@ -76,6 +76,8 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 		v := t.View(n).AsWsCall()
 		callee, args = v.Callee().ID(), v.Args().AppendIDs(nil)
 	}
+	// Parentheses change no dispatch, so `(saved.push)(p)` carries what `saved.push(p)` does.
+	callee = t.Unparen(callee)
 	carries := false
 	if t.Kind(callee) == syntax.MemberExpr {
 		carries = w.mentions(t.View(callee).AsMember().Base().ID())

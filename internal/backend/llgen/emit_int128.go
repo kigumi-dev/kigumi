@@ -2,7 +2,10 @@ package llgen
 
 import "kigumi/internal/compiler/sem"
 
-// usesInt128 reports whether any emitted function holds a 128-bit integer, the one case the runtime needs its 128-bit support.
+// usesInt128 reports whether any emitted function or static holds a 128-bit
+// integer, the one case the runtime needs its 128-bit support. Statics count
+// because their literals are built in kg_init_immortals even when no function
+// local mentions the type.
 func (e *emitter) usesInt128() bool {
 	seen := map[sem.TypeID]bool{}
 	for _, f := range e.p.Funcs {
@@ -13,6 +16,12 @@ func (e *emitter) usesInt128() bool {
 			if e.holdsInt128(l.Type, seen) || e.holdsInt128(e.r.UnderlyingRepr(l.Type), seen) {
 				return true
 			}
+		}
+	}
+	for _, ent := range e.r.StaticEntities() {
+		t := e.r.Entity(ent).Type
+		if e.holdsInt128(t, seen) || e.holdsInt128(e.r.UnderlyingRepr(t), seen) {
+			return true
 		}
 	}
 	return false

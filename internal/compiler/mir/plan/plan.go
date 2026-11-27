@@ -63,7 +63,7 @@ func (p *planner) planFunc(f *midir.Func) *Plan {
 			if _, used := last[in.Dst]; !used {
 				last[in.Dst] = use{b, k}
 			}
-			if (in.Op == midir.OpBorrow || in.Op == midir.OpLendBox || in.Op == midir.OpNewCell && in.Lent) && len(in.Args) == 1 && isTemp(in.Args[0]) {
+			if (in.Op == midir.OpBorrow || in.Op == midir.OpLendBox || in.Op == midir.OpNewCell && in.Lent || in.Op == midir.OpUnboxDirect && in.Lent) && len(in.Args) == 1 && isTemp(in.Args[0]) {
 				borrowed[in.Dst] = in.Args[0]
 			}
 		}

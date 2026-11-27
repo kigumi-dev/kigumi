@@ -14,6 +14,7 @@ func (c *checker) synthMatch(n syntax.NodeID, want TypeID) TypeID {
 	var bodies []syntax.NodeID
 	var types []TypeID
 	entry := c.snapshotFacts()
+	base := entry
 	c.info.Narrow[n] = entry
 	place := c.factPlace(subject)
 	var excluded []NarrowFact
@@ -25,7 +26,7 @@ func (c *checker) synthMatch(n syntax.NodeID, want TypeID) TypeID {
 	for _, arm := range arms {
 		s := matchArm(c.t, arm)
 		saved := c.scope
-		c.facts = append(c.facts[:0], entry...)
+		c.facts = append(c.facts[:0], base...)
 		// The excluded facts are the same prefix every arm, so append them
 		// directly: addFacts would dedupe each of them against the whole list,
 		// making an N-arm match O(N³).
@@ -40,6 +41,7 @@ func (c *checker) synthMatch(n syntax.NodeID, want TypeID) TypeID {
 			gp, _ := c.condFacts(s.Guard)
 			c.branch--
 			c.addFacts(gp)
+			base = survivingFacts(base, c.facts)
 		} else {
 			for _, f := range neg {
 				if excludedSeen[f] {
@@ -64,7 +66,16 @@ func (c *checker) synthMatch(n syntax.NodeID, want TypeID) TypeID {
 		types = append(types, t)
 	}
 	c.onceEnd(once, false)
-	c.facts = entry
+	// A temporary scrutinee belongs to the arms' scope; MIR releases it after
+	// the pattern copies out what it binds, so the parts no binding takes drop
+	// here even though no local names them.
+	if c.pathMode(subject) == pathTemp {
+		st := c.scrutineeOf(scrutinee)
+		for _, arm := range arms {
+			c.dropUnboundPattern(matchArm(c.t, arm).Pattern, st)
+		}
+	}
+	c.facts = base
 	c.checkMatch(n, subject, c.scrutineeOf(scrutinee), arms)
 	if live > 0 && c.info.Matches[n].Exhaustive {
 		c.facts = joined
