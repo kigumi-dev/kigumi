@@ -14,6 +14,7 @@ print "pred=${files.isDir(dir).unwrap()} ${files.isFile(file).unwrap()}"
 let dev = files.stat(fs.Path.fromString("/dev/null").unwrap()).unwrap()
 print "dev=${dev.kind is fs.Kind.Other} ${dev.size}"
 print "mtime=${files.stat(file).unwrap().mtimeMillis > 0}"
+print "mtimeRem=${files.stat(file).unwrap().mtimeMillis % 1000}"
 print "missing=${files.stat(fs.Path.fromString("/tmp/kigumi-std-fs-stat-nope").unwrap()) is Err(_)}"
 files.remove(file).unwrap()
 files.removeDir(dir).unwrap()
@@ -23,4 +24,5 @@ file=true 3
 pred=true true
 dev=true 0
 mtime=true
+mtimeRem=0
 missing=true

@@ -124,7 +124,9 @@ func (m *Machine) registerFileReads() {
 		stat := m.r.Types.Node(m.resultPayload(fn)).Ent
 		k := mkVariant(m.variantOf(m.lookup("std/fs", "Kind"), kind), nil)
 		mode := int64(info.Mode().Perm())
-		mtime := info.ModTime().UnixMilli()
+		// The hosted runtime truncates st_mtime to seconds and multiplies it;
+		// report the same value so a program sees one precision on both engines.
+		mtime := info.ModTime().Unix() * 1000
 		return m.ok(mkRecord(stat, []*obj{k, mkInt(size, m.numKind(sem.TyI64)), mkInt(mode, 32), mkInt(mtime, 64)}))
 	}
 	h["fs.Files.rename"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
