@@ -34,10 +34,12 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 	}
 	var input io.Reader = bytes.NewReader(nil)
 	var upstream *os.File
+	ownedInput := false
 	var runs []*stageRun
 	for _, st := range p.Stages {
 		if st.Filter != nil {
 			upstream = nil
+			owned := ownedInput
 			pr, pw := io.Pipe()
 			fin := input
 			done := make(chan error, 1)
@@ -45,10 +47,17 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 			go func() {
 				err := f(fin, pw)
 				pw.CloseWithError(err)
+				// The filter has stopped reading its upstream; release the
+				// descriptor so a producer blocked on a full pipe wakes up
+				// instead of deadlocking the whole pipeline.
+				if owned {
+					closeReader(fin)
+				}
 				done <- err
 			}()
 			runs = append(runs, &stageRun{done: done, out: pr})
 			input = pr
+			ownedInput = true
 			continue
 		}
 		if len(st.Argv) == 0 {
@@ -69,8 +78,30 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 			closeAll(opened)
 			return abortPlan(runs, rerr)
 		}
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = asReader(fds[0]), asWriter(fds[1]), asWriter(fds[2])
+		// A redirect can take stdin away from the pipeline. Nothing will read
+		// this stage's input then, so close it now or the upstream stage
+		// blocks forever on a pipe with no reader.
+		if ownedInput && any(input) != fds[0] {
+			closeReader(input)
+			ownedInput = false
+			if upstream != nil {
+				upstream.Close()
+				upstream = nil
+			}
+		}
+		stdin, pump, perr := stageStdin(fds[0], ownedInput && any(input) == fds[0])
+		if perr != nil {
+			pr.Close()
+			pw.Close()
+			closeAll(opened)
+			return abortPlan(runs, perr)
+		}
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, asWriter(fds[1]), asWriter(fds[2])
 		serr := cmd.Start()
+		if pump != nil {
+			pump.Close()
+		}
+		ownedInput = false
 		pw.Close()
 		closeAll(opened)
 		// The child has its own descriptor now. Holding a second reader on the
@@ -102,7 +133,7 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 			statuses = append(statuses, code)
 			continue
 		}
-		if ferr := <-r.done; ferr != nil && rerr == nil {
+		if ferr := <-r.done; ferr != nil && !errors.Is(ferr, io.ErrClosedPipe) && rerr == nil {
 			rerr = ferr
 		}
 		statuses = append(statuses, 0)
@@ -126,6 +157,46 @@ func closeStageOutputs(runs []*stageRun) {
 			r.out.Close()
 			r.out = nil
 		}
+	}
+}
+
+// stageStdin gives an external stage its stdin. A reader that is already a
+// file is handed over directly, but a pipe from an in-process filter is not a
+// descriptor: os/exec would copy from it in a goroutine that stops at EPIPE
+// without closing the source, leaving the filter blocked on a full pipe after
+// a downstream command like `head -c 1` exits. Pump it through a fresh OS pipe
+// instead; closeSource says the runner owns the reader and must close it when
+// the pump stops, which is what unblocks the filter. The returned file is the
+// parent's copy of the child's stdin and must be closed once the child has
+// started.
+func stageStdin(v any, closeSource bool) (io.Reader, *os.File, error) {
+	if f, ok := v.(*os.File); ok {
+		return f, nil, nil
+	}
+	c, ok := v.(io.Closer)
+	r := asReader(v)
+	if !ok || r == nil {
+		return r, nil, nil
+	}
+	pr, pw, err := os.Pipe()
+	if err != nil {
+		return nil, nil, err
+	}
+	go func() {
+		_, _ = io.Copy(pw, r)
+		pw.Close()
+		if closeSource {
+			c.Close()
+		}
+	}()
+	return pr, pr, nil
+}
+
+// closeReader releases a pipeline reader if it has a descriptor, so an
+// upstream stage sees its pipe close instead of blocking on it.
+func closeReader(r io.Reader) {
+	if c, ok := r.(io.Closer); ok {
+		c.Close()
 	}
 }
 
@@ -162,18 +233,24 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 	stdout, stderr = inheritWriter(stdout, &streamMu), inheritWriter(stderr, &streamMu)
 	input := stdin
 	var upstream *os.File
+	ownedInput := false
 	var runs []*stageRun
 	last := len(p.Stages) - 1
 	for i, st := range p.Stages {
 		final := i == last
 		if st.Filter != nil {
 			upstream = nil
+			owned := ownedInput
 			fin := input
 			f := st.Filter
 			done := make(chan error, 1)
 			if final {
 				go func() {
-					done <- f(fin, stdout)
+					ferr := f(fin, stdout)
+					if owned {
+						closeReader(fin)
+					}
+					done <- ferr
 				}()
 				runs = append(runs, &stageRun{done: done})
 				continue
@@ -182,10 +259,14 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 			go func() {
 				ferr := f(fin, pw)
 				pw.CloseWithError(ferr)
+				if owned {
+					closeReader(fin)
+				}
 				done <- ferr
 			}()
 			runs = append(runs, &stageRun{done: done, out: pr})
 			input = pr
+			ownedInput = true
 			continue
 		}
 		if len(st.Argv) == 0 {
@@ -215,8 +296,33 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 			closeAll(opened)
 			return nil, abortRunHere(runs, rerr)
 		}
-		cmd.Stdin, cmd.Stdout, cmd.Stderr = asReader(fds[0]), asWriter(fds[1]), asWriter(fds[2])
+		// As in Run: a redirect can take stdin away from the pipeline, so
+		// release the input this stage will never read.
+		if ownedInput && any(input) != fds[0] {
+			closeReader(input)
+			ownedInput = false
+			if upstream != nil {
+				upstream.Close()
+				upstream = nil
+			}
+		}
+		stdin, pump, perr := stageStdin(fds[0], ownedInput && any(input) == fds[0])
+		if perr != nil {
+			if pw != nil {
+				pw.Close()
+			}
+			if pr != nil {
+				pr.Close()
+			}
+			closeAll(opened)
+			return nil, abortRunHere(runs, perr)
+		}
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, asWriter(fds[1]), asWriter(fds[2])
 		serr := cmd.Start()
+		if pump != nil {
+			pump.Close()
+		}
+		ownedInput = false
 		if pw != nil {
 			pw.Close()
 		}
@@ -235,6 +341,7 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 		runs = append(runs, &stageRun{cmd: cmd, out: pr})
 		if !final {
 			input, upstream = pr, pr
+			ownedInput = true
 		}
 	}
 	for _, r := range runs {
@@ -249,7 +356,7 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 			statuses = append(statuses, code)
 			continue
 		}
-		if ferr := <-r.done; ferr != nil && err == nil {
+		if ferr := <-r.done; ferr != nil && !errors.Is(ferr, io.ErrClosedPipe) && err == nil {
 			err = ferr
 		}
 		statuses = append(statuses, 0)

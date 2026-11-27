@@ -61,7 +61,7 @@ func (m *Machine) registerHost() {
 	h["os.Host.chdir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		target := m.resolvePath(string(deref(a[1]).str()))
 		if err := os.Chdir(target); err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		if wd, err := os.Getwd(); err == nil {
 			m.setMachineCwd(wd)
@@ -75,20 +75,20 @@ func (m *Machine) registerHost() {
 	}
 	h["os.Host.setEnv"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Setenv(string(deref(a[1]).str()), string(deref(a[2]).str())); err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
 	h["os.Host.unsetEnv"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Unsetenv(string(deref(a[1]).str())); err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
 	h["os.Stdin.readAll"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		out, err := m.stdinAll()
 		if err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		if !utf8.Valid(out) {
 			return m.errMsg("invalid UTF-8")
@@ -98,7 +98,7 @@ func (m *Machine) registerHost() {
 	h["os.Stdin.readLine"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		line, err := m.stdinLine()
 		if err != nil && err != io.EOF {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		if line == "" {
 			return m.ok(m.none())
@@ -113,7 +113,7 @@ func (m *Machine) registerHost() {
 	h["os.Stdout.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		n, err := m.writeOut(deref(a[1]).str())
 		if err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		return m.ok(mkInt(int64(n), m.numKind(sem.TyUsize)))
 	}
@@ -121,7 +121,7 @@ func (m *Machine) registerHost() {
 	h["os.Stderr.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		n, err := m.writeErr(deref(a[1]).str())
 		if err != nil {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		return m.ok(mkInt(int64(n), m.numKind(sem.TyUsize)))
 	}
@@ -143,7 +143,7 @@ func (m *Machine) registerHost() {
 		buf := make([]byte, want)
 		got, err := m.stdinRead(buf)
 		if err != nil && err != io.EOF {
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		arr := deref(a[1])
 		for _, b := range buf[:got] {
@@ -155,9 +155,9 @@ func (m *Machine) registerHost() {
 		b, err := m.readSome(deref(a[1]).i)
 		if err != nil {
 			if err == io.EOF {
-				return m.errMsg("stdin is closed")
+				return m.cErrorCode(0, "stdin is closed")
 			}
-			return m.errMsg(err.Error())
+			return m.cError(err)
 		}
 		return m.ok(mkBytes(b))
 	}

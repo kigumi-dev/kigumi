@@ -12,7 +12,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"kigumi/internal/compiler/syntax"
@@ -88,8 +87,8 @@ func applyRedirects(fds *fdTable, redirs []Redirect, dir string) ([]*os.File, er
 			return opened, fmt.Errorf("only file descriptors 0, 1 and 2 can be redirected, got %d", r.Fd)
 		}
 		if r.Op == syntax.RedirDupIn || r.Op == syntax.RedirDupOut {
-			n, err := strconv.Atoi(r.Target)
-			if err != nil || n < 0 || n >= len(fds) {
+			n, ok := parseFdTarget(r.Target)
+			if !ok || n >= len(fds) {
 				return opened, fmt.Errorf("`%s` is not a file descriptor that can be duplicated", r.Target)
 			}
 			fds[r.Fd] = fds[n]
@@ -106,6 +105,28 @@ func applyRedirects(fds *fdTable, redirs []Redirect, dir string) ([]*os.File, er
 		fds[r.Fd] = f
 	}
 	return opened, nil
+}
+
+// parseFdTarget reads a `>&` target like the native runner's parseFd: one or
+// more ASCII digits and nothing else. strconv.Atoi would also accept a sign, so
+// `2>&+1` has to stay rejected on both engines. The value stops growing once it
+// reaches 3, past every descriptor the table can hold, which keeps a long run
+// of digits from overflowing.
+func parseFdTarget(s string) (int, bool) {
+	if s == "" {
+		return 0, false
+	}
+	n := 0
+	for i := range len(s) {
+		if s[i] < '0' || s[i] > '9' {
+			return 0, false
+		}
+		n = n*10 + int(s[i]-'0')
+		if n >= 3 {
+			return n, true
+		}
+	}
+	return n, true
 }
 
 func openRedirect(r Redirect, dir string) (*os.File, error) {

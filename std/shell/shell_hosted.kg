@@ -48,8 +48,8 @@ pub fn capture(plan: Plan, sh: Shell) -> Captured! {
 /// returns the exit statuses; fails when a command cannot start.
 pub fn run(plan: Plan, sh: Shell) -> PipelineResult! {
     let r = runPlan(&plan)?
-    writeAll(1, r.stdout)
-    writeAll(2, r.stderr)
+    _ = writeAll(1, r.stdout)
+    _ = writeAll(2, r.stderr)
     PipelineResult { statuses: move r.statuses }
 }
 
@@ -178,7 +178,7 @@ pub fn runHere(plan: Plan, sh: Shell) -> PipelineResult! {
     PipelineResult { statuses: statuses }
 }
 
-fn writeAll(fd: i32, data: Bytes) {
+fn writeAll(fd: i32, data: Bytes) -> Bool {
     let n = data.len()
     let mut off: usize = 0
     for off < n {
@@ -189,10 +189,11 @@ fn writeAll(fd: i32, data: Bytes) {
             if w < 0 && ffi.errno() == platform.eintr() {
                 continue
             }
-            return
+            return false
         }
         off = off + (w.toUsize() || 0)
     }
+    true
 }
 
 fn readAll(fd: i32) -> Bytes {
@@ -296,6 +297,9 @@ fn parseFd(text: String) -> Int? {
             return None
         }
         n = n * 10 + (d - 48)
+        if n > 2 {
+            return Some(n)
+        }
     }
     Some(n)
 }
@@ -315,13 +319,13 @@ fn hasNul(b: Bytes) -> Bool {
 fn applyRedirs(redirs: &Array[ProcessRedir], statusfd: i32) -> Bool {
     let flags = platform.openFlags()
     for r in redirs {
-        if r.fd < 0 {
-            report(statusfd, "invalid redirect file descriptor")
+        if r.fd < 0 || r.fd > 2 {
+            report(statusfd, "only file descriptors 0, 1 and 2 can be redirected, got ${r.fd}")
             return false
         }
         if r.op == 4 || r.op == 5 {
             let n = parseFd(String.fromBytes(r.target) || "") || -1
-            if n < 0 || unsafe {
+            if n < 0 || n > 2 || unsafe {
                 dup2(n.toI32() || -1, r.fd.toI32() || -1)
             } < 0 {
                 report(statusfd, "`${os.OsString.fromUnixBytes(r.target).toStringLossy()}` is not a file descriptor that can be duplicated")
@@ -372,7 +376,7 @@ fn applyRedirs(redirs: &Array[ProcessRedir], statusfd: i32) -> Bool {
 }
 
 fn report(statusfd: i32, message: String) {
-    writeAll(statusfd, message.toBytes())
+    _ = writeAll(statusfd, message.toBytes())
 }
 
 fn dupOnto(from: i32, to: i32, what: String, statusfd: i32) -> Bool {
@@ -519,7 +523,7 @@ fn runGrep(pattern: &String, statusfd: i32) -> Never {
         }
         start = end + 1
     }
-    writeAll(1, Bytes.fromArray(&out))
+    _ = writeAll(1, Bytes.fromArray(&out))
     unsafe {
         _exit(0)
     }
@@ -548,7 +552,13 @@ fn writeTee(path: &String, append: Bool, data: Bytes, statusfd: i32) -> Bool {
         report(statusfd, "cannot open ${path}: ${ffi.errorText(ffi.errno())}")
         return false
     }
-    writeAll(fd, data)
+    if !writeAll(fd, data) {
+        report(statusfd, "cannot write ${path}: ${ffi.errorText(ffi.errno())}")
+        _ = unsafe {
+            close(fd)
+        }
+        return false
+    }
     _ = unsafe {
         close(fd)
     }
@@ -564,10 +574,10 @@ fn runFilter(f: &Filter, statusfd: i32) -> Never {
                     _exit(1)
                 }
             }
-            writeAll(1, input)
+            _ = writeAll(1, input)
         }
         other -> {
-            writeAll(1, filterBytes(other, input))
+            _ = writeAll(1, filterBytes(other, input))
         }
     }
     _ = unsafe {

@@ -59,7 +59,7 @@ func (m *Machine) registerFileReads() {
 		case bad != "":
 			return m.cErrorMsg(bad)
 		case !utf8.Valid(b):
-			return m.cErrorMsg("invalid UTF-8")
+			return m.errMsg("invalid UTF-8")
 		}
 		return m.ok(mkStr(b))
 	}
