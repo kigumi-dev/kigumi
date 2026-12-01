@@ -300,3 +300,71 @@ export(C) {
 		t.Errorf("the valid declaration was dropped too:\n%s", h.Text)
 	}
 }
+
+// TestEmitCHeaderVariadicWithoutNamedParameter pins that a C `...` with no
+// preceding parameter is reported and dropped: C before C23 cannot spell an
+// ellipsis-only prototype, so emitting `f(...)` would be invalid C.
+func TestEmitCHeaderVariadicWithoutNamedParameter(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    fn kg_log(...) -> Void
+    fn kg_emit(fmt: *const u8, ...) -> i32
+    fn kg_reg(cb: extern(C) fn(...) -> Void) -> Void
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	codes := map[string]int{}
+	for _, d := range h.Diagnostics {
+		codes[d.Code]++
+	}
+	if codes[schema.DiagCHeaderVariadicAlone] != 1 || codes[schema.DiagCHeaderUnsupportedType] != 1 {
+		t.Fatalf("want one variadic-alone and one unsupported-type diagnostic, got %+v", h.Diagnostics)
+	}
+	for _, d := range h.Diagnostics {
+		if d.Source == "" {
+			t.Errorf("a diagnostic must name the declaration it dropped")
+		}
+	}
+	for _, dropped := range []string{"kg_log(", "kg_reg("} {
+		if strings.Contains(h.Text, dropped) {
+			t.Errorf("emitted the unrepresentable %s prototype:\n%s", dropped, h.Text)
+		}
+	}
+	if !strings.Contains(h.Text, "int32_t kg_emit(const uint8_t *fmt, ...);") {
+		t.Errorf("the representable variadic prototype was dropped too:\n%s", h.Text)
+	}
+}
+
+// TestEmitCHeaderPointerToPointerConst pins the inner qualifier of a
+// pointer-to-pointer: `*const *const u8` is a pointer to a const pointer to
+// const data, so the inner pointer keeps its own `const`.
+func TestEmitCHeaderPointerToPointerConst(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    fn touch(p: *const *const u8) -> Void
+    fn touchmut(p: *mut *mut u8) -> Void
+    fn touchmix(p: *const *mut u8) -> Void
+    fn get() -> *const *const u8
+}
+pub type Cfg layout(C) = {
+    pub data *const *const u8
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{
+		"void touch(const uint8_t *const *p);",
+		"void touchmut(uint8_t **p);",
+		"void touchmix(uint8_t *const *p);",
+		"const uint8_t *const * get(void);",
+		"const uint8_t *const *data;",
+	} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}

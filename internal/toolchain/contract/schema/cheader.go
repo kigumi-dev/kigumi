@@ -29,6 +29,7 @@ const (
 	DiagCHeaderCycle           = "header-cycle"
 	DiagCHeaderEmptyRecord     = "header-empty-record"
 	DiagCHeaderReservedName    = "header-reserved-name"
+	DiagCHeaderVariadicAlone   = "header-variadic-alone"
 )
 
 // CHeaderOptions configures EmitCHeader.
@@ -299,6 +300,10 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C function", symbol)
 		return "", "", false
 	}
+	if d.ABI.Variadic && len(d.Params) == 0 {
+		w.report(DiagCHeaderVariadicAlone, d, "`%s` is variadic with no named parameter, which C cannot declare", d.Name)
+		return "", "", false
+	}
 	var params []string
 	for i, p := range d.Params {
 		name := p.Name
@@ -518,8 +523,15 @@ func (w *headerWriter) typeName(tr *TypeRef, depth int) (string, bool) {
 				return "", false
 			}
 		}
-		if !tr.Mutable && !strings.HasSuffix(base, "*") {
-			base = "const " + base
+		if !tr.Mutable {
+			if elem != nil && elem.Kind == TRPointer {
+				// The pointee is the inner pointer itself: qualify that
+				// pointer rather than the base type it points at.
+				return base + "const *", true
+			}
+			if !strings.HasSuffix(base, "*") {
+				base = "const " + base
+			}
 		}
 		if strings.HasSuffix(base, "*") {
 			return base + "*", true
@@ -575,6 +587,11 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 		if elem != nil && elem.Kind == TRNamed && elem.WellKnown == WKFixedArray {
 			ptr = "(" + ptr + ")"
 		}
+		if !tr.Mutable && elem != nil && elem.Kind == TRPointer {
+			// The pointee is the inner pointer itself, so its qualifier
+			// belongs directly before the outer `*`, not on the base type.
+			ptr = "const " + ptr
+		}
 		inner, ok := w.declType(tr.Elem, ptr, depth+1)
 		if !ok {
 			return "", false
@@ -602,6 +619,9 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 
 // fnPointer renders a C function pointer: `ret (*name)(params)`.
 func (w *headerWriter) fnPointer(tr *TypeRef, name string, depth int) (string, bool) {
+	if tr.Variadic && len(tr.Params) == 0 {
+		return "", false
+	}
 	ret := "void"
 	if tr.Elem != nil {
 		text, ok := w.typeName(tr.Elem, depth+1)
