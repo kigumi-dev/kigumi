@@ -146,7 +146,9 @@ func (m *Machine) registerFileReads() {
 			return m.cErrorMsg(shell.OSErrText(err))
 		}
 		if info.IsDir() {
-			return m.cErrorMsg(shell.OSErrText(syscall.EISDIR))
+			// Native's size is fopen + fseek(SEEK_END), which reports EINVAL
+			// for a directory; match it instead of EISDIR.
+			return m.cErrorMsg(shell.OSErrText(syscall.EINVAL))
 		}
 		return m.ok(mkInt(info.Size(), m.numKind(sem.TyI64)))
 	}

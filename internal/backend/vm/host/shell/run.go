@@ -6,10 +6,47 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
 )
+
+// execvpDefaultPath is the search path execvp uses when the environment has
+// no PATH at all: glibc's confstr(_CS_PATH). A PATH that is set but empty is
+// not this case, and searches only the current directory, as execvp does.
+const execvpDefaultPath = "/bin:/usr/bin"
+
+// execCommand builds a stage's command with execvp's argv[0] rules. Go's
+// exec.Command searches PATH only, so an unset PATH makes it fail with ENOENT
+// where native's execvp still finds the program in the default path.
+func execCommand(argv []string) *exec.Cmd {
+	if program, ok := defaultPathProgram(argv[0]); ok {
+		return exec.Command(program, argv[1:]...)
+	}
+	return exec.Command(argv[0], argv[1:]...)
+}
+
+// defaultPathProgram resolves name in execvp's default path, only when the
+// environment has no PATH; ok is false when PATH is set or the lookup finds
+// no executable, leaving exec.Command to report ENOENT as native would.
+func defaultPathProgram(name string) (string, bool) {
+	if strings.ContainsRune(name, '/') {
+		return "", false
+	}
+	if _, set := os.LookupEnv("PATH"); set {
+		return "", false
+	}
+	for _, dir := range strings.Split(execvpDefaultPath, ":") {
+		path := filepath.Join(dir, name)
+		info, err := os.Stat(path)
+		if err != nil || info.IsDir() || info.Mode().Perm()&0o111 == 0 {
+			continue
+		}
+		return path, true
+	}
+	return "", false
+}
 
 // stageRun tracks one running pipeline stage so a startup failure can stop
 // and reap every stage already started, in the same order they ran in.
@@ -63,7 +100,7 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 		if len(st.Argv) == 0 {
 			continue
 		}
-		cmd := exec.Command(st.Argv[0], st.Argv[1:]...)
+		cmd := execCommand(st.Argv)
 		cmd.Dir = cwd
 		var stderrBuf bytes.Buffer
 		pr, pw, perr := os.Pipe()
@@ -272,7 +309,7 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 		if len(st.Argv) == 0 {
 			continue
 		}
-		cmd := exec.Command(st.Argv[0], st.Argv[1:]...)
+		cmd := execCommand(st.Argv)
 		cmd.Dir = cwd
 		var pr, pw *os.File
 		out := any(stdout)

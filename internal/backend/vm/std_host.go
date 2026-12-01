@@ -71,7 +71,14 @@ func (m *Machine) registerHost() {
 		return m.ok(unitObj)
 	}
 	h["os.Host.cwd"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return mkStr([]byte(utf8Lossy(m.machineCwd())))
+		dir := m.machineCwd()
+		// getcwd fails once the directory is gone, and native then reports "";
+		// answering the cached path would claim a directory that no longer
+		// exists.
+		if info, err := os.Stat(dir); dir != "" && (err != nil || !info.IsDir()) {
+			return mkStr(nil)
+		}
+		return mkStr([]byte(utf8Lossy(dir)))
 	}
 	h["os.Host.setEnv"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Setenv(string(deref(a[1]).str()), string(deref(a[2]).str())); err != nil {

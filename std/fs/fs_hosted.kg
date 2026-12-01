@@ -445,6 +445,16 @@ pub fn Files.rename(self, from: Path, to: Path) -> Void! {
 
 /// Size of the regular file at path in bytes.
 pub fn Files.size(self, path: Path) -> i64! {
+    // fopen accepts a directory on some file systems and fseek then reports
+    // EINVAL or even a size, depending on the file system; reject it up front
+    // so native always answers as the VM does.
+    let st = self.stat(path)?
+    if st.kind is Kind.Directory {
+        fail ffi.CError {
+            code: 22
+            text: ffi.errorText(22)
+        }
+    }
     let mut file = self.open(path)?
     if unsafe {
         fseek(file.f, 0, 2)

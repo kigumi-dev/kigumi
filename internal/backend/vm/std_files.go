@@ -148,7 +148,9 @@ func (m *Machine) registerFiles() {
 		return m.fileRecord(fn, writableFile(fh))
 	}
 	h["fs.Files.append"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		fh, err := os.OpenFile(m.resolvePath(pathText(a[1])), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		// Like create: 0666 before the umask, which is what native's fopen("a")
+		// asks for. A fixed 0644 ignored a umask that keeps group/other write.
+		fh, err := os.OpenFile(m.resolvePath(pathText(a[1])), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o666)
 		if err != nil {
 			return m.cError(err)
 		}
