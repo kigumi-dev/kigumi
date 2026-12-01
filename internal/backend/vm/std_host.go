@@ -186,6 +186,11 @@ func (m *Machine) stdinSource() io.Reader {
 	return m.sh.stdinSrc
 }
 
+func (m *Machine) pathSet() bool {
+	_, ok := os.LookupEnv("PATH")
+	return ok
+}
+
 func (m *Machine) resolvePath(p string) string {
 	cwd := m.machineCwd()
 	if p == "" || cwd == "" || strings.HasPrefix(p, "/") {

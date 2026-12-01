@@ -145,7 +145,7 @@ func (m *Machine) registerShell() {
 		if problem != "" {
 			return m.errMsg(problem)
 		}
-		out, errOut, _, err := shell.Run(plan, m.machineCwd())
+		out, errOut, _, err := shell.RunWithPath(plan, m.machineCwd(), m.pathSet())
 		if err != nil {
 			return m.errMsg(err.Error())
 		}
@@ -157,7 +157,7 @@ func (m *Machine) registerShell() {
 		if problem != "" {
 			return m.errMsg(problem)
 		}
-		out, errOut, statuses, err := shell.Run(plan, m.machineCwd())
+		out, errOut, statuses, err := shell.RunWithPath(plan, m.machineCwd(), m.pathSet())
 		if err != nil {
 			return m.errMsg(err.Error())
 		}
@@ -175,7 +175,7 @@ func (m *Machine) registerShell() {
 		if problem != "" {
 			return m.errMsg(problem)
 		}
-		statuses, err := shell.RunHere(plan, m.machineCwd(), m.opts.Stdin, m.out, m.err)
+		statuses, err := shell.RunHereWithPath(plan, m.machineCwd(), m.opts.Stdin, m.out, m.err, m.pathSet())
 		if err != nil {
 			return m.errMsg(err.Error())
 		}

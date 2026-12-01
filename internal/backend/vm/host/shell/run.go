@@ -20,8 +20,8 @@ const execvpDefaultPath = "/bin:/usr/bin"
 // execCommand builds a stage's command with execvp's argv[0] rules. Go's
 // exec.Command searches PATH only, so an unset PATH makes it fail with ENOENT
 // where native's execvp still finds the program in the default path.
-func execCommand(argv []string) *exec.Cmd {
-	if program, ok := defaultPathProgram(argv[0]); ok {
+func execCommand(argv []string, pathSet bool) *exec.Cmd {
+	if program, ok := defaultPathProgram(argv[0], pathSet); ok {
 		return exec.Command(program, argv[1:]...)
 	}
 	return exec.Command(argv[0], argv[1:]...)
@@ -30,11 +30,11 @@ func execCommand(argv []string) *exec.Cmd {
 // defaultPathProgram resolves name in execvp's default path, only when the
 // environment has no PATH; ok is false when PATH is set or the lookup finds
 // no executable, leaving exec.Command to report ENOENT as native would.
-func defaultPathProgram(name string) (string, bool) {
+func defaultPathProgram(name string, pathSet bool) (string, bool) {
 	if strings.ContainsRune(name, '/') {
 		return "", false
 	}
-	if _, set := os.LookupEnv("PATH"); set {
+	if pathSet {
 		return "", false
 	}
 	for _, dir := range strings.Split(execvpDefaultPath, ":") {
@@ -62,6 +62,10 @@ type stageRun struct {
 // order. A startup failure stops and reaps the stages already started
 // instead of leaking them.
 func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error) {
+	return RunWithPath(p, cwd, true)
+}
+
+func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, statuses []int, err error) {
 	for _, st := range p.Stages {
 		for _, a := range st.Argv {
 			if strings.IndexByte(a, 0) >= 0 {
@@ -100,7 +104,7 @@ func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error)
 		if len(st.Argv) == 0 {
 			continue
 		}
-		cmd := execCommand(st.Argv)
+		cmd := execCommand(st.Argv, pathSet)
 		cmd.Dir = cwd
 		var stderrBuf bytes.Buffer
 		pr, pw, perr := os.Pipe()
@@ -250,6 +254,10 @@ func closeAll(fs []*os.File) {
 // runner, and statuses come back in stage order. A startup failure stops
 // and reaps the stages already started.
 func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (statuses []int, err error) {
+	return RunHereWithPath(p, cwd, stdin, stdout, stderr, true)
+}
+
+func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer, pathSet bool) (statuses []int, err error) {
 	for _, st := range p.Stages {
 		for _, a := range st.Argv {
 			if strings.IndexByte(a, 0) >= 0 {
@@ -309,7 +317,7 @@ func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (st
 		if len(st.Argv) == 0 {
 			continue
 		}
-		cmd := execCommand(st.Argv)
+		cmd := execCommand(st.Argv, pathSet)
 		cmd.Dir = cwd
 		var pr, pw *os.File
 		out := any(stdout)

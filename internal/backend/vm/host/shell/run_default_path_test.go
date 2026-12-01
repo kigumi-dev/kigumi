@@ -30,12 +30,12 @@ func withoutPath(t *testing.T, fn func()) {
 // not report ENOENT for a command execvp would run.
 func TestRunFindsProgramWithUnsetPath(t *testing.T) {
 	withoutPath(t, func() {
-		if got, ok := defaultPathProgram("true"); !ok {
+		if got, ok := defaultPathProgram("true", false); !ok {
 			t.Fatalf("defaultPathProgram(true) did not resolve with PATH unset")
 		} else if _, err := os.Stat(got); err != nil {
 			t.Fatalf("defaultPathProgram(true) = %q: %v", got, err)
 		}
-		stdout, stderr, statuses, err := Run(&Plan{Stages: []Stage{{Argv: []string{"true"}}}}, t.TempDir())
+		stdout, stderr, statuses, err := RunWithPath(&Plan{Stages: []Stage{{Argv: []string{"true"}}}}, t.TempDir(), false)
 		if err != nil {
 			t.Fatalf("run true with PATH unset: %v", err)
 		}
@@ -50,7 +50,7 @@ func TestRunFindsProgramWithUnsetPath(t *testing.T) {
 // list, so the default path must not be consulted.
 func TestDefaultPathOnlyAppliesWhenPathUnset(t *testing.T) {
 	t.Setenv("PATH", "")
-	if got, ok := defaultPathProgram("true"); ok {
+	if got, ok := defaultPathProgram("true", true); ok {
 		t.Fatalf("defaultPathProgram(true) = %q with PATH set to empty", got)
 	}
 }
