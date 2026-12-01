@@ -19,3 +19,4 @@ error[E976]: `Vec[i8, 9223372036854775824]` cannot be a SIMD vector: it is 73786
   |
 5 |     print "${v.lane(0)}" //~ ERROR it is 73786976294838206592 bits
   |              ^^^^^^^^
+
