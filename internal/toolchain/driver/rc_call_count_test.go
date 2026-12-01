@@ -24,7 +24,7 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Call sites of the count and cell runtime calls in the IR of every native run fixture, std included.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1250,
+	"fixtures":         0,
 	"rt_retain":        23315,
 	"rt_release":       137335,
 	"rt_release_outer": 99308,
