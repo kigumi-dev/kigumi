@@ -14,12 +14,7 @@ import (
 
 // lineCommentIn reports a line comment in [from, to).
 func (p *printer) lineCommentIn(from, to uint32) bool {
-	for i := from; i < to && int(i) < len(p.t.Toks); i++ {
-		if p.t.Toks[i].Kind == token.Comment {
-			return true
-		}
-	}
-	return false
+	return existsIn(p.comments.line, from, to)
 }
 
 // inlineBlocks writes the pending block comments in the token gap [from, to)
@@ -27,12 +22,11 @@ func (p *printer) lineCommentIn(from, to uint32) bool {
 // lead adds a space before the first one and trail after the last, so callers
 // can splice them around their own separators.
 func (p *printer) inlineBlocks(from, to uint32, lead, trail bool) {
+	start := max(from, uint32(p.cm.next))
+	blocks := p.comments.block
 	n := 0
-	for i := int(max(from, uint32(p.cm.next))); i < int(to) && i < len(p.t.Toks); i++ {
-		tk := p.t.Toks[i]
-		if tk.Kind != token.BlockComment {
-			continue
-		}
+	for j := firstIn(blocks, start); j < len(blocks) && blocks[j] < to; j++ {
+		i := int(blocks[j])
 		if i > 0 && p.t.Toks[i-1].Kind == token.Newline {
 			break // an own-line block comment belongs on its own line
 		}
@@ -41,7 +35,7 @@ func (p *printer) inlineBlocks(from, to uint32, lead, trail bool) {
 		} else if n > 0 {
 			p.write(" ")
 		}
-		p.write(tk.Text(p.t.File.Src))
+		p.write(p.t.Toks[i].Text(p.t.File.Src))
 		p.cm.next = i + 1
 		n++
 	}
@@ -54,17 +48,7 @@ func (p *printer) inlineBlocks(from, to uint32, lead, trail bool) {
 // printer cannot keep inline: a line comment, or a block comment that starts
 // a line.
 func (p *printer) noteLineBreak(from, to uint32) bool {
-	for i := int(max(from, uint32(p.cm.next))); i < int(to) && i < len(p.t.Toks); i++ {
-		switch p.t.Toks[i].Kind {
-		case token.Comment:
-			return true
-		case token.BlockComment:
-			if i == 0 || p.t.Toks[i-1].Kind == token.Newline {
-				return true
-			}
-		}
-	}
-	return false
+	return existsIn(p.comments.line, from, to) || existsIn(p.comments.lineStartBlock, from, to)
 }
 
 // leadingInline writes the block comments that sit immediately before a node's
@@ -91,16 +75,13 @@ func (p *printer) trailingInline(id syntax.NodeID) {
 // inlineBlockIn reports a pending block comment in [from, to) that stays on
 // the line of the token before it.
 func (p *printer) inlineBlockIn(from, to uint32) bool {
-	for i := int(max(from, uint32(p.cm.next))); i < int(to) && i < len(p.t.Toks); i++ {
-		if p.t.Toks[i].Kind != token.BlockComment {
-			continue
-		}
-		if i > 0 && p.t.Toks[i-1].Kind == token.Newline {
-			return false
-		}
-		return true
+	blocks := p.comments.block
+	j := firstIn(blocks, max(from, uint32(p.cm.next)))
+	if j >= len(blocks) || blocks[j] >= to {
+		return false
 	}
-	return false
+	i := int(blocks[j])
+	return i == 0 || p.t.Toks[i-1].Kind != token.Newline
 }
 
 // openBraceComment keeps a comment that ended an opening brace's line beside

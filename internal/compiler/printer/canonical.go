@@ -11,6 +11,7 @@ import (
 func Print(t *syntax.Tree) string {
 	pr := &printer{t: t, cm: newComments(t)}
 	pr.indexDelimiters()
+	pr.indexComments()
 	pr.file(t.Root)
 	pr.flushComments(uint32(len(t.Toks)))
 	return pr.sb.String()
@@ -31,6 +32,13 @@ type printer struct {
 	chain   bool
 	eofIdx  int
 	closing []uint32
+	// depth[i] is the delimiter nesting before token i; openers[d] lists the
+	// open delimiters at depth d. Both back lastTok's O(log n) lookup.
+	depth   []uint32
+	openers [][]uint32
+	// comments holds comment token indices so the placement queries do not
+	// rescan token ranges from stale cursors.
+	comments commentIndex
 }
 
 // withIndent runs f and restores the indent (and chain state) afterwards, so

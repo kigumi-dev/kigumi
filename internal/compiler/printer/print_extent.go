@@ -48,12 +48,7 @@ func (p *printer) emptyBlock(id syntax.NodeID) {
 }
 
 func (p *printer) hasCommentBefore(limit uint32) bool {
-	for i := p.cm.next; i < int(limit) && i < len(p.t.Toks); i++ {
-		if k := p.t.Toks[i].Kind; k == token.Comment || k == token.BlockComment || k == token.DocComment {
-			return true
-		}
-	}
-	return false
+	return existsIn(p.comments.all, uint32(p.cm.next), limit)
 }
 
 // A node's span can stop before the closing delimiters of its last call or block.
@@ -70,20 +65,28 @@ func (p *printer) lastTok(s syntax.NodeID) uint32 {
 	for last > uint32(first) && (toks[last].Kind == token.Newline || toks[last].Kind.IsTrivia()) {
 		last--
 	}
-	depth := 0
-	for i := first; i < len(toks); i++ {
-		switch toks[i].Kind {
-		case token.LParen, token.LBracket, token.LBrace:
-			if close := p.closing[i]; close != 0 {
-				i = int(close)
-			} else {
-				depth++
-			}
-		case token.RParen, token.RBracket, token.RBrace:
-			depth--
+	// The node's own tokens end at last. When its span stopped inside a
+	// delimiter group, the answer is that group's closer: the enclosing
+	// opener at the node's starting depth. depth/openers make that an O(log n)
+	// lookup instead of a walk across the span from first.
+	base := p.depth[first]
+	after := p.depth[last]
+	switch toks[last].Kind {
+	case token.LParen, token.LBracket, token.LBrace:
+		after++
+	case token.RParen, token.RBracket, token.RBrace:
+		if after > 0 {
+			after--
 		}
-		if i >= int(last) && depth <= 0 {
-			return uint32(i)
+	}
+	if after <= base || int(base) >= len(p.openers) {
+		return last
+	}
+	list := p.openers[base]
+	j := sort.Search(len(list), func(i int) bool { return list[i] > last }) - 1
+	if j >= 0 {
+		if close := p.closing[list[j]]; close != 0 {
+			return close
 		}
 	}
 	return last
