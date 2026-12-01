@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "comment": "Deterministic SNP ID-block vectors. Generated from fixed keys; no hardware is involved and no vector marks an unverified structure as valid.",
+  "suites": [
+    {
+      "primitive": "snp-idblock",
+      "source": "Deterministic SNP ID block and ID auth with fixed P-384 keys, parsed by std/tee/sev",
+      "path": "snp_idblock.json"
+    }
+  ]
+}

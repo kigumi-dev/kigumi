@@ -1,6 +1,6 @@
 {
   "primitive": "snp-idblock",
-  "source": "Deterministic SNP ID block and ID auth with fixed P-384 keys, parsed by the merged std/cvm/snp surface",
+  "source": "Deterministic SNP ID block and ID auth with fixed P-384 keys, parsed by std/tee/sev",
   "vectors": [
     {
       "id": "valid",

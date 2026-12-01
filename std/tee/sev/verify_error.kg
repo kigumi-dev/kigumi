@@ -1,0 +1,15 @@
+/// Why verification or policy evaluation failed.
+pub type VerifyError =
+    | Snp(Error)
+    | PolicyRejected(String)
+    | NotVerifiable(String)
+    | Inconsistent(String)
+
+pub fn VerifyError.message(self) -> String {
+    match self {
+        Snp(error) -> "attest: ${error.message()}"
+        PolicyRejected(why) -> "attest: policy: ${why}"
+        NotVerifiable(why) -> "attest: unsupported: ${why}"
+        Inconsistent(why) -> "attest: forged ${why}"
+    }
+}

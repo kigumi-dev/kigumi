@@ -1,0 +1,91 @@
+/// The bytes a verifier is asked to establish. The report is mandatory; the
+/// ID block and its authentication structure are present only when the guest
+/// was launched with `ID_BLOCK_EN`.
+pub type Evidence = {
+    pub report Bytes
+    pub idBlock Bytes?
+    pub idAuth Bytes?
+}
+
+/// The checks applied after the evidence's integrity is established.
+///
+/// `nonce` and `measurement` are exact matches when present. `minimumTcb`
+/// compares each SVN byte of `CURRENT_TCB` with the same byte of the floor;
+/// the floor must use the report's CPU-family layout. `requireIdBlock`
+/// demands launch evidence even when the caller supplied none.
+pub type Policy = {
+    pub nonce Bytes?
+    pub measurement Bytes?
+    pub allowDebug Bool
+    pub allowSmt Bool
+    pub vmpl u32?
+    pub minimumTcb u64?
+    pub requireIdBlock Bool
+}
+
+/// The conservative default: an exact measurement, no debugging and no SMT,
+/// and launch ID evidence required.
+pub pure fn Policy.strict(measurement: Bytes) -> Policy {
+    Policy {
+        nonce: None
+        measurement: Some(measurement)
+        allowDebug: false
+        allowSmt: false
+        vmpl: None
+        minimumTcb: None
+        requireIdBlock: true
+    }
+}
+
+pure fn checkPolicy(report: &Report, policy: &Policy) -> Result[Void, VerifyError] {
+    match policy.nonce {
+        Some(nonce) -> {
+            if !report.reportDataEquals(nonce) {
+                fail PolicyRejected("REPORT_DATA does not match the expected nonce")
+            }
+        }
+        None -> {}
+    }
+    match policy.measurement {
+        Some(measurement) -> {
+            if !report.measurementEquals(measurement) {
+                fail PolicyRejected("MEASUREMENT does not match")
+            }
+        }
+        None -> {}
+    }
+    if !policy.allowDebug && report.policy.debugAllowed() {
+        fail PolicyRejected("debugging is enabled")
+    }
+    if !policy.allowSmt && report.policy.smtAllowed() {
+        fail PolicyRejected("SMT is enabled")
+    }
+    match policy.vmpl {
+        Some(expected) -> {
+            if report.vmpl != expected {
+                fail PolicyRejected("VMPL ${report.vmpl} is not ${expected}")
+            }
+        }
+        None -> {}
+    }
+    match policy.minimumTcb {
+        Some(floor) -> {
+            if !tcbMeetsFloor(report.currentTcb.raw, floor) {
+                fail PolicyRejected("CURRENT_TCB is below the required floor")
+            }
+        }
+        None -> {}
+    }
+    Ok(())
+}
+
+pure fn tcbMeetsFloor(current: u64, floor: u64) -> Bool {
+    let mut shift: usize = 0
+    for shift < 64 {
+        if ((current >> shift) & 255) < ((floor >> shift) & 255) {
+            return false
+        }
+        shift = shift + 8
+    }
+    true
+}

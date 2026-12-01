@@ -1,0 +1,13 @@
+/// Why verification or policy evaluation failed.
+pub type VerifyError =
+    | Cca(Error)
+    | PolicyRejected(String)
+    | NotVerifiable(String)
+
+pub fn VerifyError.message(self) -> String {
+    match self {
+        Cca(error) -> "attest: ${error.message()}"
+        PolicyRejected(why) -> "attest: policy: ${why}"
+        NotVerifiable(why) -> "attest: unsupported: ${why}"
+    }
+}

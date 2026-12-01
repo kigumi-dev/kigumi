@@ -1,0 +1,10 @@
+-- app/main/m.kg --
+import pkg from std/cvm/cca //~ ERROR package `std/cvm/cca` not found
+-- expect --
+error[E102]: package `std/cvm/cca` not found
+ --> app/main/m.kg:1:17
+  |
+1 | import pkg from std/cvm/cca //~ ERROR package `std/cvm/cca` not found
+  |                 ^^^^^^^^^^^
+  = help: `std/cvm/cca` moved to `std/tee/cca`
+

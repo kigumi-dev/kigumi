@@ -13,6 +13,9 @@ func (r *Result) packageNotFound(f FileID, t *syntax.Tree, s importSlots, path s
 			d = d.WithNote(r.loc(f, r.Files[f].span(s.Path)), "`"+path+"` is a separate module (it has its own mod.kg), so it is not a package of this one")
 			d.Help = append(d.Help, "add it as a dependency (`kigumi get`) and import it by its module name, or remove its mod.kg to make it a package of this module")
 		}
+		if to, moved := movedPackages[path]; moved {
+			d.Help = append(d.Help, "`"+path+"` moved to "+to)
+		}
 		r.emitDiag(f, d)
 	}
 	r.markImportFailed(f, t, s)

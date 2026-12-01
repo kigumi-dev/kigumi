@@ -1,0 +1,117 @@
+import sha512 from std/crypto/sha512
+
+/// The 64-byte value a guest places in TD REPORTDATA so that a report or
+/// quote is bound to a caller-chosen challenge.
+pub type ReportData = {
+    pub bytes Bytes
+}
+
+/// Bytes of a REPORTDATA value.
+pub const reportDataSize: usize = 64
+
+/// Wraps exactly 64 bytes; shorter or longer inputs are refused rather than
+/// padded, because padding would silently weaken the binding.
+pub pure fn ReportData.of(bytes: Bytes) -> Result[ReportData, VerifyError] {
+    if bytes.len() != reportDataSize {
+        fail verifyFailure(BadReportData, "report data must be ${reportDataSize} bytes, got ${bytes.len()}")
+    }
+    Ok(ReportData { bytes: bytes })
+}
+
+/// SHA-512 of a nonce, the usual way to fill 64 bytes from a shorter
+/// challenge. This is a convenience, not a protocol: callers that need a
+/// domain-separated construction pass the digest to `ReportData.of`.
+pub pure fn ReportData.fromNonce(nonce: Bytes) -> ReportData {
+    ReportData { bytes: sha512.sum(nonce) }
+}
+
+/// Which evidence produced the claims.
+pub type EvidenceKind =
+    | TdxReport
+    | TdxQuote
+    | SnpIdBlock
+
+/// The verifier's view of a TD. `authenticated` is true only when a quote
+/// signature was checked; a bare TDREPORT is consistent but unauthenticated.
+pub type Claims = {
+    pub kind EvidenceKind
+    pub authenticated Bool
+    pub debug Bool
+    pub reportData Bytes
+    pub mrTd Bytes
+    pub rtmr Array[Bytes]
+    pub mrConfigId Bytes
+    pub mrOwner Bytes
+    pub mrOwnerConfig Bytes
+    pub launchDigest Bytes?
+}
+
+/// One RTMR requirement: register `index` must equal `value`.
+pub type RtmrRule = {
+    pub index usize
+    pub value Bytes
+}
+
+/// Measurement, freshness and debug requirements. `None` means the field is
+/// not constrained; an empty `requireRtmr` constrains no register.
+/// `allowUnauthenticated` is false by default: a bare TDREPORT cannot prove
+/// which TD produced it, so a verifier accepts one only when it explicitly
+/// opts in (for example to debug a guest locally).
+pub type Policy = {
+    pub mut requireReportData ReportData?
+    pub mut requireMrTd Bytes?
+    pub mut requireRtmr Array[RtmrRule]
+    pub mut rejectDebug Bool
+    pub mut allowUnauthenticated Bool
+}
+
+/// The default production policy: refuse a debug TD, constrain nothing else.
+/// A real deployment adds MRTD / RTMR expectations and a REPORTDATA nonce.
+pub pure fn Policy.production() -> Policy {
+    Policy {
+        requireReportData: None
+        requireMrTd: None
+        requireRtmr: Array.empty()
+        rejectDebug: true
+        allowUnauthenticated: false
+    }
+}
+
+/// Applies `policy` to claims. Every configured check must pass; the first
+/// failure is returned.
+pub pure fn Policy.check(self, claims: &Claims) -> Result[Void, VerifyError] {
+    if self.rejectDebug && claims.debug {
+        fail verifyFailure(PolicyRejected, "TD is in debug mode")
+    }
+    match self.requireReportData {
+        Some(expected) -> {
+            if !expected.bytes.equals(&claims.reportData) {
+                fail verifyFailure(PolicyRejected, "REPORTDATA does not match the expected value")
+            }
+        }
+        None -> {}
+    }
+    match self.requireMrTd {
+        Some(expected) -> {
+            if !expected.equals(&claims.mrTd) {
+                fail verifyFailure(PolicyRejected, "MRTD does not match the expected measurement")
+            }
+        }
+        None -> {}
+    }
+    let mut i: usize = 0
+    for i < self.requireRtmr.len() {
+        let rule = &self.requireRtmr[i]
+        if rule.index >= claims.rtmr.len() {
+            fail verifyFailure(PolicyRejected, "RTMR${rule.index} is out of range")
+        }
+        if rule.value.len() != registerSize {
+            fail verifyFailure(PolicyRejected, "RTMR${rule.index} expectation is not 48 bytes")
+        }
+        if !rule.value.equals(&claims.rtmr[rule.index]) {
+            fail verifyFailure(PolicyRejected, "RTMR${rule.index} does not match the expected value")
+        }
+        i = i + 1
+    }
+    Ok(())
+}

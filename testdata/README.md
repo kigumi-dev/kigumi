@@ -7,7 +7,7 @@ This directory holds three kinds of files, and nothing else at the root:
 | `manifest.json` | generated index of every `.txtar` / `.kg` fixture |
 | `fmt/`, `parser/`, `sem/`, `mir/`, `run/`, `oom/` | fixture corpora, one directory per stage |
 | `native/header_import/` | C header import modules (`mod.kg`, headers, expected output) |
-| `conformance/` | external vector corpora (`crypto`, `cvm`, `sgx`, `unicode`) |
+| `conformance/` | external vector corpora (`cca`, `crypto`, `sev`, `sgx`, `tdx`, `unicode`) |
 | `golden/` | checked-in generator and baseline output (`hir`, `plan`, `schema`, `semantic_owners.json`) |
 
 There is no `live/` baseline: `vm_live.txt` and `native_live.txt` were empty, so
@@ -113,7 +113,7 @@ to be covered by an entry that also has a pair.
 - `native/header_import/*`: self-contained modules imported by the header
   import AOT tests. `mod.kg` uses relative paths inside its own directory; the
   Go test only names the module root.
-- `conformance/crypto`, `conformance/cvm`, `conformance/sgx`: externally
+- `conformance/{cca,crypto,sev,sgx,tdx}`: externally
   sourced vectors plus a local `manifest.json` whose paths are relative to that
   corpus directory. `conformance/unicode` carries the Unicode grapheme break
   test and its `NOTICE.txt`; the notice travels with the data.

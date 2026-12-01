@@ -2990,16 +2990,6 @@
     "status": "ok"
   },
   {
-    "key": "compress/flate.Inflater.end",
-    "signature": "fn() -\u003e usize",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "compress/flate.Inflater.feed",
     "signature": "fn(Bytes) -\u003e Void",
     "has_body": true,
@@ -3160,16 +3150,6 @@
     "status": "ok"
   },
   {
-    "key": "compress/flate.Inflater.reset",
-    "signature": "fn(Bytes, usize, usize, usize) -\u003e Void!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "compress/flate.Inflater.run",
     "signature": "fn() -\u003e Bool!",
     "has_body": true,
@@ -3192,6 +3172,16 @@
   {
     "key": "compress/flate.Inflater.update",
     "signature": "fn(Bytes) -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "compress/flate.Inflater.within",
+    "signature": "fn(usize, usize) -\u003e Inflater",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -3482,16 +3472,6 @@
   {
     "key": "compress/gzip.crc32Ref",
     "signature": "fn(\u0026Bytes) -\u003e u32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "compress/gzip.crc32With",
-    "signature": "fn(\u0026Array[u32], \u0026Bytes) -\u003e u32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10810,18 +10790,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.certificatesIdentical",
-    "signature": "pure fn(\u0026Certificate, \u0026Certificate) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/x509.checkAnchor",
-    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int) -\u003e Result[Void, ValidationError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11250,16 +11220,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.requirePermittedIssuer",
-    "signature": "pure fn(\u0026Certificate, ChainPurpose) -\u003e Result[Void, ValidationError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/x509.requireSha256",
     "signature": "pure fn(Element) -\u003e Result[Void, ParseError]",
     "has_body": true,
@@ -11410,16 +11370,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.verifyChainFor",
-    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/x509.verifyCrlBytes",
     "signature": "fn(Bytes, Bytes, SignatureAlgorithm, \u0026Name, \u0026Certificate) -\u003e Result[Void, ValidationError]",
     "has_body": true,
@@ -11442,1996 +11392,6 @@
   {
     "key": "crypto/x509.versionValue",
     "signature": "pure fn(Element) -\u003e Result[Int, ParseError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.CcaPolicy.open",
-    "signature": "pure fn() -\u003e CcaPolicy",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.CcaPolicy.strict",
-    "signature": "pure fn(Bytes, Bytes, Array[Bytes]) -\u003e CcaPolicy",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.Policy.strict",
-    "signature": "pure fn(Bytes) -\u003e Policy",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.ReportData.fromNonce",
-    "signature": "pure fn(Bytes) -\u003e ReportData",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.ReportData.of",
-    "signature": "pure fn(Bytes) -\u003e Result[ReportData, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.TdxCode.name",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.TdxError.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.TdxPolicy.check",
-    "signature": "pure fn(\u0026TdxClaims) -\u003e Result[Void, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.TdxPolicy.production",
-    "signature": "pure fn() -\u003e TdxPolicy",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.checkCcaPolicy",
-    "signature": "pure fn(\u0026CcaClaims, \u0026CcaPolicy) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.checkIdEvidence",
-    "signature": "pure fn(\u0026Report, \u0026IdBlock, \u0026IdAuth) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.checkPolicy",
-    "signature": "pure fn(\u0026Report, \u0026Policy) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.claimsFromQuote",
-    "signature": "pure fn(\u0026Quote) -\u003e TdxClaims",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.claimsFromReport",
-    "signature": "pure fn(\u0026TdReport) -\u003e TdxClaims",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.parseIdAuth",
-    "signature": "pure fn(Bytes?) -\u003e Result[IdAuth?, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.parseIdBlock",
-    "signature": "pure fn(Bytes?) -\u003e Result[IdBlock?, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.summarize",
-    "signature": "pure fn(\u0026Claims) -\u003e CcaClaims",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.tcbMeetsFloor",
-    "signature": "pure fn(u64, u64) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.tdxEvidenceFailure",
-    "signature": "pure fn(Error) -\u003e TdxError",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.tdxFailure",
-    "signature": "pure fn(TdxCode, String) -\u003e TdxError",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verify",
-    "signature": "fn(\u0026Evidence, \u0026Policy, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error], fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Claims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyCca",
-    "signature": "fn(\u0026CcaEvidence, \u0026CcaPolicy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[CcaClaims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyCcaCollection",
-    "signature": "fn(Bytes, \u0026CcaPolicy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[CcaClaims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyCertificateChain",
-    "signature": "fn(Bytes, Bytes, Int) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyParsed",
-    "signature": "pure fn(Collection, \u0026CcaPolicy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[CcaClaims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyTdxEvidence",
-    "signature": "pure fn(TdxEvidence, \u0026TdxPolicy) -\u003e Result[TdxClaims, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyTdxQuote",
-    "signature": "pure fn(Quote, \u0026TdxPolicy) -\u003e Result[TdxClaims, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyTdxQuoteWithLog",
-    "signature": "pure fn(Quote, EventLog, \u0026TdxPolicy) -\u003e Result[TdxClaims, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/attest.verifyTdxReport",
-    "signature": "pure fn(TdReport, \u0026TdxPolicy) -\u003e Result[TdxClaims, TdxError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Claims.challengeEquals",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Claims.checkProfile",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Claims.measurementEquals",
-    "signature": "pure fn(Bytes, \u0026Array[Bytes]) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Claims.publicKeyDigest",
-    "signature": "pure fn() -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Claims.rem",
-    "signature": "pure fn(usize) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Collection.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[Collection, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Collection.verifyBinding",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.CoseKey.isP256",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.CoseKey.sec1",
-    "signature": "pure fn() -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.CoseSign1.verify",
-    "signature": "pure fn(\u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.CoseSign1.verifyKeyless",
-    "signature": "pure fn(fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.byte",
-    "signature": "pure fn() -\u003e Result[u8, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.finished",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.head",
-    "signature": "pure fn() -\u003e Result[Head, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readArrayHeader",
-    "signature": "pure fn() -\u003e Result[usize, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readByteString",
-    "signature": "pure fn() -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readHeaderLabel",
-    "signature": "pure fn(\u0026mut HeaderLabels) -\u003e Result[Int?, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readInteger",
-    "signature": "pure fn() -\u003e Result[Int, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readLabel",
-    "signature": "pure fn() -\u003e Result[Int?, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readMapHeader",
-    "signature": "pure fn() -\u003e Result[usize, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readTag",
-    "signature": "pure fn() -\u003e Result[u64, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readTextString",
-    "signature": "pure fn() -\u003e Result[String, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.readUnsigned",
-    "signature": "pure fn() -\u003e Result[u64, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.remaining",
-    "signature": "pure fn() -\u003e usize",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.requireMajor",
-    "signature": "pure fn(u8, String) -\u003e Result[Head, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.skipValue",
-    "signature": "pure fn(usize) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.take",
-    "signature": "pure fn(usize) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Cursor.uint",
-    "signature": "pure fn(usize) -\u003e Result[u64, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.HashAlgorithm.hash",
-    "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "primitive",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": true,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.HashAlgorithm.name",
-    "signature": "pure fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.HashAlgorithm.parse",
-    "signature": "pure fn(String) -\u003e Result[HashAlgorithm, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.HashAlgorithm.size",
-    "signature": "pure fn() -\u003e usize",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.HeaderLabels.new",
-    "signature": "pure fn() -\u003e HeaderLabels",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.PlatformToken.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[PlatformToken, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Token.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[Token, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Token.verify",
-    "signature": "pure fn(fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.Token.verifyEs256",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.allZero",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.appendBytes",
-    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.bit",
-    "signature": "pure fn(Int) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.checkClaimsProfile",
-    "signature": "pure fn(\u0026Claims) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.claimsChallengeEquals",
-    "signature": "pure fn(\u0026Claims, Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.claimsMeasurementEquals",
-    "signature": "pure fn(\u0026Claims, Bytes, \u0026Array[Bytes]) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.claimsPublicKeyDigest",
-    "signature": "pure fn(\u0026Claims) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.isHashSized",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.keyCoordinateSize",
-    "signature": "pure fn(Int) -\u003e Result[usize, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.parseClaims",
-    "signature": "pure fn(Bytes) -\u003e Result[Claims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.parseCoseKey",
-    "signature": "pure fn(Bytes) -\u003e Result[CoseKey, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.parseCoseSign1",
-    "signature": "pure fn(Bytes) -\u003e Result[CoseSign1, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.parsePlatformClaims",
-    "signature": "pure fn(Bytes) -\u003e Result[PlatformClaims, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.parseProtected",
-    "signature": "pure fn(Bytes) -\u003e Result[Int, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.platformProfileIsDelegated",
-    "signature": "pure fn(String) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.putByteString",
-    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.putHead",
-    "signature": "pure fn(\u0026mut Array[u8], u8, u64) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.putTextString",
-    "signature": "pure fn(\u0026mut Array[u8], String) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.readEntry",
-    "signature": "pure fn(\u0026mut Cursor) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.sigStructure",
-    "signature": "pure fn(Bytes, Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.signatureSize",
-    "signature": "pure fn(Int) -\u003e Result[usize, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyCollectionBinding",
-    "signature": "pure fn(\u0026Collection) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyCoseSign1",
-    "signature": "pure fn(\u0026CoseSign1, \u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyCoseSign1Keyless",
-    "signature": "pure fn(\u0026CoseSign1, fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyEs256",
-    "signature": "pure fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyToken",
-    "signature": "pure fn(\u0026Token, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/cca.verifyTokenEs256",
-    "signature": "pure fn(\u0026Token) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.EcdsaPublicKey.bytes",
-    "signature": "pure fn() -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.familyId",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.guestPolicy",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.guestSvn",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.imageId",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.launchMitVector",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.measurement",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestFieldSelect.tcbVersion",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.abiMajor",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.abiMinor",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.ciphertextHidingDram",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.cxlAllowed",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.debugAllowed",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.memAes256Xts",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.migrateMaAllowed",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.pageSwapDisabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.raplDisabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.singleSocketRequired",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.GuestPolicy.smtAllowed",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.IdBlock.signedBytes",
-    "signature": "pure fn() -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.KeyInfo.authorKeyEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.KeyInfo.maskChipKey",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.KeyInfo.signingKey",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.aliasCheckComplete",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.ciphertextHidingEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.eccEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.raplDisabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.smtEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.tioEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.PlatformInfo.tsmeEnabled",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Report.claims",
-    "signature": "pure fn() -\u003e Claims",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Report.measurementEquals",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Report.reportDataEquals",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Report.signedBytes",
-    "signature": "pure fn() -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.Signature.isZero",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.bootLoader",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.fmc",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.microcode",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.snp",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.tee",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.turinBootLoader",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.turinSnp",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.TcbVersion.turinTee",
-    "signature": "pure fn() -\u003e u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.allZero",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.coordinateIsCanonical",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.encodeKeyRequest",
-    "signature": "pure fn(\u0026DerivedKeyRequest) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.guestPolicyIsValid",
-    "signature": "pure fn(u64) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.idBlockSliceAt",
-    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.keyInfoIsValid",
-    "signature": "pure fn(u32) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.leWord",
-    "signature": "pure fn(Bytes, usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.p384OrderLimb",
-    "signature": "pure noalloc fn(usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.p384PrimeLimb",
-    "signature": "pure noalloc fn(usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseCommittedVersion",
-    "signature": "pure fn(Bytes) -\u003e Result[FirmwareVersion, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseIdAuth",
-    "signature": "pure fn(Bytes) -\u003e Result[IdAuth, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseIdBlock",
-    "signature": "pure fn(Bytes) -\u003e Result[IdBlock, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseKeyRequest",
-    "signature": "pure fn(Bytes) -\u003e Result[DerivedKeyRequest, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseKeyResponse",
-    "signature": "pure fn(Bytes) -\u003e Result[DerivedKeyResponse, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parsePublicKey",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[EcdsaPublicKey?, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseReport",
-    "signature": "pure fn(Bytes) -\u003e Result[Report, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseSignature",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[Signature, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseVersion",
-    "signature": "pure fn(Bytes) -\u003e Result[FirmwareVersion, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.parseWireSignature",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[Signature, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.platformInfoIsValid",
-    "signature": "pure fn(u64) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.readU32",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u32, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.readU64",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u64, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.reportSliceAt",
-    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.scalarIsCanonical",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.tcbIsPresent",
-    "signature": "pure fn(TcbVersion) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.u32At",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u32, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.u64At",
-    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u64, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.verifyIdBlock",
-    "signature": "fn(\u0026IdBlock, \u0026IdAuth, Bool, fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/snp.verifyReportSignature",
-    "signature": "fn(\u0026Report, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Code.name",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.EventLog.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[EventLog, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.EventLog.replay",
-    "signature": "pure fn() -\u003e Result[Rtmr, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.clone",
-    "signature": "pure fn() -\u003e Quote",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.isDebug",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[Quote, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.pckCertChain",
-    "signature": "pure fn() -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.rtmr",
-    "signature": "pure fn(usize) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.verifyQeSignature",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Quote.verifySignature",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Rtmr.value",
-    "signature": "pure fn(usize) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.Rtmr.verify",
-    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.TdReport.checkIntegrity",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.TdReport.isDebug",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.TdReport.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[TdReport, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.TdReport.rtmr",
-    "signature": "pure fn(usize) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.TdReport.septVeDisable",
-    "signature": "pure fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.allZero",
-    "signature": "pure fn(Bytes) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.bytesAt",
-    "signature": "pure fn(Bytes, usize, usize) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.digestSize",
-    "signature": "pure fn(\u0026Array[AlgSize], u16) -\u003e usize?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.failure",
-    "signature": "pure fn(Code, String) -\u003e Error",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.leU16",
-    "signature": "pure fn(Bytes, usize) -\u003e u16",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.leU32",
-    "signature": "pure fn(Bytes, usize) -\u003e u32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.leU64",
-    "signature": "pure fn(Bytes, usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.parseQeCertification",
-    "signature": "pure fn(Bytes) -\u003e Result[CertificationData, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.requireZero",
-    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.rtmrIndex",
-    "signature": "pure fn(u32) -\u003e u32?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.sha384Digest",
-    "signature": "pure fn(\u0026Array[Digest]) -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.verifyQeReportSignature",
-    "signature": "pure fn(\u0026Quote) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "cvm/tdx.verifyQuoteSignature",
-    "signature": "pure fn(\u0026Quote) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14802,17 +12762,7 @@
   },
   {
     "key": "fs.Path.fromOsString",
-    "signature": "fn(\u0026OsString) -\u003e Path!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.fromRawBytes",
-    "signature": "fn(Bytes) -\u003e Path!",
+    "signature": "pure fn(\u0026OsString) -\u003e Path!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14832,7 +12782,7 @@
   },
   {
     "key": "fs.Path.isAbsolute",
-    "signature": "pure noalloc fn() -\u003e Bool",
+    "signature": "pure fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14842,7 +12792,7 @@
   },
   {
     "key": "fs.Path.join",
-    "signature": "fn(Path) -\u003e Path",
+    "signature": "pure fn(Path) -\u003e Path",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14872,7 +12822,7 @@
   },
   {
     "key": "fs.Path.stem",
-    "signature": "fn() -\u003e String",
+    "signature": "pure fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14901,148 +12851,8 @@
     "status": "ok"
   },
   {
-    "key": "fs.PathCString.ptr",
-    "signature": "fn() -\u003e *const u8",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.bytesCString",
-    "signature": "fn(\u0026Bytes) -\u003e PathCString",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.checkedRawPath",
-    "signature": "fn(Bytes) -\u003e Path!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.exactPath",
-    "signature": "fn(\u0026Path) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "fs.openFile",
-    "signature": "fn(\u0026Path, String) -\u003e File!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.pathCString",
-    "signature": "fn(\u0026Path) -\u003e PathCString",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawBase",
-    "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawClean",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawDir",
-    "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawDropTrailing",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawElements",
-    "signature": "fn(Bytes) -\u003e Array[Bytes]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawExt",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawJoinKept",
-    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawPath",
-    "signature": "fn(Bytes) -\u003e Path",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.requireExactPath",
-    "signature": "fn(\u0026Path) -\u003e Void!",
+    "signature": "fn(\u0026String, String) -\u003e File!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -15472,7 +13282,7 @@
   },
   {
     "key": "json.Buffer.value",
-    "signature": "fn(Value, Int) -\u003e Void!",
+    "signature": "fn(Value) -\u003e Void!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19231,16 +17041,6 @@
     "status": "ok"
   },
   {
-    "key": "net/http.Deadline.remainingMillis",
-    "signature": "fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "net/http.Dechunker.body",
     "signature": "fn() -\u003e Bytes",
     "has_body": true,
@@ -19403,16 +17203,6 @@
   {
     "key": "net/http.Limits.defaults",
     "signature": "fn() -\u003e Limits",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/http.RejectedRequest.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19751,16 +17541,6 @@
     "status": "ok"
   },
   {
-    "key": "net/http.Wire.completeRequest",
-    "signature": "fn(Head, RequestLine, Limits, Deadline) -\u003e Incoming!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "net/http.Wire.consume",
     "signature": "fn(usize) -\u003e Bytes",
     "has_body": true,
@@ -19822,7 +17602,7 @@
   },
   {
     "key": "net/http.Wire.reject",
-    "signature": "fn(Failure, Limits, Bool) -\u003e Void",
+    "signature": "fn(Failure, Limits) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19843,16 +17623,6 @@
   {
     "key": "net/http.Wire.writeAll",
     "signature": "fn(Bytes, Deadline) -\u003e Void!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/http.absoluteAuthority",
-    "signature": "fn(String) -\u003e String?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20352,7 +18122,7 @@
   },
   {
     "key": "net/http.renderHead",
-    "signature": "fn(String, \u0026Headers, usize?, Bool, Bool) -\u003e Bytes!",
+    "signature": "fn(String, \u0026Headers, usize?, Bool) -\u003e Bytes!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20393,6 +18163,16 @@
   {
     "key": "net/http.statusOf",
     "signature": "fn(String) -\u003e Int?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/http.tokenByte",
+    "signature": "fn(u8) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20523,16 +18303,6 @@
   {
     "key": "net/tls.Error.message",
     "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/tls.Error.timedOut",
-    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20871,26 +18641,6 @@
     "status": "ok"
   },
   {
-    "key": "net/tls.Session.setReadTimeout",
-    "signature": "fn(Int) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/tls.Session.setWriteTimeout",
-    "signature": "fn(Int) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "net/tls.Session.takeApplication",
     "signature": "fn(usize) -\u003e SecretBuffer",
     "has_body": true,
@@ -20973,16 +18723,6 @@
   {
     "key": "net/tls.TicketStore.new",
     "signature": "fn() -\u003e TicketStore",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/tls.Timeout.passed",
-    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -21791,16 +19531,6 @@
     "status": "ok"
   },
   {
-    "key": "net/tls.timeoutIn",
-    "signature": "fn(Int) -\u003e Timeout",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "net/tls.verifyCertificateVerify",
     "signature": "fn(\u0026Certificate, u16, Bytes, Bytes) -\u003e Result[Void, Error]",
     "has_body": true,
@@ -21917,16 +19647,6 @@
     "kind": "provider",
     "vm": "implemented",
     "native": "implemented",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "os.Args.toArray",
-    "signature": "fn() -\u003e Array[OsString]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -22622,36 +20342,6 @@
     "status": "ok"
   },
   {
-    "key": "platform.clockGettime",
-    "signature": "fn(i32, *mut Timespec) -\u003e i32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "platform.clockMonotonic",
-    "signature": "fn() -\u003e i32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "platform.clockRealtime",
-    "signature": "fn() -\u003e i32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "platform.createFlags",
     "signature": "fn() -\u003e i32",
     "has_body": true,
@@ -22752,16 +20442,6 @@
     "status": "ok"
   },
   {
-    "key": "platform.exactPathNames",
-    "signature": "fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "platform.fcntlGetFl",
     "signature": "fn() -\u003e i32",
     "has_body": true,
@@ -22814,16 +20494,6 @@
   {
     "key": "platform.msgNoSignal",
     "signature": "fn() -\u003e i32",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "platform.nanosleep",
-    "signature": "fn(*const Timespec, *mut Timespec) -\u003e i32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31283,7 +28953,7 @@
   },
   {
     "key": "shell.writeAll",
-    "signature": "fn(i32, Bytes) -\u003e Bool",
+    "signature": "fn(i32, Bytes) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31928,6 +29598,1556 @@
     "kind": "provider",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Claims.challengeEquals",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Claims.checkProfile",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Claims.measurementEquals",
+    "signature": "pure fn(Bytes, \u0026Array[Bytes]) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Claims.publicKeyDigest",
+    "signature": "pure fn() -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Claims.rem",
+    "signature": "pure fn(usize) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Collection.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[Collection, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Collection.verifyBinding",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.CoseKey.isP256",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.CoseKey.sec1",
+    "signature": "pure fn() -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.CoseSign1.verify",
+    "signature": "pure fn(\u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.CoseSign1.verifyKeyless",
+    "signature": "pure fn(fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.byte",
+    "signature": "pure fn() -\u003e Result[u8, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.finished",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.head",
+    "signature": "pure fn() -\u003e Result[Head, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readArrayHeader",
+    "signature": "pure fn() -\u003e Result[usize, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readByteString",
+    "signature": "pure fn() -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readHeaderLabel",
+    "signature": "pure fn(\u0026mut HeaderLabels) -\u003e Result[Int?, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readInteger",
+    "signature": "pure fn() -\u003e Result[Int, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readLabel",
+    "signature": "pure fn() -\u003e Result[Int?, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readMapHeader",
+    "signature": "pure fn() -\u003e Result[usize, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readTag",
+    "signature": "pure fn() -\u003e Result[u64, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readTextString",
+    "signature": "pure fn() -\u003e Result[String, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.readUnsigned",
+    "signature": "pure fn() -\u003e Result[u64, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.remaining",
+    "signature": "pure fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.requireMajor",
+    "signature": "pure fn(u8, String) -\u003e Result[Head, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.skipValue",
+    "signature": "pure fn(usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.take",
+    "signature": "pure fn(usize) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Cursor.uint",
+    "signature": "pure fn(usize) -\u003e Result[u64, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Error.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.HashAlgorithm.hash",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.HashAlgorithm.name",
+    "signature": "pure fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.HashAlgorithm.parse",
+    "signature": "pure fn(String) -\u003e Result[HashAlgorithm, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.HashAlgorithm.size",
+    "signature": "pure fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.HeaderLabels.new",
+    "signature": "pure fn() -\u003e HeaderLabels",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.PlatformToken.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[PlatformToken, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Policy.open",
+    "signature": "pure fn() -\u003e Policy",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Policy.strict",
+    "signature": "pure fn(Bytes, Bytes, Array[Bytes]) -\u003e Policy",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Token.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[Token, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Token.verify",
+    "signature": "pure fn(fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.Token.verifyEs256",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.VerifyError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.allZero",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.appendBytes",
+    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.bit",
+    "signature": "pure fn(Int) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.checkClaimsProfile",
+    "signature": "pure fn(\u0026Claims) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.checkPolicy",
+    "signature": "pure fn(\u0026VerifiedClaims, \u0026Policy) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.claimsChallengeEquals",
+    "signature": "pure fn(\u0026Claims, Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.claimsMeasurementEquals",
+    "signature": "pure fn(\u0026Claims, Bytes, \u0026Array[Bytes]) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.claimsPublicKeyDigest",
+    "signature": "pure fn(\u0026Claims) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.isHashSized",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.keyCoordinateSize",
+    "signature": "pure fn(Int) -\u003e Result[usize, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.parseClaims",
+    "signature": "pure fn(Bytes) -\u003e Result[Claims, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.parseCoseKey",
+    "signature": "pure fn(Bytes) -\u003e Result[CoseKey, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.parseCoseSign1",
+    "signature": "pure fn(Bytes) -\u003e Result[CoseSign1, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.parsePlatformClaims",
+    "signature": "pure fn(Bytes) -\u003e Result[PlatformClaims, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.parseProtected",
+    "signature": "pure fn(Bytes) -\u003e Result[Int, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.platformProfileIsDelegated",
+    "signature": "pure fn(String) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.putByteString",
+    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.putHead",
+    "signature": "pure fn(\u0026mut Array[u8], u8, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.putTextString",
+    "signature": "pure fn(\u0026mut Array[u8], String) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.readEntry",
+    "signature": "pure fn(\u0026mut Cursor) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.sigStructure",
+    "signature": "pure fn(Bytes, Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.signatureSize",
+    "signature": "pure fn(Int) -\u003e Result[usize, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.summarize",
+    "signature": "pure fn(\u0026Claims) -\u003e VerifiedClaims",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verify",
+    "signature": "fn(\u0026Evidence, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyCollection",
+    "signature": "fn(Bytes, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyCollectionBinding",
+    "signature": "pure fn(\u0026Collection) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyCoseSign1",
+    "signature": "pure fn(\u0026CoseSign1, \u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyCoseSign1Keyless",
+    "signature": "pure fn(\u0026CoseSign1, fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyEs256",
+    "signature": "pure fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyParsed",
+    "signature": "pure fn(Collection, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyToken",
+    "signature": "pure fn(\u0026Token, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyTokenEs256",
+    "signature": "pure fn(\u0026Token) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.EcdsaPublicKey.bytes",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Error.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.familyId",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.guestPolicy",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.guestSvn",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.imageId",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.launchMitVector",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.measurement",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestFieldSelect.tcbVersion",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.abiMajor",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.abiMinor",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.ciphertextHidingDram",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.cxlAllowed",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.debugAllowed",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.memAes256Xts",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.migrateMaAllowed",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.pageSwapDisabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.raplDisabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.singleSocketRequired",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.GuestPolicy.smtAllowed",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.IdBlock.signedBytes",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.KeyInfo.authorKeyEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.KeyInfo.maskChipKey",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.KeyInfo.signingKey",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.aliasCheckComplete",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.ciphertextHidingEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.eccEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.raplDisabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.smtEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.tioEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.PlatformInfo.tsmeEnabled",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Policy.strict",
+    "signature": "pure fn(Bytes) -\u003e Policy",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Report.claims",
+    "signature": "pure fn() -\u003e Claims",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Report.measurementEquals",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Report.reportDataEquals",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Report.signedBytes",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Signature.isZero",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.bootLoader",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.fmc",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.microcode",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.snp",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.tee",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.turinBootLoader",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.turinSnp",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.TcbVersion.turinTee",
+    "signature": "pure fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.VerifyError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.allZero",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.checkIdEvidence",
+    "signature": "pure fn(\u0026Report, \u0026IdBlock, \u0026IdAuth) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.checkPolicy",
+    "signature": "pure fn(\u0026Report, \u0026Policy) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.coordinateIsCanonical",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.encodeKeyRequest",
+    "signature": "pure fn(\u0026DerivedKeyRequest) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.guestPolicyIsValid",
+    "signature": "pure fn(u64) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.idBlockSliceAt",
+    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.keyInfoIsValid",
+    "signature": "pure fn(u32) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.leWord",
+    "signature": "pure fn(Bytes, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.p384OrderLimb",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.p384PrimeLimb",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseCommittedVersion",
+    "signature": "pure fn(Bytes) -\u003e Result[FirmwareVersion, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseIdAuth",
+    "signature": "pure fn(Bytes) -\u003e Result[IdAuth, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseIdBlock",
+    "signature": "pure fn(Bytes) -\u003e Result[IdBlock, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseKeyRequest",
+    "signature": "pure fn(Bytes) -\u003e Result[DerivedKeyRequest, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseKeyResponse",
+    "signature": "pure fn(Bytes) -\u003e Result[DerivedKeyResponse, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseOptionalIdAuth",
+    "signature": "pure fn(Bytes?) -\u003e Result[IdAuth?, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseOptionalIdBlock",
+    "signature": "pure fn(Bytes?) -\u003e Result[IdBlock?, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parsePublicKey",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[EcdsaPublicKey?, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseReport",
+    "signature": "pure fn(Bytes) -\u003e Result[Report, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseSignature",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[Signature, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseVersion",
+    "signature": "pure fn(Bytes) -\u003e Result[FirmwareVersion, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseWireSignature",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[Signature, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.platformInfoIsValid",
+    "signature": "pure fn(u64) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.readU32",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u32, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.readU64",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u64, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.reportSliceAt",
+    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.scalarIsCanonical",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.tcbIsPresent",
+    "signature": "pure fn(TcbVersion) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.tcbMeetsFloor",
+    "signature": "pure fn(u64, u64) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.u32At",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u32, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.u64At",
+    "signature": "pure fn(Bytes, usize, String) -\u003e Result[u64, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.verify",
+    "signature": "fn(\u0026Evidence, \u0026Policy, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error], fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Claims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.verifyCertificateChain",
+    "signature": "fn(Bytes, Bytes, Int) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.verifyIdBlock",
+    "signature": "fn(\u0026IdBlock, \u0026IdAuth, Bool, fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.verifyReportSignature",
+    "signature": "fn(\u0026Report, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -33242,6 +32462,456 @@
     "status": "ok"
   },
   {
+    "key": "tee/tdx.Code.name",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Error.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.EventLog.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[EventLog, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.EventLog.replay",
+    "signature": "pure fn() -\u003e Result[Rtmr, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Policy.check",
+    "signature": "pure fn(\u0026Claims) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Policy.production",
+    "signature": "pure fn() -\u003e Policy",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.clone",
+    "signature": "pure fn() -\u003e Quote",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.isDebug",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[Quote, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.pckCertChain",
+    "signature": "pure fn() -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.rtmr",
+    "signature": "pure fn(usize) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.verifyQeSignature",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Quote.verifySignature",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.ReportData.fromNonce",
+    "signature": "pure fn(Bytes) -\u003e ReportData",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.ReportData.of",
+    "signature": "pure fn(Bytes) -\u003e Result[ReportData, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Rtmr.value",
+    "signature": "pure fn(usize) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Rtmr.verify",
+    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.TdReport.checkIntegrity",
+    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.TdReport.isDebug",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.TdReport.parse",
+    "signature": "pure fn(Bytes) -\u003e Result[TdReport, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.TdReport.rtmr",
+    "signature": "pure fn(usize) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.TdReport.septVeDisable",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.VerifyCode.name",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.VerifyError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.allZero",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.bytesAt",
+    "signature": "pure fn(Bytes, usize, usize) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.claimsFromQuote",
+    "signature": "pure fn(\u0026Quote) -\u003e Claims",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.claimsFromReport",
+    "signature": "pure fn(\u0026TdReport) -\u003e Claims",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.digestSize",
+    "signature": "pure fn(\u0026Array[AlgSize], u16) -\u003e usize?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.evidenceFailure",
+    "signature": "pure fn(Error) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.failure",
+    "signature": "pure fn(Code, String) -\u003e Error",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.leU16",
+    "signature": "pure fn(Bytes, usize) -\u003e u16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.leU32",
+    "signature": "pure fn(Bytes, usize) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.leU64",
+    "signature": "pure fn(Bytes, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.parseQeCertification",
+    "signature": "pure fn(Bytes) -\u003e Result[CertificationData, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.requireZero",
+    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.rtmrIndex",
+    "signature": "pure fn(u32) -\u003e u32?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.sha384Digest",
+    "signature": "pure fn(\u0026Array[Digest]) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyEvidence",
+    "signature": "pure fn(Evidence, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyFailure",
+    "signature": "pure fn(VerifyCode, String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyQeReportSignature",
+    "signature": "pure fn(\u0026Quote) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyQuote",
+    "signature": "pure fn(Quote, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyQuoteSignature",
+    "signature": "pure fn(\u0026Quote) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyQuoteWithLog",
+    "signature": "pure fn(Quote, EventLog, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.verifyReport",
+    "signature": "pure fn(TdReport, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "test.Failure.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -34284,16 +33954,6 @@
   {
     "key": "time.parseRfc850",
     "signature": "pure fn(String) -\u003e Instant?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.readClock",
-    "signature": "fn(i32) -\u003e Timespec",
     "has_body": true,
     "kind": "",
     "vm": "gap",

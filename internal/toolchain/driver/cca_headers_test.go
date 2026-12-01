@@ -32,7 +32,7 @@ func coseHeaderProgram(t *testing.T) (string, string) {
 		{"deep-array", "a2012604" + strings.Repeat("81", 65) + "00", "a0", "cca: unsupported CBOR nesting deeper than 64"},
 	}
 	var src, want strings.Builder
-	src.WriteString(`import cca from std/cvm/cca
+	src.WriteString(`import cca from std/tee/cca
 import hex from std/encoding/hex
 fn show(name: String, protected: String, unprotected: String) -> Void! {
     let mut out = Array.of[u8](0xd2, 0x84)

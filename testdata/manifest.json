@@ -8073,39 +8073,6 @@
       ]
     },
     {
-      "id": "run/cvm_attest_snp",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/cvm_attest_snp.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/cvm_snp_idblock_key",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/cvm_snp_idblock_key.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/cvm_snp_report",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/cvm_snp_report.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
       "id": "run/debug_fallback_borrow",
       "kind": "run",
       "group": "runtime",
@@ -16583,6 +16550,39 @@
       ]
     },
     {
+      "id": "run/tee_sev_idblock_key",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_sev_idblock_key.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tee_sev_report",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_sev_report.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tee_sev_verify",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_sev_verify.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/temp_drop_full_expr",
       "kind": "run",
       "group": "ownership",
@@ -23420,6 +23420,46 @@
       "group": "ownership",
       "stage": "planned",
       "path": "testdata/sem/ownership/move_value_temp_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/moved_std_cvm_attest",
+      "kind": "sem",
+      "group": "modules",
+      "stage": "check",
+      "path": "testdata/sem/modules/moved_std_cvm_attest.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/moved_std_cvm_cca",
+      "kind": "sem",
+      "group": "modules",
+      "stage": "check",
+      "path": "testdata/sem/modules/moved_std_cvm_cca.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/moved_std_cvm_snp",
+      "kind": "sem",
+      "group": "modules",
+      "stage": "check",
+      "path": "testdata/sem/modules/moved_std_cvm_snp.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/moved_std_cvm_tdx",
+      "kind": "sem",
+      "group": "modules",
+      "stage": "check",
+      "path": "testdata/sem/modules/moved_std_cvm_tdx.txtar",
       "mode": [
         "check"
       ]

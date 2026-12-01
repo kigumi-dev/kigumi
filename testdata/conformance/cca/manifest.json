@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "comment": "Deterministic Arm CCA Realm token, Platform token and CMW collection vectors. Generated from fixed keys; no hardware is involved and no vector marks an unverified structure as valid.",
+  "suites": [
+    {
+      "primitive": "cca-realm-token",
+      "source": "Deterministic Arm CCA Realm Attestation Token, CCA Platform token and CMW collection generated with fixed P-256 keys; the realm signature is checked by std/tee/cca ES256 boundary and the platform signature is a boundary function in the conformance program.",
+      "path": "cca_token.json"
+    }
+  ]
+}

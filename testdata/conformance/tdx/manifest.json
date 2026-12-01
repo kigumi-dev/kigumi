@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "comment": "Deterministic TDX TDREPORT, v4 quote and RTMR event-log vectors. Generated from fixed keys; no hardware is involved and no vector marks an unverified structure as valid.",
+  "suites": [
+    {
+      "primitive": "tdx-report",
+      "source": "Deterministic local generator using the Intel TDX 1.5 REPORTMACSTRUCT/TEE_TCB_INFO/TDINFO layout",
+      "path": "tdx_report.json"
+    },
+    {
+      "primitive": "tdx-quote",
+      "source": "Deterministic local v4 quote signed with fixed P-256 keys",
+      "path": "tdx_quote.json"
+    },
+    {
+      "primitive": "rtmr-eventlog",
+      "source": "Deterministic TCG2 crypto-agile log replayed with SHA-384",
+      "path": "rtmr_eventlog.json"
+    }
+  ]
+}

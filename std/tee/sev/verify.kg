@@ -1,0 +1,125 @@
+// Policy evaluation for AMD SEV-SNP attestation evidence.
+//
+// The verifier is split the same way dcap-qvl separates quote claims from
+// policy: `verify` establishes the evidence's integrity through the supplied
+// ECDSA P-384 boundary and returns `Claims`; `Policy` is business policy
+// evaluated over those claims. Neither half silently accepts unverified
+// evidence.
+//
+// Certificate chains are deliberately a separate boundary. AMD VCEK/VLEK
+// chains are ECDSA P-384 X.509 and `std/crypto/x509` has no P-384 support,
+// so `verifyCertificateChain` reports `NotVerifiable` instead of parsing a
+// chain it cannot validate.
+import sha512 from std/crypto/sha512
+
+pure fn parseOptionalIdBlock(value: Bytes?) -> Result[IdBlock?, VerifyError] {
+    match value {
+        Some(raw) -> match parseIdBlock(raw) {
+            Ok(block) -> Ok(Some(block))
+            Err(error) -> fail Snp(error)
+        }
+        None -> Ok(None)
+    }
+}
+
+pure fn parseOptionalIdAuth(value: Bytes?) -> Result[IdAuth?, VerifyError] {
+    match value {
+        Some(raw) -> match parseIdAuth(raw) {
+            Ok(auth) -> Ok(Some(auth))
+            Err(error) -> fail Snp(error)
+        }
+        None -> Ok(None)
+    }
+}
+
+pure fn checkIdEvidence(report: &Report, block: &IdBlock, auth: &IdAuth) -> Result[Void, VerifyError] {
+    if !block.launchDigest.equals(&report.measurement) {
+        fail Inconsistent("ID block launch digest does not match the report")
+    }
+    if !block.familyId.equals(&report.familyId) {
+        fail Inconsistent("ID block family ID does not match the report")
+    }
+    if !block.imageId.equals(&report.imageId) {
+        fail Inconsistent("ID block image ID does not match the report")
+    }
+    if block.guestSvn != report.guestSvn {
+        fail Inconsistent("ID block guest SVN does not match the report")
+    }
+    if !block.policy.raw.equals(&report.policy.raw) {
+        fail Inconsistent("ID block policy does not match the report")
+    }
+    let keyDigest = sha512.sum384(auth.idKey.bytes())
+    if !keyDigest.equals(&report.idKeyDigest) {
+        fail Inconsistent("ID key digest does not match the report")
+    }
+    if report.keyInfo.authorKeyEnabled() {
+        let authorKey = match auth.authorKey {
+            Some(key) -> key
+            None -> fail Inconsistent("author key is missing")
+        }
+        let authorDigest = sha512.sum384(authorKey.bytes())
+        if !authorDigest.equals(&report.authorKeyDigest) {
+            fail Inconsistent("author key digest does not match the report")
+        }
+    }
+    Ok(())
+}
+
+/// Verifies a report and returns its claims.
+///
+/// `reportVerifier` is the ECDSA P-384 boundary over the SHA-384 digest of
+/// bytes 0h..29Fh; the caller binds it to the VCEK/VLEK key it trusts.
+/// `idVerifier` is the same boundary for the ID block and ID key signatures
+/// when launch evidence is present. Passing a verifier that returns false
+/// yields `Inconsistent`; a report the firmware did not sign yields `Snp(Unsigned)`.
+pub fn verify(evidence: &Evidence, policy: &Policy, reportVerifier: fn(Bytes, &Signature) -> Result[Bool, Error], idVerifier: fn(&EcdsaPublicKey, Bytes, &Signature) -> Result[Bool, Error]) -> Result[Claims, VerifyError] {
+    let report = match parseReport(evidence.report) {
+        Ok(value) -> value
+        Err(error) -> fail Snp(error)
+    }
+    let block = parseOptionalIdBlock(evidence.idBlock)?
+    let auth = parseOptionalIdAuth(evidence.idAuth)?
+    match block {
+        Some(idBlock) -> {
+            let idAuth = match auth {
+                Some(value) -> value
+                None -> fail PolicyRejected("ID block authentication is missing")
+            }
+            checkIdEvidence(&report, &idBlock, &idAuth)?
+            match verifyIdBlock(&idBlock, &idAuth, report.keyInfo.authorKeyEnabled(), idVerifier) {
+                Ok(_) -> {}
+                Err(error) -> fail Snp(error)
+            }
+        }
+        None -> {
+            if auth is Some(_) {
+                fail PolicyRejected("ID block is missing but its authentication was supplied")
+            }
+            if policy.requireIdBlock {
+                fail PolicyRejected("launch ID block evidence is required")
+            }
+        }
+    }
+    match verifyReportSignature(&report, reportVerifier) {
+        Ok(_) -> {}
+        Err(error) -> fail Snp(error)
+    }
+    checkPolicy(&report, policy)?
+    Ok(report.claims())
+}
+
+/// The certificate-chain boundary. AMD VCEK/VLEK certificates are ECDSA
+/// P-384 X.509, which this `std` cannot verify yet; the call fails with
+/// `NotVerifiable` rather than treating a host-supplied chain as trusted.
+pub fn verifyCertificateChain(chain: Bytes, anchor: Bytes, nowMillis: Int) -> Result[Void, VerifyError] {
+    if chain.len() == 0 {
+        fail PolicyRejected("certificate chain is empty")
+    }
+    if anchor.len() == 0 {
+        fail PolicyRejected("trust anchor is empty")
+    }
+    if nowMillis < 0 {
+        fail PolicyRejected("negative verification time")
+    }
+    fail NotVerifiable("AMD SEV-SNP VCEK/VLEK certificate chains need ECDSA P-384 X.509, which std/crypto/x509 does not implement")
+}

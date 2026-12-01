@@ -1,0 +1,42 @@
+/// Why evidence was refused.
+pub type VerifyCode =
+    | EvidenceInvalid
+    | EvidenceNotSigned
+    | PolicyRejected
+    | EventLogMismatch
+    | BadReportData
+    | UnsupportedEvidence
+
+pub type VerifyError = {
+    pub code VerifyCode
+    pub text String
+}
+
+pub fn VerifyCode.name(self) -> String {
+    match self {
+        EvidenceInvalid -> "evidence-invalid"
+        EvidenceNotSigned -> "evidence-not-signed"
+        PolicyRejected -> "policy-rejected"
+        EventLogMismatch -> "event-log-mismatch"
+        BadReportData -> "bad-report-data"
+        UnsupportedEvidence -> "unsupported-evidence"
+    }
+}
+
+pub fn VerifyError.message(self) -> String {
+    self.text
+}
+
+pure fn verifyFailure(code: VerifyCode, text: String) -> VerifyError {
+    VerifyError {
+        code: code
+        text: "attest: ${text}"
+    }
+}
+
+pure fn evidenceFailure(err: Error) -> VerifyError {
+    VerifyError {
+        code: EvidenceInvalid
+        text: err.message()
+    }
+}

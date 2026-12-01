@@ -1,0 +1,10 @@
+-- app/main/m.kg --
+import pkg from std/cvm/snp //~ ERROR package `std/cvm/snp` not found
+-- expect --
+error[E102]: package `std/cvm/snp` not found
+ --> app/main/m.kg:1:17
+  |
+1 | import pkg from std/cvm/snp //~ ERROR package `std/cvm/snp` not found
+  |                 ^^^^^^^^^^^
+  = help: `std/cvm/snp` moved to `std/tee/sev`
+

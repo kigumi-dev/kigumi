@@ -1,0 +1,71 @@
+// Arm CCA Realm attestation evidence hooks.
+//
+// `verify` keeps the same split as the SNP surface: the token signature is
+// established by caller-supplied boundaries, the platform-to-realm binding is
+// checked here because it is part of the evidence's integrity, and `Policy`
+// is business policy over the resulting claims. A realm token that is not
+// bound to a verified platform token is never reported as verified: the RAK
+// is self-asserted inside the realm token, so the platform binding is what
+// makes it trustworthy.
+pure fn verifyParsed(collection: Collection, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
+    let claims = summarize(&collection.realm.claims)
+    match checkClaimsProfile(&collection.realm.claims) {
+        Ok(_) -> {}
+        Err(error) -> fail Cca(error)
+    }
+    match verifyToken(&collection.realm, realmVerifier) {
+        Ok(_) -> {}
+        Err(error) -> fail Cca(error)
+    }
+    match verifyCollectionBinding(&collection) {
+        Ok(_) -> {}
+        Err(error) -> fail Cca(error)
+    }
+    match collection.platform {
+        Some(platform) -> {
+            match verifyCoseSign1Keyless(&platform.cose, platformVerifier) {
+                Ok(_) -> {}
+                Err(error) -> fail Cca(error)
+            }
+        }
+        None -> fail NotVerifiable("delegated CCA evidence requires a platform token")
+    }
+    checkPolicy(&claims, policy)?
+    Ok(claims)
+}
+
+/// Verifies separated realm and platform token bytes.
+///
+/// `realmVerifier` establishes the RAK signature and receives the RAK public
+/// key from the (already parsed and size-checked) claims. `platformVerifier`
+/// establishes the platform signature; because the platform token has no key
+/// claim, that callback must be bound to the trusted CPAK/PAK by the caller.
+/// This function never accepts a realm token on its own.
+pub fn verify(evidence: &Evidence, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
+    let realm = match Token.parse(evidence.realm) {
+        Ok(value) -> value
+        Err(error) -> fail Cca(error)
+    }
+    let platform = match evidence.platform {
+        Some(raw) -> match PlatformToken.parse(raw) {
+            Ok(value) -> Some(value)
+            Err(error) -> fail Cca(error)
+        }
+        None -> None
+    }
+    let collection = Collection {
+        platform: platform
+        realm: realm
+        raw: evidence.realm
+    }
+    verifyParsed(collection, policy, realmVerifier, platformVerifier)
+}
+
+/// Parses and verifies a CMW collection (`#6.907` or legacy `#6.399`).
+pub fn verifyCollection(collectionBytes: Bytes, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
+    let collection = match Collection.parse(collectionBytes) {
+        Ok(value) -> value
+        Err(error) -> fail Cca(error)
+    }
+    verifyParsed(collection, policy, realmVerifier, platformVerifier)
+}
