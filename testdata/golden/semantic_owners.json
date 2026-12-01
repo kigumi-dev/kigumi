@@ -2990,6 +2990,16 @@
     "status": "ok"
   },
   {
+    "key": "compress/flate.Inflater.end",
+    "signature": "fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "compress/flate.Inflater.feed",
     "signature": "fn(Bytes) -\u003e Void",
     "has_body": true,
@@ -3150,6 +3160,16 @@
     "status": "ok"
   },
   {
+    "key": "compress/flate.Inflater.reset",
+    "signature": "fn(Bytes, usize, usize, usize) -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "compress/flate.Inflater.run",
     "signature": "fn() -\u003e Bool!",
     "has_body": true,
@@ -3172,16 +3192,6 @@
   {
     "key": "compress/flate.Inflater.update",
     "signature": "fn(Bytes) -\u003e Void!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "compress/flate.Inflater.within",
-    "signature": "fn(usize, usize) -\u003e Inflater",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -3472,6 +3482,16 @@
   {
     "key": "compress/gzip.crc32Ref",
     "signature": "fn(\u0026Bytes) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "compress/gzip.crc32With",
+    "signature": "fn(\u0026Array[u32], \u0026Bytes) -\u003e u32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19831,6 +19851,16 @@
     "status": "ok"
   },
   {
+    "key": "net/http.absoluteAuthority",
+    "signature": "fn(String) -\u003e String?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/http.absolutePath",
     "signature": "fn(String, usize) -\u003e String",
     "has_body": true,
@@ -31253,7 +31283,7 @@
   },
   {
     "key": "shell.writeAll",
-    "signature": "fn(i32, Bytes) -\u003e Void",
+    "signature": "fn(i32, Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
