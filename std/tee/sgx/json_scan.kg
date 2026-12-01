@@ -6,12 +6,12 @@ type JsonScan = {
     src Bytes
     mut at usize
     mut out Array[u8]
-    code Code
+    code VerifyCode
     what String
     unique Bool
 }
 
-pure fn newScan(text: String, code: Code, what: String, unique: Bool) -> JsonScan {
+pure fn newScan(text: String, code: VerifyCode, what: String, unique: Bool) -> JsonScan {
     JsonScan {
         src: text.toBytes()
         at: 0

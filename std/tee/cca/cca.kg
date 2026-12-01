@@ -7,11 +7,11 @@
 /// the earlier tag 399, both with the platform entry 0xACCA / realm entry
 /// 0xACD1.
 ///
-/// Parsing establishes structure only. `Token.verify` is the signature
-/// boundary and requires a verifier supplied by the caller; `verifyEs256`
-/// checks ES256 with the realm key carried by the token. ES384 and ES512
-/// tokens are parsed but cannot be verified by `std/crypto`, so they fail
-/// with `Unsupported` instead of being accepted without a signature check.
+/// Parsing establishes structure only. `verifyCoseSign1` and `verifyToken`
+/// are the signature boundary: ES256 is checked with `std/crypto`, ES384 and
+/// ES512 only through a caller-supplied `tee.SignatureVerifier`, and without one
+/// they fail with `UnsupportedAlgorithm` instead of being accepted without a
+/// signature check.
 import sha256 from std/crypto/sha256
 import sha512 from std/crypto/sha512
 

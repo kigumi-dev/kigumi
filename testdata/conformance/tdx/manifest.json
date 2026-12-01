@@ -4,7 +4,7 @@
   "suites": [
     {
       "primitive": "tdx-report",
-      "source": "Deterministic local generator using the Intel TDX 1.5 REPORTMACSTRUCT/TEE_TCB_INFO/TDINFO layout",
+      "source": "Deterministic local generator (generate.go) using the Intel TDX 1.5 REPORTMACSTRUCT/TEE_TCB_INFO/TDINFO layout and the TDX REPORTTYPE of ABI 348551-008US Table 3.49",
       "path": "tdx_report.json"
     },
     {

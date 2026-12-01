@@ -1,33 +1,44 @@
-/// The bytes a verifier is asked to establish. The report is mandatory; the
-/// ID block and its authentication structure are present only when the guest
-/// was launched with `ID_BLOCK_EN`.
-pub type Evidence = {
-    pub report Bytes
-    pub idBlock Bytes?
-    pub idAuth Bytes?
-}
+import tee from std/tee
 
-/// The checks applied after the evidence's integrity is established.
+/// The checks applied to a report, and the keys and launch evidence they
+/// need.
 ///
-/// `nonce` and `measurement` are exact matches when present. `minimumTcb`
-/// compares each SVN byte of `CURRENT_TCB` with the same byte of the floor;
-/// the floor must use the report's CPU-family layout. `requireIdBlock`
-/// demands launch evidence even when the caller supplied none.
+/// `reportKey` is the VCEK or VLEK the report must verify under, as an
+/// uncompressed SEC1 point. `verifier` checks every P-384 signature until
+/// `std/crypto/p384` lands; without one `verify` fails. `idBlock` and
+/// `idAuth` are the launch ID block and its authentication structure the
+/// guest owner handed to `SNP_LAUNCH_FINISH`; the report carries only their
+/// digests, so the verifier holds them and `verify` checks them against the
+/// report. Without them `requireIdBlock` refuses the report; with
+/// `requireIdBlock` false a report launched with an ID block is accepted all
+/// the same, and `Claims.idKeyDigest` is left for the caller to pin. `nonce`
+/// and `measurement` are exact matches when present. `minimumTcb` compares
+/// each SVN byte of `CURRENT_TCB` with the same byte of the floor; the floor
+/// must use the report's CPU-family layout.
 pub type Policy = {
-    pub nonce Bytes?
-    pub measurement Bytes?
-    pub allowDebug Bool
-    pub allowSmt Bool
-    pub vmpl u32?
-    pub minimumTcb u64?
-    pub requireIdBlock Bool
+    pub mut reportKey Bytes
+    pub mut verifier tee.SignatureVerifier?
+    pub mut idBlock Bytes?
+    pub mut idAuth Bytes?
+    pub mut nonce Bytes?
+    pub mut measurement Bytes?
+    pub mut allowDebug Bool
+    pub mut allowSmt Bool
+    pub mut vmpl u32?
+    pub mut minimumTcb u64?
+    pub mut requireIdBlock Bool
 }
 
-/// The conservative default: an exact measurement, no debugging and no SMT,
-/// and launch ID evidence required.
-pub pure fn Policy.strict(measurement: Bytes) -> Policy {
+/// Pins the report key and the launch ID evidence, expects REPORT_DATA and
+/// the measurement, and refuses debugging and SMT. `verifier` is left for the
+/// caller to set.
+pub pure fn Policy.production(reportKey: Bytes, idBlock: Bytes, idAuth: Bytes, reportData: Bytes, measurement: Bytes) -> Policy {
     Policy {
-        nonce: None
+        reportKey: reportKey
+        verifier: None
+        idBlock: Some(idBlock)
+        idAuth: Some(idAuth)
+        nonce: Some(reportData)
         measurement: Some(measurement)
         allowDebug: false
         allowSmt: false
@@ -41,7 +52,7 @@ pure fn checkPolicy(report: &Report, policy: &Policy) -> Result[Void, VerifyErro
     match policy.nonce {
         Some(nonce) -> {
             if !report.reportDataEquals(nonce) {
-                fail PolicyRejected("REPORT_DATA does not match the expected nonce")
+                fail rejected("REPORT_DATA does not match the expected nonce")
             }
         }
         None -> {}
@@ -49,21 +60,21 @@ pure fn checkPolicy(report: &Report, policy: &Policy) -> Result[Void, VerifyErro
     match policy.measurement {
         Some(measurement) -> {
             if !report.measurementEquals(measurement) {
-                fail PolicyRejected("MEASUREMENT does not match")
+                fail rejected("MEASUREMENT does not match")
             }
         }
         None -> {}
     }
     if !policy.allowDebug && report.policy.debugAllowed() {
-        fail PolicyRejected("debugging is enabled")
+        fail rejected("debugging is enabled")
     }
     if !policy.allowSmt && report.policy.smtAllowed() {
-        fail PolicyRejected("SMT is enabled")
+        fail rejected("SMT is enabled")
     }
     match policy.vmpl {
         Some(expected) -> {
             if report.vmpl != expected {
-                fail PolicyRejected("VMPL ${report.vmpl} is not ${expected}")
+                fail rejected("VMPL ${report.vmpl} is not ${expected}")
             }
         }
         None -> {}
@@ -71,7 +82,7 @@ pure fn checkPolicy(report: &Report, policy: &Policy) -> Result[Void, VerifyErro
     match policy.minimumTcb {
         Some(floor) -> {
             if !tcbMeetsFloor(report.currentTcb.raw, floor) {
-                fail PolicyRejected("CURRENT_TCB is below the required floor")
+                fail rejected("CURRENT_TCB is below the required floor")
             }
         }
         None -> {}

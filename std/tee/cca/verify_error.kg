@@ -1,13 +1,63 @@
-/// Why verification or policy evaluation failed.
-pub type VerifyError =
-    | Cca(Error)
-    | PolicyRejected(String)
-    | NotVerifiable(String)
+/// Why verification or policy evaluation failed. The `Cca*` codes carry the
+/// token `Error` that stopped it.
+pub type VerifyCode =
+    | CcaTruncated
+    | CcaMalformed
+    | CcaBadSize
+    | CcaUnsupported
+    | CcaUnsupportedAlgorithm
+    | CcaUnsupportedVersion
+    | CcaForged
+    | CcaPolicyFailure
+    | PolicyRejected
+
+pub fn VerifyCode.name(self) -> String {
+    match self {
+        CcaTruncated -> "cca-truncated"
+        CcaMalformed -> "cca-malformed"
+        CcaBadSize -> "cca-bad-size"
+        CcaUnsupported -> "cca-unsupported"
+        CcaUnsupportedAlgorithm -> "cca-unsupported-algorithm"
+        CcaUnsupportedVersion -> "cca-unsupported-version"
+        CcaForged -> "cca-forged"
+        CcaPolicyFailure -> "cca-policy"
+        PolicyRejected -> "policy-rejected"
+    }
+}
+
+/// A refusal: a stable code plus a message that names the field or reason.
+pub type VerifyError = {
+    pub code VerifyCode
+    pub text String
+}
 
 pub fn VerifyError.message(self) -> String {
-    match self {
-        Cca(error) -> "attest: ${error.message()}"
-        PolicyRejected(why) -> "attest: policy: ${why}"
-        NotVerifiable(why) -> "attest: unsupported: ${why}"
+    self.text
+}
+
+pure fn ccaCode(error: &Error) -> VerifyCode {
+    match error {
+        Truncated(_) -> CcaTruncated
+        Malformed(_) -> CcaMalformed
+        BadSize(_, _) -> CcaBadSize
+        Unsupported(_) -> CcaUnsupported
+        UnsupportedAlgorithm(_) -> CcaUnsupportedAlgorithm
+        UnsupportedVersion(_) -> CcaUnsupportedVersion
+        Forged(_) -> CcaForged
+        PolicyFailure(_) -> CcaPolicyFailure
+    }
+}
+
+pure fn ccaFailure(error: Error) -> VerifyError {
+    VerifyError {
+        code: ccaCode(&error)
+        text: "attest: ${error.message()}"
+    }
+}
+
+pure fn rejected(why: String) -> VerifyError {
+    VerifyError {
+        code: PolicyRejected
+        text: "attest: policy: ${why}"
     }
 }

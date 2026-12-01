@@ -1,5 +1,5 @@
 /// The status of one TCB Info or QE Identity TCB level.
-pub type TcbStatus =
+pub type TcbLevelStatus =
     | UpToDate
     | ConfigurationNeeded
     | SWHardeningNeeded
@@ -9,39 +9,39 @@ pub type TcbStatus =
     | Revoked
 
 /// The status in kebab case, as printed in diagnostics.
-pub fn TcbStatus.name(self) -> String {
+pub fn TcbLevelStatus.name(self) -> String {
     match self {
-        TcbStatus.UpToDate -> "up-to-date"
-        TcbStatus.ConfigurationNeeded -> "configuration-needed"
-        TcbStatus.SWHardeningNeeded -> "sw-hardening-needed"
-        TcbStatus.ConfigurationAndSWHardeningNeeded -> "configuration-and-sw-hardening-needed"
-        TcbStatus.OutOfDate -> "out-of-date"
-        TcbStatus.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
-        TcbStatus.Revoked -> "revoked"
+        TcbLevelStatus.UpToDate -> "up-to-date"
+        TcbLevelStatus.ConfigurationNeeded -> "configuration-needed"
+        TcbLevelStatus.SWHardeningNeeded -> "sw-hardening-needed"
+        TcbLevelStatus.ConfigurationAndSWHardeningNeeded -> "configuration-and-sw-hardening-needed"
+        TcbLevelStatus.OutOfDate -> "out-of-date"
+        TcbLevelStatus.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
+        TcbLevelStatus.Revoked -> "revoked"
     }
 }
 
 /// Decodes a PCS status string such as `OutOfDateConfigurationNeeded`.
-pub pure fn TcbStatus.parse(text: String) -> Result[TcbStatus, Error] {
+pub pure fn TcbLevelStatus.parse(text: String) -> Result[TcbLevelStatus, Error] {
     statusFromText(text, BadTcbInfo)
 }
 
-pure fn statusFromText(text: String, code: Code) -> Result[TcbStatus, Error] {
+pure fn statusFromText(text: String, code: VerifyCode) -> Result[TcbLevelStatus, Error] {
     match text {
-        "UpToDate" -> Ok(TcbStatus.UpToDate)
-        "ConfigurationNeeded" -> Ok(TcbStatus.ConfigurationNeeded)
-        "SWHardeningNeeded" -> Ok(TcbStatus.SWHardeningNeeded)
-        "ConfigurationAndSWHardeningNeeded" -> Ok(TcbStatus.ConfigurationAndSWHardeningNeeded)
-        "OutOfDate" -> Ok(TcbStatus.OutOfDate)
-        "OutOfDateConfigurationNeeded" -> Ok(TcbStatus.OutOfDateConfigurationNeeded)
-        "Revoked" -> Ok(TcbStatus.Revoked)
+        "UpToDate" -> Ok(TcbLevelStatus.UpToDate)
+        "ConfigurationNeeded" -> Ok(TcbLevelStatus.ConfigurationNeeded)
+        "SWHardeningNeeded" -> Ok(TcbLevelStatus.SWHardeningNeeded)
+        "ConfigurationAndSWHardeningNeeded" -> Ok(TcbLevelStatus.ConfigurationAndSWHardeningNeeded)
+        "OutOfDate" -> Ok(TcbLevelStatus.OutOfDate)
+        "OutOfDateConfigurationNeeded" -> Ok(TcbLevelStatus.OutOfDateConfigurationNeeded)
+        "Revoked" -> Ok(TcbLevelStatus.Revoked)
         _ -> fail failure(code, "unknown TCB status `${text}`")
     }
 }
 
 /// Overall outcome of appraising a quote. `Revoked` is terminal: `verify`
 /// fails on it whatever the policy accepts.
-pub type Status =
+pub type TcbStatus =
     | Good
     | SwHardeningNeeded
     | ConfigurationNeeded
@@ -49,6 +49,30 @@ pub type Status =
     | OutOfDate
     | OutOfDateConfigurationNeeded
     | Revoked
+
+/// The status in kebab case, as printed in diagnostics.
+pub fn TcbStatus.name(self) -> String {
+    match self {
+        TcbStatus.Good -> "good"
+        TcbStatus.SwHardeningNeeded -> "sw-hardening-needed"
+        TcbStatus.ConfigurationNeeded -> "configuration-needed"
+        TcbStatus.ConfigurationAndSwHardeningNeeded -> "configuration-and-sw-hardening-needed"
+        TcbStatus.OutOfDate -> "out-of-date"
+        TcbStatus.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
+        TcbStatus.Revoked -> "revoked"
+    }
+}
+
+/// The status `verify` returns: the `TcbStatus` a policy may accept. Revoked
+/// has no variant here, so no policy can accept it; Intel QvE also treats a
+/// revoked TCB as terminal.
+pub type Status =
+    | Good
+    | SwHardeningNeeded
+    | ConfigurationNeeded
+    | ConfigurationAndSwHardeningNeeded
+    | OutOfDate
+    | OutOfDateConfigurationNeeded
 
 /// The status in kebab case, as printed in diagnostics.
 pub fn Status.name(self) -> String {
@@ -59,96 +83,73 @@ pub fn Status.name(self) -> String {
         Status.ConfigurationAndSwHardeningNeeded -> "configuration-and-sw-hardening-needed"
         Status.OutOfDate -> "out-of-date"
         Status.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
-        Status.Revoked -> "revoked"
     }
 }
 
-/// A status a policy may accept. Revoked has no variant here, so no policy
-/// can accept it; Intel QvE also treats a revoked TCB as terminal.
-pub type AcceptableStatus =
-    | Good
-    | SwHardeningNeeded
-    | ConfigurationNeeded
-    | ConfigurationAndSwHardeningNeeded
-    | OutOfDate
-    | OutOfDateConfigurationNeeded
-
-/// The status in kebab case, as printed in diagnostics.
-pub fn AcceptableStatus.name(self) -> String {
+pure fn Status.code(self) -> Int {
     match self {
-        AcceptableStatus.Good -> "good"
-        AcceptableStatus.SwHardeningNeeded -> "sw-hardening-needed"
-        AcceptableStatus.ConfigurationNeeded -> "configuration-needed"
-        AcceptableStatus.ConfigurationAndSwHardeningNeeded -> "configuration-and-sw-hardening-needed"
-        AcceptableStatus.OutOfDate -> "out-of-date"
-        AcceptableStatus.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
-    }
-}
-
-pure fn AcceptableStatus.code(self) -> Int {
-    match self {
-        AcceptableStatus.Good -> 0
-        AcceptableStatus.SwHardeningNeeded -> 1
-        AcceptableStatus.ConfigurationNeeded -> 2
-        AcceptableStatus.ConfigurationAndSwHardeningNeeded -> 3
-        AcceptableStatus.OutOfDate -> 4
-        AcceptableStatus.OutOfDateConfigurationNeeded -> 5
+        Status.Good -> 0
+        Status.SwHardeningNeeded -> 1
+        Status.ConfigurationNeeded -> 2
+        Status.ConfigurationAndSwHardeningNeeded -> 3
+        Status.OutOfDate -> 4
+        Status.OutOfDateConfigurationNeeded -> 5
     }
 }
 
 /// Whether both values are the same status.
-pub pure fn AcceptableStatus.same(self, other: AcceptableStatus) -> Bool {
+pub pure fn Status.same(self, other: Status) -> Bool {
     self.code() == other.code()
 }
 
 /// Every acceptable status, for a policy that inspects the outcome itself.
-pub pure fn AcceptableStatus.all() -> Array[AcceptableStatus] {
-    Array.of(AcceptableStatus.Good, AcceptableStatus.SwHardeningNeeded, AcceptableStatus.ConfigurationNeeded, AcceptableStatus.ConfigurationAndSwHardeningNeeded, AcceptableStatus.OutOfDate, AcceptableStatus.OutOfDateConfigurationNeeded)
+pub pure fn Status.all() -> Array[Status] {
+    Array.of(Status.Good, Status.SwHardeningNeeded, Status.ConfigurationNeeded, Status.ConfigurationAndSwHardeningNeeded, Status.OutOfDate, Status.OutOfDateConfigurationNeeded)
 }
 
 /// The acceptable counterpart, or None for a terminal status.
-pub pure fn Status.acceptable(self) -> AcceptableStatus? {
+pub pure fn TcbStatus.acceptable(self) -> Status? {
     match self {
-        Status.Good -> Some(AcceptableStatus.Good)
-        Status.SwHardeningNeeded -> Some(AcceptableStatus.SwHardeningNeeded)
-        Status.ConfigurationNeeded -> Some(AcceptableStatus.ConfigurationNeeded)
-        Status.ConfigurationAndSwHardeningNeeded -> Some(AcceptableStatus.ConfigurationAndSwHardeningNeeded)
-        Status.OutOfDate -> Some(AcceptableStatus.OutOfDate)
-        Status.OutOfDateConfigurationNeeded -> Some(AcceptableStatus.OutOfDateConfigurationNeeded)
-        Status.Revoked -> None
+        TcbStatus.Good -> Some(Status.Good)
+        TcbStatus.SwHardeningNeeded -> Some(Status.SwHardeningNeeded)
+        TcbStatus.ConfigurationNeeded -> Some(Status.ConfigurationNeeded)
+        TcbStatus.ConfigurationAndSwHardeningNeeded -> Some(Status.ConfigurationAndSwHardeningNeeded)
+        TcbStatus.OutOfDate -> Some(Status.OutOfDate)
+        TcbStatus.OutOfDateConfigurationNeeded -> Some(Status.OutOfDateConfigurationNeeded)
+        TcbStatus.Revoked -> None
     }
 }
 
-pure fn platformStatus(level: TcbStatus) -> Status {
+pure fn platformStatus(level: TcbLevelStatus) -> TcbStatus {
     match level {
-        TcbStatus.UpToDate -> Status.Good
-        TcbStatus.ConfigurationNeeded -> Status.ConfigurationNeeded
-        TcbStatus.SWHardeningNeeded -> Status.SwHardeningNeeded
-        TcbStatus.ConfigurationAndSWHardeningNeeded -> Status.ConfigurationAndSwHardeningNeeded
-        TcbStatus.OutOfDate -> Status.OutOfDate
-        TcbStatus.OutOfDateConfigurationNeeded -> Status.OutOfDateConfigurationNeeded
-        TcbStatus.Revoked -> Status.Revoked
+        TcbLevelStatus.UpToDate -> TcbStatus.Good
+        TcbLevelStatus.ConfigurationNeeded -> TcbStatus.ConfigurationNeeded
+        TcbLevelStatus.SWHardeningNeeded -> TcbStatus.SwHardeningNeeded
+        TcbLevelStatus.ConfigurationAndSWHardeningNeeded -> TcbStatus.ConfigurationAndSwHardeningNeeded
+        TcbLevelStatus.OutOfDate -> TcbStatus.OutOfDate
+        TcbLevelStatus.OutOfDateConfigurationNeeded -> TcbStatus.OutOfDateConfigurationNeeded
+        TcbLevelStatus.Revoked -> TcbStatus.Revoked
     }
 }
 
-pure fn outOfDate(platform: TcbStatus) -> Status {
+pure fn outOfDate(platform: TcbLevelStatus) -> TcbStatus {
     match platform {
-        TcbStatus.UpToDate -> Status.OutOfDate
-        TcbStatus.SWHardeningNeeded -> Status.OutOfDate
-        TcbStatus.ConfigurationNeeded -> Status.OutOfDateConfigurationNeeded
-        TcbStatus.ConfigurationAndSWHardeningNeeded -> Status.OutOfDateConfigurationNeeded
+        TcbLevelStatus.UpToDate -> TcbStatus.OutOfDate
+        TcbLevelStatus.SWHardeningNeeded -> TcbStatus.OutOfDate
+        TcbLevelStatus.ConfigurationNeeded -> TcbStatus.OutOfDateConfigurationNeeded
+        TcbLevelStatus.ConfigurationAndSWHardeningNeeded -> TcbStatus.OutOfDateConfigurationNeeded
         _ -> platformStatus(platform)
     }
 }
 
 /// Intel QVL's convergence: only an out-of-date or revoked QE level moves the
 /// platform status, and a hardening status for the QE is refused.
-pub pure fn convergeStatus(platform: TcbStatus, qe: TcbStatus) -> Result[Status, Error] {
+pub pure fn convergeStatus(platform: TcbLevelStatus, qe: TcbLevelStatus) -> Result[TcbStatus, Error] {
     match qe {
-        TcbStatus.SWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status sw-hardening-needed is not a QE status")
-        TcbStatus.ConfigurationAndSWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status configuration-and-sw-hardening-needed is not a QE status")
-        TcbStatus.Revoked -> Ok(Status.Revoked)
-        TcbStatus.OutOfDate -> Ok(outOfDate(platform))
+        TcbLevelStatus.SWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status sw-hardening-needed is not a QE status")
+        TcbLevelStatus.ConfigurationAndSWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status configuration-and-sw-hardening-needed is not a QE status")
+        TcbLevelStatus.Revoked -> Ok(TcbStatus.Revoked)
+        TcbLevelStatus.OutOfDate -> Ok(outOfDate(platform))
         _ -> Ok(platformStatus(platform))
     }
 }

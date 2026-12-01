@@ -17,7 +17,7 @@ pub type Policy = {
     pub mut pckAnchorsPem String
     pub mut nowMillis Int
     pub mut collateral Collateral?
-    pub mut acceptedStatuses Array[AcceptableStatus]
+    pub mut acceptedStatuses Array[Status]
     /// Refuses collateral with a lower tcbEvaluationDataNumber (issued before a
     /// TCB recovery); None, the default, checks no minimum, as Intel QVL does.
     pub mut minimumTcbEvaluationDataNumber u32?
@@ -25,7 +25,7 @@ pub type Policy = {
 
 /// Authenticated collateral, the expected REPORT_DATA and enclave, no debug,
 /// Intel's QE, and only `Good` accepted until the caller widens it.
-pub pure fn Policy.production(anchorsPem: String, nowMillis: Int, collateral: Collateral, reportData: Bytes, measurement: Measurement) -> Policy {
+pub pure fn Policy.production(anchorsPem: String, collateral: Collateral, reportData: Bytes, measurement: Measurement, nowMillis: Int) -> Policy {
     let mut policy = Policy {
         requireReportData: Some(reportData)
         requireMrEnclave: None
@@ -38,7 +38,7 @@ pub pure fn Policy.production(anchorsPem: String, nowMillis: Int, collateral: Co
         pckAnchorsPem: anchorsPem
         nowMillis: nowMillis
         collateral: Some(collateral)
-        acceptedStatuses: Array.of(AcceptableStatus.Good)
+        acceptedStatuses: Array.of(Status.Good)
         minimumTcbEvaluationDataNumber: None
     }
     match measurement {
@@ -54,7 +54,7 @@ pub pure fn Policy.production(anchorsPem: String, nowMillis: Int, collateral: Co
 }
 
 /// Whether the policy accepts `status`.
-pub pure fn Policy.accepts(self, status: AcceptableStatus) -> Bool {
+pub pure fn Policy.accepts(self, status: Status) -> Bool {
     for accepted in &self.acceptedStatuses {
         if accepted.same(status) {
             return true

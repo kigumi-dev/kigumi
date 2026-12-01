@@ -2,6 +2,7 @@
 import hex from std/encoding/hex
 import binary from std/encoding/binary
 import sev from std/tee/sev
+import tee from std/tee
 
 fn withByte(raw: Bytes, at: usize, value: u8) -> Bytes {
     let mut buffer = ByteBuffer.tryNew(raw.len()).expect("byte buffer")
@@ -23,13 +24,14 @@ fn responseWith(status: u32) -> Bytes {
     response.freeze()
 }
 
-fn acceptKey(key: &sev.EcdsaPublicKey, digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
-    Ok(key.curve == 2 && digest.len() == 48 && signature.s.len() == 72)
+fn acceptKey(algorithm: tee.SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    Ok(algorithm is tee.SignatureAlgorithm.EcdsaP384Sha384 && key.len() == 97 && key[0] == 4 && message.len() > 0 && signature.len() == 96)
 }
 
-fn rejectKey(key: &sev.EcdsaPublicKey, digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
+fn rejectKey(algorithm: tee.SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    let _ = algorithm
     let _ = key
-    let _ = digest
+    let _ = message
     let _ = signature
     Ok(false)
 }
@@ -47,15 +49,15 @@ fn main() -> Void! {
     print "auth author=${auth.authorKey is Some(_)} blockSig=${auth.idBlockSignature.r[0]},${auth.idBlockSignature.s[0]} keySig=${auth.idKeySignature.r[0]},${auth.idKeySignature.s[0]}"
     print "auth bytes=${auth.idKey.bytes().len()}"
 
-    match sev.verifyIdBlock(&block, &auth, false, acceptKey) {
+    match sev.verifyIdBlock(&block, &auth, false, &Some(tee.SignatureVerifier.of(acceptKey))) {
         Ok(_) -> print "idblock accept=ok"
         Err(error) -> print "idblock accept=${error.message()}"
     }
-    match sev.verifyIdBlock(&block, &auth, false, rejectKey) {
+    match sev.verifyIdBlock(&block, &auth, false, &Some(tee.SignatureVerifier.of(rejectKey))) {
         Ok(_) -> print "idblock reject=accepted"
         Err(error) -> print "idblock reject=${error.message()}"
     }
-    match sev.verifyIdBlock(&block, &auth, true, acceptKey) {
+    match sev.verifyIdBlock(&block, &auth, true, &Some(tee.SignatureVerifier.of(acceptKey))) {
         Ok(_) -> print "idblock author=accepted"
         Err(error) -> print "idblock author=${error.message()}"
     }
@@ -65,11 +67,11 @@ fn main() -> Void! {
         Some(key) -> key.x[0]
         None -> 0
     }}"
-    match sev.verifyIdBlock(&block, &authAuthor, true, acceptKey) {
+    match sev.verifyIdBlock(&block, &authAuthor, true, &Some(tee.SignatureVerifier.of(acceptKey))) {
         Ok(_) -> print "idblock signed-author=ok"
         Err(error) -> print "idblock signed-author=${error.message()}"
     }
-    match sev.verifyIdBlock(&block, &authAuthor, true, rejectKey) {
+    match sev.verifyIdBlock(&block, &authAuthor, true, &Some(tee.SignatureVerifier.of(rejectKey))) {
         Ok(_) -> print "idblock signed-author-reject=accepted"
         Err(error) -> print "idblock signed-author-reject=${error.message()}"
     }

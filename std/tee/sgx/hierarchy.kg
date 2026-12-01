@@ -9,7 +9,7 @@ type PckPath = {
     root x509.Certificate
 }
 
-pure fn requireCommonName(cert: &x509.Certificate, phrase: String, code: Code, what: String) -> Result[Void, Error] {
+pure fn requireCommonName(cert: &x509.Certificate, phrase: String, code: VerifyCode, what: String) -> Result[Void, Error] {
     if let Some(name) = cert.subject.commonName {
         if name.contains(phrase) {
             return Ok(())

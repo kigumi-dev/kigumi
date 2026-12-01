@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"fmt"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -19,6 +20,14 @@ func TestTdxConformance(t *testing.T) {
 	runTeeConformance(t, tdxPlatform)
 }
 
+func TestTdxFixtureGeneration(t *testing.T) {
+	cmd := exec.Command("go", "run", "./testdata/conformance/tdx", "--check")
+	cmd.Dir = "../../.."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generate --check: %v\n%s", err, out)
+	}
+}
+
 const tdxPrelude = `
 fn b(text: String) -> Bytes {
     hex.decode(text).expect("vector hex")
@@ -28,13 +37,30 @@ fn p(flag: Bool) -> String {
     if flag { "true" } else { "false" }
 }
 
+fn basePolicy() -> tdx.Policy {
+    tdx.Policy {
+        requireReportData: None
+        requireMrTd: None
+        requireRtmr: Array.empty()
+        rejectDebug: true
+        allowUnauthenticated: false
+    }
+}
+
 fn policyFor(mrTd: String) -> tdx.Policy {
-    let mut policy = tdx.Policy.production()
+    let mut policy = basePolicy()
     policy.allowUnauthenticated = true
     if mrTd != "" {
         policy.requireMrTd = Some(b(mrTd))
     }
     policy
+}
+
+fn authenticated(status: tdx.Status) -> String {
+    match status {
+        tdx.Status.Unauthenticated -> "false"
+        tdx.Status.SignatureOnly -> "true"
+    }
 }
 
 fn quoteResult(q: tdx.Quote, prefix: String) -> String {
@@ -49,7 +75,7 @@ fn reg(rtmr: &tdx.Rtmr, index: usize) -> String {
 func validateTdxVector(v *teeVector) error {
 	switch v.Op {
 	case "tdx-report", "tdx-quote", "tdx-quote-qe", "attest-report", "attest-report-unsigned", "attest-quote",
-		"report-data", "report-data-nonce":
+		"attest-bytes", "report-data", "report-data-nonce":
 		if v.Hex == "" {
 			return fmt.Errorf("needs a hex input")
 		}
@@ -69,7 +95,6 @@ func validateTdxVector(v *teeVector) error {
 		if v.Hex == "" || len(v.Rtmrs) != 1 {
 			return fmt.Errorf("needs a quote and one RTMR value")
 		}
-	case "evidence-snp":
 	default:
 		return fmt.Errorf("unsupported operation %q", v.Op)
 	}
@@ -93,8 +118,8 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
     }`, hexArg(v.Hex)))
 	case "attest-report-unsigned":
 		emit(fmt.Sprintf(`match tdx.TdReport.parse(%s) {
-        Ok(report) -> match tdx.verifyReport(report, &tdx.Policy.production()) {
-            Ok(claims) -> "ok authenticated=${p(claims.authenticated)} debug=${p(claims.debug)}"
+        Ok(report) -> match tdx.verifyReport(report, &basePolicy()) {
+            Ok(r) -> "ok authenticated=${authenticated(r.status)} debug=${p(r.claims.debug)}"
             Err(err) -> "error:${err.code.name()}"
         }
         Err(err) -> "error:${err.code.name()}"
@@ -120,7 +145,7 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
         Ok(report) -> {
             let policy = policyFor(%q)
             match tdx.verifyReport(report, &policy) {
-                Ok(claims) -> "ok authenticated=${p(claims.authenticated)} debug=${p(claims.debug)}"
+                Ok(r) -> "ok authenticated=${authenticated(r.status)} debug=${p(r.claims.debug)}"
                 Err(err) -> "error:${err.code.name()}"
             }
         }
@@ -131,7 +156,7 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
         Ok(q) -> {
             let policy = policyFor(%q)
             match tdx.verifyQuote(q, &policy) {
-                Ok(claims) -> "ok authenticated=${p(claims.authenticated)} debug=${p(claims.debug)}"
+                Ok(r) -> "ok authenticated=${authenticated(r.status)} debug=${p(r.claims.debug)}"
                 Err(err) -> "error:${err.code.name()}"
             }
         }
@@ -143,7 +168,7 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
             Ok(log) -> {
                 let policy = policyFor(%q)
                 match tdx.verifyQuoteWithLog(q, log, &policy) {
-                    Ok(claims) -> "ok authenticated=${p(claims.authenticated)}"
+                    Ok(r) -> "ok authenticated=${authenticated(r.status)}"
                     Err(err) -> "error:${err.code.name()}"
                 }
             }
@@ -187,7 +212,7 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
 	case "attest-quote-rtmr":
 		emit(fmt.Sprintf(`match tdx.Quote.parse(%s) {
         Ok(q) -> {
-            let mut policy = tdx.Policy.production()
+            let mut policy = basePolicy()
             policy.requireRtmr = Array.of(tdx.RtmrRule {
                 index: 0
                 value: b(%q)
@@ -199,13 +224,13 @@ func emitTdxVector(b *strings.Builder, v teeVector, idx int) {
         }
         Err(err) -> "error:${err.code.name()}"
     }`, hexArg(v.Hex), v.Rtmrs[0]))
-	case "evidence-snp":
-		emit(`{
-        let policy = tdx.Policy.production()
-        match tdx.verifyEvidence(tdx.Evidence.SnpIdBlock, &policy) {
-            Ok(_) -> "ok"
+	case "attest-bytes":
+		emit(fmt.Sprintf(`{
+        let policy = policyFor(%q)
+        match tdx.verify(%s, &policy) {
+            Ok(r) -> "ok authenticated=${authenticated(r.status)} debug=${p(r.claims.debug)}"
             Err(err) -> "error:${err.code.name()}"
         }
-    }`)
+    }`, v.MrTd, hexArg(v.Hex)))
 	}
 }

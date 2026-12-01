@@ -1,12 +1,9 @@
-// Tagged COSE_Sign1 parsing and the signature boundary.
+// Tagged COSE_Sign1 parsing.
 //
 // A CCA token is `#6.18([protected, unprotected, payload, signature])`. The
 // parser insists on a protected algorithm header: an algorithm an attacker
 // can rewrite without invalidating the signature is not a verification
 // parameter. It also rejects detached payloads and any trailing bytes.
-import p256 from std/crypto/p256
-import sha256 from std/crypto/sha256
-
 /// COSE algorithm ES256.
 pub const es256: Int = -7
 
@@ -27,7 +24,7 @@ pub type CoseSign1 = {
 
 pub type Token = {
     pub cose CoseSign1
-    pub claims Claims
+    pub claims TokenClaims
 }
 
 pub type PlatformToken = {
@@ -162,116 +159,4 @@ pub pure fn PlatformToken.parse(data: Bytes) -> Result[PlatformToken, Error] {
         cose: cose
         claims: claims
     })
-}
-
-/// Verifies a token signature with a caller-supplied boundary. The verifier
-/// receives the algorithm, the trusted key, the `Sig_structure` and the
-/// signature. Returning false is `Forged`; returning an error preserves the
-/// verifier's reason.
-pub pure fn CoseSign1.verify(self, key: &CoseKey, verify: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    match verify(self.algorithm, key, self.signed, self.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Verifies a COSE_Sign1 whose verification key the caller already trusts.
-/// No key travels in the token; `verify` must close over the pinned key.
-pub pure fn CoseSign1.verifyKeyless(self, verify: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    match verify(self.algorithm, self.signed, self.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Verifies ES256 with the Realm Attestation Key carried by the claim set.
-///
-/// This is the only algorithm `std/crypto` can check. A token using ES384 or
-/// ES512 fails with `Unsupported`, and a direct-model token without a public
-/// key cannot use this entry point at all: it needs the platform claim-set
-/// binding, which the caller must verify explicitly.
-pub pure fn Token.verifyEs256(self) -> Result[Void, Error] {
-    let key = match self.claims.publicKey {
-        Some(value) -> value
-        None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
-    }
-    match verifyEs256(self.cose.algorithm, &key, self.cose.signed, self.cose.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Verifies a realm token through an arbitrary verifier.
-pub pure fn Token.verify(self, verify: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    let key = match self.claims.publicKey {
-        Some(value) -> value
-        None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
-    }
-    match verify(self.cose.algorithm, &key, self.cose.signed, self.cose.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Borrowing form of `CoseSign1.verify`.
-pub pure fn verifyCoseSign1(cose: &CoseSign1, key: &CoseKey, verify: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    match verify(cose.algorithm, key, cose.signed, cose.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Borrowing form of `CoseSign1.verifyKeyless`.
-pub pure fn verifyCoseSign1Keyless(cose: &CoseSign1, verify: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    match verify(cose.algorithm, cose.signed, cose.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Borrowing form of `Token.verify`: verifies the RAK signature with the key
-/// carried by the claim set.
-pub pure fn verifyToken(token: &Token, verify: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error]) -> Result[Void, Error] {
-    let key = match token.claims.publicKey {
-        Some(value) -> value
-        None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
-    }
-    verifyCoseSign1(&token.cose, &key, verify)
-}
-
-/// Borrowing form of `Token.verifyEs256`.
-pub pure fn verifyTokenEs256(token: &Token) -> Result[Void, Error] {
-    let key = match token.claims.publicKey {
-        Some(value) -> value
-        None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
-    }
-    match verifyEs256(token.cose.algorithm, &key, token.cose.signed, token.cose.signature) {
-        Ok(true) -> Ok(())
-        Ok(false) -> fail Forged("COSE_Sign1 signature")
-        Err(error) -> Err(error)
-    }
-}
-
-/// Real ECDSA P-256 / SHA-256 verification for a COSE ES256 token.
-///
-/// This is a verifier boundary that can be passed directly to `Token.verify`
-/// or used for a platform token whose key the caller pins.
-pub pure fn verifyEs256(algorithm: Int, key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, Error] {
-    if algorithm != es256 {
-        fail UnsupportedAlgorithm(algorithm)
-    }
-    let public = match key.sec1() {
-        Some(value) -> value
-        None -> fail Unsupported("ES256 requires an EC2 P-256 COSE_Key")
-    }
-    match p256.verify(public, sha256.sum(signed), signature) {
-        Ok(value) -> Ok(value)
-        Err(error) -> fail Forged("ES256 signature: ${error.message()}")
-    }
 }

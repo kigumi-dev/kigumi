@@ -9,7 +9,7 @@ pub type TcbLevel = {
     pub pceSvn u16
     pub tcbDate String
     pub tcbDateMillis Int
-    pub status TcbStatus
+    pub status TcbLevelStatus
     pub advisoryIds Array[String]
 }
 
@@ -27,13 +27,13 @@ pub type TcbInfo = {
 
 /// The TCB level a platform reached.
 pub type TcbEvaluation = {
-    pub status TcbStatus
+    pub status TcbLevelStatus
     pub tcbDate String
     pub tcbDateMillis Int
     pub advisoryIds Array[String]
 }
 
-pure fn hexField(text: String, field: String, expected: usize, code: Code) -> Result[Bytes, Error] {
+pure fn hexField(text: String, field: String, expected: usize, code: VerifyCode) -> Result[Bytes, Error] {
     let value = match hex.decode(text) {
         Ok(bytes) -> bytes
         Err(err) -> fail failure(code, "${field}: ${err.message()}")

@@ -1,3 +1,5 @@
+import tee from std/tee
+
 /// Raw CCA evidence. `platform` is required for the delegated reference model;
 /// a realm token alone has no trust anchor.
 pub type Evidence = {
@@ -6,13 +8,18 @@ pub type Evidence = {
 }
 
 /// The checks applied after the realm and platform tokens are verified and
-/// their binding is established.
+/// their binding is established, and the platform key they need.
 ///
+/// `platformKey` is the CPAK the platform token must verify under: the token
+/// carries no key, so the verifier pins it. `verifier` checks ES384 and ES512
+/// signatures; without one such a token fails with `UnsupportedAlgorithm`.
 /// `nonce` must equal the 64-byte realm challenge. `initialMeasurement` and
 /// `extensibleMeasurements` are exact matches when present. `allowLfa` permits
 /// the optional LFA policy value 1. `requirePrivateMec` demands the private MEC
 /// policy (1) instead of the shared default (0).
 pub type Policy = {
+    pub mut platformKey CoseKey
+    pub mut verifier tee.SignatureVerifier?
     pub mut nonce Bytes?
     pub mut initialMeasurement Bytes?
     pub mut extensibleMeasurements Array[Bytes]?
@@ -20,22 +27,12 @@ pub type Policy = {
     pub mut requirePrivateMec Bool
 }
 
-/// The permissive defaults: no measurement pinning and LFA allowed. The
-/// nonce is still mandatory at the API's caller, because freshness cannot be
-/// inferred from the evidence.
-pub pure fn Policy.open() -> Policy {
+/// Pins the platform key, the nonce, the RIM and all four REMs and refuses
+/// LFA.
+pub pure fn Policy.production(platformKey: CoseKey, nonce: Bytes, initialMeasurement: Bytes, extensibleMeasurements: Array[Bytes]) -> Policy {
     Policy {
-        nonce: None
-        initialMeasurement: None
-        extensibleMeasurements: None
-        allowLfa: true
-        requirePrivateMec: false
-    }
-}
-
-/// Pins the nonce, RIM and all four REMs and refuses LFA.
-pub pure fn Policy.strict(nonce: Bytes, initialMeasurement: Bytes, extensibleMeasurements: Array[Bytes]) -> Policy {
-    Policy {
+        platformKey: platformKey
+        verifier: None
         nonce: Some(nonce)
         initialMeasurement: Some(initialMeasurement)
         extensibleMeasurements: Some(extensibleMeasurements)
@@ -47,7 +44,7 @@ pub pure fn Policy.strict(nonce: Bytes, initialMeasurement: Bytes, extensibleMea
 /// The realm facts a verified policy sees. This is a copy of the parsed
 /// claim fields, so the caller keeps the evidence policy separate from the
 /// raw token representation.
-pub type VerifiedClaims = {
+pub type Claims = {
     pub challenge Bytes
     pub profile String?
     pub instanceId Bytes
@@ -61,14 +58,14 @@ pub type VerifiedClaims = {
     pub devicesTokenHash Bytes?
 }
 
-pure fn summarize(claims: &Claims) -> VerifiedClaims {
+pure fn summarize(claims: &TokenClaims) -> Claims {
     let mut measurements = Array.empty[Bytes]()
     let mut i: usize = 0
     for i < claims.extensibleMeasurements.len() {
         measurements.push(claims.extensibleMeasurements[i])
         i = i + 1
     }
-    VerifiedClaims {
+    Claims {
         challenge: claims.challenge
         profile: claims.profile
         instanceId: claims.instanceId
@@ -83,11 +80,11 @@ pure fn summarize(claims: &Claims) -> VerifiedClaims {
     }
 }
 
-pure fn checkPolicy(claims: &VerifiedClaims, policy: &Policy) -> Result[Void, VerifyError] {
+pure fn checkPolicy(claims: &Claims, policy: &Policy) -> Result[Void, VerifyError] {
     match policy.nonce {
         Some(nonce) -> {
             if !claims.challenge.equals(&nonce) {
-                fail PolicyRejected("CCA realm challenge does not match the expected nonce")
+                fail rejected("CCA realm challenge does not match the expected nonce")
             }
         }
         None -> {}
@@ -95,7 +92,7 @@ pure fn checkPolicy(claims: &VerifiedClaims, policy: &Policy) -> Result[Void, Ve
     match policy.initialMeasurement {
         Some(measurement) -> {
             if !claims.initialMeasurement.equals(&measurement) {
-                fail PolicyRejected("CCA realm initial measurement does not match")
+                fail rejected("CCA realm initial measurement does not match")
             }
         }
         None -> {}
@@ -103,15 +100,15 @@ pure fn checkPolicy(claims: &VerifiedClaims, policy: &Policy) -> Result[Void, Ve
     match policy.extensibleMeasurements {
         Some(measurements) -> {
             if measurements.len() != 4 {
-                fail PolicyRejected("CCA policy must pin exactly four REM values")
+                fail rejected("CCA policy must pin exactly four REM values")
             }
             if claims.extensibleMeasurements.len() != measurements.len() {
-                fail PolicyRejected("CCA realm extensible measurements do not match")
+                fail rejected("CCA realm extensible measurements do not match")
             }
             let mut i: usize = 0
             for i < measurements.len() {
                 if !claims.extensibleMeasurements[i].equals(&measurements[i]) {
-                    fail PolicyRejected("CCA realm extensible measurements do not match")
+                    fail rejected("CCA realm extensible measurements do not match")
                 }
                 i = i + 1
             }
@@ -119,10 +116,10 @@ pure fn checkPolicy(claims: &VerifiedClaims, policy: &Policy) -> Result[Void, Ve
         None -> {}
     }
     if !policy.allowLfa && claims.lfaPolicy is Some(1) {
-        fail PolicyRejected("CCA LFA policy is enabled")
+        fail rejected("CCA LFA policy is enabled")
     }
     if policy.requirePrivateMec && claims.mecPolicy != 1 {
-        fail PolicyRejected("CCA MEC policy is not private")
+        fail rejected("CCA MEC policy is not private")
     }
     Ok(())
 }

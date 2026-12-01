@@ -1,0 +1,37 @@
+// Types shared by the TEE verifier packages `std/tee/{sgx,tdx,sev,cca}`.
+/// A signature scheme a TEE verifier may need and `std/crypto` cannot check
+/// yet.
+pub type SignatureAlgorithm =
+    | EcdsaP384Sha384
+    | EcdsaP521Sha512
+
+/// The signature check the caller supplies for a `SignatureAlgorithm` until
+/// `std/crypto/p384` lands; the verifier packages then check it themselves.
+///
+/// `check` receives the algorithm, the public key as an uncompressed SEC1
+/// point (`0x04 || X || Y`), the signed message (not its digest: the check
+/// hashes it as the algorithm names) and the signature as `r || s`. Every
+/// coordinate and scalar is big-endian and as long as the curve's field
+/// element (48 bytes for P-384, 66 for P-521). It returns whether the
+/// signature is valid, or why it could not decide.
+pub type SignatureVerifier = {
+    check fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -> Result[Bool, String]
+}
+
+pub pure fn SignatureVerifier.of(check: escaping fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -> Result[Bool, String]) -> SignatureVerifier {
+    SignatureVerifier { check: check }
+}
+
+/// Whether `signature` over `message` verifies under `key`.
+pub fn SignatureVerifier.verify(self, algorithm: SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    let check = self.check
+    check(algorithm, key, message, signature)
+}
+
+/// The algorithm in kebab case, as printed in diagnostics.
+pub fn SignatureAlgorithm.name(self) -> String {
+    match self {
+        EcdsaP384Sha384 -> "ecdsa-p384-sha384"
+        EcdsaP521Sha512 -> "ecdsa-p521-sha512"
+    }
+}

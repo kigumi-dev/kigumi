@@ -7,11 +7,10 @@
 // quote is signed by its attestation key and that the TD is not in debug
 // mode, while `Policy` decides which MRTD / RTMR / REPORTDATA values are
 // acceptable. A TDREPORT has no readable MAC key, so `verifyReport` only
-// checks internal consistency and never sets `authenticated`.
+// checks internal consistency and reports `Unauthenticated`.
 pure fn claimsFromReport(report: &TdReport) -> Claims {
     Claims {
         kind: EvidenceKind.TdxReport
-        authenticated: false
         debug: (report.tdInfo.attributes & 1) != 0
         reportData: report.mac.reportData
         mrTd: report.tdInfo.mrTd
@@ -19,14 +18,12 @@ pure fn claimsFromReport(report: &TdReport) -> Claims {
         mrConfigId: report.tdInfo.mrConfigId
         mrOwner: report.tdInfo.mrOwner
         mrOwnerConfig: report.tdInfo.mrOwnerConfig
-        launchDigest: None
     }
 }
 
 pure fn claimsFromQuote(quote: &Quote) -> Claims {
     Claims {
         kind: EvidenceKind.TdxQuote
-        authenticated: true
         debug: (quote.report.attributes & 1) != 0
         reportData: quote.report.reportData
         mrTd: quote.report.mrTd
@@ -34,14 +31,34 @@ pure fn claimsFromQuote(quote: &Quote) -> Claims {
         mrConfigId: quote.report.mrConfigId
         mrOwner: quote.report.mrOwner
         mrOwnerConfig: quote.report.mrOwnerConfig
-        launchDigest: None
+    }
+}
+
+/// Evidence the policy accepted and how far it was authenticated.
+pub type VerificationResult = {
+    pub status Status
+    pub claims Claims
+}
+
+/// Verifies a TDREPORT or a v4 quote, told apart by byte 0: REPORTTYPE.TYPE
+/// 0x81 for a TDREPORT, the low byte of the version for a quote.
+pub pure fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+    if evidence.len() > 0 && evidence[0] == reportTypeTdx {
+        return match TdReport.parse(evidence) {
+            Ok(report) -> verifyReport(report, policy)
+            Err(err) -> fail evidenceFailure(err)
+        }
+    }
+    match Quote.parse(evidence) {
+        Ok(quote) -> verifyQuote(quote, policy)
+        Err(err) -> fail evidenceFailure(err)
     }
 }
 
 /// A TDREPORT's fields as claims, after checking the report's internal hash
 /// bindings. The report is unauthenticated: its MAC cannot be verified
 /// outside the platform, so only a quote proves which TD produced it.
-pub pure fn verifyReport(report: TdReport, policy: &Policy) -> Result[Claims, VerifyError] {
+pub pure fn verifyReport(report: TdReport, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     if !policy.allowUnauthenticated {
         fail verifyFailure(EvidenceNotSigned, "a TDREPORT has no verifiable MAC; use a quote or allow unauthenticated evidence")
     }
@@ -51,14 +68,17 @@ pub pure fn verifyReport(report: TdReport, policy: &Policy) -> Result[Claims, Ve
         Err(err) -> fail evidenceFailure(err)
     }
     policy.check(&claims)?
-    Ok(claims)
+    Ok(VerificationResult {
+        status: Status.Unauthenticated
+        claims: claims
+    })
 }
 
 /// Verifies a quote's ECDSA signature and then applies `policy`. This does
 /// not validate the PCK chain to Intel's root or the TCB collateral; callers
 /// that need a full DCAP verdict do that separately with the exposed
 /// certification data.
-pub pure fn verifyQuote(quote: Quote, policy: &Policy) -> Result[Claims, VerifyError] {
+pub pure fn verifyQuote(quote: Quote, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let claims = claimsFromQuote(&quote)
     let checked = quote.clone()
     match checked.verifySignature() {
@@ -66,39 +86,37 @@ pub pure fn verifyQuote(quote: Quote, policy: &Policy) -> Result[Claims, VerifyE
         Err(err) -> fail evidenceFailure(err)
     }
     policy.check(&claims)?
-    Ok(claims)
+    Ok(VerificationResult {
+        status: Status.SignatureOnly
+        claims: claims
+    })
 }
 
 /// `verifyQuote` plus a strict event-log replay: the replayed RTMRs must
 /// equal the quote's registers exactly. A log that has grown past the quote
 /// must be truncated to the quote's extent by the caller before this call.
-pub pure fn verifyQuoteWithLog(quote: Quote, log: EventLog, policy: &Policy) -> Result[Claims, VerifyError] {
-    let claims = verifyQuote(quote, policy)?
+pub pure fn verifyQuoteWithLog(quote: Quote, log: EventLog, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+    let result = verifyQuote(quote, policy)?
     let replayed = match log.replay() {
         Ok(value) -> value
         Err(err) -> fail evidenceFailure(err)
     }
-    match replayed.verify(&claims.rtmr) {
+    match replayed.verify(&result.claims.rtmr) {
         Ok(_) -> {}
         Err(err) -> fail verifyFailure(EventLogMismatch, err.message())
     }
-    Ok(claims)
+    Ok(result)
 }
 
-/// Evidence a caller can hand to a verifier. SNP evidence is named so the
-/// interface is stable, but verifying it is not implemented: the SNP report
-/// parser and P-384 are missing from this std.
+/// Parsed TDX evidence.
 pub type Evidence =
     | TdxReport(TdReport)
     | TdxQuote(Quote)
-    | SnpIdBlock
 
-/// Dispatches on the evidence kind. `SnpIdBlock` is refused explicitly rather
-/// than treated as unverified success.
-pub pure fn verifyEvidence(evidence: Evidence, policy: &Policy) -> Result[Claims, VerifyError] {
+/// `verifyReport` or `verifyQuote`, by the evidence kind.
+pub pure fn verifyEvidence(evidence: Evidence, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     match evidence {
         Evidence.TdxReport(report) -> verifyReport(report, policy)
         Evidence.TdxQuote(quote) -> verifyQuote(quote, policy)
-        Evidence.SnpIdBlock -> fail verifyFailure(UnsupportedEvidence, "SNP evidence verification is not implemented")
     }
 }

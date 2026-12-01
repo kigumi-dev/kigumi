@@ -4,8 +4,10 @@
 // content is a CBOR COSE_Key. Only EC2 keys on P-256, P-384 and P-521 are
 // accepted: those are the curves the profile's ECDSA algorithms use, and
 // accepting an uninterpretable key type would let a token claim a binding it
-// cannot prove. P-384 and P-521 keys parse, but only an external verifier can
-// check signatures with them because `std/crypto` implements P-256 alone.
+// cannot prove. P-384 and P-521 keys parse, but only a `tee.SignatureVerifier`
+// can check signatures with them because `std/crypto` implements P-256 alone.
+import tee from std/tee
+
 pub type CoseKey = {
     pub kty Int
     pub curve Int
@@ -145,16 +147,25 @@ pub pure fn parseCoseKey(encoded: Bytes) -> Result[CoseKey, Error] {
     })
 }
 
-/// The SEC1 uncompressed encoding used by `std/crypto/p256`. Only P-256 keys
-/// have a representation here; other curves return `None`.
-pub pure fn CoseKey.sec1(self) -> Bytes? {
-    if self.curve != curveP256 || self.x.len() != 32 || self.y.len() != 32 {
-        return None
-    }
+/// The key as an uncompressed SEC1 point, as `std/crypto/p256` and
+/// `tee.SignatureVerifier` take it.
+pub pure fn CoseKey.sec1(self) -> Bytes {
     let mut out = Array.of[u8](4)
     appendBytes(&mut out, self.x)
     appendBytes(&mut out, self.y)
-    Some(Bytes.fromArray(&out))
+    Bytes.fromArray(&out)
+}
+
+/// The verifier algorithm for `cose` under this key: ES384 needs a P-384 key
+/// and ES512 a P-521 key.
+pure fn CoseKey.algorithmFor(self, cose: Int) -> Result[tee.SignatureAlgorithm, Error] {
+    if cose == es384 && self.curve == curveP384 {
+        return Ok(tee.SignatureAlgorithm.EcdsaP384Sha384)
+    }
+    if cose == es512 && self.curve == curveP521 {
+        return Ok(tee.SignatureAlgorithm.EcdsaP521Sha512)
+    }
+    fail UnsupportedAlgorithm(cose)
 }
 
 /// Whether this key is an EC2 P-256 key.

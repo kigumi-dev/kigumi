@@ -4,11 +4,11 @@
 ///
 /// This package is the AMD SEV-SNP Firmware ABI (56860) Tier 0 subset. It
 /// parses and validates wire data; it does not issue `SNP_GUEST_REQUEST`
-/// itself, and it does not claim a signature is valid unless the caller
-/// supplies the ECDSA P-384 verifier through `verifyReportSignature` or
-/// `verifyIdBlock`. `std/crypto` has no P-384 implementation, so the
-/// certificate-chain entry point in `std/tee/sev` reports
-/// `NotVerifiable` instead of accepting an unverified chain.
+/// itself, and it does not claim a signature is valid unless the caller's
+/// `tee.SignatureVerifier` accepts it under a key the policy pins or the ID
+/// authentication structure carries. `std/crypto` has no P-384
+/// implementation, so `verifyCertificateChain` fails with `NotVerifiable`
+/// instead of accepting an unverified chain.
 ///
 /// All integer fields are little-endian, as the firmware defines them.
 /// A structurally invalid input is always an error: malformed reports,

@@ -19,7 +19,7 @@ pub type Claims = {
 /// A quote the policy accepted; `advisoryIds` lists the platform's then the
 /// QE's.
 pub type VerificationResult = {
-    pub status AcceptableStatus
+    pub status Status
     pub claims Claims
     pub appraisal Appraisal
     pub advisoryIds Array[String]
@@ -44,13 +44,17 @@ pure fn claimsOf(quoteReport: &Report, qeReport: &Report, qeSvn: u16, pceSvn: u1
     }
 }
 
-pure fn terminalFailure(status: Status) -> Error {
+pure fn terminalFailure(status: TcbStatus) -> Error {
     failure(TcbRevoked, "TCB status ${status.name()} is terminal")
 }
 
 /// Verifies the quote, QE, PCK chain, claims and collateral, never Ok without it;
 /// collateral needs the pinned root even when the PCK chain stops at a pinned CA.
-pub fn verify(quoteBytes: Bytes, policy: &Policy) -> Result[VerificationResult, Error] {
+pub fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+    verifyQuoteBytes(evidence, policy).mapErr(verifyFailure)
+}
+
+fn verifyQuoteBytes(quoteBytes: Bytes, policy: &Policy) -> Result[VerificationResult, Error] {
     let quote = Quote.parse(quoteBytes)?
     verifyQuoteSignature(&quote)?
     if policy.requireIntelQeVendor && !isIntelQeVendorId(quote.header.qeVendorId) {

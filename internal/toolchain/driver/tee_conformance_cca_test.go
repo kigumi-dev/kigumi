@@ -41,38 +41,27 @@ fn ccaCode(err: cca.Error) -> String {
     }
 }
 
-fn verifyCode(err: cca.VerifyError) -> String {
-    match err {
-        cca.VerifyError.Cca(error) -> "cca-${ccaCode(error)}"
-        cca.VerifyError.PolicyRejected(_) -> "policy"
-        cca.VerifyError.NotVerifiable(_) -> "unsupported"
+fn platformKey() -> cca.CoseKey {
+    cca.parseCoseKey(b("a40102200121582053c5a47b0f3273d7333320d3dc363b241a99928781b9d8827d9660a01dcdf9e92258208024c87efd5c1388f0a6c3d274467f4824d89218ce12550c298f6a9b393efe20")).expect("platform key")
+}
+
+fn wrongPlatformKey() -> cca.CoseKey {
+    cca.parseCoseKey(b("a4010220012158206b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c2962258204fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5")).expect("wrong platform key")
+}
+
+fn openPolicy() -> cca.Policy {
+    cca.Policy {
+        platformKey: platformKey()
+        verifier: None
+        nonce: None
+        initialMeasurement: None
+        extensibleMeasurements: None
+        allowLfa: true
+        requirePrivateMec: false
     }
 }
 
-fn verifyCcaEs256(algorithm: Int, key: &cca.CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, cca.Error] {
-    cca.verifyEs256(algorithm, key, signed, signature)
-}
-
-fn rejectCcaEs256(algorithm: Int, key: &cca.CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, cca.Error] {
-    let _ = algorithm
-    let _ = key
-    let _ = signed
-    let _ = signature
-    Ok(false)
-}
-
-fn acceptPlatform(algorithm: Int, signed: Bytes, signature: Bytes) -> Result[Bool, cca.Error] {
-    Ok(algorithm == -7 && signed.len() > 0 && signature.len() == 64)
-}
-
-fn rejectPlatform(algorithm: Int, signed: Bytes, signature: Bytes) -> Result[Bool, cca.Error] {
-    let _ = algorithm
-    let _ = signed
-    let _ = signature
-    Ok(false)
-}
-
-fn ccaDigest(claims: &cca.Claims) -> String {
+fn ccaDigest(claims: &cca.TokenClaims) -> String {
     match cca.claimsPublicKeyDigest(claims) {
         Some(value) -> hex.encode(value)
         None -> "none"
@@ -103,7 +92,7 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int) {
 	case "cca-token":
 		emit(fmt.Sprintf(`match cca.Token.parse(%s) {
         Ok(token) -> match cca.checkClaimsProfile(&token.claims) {
-            Ok(_) -> match cca.verifyToken(&token, verifyCcaEs256) {
+            Ok(_) -> match cca.verifyToken(&token, &None) {
                 Ok(_) -> "ok alg=${token.claims.hashAlgorithm.name()} rim=${hex.encode(token.claims.initialMeasurement)} rem0=${hex.encode(token.claims.extensibleMeasurements[0])} mec=${token.claims.mecPolicy} lfa=${token.claims.lfaPolicy || 9} digest=${ccaDigest(&token.claims)}"
                 Err(err) -> "error:${ccaCode(err)}"
             }
@@ -118,9 +107,9 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int) {
     }`, hexArg(v.Hex)))
 	case "cca-collection-binding":
 		emit(fmt.Sprintf(`match cca.Collection.parse(%s) {
-        Ok(collection) -> match cca.verifyToken(&collection.realm, verifyCcaEs256) {
+        Ok(collection) -> match cca.verifyToken(&collection.realm, &None) {
             Ok(_) -> match collection.platform {
-                Some(platform) -> match cca.verifyCoseSign1Keyless(&platform.cose, acceptPlatform) {
+                Some(platform) -> match cca.verifyCoseSign1(&platform.cose, &platformKey(), &None) {
                     Ok(_) -> match cca.verifyCollectionBinding(&collection) {
                         Ok(_) -> "ok binding=${ccaDigest(&collection.realm.claims)}"
                         Err(err) -> "error:${ccaCode(err)}"
@@ -151,27 +140,23 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int) {
 			}
 			remLine = fmt.Sprintf("    policy.extensibleMeasurements = Some(Array.of(%s))\n", strings.Join(items, ", "))
 		}
-		realmVerifier := "verifyCcaEs256"
-		if v.Op == "attest-cca-reject-realm" {
-			realmVerifier = "rejectCcaEs256"
-		}
-		platformVerifier := "acceptPlatform"
+		keyLine := ""
 		if v.Op == "attest-cca-reject-platform" {
-			platformVerifier = "rejectPlatform"
+			keyLine = "    policy.platformKey = wrongPlatformKey()\n"
 		}
-		evidence := "cca.verifyCollection(" + hexArg(v.Hex) + ", &policy, " + realmVerifier + ", " + platformVerifier + ")"
+		evidence := "cca.verify(" + hexArg(v.Hex) + ", &policy)"
 		if v.Op == "attest-cca-separated" {
-			evidence = "cca.verify(&cca.Evidence { realm: " + hexArg(v.Hex) + ", platform: Some(" + hexArg(v.Hex2) + ") }, &policy, " + realmVerifier + ", " + platformVerifier + ")"
+			evidence = "cca.verifyEvidence(&cca.Evidence { realm: " + hexArg(v.Hex) + ", platform: Some(" + hexArg(v.Hex2) + ") }, &policy)"
 		}
 		if v.Op == "attest-cca-no-platform" {
-			evidence = "cca.verify(&cca.Evidence { realm: " + hexArg(v.Hex) + ", platform: None }, &policy, " + realmVerifier + ", " + platformVerifier + ")"
+			evidence = "cca.verifyEvidence(&cca.Evidence { realm: " + hexArg(v.Hex) + ", platform: None }, &policy)"
 		}
 		emit(fmt.Sprintf(`{
-    let mut policy = cca.Policy.open()
-%s%s%s    match %s {
-        Ok(claims) -> "ok rim=${hex.encode(claims.initialMeasurement)} rem0=${hex.encode(claims.extensibleMeasurements[0])} mec=${claims.mecPolicy}"
-        Err(err) -> "error:${verifyCode(err)}"
+    let mut policy = openPolicy()
+%s%s%s%s    match %s {
+        Ok(r) -> "ok rim=${hex.encode(r.claims.initialMeasurement)} rem0=${hex.encode(r.claims.extensibleMeasurements[0])} mec=${r.claims.mecPolicy}"
+        Err(err) -> "error:${err.code.name()}"
     }
-}`, nonceLine, rimLine, remLine, evidence))
+}`, keyLine, nonceLine, rimLine, remLine, evidence))
 	}
 }

@@ -54,7 +54,7 @@ pub pure fn verifyCollectionBinding(collection: &Collection) -> Result[Void, Err
 /// Checks the optional realm profile claim against the profiles this package
 /// understands. An absent profile is allowed because the platform profile may
 /// describe both layers.
-pub pure fn checkClaimsProfile(claims: &Claims) -> Result[Void, Error] {
+pub pure fn checkClaimsProfile(claims: &TokenClaims) -> Result[Void, Error] {
     match claims.profile {
         Some(profile) -> {
             if profile == realmProfile {
@@ -73,6 +73,6 @@ pub pure fn Collection.verifyBinding(self) -> Result[Void, Error] {
     verifyCollectionBinding(&self)
 }
 
-pub pure fn Claims.checkProfile(self) -> Result[Void, Error] {
+pub pure fn TokenClaims.checkProfile(self) -> Result[Void, Error] {
     checkClaimsProfile(&self)
 }

@@ -29,13 +29,11 @@ pub pure fn ReportData.fromNonce(nonce: Bytes) -> ReportData {
 pub type EvidenceKind =
     | TdxReport
     | TdxQuote
-    | SnpIdBlock
 
-/// The verifier's view of a TD. `authenticated` is true only when a quote
-/// signature was checked; a bare TDREPORT is consistent but unauthenticated.
+/// The verifier's view of a TD; how far it is authenticated is the result's
+/// `status`, not a claim.
 pub type Claims = {
     pub kind EvidenceKind
-    pub authenticated Bool
     pub debug Bool
     pub reportData Bytes
     pub mrTd Bytes
@@ -43,7 +41,6 @@ pub type Claims = {
     pub mrConfigId Bytes
     pub mrOwner Bytes
     pub mrOwnerConfig Bytes
-    pub launchDigest Bytes?
 }
 
 /// One RTMR requirement: register `index` must equal `value`.
@@ -65,12 +62,12 @@ pub type Policy = {
     pub mut allowUnauthenticated Bool
 }
 
-/// The default production policy: refuse a debug TD, constrain nothing else.
-/// A real deployment adds MRTD / RTMR expectations and a REPORTDATA nonce.
-pub pure fn Policy.production() -> Policy {
+/// The expected REPORTDATA and MRTD, no debug TD and no bare TDREPORT; RTMR
+/// expectations are added by the caller.
+pub pure fn Policy.production(reportData: ReportData, mrTd: Bytes) -> Policy {
     Policy {
-        requireReportData: None
-        requireMrTd: None
+        requireReportData: Some(reportData)
+        requireMrTd: Some(mrTd)
         requireRtmr: Array.empty()
         rejectDebug: true
         allowUnauthenticated: false

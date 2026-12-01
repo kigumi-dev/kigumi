@@ -1,6 +1,7 @@
 -- src --
 import hex from std/encoding/hex
 import sev from std/tee/sev
+import tee from std/tee
 import sha512 from std/crypto/sha512
 
 fn withByte(raw: Bytes, at: usize, value: u8) -> Bytes {
@@ -10,32 +11,60 @@ fn withByte(raw: Bytes, at: usize, value: u8) -> Bytes {
     buffer.freeze()
 }
 
-fn acceptReport(digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
-    Ok(digest.len() == 48 && signature.r.len() == 72)
+fn reportKey() -> Bytes {
+    let mut point = Array.of[u8](4)
+    for _ in 0..96 {
+        point.push(0x11)
+    }
+    Bytes.fromArray(&point)
 }
 
-fn rejectReport(digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
-    let _ = digest
-    let _ = signature
-    Ok(false)
+fn shaped(key: Bytes, message: Bytes, signature: Bytes) -> Bool {
+    key.len() == 97 && key[0] == 4 && message.len() > 0 && signature.len() == 96
 }
 
-fn acceptKey(key: &sev.EcdsaPublicKey, digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
-    Ok(key.curve == 2 && digest.len() == 48 && signature.s.len() == 72)
+fn acceptAll(algorithm: tee.SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    Ok(algorithm is tee.SignatureAlgorithm.EcdsaP384Sha384 && shaped(key, message, signature))
 }
 
-fn rejectKey(key: &sev.EcdsaPublicKey, digest: Bytes, signature: &sev.Signature) -> Result[Bool, sev.Error] {
-    let _ = key
-    let _ = digest
-    let _ = signature
-    Ok(false)
+fn rejectReport(algorithm: tee.SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    let _ = algorithm
+    Ok(!key.equals(&reportKey()) && shaped(key, message, signature))
 }
 
-fn show(name: String, result: Result[sev.Claims, sev.VerifyError]) {
+fn rejectLaunch(algorithm: tee.SignatureAlgorithm, key: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, String] {
+    let _ = algorithm
+    Ok(key.equals(&reportKey()) && shaped(key, message, signature))
+}
+
+fn policyOf(nonce: Bytes?, measurement: Bytes?, vmpl: u32?, minimumTcb: u64?, requireIdBlock: Bool) -> sev.Policy {
+    sev.Policy {
+        reportKey: reportKey()
+        verifier: Some(tee.SignatureVerifier.of(acceptAll))
+        idBlock: None
+        idAuth: None
+        nonce: nonce
+        measurement: measurement
+        allowDebug: false
+        allowSmt: false
+        vmpl: vmpl
+        minimumTcb: minimumTcb
+        requireIdBlock: requireIdBlock
+    }
+}
+
+fn show(name: String, result: Result[sev.VerificationResult, sev.VerifyError]) {
     match result {
-        Ok(claims) -> print "${name}=ok v${claims.version} vmpl=${claims.vmpl} debug=${claims.debugAllowed} smt=${claims.smtAllowed}"
+        Ok(verified) -> print "${name}=ok v${verified.claims.version} vmpl=${verified.claims.vmpl} debug=${verified.claims.debugAllowed} smt=${verified.claims.smtAllowed}"
         Err(error) -> print "${name}=${error.message()}"
     }
+}
+
+fn run(name: String, report: Bytes, idBlock: Bytes?, idAuth: Bytes?, policy: sev.Policy) {
+    let mut launched = policy
+    launched.idBlock = idBlock
+    launched.idAuth = idAuth
+    show(name, sev.verify(report, &launched))
 }
 
 fn main() -> Void! {
@@ -44,23 +73,14 @@ fn main() -> Void! {
     let block2Raw = hex.decode("404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f4b4947554d492d46414d494c592d30314b4947554d492d494d4147452d30303101000000070000000000020000000000")?
     let authRaw = hex.decode("01000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")?
     let report = sev.parseReport(reportRaw)?
-    let evidence = sev.Evidence { report: reportRaw, idBlock: Some(blockRaw), idAuth: Some(authRaw) }
-    let policy = sev.Policy {
-        nonce: Some(report.reportData)
-        measurement: Some(report.measurement)
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(1)
-        minimumTcb: Some(1)
-        requireIdBlock: true
-    }
-    show("verify", sev.verify(&evidence, &policy, acceptReport, acceptKey))
+    let data = report.reportData
+    let measured = report.measurement
+    run("verify", reportRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
 
     let offsets = Array.of[usize](0, 0x30, 0x40, 0x54)
     for offset in offsets {
         let changed = withByte(blockRaw, offset, blockRaw[offset] ^ 1)
-        let changedEvidence = sev.Evidence { report: reportRaw, idBlock: Some(changed), idAuth: Some(authRaw) }
-        show("id-field-${offset}", sev.verify(&changedEvidence, &policy, acceptReport, acceptKey))
+        run("id-field-${offset}", reportRaw, Some(changed), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
     }
 
     let parsedAuth = sev.parseIdAuth(authRaw)?
@@ -75,112 +95,42 @@ fn main() -> Void! {
     authored.set(0x48, 1)
     authored.copyFrom(0x110, authorDigest, 0, 48)
     let authoredRaw = authored.freeze()
-    let authoredEvidence = sev.Evidence { report: authoredRaw, idBlock: Some(blockRaw), idAuth: Some(authorAuthRaw) }
-    show("author", sev.verify(&authoredEvidence, &policy, acceptReport, acceptKey))
-    let badAuthor = sev.Evidence { report: withByte(authoredRaw, 0x110, authoredRaw[0x110] ^ 1), idBlock: Some(blockRaw), idAuth: Some(authorAuthRaw) }
-    show("author-digest", sev.verify(&badAuthor, &policy, acceptReport, acceptKey))
-    let missingAuthor = sev.Evidence { report: authoredRaw, idBlock: Some(blockRaw), idAuth: Some(authRaw) }
-    show("author-missing", sev.verify(&missingAuthor, &policy, acceptReport, acceptKey))
+    run("author", authoredRaw, Some(blockRaw), Some(authorAuthRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
+    run("author-digest", withByte(authoredRaw, 0x110, authoredRaw[0x110] ^ 1), Some(blockRaw), Some(authorAuthRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
+    run("author-missing", authoredRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
 
-    let strict = sev.Policy.strict(report.measurement)
-    show("strict-no-id", sev.verify(&evidence, &strict, acceptReport, acceptKey))
+    let mut production = sev.Policy.production(reportKey(), blockRaw, authRaw, data, measured)
+    production.verifier = Some(tee.SignatureVerifier.of(acceptAll))
+    show("production", sev.verify(reportRaw, &production))
 
-    let wrongNonce = sev.Policy {
-        nonce: Some(Bytes.zeros(64))
-        measurement: Some(report.measurement)
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(1)
-        minimumTcb: None
-        requireIdBlock: true
-    }
-    show("nonce", sev.verify(&evidence, &wrongNonce, acceptReport, acceptKey))
-    let wrongMeasurement = sev.Policy {
-        nonce: Some(report.reportData)
-        measurement: Some(Bytes.zeros(48))
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(1)
-        minimumTcb: None
-        requireIdBlock: true
-    }
-    show("measurement", sev.verify(&evidence, &wrongMeasurement, acceptReport, acceptKey))
-    let wrongVmpl = sev.Policy {
-        nonce: Some(report.reportData)
-        measurement: Some(report.measurement)
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(0)
-        minimumTcb: None
-        requireIdBlock: true
-    }
-    show("vmpl", sev.verify(&evidence, &wrongVmpl, acceptReport, acceptKey))
-    let highTcb = sev.Policy {
-        nonce: Some(report.reportData)
-        measurement: Some(report.measurement)
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(1)
-        minimumTcb: Some(0xFFFFFFFFFFFFFFFF)
-        requireIdBlock: true
-    }
-    show("tcb", sev.verify(&evidence, &highTcb, acceptReport, acceptKey))
+    run("nonce", reportRaw, Some(blockRaw), Some(authRaw), policyOf(Some(Bytes.zeros(64)), Some(measured), Some(1), None, true))
+    run("measurement", reportRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(Bytes.zeros(48)), Some(1), None, true))
+    run("vmpl", reportRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(0), None, true))
+    run("tcb", reportRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(0xFFFFFFFFFFFFFFFF), true))
 
     let svn: u64 = 255
     let bytes: usize = 8
     for byte in 0..bytes {
-        let componentFloor = sev.Policy {
-            nonce: None
-            measurement: None
-            allowDebug: false
-            allowSmt: false
-            vmpl: None
-            minimumTcb: Some(svn << (byte * 8))
-            requireIdBlock: true
-        }
-        show("tcb-byte-${byte}", sev.verify(&evidence, &componentFloor, acceptReport, acceptKey))
+        run("tcb-byte-${byte}", reportRaw, Some(blockRaw), Some(authRaw), policyOf(None, None, None, Some(svn << (byte * 8)), true))
     }
-    let equalFloor = sev.Policy {
-        nonce: None
-        measurement: None
-        allowDebug: false
-        allowSmt: false
-        vmpl: None
-        minimumTcb: Some(report.currentTcb.raw)
-        requireIdBlock: true
-    }
-    show("tcb-equal", sev.verify(&evidence, &equalFloor, acceptReport, acceptKey))
+    run("tcb-equal", reportRaw, Some(blockRaw), Some(authRaw), policyOf(None, None, None, Some(report.currentTcb.raw), true))
 
-    let policyNoId = sev.Policy {
-        nonce: Some(report.reportData)
-        measurement: Some(report.measurement)
-        allowDebug: false
-        allowSmt: false
-        vmpl: Some(1)
-        minimumTcb: None
-        requireIdBlock: false
-    }
-    let debugRaw = withByte(reportRaw, 0x0A, 0x0A)
-    let debugEvidence = sev.Evidence { report: debugRaw, idBlock: None, idAuth: None }
-    show("debug", sev.verify(&debugEvidence, &policyNoId, acceptReport, acceptKey))
-    let smtRaw = withByte(reportRaw, 0x0A, 0x03)
-    let smtEvidence = sev.Evidence { report: smtRaw, idBlock: None, idAuth: None }
-    show("smt", sev.verify(&smtEvidence, &policyNoId, acceptReport, acceptKey))
+    run("debug", withByte(reportRaw, 0x0A, 0x0A), None, None, policyOf(Some(data), Some(measured), Some(1), None, false))
+    run("smt", withByte(reportRaw, 0x0A, 0x03), None, None, policyOf(Some(data), Some(measured), Some(1), None, false))
 
-    show("report-forged", sev.verify(&evidence, &policy, rejectReport, acceptKey))
-    show("id-forged", sev.verify(&evidence, &policy, acceptReport, rejectKey))
+    let mut forgedReport = policyOf(Some(data), Some(measured), Some(1), Some(1), true)
+    forgedReport.verifier = Some(tee.SignatureVerifier.of(rejectReport))
+    run("report-forged", reportRaw, Some(blockRaw), Some(authRaw), forgedReport)
+    let mut forgedLaunch = policyOf(Some(data), Some(measured), Some(1), Some(1), true)
+    forgedLaunch.verifier = Some(tee.SignatureVerifier.of(rejectLaunch))
+    run("id-forged", reportRaw, Some(blockRaw), Some(authRaw), forgedLaunch)
 
-    let digestMismatch = sev.Evidence { report: withByte(reportRaw, 0xE0, 0xFF), idBlock: Some(blockRaw), idAuth: Some(authRaw) }
-    show("digest", sev.verify(&digestMismatch, &policy, acceptReport, acceptKey))
-    let policyMismatch = sev.Evidence { report: reportRaw, idBlock: Some(block2Raw), idAuth: Some(authRaw) }
-    show("block-policy", sev.verify(&policyMismatch, &policy, acceptReport, acceptKey))
-    let noAuth = sev.Evidence { report: reportRaw, idBlock: Some(blockRaw), idAuth: None }
-    show("no-auth", sev.verify(&noAuth, &policy, acceptReport, acceptKey))
-    let noId = sev.Evidence { report: reportRaw, idBlock: None, idAuth: None }
-    show("no-id", sev.verify(&noId, &policy, acceptReport, acceptKey))
+    run("digest", withByte(reportRaw, 0xE0, 0xFF), Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
+    run("block-policy", reportRaw, Some(block2Raw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
+    run("no-auth", reportRaw, Some(blockRaw), None, policyOf(Some(data), Some(measured), Some(1), Some(1), true))
+    run("no-id", reportRaw, None, None, policyOf(Some(data), Some(measured), Some(1), Some(1), true))
     let maskRaw = withByte(withByte(withByte(reportRaw, 0x48, 2), 0x2A0, 0), 0x2E8, 0)
-    let maskEvidence = sev.Evidence { report: maskRaw, idBlock: Some(blockRaw), idAuth: Some(authRaw) }
-    show("unsigned", sev.verify(&maskEvidence, &policy, acceptReport, acceptKey))
+    run("unsigned", maskRaw, Some(blockRaw), Some(authRaw), policyOf(Some(data), Some(measured), Some(1), Some(1), true))
 
     match sev.verifyCertificateChain(Bytes.zeros(1), Bytes.zeros(1), 0) {
         Ok(_) -> print "chain=accepted"
@@ -204,7 +154,7 @@ id-field-84=attest: forged ID block guest SVN does not match the report
 author=ok v5 vmpl=1 debug=false smt=false
 author-digest=attest: forged author key digest does not match the report
 author-missing=attest: forged author key is missing
-strict-no-id=ok v5 vmpl=1 debug=false smt=false
+production=ok v5 vmpl=1 debug=false smt=false
 nonce=attest: policy: REPORT_DATA does not match the expected nonce
 measurement=attest: policy: MEASUREMENT does not match
 vmpl=attest: policy: VMPL 1 is not 0

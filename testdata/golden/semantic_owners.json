@@ -29602,8 +29602,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Claims.challengeEquals",
-    "signature": "pure fn(Bytes) -\u003e Bool",
+    "key": "tee.SignatureAlgorithm.name",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29612,8 +29612,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Claims.checkProfile",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "key": "tee.SignatureVerifier.of",
+    "signature": "pure fn(escaping fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -\u003e Result[Bool, String]) -\u003e SignatureVerifier",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29622,28 +29622,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Claims.measurementEquals",
-    "signature": "pure fn(Bytes, \u0026Array[Bytes]) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.Claims.publicKeyDigest",
-    "signature": "pure fn() -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.Claims.rem",
-    "signature": "pure fn(usize) -\u003e Bytes?",
+    "key": "tee.SignatureVerifier.verify",
+    "signature": "fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -\u003e Result[Bool, String]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29672,6 +29652,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.CoseKey.algorithmFor",
+    "signature": "pure fn(Int) -\u003e Result[SignatureAlgorithm, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.CoseKey.isP256",
     "signature": "pure fn() -\u003e Bool",
     "has_body": true,
@@ -29683,27 +29673,7 @@
   },
   {
     "key": "tee/cca.CoseKey.sec1",
-    "signature": "pure fn() -\u003e Bytes?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.CoseSign1.verify",
-    "signature": "pure fn(\u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.CoseSign1.verifyKeyless",
-    "signature": "pure fn(fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "signature": "pure fn() -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29952,8 +29922,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Policy.open",
-    "signature": "pure fn() -\u003e Policy",
+    "key": "tee/cca.Policy.production",
+    "signature": "pure fn(CoseKey, Bytes, Bytes, Array[Bytes]) -\u003e Policy",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29962,8 +29932,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Policy.strict",
-    "signature": "pure fn(Bytes, Bytes, Array[Bytes]) -\u003e Policy",
+    "key": "tee/cca.Status.name",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29982,8 +29952,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Token.verify",
-    "signature": "pure fn(fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "key": "tee/cca.TokenClaims.challengeEquals",
+    "signature": "pure fn(Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29992,8 +29962,48 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.Token.verifyEs256",
+    "key": "tee/cca.TokenClaims.checkProfile",
     "signature": "pure fn() -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.TokenClaims.measurementEquals",
+    "signature": "pure fn(Bytes, \u0026Array[Bytes]) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.TokenClaims.publicKeyDigest",
+    "signature": "pure fn() -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.TokenClaims.rem",
+    "signature": "pure fn(usize) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.VerifyCode.name",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30042,8 +30052,28 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.ccaCode",
+    "signature": "pure fn(\u0026Error) -\u003e VerifyCode",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.ccaFailure",
+    "signature": "pure fn(Error) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.checkClaimsProfile",
-    "signature": "pure fn(\u0026Claims) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026TokenClaims) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30053,7 +30083,7 @@
   },
   {
     "key": "tee/cca.checkPolicy",
-    "signature": "pure fn(\u0026VerifiedClaims, \u0026Policy) -\u003e Result[Void, VerifyError]",
+    "signature": "pure fn(\u0026Claims, \u0026Policy) -\u003e Result[Void, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30063,7 +30093,7 @@
   },
   {
     "key": "tee/cca.claimsChallengeEquals",
-    "signature": "pure fn(\u0026Claims, Bytes) -\u003e Bool",
+    "signature": "pure fn(\u0026TokenClaims, Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30073,7 +30103,7 @@
   },
   {
     "key": "tee/cca.claimsMeasurementEquals",
-    "signature": "pure fn(\u0026Claims, Bytes, \u0026Array[Bytes]) -\u003e Bool",
+    "signature": "pure fn(\u0026TokenClaims, Bytes, \u0026Array[Bytes]) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30083,7 +30113,17 @@
   },
   {
     "key": "tee/cca.claimsPublicKeyDigest",
-    "signature": "pure fn(\u0026Claims) -\u003e Bytes?",
+    "signature": "pure fn(\u0026TokenClaims) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.isBareToken",
+    "signature": "pure fn(Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30113,7 +30153,7 @@
   },
   {
     "key": "tee/cca.parseClaims",
-    "signature": "pure fn(Bytes) -\u003e Result[Claims, Error]",
+    "signature": "pure fn(Bytes) -\u003e Result[TokenClaims, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30212,6 +30252,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.rejected",
+    "signature": "pure fn(String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.sigStructure",
     "signature": "pure fn(Bytes, Bytes) -\u003e Bytes",
     "has_body": true,
@@ -30233,7 +30283,7 @@
   },
   {
     "key": "tee/cca.summarize",
-    "signature": "pure fn(\u0026Claims) -\u003e VerifiedClaims",
+    "signature": "pure fn(\u0026TokenClaims) -\u003e Claims",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30243,17 +30293,7 @@
   },
   {
     "key": "tee/cca.verify",
-    "signature": "fn(\u0026Evidence, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.verifyCollection",
-    "signature": "fn(Bytes, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
+    "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30273,17 +30313,7 @@
   },
   {
     "key": "tee/cca.verifyCoseSign1",
-    "signature": "pure fn(\u0026CoseSign1, \u0026CoseKey, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.verifyCoseSign1Keyless",
-    "signature": "pure fn(\u0026CoseSign1, fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "signature": "fn(\u0026CoseSign1, \u0026CoseKey, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30302,8 +30332,18 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.verifyEvidence",
+    "signature": "fn(\u0026Evidence, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.verifyParsed",
-    "signature": "pure fn(Collection, \u0026Policy, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error], fn(Int, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[VerifiedClaims, VerifyError]",
+    "signature": "fn(Collection, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30313,17 +30353,7 @@
   },
   {
     "key": "tee/cca.verifyToken",
-    "signature": "pure fn(\u0026Token, fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/cca.verifyTokenEs256",
-    "signature": "pure fn(\u0026Token) -\u003e Result[Void, Error]",
+    "signature": "fn(\u0026Token, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30333,6 +30363,16 @@
   },
   {
     "key": "tee/sev.EcdsaPublicKey.bytes",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.EcdsaPublicKey.sec1",
     "signature": "pure fn() -\u003e Bytes",
     "has_body": true,
     "kind": "",
@@ -30642,8 +30682,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/sev.Policy.strict",
-    "signature": "pure fn(Bytes) -\u003e Policy",
+    "key": "tee/sev.Policy.production",
+    "signature": "pure fn(Bytes, Bytes, Bytes, Bytes, Bytes) -\u003e Policy",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30694,6 +30734,26 @@
   {
     "key": "tee/sev.Signature.isZero",
     "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Signature.rs",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.Status.name",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30782,6 +30842,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.VerifyCode.name",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.VerifyError.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -30794,6 +30864,16 @@
   {
     "key": "tee/sev.allZero",
     "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.bigEndian",
+    "signature": "pure fn(Bytes, usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30862,6 +30942,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.inconsistent",
+    "signature": "pure fn(String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.keyInfoIsValid",
     "signature": "pure fn(u32) -\u003e Bool",
     "has_body": true,
@@ -30874,6 +30964,16 @@
   {
     "key": "tee/sev.leWord",
     "signature": "pure fn(Bytes, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.notVerifiable",
+    "signature": "pure fn(String) -\u003e VerifyError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31052,6 +31152,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.rejected",
+    "signature": "pure fn(String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.reportSliceAt",
     "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
     "has_body": true,
@@ -31064,6 +31174,26 @@
   {
     "key": "tee/sev.scalarIsCanonical",
     "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.snpCode",
+    "signature": "pure fn(\u0026Error) -\u003e VerifyCode",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.snpFailure",
+    "signature": "pure fn(Error) -\u003e VerifyError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31113,7 +31243,7 @@
   },
   {
     "key": "tee/sev.verify",
-    "signature": "fn(\u0026Evidence, \u0026Policy, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error], fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Claims, VerifyError]",
+    "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31133,7 +31263,7 @@
   },
   {
     "key": "tee/sev.verifyIdBlock",
-    "signature": "fn(\u0026IdBlock, \u0026IdAuth, Bool, fn(\u0026EcdsaPublicKey, Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "signature": "fn(\u0026IdBlock, \u0026IdAuth, Bool, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31143,7 +31273,7 @@
   },
   {
     "key": "tee/sev.verifyReportSignature",
-    "signature": "fn(\u0026Report, fn(Bytes, \u0026Signature) -\u003e Result[Bool, Error]) -\u003e Result[Void, Error]",
+    "signature": "fn(\u0026Report, Bytes, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31152,38 +31282,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/sgx.AcceptableStatus.all",
-    "signature": "pure fn() -\u003e Array[AcceptableStatus]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/sgx.AcceptableStatus.code",
-    "signature": "pure fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/sgx.AcceptableStatus.name",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/sgx.AcceptableStatus.same",
-    "signature": "pure fn(AcceptableStatus) -\u003e Bool",
+    "key": "tee/sev.verifySignature",
+    "signature": "fn(\u0026SignatureVerifier?, Bytes, Bytes, \u0026Signature, String) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31214,16 +31314,6 @@
   {
     "key": "tee/sgx.Chain.verifyTo",
     "signature": "fn(\u0026Array[Certificate], Int) -\u003e Result[Array[Anchored], Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee/sgx.Code.name",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31393,7 +31483,7 @@
   },
   {
     "key": "tee/sgx.Policy.accepts",
-    "signature": "pure fn(AcceptableStatus) -\u003e Bool",
+    "signature": "pure fn(Status) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31403,7 +31493,7 @@
   },
   {
     "key": "tee/sgx.Policy.production",
-    "signature": "pure fn(String, Int, Collateral, Bytes, Measurement) -\u003e Policy",
+    "signature": "pure fn(String, Collateral, Bytes, Measurement, Int) -\u003e Policy",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31562,8 +31652,18 @@
     "status": "ok"
   },
   {
-    "key": "tee/sgx.Status.acceptable",
-    "signature": "pure fn() -\u003e AcceptableStatus?",
+    "key": "tee/sgx.Status.all",
+    "signature": "pure fn() -\u003e Array[Status]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.Status.code",
+    "signature": "pure fn() -\u003e Int",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31574,6 +31674,16 @@
   {
     "key": "tee/sgx.Status.name",
     "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.Status.same",
+    "signature": "pure fn(Status) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31642,6 +31752,36 @@
     "status": "ok"
   },
   {
+    "key": "tee/sgx.TcbLevelStatus.name",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.TcbLevelStatus.parse",
+    "signature": "pure fn(String) -\u003e Result[TcbLevelStatus, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.TcbStatus.acceptable",
+    "signature": "pure fn() -\u003e Status?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sgx.TcbStatus.name",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -31652,8 +31792,18 @@
     "status": "ok"
   },
   {
-    "key": "tee/sgx.TcbStatus.parse",
-    "signature": "pure fn(String) -\u003e Result[TcbStatus, Error]",
+    "key": "tee/sgx.VerifyCode.name",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.VerifyError.message",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31813,7 +31963,7 @@
   },
   {
     "key": "tee/sgx.collateralDate",
-    "signature": "pure fn(String, String, Code) -\u003e Result[Int, Error]",
+    "signature": "pure fn(String, String, VerifyCode) -\u003e Result[Int, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31843,7 +31993,7 @@
   },
   {
     "key": "tee/sgx.convergeStatus",
-    "signature": "pure fn(TcbStatus, TcbStatus) -\u003e Result[Status, Error]",
+    "signature": "pure fn(TcbLevelStatus, TcbLevelStatus) -\u003e Result[TcbStatus, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31953,7 +32103,7 @@
   },
   {
     "key": "tee/sgx.failure",
-    "signature": "pure fn(Code, String) -\u003e Error",
+    "signature": "pure fn(VerifyCode, String) -\u003e Error",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31973,7 +32123,7 @@
   },
   {
     "key": "tee/sgx.hexField",
-    "signature": "pure fn(String, String, usize, Code) -\u003e Result[Bytes, Error]",
+    "signature": "pure fn(String, String, usize, VerifyCode) -\u003e Result[Bytes, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32073,7 +32223,7 @@
   },
   {
     "key": "tee/sgx.newScan",
-    "signature": "pure fn(String, Code, String, Bool) -\u003e JsonScan",
+    "signature": "pure fn(String, VerifyCode, String, Bool) -\u003e JsonScan",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32093,7 +32243,7 @@
   },
   {
     "key": "tee/sgx.outOfDate",
-    "signature": "pure fn(TcbStatus) -\u003e Status",
+    "signature": "pure fn(TcbLevelStatus) -\u003e TcbStatus",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32163,7 +32313,7 @@
   },
   {
     "key": "tee/sgx.platformStatus",
-    "signature": "pure fn(TcbStatus) -\u003e Status",
+    "signature": "pure fn(TcbLevelStatus) -\u003e TcbStatus",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32223,7 +32373,7 @@
   },
   {
     "key": "tee/sgx.requireCommonName",
-    "signature": "pure fn(\u0026Certificate, String, Code, String) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026Certificate, String, VerifyCode, String) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32243,7 +32393,7 @@
   },
   {
     "key": "tee/sgx.requireUniqueMembers",
-    "signature": "fn(String, Code, String) -\u003e Result[Void, Error]",
+    "signature": "fn(String, VerifyCode, String) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32353,7 +32503,7 @@
   },
   {
     "key": "tee/sgx.splitSigned",
-    "signature": "fn(String, String, Code, String) -\u003e Result[SignedJson, Error]",
+    "signature": "fn(String, String, VerifyCode, String) -\u003e Result[SignedJson, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32363,7 +32513,7 @@
   },
   {
     "key": "tee/sgx.statusFromText",
-    "signature": "pure fn(String, Code) -\u003e Result[TcbStatus, Error]",
+    "signature": "pure fn(String, VerifyCode) -\u003e Result[TcbLevelStatus, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32383,7 +32533,7 @@
   },
   {
     "key": "tee/sgx.terminalFailure",
-    "signature": "pure fn(Status) -\u003e Error",
+    "signature": "pure fn(TcbStatus) -\u003e Error",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32413,7 +32563,7 @@
   },
   {
     "key": "tee/sgx.verify",
-    "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, Error]",
+    "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32432,8 +32582,28 @@
     "status": "ok"
   },
   {
+    "key": "tee/sgx.verifyFailure",
+    "signature": "pure fn(Error) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sgx.verifyQe",
     "signature": "pure fn(\u0026QeCertification, Bytes) -\u003e Result[Verified, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.verifyQuoteBytes",
+    "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32513,7 +32683,7 @@
   },
   {
     "key": "tee/tdx.Policy.production",
-    "signature": "pure fn() -\u003e Policy",
+    "signature": "pure fn(ReportData, Bytes) -\u003e Policy",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32624,6 +32794,16 @@
   {
     "key": "tee/tdx.Rtmr.verify",
     "signature": "pure fn(\u0026Array[Bytes]) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/tdx.Status.name",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32842,8 +33022,18 @@
     "status": "ok"
   },
   {
+    "key": "tee/tdx.verify",
+    "signature": "pure fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/tdx.verifyEvidence",
-    "signature": "pure fn(Evidence, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "signature": "pure fn(Evidence, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32873,7 +33063,7 @@
   },
   {
     "key": "tee/tdx.verifyQuote",
-    "signature": "pure fn(Quote, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "signature": "pure fn(Quote, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32893,7 +33083,7 @@
   },
   {
     "key": "tee/tdx.verifyQuoteWithLog",
-    "signature": "pure fn(Quote, EventLog, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "signature": "pure fn(Quote, EventLog, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32903,7 +33093,7 @@
   },
   {
     "key": "tee/tdx.verifyReport",
-    "signature": "pure fn(TdReport, \u0026Policy) -\u003e Result[Claims, VerifyError]",
+    "signature": "pure fn(TdReport, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",

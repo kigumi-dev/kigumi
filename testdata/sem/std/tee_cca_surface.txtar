@@ -1,0 +1,27 @@
+-- module --
+stage: driver
+-- src --
+import cca from std/tee/cca
+import tee from std/tee
+
+fn pinned() {
+    let verify: fn(Bytes, &cca.Policy) -> Result[cca.VerificationResult, cca.VerifyError] = cca.verify
+    let verifyEvidence: fn(&cca.Evidence, &cca.Policy) -> Result[cca.VerificationResult, cca.VerifyError] = cca.verifyEvidence
+    let production: fn(cca.CoseKey, Bytes, Bytes, Array[Bytes]) -> cca.Policy = cca.Policy.production
+    let verifier: fn(escaping fn(tee.SignatureAlgorithm, Bytes, Bytes, Bytes) -> Result[Bool, String]) -> tee.SignatureVerifier = tee.SignatureVerifier.of
+    let _ = verify
+    let _ = verifyEvidence
+    let _ = production
+    let _ = verifier
+}
+
+fn describe(result: &cca.VerificationResult, error: &cca.VerifyError, token: &cca.Token) -> String {
+    let claims: &cca.Claims = &result.claims
+    let parsed: &cca.TokenClaims = &token.claims
+    let status = match result.status {
+        cca.Status.PinnedPlatformKey -> "pinned-platform-key"
+    }
+    let code: cca.VerifyCode = error.code
+    "${status} ${claims.mecPolicy} ${parsed.mecPolicy} ${code.name()} ${error.message()}"
+}
+-- expect --

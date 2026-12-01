@@ -1,0 +1,26 @@
+-- module --
+stage: driver
+-- src --
+import sgx from std/tee/sgx
+
+fn pinned() {
+    let verify: fn(Bytes, &sgx.Policy) -> Result[sgx.VerificationResult, sgx.VerifyError] = sgx.verify
+    let production: fn(String, sgx.Collateral, Bytes, sgx.Measurement, Int) -> sgx.Policy = sgx.Policy.production
+    let _ = verify
+    let _ = production
+}
+
+fn describe(result: &sgx.VerificationResult, error: &sgx.VerifyError) -> String {
+    let claims: &sgx.Claims = &result.claims
+    let status = match result.status {
+        sgx.Status.Good -> "good"
+        sgx.Status.SwHardeningNeeded -> "sw-hardening-needed"
+        sgx.Status.ConfigurationNeeded -> "configuration-needed"
+        sgx.Status.ConfigurationAndSwHardeningNeeded -> "configuration-and-sw-hardening-needed"
+        sgx.Status.OutOfDate -> "out-of-date"
+        sgx.Status.OutOfDateConfigurationNeeded -> "out-of-date-configuration-needed"
+    }
+    let code: sgx.VerifyCode = error.code
+    "${status} ${claims.isvSvn} ${code.name()} ${error.message()}"
+}
+-- expect --

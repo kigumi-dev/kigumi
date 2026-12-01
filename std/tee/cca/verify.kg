@@ -1,55 +1,87 @@
-// Arm CCA Realm attestation evidence hooks.
+// Arm CCA Realm attestation evidence verification.
 //
-// `verify` keeps the same split as the SNP surface: the token signature is
-// established by caller-supplied boundaries, the platform-to-realm binding is
-// checked here because it is part of the evidence's integrity, and `Policy`
-// is business policy over the resulting claims. A realm token that is not
-// bound to a verified platform token is never reported as verified: the RAK
-// is self-asserted inside the realm token, so the platform binding is what
-// makes it trustworthy.
-pure fn verifyParsed(collection: Collection, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
+// `verify` keeps the same split as the SNP surface: the token signatures are
+// established here (ES256) or by the policy's `tee.SignatureVerifier`, the
+// platform-to-realm binding is checked here because it is part of the
+// evidence's integrity, and `Policy` is business policy over the resulting
+// claims. A realm token that is not bound to a verified platform token is
+// never reported as verified: the RAK is self-asserted inside the realm
+// token, so the platform binding is what makes it trustworthy.
+fn verifyParsed(collection: Collection, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let claims = summarize(&collection.realm.claims)
     match checkClaimsProfile(&collection.realm.claims) {
         Ok(_) -> {}
-        Err(error) -> fail Cca(error)
+        Err(error) -> fail ccaFailure(error)
     }
-    match verifyToken(&collection.realm, realmVerifier) {
+    match verifyToken(&collection.realm, &policy.verifier) {
         Ok(_) -> {}
-        Err(error) -> fail Cca(error)
+        Err(error) -> fail ccaFailure(error)
+    }
+    let platform = match &collection.platform {
+        Some(value) -> value
+        None -> fail ccaFailure(Unsupported("delegated CCA evidence requires a platform token"))
     }
     match verifyCollectionBinding(&collection) {
         Ok(_) -> {}
-        Err(error) -> fail Cca(error)
+        Err(error) -> fail ccaFailure(error)
     }
-    match collection.platform {
-        Some(platform) -> {
-            match verifyCoseSign1Keyless(&platform.cose, platformVerifier) {
-                Ok(_) -> {}
-                Err(error) -> fail Cca(error)
-            }
-        }
-        None -> fail NotVerifiable("delegated CCA evidence requires a platform token")
+    match verifyCoseSign1(&platform.cose, &policy.platformKey, &policy.verifier) {
+        Ok(_) -> {}
+        Err(error) -> fail ccaFailure(error)
     }
     checkPolicy(&claims, policy)?
-    Ok(claims)
+    Ok(VerificationResult {
+        status: Status.PinnedPlatformKey
+        claims: claims
+    })
 }
 
-/// Verifies separated realm and platform token bytes.
-///
-/// `realmVerifier` establishes the RAK signature and receives the RAK public
-/// key from the (already parsed and size-checked) claims. `platformVerifier`
-/// establishes the platform signature; because the platform token has no key
-/// claim, that callback must be bound to the trusted CPAK/PAK by the caller.
-/// This function never accepts a realm token on its own.
-pub fn verify(evidence: &Evidence, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
+/// Evidence the policy accepted and how far it was authenticated.
+pub type VerificationResult = {
+    pub status Status
+    pub claims Claims
+}
+
+pure fn isBareToken(evidence: Bytes) -> Bool {
+    let mut cursor = Cursor {
+        data: evidence
+        at: 0
+    }
+    match cursor.readTag() {
+        Ok(tag) -> tag == coseSign1Tag
+        Err(_) -> false
+    }
+}
+
+/// Verifies a CMW collection (`#6.907` or legacy `#6.399`). A bare realm
+/// token (`#6.18`) is told apart by its tag and fails as evidence without a
+/// platform token.
+pub fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+    if isBareToken(evidence) {
+        return verifyEvidence(&Evidence {
+            realm: evidence
+            platform: None
+        }, policy)
+    }
+    let collection = match Collection.parse(evidence) {
+        Ok(value) -> value
+        Err(error) -> fail ccaFailure(error)
+    }
+    verifyParsed(collection, policy)
+}
+
+/// Verifies separated realm and platform token bytes. The realm token is
+/// checked under the RAK its claims carry and the platform token under the
+/// policy's `platformKey`; a realm token on its own is never accepted.
+pub fn verifyEvidence(evidence: &Evidence, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let realm = match Token.parse(evidence.realm) {
         Ok(value) -> value
-        Err(error) -> fail Cca(error)
+        Err(error) -> fail ccaFailure(error)
     }
     let platform = match evidence.platform {
         Some(raw) -> match PlatformToken.parse(raw) {
             Ok(value) -> Some(value)
-            Err(error) -> fail Cca(error)
+            Err(error) -> fail ccaFailure(error)
         }
         None -> None
     }
@@ -58,14 +90,5 @@ pub fn verify(evidence: &Evidence, policy: &Policy, realmVerifier: fn(Int, &Cose
         realm: realm
         raw: evidence.realm
     }
-    verifyParsed(collection, policy, realmVerifier, platformVerifier)
-}
-
-/// Parses and verifies a CMW collection (`#6.907` or legacy `#6.399`).
-pub fn verifyCollection(collectionBytes: Bytes, policy: &Policy, realmVerifier: fn(Int, &CoseKey, Bytes, Bytes) -> Result[Bool, Error], platformVerifier: fn(Int, Bytes, Bytes) -> Result[Bool, Error]) -> Result[VerifiedClaims, VerifyError] {
-    let collection = match Collection.parse(collectionBytes) {
-        Ok(value) -> value
-        Err(error) -> fail Cca(error)
-    }
-    verifyParsed(collection, policy, realmVerifier, platformVerifier)
+    verifyParsed(collection, policy)
 }

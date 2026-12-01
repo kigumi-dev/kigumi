@@ -31,20 +31,29 @@ type teeVectorFile struct {
 }
 
 type teeVector struct {
-	ID              string   `json:"id"`
-	Op              string   `json:"op"`
-	Hex             string   `json:"hex"`
-	Hex2            string   `json:"hex2"`
-	MrTd            string   `json:"mrTd"`
-	Log             string   `json:"log"`
-	Rtmrs           []string `json:"rtmrs"`
-	IdKeyDigest     string   `json:"idKeyDigest"`
-	AuthorKeyDigest string   `json:"authorKeyDigest"`
-	Debug           bool     `json:"debug"`
-	Nonce           string   `json:"nonce"`
-	Rim             string   `json:"rim"`
-	Rems            []string `json:"rems"`
-	Expected        string   `json:"expected"`
+	ID              string         `json:"id"`
+	Op              string         `json:"op"`
+	Hex             string         `json:"hex"`
+	Hex2            string         `json:"hex2"`
+	Hex3            string         `json:"hex3"`
+	MrTd            string         `json:"mrTd"`
+	Log             string         `json:"log"`
+	Rtmrs           []string       `json:"rtmrs"`
+	IdKeyDigest     string         `json:"idKeyDigest"`
+	AuthorKeyDigest string         `json:"authorKeyDigest"`
+	Debug           bool           `json:"debug"`
+	Nonce           string         `json:"nonce"`
+	Rim             string         `json:"rim"`
+	Rems            []string       `json:"rems"`
+	ReportKey       string         `json:"reportKey"`
+	Signatures      []teeSignature `json:"signatures"`
+	Expected        string         `json:"expected"`
+}
+
+type teeSignature struct {
+	Key       string `json:"key"`
+	Digest    string `json:"digest"`
+	Signature string `json:"signature"`
 }
 
 func loadTeeCorpus(t *testing.T, p *teePlatform) *teeManifest {

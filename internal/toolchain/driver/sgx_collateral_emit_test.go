@@ -71,8 +71,8 @@ func emitCollateralVector(v sgxVector, blob func(string) string) (string, bool) 
         %s
     }`, blob(v.Collateral.QeIdentity), v.Hex, sgxErrorArm, sgxErrorArm, sgxErrorArm), true
 	case "sgx-converge":
-		return fmt.Sprintf(`match sgx.TcbStatus.parse(%q) {
-        Ok(platform) -> match sgx.TcbStatus.parse(%q) {
+		return fmt.Sprintf(`match sgx.TcbLevelStatus.parse(%q) {
+        Ok(platform) -> match sgx.TcbLevelStatus.parse(%q) {
             Ok(qe) -> match sgx.convergeStatus(platform, qe) {
                 Ok(status) -> "ok ${status.name()}"
                 %s
@@ -147,12 +147,12 @@ func emitVerify(v sgxVector, blob func(string) string) string {
         }
 `)
 	}
-	fmt.Fprintf(&body, "        let mut policy = sgx.Policy.production(s(%q), %d, collateral, b(%q), sgx.Measurement.Enclave(b(%q)))\n", v.Anchors, v.Now, v.ReportData, v.Measurement)
+	fmt.Fprintf(&body, "        let mut policy = sgx.Policy.production(s(%q), collateral, b(%q), sgx.Measurement.Enclave(b(%q)), %d)\n", v.Anchors, v.ReportData, v.Measurement, v.Now)
 	if c == nil {
 		body.WriteString("        policy.collateral = None\n")
 	}
 	if v.Accept == "all" {
-		body.WriteString("        policy.acceptedStatuses = sgx.AcceptableStatus.all()\n")
+		body.WriteString("        policy.acceptedStatuses = sgx.Status.all()\n")
 	}
 	if v.Hex2 != "" {
 		fmt.Fprintf(&body, "        policy.requireFmspc = Some(b(%q))\n", v.Hex2)

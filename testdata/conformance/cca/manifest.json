@@ -4,7 +4,7 @@
   "suites": [
     {
       "primitive": "cca-realm-token",
-      "source": "Deterministic Arm CCA Realm Attestation Token, CCA Platform token and CMW collection generated with fixed P-256 keys; the realm signature is checked by std/tee/cca ES256 boundary and the platform signature is a boundary function in the conformance program.",
+      "source": "Deterministic Arm CCA Realm Attestation Token, CCA Platform token and CMW collection generated with fixed P-256 keys; std/tee/cca checks the realm signature under the token's RAK and the platform signature under the generator's platform key, which the conformance program pins.",
       "path": "cca_token.json"
     }
   ]

@@ -99,8 +99,8 @@ pub const registerSize: usize = 48
 /// Bytes of a TD attribute word.
 pub const attributeSize: usize = 8
 
-/// TDX report type for TDREPORT0 and the TD report inside a quote.
-const reportTypeTdx: u32 = 0
+/// REPORTTYPE.TYPE of a TDX TDREPORT (0 is SGX).
+const reportTypeTdx: u8 = 0x81
 
 /// TDX quote TEE type.
 pub const teeTypeTdx: u32 = 0x81

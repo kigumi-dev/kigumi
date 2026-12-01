@@ -1,0 +1,26 @@
+-- module --
+stage: driver
+-- src --
+import tdx from std/tee/tdx
+
+fn pinned() {
+    let verify: fn(Bytes, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verify
+    let production: fn(tdx.ReportData, Bytes) -> tdx.Policy = tdx.Policy.production
+    let verifyReport: fn(tdx.TdReport, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verifyReport
+    let verifyQuote: fn(tdx.Quote, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verifyQuote
+    let _ = verify
+    let _ = production
+    let _ = verifyReport
+    let _ = verifyQuote
+}
+
+fn describe(result: &tdx.VerificationResult, error: &tdx.VerifyError) -> String {
+    let claims: &tdx.Claims = &result.claims
+    let status = match result.status {
+        tdx.Status.Unauthenticated -> "unauthenticated"
+        tdx.Status.SignatureOnly -> "signature-only"
+    }
+    let code: tdx.VerifyCode = error.code
+    "${status} ${claims.debug} ${code.name()} ${error.message()}"
+}
+-- expect --

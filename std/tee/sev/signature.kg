@@ -1,0 +1,51 @@
+// SNP signatures in the form `tee.SignatureVerifier` takes. The wire keeps
+// every P-384 scalar and coordinate little-endian, zero-extended to 72 bytes.
+import tee from std/tee
+
+pure fn bigEndian(value: Bytes, size: usize) -> Bytes {
+    let mut out = Array.empty[u8]()
+    let mut i = size
+    for i > 0 {
+        i = i - 1
+        out.push(value[i])
+    }
+    Bytes.fromArray(&out)
+}
+
+/// The key as an uncompressed SEC1 point.
+pub pure fn EcdsaPublicKey.sec1(self) -> Bytes {
+    let mut out = Array.of[u8](4)
+    for byte in bigEndian(self.x, 48) {
+        out.push(byte)
+    }
+    for byte in bigEndian(self.y, 48) {
+        out.push(byte)
+    }
+    Bytes.fromArray(&out)
+}
+
+/// The signature as big-endian `r || s`, 48 bytes each.
+pub pure fn Signature.rs(self) -> Bytes {
+    let mut out = Array.empty[u8]()
+    for byte in bigEndian(self.r, 48) {
+        out.push(byte)
+    }
+    for byte in bigEndian(self.s, 48) {
+        out.push(byte)
+    }
+    Bytes.fromArray(&out)
+}
+
+/// Checks an ECDSA P-384 / SHA-384 signature over `message` under the SEC1
+/// `key`. A rejected signature is `Forged(what)`.
+pub fn verifySignature(verifier: &tee.SignatureVerifier?, key: Bytes, message: Bytes, signature: &Signature, what: String) -> Result[Void, Error] {
+    let check = match verifier {
+        Some(value) -> value
+        None -> fail Unsupported("ECDSA P-384 without a SignatureVerifier")
+    }
+    match check.verify(tee.SignatureAlgorithm.EcdsaP384Sha384, key, message, signature.rs()) {
+        Ok(true) -> Ok(())
+        Ok(false) -> fail Forged(what)
+        Err(why) -> fail Unsupported("signature check: ${why}")
+    }
+}

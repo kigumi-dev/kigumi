@@ -27,7 +27,7 @@ fn signatureOf(compact: String, scan: &JsonScan) -> Result[Bytes, Error] {
 
 /// Splits a document into the compact `bodyKey` object and the signature in one
 /// linear scan; `requireUniqueMembers` runs only after the signature verifies.
-fn splitSigned(text: String, bodyKey: String, code: Code, what: String) -> Result[SignedJson, Error] {
+fn splitSigned(text: String, bodyKey: String, code: VerifyCode, what: String) -> Result[SignedJson, Error] {
     if text.len() > maxCollateralJsonBytes {
         fail failure(code, "${what} is ${text.len()} bytes, more than ${maxCollateralJsonBytes}")
     }
@@ -72,7 +72,7 @@ fn splitSigned(text: String, bodyKey: String, code: Code, what: String) -> Resul
 }
 
 /// Refuses a repeated member anywhere in a compact body.
-fn requireUniqueMembers(body: String, code: Code, what: String) -> Result[Void, Error] {
+fn requireUniqueMembers(body: String, code: VerifyCode, what: String) -> Result[Void, Error] {
     let mut scan = newScan(body, code, what, true)
     scan.value(1)
 }

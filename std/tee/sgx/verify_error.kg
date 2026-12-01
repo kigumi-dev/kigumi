@@ -1,0 +1,104 @@
+/// Why an SGX structure or verification was refused. `code` is the stable
+/// value callers branch on; `text` carries the specific field or reason.
+pub type VerifyCode =
+    | BadLength
+    | BadReserved
+    | UnsupportedVersion
+    | UnsupportedKeyType
+    | BadTeeType
+    | BadMiscSelect
+    | BadSignature
+    | BadCertificationData
+    | SignatureInvalid
+    | QeReportMismatch
+    | QeIdentityMismatch
+    | BadPckChain
+    | PckChainMismatch
+    | UnsupportedAlgorithm
+    | BadTcbInfo
+    | BadQeIdentity
+    | PolicyRejected
+    | MissingTrustAnchor
+    | BadPckExtension
+    | BadSigningChain
+    | BadCrl
+    | CertificateRevoked
+    | CollateralSignatureInvalid
+    | CollateralExpired
+    | CollateralNotYetValid
+    | TcbInfoMismatch
+    | TcbNotSupported
+    | StatusRejected
+    | TcbRevoked
+    | MissingCollateral
+
+pub fn VerifyCode.name(self) -> String {
+    match self {
+        BadLength -> "bad-length"
+        BadReserved -> "bad-reserved"
+        UnsupportedVersion -> "unsupported-version"
+        UnsupportedKeyType -> "unsupported-key-type"
+        BadTeeType -> "bad-tee-type"
+        BadMiscSelect -> "bad-misc-select"
+        BadSignature -> "bad-signature"
+        BadCertificationData -> "bad-certification-data"
+        SignatureInvalid -> "signature-invalid"
+        QeReportMismatch -> "qe-report-mismatch"
+        QeIdentityMismatch -> "qe-identity-mismatch"
+        BadPckChain -> "bad-pck-chain"
+        PckChainMismatch -> "pck-chain-mismatch"
+        UnsupportedAlgorithm -> "unsupported-algorithm"
+        BadTcbInfo -> "bad-tcb-info"
+        BadQeIdentity -> "bad-qe-identity"
+        PolicyRejected -> "policy-rejected"
+        MissingTrustAnchor -> "missing-trust-anchor"
+        BadPckExtension -> "bad-pck-extension"
+        BadSigningChain -> "bad-signing-chain"
+        BadCrl -> "bad-crl"
+        CertificateRevoked -> "certificate-revoked"
+        CollateralSignatureInvalid -> "collateral-signature-invalid"
+        CollateralExpired -> "collateral-expired"
+        CollateralNotYetValid -> "collateral-not-yet-valid"
+        TcbInfoMismatch -> "tcb-info-mismatch"
+        TcbNotSupported -> "tcb-not-supported"
+        StatusRejected -> "status-rejected"
+        TcbRevoked -> "tcb-revoked"
+        MissingCollateral -> "missing-collateral"
+    }
+}
+
+/// A parse, chain or verification failure: a stable code plus a message that
+/// names the field or reason.
+pub type Error = {
+    pub code VerifyCode
+    pub text String
+}
+
+pub fn Error.message(self) -> String {
+    self.text
+}
+
+pub pure fn failure(code: VerifyCode, text: String) -> Error {
+    Error {
+        code: code
+        text: "sgx: ${text}"
+    }
+}
+
+/// What `verify` returns on refusal: the failing step's code and message,
+/// unchanged from the step's `Error`.
+pub type VerifyError = {
+    pub code VerifyCode
+    pub text String
+}
+
+pub fn VerifyError.message(self) -> String {
+    self.text
+}
+
+pure fn verifyFailure(err: Error) -> VerifyError {
+    VerifyError {
+        code: err.code
+        text: err.text
+    }
+}

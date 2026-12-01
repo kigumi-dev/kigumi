@@ -44,6 +44,7 @@ var stdLayer = map[string]Layer{
 	"std/crypto/p256":             LayerAllocation,
 	"std/crypto/rsa":              LayerAllocation,
 	"std/crypto/x509":             LayerAllocation,
+	"std/tee":                     LayerAllocation,
 	"std/tee/cca":                 LayerAllocation,
 	"std/tee/sev":                 LayerAllocation,
 	"std/tee/sgx":                 LayerAllocation,

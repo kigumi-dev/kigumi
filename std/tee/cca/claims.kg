@@ -7,7 +7,8 @@
 // the COSE_Key encoding. Claims this package does not know are skipped, as
 // EAT requires, but a duplicate known claim is refused so a token cannot
 // carry two values for one label.
-pub type Claims = {
+/// The realm claim set of a Realm Attestation Token, as parsed.
+pub type TokenClaims = {
     pub challenge Bytes
     pub profile String?
     pub instanceId Bytes
@@ -51,7 +52,7 @@ pure fn bit(value: i64) -> u64 {
 }
 
 /// Parses a realm claim set.
-pub pure fn parseClaims(claimSet: Bytes) -> Result[Claims, Error] {
+pub pure fn parseClaims(claimSet: Bytes) -> Result[TokenClaims, Error] {
     let mut cursor = Cursor {
         data: claimSet
         at: 0
@@ -231,7 +232,7 @@ pub pure fn parseClaims(claimSet: Bytes) -> Result[Claims, Error] {
         }
     }
 
-    Ok(Claims {
+    Ok(TokenClaims {
         challenge: challengeValue
         profile: profile
         instanceId: instanceIdValue
@@ -319,7 +320,7 @@ pub pure fn parsePlatformClaims(claimSet: Bytes) -> Result[PlatformClaims, Error
 }
 
 /// REM `index`, or None when `index` is not 0..3.
-pub pure fn Claims.rem(self, index: usize) -> Bytes? {
+pub pure fn TokenClaims.rem(self, index: usize) -> Bytes? {
     if index >= self.extensibleMeasurements.len() {
         return None
     }
@@ -329,7 +330,7 @@ pub pure fn Claims.rem(self, index: usize) -> Bytes? {
 /// The digest of the Realm Public Key claim, computed with the algorithm the
 /// token names. This is the value a delegated CCA Platform token must carry
 /// as its binding.
-pub pure fn claimsPublicKeyDigest(claims: &Claims) -> Bytes? {
+pub pure fn claimsPublicKeyDigest(claims: &TokenClaims) -> Bytes? {
     let key = match claims.publicKey {
         Some(value) -> value
         None -> return None
@@ -342,12 +343,12 @@ pub pure fn claimsPublicKeyDigest(claims: &Claims) -> Bytes? {
 }
 
 /// True when the challenge equals `nonce` exactly.
-pub pure fn claimsChallengeEquals(claims: &Claims, nonce: Bytes) -> Bool {
+pub pure fn claimsChallengeEquals(claims: &TokenClaims, nonce: Bytes) -> Bool {
     claims.challenge.equals(&nonce)
 }
 
 /// True when the RIM and all four REMs equal the supplied values.
-pub pure fn claimsMeasurementEquals(claims: &Claims, initial: Bytes, extensible: &Array[Bytes]) -> Bool {
+pub pure fn claimsMeasurementEquals(claims: &TokenClaims, initial: Bytes, extensible: &Array[Bytes]) -> Bool {
     if !claims.initialMeasurement.equals(&initial) {
         return false
     }
@@ -364,14 +365,14 @@ pub pure fn claimsMeasurementEquals(claims: &Claims, initial: Bytes, extensible:
     true
 }
 
-pub pure fn Claims.publicKeyDigest(self) -> Bytes? {
+pub pure fn TokenClaims.publicKeyDigest(self) -> Bytes? {
     claimsPublicKeyDigest(&self)
 }
 
-pub pure fn Claims.challengeEquals(self, nonce: Bytes) -> Bool {
+pub pure fn TokenClaims.challengeEquals(self, nonce: Bytes) -> Bool {
     claimsChallengeEquals(&self, nonce)
 }
 
-pub pure fn Claims.measurementEquals(self, initial: Bytes, extensible: &Array[Bytes]) -> Bool {
+pub pure fn TokenClaims.measurementEquals(self, initial: Bytes, extensible: &Array[Bytes]) -> Bool {
     claimsMeasurementEquals(&self, initial, extensible)
 }

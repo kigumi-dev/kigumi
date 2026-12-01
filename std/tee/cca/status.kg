@@ -1,0 +1,11 @@
+/// How far `verify` authenticated the evidence. `PinnedPlatformKey` means the
+/// platform token verified under the CPAK the policy pins and binds the realm
+/// key; no endorsement of that CPAK was checked here.
+pub type Status = | PinnedPlatformKey
+
+/// The status in kebab case, as printed in diagnostics.
+pub fn Status.name(self) -> String {
+    match self {
+        PinnedPlatformKey -> "pinned-platform-key"
+    }
+}

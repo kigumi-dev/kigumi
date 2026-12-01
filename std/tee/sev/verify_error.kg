@@ -1,15 +1,84 @@
-/// Why verification or policy evaluation failed.
-pub type VerifyError =
-    | Snp(Error)
-    | PolicyRejected(String)
-    | NotVerifiable(String)
-    | Inconsistent(String)
+/// Why verification or policy evaluation failed. The `Snp*` codes carry the
+/// wire `Error` that stopped it.
+pub type VerifyCode =
+    | SnpTruncated
+    | SnpBadSize
+    | SnpUnsupportedVersion
+    | SnpUnsupportedAlgorithm
+    | SnpReservedNonZero
+    | SnpMalformed
+    | SnpUnsupported
+    | SnpUnsigned
+    | SnpForged
+    | PolicyRejected
+    | NotVerifiable
+    | Inconsistent
+
+pub fn VerifyCode.name(self) -> String {
+    match self {
+        SnpTruncated -> "snp-truncated"
+        SnpBadSize -> "snp-bad-size"
+        SnpUnsupportedVersion -> "snp-unsupported-version"
+        SnpUnsupportedAlgorithm -> "snp-unsupported-algorithm"
+        SnpReservedNonZero -> "snp-reserved-nonzero"
+        SnpMalformed -> "snp-malformed"
+        SnpUnsupported -> "snp-unsupported"
+        SnpUnsigned -> "snp-unsigned"
+        SnpForged -> "snp-forged"
+        PolicyRejected -> "policy-rejected"
+        NotVerifiable -> "not-verifiable"
+        Inconsistent -> "inconsistent"
+    }
+}
+
+/// A refusal: a stable code plus a message that names the field or reason.
+pub type VerifyError = {
+    pub code VerifyCode
+    pub text String
+}
 
 pub fn VerifyError.message(self) -> String {
-    match self {
-        Snp(error) -> "attest: ${error.message()}"
-        PolicyRejected(why) -> "attest: policy: ${why}"
-        NotVerifiable(why) -> "attest: unsupported: ${why}"
-        Inconsistent(why) -> "attest: forged ${why}"
+    self.text
+}
+
+pure fn snpCode(error: &Error) -> VerifyCode {
+    match error {
+        Truncated(_) -> SnpTruncated
+        BadSize(_, _) -> SnpBadSize
+        UnsupportedVersion(_) -> SnpUnsupportedVersion
+        UnsupportedAlgorithm(_) -> SnpUnsupportedAlgorithm
+        ReservedNonZero(_) -> SnpReservedNonZero
+        Malformed(_) -> SnpMalformed
+        Unsupported(_) -> SnpUnsupported
+        Unsigned -> SnpUnsigned
+        Forged(_) -> SnpForged
+    }
+}
+
+pure fn snpFailure(error: Error) -> VerifyError {
+    VerifyError {
+        code: snpCode(&error)
+        text: "attest: ${error.message()}"
+    }
+}
+
+pure fn rejected(why: String) -> VerifyError {
+    VerifyError {
+        code: PolicyRejected
+        text: "attest: policy: ${why}"
+    }
+}
+
+pure fn notVerifiable(why: String) -> VerifyError {
+    VerifyError {
+        code: NotVerifiable
+        text: "attest: unsupported: ${why}"
+    }
+}
+
+pure fn inconsistent(why: String) -> VerifyError {
+    VerifyError {
+        code: Inconsistent
+        text: "attest: forged ${why}"
     }
 }

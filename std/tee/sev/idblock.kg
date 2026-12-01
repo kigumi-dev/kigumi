@@ -1,4 +1,3 @@
-import sha512 from std/crypto/sha512
 // The SNP launch ID block and its authentication information structure.
 //
 // An ID block is 96 bytes (ABI 56860 Table 75) and is signed as a whole with
@@ -8,6 +7,7 @@ import sha512 from std/crypto/sha512
 // strict about sizes, algorithms and reserved bytes; it never manufactures a
 // key from an all-zero region.
 import binary from std/encoding/binary
+import tee from std/tee
 
 pure fn readU32(raw: Bytes, at: usize, field: String) -> Result[u32, Error] {
     binary.u32Le(raw, at) || fail Malformed(field)
@@ -136,22 +136,13 @@ pub pure fn parseIdAuth(raw: Bytes) -> Result[IdAuth, Error] {
     })
 }
 
-/// Verifies the ID-block signature and, when enabled, the author signature
-/// over the ID key. `verify` is the same ECDSA P-384 boundary as
-/// `verifyReportSignature`, supplied by the caller.
-///
-/// The SHA-384 input for the ID-block signature is exactly the 96-byte ID
-/// block. The author signature covers the 1028-byte encoded ID public key.
-pub fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool, verify: fn(&EcdsaPublicKey, Bytes, &Signature) -> Result[Bool, Error]) -> Result[Void, Error] {
+/// Verifies the ID-block signature under the ID key and, when enabled, the
+/// author signature over the encoded ID key under the author key.
+pub fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
     if !scalarIsCanonical(idAuth.idBlockSignature.r) || !scalarIsCanonical(idAuth.idBlockSignature.s) {
         fail Forged("ID block signature scalar")
     }
-    let blockDigest = sha512.sum384(idBlock.raw)
-    match verify(&idAuth.idKey, blockDigest, &idAuth.idBlockSignature) {
-        Ok(true) -> {}
-        Ok(false) -> fail Forged("ID block signature")
-        Err(error) -> fail error
-    }
+    verifySignature(verifier, idAuth.idKey.sec1(), idBlock.raw, &idAuth.idBlockSignature, "ID block signature")?
     if authorKeyEnabled {
         let authorKey = match idAuth.authorKey {
             Some(key) -> key
@@ -160,12 +151,7 @@ pub fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool,
         if !scalarIsCanonical(idAuth.idKeySignature.r) || !scalarIsCanonical(idAuth.idKeySignature.s) {
             fail Forged("ID key signature scalar")
         }
-        let keyDigest = sha512.sum384(idAuth.idKey.raw)
-        match verify(&authorKey, keyDigest, &idAuth.idKeySignature) {
-            Ok(true) -> {}
-            Ok(false) -> fail Forged("ID key signature")
-            Err(error) -> fail error
-        }
+        verifySignature(verifier, authorKey.sec1(), idAuth.idKey.raw, &idAuth.idKeySignature, "ID key signature")?
     }
     Ok(())
 }

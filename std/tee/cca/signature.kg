@@ -1,0 +1,50 @@
+// COSE_Sign1 signature checks. ES256 is checked here; ES384 and ES512 go
+// through the caller's `tee.SignatureVerifier`.
+import p256 from std/crypto/p256
+import sha256 from std/crypto/sha256
+import tee from std/tee
+
+/// ECDSA P-256 / SHA-256 verification for a COSE ES256 signature.
+pub pure fn verifyEs256(algorithm: Int, key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, Error] {
+    if algorithm != es256 {
+        fail UnsupportedAlgorithm(algorithm)
+    }
+    if !key.isP256() {
+        fail Unsupported("ES256 requires an EC2 P-256 COSE_Key")
+    }
+    match p256.verify(key.sec1(), sha256.sum(signed), signature) {
+        Ok(value) -> Ok(value)
+        Err(error) -> fail Forged("ES256 signature: ${error.message()}")
+    }
+}
+
+/// Verifies `cose` under `key`: ES256 here, ES384 and ES512 through
+/// `verifier`, and `UnsupportedAlgorithm` without one. A rejected signature
+/// is `Forged`.
+pub fn verifyCoseSign1(cose: &CoseSign1, key: &CoseKey, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+    let valid = if cose.algorithm == es256 {
+        verifyEs256(cose.algorithm, key, cose.signed, cose.signature)?
+    } else {
+        match verifier {
+            Some(check) -> match check.verify(key.algorithmFor(cose.algorithm)?, key.sec1(), cose.signed, cose.signature) {
+                Ok(value) -> value
+                Err(why) -> fail Unsupported("signature check: ${why}")
+            }
+            None -> fail UnsupportedAlgorithm(cose.algorithm)
+        }
+    }
+    if !valid {
+        fail Forged("COSE_Sign1 signature")
+    }
+    Ok(())
+}
+
+/// Verifies a realm token under the Realm Attestation Key its claims carry.
+/// The key is self-asserted; only the platform binding makes it trusted.
+pub fn verifyToken(token: &Token, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+    let key = match token.claims.publicKey {
+        Some(value) -> value
+        None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
+    }
+    verifyCoseSign1(&token.cose, &key, verifier)
+}

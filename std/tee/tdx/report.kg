@@ -3,8 +3,9 @@ import sha512 from std/crypto/sha512
 
 /// REPORTMACSTRUCT: the first 256 bytes of a TDREPORT.
 pub type ReportMac = {
-    pub reportType u32
-    pub reportSubtype u32
+    pub reportType u8
+    pub reportSubtype u8
+    pub reportVersion u8
     pub cpuSvn Bytes
     pub teeTcbInfoHash Bytes
     pub teeInfoHash Bytes
@@ -68,20 +69,21 @@ const tdReservedSize: usize = 64
 /// Bits the TDX 1.5 TD attributes word defines; all others are reserved.
 const attributeKnownMask: u64 = 1 | (1 << 28) | (1 << 30) | (1 << 31)
 
-/// Parses a TDREPORT. The exact length, the report type, reserved bytes and
-/// the TD attribute word are checked; the MAC is returned unverified because
-/// only the platform can key it. `checkIntegrity` then checks the SHA-384
-/// bindings.
+/// Parses a TDREPORT. The exact length, REPORTTYPE (TYPE 0x81, VERSION 0 or
+/// 1), reserved bytes and the TD attribute word are checked; the MAC is
+/// returned unverified because only the platform can key it.
+/// `checkIntegrity` then checks the SHA-384 bindings.
 pub pure fn TdReport.parse(data: Bytes) -> Result[TdReport, Error] {
     if data.len() != reportSize {
         fail failure(BadLength, "TDREPORT must be ${reportSize} bytes, got ${data.len()}")
     }
-    let reportType = leU32(data, 0)
-    let reportSubtype = leU32(data, 4)
-    if reportType != reportTypeTdx || reportSubtype != 0 {
-        fail failure(BadReportType, "report type ${reportType}/${reportSubtype} is not TDX TDREPORT0")
+    let reportType = data[0]
+    let reportSubtype = data[1]
+    let reportVersion = data[2]
+    if reportType != reportTypeTdx || reportSubtype != 0 || reportVersion > 1 || data[3] != 0 {
+        fail failure(BadReportType, "REPORTTYPE is ${reportType}/${reportSubtype}/${reportVersion}/${data[3]}; want TYPE 129, SUBTYPE 0, VERSION 0 or 1, reserved 0")
     }
-    requireZero(data, 8, 8, "REPORTMACSTRUCT.reserved1")?
+    requireZero(data, 4, 12, "REPORTMACSTRUCT.reserved1")?
     requireZero(data, 192, 32, "REPORTMACSTRUCT.reserved2")?
     requireZero(data, tcbReservedOff, tcbReservedSize, "TEE_TCB_INFO.reserved")?
     requireZero(data, tdReservedOff, tdReservedSize, "TDINFO.reserved")?
@@ -95,6 +97,7 @@ pub pure fn TdReport.parse(data: Bytes) -> Result[TdReport, Error] {
         mac: ReportMac {
             reportType: reportType
             reportSubtype: reportSubtype
+            reportVersion: reportVersion
             cpuSvn: bytesAt(data, cpuSvnOff, 16)
             teeTcbInfoHash: bytesAt(data, teeTcbInfoHashOff, registerSize)
             teeInfoHash: bytesAt(data, teeInfoHashOff, registerSize)

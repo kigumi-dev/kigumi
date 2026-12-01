@@ -16550,6 +16550,17 @@
       ]
     },
     {
+      "id": "run/tee_cca_surface",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_cca_surface.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/tee_sev_idblock_key",
       "kind": "run",
       "group": "std",
@@ -16572,11 +16583,44 @@
       ]
     },
     {
+      "id": "run/tee_sev_surface",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_sev_surface.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/tee_sev_verify",
       "kind": "run",
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/tee_sev_verify.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tee_sgx_surface",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_sgx_surface.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tee_tdx_surface",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tee_tdx_surface.txtar",
       "mode": [
         "vm",
         "native"
@@ -25220,6 +25264,46 @@
       "group": "async",
       "stage": "driver",
       "path": "testdata/sem/async/task_panic_fatal_wasi.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/tee_cca_surface",
+      "kind": "sem",
+      "group": "std",
+      "stage": "driver",
+      "path": "testdata/sem/std/tee_cca_surface.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/tee_sev_surface",
+      "kind": "sem",
+      "group": "std",
+      "stage": "driver",
+      "path": "testdata/sem/std/tee_sev_surface.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/tee_sgx_surface",
+      "kind": "sem",
+      "group": "std",
+      "stage": "driver",
+      "path": "testdata/sem/std/tee_sgx_surface.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/tee_tdx_surface",
+      "kind": "sem",
+      "group": "std",
+      "stage": "driver",
+      "path": "testdata/sem/std/tee_tdx_surface.txtar",
       "mode": [
         "check"
       ]

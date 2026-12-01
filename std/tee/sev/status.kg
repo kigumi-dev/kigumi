@@ -1,0 +1,11 @@
+/// How far `verify` authenticated the report. `PinnedReportKey` means the
+/// report signature verified under the VCEK or VLEK the policy pins; no
+/// certificate chain to AMD's root was checked here.
+pub type Status = | PinnedReportKey
+
+/// The status in kebab case, as printed in diagnostics.
+pub fn Status.name(self) -> String {
+    match self {
+        PinnedReportKey -> "pinned-report-key"
+    }
+}

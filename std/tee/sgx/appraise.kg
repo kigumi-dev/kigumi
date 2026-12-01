@@ -12,7 +12,7 @@ pub type Appraisal = {
 }
 
 type Appraised = {
-    status Status
+    status TcbStatus
     appraisal Appraisal
 }
 

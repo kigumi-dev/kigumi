@@ -1,0 +1,25 @@
+-- module --
+stage: driver
+-- src --
+import sev from std/tee/sev
+import tee from std/tee
+
+fn pinned() {
+    let verify: fn(Bytes, &sev.Policy) -> Result[sev.VerificationResult, sev.VerifyError] = sev.verify
+    let production: fn(Bytes, Bytes, Bytes, Bytes, Bytes) -> sev.Policy = sev.Policy.production
+    let verifier: fn(escaping fn(tee.SignatureAlgorithm, Bytes, Bytes, Bytes) -> Result[Bool, String]) -> tee.SignatureVerifier = tee.SignatureVerifier.of
+    let _ = verify
+    let _ = production
+    let _ = verifier
+}
+
+fn describe(result: &sev.VerificationResult, error: &sev.VerifyError, policy: &sev.Policy) -> String {
+    let claims: &sev.Claims = &result.claims
+    let status = match result.status {
+        sev.Status.PinnedReportKey -> "pinned-report-key"
+    }
+    let code: sev.VerifyCode = error.code
+    let verifier: &tee.SignatureVerifier? = &policy.verifier
+    "${status} ${claims.vmpl} ${code.name()} ${error.message()} ${verifier is Some(_)}"
+}
+-- expect --

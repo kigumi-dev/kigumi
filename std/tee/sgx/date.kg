@@ -21,7 +21,7 @@ pure fn separatorsMatch(b: Bytes) -> Bool {
 
 /// Parses the `YYYY-MM-DDTHH:MM:SSZ` form Intel collateral uses into Unix
 /// milliseconds; any other form or an impossible date is refused.
-pure fn collateralDate(text: String, field: String, code: Code) -> Result[Int, Error] {
+pure fn collateralDate(text: String, field: String, code: VerifyCode) -> Result[Int, Error] {
     let b = text.toBytes()
     if b.len() != 20 || !separatorsMatch(b) {
         fail failure(code, "${field} must be YYYY-MM-DDTHH:MM:SSZ")
