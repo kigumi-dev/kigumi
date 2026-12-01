@@ -102,8 +102,8 @@ func TestModTidyKeepsAVersionFloorAndStops(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("tidy: exit %d: %s", code, e)
 	}
-	if !strings.Contains(e, "selection changes: example.com/dep v1.1.0 -> v1.0.0") {
-		t.Fatalf("removing the floor must be listed as a selection change: %s", e)
+	if !strings.Contains(e, "cannot be checked against the new selection") {
+		t.Fatalf("removing the floor must stop when its new selection is unavailable: %s", e)
 	}
 	if w.read("mod.lock.kg") != lock || w.read("mod.kg") != manifest {
 		t.Fatal("a refused tidy must change nothing")
