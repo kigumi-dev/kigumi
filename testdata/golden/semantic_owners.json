@@ -2990,6 +2990,16 @@
     "status": "ok"
   },
   {
+    "key": "compress/flate.Inflater.end",
+    "signature": "fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "compress/flate.Inflater.feed",
     "signature": "fn(Bytes) -\u003e Void",
     "has_body": true,
@@ -3150,6 +3160,16 @@
     "status": "ok"
   },
   {
+    "key": "compress/flate.Inflater.reset",
+    "signature": "fn(Bytes, usize, usize, usize) -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "compress/flate.Inflater.run",
     "signature": "fn() -\u003e Bool!",
     "has_body": true,
@@ -3172,16 +3192,6 @@
   {
     "key": "compress/flate.Inflater.update",
     "signature": "fn(Bytes) -\u003e Void!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "compress/flate.Inflater.within",
-    "signature": "fn(usize, usize) -\u003e Inflater",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -3472,6 +3482,16 @@
   {
     "key": "compress/gzip.crc32Ref",
     "signature": "fn(\u0026Bytes) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "compress/gzip.crc32With",
+    "signature": "fn(\u0026Array[u32], \u0026Bytes) -\u003e u32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11450,8 +11470,18 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.certificatesIdentical",
+    "signature": "pure fn(\u0026Certificate, \u0026Certificate) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.checkAnchor",
-    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11890,6 +11920,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.requirePermittedIssuer",
+    "signature": "pure fn(\u0026Certificate, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.revokedEntry",
     "signature": "pure fn(Element, \u0026mut Array[String]) -\u003e Result[RevokedCertificate, ParseError]",
     "has_body": true,
@@ -12040,6 +12080,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.verifyChainFor",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.verifyCrlBytes",
     "signature": "fn(Bytes, Bytes, SignatureAlgorithm, \u0026Name, \u0026Certificate) -\u003e Result[Void, ValidationError]",
     "has_body": true,
@@ -12081,7 +12131,7 @@
   },
   {
     "key": "crypto/x509.verifyPath",
-    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], Int) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13472,7 +13522,17 @@
   },
   {
     "key": "fs.Path.fromOsString",
-    "signature": "pure fn(\u0026OsString) -\u003e Path!",
+    "signature": "fn(\u0026OsString) -\u003e Path!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.Path.fromRawBytes",
+    "signature": "fn(Bytes) -\u003e Path!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13492,7 +13552,7 @@
   },
   {
     "key": "fs.Path.isAbsolute",
-    "signature": "pure fn() -\u003e Bool",
+    "signature": "pure noalloc fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13502,7 +13562,7 @@
   },
   {
     "key": "fs.Path.join",
-    "signature": "pure fn(Path) -\u003e Path",
+    "signature": "fn(Path) -\u003e Path",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13532,7 +13592,7 @@
   },
   {
     "key": "fs.Path.stem",
-    "signature": "pure fn() -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13561,8 +13621,148 @@
     "status": "ok"
   },
   {
+    "key": "fs.PathCString.ptr",
+    "signature": "fn() -\u003e *const u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.bytesCString",
+    "signature": "fn(\u0026Bytes) -\u003e PathCString",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.checkedRawPath",
+    "signature": "fn(Bytes) -\u003e Path!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.exactPath",
+    "signature": "fn(\u0026Path) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "fs.openFile",
-    "signature": "fn(\u0026String, String) -\u003e File!",
+    "signature": "fn(\u0026Path, String) -\u003e File!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.pathCString",
+    "signature": "fn(\u0026Path) -\u003e PathCString",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawBase",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawClean",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawDir",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawDropTrailing",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawElements",
+    "signature": "fn(Bytes) -\u003e Array[Bytes]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawExt",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawJoinKept",
+    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.rawPath",
+    "signature": "fn(Bytes) -\u003e Path",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.requireExactPath",
+    "signature": "fn(\u0026Path) -\u003e Void!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13992,7 +14192,7 @@
   },
   {
     "key": "json.Buffer.value",
-    "signature": "fn(Value) -\u003e Void!",
+    "signature": "fn(Value, Int) -\u003e Void!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17751,6 +17951,16 @@
     "status": "ok"
   },
   {
+    "key": "net/http.Deadline.remainingMillis",
+    "signature": "fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/http.Dechunker.body",
     "signature": "fn() -\u003e Bytes",
     "has_body": true,
@@ -17913,6 +18123,16 @@
   {
     "key": "net/http.Limits.defaults",
     "signature": "fn() -\u003e Limits",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/http.RejectedRequest.message",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18251,6 +18471,16 @@
     "status": "ok"
   },
   {
+    "key": "net/http.Wire.completeRequest",
+    "signature": "fn(Head, RequestLine, Limits, Deadline) -\u003e Incoming!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/http.Wire.consume",
     "signature": "fn(usize) -\u003e Bytes",
     "has_body": true,
@@ -18312,7 +18542,7 @@
   },
   {
     "key": "net/http.Wire.reject",
-    "signature": "fn(Failure, Limits) -\u003e Void",
+    "signature": "fn(Failure, Limits, Bool) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18333,6 +18563,16 @@
   {
     "key": "net/http.Wire.writeAll",
     "signature": "fn(Bytes, Deadline) -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/http.absoluteAuthority",
+    "signature": "fn(String) -\u003e String?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18832,7 +19072,7 @@
   },
   {
     "key": "net/http.renderHead",
-    "signature": "fn(String, \u0026Headers, usize?, Bool) -\u003e Bytes!",
+    "signature": "fn(String, \u0026Headers, usize?, Bool, Bool) -\u003e Bytes!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18873,16 +19113,6 @@
   {
     "key": "net/http.statusOf",
     "signature": "fn(String) -\u003e Int?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/http.tokenByte",
-    "signature": "fn(u8) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19013,6 +19243,16 @@
   {
     "key": "net/tls.Error.message",
     "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/tls.Error.timedOut",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19351,6 +19591,26 @@
     "status": "ok"
   },
   {
+    "key": "net/tls.Session.setReadTimeout",
+    "signature": "fn(Int) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/tls.Session.setWriteTimeout",
+    "signature": "fn(Int) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/tls.Session.takeApplication",
     "signature": "fn(usize) -\u003e SecretBuffer",
     "has_body": true,
@@ -19433,6 +19693,16 @@
   {
     "key": "net/tls.TicketStore.new",
     "signature": "fn() -\u003e TicketStore",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/tls.Timeout.passed",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20231,6 +20501,16 @@
     "status": "ok"
   },
   {
+    "key": "net/tls.timeoutIn",
+    "signature": "fn(Int) -\u003e Timeout",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/tls.verifyCertificateVerify",
     "signature": "fn(\u0026Certificate, u16, Bytes, Bytes) -\u003e Result[Void, Error]",
     "has_body": true,
@@ -20347,6 +20627,16 @@
     "kind": "provider",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "os.Args.toArray",
+    "signature": "fn() -\u003e Array[OsString]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -21042,6 +21332,36 @@
     "status": "ok"
   },
   {
+    "key": "platform.clockGettime",
+    "signature": "fn(i32, *mut Timespec) -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "platform.clockMonotonic",
+    "signature": "fn() -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "platform.clockRealtime",
+    "signature": "fn() -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "platform.createFlags",
     "signature": "fn() -\u003e i32",
     "has_body": true,
@@ -21142,6 +21462,16 @@
     "status": "ok"
   },
   {
+    "key": "platform.exactPathNames",
+    "signature": "fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "platform.fcntlGetFl",
     "signature": "fn() -\u003e i32",
     "has_body": true,
@@ -21194,6 +21524,16 @@
   {
     "key": "platform.msgNoSignal",
     "signature": "fn() -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "platform.nanosleep",
+    "signature": "fn(*const Timespec, *mut Timespec) -\u003e i32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29653,7 +29993,7 @@
   },
   {
     "key": "shell.writeAll",
-    "signature": "fn(i32, Bytes) -\u003e Void",
+    "signature": "fn(i32, Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35404,6 +35744,16 @@
   {
     "key": "time.parseRfc850",
     "signature": "pure fn(String) -\u003e Instant?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.readClock",
+    "signature": "fn(i32) -\u003e Timespec",
     "has_body": true,
     "kind": "",
     "vm": "gap",

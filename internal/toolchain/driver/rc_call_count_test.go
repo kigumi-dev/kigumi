@@ -24,21 +24,21 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Call sites of the count and cell runtime calls in the IR of every native run fixture, std included.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         0,
-	"rt_retain":        23315,
-	"rt_release":       137335,
-	"rt_release_outer": 99308,
-	"rt_drop":          97650,
-	"rt_cell_init":     12521,
-	"rt_cell_take":     4573,
-	"rt_setfield_swap": 1469,
-	"rt_setindex_swap": 1869,
+	"fixtures":         1258,
+	"rt_retain":        40520,
+	"rt_release":       149610,
+	"rt_release_outer": 116329,
+	"rt_drop":          119983,
+	"rt_cell_init":     13522,
+	"rt_cell_take":     4995,
+	"rt_setfield_swap": 1559,
+	"rt_setindex_swap": 1949,
 }
 
 // The same call sites over the fixtures that existed before the retain / release elimination, re-measured when a
 // representation change (direct Option / Result) moved them; the totals for those fixtures must stay at or below these.
 var baselineRCCalls = map[string]int{
-	"fixtures":         524,
+	"fixtures":         527,
 	"rt_retain":        5267,
 	"rt_release":       51119,
 	"rt_release_outer": 12954,
