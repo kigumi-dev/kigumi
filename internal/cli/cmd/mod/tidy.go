@@ -10,7 +10,6 @@ import (
 	"kigumi/internal/base/errors"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
-	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/module"
 )
@@ -87,7 +86,7 @@ func runTidy(io session.IO, opts options) error {
 		// A failing selection may only be relevant when a selected module still
 		// depends on one of the Requires being removed. Removing a leaf cannot
 		// lower another module's selection, so tidy may drop it without a fetch.
-		risky := tidyDependencyUses(session.CompilerOptions(), local, lock, unused)
+		risky := module.LockDependencyUses(session.CompilerOptions(), local, lock, unused)
 		fmt.Fprintf(io.Err, "%s; the lock cannot be checked against the new selection\n", err)
 		if risky && !opts.update {
 			fmt.Fprintln(io.Err, "nothing was changed; fetch the dependency, or rerun with --update to accept")
@@ -148,29 +147,4 @@ func tidyInputs(root, localPath string) (string, error) {
 		}
 	}
 	return module.LockInputsDigest(module.LockResolverOrderedV1, [][]byte{src}, localSrc), nil
-}
-
-// tidyDependencyUses reports whether a selected, kept dependency manifest
-// still names a Require that tidy is about to remove. The lock itself does not
-// encode dependency edges, so read the cached manifests without fetching.
-func tidyDependencyUses(o buildconfig.CompilerOptions, local module.Local, lock module.Lock, unused map[string]bool) bool {
-	for key, entry := range lock.Entries {
-		if unused[key] {
-			continue
-		}
-		dir, missing, err := module.DepDir(o, local, entry.Require(), true)
-		if err != nil || missing {
-			continue
-		}
-		mf, ok, err := module.ReadModFile(dir)
-		if err != nil || !ok {
-			continue
-		}
-		for _, sub := range mf.Requires {
-			if unused[sub.Key()] {
-				return true
-			}
-		}
-	}
-	return false
 }
