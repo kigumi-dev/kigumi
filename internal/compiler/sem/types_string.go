@@ -35,6 +35,9 @@ type typeWriter struct {
 	truncated bool
 	// sites names each opened parameter with the test that opened it, as a diagnostic must.
 	sites bool
+	// qualify prefixes a named type's entity, so a caller can spell a name in
+	// the scope it will be checked in.
+	qualify func(EntityID) string
 }
 
 func newTypeWriter() *typeWriter { return &typeWriter{left: typeRenderBudget} }
@@ -70,6 +73,17 @@ func (r *Result) TypeString(t TypeID) string {
 	return w.str()
 }
 
+// TypeStringQualified renders t like TypeString but prefixes every named type
+// whose entity qualify returns a non-empty string. The REPL uses it to spell a
+// binding in its generated wrapper, where a prelude alias such as shell. is the
+// only way to name a std/shell type.
+func (r *Result) TypeStringQualified(t TypeID, qualify func(EntityID) string) string {
+	w := newTypeWriter()
+	w.qualify = qualify
+	r.writeType(w, t)
+	return w.str()
+}
+
 // writeSuffixed writes inner then suffix; a diagnostic brackets an inner type of several words, so the suffix
 // reads as part of the whole type, not of its last word.
 func (r *Result) writeSuffixed(w *typeWriter, inner TypeID, suffix string) {
@@ -78,7 +92,7 @@ func (r *Result) writeSuffixed(w *typeWriter, inner TypeID, suffix string) {
 		w.write(suffix)
 		return
 	}
-	sub := &typeWriter{left: w.left, depth: w.depth, sites: true}
+	sub := &typeWriter{left: w.left, depth: w.depth, sites: true, qualify: w.qualify}
 	r.writeType(sub, inner)
 	text := sub.str()
 	if strings.Contains(text, " ") {
@@ -141,6 +155,9 @@ func (r *Result) writeTypeNode(w *typeWriter, t TypeID) {
 			}
 			w.write(")")
 			return
+		}
+		if w.qualify != nil {
+			w.write(w.qualify(n.Ent))
 		}
 		w.write(r.entityName(n.Ent))
 		r.writeArgs(w, n.Args)

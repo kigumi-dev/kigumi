@@ -655,12 +655,20 @@ func cellLineSpan(file *token.File, line int) token.Span {
 // TypeString omits package qualification; the prelude imports std/shell as
 // `shell`, so the REPL's shell values need that qualifier.
 func replTypeString(res *sem.Result, t sem.TypeID) string {
-	s := res.TypeString(t)
-	switch s {
-	case "Plan", "Shell", "PipelineResult", "Item", "Stage", "Captured":
-		return "shell." + s
-	}
-	return s
+	// The shell prelude imports std/shell as `shell`, so every type declared
+	// there (including one nested in Array[...] or behind `?`/`!`) must carry
+	// the alias; TypeString alone spells the bare name, which E100s in the
+	// wrapper. Types from other packages keep their current spelling.
+	return res.TypeStringQualified(t, func(ent sem.EntityID) string {
+		if int(ent) >= len(res.Entities) {
+			return ""
+		}
+		pkg := res.Entities[ent].Pkg
+		if int(pkg) < len(res.Packages) && res.Packages[pkg].Path == "std/shell" {
+			return "shell."
+		}
+		return ""
+	})
 }
 
 // translateShellLine accepts the small set of shell-shaped commands the REPL

@@ -177,3 +177,40 @@ func TestReplRejectsTopLevelBorrow(t *testing.T) {
 		t.Fatalf("top-level borrow = %+v, want status 1 with block guidance\n%s", res, errOut.String())
 	}
 }
+
+func TestReplShellCompositeBindingsStayRecoverable(t *testing.T) {
+	r, _, errOut := newTestRepl(t)
+	for _, src := range []string{
+		"let p = shell.planNew()",
+		"let st = shell.stages(&p)",
+		"let f = shell.Filter.Cat",
+		`let r = shell.Redir { op: 1, fd: 0, target: "x" }`,
+		`let e = shell.Failure { text: "boom" }`,
+	} {
+		res, err := r.Eval(src, true)
+		if err != nil || res.Status != 0 {
+			t.Fatalf("%q: %+v %v\n%s", src, res, err, errOut.String())
+		}
+	}
+	for _, tc := range []struct{ expr, want string }{
+		{"st.len()", "0"},
+		{"f", "Cat"},
+		{"r.target", "x"},
+		{"e.message()", "boom"},
+	} {
+		res, err := r.Eval(tc.expr, true)
+		if err != nil || res.Status != 0 || res.Display != tc.want {
+			t.Fatalf("%q: %+v %v, want %q\n%s", tc.expr, res, err, tc.want, errOut.String())
+		}
+	}
+	// A failed cell must not strand the session: the composite bindings are
+	// still declared with their qualified types and remain readable.
+	res, err := r.Eval(`fail "boom"`, true)
+	if err != nil || res.Status != 1 || !strings.Contains(res.Message, "boom") {
+		t.Fatalf("failure: %+v %v\n%s", res, err, errOut.String())
+	}
+	res, err = r.Eval("r.target", true)
+	if err != nil || res.Status != 0 || res.Display != "x" {
+		t.Fatalf("after failure: %+v %v\n%s", res, err, errOut.String())
+	}
+}
