@@ -134,6 +134,9 @@ func TestRtFloatFormatConformance(t *testing.T) {
 		math.MaxFloat64, -math.MaxFloat64, math.SmallestNonzeroFloat64,
 		2.2250738585072014e-308, 9007199254740992, 9007199254740993, 9007199254740994,
 		1e300, 1e-300, 1e21, 1e20, 1e-4, 1e-5, 5e-324, 1.7976931348623157e308,
+		// 1e23 is exactly x+ulp/2 below: its shortest digit rounds 9 up to
+		// "10" and a carry inserts a zero that must not be printed.
+		1e23, -1e23, 9.999999999999999e22, 1e22, 1e24,
 	}
 	for _, v := range f64s {
 		reqs = append(reqs, fmt.Sprintf("F 0 %x", math.Float64bits(v)))

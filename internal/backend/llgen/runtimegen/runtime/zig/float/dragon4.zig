@@ -162,6 +162,11 @@ pub fn shortest(fd: Decomp, digits: *[64]u8, ndigits: *i32, dp: *i32) void {
         i -= 1;
         digits[i] += 1;
     }
+    // A carry inserts zeros that are not significant digits: 1e23 rounds
+    // its single digit 9 up to "10", whose shortest spelling is "1" at the
+    // next decimal point. Dropping trailing zeros keeps the value identical
+    // while restoring minimality.
+    while (n > 1 and digits[n - 1] == '0') n -= 1;
     ndigits.* = @intCast(n);
     dp.* = k;
 }
