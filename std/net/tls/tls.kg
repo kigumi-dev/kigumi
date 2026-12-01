@@ -160,6 +160,10 @@ pub type Config = {
     pub mut maxHandshakeBytes usize
     // Largest Certificate message accepted.
     pub mut maxCertificateBytes usize
+    // Bounds each transport wait during the client handshake: the ClientHello
+    // send and every read up to Finished, rearmed for each wait. 0 disables
+    // the bound.
+    pub mut handshakeTimeoutMillis i64
     // A ticket to offer for PSK resumption. It is ignored when it names a
     // different server, ALPN protocol or curve, or when it has expired.
     pub mut session SessionTicket?
@@ -185,6 +189,7 @@ pub fn Config.new(serverName: String, anchors: Array[x509.Certificate], random: 
         maxRecordBytes: maxCiphertext
         maxHandshakeBytes: 1048576
         maxCertificateBytes: 1048576
+        handshakeTimeoutMillis: 0
         session: None
         earlyData: secret.SecretBuffer.fromBytes(Bytes.zeros(0))
         earlyDataMaxAgeMillis: 60000

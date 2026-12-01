@@ -19,6 +19,10 @@ pub type TlsClient = {
     random fn(usize) -> Bytes!
     // Bounds each send and each response; connecting is bounded only by the OS.
     pub mut timeoutMillis i64
+    // Bounds each transport wait while the TLS handshake runs, so a peer that
+    // accepts the connection and then goes silent cannot hang `open`. It is
+    // separate from timeoutMillis because local key exchange work is not a wait.
+    pub mut handshakeTimeoutMillis i64
     // Responses larger than this fail instead of being buffered.
     pub mut maxBodyBytes usize
     // A response's status line and header fields, CRLFs included.
@@ -32,6 +36,7 @@ pub fn TlsClient.new(n: net.Net, pool: task.BlockingPool, anchors: Array[x509.Ce
         anchors: anchors
         random: random
         timeoutMillis: 10000
+        handshakeTimeoutMillis: 10000
         maxBodyBytes: 16777216
         maxHeaderBytes: 65536
     }
@@ -45,6 +50,7 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
     let pool = move self.pool
     let anchors = move self.anchors
     let timeoutMillis = self.timeoutMillis
+    let handshakeTimeoutMillis = self.handshakeTimeoutMillis
     let maxBodyBytes = self.maxBodyBytes
     let maxHeaderBytes = self.maxHeaderBytes
     let host = t.host
@@ -71,10 +77,16 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
             None -> fail ClientError.Closed
         }
     }
-    let config = tls.Config.new(host, anchors, self.random)
+    let mut config = tls.Config.new(host, anchors, self.random)
+    config.handshakeTimeoutMillis = handshakeTimeoutMillis
     let secure = match (await tls.Client.connect(conn, config)) {
         Ok(s) -> s
-        Err(e) -> fail ClientError.Tls(e.message())
+        Err(e) -> {
+            if e.timedOut() {
+                fail ClientError.TimedOut
+            }
+            fail ClientError.Tls(e.message())
+        }
     }
     Session {
         wire: Wire {
@@ -90,10 +102,13 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
     }
 }
 
-/// Sends req over a fresh HTTPS connection and reads the whole response.
+/// Sends req over a fresh HTTPS connection, asks the server to close after it,
+/// and reads the whole response.
 pub async fn TlsClient.send(move self, url: String, req: Request) -> Response! {
     let mut session = (await self.open(url))?
-    await session.send(req)
+    let mut out = req
+    out.headers.set("Connection", "close")
+    await session.send(out)
 }
 
 pub async fn TlsClient.get(move self, url: String) -> Response! {

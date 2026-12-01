@@ -172,12 +172,16 @@ fn decodeEscapes(text: String, plusIsSpace: Bool) -> String? {
     None
 }
 
-// absolutePath returns the path of an absolute URI whose authority starts at
-// offset `start`, or "/" when it has none.
+// absolutePath returns the origin-form target of an absolute URI whose
+// authority starts at offset `start`: its path, or "/" when the URI names no
+// path, with any query retained.
 fn absolutePath(target: String, start: usize) -> String {
     let rest = target.sliceBytes(start, target.len()) || ""
     match indexOfByte(rest, 47) {
         Some(i) -> "/${rest.sliceBytes(i + 1, rest.len()) || ""}"
-        None -> "/"
+        None -> match indexOfByte(rest, 63) {
+            Some(i) -> "/${rest.sliceBytes(i, rest.len()) || ""}"
+            None -> "/"
+        }
     }
 }

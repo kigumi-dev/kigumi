@@ -186,6 +186,29 @@ async fn Wire.readRequest(mut self, end: usize, limits: Limits, deadline: Deadli
     }
 }
 
+// absoluteAuthority is the authority of a request target in absolute-form;
+// the server uses it instead of the received Host (RFC 9112 3.2.2).
+fn absoluteAuthority(target: String) -> String? {
+    let start: usize = if target.startsWith("http://") {
+        7
+    } else if target.startsWith("https://") {
+        8
+    } else {
+        return None
+    }
+    let rest = target.sliceBytes(start, target.len()) || return None
+    let b = rest.bytes()
+    let mut end = b.len()
+    for i in 0..b.len() {
+        let c = b.get(i) || 0
+        if c == 47 || c == 63 || c == 35 {
+            end = i
+            break
+        }
+    }
+    Some(rest.sliceBytes(0, end) || "")
+}
+
 // completeRequest validates and reads the request after its line parsed.
 async fn Wire.completeRequest(mut self, head: Head, line: RequestLine, limits: Limits, deadline: Deadline) -> Incoming! {
     let hosts = head.headers.all("Host")
@@ -194,6 +217,9 @@ async fn Wire.completeRequest(mut self, head: Head, line: RequestLine, limits: L
     }
     if hosts.len() == 1 && !validHost(hosts.get(0) || "") {
         fail failure(400, "malformed Host")
+    }
+    if absoluteAuthority(line.target) is Some(a) && !validHost(a) {
+        fail failure(400, "malformed request target authority")
     }
     let framing = framingOf(&head.headers, true)?
     if line.version == "HTTP/1.0" && framing is Chunked {
@@ -217,6 +243,9 @@ async fn Wire.completeRequest(mut self, head: Head, line: RequestLine, limits: L
     let close = wantsClose(&head.headers, line.version)
     let mut req = Request.new(line.method, line.target)
     req.headers = move head.headers
+    if absoluteAuthority(line.target) is Some(a) {
+        req.headers.set("Host", a)
+    }
     req.body = body
     Incoming {
         request: req

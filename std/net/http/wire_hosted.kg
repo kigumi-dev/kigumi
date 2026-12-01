@@ -107,6 +107,11 @@ async fn Wire.fill(mut self, deadline: Deadline, stop: Shutdown) -> Fill! {
                     if err.timedOut() {
                         return Expired
                     }
+                    // A peer that drops the transport without close_notify
+                    // still ends the stream for a close-delimited body.
+                    if err is tls.Error.ConnectionClosed {
+                        return Eof
+                    }
                     fail failure(400, err.message())
                 }
             }

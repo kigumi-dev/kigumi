@@ -175,9 +175,13 @@ pub type Session = resource {
     mut resumedSession Bool
     mut nowMillis Int
     // Bounds on the transport waits of one read or write. A zero `millis`
-    // leaves the operation unbounded, which is what the handshake uses.
+    // leaves the operation unbounded.
     mut readTimeout Timeout
     mut writeTimeout Timeout
+    // While the handshake runs, every transport wait is bounded by this many
+    // milliseconds; 0 leaves it unbounded. It is rearmed per wait so a slow
+    // key exchange or an instrumented build does not spend the budget.
+    mut handshakeTimeoutMillis i64
     // 0-RTT state: client early write keys or server early read keys. The
     // sequence numbers are separate from the handshake and application
     // spaces, as RFC 8446 §5.3 requires.
@@ -205,6 +209,7 @@ pub type RawRecord = {
 /// data. Any failure closes the connection, so no plaintext path remains.
 pub async fn Client.connect(conn: net.Conn, config: Config) -> Result[Session, Error] {
     let mut session = newSession(conn, config.maxRecordBytes, config.maxHandshakeBytes, config.maxCertificateBytes)
+    session.handshakeTimeoutMillis = config.handshakeTimeoutMillis
     match (await session.runHandshake(config)) {
         Ok(_) -> {}
         Err(e) -> {
@@ -215,6 +220,9 @@ pub async fn Client.connect(conn: net.Conn, config: Config) -> Result[Session, E
             return Err(e)
         }
     }
+    session.readTimeout = timeoutIn(0)
+    session.writeTimeout = timeoutIn(0)
+    session.handshakeTimeoutMillis = 0
     Ok(session)
 }
 
@@ -246,6 +254,7 @@ fn newSession(conn: net.Conn, maxRecordBytes: usize, maxHandshakeBytes: usize, m
         nowMillis: 0
         readTimeout: timeoutIn(0)
         writeTimeout: timeoutIn(0)
+        handshakeTimeoutMillis: 0
         earlyReadKeys: noKeys()
         earlyWriteKeys: noKeys()
         earlyReadSeq: 0
@@ -333,6 +342,9 @@ fn Timeout.passed(self) -> Bool {
 }
 
 async fn Session.fill(mut self) -> Result[Filled, Error] {
+    if !self.established && self.handshakeTimeoutMillis > 0 {
+        self.readTimeout = timeoutIn(self.handshakeTimeoutMillis)
+    }
     let mut chunk = Array.empty[u8]()
     for true {
         if self.readTimeout.passed() {
@@ -365,6 +377,9 @@ async fn Session.ensure(mut self, needed: usize) -> Result[Void, Error] {
 }
 
 async fn Session.writeRaw(mut self, data: Bytes) -> Result[Void, Error] {
+    if !self.established && self.handshakeTimeoutMillis > 0 {
+        self.writeTimeout = timeoutIn(self.handshakeTimeoutMillis)
+    }
     let mut off: usize = 0
     for off < data.len() {
         if self.writeTimeout.passed() {
