@@ -198,3 +198,51 @@ fn main() -> Void {
 		}
 	}
 }
+
+// An interface dispatch has no direct callee: a generic witness and an
+// existential receiver must both report the blocking operation their concrete
+// implementation reaches, and a known non-blocking implementation must stay quiet.
+func TestBlockingReachesInterfaceDispatch(t *testing.T) {
+	const decls = `
+import fs from std/fs
+interface Probe {
+    fn probe(self) -> Bool
+}
+type Blocker = { pub n Int }
+fn Blocker.probe(self) -> Bool {
+    host.files().exists(fs.Path.fromString("/tmp").unwrap())
+}
+type Safe = { pub n Int }
+fn Safe.probe(self) -> Bool { true }
+fn viaGeneric[T: Probe](p: T) -> Bool { p.probe() }
+`
+	reject := map[string]string{
+		"existentialLet":   "async fn run(b: Blocker) -> Bool { let p: Probe = b\n p.probe() }",
+		"existentialParam": "async fn run(p: Probe) -> Bool { p.probe() }\nfn call(b: Blocker) -> Bool { let p: Probe = b\n p.probe() }",
+		"generic":          "async fn run(b: Blocker) -> Bool { viaGeneric(b) }",
+	}
+	for name, body := range reject {
+		out := checkBlocking(t, "single-thread-event-loop", decls+body).Render()
+		if !strings.Contains(out, "E1320") {
+			t.Errorf("%s: expected E1320, got:\n%s", name, out)
+		}
+		if !strings.Contains(out, "calls `exists`") {
+			t.Errorf("%s: expected the chain to reach the blocking primitive, got:\n%s", name, out)
+		}
+	}
+	accept := map[string]string{
+		"concreteSafe":    "async fn run(s: Safe) -> Bool { s.probe() }",
+		"existentialSafe": "async fn run(b: Safe) -> Bool { let p: Probe = b\n p.probe() }",
+		"genericSafe":     "async fn run(s: Safe) -> Bool { viaGeneric(s) }",
+	}
+	for name, body := range accept {
+		out := checkBlocking(t, "single-thread-event-loop", decls+body).Render()
+		if out != "" {
+			t.Errorf("%s: expected no diagnostic, got:\n%s", name, out)
+		}
+	}
+	hosted := checkBlocking(t, "", decls+"async fn run(b: Blocker) -> Bool { viaGeneric(b) }").Render()
+	if !strings.Contains(hosted, "W1320") {
+		t.Errorf("hosted profile: expected W1320, got:\n%s", hosted)
+	}
+}

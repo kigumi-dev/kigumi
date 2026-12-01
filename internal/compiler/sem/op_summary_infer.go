@@ -5,6 +5,7 @@ import "slices"
 // inferOpSummaries computes every node's OpSummary to a fixpoint, the same
 // monotone-least-fixpoint shape as inferSummaries.
 func (r *Result) inferOpSummaries(nodes []EntityID) {
+	reqImpls := r.ifaceReqImpls()
 	var inferred []EntityID
 	for _, id := range nodes {
 		if _, fixed := r.opFixedSummary(id); !fixed {
@@ -19,7 +20,7 @@ func (r *Result) inferOpSummaries(nodes []EntityID) {
 		// per-type neutral seed still breaks recursion.
 		r.opDropMemo = map[TypeID]OpSummary{}
 		for _, id := range inferred {
-			next := r.computeOpSummary(id)
+			next := r.computeOpSummary(id, reqImpls)
 			cur := r.opSummaryPtr(id)
 			// Full equality, not just Maybe: a cause can still refine after Maybe itself stops changing.
 			if *cur != next {
@@ -31,7 +32,7 @@ func (r *Result) inferOpSummaries(nodes []EntityID) {
 
 // computeOpSummary rebuilds id's summary from its own fixed edge list each
 // pass, keeping the recorded first cause independent of iteration order.
-func (r *Result) computeOpSummary(id EntityID) OpSummary {
+func (r *Result) computeOpSummary(id EntityID, reqImpls map[EntityID][]EntityID) OpSummary {
 	s := OpSummary{Known: true}
 	if r.Entities[id].Kind == EntFn {
 		info := r.Fn(id)
@@ -40,7 +41,7 @@ func (r *Result) computeOpSummary(id EntityID) OpSummary {
 		}
 	}
 	for _, e := range r.edgesOf(id) {
-		r.applyOpEdge(&s, e)
+		r.applyOpEdge(&s, e, reqImpls)
 	}
 	if r.Entities[id].Kind == EntFn && nonBlockingStd[r.stdKey(id)] {
 		s.Facts[FactBlock] = OpFactState{}
@@ -48,7 +49,38 @@ func (r *Result) computeOpSummary(id EntityID) OpSummary {
 	return s
 }
 
-func (r *Result) applyOpEdge(s *OpSummary, e EffectEdge) {
+// isIfaceRequirement reports whether id is a method requirement owned by an interface.
+func (r *Result) isIfaceRequirement(id EntityID) bool {
+	p := r.Entities[id].Parent
+	return p != 0 && r.Entities[p].Kind == EntInterface
+}
+
+// mergeRequirementImpls folds every implementation a static dispatch could land
+// on. A receiver with a known witness narrows to it; an existential receiver
+// with none falls back to the conformance pool, the same conservative set the
+// root-bridge reachability uses.
+func (r *Result) mergeRequirementImpls(s *OpSummary, e EffectEdge, reqImpls map[EntityID][]EntityID) {
+	for _, impl := range r.requirementImpls(e, reqImpls) {
+		ie := e
+		ie.Target = impl
+		mergeInto(s, r.opSummary(impl), ie, false)
+	}
+}
+
+func (r *Result) requirementImpls(e EffectEdge, reqImpls map[EntityID][]EntityID) []EntityID {
+	if e.Param != 0 {
+		if w, ok := r.localWitness[e.Param]; ok {
+			return w
+		}
+	} else if fn := r.ifaceRecvFn[literalEntKey{File: e.File, Node: e.Node}]; fn != 0 {
+		if w, ok := r.ifaceResult[fn]; ok {
+			return w
+		}
+	}
+	return reqImpls[e.Target]
+}
+
+func (r *Result) applyOpEdge(s *OpSummary, e EffectEdge, reqImpls map[EntityID][]EntityID) {
 	switch e.Kind {
 	case EdgeAlloc:
 		setDirect(s, FactAlloc, e, false)
@@ -63,6 +95,9 @@ func (r *Result) applyOpEdge(s *OpSummary, e EffectEdge) {
 	case EdgeCall, EdgeWitness, EdgeKnownCall:
 		if e.Target != 0 {
 			mergeInto(s, r.opSummary(e.Target), e, false)
+			if e.Kind == EdgeCall && r.isIfaceRequirement(e.Target) {
+				r.mergeRequirementImpls(s, e, reqImpls)
+			}
 		}
 	case EdgeCallback:
 		r.applyCallbackOpEdge(s, e)
