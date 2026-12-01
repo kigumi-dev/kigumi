@@ -171,6 +171,8 @@ pub fn HandleTable[T].remove(self, h: FfiHandle[T]) -> T
 
 /// Reconstructs an owned handle from a `RawHandle` a foreign caller handed
 /// back; fails when it does not address a live slot of this exact table.
+/// The token is one-shot: a second reclaim is Stale, and the handle it was
+/// taken from becomes inert so only one handle owns the slot.
 pub unsafe fn HandleTable[T].reclaim(self, raw: RawHandle) -> Result[FfiHandle[T], HandleFault]
 
 /// Reports whether the table can drop without aborting, without consuming
@@ -188,7 +190,7 @@ pub type FfiHandle[T] = resource {
 }
 
 /// The value to hand to foreign code; reconstruct it with
-/// `HandleTable.reclaim`.
+/// `HandleTable.reclaim`, which consumes the token and leaves this handle inert.
 pub fn FfiHandle[T].raw(self) -> RawHandle
 
 /// Releases the slot and drops the value, like `HandleTable.remove`

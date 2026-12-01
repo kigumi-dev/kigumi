@@ -3,10 +3,14 @@ package vm
 import "kigumi/internal/compiler/sem"
 
 // handleSlot is one HandleTable slot; generation increments each time the
-// slot is freed, so a RawHandle naming the old generation is rejected.
+// slot is freed, so a RawHandle naming the old generation is rejected. owner
+// is the FfiHandle record that currently owns the slot; reclaim leaves the
+// handle it was taken from inert and clears owner, so a RawHandle is a
+// one-shot token: its second reclaim is Stale even while the slot is live.
 type handleSlot struct {
 	generation int64
 	occupied   bool
+	owner      *obj
 	value      *obj
 }
 
@@ -62,8 +66,10 @@ func (m *Machine) registerFFIHandle() {
 			slot = int64(len(t.slots))
 			t.slots = append(t.slots, handleSlot{occupied: true, value: v})
 		}
-		raw := packSlot(t.slots[slot].generation, slot)
-		return mkRecord(m.lookup("std/ffi", "FfiHandle"), []*obj{mkInt(ti, m.numKind(sem.TyI64)), mkInt(raw, m.numKind(sem.TyI64))})
+		gen := t.slots[slot].generation
+		handle := mkRecord(m.lookup("std/ffi", "FfiHandle"), []*obj{mkInt(ti, m.numKind(sem.TyI64)), mkInt(packSlot(gen, slot), m.numKind(sem.TyI64))})
+		t.slots[slot].owner = handle
+		return handle
 	}
 	h["ffi.HandleTable.with"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		t, slot := handleLoc(m, a[0], a[1])
@@ -89,6 +95,14 @@ func (m *Machine) registerFFIHandle() {
 		if !t.slots[slot].occupied || t.slots[slot].generation != gen {
 			return m.handleFault("Stale")
 		}
+		// A RawHandle is a one-shot token: taking it back leaves the handle it
+		// was taken from inert (its own drop becomes a no-op), so only the
+		// reclaimed handle can release the slot and a replay is Stale.
+		if t.slots[slot].owner == nil {
+			return m.handleFault("Stale")
+		}
+		clearHandle(t.slots[slot].owner)
+		t.slots[slot].owner = nil
 		return m.ok(mkRecord(m.lookup("std/ffi", "FfiHandle"), []*obj{mkInt(ti, m.numKind(sem.TyI64)), mkInt(rawSlot, m.numKind(sem.TyI64))}))
 	}
 	h["ffi.HandleTable.close"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {

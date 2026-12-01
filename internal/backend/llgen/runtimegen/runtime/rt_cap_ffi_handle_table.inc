@@ -1,8 +1,9 @@
-// handle_slot/handle_table back std/ffi's HandleTable[T]: like Pin, a slot
-// holds a boxed value, but also a generation a stale or forged RawHandle must match.
+// handle_slot/handle_table back std/ffi's HandleTable; owner makes a RawHandle
+// one-shot, so a reclaimed handle is inert and a stale generation is rejected.
 typedef struct {
     int64_t generation;
     int occupied;
+    val owner;
     val value;
 } handle_slot;
 typedef struct {
@@ -58,6 +59,7 @@ static int64_t handle_find(val h, int64_t self_tbl, handle_table** out) {
 static val handle_free(handle_table* t, int64_t index) {
     val v = t->slots[index].value;
     t->slots[index].occupied = 0;
+    t->slots[index].owner = NULL;
     t->slots[index].value = NULL;
     t->slots[index].generation++;
     return v;
@@ -97,7 +99,9 @@ static val cap_handle_table_insert(val a0, val a1) {
     t->slots[index].occupied = 1;
     t->slots[index].value = rt_retain(a1);
     val f[2] = {rt_int(ti, 64 | 256), rt_int(handle_pack(t->slots[index].generation, index), 64 | 256)};
-    return rt_make_record("FfiHandle", 2, f);
+    val h = rt_make_record("FfiHandle", 2, f);
+    t->slots[index].owner = h;
+    return h;
 }
 static val cap_handle_table_with(val a0, val a1, val a2) {
     handle_table* t;
@@ -123,6 +127,11 @@ static val cap_handle_table_reclaim(val a0, val a1) {
     handle_unpack(raw_slot, &generation, &index);
     if (index < 0 || index >= t->len) return handle_fault("OutOfRange");
     if (!t->slots[index].occupied || t->slots[index].generation != generation) return handle_fault("Stale");
+    // A RawHandle is one-shot: reclaiming it makes the original handle inert,
+    // so only the reclaimed handle can release the slot and replay is Stale.
+    if (!t->slots[index].owner) return handle_fault("Stale");
+    rt_setfield(t->slots[index].owner, 0, rt_int(0, 64 | 256));
+    t->slots[index].owner = NULL;
     val f[2] = {rt_int(self_tbl, 64 | 256), rt_int(raw_slot, 64 | 256)};
     return rt_ok(rt_make_record("FfiHandle", 2, f));
 }

@@ -1,0 +1,40 @@
+-- src --
+import ffi from std/ffi
+
+// A RawHandle is a one-shot ownership token: reclaiming it twice must be
+// Stale, and the handle it was taken from can no longer release the slot.
+// Without that, the second reclaim aliases the first owner and the scope-exit
+// drop of the original handle frees the slot twice (a panic).
+let table: ffi.HandleTable[Int] = ffi.HandleTable.new()
+let h = table.insert(7)
+let raw = h.raw()
+let first = unsafe { table.reclaim(raw) }
+let second = unsafe { table.reclaim(raw) }
+match first {
+    Ok(r) -> { print "first ${table.remove(r)}" }
+    Err(_) -> { print "first rejected" }
+}
+match second {
+    Ok(r) -> { print "second ${table.remove(r)}" }
+    Err(_) -> { print "second rejected" }
+}
+print "close ${if table.close() is Ok(_) { "closed" } else { "busy" }}"
+
+// The reclaimed owner releases the slot; the original handle is inert, so its
+// scope-exit drop must not try to free the slot again.
+let other: ffi.HandleTable[Int] = ffi.HandleTable.new()
+let stale = other.insert(9)
+let staleRaw = stale.raw()
+match unsafe { other.reclaim(staleRaw) } {
+    Ok(r) -> { print "other ${other.remove(r)}" }
+    Err(_) -> { print "other rejected" }
+}
+print "other close ${if other.close() is Ok(_) { "closed" } else { "busy" }}"
+print "done"
+-- stdout --
+first 7
+second rejected
+close closed
+other 9
+other close closed
+done

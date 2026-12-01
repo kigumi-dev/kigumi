@@ -11501,6 +11501,17 @@
       ]
     },
     {
+      "id": "run/handle_table_reclaim_once",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/handle_table_reclaim_once.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/handle_table_reuse_stale",
       "kind": "run",
       "group": "concurrency",
