@@ -83,15 +83,32 @@ pure fn parseTbs(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorit
     at = at + 6
 
     let mut extensions = emptyExtensions()
+    let mut seenIssuerUniqueId = false
+    let mut seenSubjectUniqueId = false
+    let mut seenExtensions = false
     for at < fields.len() {
         let field = fields[at]
         if !(field.tagClass is asn1.TagClass.Context) {
             fail parseFailure("unexpected field after SubjectPublicKeyInfo")
         }
         match field.tag {
-            1 -> {}
-            2 -> {}
+            1 -> {
+                if seenIssuerUniqueId {
+                    fail parseFailure("duplicate issuerUniqueID")
+                }
+                seenIssuerUniqueId = true
+            }
+            2 -> {
+                if seenSubjectUniqueId {
+                    fail parseFailure("duplicate subjectUniqueID")
+                }
+                seenSubjectUniqueId = true
+            }
             3 -> {
+                if seenExtensions {
+                    fail parseFailure("duplicate extensions")
+                }
+                seenExtensions = true
                 extensions = parseExtensions(field)?
             }
             _ -> fail parseFailure("unsupported optional TBSCertificate field [${field.tag}]")

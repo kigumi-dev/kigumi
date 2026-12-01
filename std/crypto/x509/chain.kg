@@ -2,7 +2,9 @@
 //
 // `chain` is leaf first and does not include the trust anchor. Each adjacent
 // pair must have identical DER issuer/subject names and a valid signature;
-// the last certificate must be signed by one of `anchors`. Every issuing
+// the last certificate must be signed by one of `anchors`. A chain that
+// repeats the matching trust anchor as its last element is accepted too, and
+// that copy is not counted as an intermediate for pathLen. Every issuing
 // certificate must be a CA, have keyCertSign when keyUsage is present, and
 // respect its basicConstraints pathLen. Trust anchors are checked the same
 // way (including expiry), so a v1 anchor without basicConstraints is
@@ -153,7 +155,15 @@ pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], 
                             break
                         }
                     } else {
-                        match checkAnchor(cert, anchor, chain.len() - 1, nowMillis, purpose) {
+                        // `chain` normally excludes the anchor, but a caller may
+                        // include the trust anchor itself as the last element.
+                        // That copy is not an intermediate certificate below the
+                        // anchor, so it must not consume a pathLen slot.
+                        let mut intermediatesBelow = chain.len() - 1
+                        if intermediatesBelow > 0 && certificatesIdentical(cert, anchor) {
+                            intermediatesBelow = intermediatesBelow - 1
+                        }
+                        match checkAnchor(cert, anchor, intermediatesBelow, nowMillis, purpose) {
                             Ok(_) -> {
                                 found = true
                                 break

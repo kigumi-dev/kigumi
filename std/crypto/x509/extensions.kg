@@ -177,14 +177,26 @@ pure fn subjectAltNameValue(value: Bytes, dns: &mut Array[String], ips: &mut Arr
     let mut i: usize = 0
     for i < fields.len() {
         let name = fields[i]
-        if !(name.tagClass is asn1.TagClass.Context) || name.constructed {
-            fail parseFailure("GeneralName must be a primitive context-tagged value")
+        if !(name.tagClass is asn1.TagClass.Context) {
+            fail parseFailure("GeneralName must be context-tagged")
         }
+        // Only dNSName and iPAddress carry names this package validates. Other
+        // GeneralName alternatives are either constructed (otherName,
+        // directoryName, x400Address, ediPartyName) or uninterpreted; RFC 5280
+        // lets them appear beside the names we care about, so skip them.
         match name.tag {
             2 -> {
+                if name.constructed {
+                    fail parseFailure("dNSName must be a primitive context-tagged value")
+                }
                 dns.push(ia5Content(name)?)
             }
-            7 -> ips.push(name.content)
+            7 -> {
+                if name.constructed {
+                    fail parseFailure("iPAddress must be a primitive context-tagged value")
+                }
+                ips.push(name.content)
+            }
             _ -> {}
         }
         i = i + 1
