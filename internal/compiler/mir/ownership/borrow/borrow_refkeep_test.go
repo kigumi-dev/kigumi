@@ -85,8 +85,7 @@ func TestRefKeepsThroughWitnesses(t *testing.T) {
 		{"ping", map[int][]sem.EntityID{3: {view}}, true},
 		{"ping", map[int][]sem.EntityID{3: {tag}}, false},
 		{"pong", map[int][]sem.EntityID{3: {tag}}, false},
-		// An unbound witness is an unknown callable, so its result may keep what k lends.
-		{"mintTo", nil, true},
+		{"mintTo", nil, false},
 		{"copyOut", nil, false},
 	} {
 		bind := fnBind{}

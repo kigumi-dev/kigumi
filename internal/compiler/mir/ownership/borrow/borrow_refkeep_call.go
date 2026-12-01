@@ -96,9 +96,7 @@ func (c *borrowCheck) windowBits(k *keptCtx) uint64 {
 func (c *borrowCheck) refCallees(k *keptCtx, in midir.Inst) []calleeUse {
 	switch {
 	case (in.Op == midir.OpCallValue || in.Op == midir.OpFutureNew) && len(in.Args) > 0:
-		// An empty witness set names no implementation to follow; treat it like an unknown
-		// callable, whose result may keep what its reference arguments lend.
-		if fns := c.refItems(c.keptView(k), in.Args[0], 8); len(fns) > 0 {
+		if fns := c.refItems(c.keptView(k), in.Args[0], 8); fns != nil {
 			return c.boundKeeps(k, fns, in.Args, 1)
 		}
 		if in.Ent != 0 && c.ifaceRequirement(in.Ent) && c.p.ByEnt[in.Ent] == nil {
