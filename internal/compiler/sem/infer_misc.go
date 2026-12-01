@@ -78,10 +78,17 @@ func (c *checker) shellArgTextType(t TypeID) bool {
 
 func (c *checker) synthComptime(n syntax.NodeID) TypeID {
 	inner := c.t.View(n).AsComptime().Body().ID()
+	// A comptime block is an explicit compile-time requirement, so its contents
+	// stay strictly evaluated even where the surrounding branch is unreachable.
+	savedDead := c.dead
+	c.dead = 0
 	if !c.constShaped(inner) {
-		return c.synthComptimeBlock(n, inner)
+		t := c.synthComptimeBlock(n, inner)
+		c.dead = savedDead
+		return t
 	}
 	v, ok := c.r.evalConst(c.f, inner)
+	c.dead = savedDead
 	if !ok {
 		return TyPoison
 	}

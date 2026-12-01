@@ -43,11 +43,19 @@ func (c *checker) synthFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
 		result = want
 	}
 	c.branch++
+	rhsDead := false
+	if v, ok := c.knownBool(lhs); ok && v && c.vars.resolve(l) == TyBool {
+		rhsDead = true
+		c.dead++
+	}
 	if c.t.Kind(rhs) == syntax.Lambda {
 		c.fallbackArm(rhs, r, result)
 	} else {
 		c.check(rhs, result)
 		c.consumeWhole(rhs)
+	}
+	if rhsDead {
+		c.dead--
 	}
 	c.branch--
 	return result

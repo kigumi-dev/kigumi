@@ -24,7 +24,15 @@ func (c *checker) condFacts(n syntax.NodeID) (pos, neg []NarrowFact) {
 			lp, _ := c.condFacts(bin.Left().ID())
 			c.addFacts(lp)
 			c.branch++
+			rhsDead := false
+			if v, ok := c.knownBool(bin.Left().ID()); ok && !v {
+				rhsDead = true
+				c.dead++
+			}
 			rp, _ := c.condFacts(bin.Right().ID())
+			if rhsDead {
+				c.dead--
+			}
 			c.branch--
 			c.setType(n, TyBool)
 			return rp, nil

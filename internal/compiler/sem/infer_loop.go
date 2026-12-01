@@ -53,6 +53,13 @@ func (c *checker) synthFor(n syntax.NodeID) TypeID {
 	case s.Head != 0:
 		c.condition(s.Head)
 	}
+	bodyDead := false
+	if s.Head != 0 {
+		if v, ok := c.knownBool(s.Head); ok && !v {
+			bodyDead = true
+			c.dead++
+		}
+	}
 	c.dropUnstableFacts()
 	entry := c.snapshotFacts()
 	broke := c.brokeOut
@@ -66,6 +73,9 @@ func (c *checker) synthFor(n syntax.NodeID) TypeID {
 	c.loop++
 	c.onceLoopBody(once)
 	c.onceLoopEnd(once, c.check(s.Body, TyUnit), bare)
+	if bodyDead {
+		c.dead--
+	}
 	c.rerootLoopSites(n, sites)
 	c.loop--
 	c.breaks = savedBreaks

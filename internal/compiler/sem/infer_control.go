@@ -1,6 +1,9 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/token"
+)
 
 func (c *checker) synthBlock(n syntax.NodeID, want TypeID) TypeID {
 	saved := c.scope
@@ -78,7 +81,15 @@ func (c *checker) synthIf(n syntax.NodeID, want TypeID) TypeID {
 	c.addFacts(pos)
 	postCond := c.snapshotFacts()
 	once := c.onceBegin()
+	cond, condKnown := c.knownBool(s.Cond)
+	thenDead := condKnown && !cond
+	if thenDead {
+		c.dead++
+	}
 	then := c.checkBranch(n, s.Then, want, valuePos)
+	if thenDead {
+		c.dead--
+	}
 	c.onceArm(once, then)
 	thenFacts := c.snapshotFacts()
 	c.popScope(saved)
@@ -92,11 +103,64 @@ func (c *checker) synthIf(n syntax.NodeID, want TypeID) TypeID {
 		}
 		return TyUnit
 	}
+	elseDead := condKnown && cond
+	if elseDead {
+		c.dead++
+	}
 	els := c.checkBranch(n, s.Else, want, valuePos)
-	c.onceArm(once, els)
+	if elseDead {
+		c.dead--
+	}
 	c.onceEnd(once, false)
 	c.joinBranches(then, thenFacts, els, c.snapshotFacts())
 	return c.branchResult(want, valuePos, []syntax.NodeID{s.Then, s.Else}, []TypeID{then, els})
+}
+
+// knownBool reports a condition whose value is fixed at compile time: a Bool literal, a folded
+// literal comparison, `!` of one, a `&&`/`||` chain of them, or a const Bool. The check
+// synthesizes nothing, so callers must run it after the condition is typed.
+func (c *checker) knownBool(n syntax.NodeID) (bool, bool) {
+	n = c.t.Unparen(n)
+	switch c.t.Kind(n) {
+	case syntax.BoolLit:
+		return c.t.View(n).Tok().Kind() == token.KwTrue, true
+	case syntax.Unary:
+		u := c.t.View(n).AsUnary()
+		if u.Op().Kind() != token.Bang {
+			break
+		}
+		if v, ok := c.knownBool(u.Operand().ID()); ok {
+			return !v, true
+		}
+	case syntax.Ident:
+		if ent := c.info.Uses[n]; ent != 0 && c.r.Entities[ent].Kind == EntConst {
+			if v := c.r.constInfo(ent).Value; v.Kind == constBool {
+				return v.Bool, true
+			}
+		}
+	case syntax.Binary:
+		b := c.t.View(n).AsBinary()
+		switch b.Op().Kind() {
+		case token.AndAnd:
+			if v, ok := c.knownBool(b.Left().ID()); ok {
+				if !v {
+					return false, true
+				}
+				return c.knownBool(b.Right().ID())
+			}
+		case token.OrOr:
+			if v, ok := c.knownBool(b.Left().ID()); ok {
+				if v {
+					return true, true
+				}
+				return c.knownBool(b.Right().ID())
+			}
+		}
+	}
+	if v, ok := c.info.Literals[n]; ok && v.Kind == constBool {
+		return v.Bool, true
+	}
+	return false, false
 }
 
 // checkBranch: in statement position the body is a statement too, so an

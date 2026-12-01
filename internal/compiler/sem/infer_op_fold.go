@@ -96,6 +96,10 @@ func (c *checker) foldBinary(n syntax.NodeID, op token.Kind, lhs, rhs syntax.Nod
 			out.Mul(lv.Int, rv.Int)
 		case token.Slash, token.Percent:
 			if rv.Int.Sign() == 0 {
+				if c.dead > 0 {
+					c.info.Literals[n] = constValue{Kind: constInt, Int: new(big.Int)}
+					return TyUntypedInt
+				}
 				c.errAt(rhs, cConstDivZero)
 				return TyPoison
 			}
@@ -126,6 +130,10 @@ func (c *checker) foldBinary(n syntax.NodeID, op token.Kind, lhs, rhs syntax.Nod
 		return 0
 	}
 	if op == token.Slash && rf.Sign() == 0 {
+		if c.dead > 0 {
+			c.info.Literals[n] = constValue{Kind: constFloat, Float: new(big.Float)}
+			return TyUntypedFloat
+		}
 		c.errAt(rhs, cConstDivZero)
 		return TyPoison
 	}

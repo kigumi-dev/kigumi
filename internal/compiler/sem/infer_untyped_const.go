@@ -1,6 +1,8 @@
 package sem
 
 import (
+	"math/big"
+
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/token"
 )
@@ -105,6 +107,12 @@ func (c *checker) evalUntyped(n syntax.NodeID) (constValue, bool) {
 	y, ok := c.evalUntyped(b.Right().ID())
 	if !ok {
 		return y, false
+	}
+	if c.dead > 0 && (b.Op().Kind() == token.Slash || b.Op().Kind() == token.Percent) && y.Kind == constInt && y.Int.Sign() == 0 {
+		// Unreachable code never runs the division, so its value is never observed:
+		// yield a placeholder instead of rejecting it. A required constant (a const
+		// item, a const argument) is evaluated on its own path and still reports.
+		return constValue{Kind: constInt, Int: new(big.Int)}, true
 	}
 	return c.r.constBinary(c.f, n, b.Op().Kind(), x, y)
 }

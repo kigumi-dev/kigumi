@@ -35,7 +35,11 @@ type checker struct {
 	// consumed marks a binding or a part of one moved out before scope exit, skipped by dropsAtScopeExit.
 	consumed consumeLog
 	// branch counts enclosing code that may not run (arms, guards, short-circuit operands), where a consuming use doesn't mark consumed.
-	branch        int
+	branch int
+	// dead counts enclosing code a constant condition proves unreachable (a short-circuited operand or a
+	// branch of a constant `if`/`for`). Constant folding stays lazy there: no value is ever observed,
+	// so an eager failure such as division by zero is not a diagnostic.
+	dead          int
 	vars          *varStore
 	touched       []syntax.NodeID
 	allocPending  []pendingAlloc
