@@ -31,6 +31,9 @@ func (p *verifier) verifyTypes(f *midir.Func) *Error {
 				if ty(in.Dst) != in.Type {
 					return fail("types", bid, i, "constant of %s into %s", p.R.TypeString(in.Type), p.R.TypeString(ty(in.Dst)))
 				}
+				if in.Lit.Kind != 0 && !p.literalFits(in.Lit.Kind, ty(in.Dst)) {
+					return fail("types", bid, i, "constant kind %d does not fit %s", in.Lit.Kind, p.R.TypeString(ty(in.Dst)))
+				}
 			case midir.OpUnit:
 				if t := ty(in.Dst); t != sem.TyUnit && t != sem.TyNever {
 					return fail("types", bid, i, "unit into %s", p.R.TypeString(t))
@@ -137,4 +140,27 @@ func (p *verifier) derefOnce(t sem.TypeID) sem.TypeID {
 		return p.R.Types.Node(t).Elem
 	}
 	return t
+}
+
+func (p *verifier) literalFits(kind sem.LitKind, t sem.TypeID) bool {
+	tt := p.R.Types
+	if p.looseType(t) {
+		return true
+	}
+	switch kind {
+	case sem.LitInt:
+		u := p.R.UnderlyingRepr(t)
+		return u != sem.TyString && u != sem.TyBytes && u != sem.TyBool && u != sem.TyChar
+	case sem.LitFloat:
+		return t == sem.TyF32 || t == sem.TyF64
+	case sem.LitString, sem.LitBytes:
+		return t == sem.TyString || t == sem.TyBytes
+	case sem.LitBool:
+		return t == sem.TyBool
+	case sem.LitChar:
+		return t == sem.TyChar
+	case sem.LitRecord:
+		return tt.Kind(t) == sem.KNamed
+	}
+	return false
 }

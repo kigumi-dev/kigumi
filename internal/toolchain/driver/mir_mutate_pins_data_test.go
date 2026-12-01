@@ -153,4 +153,12 @@ operand "main" b0/15 builtin | i0 l"t7"
 	{"direct_fixed_array", "builtins", `
 text "main.Point.hash" b0/0 builtin | s"panic"
 `},
+	{"direct_closure", "types", `
+literal "main.aggregates" b0/54 const | i7
+index "main.lendsCapture.closure1" b0/5 release | i2 i5
+`},
+	{"closures", "release-use", `
+operand "main.closure2" b0/3 release | i0 l"counter"
+func "main.compose.closure1" b0/2 callv | i5 i2
+`},
 }
