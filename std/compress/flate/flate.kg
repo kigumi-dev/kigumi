@@ -40,14 +40,12 @@ pub fn inflateFrom(data: Bytes, start: usize, before: usize, limit: usize) -> In
     if start > data.len() {
         fail Error { text: "flate: start offset ${start} is past the ${data.len()} byte input" }
     }
-    let mut inf = Inflater.within(before, limit)
-    inf.bits.data = data
-    inf.bits.pos = start
-    inf.bits.ended = true
+    let mut inf = Inflater.newLimit(limit)
+    inf.reset(data, start, before, limit)?
     if !inf.run()? {
         fail Error { text: "flate: input ends in the middle of the stream" }
     }
-    let end = inf.streamEnd()
+    let end = inf.end()
     let rest = inf.bits.data.slice(end, inf.bits.data.len()) || Bytes.zeros(0)
     InflateResult {
         data: Bytes.fromArray(&inf.out)

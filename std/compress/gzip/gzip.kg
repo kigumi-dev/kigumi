@@ -23,7 +23,12 @@ pub pure fn crc32(data: Bytes) -> u32 {
 }
 
 fn crc32Ref(data: &Bytes) -> u32 {
-    let table = crcTable()
+    crc32With(&crcTable(), data)
+}
+
+/// CRC-32 of `data` using a table the caller built once. A multi-member
+/// decode shares one table instead of rebuilding it per member.
+fn crc32With(table: &Array[u32], data: &Bytes) -> u32 {
     let mut crc: u32 = 0xffffffff
     let mut i: usize = 0
     for i < data.len() {
@@ -81,30 +86,32 @@ pub fn decode(data: Bytes) -> Bytes! {
 /// Same as `decode`, with an explicit output limit in bytes.
 pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
     let mut out = Array.empty[u8]()
-    let mut rest = data
+    let table = crcTable()
+    let mut inf = flate.Inflater.newLimit(limit)
+    let mut pos: usize = 0
     let mut members: usize = 0
-    for rest.len() > 0 {
-        if rest.len() < 10 {
+    for pos < data.len() {
+        if data.len() - pos < 10 {
             fail Error { text: "gzip: header is shorter than its 10 fixed bytes" }
         }
-        if rest[0] != 0x1f || rest[1] != 0x8b {
+        if data[pos] != 0x1f || data[pos + 1] != 0x8b {
             fail Error { text: "gzip: member does not start with 1f 8b" }
         }
-        if rest[2] != 8 {
-            fail Error { text: "gzip: unsupported compression method ${rest[2]}" }
+        if data[pos + 2] != 8 {
+            fail Error { text: "gzip: unsupported compression method ${data[pos + 2]}" }
         }
-        let flags = rest[3]
+        let flags = data[pos + 3]
         if (flags & 0xe0) != 0 {
             fail Error { text: "gzip: reserved header flag bits are set" }
         }
-        let mut p: usize = 10
+        let mut p: usize = pos + 10
         if (flags & 4) != 0 {
-            if rest.len() - p < 2 {
+            if data.len() - p < 2 {
                 fail Error { text: "gzip: extra field length is missing" }
             }
-            let xlen = rest[p].toUsize() | (rest[p + 1].toUsize() << 8)
+            let xlen = data[p].toUsize() | (data[p + 1].toUsize() << 8)
             p = p + 2
-            if xlen > rest.len() - p {
+            if xlen > data.len() - p {
                 fail Error { text: "gzip: extra field runs past the input" }
             }
             p = p + xlen
@@ -112,8 +119,8 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
         if (flags & 8) != 0 {
             let mut end = p
             let mut found = false
-            for end < rest.len() {
-                if rest[end] == 0 {
+            for end < data.len() {
+                if data[end] == 0 {
                     found = true
                     break
                 }
@@ -127,8 +134,8 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
         if (flags & 16) != 0 {
             let mut end = p
             let mut found = false
-            for end < rest.len() {
-                if rest[end] == 0 {
+            for end < data.len() {
+                if data[end] == 0 {
                     found = true
                     break
                 }
@@ -140,37 +147,41 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
             p = end + 1
         }
         if (flags & 2) != 0 {
-            if rest.len() - p < 2 {
+            if data.len() - p < 2 {
                 fail Error { text: "gzip: header CRC is missing" }
             }
-            let want = rest[p].toUsize() | (rest[p + 1].toUsize() << 8)
-            let header = rest.slice(0, p) || Bytes.zeros(0)
-            let got = (crc32Ref(&header) & 0xffff).toUsize()
+            let want = data[p].toUsize() | (data[p + 1].toUsize() << 8)
+            let header = data.slice(pos, p) || Bytes.zeros(0)
+            let got = (crc32With(&table, &header) & 0xffff).toUsize()
             if want != got {
                 fail Error { text: "gzip: header CRC mismatch" }
             }
             p = p + 2
         }
-        let r = flate.inflateFrom(rest, p, out.len(), limit)?
-        if r.rest.len() < 8 {
+        // One decoder reads every member: each member's state is reset, so
+        // the constant length/distance ranges are built once per decode.
+        inf.reset(data, p, out.len(), limit)?
+        let decoded = inf.finish()?
+        let end = inf.end()
+        if data.len() - end < 8 {
             fail Error { text: "gzip: trailer is shorter than 8 bytes" }
         }
-        let wantCrc = u32Le(&r.rest, 0) || 0
-        let gotCrc = crc32Ref(&r.data)
+        let wantCrc = u32Le(&data, end) || 0
+        let gotCrc = crc32With(&table, &decoded)
         if wantCrc != gotCrc {
             fail Error { text: "gzip: CRC32 mismatch" }
         }
-        let wantSize = u32Le(&r.rest, 4) || 0
-        let gotSize = r.data.len().truncate[u32]()
+        let wantSize = u32Le(&data, end + 4) || 0
+        let gotSize = decoded.len().truncate[u32]()
         if wantSize != gotSize {
             fail Error { text: "gzip: ISIZE mismatch" }
         }
         let mut i: usize = 0
-        for i < r.data.len() {
-            out.push(r.data[i])
+        for i < decoded.len() {
+            out.push(decoded[i])
             i = i + 1
         }
-        rest = r.rest.slice(8, r.rest.len()) || Bytes.zeros(0)
+        pos = end + 8
         members = members + 1
     }
     if members == 0 {

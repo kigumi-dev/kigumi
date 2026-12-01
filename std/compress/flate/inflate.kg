@@ -19,13 +19,14 @@ type Step =
 
 /// Streaming DEFLATE decoder. Feed compressed chunks with `update`, then call
 /// `finish` for the decoded bytes; output accumulates in the decoder up to the
-/// limit rather than being handed out per chunk. `remainder` is what followed
-/// the stream in the input, which gzip uses for its trailer.
+/// limit rather than being handed out per chunk. A container format with
+/// independent streams calls `reset` on one decoder for each. `remainder` is
+/// what followed the stream in the input, which zlib uses for its checksum.
 pub type Inflater = {
     mut bits Bits
     mut out Array[u8]
-    limit usize
-    before usize
+    mut limit usize
+    mut before usize
     mut step Step
     mut last Bool
     mut header Lengths
@@ -43,12 +44,6 @@ pub fn Inflater.new() -> Inflater {
 
 /// A decoder that refuses to produce more than `limit` bytes.
 pub fn Inflater.newLimit(limit: usize) -> Inflater {
-    Inflater.within(0, limit)
-}
-
-/// A decoder whose output follows `before` bytes the caller already holds;
-/// both together may not exceed `limit`.
-fn Inflater.within(before: usize, limit: usize) -> Inflater {
     Inflater {
         bits: Bits {
             data: Bytes.zeros(0)
@@ -59,7 +54,7 @@ fn Inflater.within(before: usize, limit: usize) -> Inflater {
         }
         out: Array.empty[u8]()
         limit: limit
-        before: before
+        before: 0
         step: Step.BlockHeader
         last: false
         header: noLengths()
@@ -69,6 +64,33 @@ fn Inflater.within(before: usize, limit: usize) -> Inflater {
         lengths: lengthRanges()
         distances: distanceRanges()
     }
+}
+
+/// Points the decoder at the complete DEFLATE stream that starts at `start`,
+/// discarding the previous stream's state and output. `before` bytes the
+/// caller already holds count toward `limit`. A container format reuses one
+/// decoder this way for each member it reads, so the decoder and its constant
+/// range tables are built once for the whole decode rather than per member.
+pub fn Inflater.reset(mut self, data: Bytes, start: usize, before: usize, limit: usize) -> Void! {
+    if start > data.len() {
+        fail Error { text: "flate: start offset ${start} is past the ${data.len()} byte input" }
+    }
+    self.bits = Bits {
+        data: data
+        pos: start
+        buf: 0
+        cnt: 0
+        ended: true
+    }
+    self.out = Array.empty[u8]()
+    self.limit = limit
+    self.before = before
+    self.step = Step.BlockHeader
+    self.last = false
+    self.header = noLengths()
+    self.codes = emptyHuff()
+    self.lit = emptyHuff()
+    self.dist = emptyHuff()
 }
 
 /// Appends compressed input and decodes as much as it allows.
@@ -86,8 +108,14 @@ pub fn Inflater.finish(mut self) -> Bytes! {
     Bytes.fromArray(&self.out)
 }
 
-/// Bytes of input that follow the end of the deflate stream: the gzip trailer
-/// or a concatenated member.
+/// Offset in the decoder's input just past the deflate stream: where a
+/// container format's trailer, or the next member, starts.
+pub fn Inflater.end(self) -> usize {
+    self.streamEnd()
+}
+
+/// Bytes of input that follow the end of the deflate stream: a container's
+/// trailer or a concatenated member.
 pub fn Inflater.remainder(self) -> Bytes {
     let start = self.streamEnd()
     self.bits.data.slice(start, self.bits.data.len()) || Bytes.zeros(0)
