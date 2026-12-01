@@ -7,7 +7,6 @@
 // strict about sizes, algorithms and reserved bytes; it never manufactures a
 // key from an all-zero region.
 import binary from std/encoding/binary
-import tee from std/tee
 
 pure fn readU32(raw: Bytes, at: usize, field: String) -> Result[u32, Error] {
     binary.u32Le(raw, at) || fail Malformed(field)
@@ -138,11 +137,11 @@ pub pure fn parseIdAuth(raw: Bytes) -> Result[IdAuth, Error] {
 
 /// Verifies the ID-block signature under the ID key and, when enabled, the
 /// author signature over the encoded ID key under the author key.
-pub fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+pub pure fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool) -> Result[Void, Error] {
     if !scalarIsCanonical(idAuth.idBlockSignature.r) || !scalarIsCanonical(idAuth.idBlockSignature.s) {
         fail Forged("ID block signature scalar")
     }
-    verifySignature(verifier, idAuth.idKey.sec1(), idBlock.raw, &idAuth.idBlockSignature, "ID block signature")?
+    verifySignature(idAuth.idKey.sec1(), idBlock.raw, &idAuth.idBlockSignature, "ID block signature")?
     if authorKeyEnabled {
         let authorKey = match idAuth.authorKey {
             Some(key) -> key
@@ -151,7 +150,7 @@ pub fn verifyIdBlock(idBlock: &IdBlock, idAuth: &IdAuth, authorKeyEnabled: Bool,
         if !scalarIsCanonical(idAuth.idKeySignature.r) || !scalarIsCanonical(idAuth.idKeySignature.s) {
             fail Forged("ID key signature scalar")
         }
-        verifySignature(verifier, authorKey.sec1(), idAuth.idKey.raw, &idAuth.idKeySignature, "ID key signature")?
+        verifySignature(authorKey.sec1(), idAuth.idKey.raw, &idAuth.idKeySignature, "ID key signature")?
     }
     Ok(())
 }

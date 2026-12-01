@@ -11,7 +11,8 @@ pub type VerifyCode =
     | SnpUnsigned
     | SnpForged
     | PolicyRejected
-    | NotVerifiable
+    | BadCertificateChain
+    | VcekMismatch
     | Inconsistent
 
 pub fn VerifyCode.name(self) -> String {
@@ -26,7 +27,8 @@ pub fn VerifyCode.name(self) -> String {
         SnpUnsigned -> "snp-unsigned"
         SnpForged -> "snp-forged"
         PolicyRejected -> "policy-rejected"
-        NotVerifiable -> "not-verifiable"
+        BadCertificateChain -> "bad-certificate-chain"
+        VcekMismatch -> "vcek-mismatch"
         Inconsistent -> "inconsistent"
     }
 }
@@ -69,10 +71,17 @@ pure fn rejected(why: String) -> VerifyError {
     }
 }
 
-pure fn notVerifiable(why: String) -> VerifyError {
+pure fn badChain(why: String) -> VerifyError {
     VerifyError {
-        code: NotVerifiable
-        text: "attest: unsupported: ${why}"
+        code: BadCertificateChain
+        text: "attest: certificate chain: ${why}"
+    }
+}
+
+pure fn vcekMismatch(why: String) -> VerifyError {
+    VerifyError {
+        code: VcekMismatch
+        text: "attest: endorsement key does not match the report: ${why}"
     }
 }
 

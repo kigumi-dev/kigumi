@@ -1,8 +1,4 @@
 // CRL accessors, signature verification and serial lookup.
-import p256 from std/crypto/p256
-import rsa from std/crypto/rsa
-import sha256 from std/crypto/sha256
-
 /// The DER bytes of the TBSCertList, i.e. the signed data.
 pub pure fn RevocationList.tbsCertList(self) -> Bytes {
     self.tbs
@@ -43,21 +39,7 @@ fn verifyCrlBytes(tbs: Bytes, signature: Bytes, algorithm: SignatureAlgorithm, i
     if issuer.keyUsage.present && !issuer.keyUsage.crlSign {
         fail validationFailure("CRL issuer keyUsage lacks cRLSign")
     }
-    let digest = sha256.sum(tbs)
-    match algorithm {
-        Sha256WithRsa -> match issuer.publicKey {
-            PublicKey.Rsa(publicKey) -> rsaVerdict(rsa.verifyPkcs1v15Sha256Digest(publicKey, digest, signature))
-            _ -> fail validationFailure("RSA CRL signature requires an RSA issuer key")
-        }
-        RsaPssSha256 -> match issuer.publicKey {
-            PublicKey.Rsa(publicKey) -> rsaVerdict(rsa.verifyPssSha256Digest(publicKey, digest, signature, rsa.SaltLength.Exact(32)))
-            _ -> fail validationFailure("RSA-PSS CRL signature requires an RSA issuer key")
-        }
-        EcdsaSha256 -> match issuer.publicKey {
-            PublicKey.EcP256(publicKey) -> ecdsaVerdict(p256.verify(publicKey, digest, ecdsaSignature(signature)?))
-            _ -> fail validationFailure("ECDSA CRL signature requires a P-256 issuer key")
-        }
-    }
+    verifySigned(algorithm, issuer.publicKey, tbs, signature)
 }
 
 /// Verifies that `issuer` signed the list: the issuer name must equal the

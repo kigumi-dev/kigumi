@@ -49,11 +49,24 @@ pure fn versionValue(e: asn1.Element) -> Result[Int, ParseError] {
     Ok((raw.toInt() || fail parseFailure("certificate version is too large")) + 1)
 }
 
+pure fn sameHash(a: HashAlgorithm, b: HashAlgorithm) -> Bool {
+    match a {
+        Sha256 -> b is HashAlgorithm.Sha256
+        Sha384 -> b is HashAlgorithm.Sha384
+    }
+}
+
 pure fn sameAlgorithm(a: SignatureAlgorithm, b: SignatureAlgorithm) -> Bool {
     match a {
         Sha256WithRsa -> b is SignatureAlgorithm.Sha256WithRsa
-        RsaPssSha256 -> b is SignatureAlgorithm.RsaPssSha256
-        EcdsaSha256 -> b is SignatureAlgorithm.EcdsaSha256
+        RsaPss(hash) -> match b {
+            RsaPss(other) -> sameHash(hash, other)
+            _ -> false
+        }
+        Ecdsa(hash) -> match b {
+            Ecdsa(other) -> sameHash(hash, other)
+            _ -> false
+        }
     }
 }
 

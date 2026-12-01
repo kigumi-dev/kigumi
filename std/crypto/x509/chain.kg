@@ -122,7 +122,16 @@ pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], 
     leaf.checkValidity(nowMillis)?
     checkSupportedExtensions(leaf)?
     leaf.verifyHostname(host)?
+    verifyPath(anchors, chain, nowMillis)
+}
 
+/// Validates `chain` (leaf first, anchor excluded) at `nowMillis` up to one
+/// of `anchors`, without a hostname: the path checks of `verifyChain` for a
+/// leaf that is not a server certificate, such as an AMD VCEK.
+pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowMillis: Int) -> Result[Void, ValidationError] {
+    if chain.len() == 0 {
+        fail validationFailure("certificate chain is empty")
+    }
     let mut i: usize = 0
     for i < chain.len() {
         let cert = &chain[i]

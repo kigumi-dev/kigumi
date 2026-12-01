@@ -13,16 +13,24 @@
 import asn1 from std/crypto/asn1
 import rsa from std/crypto/rsa
 
-/// A public key carried by SubjectPublicKeyInfo.
+/// A public key carried by SubjectPublicKeyInfo. The EC variants hold the
+/// SEC1 uncompressed point.
 pub type PublicKey =
     | Rsa(rsa.PublicKey)
     | EcP256(Bytes)
+    | EcP384(Bytes)
 
-/// A signature algorithm this package can verify.
+/// The digest a signature covers.
+pub type HashAlgorithm =
+    | Sha256
+    | Sha384
+
+/// A signature algorithm this package can verify. `RsaPss` uses MGF1 over the
+/// same hash and a salt as long as the digest.
 pub type SignatureAlgorithm =
     | Sha256WithRsa
-    | RsaPssSha256
-    | EcdsaSha256
+    | RsaPss(HashAlgorithm)
+    | Ecdsa(HashAlgorithm)
 
 /// Extended-key-usage bits. `other` holds OIDs this package does not name;
 /// none of them imply TLS server authentication.

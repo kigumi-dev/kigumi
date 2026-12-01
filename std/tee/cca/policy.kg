@@ -1,5 +1,3 @@
-import tee from std/tee
-
 /// Raw CCA evidence. `platform` is required for the delegated reference model;
 /// a realm token alone has no trust anchor.
 pub type Evidence = {
@@ -11,15 +9,12 @@ pub type Evidence = {
 /// their binding is established, and the platform key they need.
 ///
 /// `platformKey` is the CPAK the platform token must verify under: the token
-/// carries no key, so the verifier pins it. `verifier` checks ES384 and ES512
-/// signatures; without one such a token fails with `UnsupportedAlgorithm`.
-/// `nonce` must equal the 64-byte realm challenge. `initialMeasurement` and
+/// carries no key, so the verifier pins it. `nonce` must equal the 64-byte realm challenge. `initialMeasurement` and
 /// `extensibleMeasurements` are exact matches when present. `allowLfa` permits
 /// the optional LFA policy value 1. `requirePrivateMec` demands the private MEC
 /// policy (1) instead of the shared default (0).
 pub type Policy = {
     pub mut platformKey CoseKey
-    pub mut verifier tee.SignatureVerifier?
     pub mut nonce Bytes?
     pub mut initialMeasurement Bytes?
     pub mut extensibleMeasurements Array[Bytes]?
@@ -32,7 +27,6 @@ pub type Policy = {
 pub pure fn Policy.production(platformKey: CoseKey, nonce: Bytes, initialMeasurement: Bytes, extensibleMeasurements: Array[Bytes]) -> Policy {
     Policy {
         platformKey: platformKey
-        verifier: None
         nonce: Some(nonce)
         initialMeasurement: Some(initialMeasurement)
         extensibleMeasurements: Some(extensibleMeasurements)

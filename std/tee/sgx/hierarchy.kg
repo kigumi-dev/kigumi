@@ -131,6 +131,6 @@ fn signingKey(pem: String, root: &x509.Certificate, rootCrl: &x509.RevocationLis
     refuseRevoked(rootCrl, signer, "${what} signing certificate")?
     match &signer.publicKey {
         x509.PublicKey.EcP256(key) -> Ok(key)
-        x509.PublicKey.Rsa(_) -> fail failure(UnsupportedAlgorithm, "${what} signing key is not P-256")
+        _ -> fail failure(UnsupportedAlgorithm, "${what} signing key is not P-256")
     }
 }

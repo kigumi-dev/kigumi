@@ -50,6 +50,7 @@ var baselineRCCalls = map[string]int{
 }
 
 var addedAfterBaseline = map[string]bool{
+	"crypto_p384.txtar":                             true,
 	"http_client_framing.txtar":                     true,
 	"http_server_head.txtar":                        true,
 	"std_http_router_segments.txtar":                true,

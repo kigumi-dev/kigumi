@@ -1,0 +1,91 @@
+// Montgomery multiplication for the moduli in `limbs.kg`, by coarsely
+// integrated operand scanning (CIOS).
+//
+// Each row adds one word of `b` times `a`, then a multiple of m that clears
+// the low word, and shifts down by one word. With a, b < m the accumulator
+// stays below 2m, so seven words hold it and one masked subtraction at the end
+// brings the product into [0, m). Every partial sum t + x * y + carry is below
+// 2^128, so a u128 holds it exactly.
+import ec from std/crypto/ec
+
+const mask64: u128 = 0xFFFFFFFFFFFFFFFF
+
+/// Seven accumulator words of a CIOS product; `top` is zero or one.
+type Acc = {
+    t U384
+    top u64
+}
+
+/// (t + a * w + q * m) / 2^64, with q = t0 * N0 so the low word cancels.
+pure noalloc fn montRow(acc: Acc, a: U384, w: u64, md: Mod) -> Acc {
+    let t = acc.t
+    let wide = w.toU128()
+    let x0 = t.l0.toU128() + a.l0.toU128() * wide
+    let x1 = t.l1.toU128() + a.l1.toU128() * wide + (x0 >> 64)
+    let x2 = t.l2.toU128() + a.l2.toU128() * wide + (x1 >> 64)
+    let x3 = t.l3.toU128() + a.l3.toU128() * wide + (x2 >> 64)
+    let x4 = t.l4.toU128() + a.l4.toU128() * wide + (x3 >> 64)
+    let x5 = t.l5.toU128() + a.l5.toU128() * wide + (x4 >> 64)
+    let x6 = acc.top.toU128() + (x5 >> 64)
+    let m = md.m
+    let q = ec.lowHalf(x0).wrappingMul(md.n0).toU128()
+    let y0 = (x0 & mask64) + q * m.l0.toU128()
+    let y1 = (x1 & mask64) + q * m.l1.toU128() + (y0 >> 64)
+    let y2 = (x2 & mask64) + q * m.l2.toU128() + (y1 >> 64)
+    let y3 = (x3 & mask64) + q * m.l3.toU128() + (y2 >> 64)
+    let y4 = (x4 & mask64) + q * m.l4.toU128() + (y3 >> 64)
+    let y5 = (x5 & mask64) + q * m.l5.toU128() + (y4 >> 64)
+    let y6 = x6 + (y5 >> 64)
+    Acc {
+        t: U384 {
+            l0: ec.lowHalf(y1)
+            l1: ec.lowHalf(y2)
+            l2: ec.lowHalf(y3)
+            l3: ec.lowHalf(y4)
+            l4: ec.lowHalf(y5)
+            l5: ec.lowHalf(y6)
+        }
+        top: (y6 >> 64).truncate[u64]()
+    }
+}
+
+/// a * b * R^-1 mod m, for a and b below m and R = 2^384.
+pure noalloc fn montMul(a: U384, b: U384, md: Mod) -> U384 {
+    let mut acc = Acc {
+        t: U384.zero()
+        top: 0
+    }
+    acc = montRow(acc, a, b.l0, md)
+    acc = montRow(acc, a, b.l1, md)
+    acc = montRow(acc, a, b.l2, md)
+    acc = montRow(acc, a, b.l3, md)
+    acc = montRow(acc, a, b.l4, md)
+    acc = montRow(acc, a, b.l5, md)
+    reduceSeven(acc.t, acc.top, md.m)
+}
+
+pure noalloc fn Mod.mul(self, a: U384, b: U384) -> U384 {
+    montMul(a, b, self)
+}
+
+/// x * R mod m, converting into Montgomery form.
+pure noalloc fn Mod.toMont(self, x: U384) -> U384 {
+    montMul(x, self.r2, self)
+}
+
+/// x * R^-1 mod m, converting out of Montgomery form.
+pure noalloc fn Mod.fromMont(self, x: U384) -> U384 {
+    montMul(x, limbs(1, 0, 0, 0, 0, 0), self)
+}
+
+/// R mod m, the Montgomery form of one.
+pure noalloc fn Mod.one(self) -> U384 {
+    self.r
+}
+
+/// a^(m-2) in Montgomery form, the inverse of a modulo the prime m. Both
+/// P-384 moduli have a low limb above one, so m - 2 does not borrow.
+pure fn Mod.inv(self, a: U384) -> U384 {
+    let m = self.m
+    ec.powPublic(self, a, limbs(m.l0 - 2, m.l1, m.l2, m.l3, m.l4, m.l5))
+}

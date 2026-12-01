@@ -170,6 +170,7 @@ func supportedCryptoOp(op string) bool {
 		"chacha20poly1305-seal", "chacha20poly1305-open",
 		"x25519", "x25519-public", "p256-public", "p256-ecdh",
 		"p256-ecdsa-sign", "p256-ecdsa-verify",
+		"p384-public", "p384-ecdh", "p384-ecdsa-sign", "p384-ecdsa-verify", "p384-ecdsa-verify-der",
 		"rsa-pkcs1-sha256-verify", "rsa-pss-sha256-verify",
 		"x509-parse", "x509-chain",
 		"slhdsa-keygen", "slhdsa-sign", "slhdsa-verify":
@@ -221,17 +222,17 @@ func validateCryptoVector(v *cryptoVector) error {
 		if v.Op == "x25519" && v.PeerPublic == "" {
 			return fmt.Errorf("x25519 needs a peer public key")
 		}
-	case "p256-public", "p256-ecdsa-sign":
+	case "p256-public", "p256-ecdsa-sign", "p384-public", "p384-ecdsa-sign":
 		if v.Secret == "" {
-			return fmt.Errorf("p256 needs a secret")
+			return fmt.Errorf("%s needs a secret", v.Op)
 		}
-	case "p256-ecdh":
-		if v.Secret == "" || v.PeerPublic == "" {
-			return fmt.Errorf("p256 ECDH needs a secret and peer public key")
+	case "p256-ecdh", "p384-ecdh":
+		if v.Secret == "" {
+			return fmt.Errorf("%s needs a secret", v.Op)
 		}
-	case "p256-ecdsa-verify":
-		if v.Public == "" || v.Signature == "" {
-			return fmt.Errorf("p256 ECDSA needs a public key and signature")
+	case "p256-ecdsa-verify", "p384-ecdsa-verify", "p384-ecdsa-verify-der":
+		if v.Public == "" {
+			return fmt.Errorf("%s needs a public key", v.Op)
 		}
 	case "rsa-pkcs1-sha256-verify", "rsa-pss-sha256-verify":
 		if v.Key == "" || v.Signature == "" {
@@ -318,9 +319,11 @@ func buildCryptoProgram(t *testing.T, m *cryptoManifest, native bool) string {
 			case "x25519", "x25519-public":
 				imports["x25519"] = "std/crypto/x25519"
 				imports["secret"] = "std/secret"
-			case "p256-public", "p256-ecdh", "p256-ecdsa-sign", "p256-ecdsa-verify":
-				imports["p256"] = "std/crypto/p256"
-				if v.Op == "p256-ecdsa-sign" {
+			case "p256-public", "p256-ecdh", "p256-ecdsa-sign", "p256-ecdsa-verify",
+				"p384-public", "p384-ecdh", "p384-ecdsa-sign", "p384-ecdsa-verify", "p384-ecdsa-verify-der":
+				curve, _, _ := strings.Cut(v.Op, "-")
+				imports[curve] = "std/crypto/" + curve
+				if strings.HasSuffix(v.Op, "-sign") {
 					imports["secret"] = "std/secret"
 				}
 			case "rsa-pkcs1-sha256-verify", "rsa-pss-sha256-verify":
@@ -360,20 +363,38 @@ fn subjectSummary(cert: x509.Certificate) -> String {
 }
 `)
 	}
-	b.WriteString("\nfn main() -> Void! {\n")
+	// Vectors go into functions of at most cryptoChunk vectors each: one
+	// function holding the whole corpus takes the native optimizer minutes.
 	idx := 0
+	chunks := 0
 	for _, suite := range m.Suites {
 		for _, v := range suite.Vectors {
 			if !native && v.Engines == "native" {
 				continue
 			}
+			if idx%cryptoChunk == 0 {
+				if idx > 0 {
+					b.WriteString("}\n")
+				}
+				fmt.Fprintf(&b, "\nfn chunk%d() -> Void! {\n", chunks)
+				chunks++
+			}
 			fmt.Fprintf(&b, "    // %s/%s\n", suite.Primitive, v.ID)
 			idx += emitCryptoVector(&b, v, idx)
 		}
 	}
+	if idx > 0 {
+		b.WriteString("}\n")
+	}
+	b.WriteString("\nfn main() -> Void! {\n")
+	for i := range chunks {
+		fmt.Fprintf(&b, "    chunk%d()?\n", i)
+	}
 	b.WriteString("}\n")
 	return b.String()
 }
+
+const cryptoChunk = 40
 
 func printHex(b *strings.Builder, id string, idx int, expr string) {
 	fmt.Fprintf(b, "    let result%d = show(%s)\n", idx, expr)
@@ -464,17 +485,20 @@ func emitCryptoVector(b *strings.Builder, v cryptoVector, idx int) int {
 			hexArg(v.Secret), hexArg(v.PeerPublic)))
 	case "x25519-public":
 		emitResultBytes(b, v.ID, idx, fmt.Sprintf("x25519.publicKey(&secret.SecretBuffer.fromBytes(%s))", hexArg(v.Secret)))
-	case "p256-public":
-		emitResultBytes(b, v.ID, idx, fmt.Sprintf("p256.publicKey(%s)", hexArg(v.Secret)))
-	case "p256-ecdh":
-		emitResultBytes(b, v.ID, idx, fmt.Sprintf("p256.sharedSecret(%s, %s)",
-			hexArg(v.Secret), hexArg(v.PeerPublic)))
-	case "p256-ecdsa-sign":
-		emitResultBytes(b, v.ID, idx, fmt.Sprintf("p256.signMessage(&secret.SecretBuffer.fromBytes(%s), %s)",
-			hexArg(v.Secret), hexArg(v.Message)))
-	case "p256-ecdsa-verify":
-		emitResultBool(b, v.ID, idx, fmt.Sprintf("p256.verifyMessage(%s, %s, %s)",
-			hexArg(v.Public), hexArg(v.Message), hexArg(v.Signature)))
+	case "p256-public", "p384-public":
+		emitResultBytes(b, v.ID, idx, fmt.Sprintf("%s.publicKey(%s)", curveOf(v), hexArg(v.Secret)))
+	case "p256-ecdh", "p384-ecdh":
+		emitResultBytes(b, v.ID, idx, fmt.Sprintf("%s.sharedSecret(%s, %s)",
+			curveOf(v), hexArg(v.Secret), hexArg(v.PeerPublic)))
+	case "p256-ecdsa-sign", "p384-ecdsa-sign":
+		emitResultBytes(b, v.ID, idx, fmt.Sprintf("%s.signMessage(&secret.SecretBuffer.fromBytes(%s), %s)",
+			curveOf(v), hexArg(v.Secret), hexArg(v.Message)))
+	case "p256-ecdsa-verify", "p384-ecdsa-verify":
+		emitResultBool(b, v.ID, idx, fmt.Sprintf("%s.verifyMessage(%s, %s, %s)",
+			curveOf(v), hexArg(v.Public), hexArg(v.Message), hexArg(v.Signature)))
+	case "p384-ecdsa-verify-der":
+		emitResultBool(b, v.ID, idx, fmt.Sprintf("match p384.signatureFromDer(%s) {\n        Ok(signature) -> p384.verifyMessage(%s, %s, signature)\n        Err(err) -> Err(err)\n    }",
+			hexArg(v.DER), hexArg(v.Public), hexArg(v.Message)))
 	case "rsa-pkcs1-sha256-verify":
 		key := fmt.Sprintf("pk%d", idx)
 		fmt.Fprintf(b, "    let %s = rsa.parsePkcs1(%s).expect(\"rsa public key\")\n", key, hexArg(v.Key))
@@ -531,6 +555,11 @@ func emitCryptoVector(b *strings.Builder, v cryptoVector, idx int) int {
 		emitResultVoid(b, v.ID, idx, call)
 	}
 	return 1
+}
+
+func curveOf(v cryptoVector) string {
+	curve, _, _ := strings.Cut(v.Op, "-")
+	return curve
 }
 
 func emitSLHDSASuffix(alg string) string {

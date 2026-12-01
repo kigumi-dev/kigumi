@@ -1,0 +1,89 @@
+// ECDSA over a digest as wide as the scalar field, with RFC 6979 nonces.
+import hash from std/crypto/hash
+import mem from std/mem
+import secret from std/secret
+
+/// Whether (r, s), both in [1, n), verifies the digest scalar `z` under `q`.
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].verifyScalars(self, q: Point[E], z: E, r: E, s: E) -> Bool {
+    let n = self.n
+    let w = n.inv(n.toMont(s))
+    let u1 = n.fromMont(n.mul(n.toMont(z), w))
+    let u2 = n.fromMont(n.mul(n.toMont(r), w))
+    let f = self.p
+    let sum = mulPairPublic(f, u1, self.g, u2, q)
+    if sum.z.isZeroMask() != 0 {
+        return false
+    }
+    let (affineX, _) = affinePoint(f, sum)
+    n.reduce(affineX).equals(r)
+}
+
+/// ECDSA verification of a prehashed digest of `E.size()` bytes against a
+/// SEC1 key, with the signature as big-endian r || s.
+///
+/// A well-formed signature that does not match, or whose r or s is outside
+/// [1, n), is `Ok(false)`; only malformed encodings are errors.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].verify(self, public: Bytes, digest: Bytes, signature: Bytes) -> Result[Bool, Failure] {
+    let size = E.size()
+    if digest.len() != size {
+        return Err(Failure.BadDigestSize)
+    }
+    if signature.len() != 2 * size {
+        return Err(Failure.BadSignatureSize)
+    }
+    let q = self.decodePublic(public)?
+    let r = E.read(signature, 0)
+    let s = E.read(signature, size)
+    if !self.validScalar(r) || !self.validScalar(s) {
+        return Ok(false)
+    }
+    Ok(self.verifyScalars(q, self.digestScalar(digest), r, s))
+}
+
+fn Curve[E: Limbs + Copy, F: Field[E] + Copy].signScalars[D: hash.SecretDigest](self, d: E, raw: Bytes, digest: Bytes) -> Result[Bytes, Failure] {
+    let n = self.n
+    let z = self.digestScalar(digest)
+    let mut attempt: usize = 0
+    for attempt < 16 {
+        let k = self.deterministicNonce[D](raw, digest, attempt)?
+        let (affineX, _) = affinePoint(self.p, mulPoint(self.p, k, self.g))
+        let r = n.reduce(affineX)
+        if r.isZeroMask() == 0 {
+            let rd = n.mul(n.toMont(r), n.toMont(d))
+            let sum = n.add(rd, n.toMont(z))
+            let s = n.fromMont(n.mul(n.inv(n.toMont(k)), sum))
+            if s.isZeroMask() == 0 {
+                let mut out = Array.empty[u8]()
+                r.write(&mut out)
+                s.write(&mut out)
+                return Ok(Bytes.fromArray(&out))
+            }
+        }
+        attempt = attempt + 1
+    }
+    Err(Failure.DegenerateSignature)
+}
+
+/// ECDSA over a prehashed digest of `E.size()` bytes, with an RFC 6979 nonce
+/// derived through HMAC over `D`, whose output must also be `E.size()` bytes.
+/// The private scalar is a `SecretBuffer`; the signature is public.
+pub fn Curve[E: Limbs + Copy, F: Field[E] + Copy].sign[D: hash.SecretDigest](self, secret: &secret.SecretBuffer, digest: Bytes) -> Result[Bytes, Failure] {
+    if digest.len() != E.size() {
+        return Err(Failure.BadDigestSize)
+    }
+    if secret.len() != E.size() {
+        return Err(Failure.BadScalarSize)
+    }
+    // The scalar and the nonce generator are written over public limbs. This
+    // is the explicit boundary that feeds them; the caller's buffer stays
+    // secret and the released copy is wiped before returning.
+    let mut raw = unsafe {
+        secret.copy().declassify()
+    }
+    let result = match self.secretScalar(raw) {
+        Ok(d) -> self.signScalars[D](d, raw, digest)
+        Err(e) -> Err(e)
+    }
+    mem.secureErase(&mut raw)
+    result
+}

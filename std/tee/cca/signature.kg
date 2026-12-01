@@ -1,8 +1,30 @@
-// COSE_Sign1 signature checks. ES256 is checked here; ES384 and ES512 go
-// through the caller's `tee.SignatureVerifier`.
+// COSE_Sign1 signature checks: ES256 over P-256 and ES384 over P-384. ES512
+// needs P-521, which `std/crypto` does not implement.
 import p256 from std/crypto/p256
+import p384 from std/crypto/p384
 import sha256 from std/crypto/sha256
-import tee from std/tee
+import sha512 from std/crypto/sha512
+
+pure fn verdict(name: String, result: Result[Bool, String]) -> Result[Bool, Error] {
+    match result {
+        Ok(value) -> Ok(value)
+        Err(text) -> fail Forged("${name} signature: ${text}")
+    }
+}
+
+pure fn checkP256(key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, String] {
+    match p256.verify(key.sec1(), sha256.sum(signed), signature) {
+        Ok(value) -> Ok(value)
+        Err(error) -> Err(error.message())
+    }
+}
+
+pure fn checkP384(key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, String] {
+    match p384.verify(key.sec1(), sha512.sum384(signed), signature) {
+        Ok(value) -> Ok(value)
+        Err(error) -> Err(error.message())
+    }
+}
 
 /// ECDSA P-256 / SHA-256 verification for a COSE ES256 signature.
 pub pure fn verifyEs256(algorithm: Int, key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, Error] {
@@ -12,26 +34,29 @@ pub pure fn verifyEs256(algorithm: Int, key: &CoseKey, signed: Bytes, signature:
     if !key.isP256() {
         fail Unsupported("ES256 requires an EC2 P-256 COSE_Key")
     }
-    match p256.verify(key.sec1(), sha256.sum(signed), signature) {
-        Ok(value) -> Ok(value)
-        Err(error) -> fail Forged("ES256 signature: ${error.message()}")
-    }
+    verdict("ES256", checkP256(key, signed, signature))
 }
 
-/// Verifies `cose` under `key`: ES256 here, ES384 and ES512 through
-/// `verifier`, and `UnsupportedAlgorithm` without one. A rejected signature
-/// is `Forged`.
-pub fn verifyCoseSign1(cose: &CoseSign1, key: &CoseKey, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+/// ECDSA P-384 / SHA-384 verification for a COSE ES384 signature.
+pub pure fn verifyEs384(algorithm: Int, key: &CoseKey, signed: Bytes, signature: Bytes) -> Result[Bool, Error] {
+    if algorithm != es384 {
+        fail UnsupportedAlgorithm(algorithm)
+    }
+    if !key.isP384() {
+        fail Unsupported("ES384 requires an EC2 P-384 COSE_Key")
+    }
+    verdict("ES384", checkP384(key, signed, signature))
+}
+
+/// Verifies `cose` under `key`: ES256 and ES384, and `UnsupportedAlgorithm`
+/// for anything else. A rejected signature is `Forged`.
+pub pure fn verifyCoseSign1(cose: &CoseSign1, key: &CoseKey) -> Result[Void, Error] {
     let valid = if cose.algorithm == es256 {
         verifyEs256(cose.algorithm, key, cose.signed, cose.signature)?
+    } else if cose.algorithm == es384 {
+        verifyEs384(cose.algorithm, key, cose.signed, cose.signature)?
     } else {
-        match verifier {
-            Some(check) -> match check.verify(key.algorithmFor(cose.algorithm)?, key.sec1(), cose.signed, cose.signature) {
-                Ok(value) -> value
-                Err(why) -> fail Unsupported("signature check: ${why}")
-            }
-            None -> fail UnsupportedAlgorithm(cose.algorithm)
-        }
+        fail UnsupportedAlgorithm(cose.algorithm)
     }
     if !valid {
         fail Forged("COSE_Sign1 signature")
@@ -41,10 +66,10 @@ pub fn verifyCoseSign1(cose: &CoseSign1, key: &CoseKey, verifier: &tee.Signature
 
 /// Verifies a realm token under the Realm Attestation Key its claims carry.
 /// The key is self-asserted; only the platform binding makes it trusted.
-pub fn verifyToken(token: &Token, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+pub pure fn verifyToken(token: &Token) -> Result[Void, Error] {
     let key = match token.claims.publicKey {
         Some(value) -> value
         None -> fail Unsupported("direct CCA realm token has no Realm Attestation Key")
     }
-    verifyCoseSign1(&token.cose, &key, verifier)
+    verifyCoseSign1(&token.cose, &key)
 }

@@ -214,8 +214,9 @@ pub pure fn Quote.clone(self) -> Quote {
 }
 
 /// Verifies the quote signature over `header || TD report` with the
-/// envelope's attestation key. P-384 quotes parse but fail here with
-/// `UnsupportedAlgorithm`, because `std/crypto` has no P-384.
+/// envelope's attestation key. P-384 quotes (attestation key type 3, which the
+/// quote format defines but Intel's quoting enclave does not use) parse but
+/// fail here with `UnsupportedAlgorithm`.
 pub pure fn verifyQuoteSignature(quote: &Quote) -> Result[Void, Error] {
     if quote.header.keyType != keyTypeEcdsaP256 {
         fail failure(UnsupportedAlgorithm, "P-384 quote signatures are not implemented")

@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"fmt"
+	"os/exec"
 	"strings"
 	"testing"
 )
@@ -13,10 +14,19 @@ var ccaPlatform = &teePlatform{
 	prelude:  ccaPrelude,
 	validate: validateCcaVector,
 	emit:     emitCcaVector,
+	shards:   2,
 }
 
 func TestCcaConformance(t *testing.T) {
 	runTeeConformance(t, ccaPlatform)
+}
+
+func TestCcaFixtureGeneration(t *testing.T) {
+	cmd := exec.Command("go", "run", "./testdata/conformance/cca", "--check")
+	cmd.Dir = "../../.."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("generate --check: %v\n%s", err, out)
+	}
 }
 
 const ccaPrelude = `
@@ -52,7 +62,6 @@ fn wrongPlatformKey() -> cca.CoseKey {
 fn openPolicy() -> cca.Policy {
     cca.Policy {
         platformKey: platformKey()
-        verifier: None
         nonce: None
         initialMeasurement: None
         extensibleMeasurements: None
@@ -92,7 +101,7 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int, _ func(string) stri
 	case "cca-token":
 		emit(fmt.Sprintf(`match cca.Token.parse(%s) {
         Ok(token) -> match cca.checkClaimsProfile(&token.claims) {
-            Ok(_) -> match cca.verifyToken(&token, &None) {
+            Ok(_) -> match cca.verifyToken(&token) {
                 Ok(_) -> "ok alg=${token.claims.hashAlgorithm.name()} rim=${hex.encode(token.claims.initialMeasurement)} rem0=${hex.encode(token.claims.extensibleMeasurements[0])} mec=${token.claims.mecPolicy} lfa=${token.claims.lfaPolicy || 9} digest=${ccaDigest(&token.claims)}"
                 Err(err) -> "error:${ccaCode(err)}"
             }
@@ -107,9 +116,9 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int, _ func(string) stri
     }`, hexArg(v.Hex)))
 	case "cca-collection-binding":
 		emit(fmt.Sprintf(`match cca.Collection.parse(%s) {
-        Ok(collection) -> match cca.verifyToken(&collection.realm, &None) {
+        Ok(collection) -> match cca.verifyToken(&collection.realm) {
             Ok(_) -> match collection.platform {
-                Some(platform) -> match cca.verifyCoseSign1(&platform.cose, &platformKey(), &None) {
+                Some(platform) -> match cca.verifyCoseSign1(&platform.cose, &platformKey()) {
                     Ok(_) -> match cca.verifyCollectionBinding(&collection) {
                         Ok(_) -> "ok binding=${ccaDigest(&collection.realm.claims)}"
                         Err(err) -> "error:${ccaCode(err)}"
@@ -143,6 +152,9 @@ func emitCcaVector(b *strings.Builder, v teeVector, idx int, _ func(string) stri
 		keyLine := ""
 		if v.Op == "attest-cca-reject-platform" {
 			keyLine = "    policy.platformKey = wrongPlatformKey()\n"
+		}
+		if v.ReportKey != "" {
+			keyLine = fmt.Sprintf("    policy.platformKey = cca.parseCoseKey(%s).expect(\"platform key\")\n", hexArg(v.ReportKey))
 		}
 		evidence := "cca.verify(" + hexArg(v.Hex) + ", &policy)"
 		if v.Op == "attest-cca-separated" {

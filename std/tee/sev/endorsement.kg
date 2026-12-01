@@ -1,0 +1,115 @@
+// Binding an AMD endorsement certificate to the reports its key signs. AMD
+// derives a VCEK per chip and per TCB and certifies both in vendor extensions
+// (1.3.6.1.4.1.3704.1.3.x for the TCB components, 1.3.6.1.4.1.3704.1.4 for
+// hwID), so the key only proves reports that claim that chip and that
+// REPORTED_TCB; `verifyCertificateChain` and `verify` both check it. A VLEK
+// is issued per cloud provider and carries no hwID.
+import asn1 from std/crypto/asn1
+import x509 from std/crypto/x509
+
+const oidHwid = "1.3.6.1.4.1.3704.1.4"
+
+/// The TCB components an endorsement certificate states, from its SPL
+/// extensions; an absent extension is None.
+pub type CertifiedTcb = {
+    pub fmc u64?
+    pub bootLoader u64?
+    pub tee u64?
+    pub snp u64?
+    pub microcode u64?
+}
+
+/// An ECDSA P-384 endorsement key with the chip and TCB its certificate
+/// states. Only `verifyCertificateChain` makes one, after checking the chain
+/// to the pinned ARK, so holding one means the chain was verified.
+pub type CertifiedKey = {
+    point Bytes
+    hwidValue Bytes?
+    stated CertifiedTcb
+}
+
+/// The uncompressed SEC1 point.
+pub pure fn CertifiedKey.key(self) -> Bytes {
+    self.point
+}
+
+/// The certificate's hwID: 64 bytes on Milan and Genoa, 8 on Turin, None
+/// for a VLEK.
+pub pure fn CertifiedKey.hwid(self) -> Bytes? {
+    self.hwidValue
+}
+
+/// The TCB the certificate states.
+pub pure fn CertifiedKey.tcb(self) -> CertifiedTcb {
+    self.stated
+}
+
+/// The REPORTED_TCB byte layout a certificate commits to.
+type Layout =
+    | MilanGenoa
+    | Turin
+
+/// The layout follows from the certificate, never from the report the key
+/// signed: an 8-byte hwID (or, for a VLEK, an fmcSPL) is Turin, a 64-byte one
+/// Milan or Genoa.
+pure fn CertifiedKey.layout(self) -> Result[Layout, VerifyError] {
+    match self.hwidValue {
+        Some(value) -> {
+            if value.len() == 8 {
+                return Ok(Layout.Turin)
+            }
+            if value.len() == 64 {
+                return Ok(Layout.MilanGenoa)
+            }
+            fail vcekMismatch("a ${value.len()}-byte hwID is neither Milan, Genoa nor Turin")
+        }
+        None -> {
+            if self.stated.fmc is Some(_) {
+                Ok(Layout.Turin)
+            } else {
+                Ok(Layout.MilanGenoa)
+            }
+        }
+    }
+}
+
+pure fn extensionOf(cert: &x509.Certificate, oid: String) -> Result[Bytes?, VerifyError] {
+    match cert.extensionValue(oid) {
+        Ok(value) -> Ok(value)
+        Err(error) -> fail badChain(error.message())
+    }
+}
+
+/// The INTEGER an SPL extension holds, or None when the certificate has none.
+pure fn certifiedSpl(cert: &x509.Certificate, index: String) -> Result[u64?, VerifyError] {
+    let raw = match extensionOf(cert, "1.3.6.1.4.1.3704.1.3.${index}")? {
+        Some(value) -> value
+        None -> return Ok(None)
+    }
+    let element = match asn1.parse(raw) {
+        Ok(value) -> value
+        Err(error) -> fail badChain("SPL ${index}: ${error.message()}")
+    }
+    if element.totalLen() != raw.len() {
+        fail badChain("SPL ${index} has trailing bytes")
+    }
+    match element.uint() {
+        Ok(value) -> Ok(Some(value))
+        Err(error) -> fail badChain("SPL ${index}: ${error.message()}")
+    }
+}
+
+/// What the endorsement certificate `cert` states about its key `key`.
+pure fn certifiedKey(cert: &x509.Certificate, key: Bytes) -> Result[CertifiedKey, VerifyError] {
+    Ok(CertifiedKey {
+        point: key
+        hwidValue: extensionOf(cert, oidHwid)?
+        stated: CertifiedTcb {
+            fmc: certifiedSpl(cert, "9")?
+            bootLoader: certifiedSpl(cert, "1")?
+            tee: certifiedSpl(cert, "2")?
+            snp: certifiedSpl(cert, "3")?
+            microcode: certifiedSpl(cert, "8")?
+        }
+    })
+}

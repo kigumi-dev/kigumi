@@ -1,0 +1,16 @@
+/// base^e in Montgomery form for a public exponent e, such as m - 2 for an
+/// inverse. Squaring always runs; only the public exponent bits steer the
+/// multiply.
+pub pure fn powPublic[E: Limbs + Copy, F: Field[E] + Copy](f: F, base: E, e: E) -> E {
+    let mut r = f.one()
+    let steps = E.bits()
+    let mut i: usize = 0
+    for i < steps {
+        r = f.mul(r, r)
+        if e.bit(steps - 1 - i) == 1 {
+            r = f.mul(r, base)
+        }
+        i = i + 1
+    }
+    r
+}

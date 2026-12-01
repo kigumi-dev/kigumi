@@ -4880,6 +4880,406 @@
     "status": "ok"
   },
   {
+    "key": "crypto/ec.Curve.decodePublic",
+    "signature": "pure fn(Bytes) -\u003e Result[Point[E], Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.deterministicNonce",
+    "signature": "fn(Bytes, Bytes, usize) -\u003e Result[E, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.digestScalar",
+    "signature": "pure fn(Bytes) -\u003e E",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.encodePoint",
+    "signature": "pure fn(Point[E]) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.isValidPublicKey",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.new",
+    "signature": "pure fn(F, F, E, E, E) -\u003e Curve[E, F]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.onCurve",
+    "signature": "pure fn(E, E) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.publicKey",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.secretScalar",
+    "signature": "pure fn(Bytes) -\u003e Result[E, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.sharedSecret",
+    "signature": "pure fn(Bytes, Bytes) -\u003e Result[Bytes, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.sign",
+    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Bytes, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.signScalars",
+    "signature": "fn(E, Bytes, Bytes) -\u003e Result[Bytes, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.signatureFromDer",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.validScalar",
+    "signature": "pure fn(E) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.verify",
+    "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Curve.verifyScalars",
+    "signature": "pure fn(Point[E], E, E, E) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.Failure.describe",
+    "signature": "fn(String, usize) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.addCarry",
+    "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.addPoints",
+    "signature": "pure fn(F, Point[E], Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.addPublic",
+    "signature": "pure fn(F, Point[E], Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.affinePoint",
+    "signature": "pure fn(F, Point[E]) -\u003e (E, E)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.appendBytes",
+    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.bitMask",
+    "signature": "pure noalloc fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.bytesOf",
+    "signature": "pure fn(E) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.chord",
+    "signature": "pure fn(F, Point[E], Point[E]) -\u003e (Point[E], E, E)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.doublePoint",
+    "signature": "pure fn(F, Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.eqMask64",
+    "signature": "pure noalloc fn(u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.fixedScalar",
+    "signature": "pure fn(Element, usize, \u0026mut Array[u8]) -\u003e Result[Void, Failure]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.hmacBytes",
+    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.infinity",
+    "signature": "pure fn() -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.lowHalf",
+    "signature": "pure noalloc fn(u128) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.lt64",
+    "signature": "pure noalloc fn(u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.mulPairPublic",
+    "signature": "pure fn(F, E, Point[E], E, Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.mulPoint",
+    "signature": "pure fn(F, E, Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.powPublic",
+    "signature": "pure fn(F, E, E) -\u003e E",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.readWord",
+    "signature": "pure fn(Bytes, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.sel64",
+    "signature": "pure noalloc fn(u64, u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.selectPoint",
+    "signature": "pure fn(u64, Point[E], Point[E]) -\u003e Point[E]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.subBorrow",
+    "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/ec.writeWord",
+    "signature": "pure fn(\u0026mut Array[u8], u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/fndsa.Error.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -7560,6 +7960,116 @@
     "status": "ok"
   },
   {
+    "key": "crypto/p256.Mod.add",
+    "signature": "pure noalloc fn(U256, U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.below",
+    "signature": "pure noalloc fn(U256) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.fromMont",
+    "signature": "pure noalloc fn(U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.inv",
+    "signature": "pure fn(U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.mul",
+    "signature": "pure noalloc fn(U256, U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.one",
+    "signature": "pure noalloc fn() -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.reduce",
+    "signature": "pure noalloc fn(U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.sub",
+    "signature": "pure noalloc fn(U256, U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.Mod.toMont",
+    "signature": "pure noalloc fn(U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.U256.bit",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.U256.bits",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/p256.U256.equals",
     "signature": "pure noalloc fn(U256) -\u003e Bool",
     "has_body": true,
@@ -7590,68 +8100,48 @@
     "status": "ok"
   },
   {
+    "key": "crypto/p256.U256.read",
+    "signature": "pure fn(Bytes, usize) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.U256.select",
+    "signature": "pure noalloc fn(u64, U256, U256) -\u003e U256",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.U256.size",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p256.U256.write",
+    "signature": "pure fn(\u0026mut Array[u8]) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/p256.U256.zero",
     "signature": "pure noalloc fn() -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.addCarry",
-    "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.addMod",
-    "signature": "pure noalloc fn(U256, U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.addPoints",
-    "signature": "pure noalloc fn(Point, Point, Mod) -\u003e Point",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.affinePoint",
-    "signature": "pure noalloc fn(Point, Mod) -\u003e (U256, U256)",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.append",
-    "signature": "pure fn(\u0026mut Array[u8], Bytes) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.basePoint",
-    "signature": "pure noalloc fn(Mod) -\u003e Point",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7680,28 +8170,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.be64",
-    "signature": "pure fn(Bytes, usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.bitMask",
-    "signature": "pure noalloc fn(u64) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.concatBytes",
-    "signature": "pure fn(Bytes, Bytes) -\u003e Bytes",
+    "key": "crypto/p256.curve",
+    "signature": "pure fn() -\u003e Curve[U256, Mod]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7720,136 +8190,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.decodePublic",
-    "signature": "fn(Bytes, Mod) -\u003e Result[Point, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.deterministicNonce",
-    "signature": "fn(Bytes, Bytes, usize) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.digestScalar",
-    "signature": "pure fn(Bytes) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.doublePoint",
-    "signature": "pure noalloc fn(Point, Mod) -\u003e Point",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.encodePoint",
-    "signature": "fn(Point, Mod) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.eqMask64",
-    "signature": "pure noalloc fn(u64, u64) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.fromBytes",
-    "signature": "pure fn(Bytes) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.fromBytesAt",
-    "signature": "pure fn(Bytes, usize) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.fromMont",
-    "signature": "pure noalloc fn(U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.hmacBytes",
-    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.infinity",
-    "signature": "pure noalloc fn() -\u003e Point",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.invN",
-    "signature": "pure noalloc fn(U256) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.invP",
-    "signature": "pure noalloc fn(U256) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/p256.isValidPublicKey",
     "signature": "pure fn(Bytes) -\u003e Bool",
     "has_body": true,
@@ -7860,18 +8200,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.lowHalf",
-    "signature": "pure noalloc fn(u128) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.lt64",
-    "signature": "pure noalloc fn(u64, u64) -\u003e u64",
+    "key": "crypto/p256.lift",
+    "signature": "pure fn(Result[T, Failure]) -\u003e Result[T, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7930,46 +8260,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.mulPoint",
-    "signature": "pure noalloc fn(U256, Point, Mod) -\u003e Point",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.onCurve",
-    "signature": "pure noalloc fn(U256, U256, Mod) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.oneMont",
-    "signature": "pure noalloc fn(Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.powMod",
-    "signature": "pure noalloc fn(U256, U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/p256.publicKey",
     "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
     "has_body": true,
@@ -7980,88 +8270,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.pushU64",
-    "signature": "pure fn(\u0026mut Array[u8], u64) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/p256.reduceFive",
     "signature": "pure noalloc fn(u64, u64, u64, u64, u64, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.reduceOnce",
-    "signature": "pure noalloc fn(U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.scalarReduce",
-    "signature": "pure noalloc fn(U256) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.scalarWord",
-    "signature": "pure noalloc fn(U256, usize) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.secretScalar",
-    "signature": "fn(Bytes) -\u003e Result[U256, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.sel64",
-    "signature": "pure noalloc fn(u64, u64, u64) -\u003e u64",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.selectPoint",
-    "signature": "pure noalloc fn(u64, Point, Point) -\u003e Point",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.selectU256",
-    "signature": "pure noalloc fn(u64, U256, U256) -\u003e U256",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8090,16 +8300,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.signDigest",
-    "signature": "fn(U256, U256, Bytes, Bytes) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/p256.signMessage",
     "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Bytes, Error]",
     "has_body": true,
@@ -8110,48 +8310,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.subBorrow",
-    "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.subMod",
-    "signature": "pure noalloc fn(U256, U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.toBytes",
-    "signature": "pure fn(U256) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.toMont",
-    "signature": "pure noalloc fn(U256, Mod) -\u003e U256",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/p256.validScalar",
-    "signature": "pure noalloc fn(U256) -\u003e Bool",
+    "key": "crypto/p256.signatureFromDer",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8170,8 +8330,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.verifyDigest",
-    "signature": "pure noalloc fn(Point, U256, U256, U256) -\u003e Bool",
+    "key": "crypto/p256.verifyMessage",
+    "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8180,7 +8340,397 @@
     "status": "ok"
   },
   {
-    "key": "crypto/p256.verifyMessage",
+    "key": "crypto/p384.Error.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.add",
+    "signature": "pure noalloc fn(U384, U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.below",
+    "signature": "pure noalloc fn(U384) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.fromMont",
+    "signature": "pure noalloc fn(U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.inv",
+    "signature": "pure fn(U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.mul",
+    "signature": "pure noalloc fn(U384, U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.one",
+    "signature": "pure noalloc fn() -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.reduce",
+    "signature": "pure noalloc fn(U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.sub",
+    "signature": "pure noalloc fn(U384, U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.Mod.toMont",
+    "signature": "pure noalloc fn(U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.bit",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.bits",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.equals",
+    "signature": "pure noalloc fn(U384) -\u003e Bool",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.isZeroMask",
+    "signature": "pure noalloc fn() -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.read",
+    "signature": "pure fn(Bytes, usize) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.select",
+    "signature": "pure noalloc fn(u64, U384, U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.size",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.write",
+    "signature": "pure fn(\u0026mut Array[u8]) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.U384.zero",
+    "signature": "pure noalloc fn() -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.addLimbs",
+    "signature": "pure noalloc fn(U384, U384) -\u003e (U384, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.baseX",
+    "signature": "pure noalloc fn() -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.baseY",
+    "signature": "pure noalloc fn() -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.curve",
+    "signature": "pure fn() -\u003e Curve[U384, Mod]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.curveB",
+    "signature": "pure noalloc fn() -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.isValidPublicKey",
+    "signature": "pure fn(Bytes) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.lift",
+    "signature": "pure fn(Result[T, Failure]) -\u003e Result[T, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.limbs",
+    "signature": "pure noalloc fn(u64, u64, u64, u64, u64, u64) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.modulusN",
+    "signature": "pure noalloc fn() -\u003e Mod",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.modulusP",
+    "signature": "pure noalloc fn() -\u003e Mod",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.montMul",
+    "signature": "pure noalloc fn(U384, U384, Mod) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.montRow",
+    "signature": "pure noalloc fn(Acc, U384, u64, Mod) -\u003e Acc",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.publicKey",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.reduceSeven",
+    "signature": "pure noalloc fn(U384, u64, U384) -\u003e U384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.sharedSecret",
+    "signature": "pure fn(Bytes, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.sign",
+    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.signMessage",
+    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.signatureFromDer",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.subLimbs",
+    "signature": "pure noalloc fn(U384, U384) -\u003e (U384, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.verify",
+    "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/p384.verifyMessage",
     "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, Error]",
     "has_body": true,
     "kind": "",
@@ -8600,6 +9150,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.verifyPssDigest",
+    "signature": "pure fn(PublicKey, Bytes, Bytes, SaltLength) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.verifyPssSha256",
     "signature": "pure fn(PublicKey, Bytes, Bytes, SaltLength) -\u003e Result[Bool, Error]",
     "has_body": true,
@@ -8611,6 +9171,26 @@
   },
   {
     "key": "crypto/rsa.verifyPssSha256Digest",
+    "signature": "pure fn(PublicKey, Bytes, Bytes, SaltLength) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.verifyPssSha384",
+    "signature": "pure fn(PublicKey, Bytes, Bytes, SaltLength) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.verifyPssSha384Digest",
     "signature": "pure fn(PublicKey, Bytes, Bytes, SaltLength) -\u003e Result[Bool, Error]",
     "has_body": true,
     "kind": "",
@@ -9341,6 +9921,66 @@
   },
   {
     "key": "crypto/sha512.SecretHasher.updateSecret",
+    "signature": "pure fn(\u0026SecretBuffer) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher.withIv",
+    "signature": "pure fn(Array[u64]) -\u003e SecretHasher",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher384.blockSize",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher384.finishSecret",
+    "signature": "pure fn() -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher384.new",
+    "signature": "pure fn() -\u003e SecretHasher384",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher384.size",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha512.SecretHasher384.updateSecret",
     "signature": "pure fn(\u0026SecretBuffer) -\u003e Void",
     "has_body": true,
     "kind": "",
@@ -10630,6 +11270,26 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.HashAlgorithm.size",
+    "signature": "pure fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.HashAlgorithm.sum",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.ParseError.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -10850,26 +11510,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.ecdsaSignature",
-    "signature": "pure fn(Bytes) -\u003e Result[Bytes, ValidationError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/x509.ecdsaVerdict",
-    "signature": "pure fn(Result[Bool, Error]) -\u003e Result[Void, ValidationError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/x509.emptyExtensions",
     "signature": "pure fn() -\u003e Extensions",
     "has_body": true,
@@ -10910,8 +11550,28 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.fitDigest",
+    "signature": "pure fn(Bytes, usize) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.floorDiv",
     "signature": "pure fn(Int, Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.hashOf",
+    "signature": "pure fn(String) -\u003e HashAlgorithm?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11120,6 +11780,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.parsePssHash",
+    "signature": "pure fn(Element) -\u003e Result[HashAlgorithm, ParseError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.parsePssParameters",
     "signature": "pure fn(Element?) -\u003e Result[SignatureAlgorithm, ParseError]",
     "has_body": true,
@@ -11220,16 +11890,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.requireSha256",
-    "signature": "pure fn(Element) -\u003e Result[Void, ParseError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/x509.revokedEntry",
     "signature": "pure fn(Element, \u0026mut Array[String]) -\u003e Result[RevokedCertificate, ParseError]",
     "has_body": true,
@@ -11260,8 +11920,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x509.scalar32",
-    "signature": "pure fn(Element) -\u003e Result[Bytes, ValidationError]",
+    "key": "crypto/x509.sameHash",
+    "signature": "pure fn(HashAlgorithm, HashAlgorithm) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11360,6 +12020,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x509.verdict",
+    "signature": "pure fn(Result[Bool, String]) -\u003e Result[Void, ValidationError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x509.verifyChain",
     "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int) -\u003e Result[Void, ValidationError]",
     "has_body": true,
@@ -11382,6 +12052,46 @@
   {
     "key": "crypto/x509.verifyCrlSignature",
     "signature": "fn(Bytes, \u0026Certificate) -\u003e Result[Void, ValidationError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.verifyP256",
+    "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, String]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.verifyP384",
+    "signature": "pure fn(Bytes, Bytes, Bytes) -\u003e Result[Bool, String]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.verifyPath",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], Int) -\u003e Result[Void, ValidationError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x509.verifySigned",
+    "signature": "pure fn(SignatureAlgorithm, PublicKey, Bytes, Bytes) -\u003e Result[Void, ValidationError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18903,16 +19613,6 @@
   {
     "key": "net/tls.derInteger",
     "signature": "pure fn(Bytes) -\u003e Result[Array[u8], Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/tls.derScalar",
-    "signature": "pure fn(Element) -\u003e Result[Bytes, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29602,36 +30302,6 @@
     "status": "ok"
   },
   {
-    "key": "tee.SignatureAlgorithm.name",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee.SignatureVerifier.of",
-    "signature": "pure fn(escaping fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -\u003e Result[Bool, String]) -\u003e SignatureVerifier",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "tee.SignatureVerifier.verify",
-    "signature": "fn(SignatureAlgorithm, Bytes, Bytes, Bytes) -\u003e Result[Bool, String]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "tee/cca.Collection.parse",
     "signature": "pure fn(Bytes) -\u003e Result[Collection, Error]",
     "has_body": true,
@@ -29652,8 +30322,8 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.CoseKey.algorithmFor",
-    "signature": "pure fn(Int) -\u003e Result[SignatureAlgorithm, Error]",
+    "key": "tee/cca.CoseKey.isP256",
+    "signature": "pure fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29662,7 +30332,7 @@
     "status": "ok"
   },
   {
-    "key": "tee/cca.CoseKey.isP256",
+    "key": "tee/cca.CoseKey.isP384",
     "signature": "pure fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
@@ -30082,6 +30752,26 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.checkP256",
+    "signature": "pure fn(\u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, String]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.checkP384",
+    "signature": "pure fn(\u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, String]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.checkPolicy",
     "signature": "pure fn(\u0026Claims, \u0026Policy) -\u003e Result[Void, VerifyError]",
     "has_body": true,
@@ -30292,6 +30982,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/cca.verdict",
+    "signature": "pure fn(String, Result[Bool, String]) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/cca.verify",
     "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
@@ -30313,7 +31013,7 @@
   },
   {
     "key": "tee/cca.verifyCoseSign1",
-    "signature": "fn(\u0026CoseSign1, \u0026CoseKey, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026CoseSign1, \u0026CoseKey) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30323,6 +31023,16 @@
   },
   {
     "key": "tee/cca.verifyEs256",
+    "signature": "pure fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/cca.verifyEs384",
     "signature": "pure fn(Int, \u0026CoseKey, Bytes, Bytes) -\u003e Result[Bool, Error]",
     "has_body": true,
     "kind": "",
@@ -30353,7 +31063,47 @@
   },
   {
     "key": "tee/cca.verifyToken",
-    "signature": "fn(\u0026Token, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026Token) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.CertifiedKey.hwid",
+    "signature": "pure fn() -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.CertifiedKey.key",
+    "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.CertifiedKey.layout",
+    "signature": "pure fn() -\u003e Result[Layout, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.CertifiedKey.tcb",
+    "signature": "pure fn() -\u003e CertifiedTcb",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30682,6 +31432,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.Policy.endorsed",
+    "signature": "pure fn(CertifiedKey, Bytes, Bytes) -\u003e Policy",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.Policy.production",
     "signature": "pure fn(Bytes, Bytes, Bytes, Bytes, Bytes) -\u003e Policy",
     "has_body": true,
@@ -30872,8 +31632,68 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.badChain",
+    "signature": "pure fn(String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.bigEndian",
     "signature": "pure fn(Bytes, usize) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.bindEndorsement",
+    "signature": "pure fn(\u0026CertifiedKey, \u0026Report) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.certifiedKey",
+    "signature": "pure fn(\u0026Certificate, Bytes) -\u003e Result[CertifiedKey, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.certifiedSpl",
+    "signature": "pure fn(\u0026Certificate, String) -\u003e Result[u64?, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.checkFamily",
+    "signature": "pure fn(Layout, \u0026Report) -\u003e Result[Void, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.checkHwid",
+    "signature": "pure fn(\u0026CertifiedKey, \u0026Report) -\u003e Result[Void, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30902,6 +31722,26 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.component",
+    "signature": "pure fn(String, u64?, u8) -\u003e Component",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.components",
+    "signature": "pure fn(Layout, \u0026CertifiedTcb, TcbVersion) -\u003e Array[Component]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.coordinateIsCanonical",
     "signature": "pure fn(Bytes) -\u003e Bool",
     "has_body": true,
@@ -30922,8 +31762,28 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.extensionOf",
+    "signature": "pure fn(\u0026Certificate, String) -\u003e Result[Bytes?, VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.guestPolicyIsValid",
     "signature": "pure fn(u64) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.hwidMatches",
+    "signature": "pure fn(Bytes, Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30972,16 +31832,6 @@
     "status": "ok"
   },
   {
-    "key": "tee/sev.notVerifiable",
-    "signature": "pure fn(String) -\u003e VerifyError",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "tee/sev.p384OrderLimb",
     "signature": "pure noalloc fn(usize) -\u003e u64",
     "has_body": true,
@@ -30994,6 +31844,16 @@
   {
     "key": "tee/sev.p384PrimeLimb",
     "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sev.parseCertificate",
+    "signature": "pure fn(Bytes, String) -\u003e Result[Certificate, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31202,6 +32062,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.splitCertificates",
+    "signature": "pure fn(Bytes) -\u003e Result[Array[Certificate], VerifyError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.tcbIsPresent",
     "signature": "pure fn(TcbVersion) -\u003e Bool",
     "has_body": true,
@@ -31242,6 +32112,16 @@
     "status": "ok"
   },
   {
+    "key": "tee/sev.vcekMismatch",
+    "signature": "pure fn(String) -\u003e VerifyError",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "tee/sev.verify",
     "signature": "fn(Bytes, \u0026Policy) -\u003e Result[VerificationResult, VerifyError]",
     "has_body": true,
@@ -31253,7 +32133,7 @@
   },
   {
     "key": "tee/sev.verifyCertificateChain",
-    "signature": "fn(Bytes, Bytes, Int) -\u003e Result[Void, VerifyError]",
+    "signature": "fn(Bytes, Bytes, \u0026Report, Int) -\u003e Result[CertifiedKey, VerifyError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31263,7 +32143,7 @@
   },
   {
     "key": "tee/sev.verifyIdBlock",
-    "signature": "fn(\u0026IdBlock, \u0026IdAuth, Bool, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026IdBlock, \u0026IdAuth, Bool) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31273,7 +32153,7 @@
   },
   {
     "key": "tee/sev.verifyReportSignature",
-    "signature": "fn(\u0026Report, Bytes, \u0026SignatureVerifier?) -\u003e Result[Void, Error]",
+    "signature": "pure fn(\u0026Report, Bytes) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31283,7 +32163,7 @@
   },
   {
     "key": "tee/sev.verifySignature",
-    "signature": "fn(\u0026SignatureVerifier?, Bytes, Bytes, \u0026Signature, String) -\u003e Result[Void, Error]",
+    "signature": "pure fn(Bytes, Bytes, \u0026Signature, String) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32674,6 +33554,16 @@
   {
     "key": "tee/sgx.requireModuleStatus",
     "signature": "pure fn(TcbLevelStatus) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "tee/sgx.requireP256",
+    "signature": "pure fn(\u0026Array[Certificate], String) -\u003e Result[Void, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",

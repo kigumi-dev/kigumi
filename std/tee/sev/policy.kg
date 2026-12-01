@@ -1,23 +1,28 @@
-import tee from std/tee
+/// The VCEK or VLEK a report must verify under. `Pinned` is an uncompressed
+/// SEC1 point the caller trusts for any report. `Certified` is a key
+/// `verifyCertificateChain` checked up to AMD's root; `verify` binds it to the
+/// chip and REPORTED_TCB of each report before accepting it.
+pub type ReportKey =
+    | Pinned(Bytes)
+    | Certified(CertifiedKey)
 
 /// The checks applied to a report, and the keys and launch evidence they
 /// need.
 ///
-/// `reportKey` is the VCEK or VLEK the report must verify under, as an
-/// uncompressed SEC1 point. `verifier` checks every P-384 signature until
-/// `std/crypto/p384` lands; without one `verify` fails. `idBlock` and
-/// `idAuth` are the launch ID block and its authentication structure the
-/// guest owner handed to `SNP_LAUNCH_FINISH`; the report carries only their
-/// digests, so the verifier holds them and `verify` checks them against the
-/// report. Without them `requireIdBlock` refuses the report; with
-/// `requireIdBlock` false a report launched with an ID block is accepted all
-/// the same, and `Claims.idKeyDigest` is left for the caller to pin. `nonce`
-/// and `measurement` are exact matches when present. `minimumTcb` compares
-/// each SVN byte of `CURRENT_TCB` with the same byte of the floor; the floor
-/// must use the report's CPU-family layout.
+/// `reportKey` is the key the report must verify under. `idBlock` and `idAuth`
+/// are the launch ID block and its authentication structure the guest owner
+/// handed to `SNP_LAUNCH_FINISH`; the report carries only their digests, so
+/// the verifier holds them and `verify` checks them against the report.
+/// Without them `requireIdBlock` refuses the report; with `requireIdBlock`
+/// false a report launched with an ID block is accepted all the same, and
+/// `Claims.idKeyDigest` is left for the caller to pin. `nonce` and
+/// `measurement` are exact matches when present. `minimumTcb` compares each
+/// SVN byte of `REPORTED_TCB`, the TCB the VCEK is derived for and
+/// `verifyCertificateChain` binds, with the same byte of the floor; the floor
+/// must use the report's CPU-family layout. `CURRENT_TCB` is not checked: it
+/// can run ahead of the TCB the key proves.
 pub type Policy = {
-    pub mut reportKey Bytes
-    pub mut verifier tee.SignatureVerifier?
+    pub mut reportKey ReportKey
     pub mut idBlock Bytes?
     pub mut idAuth Bytes?
     pub mut nonce Bytes?
@@ -30,12 +35,10 @@ pub type Policy = {
 }
 
 /// Pins the report key and the launch ID evidence, expects REPORT_DATA and
-/// the measurement, and refuses debugging and SMT. `verifier` is left for the
-/// caller to set.
+/// the measurement, and refuses debugging and SMT.
 pub pure fn Policy.production(reportKey: Bytes, idBlock: Bytes, idAuth: Bytes, reportData: Bytes, measurement: Bytes) -> Policy {
     Policy {
-        reportKey: reportKey
-        verifier: None
+        reportKey: ReportKey.Pinned(reportKey)
         idBlock: Some(idBlock)
         idAuth: Some(idAuth)
         nonce: Some(reportData)
@@ -45,6 +48,23 @@ pub pure fn Policy.production(reportKey: Bytes, idBlock: Bytes, idAuth: Bytes, r
         vmpl: None
         minimumTcb: None
         requireIdBlock: true
+    }
+}
+
+/// Verifies under a certified key, expects REPORT_DATA and the measurement,
+/// and refuses debugging and SMT; launch ID evidence is not required.
+pub pure fn Policy.endorsed(key: CertifiedKey, reportData: Bytes, measurement: Bytes) -> Policy {
+    Policy {
+        reportKey: ReportKey.Certified(key)
+        idBlock: None
+        idAuth: None
+        nonce: Some(reportData)
+        measurement: Some(measurement)
+        allowDebug: false
+        allowSmt: false
+        vmpl: None
+        minimumTcb: None
+        requireIdBlock: false
     }
 }
 
@@ -81,8 +101,8 @@ pure fn checkPolicy(report: &Report, policy: &Policy) -> Result[Void, VerifyErro
     }
     match policy.minimumTcb {
         Some(floor) -> {
-            if !tcbMeetsFloor(report.currentTcb.raw, floor) {
-                fail rejected("CURRENT_TCB is below the required floor")
+            if !tcbMeetsFloor(report.reportedTcb.raw, floor) {
+                fail rejected("REPORTED_TCB is below the required floor")
             }
         }
         None -> {}

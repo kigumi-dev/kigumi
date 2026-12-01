@@ -1,19 +1,18 @@
 // Arm CCA Realm attestation evidence verification.
 //
-// `verify` keeps the same split as the SNP surface: the token signatures are
-// established here (ES256) or by the policy's `tee.SignatureVerifier`, the
-// platform-to-realm binding is checked here because it is part of the
-// evidence's integrity, and `Policy` is business policy over the resulting
-// claims. A realm token that is not bound to a verified platform token is
-// never reported as verified: the RAK is self-asserted inside the realm
-// token, so the platform binding is what makes it trustworthy.
+// `verify` keeps the same split as the SNP surface: the token signatures
+// (ES256 and ES384) and the platform-to-realm binding are checked here because
+// they are the evidence's integrity, and `Policy` is business policy over the
+// resulting claims. A realm token that is not bound to a verified platform
+// token is never reported as verified: the RAK is self-asserted inside the
+// realm token, so the platform binding is what makes it trustworthy.
 fn verifyParsed(collection: Collection, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let claims = summarize(&collection.realm.claims)
     match checkClaimsProfile(&collection.realm.claims) {
         Ok(_) -> {}
         Err(error) -> fail ccaFailure(error)
     }
-    match verifyToken(&collection.realm, &policy.verifier) {
+    match verifyToken(&collection.realm) {
         Ok(_) -> {}
         Err(error) -> fail ccaFailure(error)
     }
@@ -25,7 +24,7 @@ fn verifyParsed(collection: Collection, policy: &Policy) -> Result[VerificationR
         Ok(_) -> {}
         Err(error) -> fail ccaFailure(error)
     }
-    match verifyCoseSign1(&platform.cose, &policy.platformKey, &policy.verifier) {
+    match verifyCoseSign1(&platform.cose, &policy.platformKey) {
         Ok(_) -> {}
         Err(error) -> fail ccaFailure(error)
     }

@@ -52,6 +52,7 @@ fn verified(r: sgx.VerificationResult) -> String {
 fn root(c: &x509.Certificate) -> String {
     let key = match &c.publicKey {
         x509.PublicKey.EcP256(_) -> "p256"
+        x509.PublicKey.EcP384(_) -> "p384"
         x509.PublicKey.Rsa(_) -> "rsa"
     }
     let selfSigned = match c.verifySignedBy(c) {

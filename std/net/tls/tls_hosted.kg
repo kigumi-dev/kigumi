@@ -885,6 +885,7 @@ async fn Session.runHandshake(mut self, config: Config) -> Result[Void, Error] {
             let public = match leaf.publicKey {
                 x509.PublicKey.EcP256(bytes) -> bytes
                 x509.PublicKey.Rsa(_) -> fail Error.Unsupported("an RSA client key is not implemented")
+                x509.PublicKey.EcP384(_) -> fail Error.Unsupported("a P-384 client key is not implemented")
             }
             let expectedPublic = match p256.publicKey(keyBytes) {
                 Ok(value) -> value

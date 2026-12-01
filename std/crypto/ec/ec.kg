@@ -1,0 +1,74 @@
+// Prime-order short-Weierstrass curves with a = -3: the group law, the SEC1
+// codec, ECDH and ECDSA shared by `std/crypto/p256` and `std/crypto/p384`.
+//
+// A curve package supplies its limb type `E` (`Limbs`) and a modulus type
+// `F` (`Field[E]`) with Montgomery arithmetic on `E`; everything above the
+// field is written once here. The groups have cofactor 1, so a point that
+// decodes on the curve is in the group and only infinity and off-curve points
+// are rejected.
+//
+// Scalar multiplication runs `E.bits()` double-and-add steps with masked
+// selects, and point addition resolves infinity, equal and opposite operands
+// through masks, so no coordinate or scalar bit steers a branch. Only the
+// native backend turns that into a timing guarantee.
+/// A fixed-width unsigned integer of `bits()` bits, read and written as
+/// `size()` big-endian bytes.
+pub interface Limbs {
+    pure fn zero() -> Self
+    pure fn bits() -> usize
+    pure fn size() -> usize
+    pure fn isZeroMask(self) -> u64
+    pure fn equals(self, other: Self) -> Bool
+    pure fn select(mask: u64, a: Self, b: Self) -> Self
+    pure fn bit(self, pos: usize) -> u64
+    pure fn read(b: Bytes, off: usize) -> Self
+    pure fn write(self, out: &mut Array[u8])
+}
+
+/// Arithmetic modulo an odd prime m on values below m. `mul`, `one` and `inv`
+/// work in Montgomery form; `reduce` assumes m > 2^(bits - 1), so one
+/// subtraction brings any `E` below m.
+pub interface Field[E] {
+    pure fn add(self, a: E, b: E) -> E
+    pure fn sub(self, a: E, b: E) -> E
+    pure fn mul(self, a: E, b: E) -> E
+    pure fn one(self) -> E
+    pure fn toMont(self, x: E) -> E
+    pure fn fromMont(self, x: E) -> E
+    pure fn inv(self, a: E) -> E
+    pure fn below(self, x: E) -> Bool
+    pure fn reduce(self, x: E) -> E
+}
+
+/// y^2 = x^3 - 3x + b over the field `p`, with base point `g` of prime order
+/// `n`. `b` and `g` are held in Montgomery form.
+pub type Curve[E, F] = {
+    p F
+    n F
+    b E
+    g Point[E]
+}
+
+/// The curve with coefficient `b` and base point (gx, gy), all in normal form.
+pub pure fn Curve.new[E: Limbs + Copy, F: Field[E] + Copy](p: F, n: F, b: E, gx: E, gy: E) -> Curve[E, F] {
+    Curve {
+        p: p
+        n: n
+        b: p.toMont(b)
+        g: Point {
+            x: p.toMont(gx)
+            y: p.toMont(gy)
+            z: p.one()
+        }
+    }
+}
+
+/// One when 0 < v < n.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].validScalar(self, v: E) -> Bool {
+    self.n.below(v) && v.isZeroMask() == 0
+}
+
+/// A big-endian digest of exactly `E.size()` bytes as a scalar mod n.
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].digestScalar(self, digest: Bytes) -> E {
+    self.n.reduce(E.read(digest, 0))
+}

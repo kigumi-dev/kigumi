@@ -4,56 +4,17 @@
 // The RSA-PSS salt length is pinned to the digest length, as RFC 8446
 // requires for rsa_pss_rsae_sha256; ECDSA signatures arrive as DER
 // `ECDSA-Sig-Value` and are widened to the fixed r||s form `p256` takes.
-import asn1 from std/crypto/asn1
 import p256 from std/crypto/p256
 import rsa from std/crypto/rsa
 import sha256 from std/crypto/sha256
 import x509 from std/crypto/x509
 
-pure fn derScalar(e: asn1.Element) -> Result[Bytes, Error] {
-    if !(e.tagClass is asn1.TagClass.Universal) || e.tag != 2 || e.constructed {
-        fail Error.BadSignature
-    }
-    let raw = match e.uintBytes() {
-        Ok(value) -> value
-        Err(_) -> fail Error.BadSignature
-    }
-    if raw.len() > 32 {
-        fail Error.BadSignature
-    }
-    let mut out = Array.empty[u8]()
-    let mut pad = 32 - raw.len()
-    for pad > 0 {
-        out.push(0)
-        pad = pad - 1
-    }
-    let mut i: usize = 0
-    for i < raw.len() {
-        out.push(raw[i])
-        i = i + 1
-    }
-    freeze(&out)
-}
-
 /// Converts a DER ECDSA-Sig-Value to r || s, each 32 bytes.
 pub pure fn ecdsaDerToFixed(signature: Bytes) -> Result[Bytes, Error] {
-    let element = match asn1.parse(signature) {
-        Ok(value) -> value
+    match p256.signatureFromDer(signature) {
+        Ok(value) -> Ok(value)
         Err(_) -> fail Error.BadSignature
     }
-    if element.totalLen() != signature.len() {
-        fail Error.BadSignature
-    }
-    let fields = match element.children() {
-        Ok(value) -> value
-        Err(_) -> fail Error.BadSignature
-    }
-    if fields.len() != 2 {
-        fail Error.BadSignature
-    }
-    let r = derScalar(fields[0])?
-    let s = derScalar(fields[1])?
-    Ok(r.concat(s))
 }
 
 /// Verifies a CertificateVerify signature over the message built from the
@@ -75,6 +36,7 @@ fn verifyCertificateVerifyFor(leaf: &x509.Certificate, scheme: u16, signature: B
         let key = match leaf.publicKey {
             x509.PublicKey.Rsa(public) -> public
             x509.PublicKey.EcP256(_) -> fail Error.BadSignature
+            x509.PublicKey.EcP384(_) -> fail Error.BadSignature
         }
         let verdict = match rsa.verifyPssSha256(key, message, signature, rsa.SaltLength.Exact(32)) {
             Ok(value) -> value
@@ -89,6 +51,7 @@ fn verifyCertificateVerifyFor(leaf: &x509.Certificate, scheme: u16, signature: B
         let public = match leaf.publicKey {
             x509.PublicKey.EcP256(bytes) -> bytes
             x509.PublicKey.Rsa(_) -> fail Error.BadSignature
+            x509.PublicKey.EcP384(_) -> fail Error.BadSignature
         }
         let fixed = ecdsaDerToFixed(signature)?
         let verdict = match p256.verify(public, sha256.sum(message), fixed) {

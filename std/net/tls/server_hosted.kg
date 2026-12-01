@@ -210,6 +210,7 @@ async fn Session.runServerHandshake(mut self, config: ServerConfig) -> Result[Vo
     let keyMatches = match leaf.publicKey {
         x509.PublicKey.EcP256(certPublic) -> certPublic.equals(&public)
         x509.PublicKey.Rsa(_) -> fail Error.Unsupported("an RSA server key is not implemented")
+        x509.PublicKey.EcP384(_) -> fail Error.Unsupported("a P-384 server key is not implemented")
     }
     if !keyMatches {
         fail Error.BadCertificate("server key does not match the leaf certificate")

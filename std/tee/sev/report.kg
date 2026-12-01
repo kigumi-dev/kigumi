@@ -6,7 +6,6 @@
 // reserved range is checked instead of being ignored, so a report cannot
 // smuggle data in fields the firmware defines as zero.
 import binary from std/encoding/binary
-import tee from std/tee
 
 pure fn u32At(raw: Bytes, at: usize, field: String) -> Result[u32, Error] {
     binary.u32Le(raw, at) || fail Malformed(field)
@@ -187,12 +186,12 @@ pub pure fn parseReport(raw: Bytes) -> Result[Report, Error] {
 /// SEC1 point of the VCEK or VLEK the report's KEY_INFO names. A report the
 /// firmware chose not to sign (`MASK_CHIP_KEY`) is reported as `Unsigned`
 /// rather than being accepted.
-pub fn verifyReportSignature(report: &Report, reportKey: Bytes, verifier: &tee.SignatureVerifier?) -> Result[Void, Error] {
+pub pure fn verifyReportSignature(report: &Report, reportKey: Bytes) -> Result[Void, Error] {
     if report.keyInfo.maskChipKey() || report.keyInfo.signingKey() == 7 {
         fail Unsigned
     }
     if reportKey.len() != 97 || reportKey[0] != 4 {
         fail Malformed("report key")
     }
-    verifySignature(verifier, reportKey, report.signed, &report.signature, "report signature")
+    verifySignature(reportKey, report.signed, &report.signature, "report signature")
 }

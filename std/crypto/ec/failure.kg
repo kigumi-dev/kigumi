@@ -1,0 +1,30 @@
+/// Why a curve operation was refused.
+pub type Failure =
+    | BadScalarSize
+    | BadDigestSize
+    | BadSignatureSize
+    | BadSignatureEncoding
+    | BadPublicKeySize
+    | BadPublicKey
+    | BadPrivateKey
+    | NotOnCurve
+    | Infinity
+    | DegenerateSignature
+    | NonceOutOfRange
+
+/// The refusal as `curve` reports it, for scalars of `size` bytes.
+pub fn Failure.describe(self, curve: String, size: usize) -> String {
+    match self {
+        BadScalarSize -> "${curve}: scalar must be ${size} bytes"
+        BadDigestSize -> "${curve}: digest must be ${size} bytes"
+        BadSignatureSize -> "${curve}: signature must be ${2 * size} bytes"
+        BadSignatureEncoding -> "${curve}: invalid DER signature"
+        BadPublicKeySize -> "${curve}: public key must be ${2 * size + 1} bytes"
+        BadPublicKey -> "${curve}: invalid public key encoding"
+        BadPrivateKey -> "${curve}: private key must be in [1, n)"
+        NotOnCurve -> "${curve}: point is not on the curve"
+        Infinity -> "${curve}: point at infinity"
+        DegenerateSignature -> "${curve}: degenerate signature"
+        NonceOutOfRange -> "${curve}: no nonce in range"
+    }
+}

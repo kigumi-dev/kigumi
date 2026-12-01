@@ -1,0 +1,70 @@
+// RFC 6979 deterministic ECDSA nonces over HMAC with a digest as wide as the
+// scalar field, so bits2int is a plain read and one HMAC output is one
+// candidate.
+//
+// K and V are seeded from the private key and the reduced digest; each
+// candidate is another HMAC of V. `skip` returns a later candidate, so
+// signing retries after r or s is zero without ever using randomness.
+import hash from std/crypto/hash
+import hmac from std/crypto/hmac
+import secret from std/secret
+
+/// HMAC of `data` under secret `key`. The nonce candidate leaves the secret
+/// domain at the scalar boundary below; the curve arithmetic itself keeps its
+/// plain limb representation.
+fn hmacBytes[D: hash.SecretDigest](key: &secret.SecretBuffer, data: Bytes) -> Bytes {
+    let tag = hmac.sum[D](key, &secret.SecretBuffer.fromBytes(data))
+    unsafe {
+        tag.declassify()
+    }
+}
+
+pure fn appendBytes(out: &mut Array[u8], b: Bytes) {
+    let mut i: usize = 0
+    for i < b.len() {
+        out.push(b[i])
+        i = i + 1
+    }
+}
+
+/// The `skip`-th valid nonce for the secret `d` over `digest`.
+fn Curve[E: Limbs + Copy, F: Field[E] + Copy].deterministicNonce[D: hash.SecretDigest](self, d: Bytes, digest: Bytes, skip: usize) -> Result[E, Failure] {
+    let size = E.size()
+    let h = bytesOf(self.digestScalar(digest))
+    let mut v = Bytes.fill(1, size)
+    let mut k = secret.SecretBuffer.fromBytes(Bytes.zeros(size))
+    let mut round: usize = 0
+    for round < 2 {
+        let mut buf = Array.empty[u8]()
+        appendBytes(&mut buf, v)
+        buf.push(if round == 0 {
+            0
+        } else {
+            1
+        })
+        appendBytes(&mut buf, d)
+        appendBytes(&mut buf, h)
+        k = secret.SecretBuffer.fromBytes(hmacBytes[D](&k, Bytes.fromArray(&buf)))
+        v = hmacBytes[D](&k, v)
+        round = round + 1
+    }
+    let mut found: usize = 0
+    let mut attempt: usize = 0
+    for attempt < 1000 {
+        v = hmacBytes[D](&k, v)
+        let cand = E.read(v, 0)
+        if self.validScalar(cand) {
+            if found == skip {
+                return Ok(cand)
+            }
+            found = found + 1
+        }
+        let mut buf = Array.empty[u8]()
+        appendBytes(&mut buf, v)
+        buf.push(0)
+        k = secret.SecretBuffer.fromBytes(hmacBytes[D](&k, Bytes.fromArray(&buf)))
+        v = hmacBytes[D](&k, v)
+        attempt = attempt + 1
+    }
+    Err(Failure.NonceOutOfRange)
+}

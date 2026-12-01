@@ -48,10 +48,13 @@ type teeVector struct {
 	Rim             string         `json:"rim"`
 	Rems            []string       `json:"rems"`
 	ReportKey       string         `json:"reportKey"`
-	Signatures      []teeSignature `json:"signatures"`
+	Measurement     string         `json:"measurement"`
+	Options         []string       `json:"options"`
 	Quote           string         `json:"quote"`
 	Anchors         string         `json:"anchors"`
 	Now             int64          `json:"now"`
+	MinTcb          uint64         `json:"minTcb"`
+	Report2         string         `json:"report2"`
 	ReportData      string         `json:"reportData"`
 	Collateral      *teeCollateral `json:"collateral"`
 	Accept          string         `json:"accept"`
@@ -78,12 +81,6 @@ func (v *teeVector) blobRefs() []string {
 		refs = append(refs, c.TcbInfo, c.TcbChain, c.QeIdentity, c.QeChain, c.PckCrl, c.RootCrl)
 	}
 	return refs
-}
-
-type teeSignature struct {
-	Key       string `json:"key"`
-	Digest    string `json:"digest"`
-	Signature string `json:"signature"`
 }
 
 func loadTeeCorpus(t *testing.T, p *teePlatform) *teeManifest {

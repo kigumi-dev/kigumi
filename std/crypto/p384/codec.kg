@@ -1,0 +1,25 @@
+// Big-endian byte encoding for 384-bit values: on the wire P-384 values are
+// 48 bytes big-endian, so `read` takes the last limb from the first byte.
+import ec from std/crypto/ec
+
+/// Reads the 48 big-endian bytes at `off`; the caller checks the length.
+pure fn U384.read(b: Bytes, off: usize) -> U384 {
+    U384 {
+        l0: ec.readWord(b, off + 40)
+        l1: ec.readWord(b, off + 32)
+        l2: ec.readWord(b, off + 24)
+        l3: ec.readWord(b, off + 16)
+        l4: ec.readWord(b, off + 8)
+        l5: ec.readWord(b, off)
+    }
+}
+
+/// Appends the 48 big-endian bytes of the value.
+pure fn U384.write(self, out: &mut Array[u8]) {
+    ec.writeWord(out, self.l5)
+    ec.writeWord(out, self.l4)
+    ec.writeWord(out, self.l3)
+    ec.writeWord(out, self.l2)
+    ec.writeWord(out, self.l1)
+    ec.writeWord(out, self.l0)
+}

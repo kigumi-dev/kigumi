@@ -8,10 +8,10 @@
 /// 0xACD1.
 ///
 /// Parsing establishes structure only. `verifyCoseSign1` and `verifyToken`
-/// are the signature boundary: ES256 is checked with `std/crypto`, ES384 and
-/// ES512 only through a caller-supplied `tee.SignatureVerifier`, and without one
-/// they fail with `UnsupportedAlgorithm` instead of being accepted without a
-/// signature check.
+/// are the signature boundary: ES256 and ES384 are checked with
+/// `std/crypto/p256` and `std/crypto/p384`; ES512 fails with
+/// `UnsupportedAlgorithm` instead of being accepted without a signature
+/// check.
 import sha256 from std/crypto/sha256
 import sha512 from std/crypto/sha512
 

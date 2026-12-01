@@ -1,5 +1,6 @@
-// EMSA-PSS-VERIFY with SHA-256 and MGF1-SHA-256 (RFC 8017 §9.1.2).
-import sha256 from std/crypto/sha256
+// EMSA-PSS-VERIFY (RFC 8017 §9.1.2) with MGF1 over the same hash as the
+// message digest.
+import hash from std/crypto/hash
 import subtle from std/crypto/subtle
 import binary from std/encoding/binary
 
@@ -10,10 +11,8 @@ pub type SaltLength =
     | Auto
     | Exact(usize)
 
-const hLen: usize = 32
-
-/// MGF1 with SHA-256 over `seed`, producing `length` octets.
-pure fn mgf1(seed: Bytes, length: usize) -> Bytes {
+/// MGF1 over `D` from `seed`, producing `length` octets.
+pure fn mgf1[D: hash.Digest](seed: Bytes, length: usize) -> Bytes {
     let mut out = Array.empty[u8]()
     let mut counter: u32 = 0
     for out.len() < length {
@@ -24,7 +23,7 @@ pure fn mgf1(seed: Bytes, length: usize) -> Bytes {
             i = i + 1
         }
         binary.putU32Be(&mut input, counter)
-        let block = sha256.sum(Bytes.fromArray(&input))
+        let block = hash.sum[D](Bytes.fromArray(&input))
         let mut j: usize = 0
         for j < block.len() && out.len() < length {
             out.push(block[j])
@@ -46,9 +45,10 @@ pure noalloc fn lowBitsMask(keep: usize) -> u8 {
     m
 }
 
-/// Whether `em` is a valid PSS encoding of `digest` for a modulus of
-/// `modBits` bits.
-pure fn emsaPssVerify(modBits: usize, em: Bytes, digest: Bytes, saltLength: SaltLength) -> Bool {
+/// Whether `em` is a valid PSS encoding of the `D` digest `digest` for a
+/// modulus of `modBits` bits.
+pure fn emsaPssVerify[D: hash.Digest](modBits: usize, em: Bytes, digest: Bytes, saltLength: SaltLength) -> Bool {
+    let hLen = D.size()
     if digest.len() != hLen || modBits < 2 {
         return false
     }
@@ -86,7 +86,7 @@ pure fn emsaPssVerify(modBits: usize, em: Bytes, digest: Bytes, saltLength: Salt
     if (masked[0] & ~lowMask) != 0 {
         return false
     }
-    let maskBytes = mgf1(h, dbLen)
+    let maskBytes = mgf1[D](h, dbLen)
     let mut db = Array.empty[u8]()
     let mut i: usize = 0
     for i < dbLen {
@@ -126,7 +126,7 @@ pure fn emsaPssVerify(modBits: usize, em: Bytes, digest: Bytes, saltLength: Salt
         salt.push(db[k])
         k = k + 1
     }
-    let mut hasher = sha256.Hasher.new()
+    let mut hasher = D.new()
     hasher.update(Bytes.zeros(8))
     hasher.update(digest)
     hasher.update(Bytes.fromArray(&salt))

@@ -48,14 +48,22 @@ fn keyKind(key: x509.PublicKey) -> String {
     match key {
         x509.PublicKey.Rsa(_) -> "rsa"
         x509.PublicKey.EcP256(_) -> "ec-p256"
+        x509.PublicKey.EcP384(_) -> "ec-p384"
+    }
+}
+
+fn hashKind(hash: x509.HashAlgorithm) -> String {
+    match hash {
+        x509.HashAlgorithm.Sha256 -> "sha256"
+        x509.HashAlgorithm.Sha384 -> "sha384"
     }
 }
 
 fn signatureKind(algorithm: x509.SignatureAlgorithm) -> String {
     match algorithm {
         x509.SignatureAlgorithm.Sha256WithRsa -> "sha256-rsa"
-        x509.SignatureAlgorithm.RsaPssSha256 -> "rsa-pss-sha256"
-        x509.SignatureAlgorithm.EcdsaSha256 -> "ecdsa-sha256"
+        x509.SignatureAlgorithm.RsaPss(hash) -> "rsa-pss-${hashKind(hash)}"
+        x509.SignatureAlgorithm.Ecdsa(hash) -> "ecdsa-${hashKind(hash)}"
     }
 }
 

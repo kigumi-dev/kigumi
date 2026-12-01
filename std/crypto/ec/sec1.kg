@@ -1,0 +1,84 @@
+// SEC1 encodings: uncompressed points 0x04 || X || Y and fixed-width
+// big-endian scalars of `E.size()` bytes.
+/// A secret scalar of exactly `E.size()` bytes in [1, n).
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].secretScalar(self, secret: Bytes) -> Result[E, Failure] {
+    if secret.len() != E.size() {
+        return Err(Failure.BadScalarSize)
+    }
+    let d = E.read(secret, 0)
+    if !self.validScalar(d) {
+        return Err(Failure.BadPrivateKey)
+    }
+    Ok(d)
+}
+
+/// The point an uncompressed SEC1 key encodes, in Montgomery form.
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].decodePublic(self, public: Bytes) -> Result[Point[E], Failure] {
+    if public.len() == 1 && public[0] == 0 {
+        return Err(Failure.Infinity)
+    }
+    let size = E.size()
+    if public.len() != 2 * size + 1 {
+        return Err(Failure.BadPublicKeySize)
+    }
+    if public[0] != 4 {
+        return Err(Failure.BadPublicKey)
+    }
+    let x = E.read(public, 1)
+    let y = E.read(public, 1 + size)
+    let f = self.p
+    if !f.below(x) || !f.below(y) {
+        return Err(Failure.BadPublicKey)
+    }
+    if !self.onCurve(x, y) {
+        return Err(Failure.NotOnCurve)
+    }
+    Ok(Point {
+        x: f.toMont(x)
+        y: f.toMont(y)
+        z: f.one()
+    })
+}
+
+/// The uncompressed SEC1 encoding of a finite point.
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].encodePoint(self, p: Point[E]) -> Bytes {
+    let (x, y) = affinePoint(self.p, p)
+    let mut out = Array.empty[u8]()
+    out.push(4)
+    x.write(&mut out)
+    y.write(&mut out)
+    Bytes.fromArray(&out)
+}
+
+/// The big-endian bytes of a value.
+pure fn bytesOf[E: Limbs + Copy](v: E) -> Bytes {
+    let mut out = Array.empty[u8]()
+    v.write(&mut out)
+    Bytes.fromArray(&out)
+}
+
+/// The SEC1 public key for a secret scalar.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].publicKey(self, secret: Bytes) -> Result[Bytes, Failure] {
+    let d = self.secretScalar(secret)?
+    Ok(self.encodePoint(mulPoint(self.p, d, self.g)))
+}
+
+/// Whether `public` is a valid uncompressed SEC1 point on the curve.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].isValidPublicKey(self, public: Bytes) -> Bool {
+    match self.decodePublic(public) {
+        Ok(_) -> true
+        Err(_) -> false
+    }
+}
+
+/// The ECDH shared secret: the X coordinate of `secret * peerPublic`.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].sharedSecret(self, secret: Bytes, peerPublic: Bytes) -> Result[Bytes, Failure] {
+    let d = self.secretScalar(secret)?
+    let q = self.decodePublic(peerPublic)?
+    let shared = mulPoint(self.p, d, q)
+    if shared.z.isZeroMask() != 0 {
+        return Err(Failure.Infinity)
+    }
+    let (affineX, _) = affinePoint(self.p, shared)
+    Ok(bytesOf(affineX))
+}

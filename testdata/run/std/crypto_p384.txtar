@@ -1,0 +1,81 @@
+-- src --
+import p384 from std/crypto/p384
+import sha512 from std/crypto/sha512
+import hex from std/encoding/hex
+import secret from std/secret
+
+fn show(b: Bytes) -> String {
+    hex.encode(b)
+}
+
+fn outcome(result: Result[Bool, p384.Error]) -> String {
+    match result {
+        Ok(value) -> "${value}"
+        Err(err) -> err.message()
+    }
+}
+
+fn main() -> Void! {
+    // RFC 6979 appendix A.2.6, NIST P-384 with SHA-384.
+    let d = hex.decode("6B9D3DAD2E1B8C1C05B19875B6659F4DE23C3B667BF297BA9AA47740787137D896D5724E4C70A825F872C9EA60D2EDF5")?
+    let pubKey = p384.publicKey(d)?
+    print "public ${show(pubKey)}"
+    print "valid-key ${p384.isValidPublicKey(pubKey)}"
+    let signed = p384.signMessage(&secret.SecretBuffer.fromBytes(d), b"sample")?
+    print "sig-sample ${show(signed)}"
+    print "verify-sample ${outcome(p384.verifyMessage(pubKey, b"sample", signed))}"
+    print "verify-tampered ${outcome(p384.verifyMessage(pubKey, b"sampl3", signed))}"
+
+    // The same signature as a DER ECDSA-Sig-Value, checked over the prehashed digest.
+    let r = "94EDBB92A5ECB8AAD4736E56C691916B3F88140666CE9FA73D64C4EA95AD133C81A648152E44ACF96E36DD1E80FABE46"
+    let s = "99EF4AEB15F178CEA1FE40DB2603138F130E740A19624526203B6351D0A3A94FA329C145786E679E7B82C71A38628AC8"
+    let der = hex.decode("3066023100${r}023100${s}")?
+    let fixed = p384.signatureFromDer(der)?
+    print "der-matches ${fixed.equals(&signed)}"
+    print "verify-digest ${outcome(p384.verify(pubKey, sha512.sum384(b"sample"), fixed))}"
+
+    // Wycheproof ecdh_secp384r1_ecpoint_test tcId 1.
+    let shared = p384.sharedSecret(hex.decode("766e61425b2da9f846c09fc3564b93a6f8603b7392c785165bf20da948c49fd1fb1dee4edd64356b9f21c588b75dfd81")?, hex.decode("04790a6e059ef9a5940163183d4a7809135d29791643fc43a2f17ee8bf677ab84f791b64a6be15969ffa012dd9185d8796d9b954baa8a75e82df711b3b56eadff6b0f668c3b26b4b1aeb308a1fcc1c680d329a6705025f1c98a0b5e5bfcb163caa")?)?
+    print "ecdh ${show(shared)}"
+
+    // Refusals that need no curve arithmetic.
+    print "short-digest ${outcome(p384.verify(pubKey, sha512.sum(b"sample"), signed))}"
+    print "short-signature ${outcome(p384.verifyMessage(pubKey, b"sample", Bytes.zeros(64)))}"
+    print "zero-r ${outcome(p384.verifyMessage(pubKey, b"sample", Bytes.zeros(96)))}"
+    print "infinity ${outcome(p384.verifyMessage(Bytes.zeros(1), b"sample", signed))}"
+    print "compressed ${outcome(p384.verifyMessage(Bytes.zeros(49), b"sample", signed))}"
+    match p384.signatureFromDer(hex.decode("3006020100020100")?) {
+        Ok(value) -> print "der-zero ${show(value).len()}"
+        Err(err) -> print "der-zero ${err.message()}"
+    }
+    match p384.signatureFromDer(der.concat(Bytes.zeros(1))) {
+        Ok(_) -> print "der-trailing accepted"
+        Err(err) -> print "der-trailing ${err.message()}"
+    }
+    match p384.publicKey(Bytes.zeros(48)) {
+        Ok(_) -> print "zero-secret accepted"
+        Err(err) -> print "zero-secret ${err.message()}"
+    }
+    match p384.publicKey(Bytes.zeros(32)) {
+        Ok(_) -> print "short-secret accepted"
+        Err(err) -> print "short-secret ${err.message()}"
+    }
+}
+-- stdout --
+public 04ec3a4e415b4e19a4568618029f427fa5da9a8bc4ae92e02e06aae5286b300c64def8f0ea9055866064a254515480bc138015d9b72d7d57244ea8ef9ac0c621896708a59367f9dfb9f54ca84b3f1c9db1288b231c3ae0d4fe7344fd2533264720
+valid-key true
+sig-sample 94edbb92a5ecb8aad4736e56c691916b3f88140666ce9fa73d64c4ea95ad133c81a648152e44acf96e36dd1e80fabe4699ef4aeb15f178cea1fe40db2603138f130e740a19624526203b6351d0a3a94fa329c145786e679e7b82c71a38628ac8
+verify-sample true
+verify-tampered false
+der-matches true
+verify-digest true
+ecdh 6461defb95d996b24296f5a1832b34db05ed031114fbe7d98d098f93859866e4de1e229da71fef0c77fe49b249190135
+short-digest p384: digest must be 48 bytes
+short-signature p384: signature must be 96 bytes
+zero-r false
+infinity p384: point at infinity
+compressed p384: public key must be 97 bytes
+der-zero 192
+der-trailing p384: invalid DER signature
+zero-secret p384: private key must be in [1, n)
+short-secret p384: scalar must be 48 bytes

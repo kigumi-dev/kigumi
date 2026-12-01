@@ -21,6 +21,18 @@ pure fn decodePem(pem: Bytes, what: String) -> Result[String, Error] {
     }
 }
 
+/// Intel's PCK chain and root are ECDSA P-256 throughout, so any other key is
+/// refused as unsupported rather than verified on another curve.
+pure fn requireP256(certificates: &Array[x509.Certificate], what: String) -> Result[Void, Error] {
+    for cert in certificates {
+        match cert.publicKey {
+            x509.PublicKey.EcP256(_) -> {}
+            _ -> fail failure(UnsupportedAlgorithm, "${what} key is not P-256")
+        }
+    }
+    Ok(())
+}
+
 /// Parses every CERTIFICATE block of a PEM chain. The input must contain at
 /// least one certificate; a P-384 certificate anywhere is refused rather than
 /// silently skipped.
@@ -36,6 +48,7 @@ pub fn parseChain(pem: Bytes) -> Result[Chain, Error] {
     if certificates.len() == 0 {
         fail failure(BadPckChain, "PCK chain has no certificate")
     }
+    requireP256(&certificates, "PCK certificate")?
     Ok(Chain { certificates: certificates })
 }
 
@@ -53,6 +66,7 @@ pub fn parseAnchors(pem: String) -> Result[Array[x509.Certificate], Error] {
     if certificates.len() == 0 {
         fail failure(MissingTrustAnchor, "trust anchor set has no certificate")
     }
+    requireP256(&certificates, "trust anchor")?
     Ok(certificates)
 }
 
@@ -65,7 +79,7 @@ pub pure fn Chain.leafPublicKey(self) -> Result[Bytes, Error] {
     let leaf = &self.certificates[0]
     match &leaf.publicKey {
         x509.PublicKey.EcP256(value) -> Ok(value)
-        x509.PublicKey.Rsa(_) -> fail failure(UnsupportedAlgorithm, "PCK leaf key is not P-256")
+        _ -> fail failure(UnsupportedAlgorithm, "PCK leaf key is not P-256")
     }
 }
 

@@ -1,0 +1,45 @@
+// The DER `ECDSA-Sig-Value` (SEC 1 §C.5, RFC 3279 §2.2.3): a SEQUENCE of two
+// non-negative INTEGERs, strictly DER-encoded with no trailing bytes.
+import asn1 from std/crypto/asn1
+
+pure fn fixedScalar(e: asn1.Element, size: usize, out: &mut Array[u8]) -> Result[Void, Failure] {
+    let raw = match e.uintBytes() {
+        Ok(value) -> value
+        Err(_) -> return Err(Failure.BadSignatureEncoding)
+    }
+    if raw.len() > size {
+        return Err(Failure.BadSignatureEncoding)
+    }
+    let mut pad = size - raw.len()
+    for pad > 0 {
+        out.push(0)
+        pad = pad - 1
+    }
+    for byte in raw {
+        out.push(byte)
+    }
+    Ok(())
+}
+
+/// The fixed-width r || s of a DER signature, each `E.size()` bytes. An
+/// integer wider than that is refused rather than reduced.
+pub pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].signatureFromDer(self, der: Bytes) -> Result[Bytes, Failure] {
+    let element = match asn1.parse(der) {
+        Ok(value) -> value
+        Err(_) -> return Err(Failure.BadSignatureEncoding)
+    }
+    if element.totalLen() != der.len() || !(element.tagClass is asn1.TagClass.Universal) || element.tag != 16 || !element.constructed {
+        return Err(Failure.BadSignatureEncoding)
+    }
+    let fields = match element.children() {
+        Ok(value) -> value
+        Err(_) -> return Err(Failure.BadSignatureEncoding)
+    }
+    if fields.len() != 2 {
+        return Err(Failure.BadSignatureEncoding)
+    }
+    let mut out = Array.empty[u8]()
+    fixedScalar(fields[0], E.size(), &mut out)?
+    fixedScalar(fields[1], E.size(), &mut out)?
+    Ok(Bytes.fromArray(&out))
+}

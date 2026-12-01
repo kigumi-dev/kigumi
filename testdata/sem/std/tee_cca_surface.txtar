@@ -2,17 +2,16 @@
 stage: driver
 -- src --
 import cca from std/tee/cca
-import tee from std/tee
 
 fn pinned() {
     let verify: fn(Bytes, &cca.Policy) -> Result[cca.VerificationResult, cca.VerifyError] = cca.verify
     let verifyEvidence: fn(&cca.Evidence, &cca.Policy) -> Result[cca.VerificationResult, cca.VerifyError] = cca.verifyEvidence
     let production: fn(cca.CoseKey, Bytes, Bytes, Array[Bytes]) -> cca.Policy = cca.Policy.production
-    let verifier: fn(escaping fn(tee.SignatureAlgorithm, Bytes, Bytes, Bytes) -> Result[Bool, String]) -> tee.SignatureVerifier = tee.SignatureVerifier.of
+    let sign1: fn(&cca.CoseSign1, &cca.CoseKey) -> Result[Void, cca.Error] = cca.verifyCoseSign1
     let _ = verify
     let _ = verifyEvidence
     let _ = production
-    let _ = verifier
+    let _ = sign1
 }
 
 fn describe(result: &cca.VerificationResult, error: &cca.VerifyError, token: &cca.Token) -> String {

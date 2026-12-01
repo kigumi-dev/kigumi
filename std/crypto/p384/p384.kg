@@ -1,0 +1,90 @@
+// P-384 (secp384r1, NIST P-384): ECDSA verification and signing, and ECDH,
+// in pure Kigumi.
+//
+// Encodings are 48-byte big-endian for scalars, coordinates and digests, and
+// SEC1 uncompressed (0x04 || X || Y, 97 bytes) for public keys. Signatures
+// are r || s (96 bytes); `signatureFromDer` converts a DER `ECDSA-Sig-Value`.
+// ECDSA takes a prehashed 48-byte digest; `signMessage` / `verifyMessage`
+// hash with SHA-384 first.
+//
+// This package is the P-384 field: six-limb Montgomery arithmetic for the
+// base field and the scalar group. The group law, the codec, ECDH, ECDSA and
+// RFC 6979 are `std/crypto/ec`, shared with P-256. The limb arithmetic
+// allocates nothing; encoding allocates the output bytes.
+import ec from std/crypto/ec
+import sha512 from std/crypto/sha512
+import secret from std/secret
+
+/// Bytes of a scalar, coordinate or digest.
+pub const scalarSize: usize = 48
+
+/// Bytes of an uncompressed public key.
+pub const publicKeySize: usize = 97
+
+/// Bytes of an ECDSA signature, r || s.
+pub const signatureSize: usize = 96
+
+/// Why a P-384 call was refused.
+pub type Error = {
+    pub failure ec.Failure
+}
+
+pub fn Error.message(self) -> String {
+    self.failure.describe("p384", scalarSize)
+}
+
+pure fn lift[T](result: Result[T, ec.Failure]) -> Result[T, Error] {
+    match result {
+        Ok(value) -> Ok(value)
+        Err(failure) -> Err(Error { failure: failure })
+    }
+}
+
+pure fn curve() -> ec.Curve[U384, Mod] {
+    ec.Curve.new(modulusP(), modulusN(), curveB(), baseX(), baseY())
+}
+
+/// The SEC1 public key for a 48-byte secret.
+pub pure fn publicKey(secret: Bytes) -> Result[Bytes, Error] {
+    lift(curve().publicKey(secret))
+}
+
+/// Whether `public` is a valid SEC1 P-384 point.
+pub pure fn isValidPublicKey(public: Bytes) -> Bool {
+    curve().isValidPublicKey(public)
+}
+
+/// The ECDH shared secret: the X coordinate of `secret * peerPublic`.
+pub pure fn sharedSecret(secret: Bytes, peerPublic: Bytes) -> Result[Bytes, Error] {
+    lift(curve().sharedSecret(secret, peerPublic))
+}
+
+/// ECDSA over a 48-byte prehashed digest, with an RFC 6979 nonce over
+/// HMAC-SHA-384. The private scalar is a `SecretBuffer`; the signature is
+/// public.
+pub fn sign(secret: &secret.SecretBuffer, digest: Bytes) -> Result[Bytes, Error] {
+    lift(curve().sign[sha512.SecretHasher384](secret, digest))
+}
+
+/// ECDSA verification of a 48-byte prehashed digest.
+///
+/// A well-formed signature that does not match, or whose r or s is outside
+/// [1, n), is `Ok(false)`; only malformed encodings are errors.
+pub pure fn verify(public: Bytes, digest: Bytes, signature: Bytes) -> Result[Bool, Error] {
+    lift(curve().verify(public, digest, signature))
+}
+
+/// ECDSA over the SHA-384 hash of `message`.
+pub fn signMessage(secret: &secret.SecretBuffer, message: Bytes) -> Result[Bytes, Error] {
+    sign(secret, sha512.sum384(message))
+}
+
+/// ECDSA verification over the SHA-384 hash of `message`.
+pub pure fn verifyMessage(public: Bytes, message: Bytes, signature: Bytes) -> Result[Bool, Error] {
+    verify(public, sha512.sum384(message), signature)
+}
+
+/// The r || s form of a DER `ECDSA-Sig-Value`.
+pub pure fn signatureFromDer(der: Bytes) -> Result[Bytes, Error] {
+    lift(curve().signatureFromDer(der))
+}

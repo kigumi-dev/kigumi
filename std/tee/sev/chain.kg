@@ -1,0 +1,68 @@
+// The AMD endorsement chain: ARK (root, pinned) -> ASK or ASVK -> VCEK or
+// VLEK. AMD signs every certificate in it with RSASSA-PSS over SHA-384; the
+// leaf carries the ECDSA P-384 key the firmware signs reports with.
+import asn1 from std/crypto/asn1
+import x509 from std/crypto/x509
+
+pure fn parseCertificate(der: Bytes, what: String) -> Result[x509.Certificate, VerifyError] {
+    match x509.parse(der) {
+        Ok(value) -> Ok(value)
+        Err(error) -> fail badChain("${what}: ${error.message()}")
+    }
+}
+
+pure fn splitCertificates(chain: Bytes) -> Result[Array[x509.Certificate], VerifyError] {
+    let elements = match asn1.parseAll(chain) {
+        Ok(value) -> value
+        Err(error) -> fail badChain(error.message())
+    }
+    let mut certs = Array.empty[x509.Certificate]()
+    for element in elements {
+        let der = chain.slice(element.offset, element.offset + element.totalLen()) || fail badChain("truncated")
+        certs.push(parseCertificate(der, "certificate chain")?)
+    }
+    Ok(certs)
+}
+
+/// Verifies the VCEK or VLEK certificate chain up to the pinned ARK, binds
+/// the leaf to `report`, and returns the certified key for
+/// `ReportKey.Certified`.
+///
+/// `chain` is the leaf certificate followed by the ASK (or ASVK), as
+/// concatenated DER; `anchor` is the ARK in DER, which must be self-signed.
+/// The path is checked with `x509.verifyPath` at `nowMillis`. The leaf's TCB
+/// extensions must equal the report's REPORTED_TCB and, for a VCEK, its hwID
+/// the report's CHIP_ID; otherwise the result is `VcekMismatch`. `verify`
+/// repeats the same binding for every report it checks under the key, so a
+/// cached key never vouches for a report with another chip or TCB.
+pub fn verifyCertificateChain(chain: Bytes, anchor: Bytes, report: &Report, nowMillis: Int) -> Result[CertifiedKey, VerifyError] {
+    if chain.len() == 0 {
+        fail rejected("certificate chain is empty")
+    }
+    if anchor.len() == 0 {
+        fail rejected("trust anchor is empty")
+    }
+    if nowMillis < 0 {
+        fail rejected("negative verification time")
+    }
+    let root = parseCertificate(anchor, "trust anchor")?
+    match root.verifySignedBy(&root) {
+        Ok(_) -> {}
+        Err(error) -> fail badChain("trust anchor is not self-signed: ${error.message()}")
+    }
+    let certs = splitCertificates(chain)?
+    if certs.len() != 2 {
+        fail badChain("expected the endorsement key and its signing key, found ${certs.len()} certificates")
+    }
+    match x509.verifyPath(&Array.of(root), &certs, nowMillis) {
+        Ok(_) -> {}
+        Err(error) -> fail badChain(error.message())
+    }
+    let key = match certs[0].publicKey {
+        x509.PublicKey.EcP384(value) -> value
+        _ -> fail badChain("endorsement key is not ECDSA P-384")
+    }
+    let certified = certifiedKey(&certs[0], key)?
+    bindEndorsement(&certified, report)?
+    Ok(certified)
+}

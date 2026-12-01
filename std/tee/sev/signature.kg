@@ -1,6 +1,7 @@
-// SNP signatures in the form `tee.SignatureVerifier` takes. The wire keeps
-// every P-384 scalar and coordinate little-endian, zero-extended to 72 bytes.
-import tee from std/tee
+// SNP signatures checked with `std/crypto/p384`. The wire keeps every P-384
+// scalar and coordinate little-endian, zero-extended to 72 bytes; they turn
+// big-endian here, once, at the boundary to the curve.
+import p384 from std/crypto/p384
 
 pure fn bigEndian(value: Bytes, size: usize) -> Bytes {
     let mut out = Array.empty[u8]()
@@ -37,15 +38,12 @@ pub pure fn Signature.rs(self) -> Bytes {
 }
 
 /// Checks an ECDSA P-384 / SHA-384 signature over `message` under the SEC1
-/// `key`. A rejected signature is `Forged(what)`.
-pub fn verifySignature(verifier: &tee.SignatureVerifier?, key: Bytes, message: Bytes, signature: &Signature, what: String) -> Result[Void, Error] {
-    let check = match verifier {
-        Some(value) -> value
-        None -> fail Unsupported("ECDSA P-384 without a SignatureVerifier")
-    }
-    match check.verify(tee.SignatureAlgorithm.EcdsaP384Sha384, key, message, signature.rs()) {
+/// `key`. A rejected signature is `Forged(what)`; a key that is not a P-384
+/// point is `Malformed`.
+pub pure fn verifySignature(key: Bytes, message: Bytes, signature: &Signature, what: String) -> Result[Void, Error] {
+    match p384.verifyMessage(key, message, signature.rs()) {
         Ok(true) -> Ok(())
         Ok(false) -> fail Forged(what)
-        Err(why) -> fail Unsupported("signature check: ${why}")
+        Err(error) -> fail Malformed("${what} key: ${error.message()}")
     }
 }

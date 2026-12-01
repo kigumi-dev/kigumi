@@ -1,5 +1,7 @@
 // Verification only: every operand is public, so just the final digest comparison is constant time.
+import hash from std/crypto/hash
 import sha256 from std/crypto/sha256
+import sha512 from std/crypto/sha512
 
 /// Why RSA verification was refused.
 pub type Error =
@@ -8,7 +10,7 @@ pub type Error =
     | BadExponent
     | BadSignatureLength
     | SignatureOutOfRange
-    | BadDigestLength
+    | BadDigestLength(expected: usize)
 
 pub fn Error.message(self) -> String {
     match self {
@@ -17,7 +19,7 @@ pub fn Error.message(self) -> String {
         BadExponent -> "rsa: invalid public exponent"
         BadSignatureLength -> "rsa: signature length does not match the modulus"
         SignatureOutOfRange -> "rsa: signature is not below the modulus"
-        BadDigestLength -> "rsa: digest must be 32 bytes"
+        BadDigestLength(expected) -> "rsa: digest must be ${expected} bytes"
     }
 }
 
@@ -42,13 +44,18 @@ pure fn rsaVp1(public: PublicKey, signature: Bytes) -> Result[Bytes, Error] {
     Ok(bytesFromLimbs(&m, k))
 }
 
-/// RSASSA-PSS-VERIFY over a 32-byte SHA-256 digest.
-pub pure fn verifyPssSha256Digest(public: PublicKey, digest: Bytes, signature: Bytes, salt: SaltLength) -> Result[Bool, Error] {
-    if digest.len() != 32 {
-        fail Error.BadDigestLength
+/// RSASSA-PSS-VERIFY over a digest from `D`, with MGF1 over `D` as well.
+pub pure fn verifyPssDigest[D: hash.Digest](public: PublicKey, digest: Bytes, signature: Bytes, salt: SaltLength) -> Result[Bool, Error] {
+    if digest.len() != D.size() {
+        fail Error.BadDigestLength(D.size())
     }
     let em = rsaVp1(public, signature)?
-    Ok(emsaPssVerify(public.bitSize(), em, digest, salt))
+    Ok(emsaPssVerify[D](public.bitSize(), em, digest, salt))
+}
+
+/// RSASSA-PSS-VERIFY over a 32-byte SHA-256 digest.
+pub pure fn verifyPssSha256Digest(public: PublicKey, digest: Bytes, signature: Bytes, salt: SaltLength) -> Result[Bool, Error] {
+    verifyPssDigest[sha256.Hasher](public, digest, signature, salt)
 }
 
 /// RSASSA-PSS-VERIFY over the SHA-256 hash of `message`.
@@ -56,10 +63,21 @@ pub pure fn verifyPssSha256(public: PublicKey, message: Bytes, signature: Bytes,
     verifyPssSha256Digest(public, sha256.sum(message), signature, salt)
 }
 
+/// RSASSA-PSS-VERIFY over a 48-byte SHA-384 digest, as AMD's ARK and ASK
+/// certificates use with a 48-byte salt.
+pub pure fn verifyPssSha384Digest(public: PublicKey, digest: Bytes, signature: Bytes, salt: SaltLength) -> Result[Bool, Error] {
+    verifyPssDigest[sha512.Hasher384](public, digest, signature, salt)
+}
+
+/// RSASSA-PSS-VERIFY over the SHA-384 hash of `message`.
+pub pure fn verifyPssSha384(public: PublicKey, message: Bytes, signature: Bytes, salt: SaltLength) -> Result[Bool, Error] {
+    verifyPssSha384Digest(public, sha512.sum384(message), signature, salt)
+}
+
 /// RSASSA-PKCS1-v1_5-VERIFY over a 32-byte SHA-256 digest.
 pub pure fn verifyPkcs1v15Sha256Digest(public: PublicKey, digest: Bytes, signature: Bytes) -> Result[Bool, Error] {
     if digest.len() != 32 {
-        fail Error.BadDigestLength
+        fail Error.BadDigestLength(32)
     }
     let em = rsaVp1(public, signature)?
     Ok(emsaPkcs1v15Verify(em, digest))

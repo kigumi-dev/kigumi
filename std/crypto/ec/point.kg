@@ -1,0 +1,134 @@
+// The group in Jacobian coordinates over a Montgomery-form base field.
+//
+// A point is (X : Y : Z) for the affine (X/Z^2, Y/Z^3); Z = 0 is infinity.
+// Addition and doubling are the standard a = -3 formulas; addition is total
+// through masks, so infinity, equal and opposite operands need no branch.
+/// A Jacobian point; `z` is zero for infinity.
+pub type Point[E] = {
+    x E
+    y E
+    z E
+}
+
+pure fn infinity[E: Limbs + Copy]() -> Point[E] {
+    Point {
+        x: E.zero()
+        y: E.zero()
+        z: E.zero()
+    }
+}
+
+pure fn selectPoint[E: Limbs + Copy](mask: u64, a: Point[E], b: Point[E]) -> Point[E] {
+    Point {
+        x: E.select(mask, a.x, b.x)
+        y: E.select(mask, a.y, b.y)
+        z: E.select(mask, a.z, b.z)
+    }
+}
+
+/// 2P, with infinity preserved.
+pure fn doublePoint[E: Limbs + Copy, F: Field[E] + Copy](f: F, p: Point[E]) -> Point[E] {
+    let delta = f.mul(p.z, p.z)
+    let gamma = f.mul(p.y, p.y)
+    let beta = f.mul(p.x, gamma)
+    let t = f.mul(f.sub(p.x, delta), f.add(p.x, delta))
+    let alpha = f.add(f.add(t, t), t)
+    let beta2 = f.add(beta, beta)
+    let beta4 = f.add(beta2, beta2)
+    let beta8 = f.add(beta4, beta4)
+    let x3 = f.sub(f.mul(alpha, alpha), beta8)
+    let yz = f.add(p.y, p.z)
+    let z3 = f.sub(f.sub(f.mul(yz, yz), gamma), delta)
+    let gamma2 = f.mul(gamma, gamma)
+    let gamma4 = f.add(gamma2, gamma2)
+    let gamma8 = f.add(gamma4, gamma4)
+    let gamma16 = f.add(gamma8, gamma8)
+    let y3 = f.sub(f.mul(alpha, f.sub(beta4, x3)), gamma16)
+    let doubled = Point {
+        x: x3
+        y: y3
+        z: z3
+    }
+    selectPoint(p.z.isZeroMask(), doubled, infinity())
+}
+
+/// The chord sum of two finite points with distinct x, and the h = U2 - U1
+/// and r = 2(S2 - S1) that tell the remaining cases apart: h zero means equal
+/// or opposite points, and then r zero means equal.
+pure fn chord[E: Limbs + Copy, F: Field[E] + Copy](f: F, p: Point[E], q: Point[E]) -> (Point[E], E, E) {
+    let z1z1 = f.mul(p.z, p.z)
+    let z2z2 = f.mul(q.z, q.z)
+    let u1 = f.mul(p.x, z2z2)
+    let u2 = f.mul(q.x, z1z1)
+    let s1 = f.mul(f.mul(p.y, q.z), z2z2)
+    let s2 = f.mul(f.mul(q.y, p.z), z1z1)
+    let h = f.sub(u2, u1)
+    let r0 = f.sub(s2, s1)
+    let r = f.add(r0, r0)
+    let h2 = f.add(h, h)
+    let ii = f.mul(h2, h2)
+    let j = f.mul(h, ii)
+    let v = f.mul(u1, ii)
+    let x3 = f.sub(f.sub(f.mul(r, r), j), f.add(v, v))
+    let sj = f.mul(s1, j)
+    let y3 = f.sub(f.mul(r, f.sub(v, x3)), f.add(sj, sj))
+    let zz = f.add(p.z, q.z)
+    let z3 = f.mul(f.sub(f.sub(f.mul(zz, zz), z1z1), z2z2), h)
+    let sum = Point {
+        x: x3
+        y: y3
+        z: z3
+    }
+    (sum, h, r)
+}
+
+/// P + Q for any two points, including infinity and P == Q.
+pure fn addPoints[E: Limbs + Copy, F: Field[E] + Copy](f: F, p: Point[E], q: Point[E]) -> Point[E] {
+    let (sum, h, r) = chord(f, p, q)
+    let pi = p.z.isZeroMask()
+    let qi = q.z.isZeroMask()
+    let same = h.isZeroMask()
+    let opposite = same & ~r.isZeroMask()
+    let doubled = doublePoint(f, p)
+    let mut out = selectPoint(pi, sum, q)
+    out = selectPoint(qi, out, p)
+    let useDouble = same & ~opposite & ~pi & ~qi
+    selectPoint(useDouble, out, doubled)
+}
+
+/// k * P with a fixed double-and-add over every bit of `E`. The scalar bit
+/// only picks between two complete results, so the step count and memory
+/// access pattern are independent of k.
+pure fn mulPoint[E: Limbs + Copy, F: Field[E] + Copy](f: F, k: E, p: Point[E]) -> Point[E] {
+    let mut r: Point[E] = infinity()
+    let steps = E.bits()
+    let mut t: usize = 0
+    for t < steps {
+        r = doublePoint(f, r)
+        let next = addPoints(f, r, p)
+        r = selectPoint(zero64.wrappingSub(k.bit(steps - 1 - t)), r, next)
+        t = t + 1
+    }
+    r
+}
+
+/// The affine coordinates of a finite point, out of Montgomery form.
+pure fn affinePoint[E: Limbs + Copy, F: Field[E] + Copy](f: F, p: Point[E]) -> (E, E) {
+    let zinv = f.inv(p.z)
+    let zinv2 = f.mul(zinv, zinv)
+    let x = f.fromMont(f.mul(p.x, zinv2))
+    let y = f.fromMont(f.mul(p.y, f.mul(zinv2, zinv)))
+    (x, y)
+}
+
+/// Whether (x, y), in normal form, satisfies y^2 = x^3 - 3x + b.
+pure fn Curve[E: Limbs + Copy, F: Field[E] + Copy].onCurve(self, x: E, y: E) -> Bool {
+    let f = self.p
+    let xm = f.toMont(x)
+    let ym = f.toMont(y)
+    let lhs = f.mul(ym, ym)
+    let mut rhs = f.mul(f.mul(xm, xm), xm)
+    rhs = f.sub(rhs, f.add(f.add(xm, xm), xm))
+    rhs = f.add(rhs, self.b)
+    lhs.equals(rhs)
+}

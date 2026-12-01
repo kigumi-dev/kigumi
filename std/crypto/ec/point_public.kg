@@ -1,0 +1,46 @@
+// Point arithmetic for public operands, as ECDSA verification has: the
+// special cases of addition become branches, and u1 * G + u2 * Q shares one
+// doubling chain (Straus-Shamir). No secret scalar or point may reach here.
+/// P + Q for any two public points, branching on infinity, P == Q and
+/// P == -Q.
+pure fn addPublic[E: Limbs + Copy, F: Field[E] + Copy](f: F, p: Point[E], q: Point[E]) -> Point[E] {
+    if p.z.isZeroMask() != 0 {
+        return q
+    }
+    if q.z.isZeroMask() != 0 {
+        return p
+    }
+    let (sum, h, r) = chord(f, p, q)
+    if h.isZeroMask() == 0 {
+        return sum
+    }
+    if r.isZeroMask() == 0 {
+        return infinity()
+    }
+    doublePoint(f, p)
+}
+
+/// u1 * G + u2 * Q for public scalars: one doubling per bit, then the
+/// addition of G, Q or G + Q that the two bits select.
+pure fn mulPairPublic[E: Limbs + Copy, F: Field[E] + Copy](f: F, u1: E, g: Point[E], u2: E, q: Point[E]) -> Point[E] {
+    let both = addPublic(f, g, q)
+    let mut r: Point[E] = infinity()
+    let steps = E.bits()
+    let mut t: usize = 0
+    for t < steps {
+        if r.z.isZeroMask() == 0 {
+            r = doublePoint(f, r)
+        }
+        let pos = steps - 1 - t
+        let pick = u1.bit(pos) | (u2.bit(pos) << 1)
+        if pick == 1 {
+            r = addPublic(f, r, g)
+        } else if pick == 2 {
+            r = addPublic(f, r, q)
+        } else if pick == 3 {
+            r = addPublic(f, r, both)
+        }
+        t = t + 1
+    }
+    r
+}

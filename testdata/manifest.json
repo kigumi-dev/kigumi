@@ -7853,6 +7853,17 @@
       ]
     },
     {
+      "id": "run/crypto_p384",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_p384.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_rsa_boundary",
       "kind": "run",
       "group": "std",

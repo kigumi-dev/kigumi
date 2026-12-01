@@ -1,0 +1,95 @@
+// The one check that ties a certified key to a report: chip, CPU family and
+// every REPORTED_TCB component the layout defines.
+const turinFamily: u8 = 0x1A
+
+const milanGenoaFamily: u8 = 0x19
+
+/// One TCB component: its name in AMD's VCEK specification, what the
+/// certificate states and what the report's REPORTED_TCB holds.
+type Component = {
+    name String
+    certified u64?
+    reported u8
+}
+
+pure fn component(name: String, certified: u64?, reported: u8) -> Component {
+    Component {
+        name: name
+        certified: certified
+        reported: reported
+    }
+}
+
+pure fn components(layout: Layout, c: &CertifiedTcb, tcb: TcbVersion) -> Array[Component] {
+    match layout {
+        Turin -> Array.of(component("fmcSPL", c.fmc, tcb.fmc()), component("blSPL", c.bootLoader, tcb.turinBootLoader()), component("teeSPL", c.tee, tcb.turinTee()), component("snpSPL", c.snp, tcb.turinSnp()), component("ucodeSPL", c.microcode, tcb.microcode()))
+        MilanGenoa -> Array.of(component("blSPL", c.bootLoader, tcb.bootLoader()), component("teeSPL", c.tee, tcb.tee()), component("snpSPL", c.snp, tcb.snp()), component("ucodeSPL", c.microcode, tcb.microcode()))
+    }
+}
+
+/// A report without CPUID (version 2) takes the certificate's word; a later
+/// one must name the family that layout belongs to.
+pure fn checkFamily(layout: Layout, report: &Report) -> Result[Void, VerifyError] {
+    let family = match report.cpuidFamilyId {
+        Some(value) -> value
+        None -> return Ok(())
+    }
+    let expected = match layout {
+        Turin -> turinFamily
+        MilanGenoa -> milanGenoaFamily
+    }
+    if family != expected {
+        fail vcekMismatch("CPUID family ${family} is not the certificate's family ${expected}")
+    }
+    Ok(())
+}
+
+/// A 64-byte hwID equals CHIP_ID; an 8-byte Turin hwID equals CHIP_ID[0..8]
+/// and the rest of CHIP_ID is zero. A masked CHIP_ID never matches.
+pure fn hwidMatches(hwid: Bytes, chip: Bytes) -> Bool {
+    if hwid.len() == chip.len() {
+        return hwid.equals(&chip)
+    }
+    let head = chip.slice(0, hwid.len()) || return false
+    let tail = chip.slice(hwid.len(), chip.len()) || return false
+    hwid.len() == 8 && head.equals(&hwid) && allZero(tail)
+}
+
+/// A VCEK-signed report needs a certificate hwID that names its CHIP_ID; a
+/// VLEK-signed one needs a certificate without hwID.
+pure fn checkHwid(certified: &CertifiedKey, report: &Report) -> Result[Void, VerifyError] {
+    match report.keyInfo.signingKey() {
+        0 -> match certified.hwidValue {
+            Some(value) -> {
+                if !hwidMatches(value, report.chipId) {
+                    fail vcekMismatch("the certificate's hwID is not the report's CHIP_ID")
+                }
+            }
+            None -> fail vcekMismatch("a VCEK-signed report needs a certificate with hwID")
+        }
+        1 -> {
+            if certified.hwidValue is Some(_) {
+                fail vcekMismatch("a VLEK-signed report needs a certificate without hwID")
+            }
+        }
+        _ -> fail vcekMismatch("the report names no endorsement key")
+    }
+    Ok(())
+}
+
+/// Checks that `certified` vouches for the chip and REPORTED_TCB of `report`.
+pure fn bindEndorsement(certified: &CertifiedKey, report: &Report) -> Result[Void, VerifyError] {
+    let layout = certified.layout()?
+    checkFamily(layout, report)?
+    checkHwid(certified, report)?
+    for c in &components(layout, &certified.stated, report.reportedTcb) {
+        let value = match c.certified {
+            Some(v) -> v
+            None -> fail vcekMismatch("the certificate states no ${c.name}")
+        }
+        if value != c.reported.toU64() {
+            fail vcekMismatch("${c.name} is ${value} in the certificate and ${c.reported} in REPORTED_TCB")
+        }
+    }
+    Ok(())
+}

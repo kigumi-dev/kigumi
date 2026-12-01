@@ -147,8 +147,9 @@ pub pure fn parseQeCertificationData(data: Bytes) -> Result[CertificationData, E
 }
 
 /// Verifies the quote signature over header || report with the envelope's
-/// attestation key. A manually constructed P-384 header fails here with
-/// `UnsupportedAlgorithm`; `std/crypto` has no P-384 implementation.
+/// attestation key. A P-384 header (attestation key type 3, which the DCAP
+/// quote format defines but Intel's quoting enclave does not use) fails here
+/// with `UnsupportedAlgorithm`.
 pub pure fn verifyQuoteSignature(quote: &Quote) -> Result[Void, Error] {
     if quote.header.keyType != keyTypeEcdsaP256 {
         fail failure(UnsupportedAlgorithm, "P-384 SGX quote signatures are not implemented")
