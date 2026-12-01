@@ -59,6 +59,7 @@ pure fn requirePermittedIssuer(cert: &Certificate, purpose: ChainPurpose) -> Res
     let permitted = match purpose {
         ChainPurpose.ServerAuth -> cert.extKeyUsage.serverAuth
         ChainPurpose.ClientAuth -> cert.extKeyUsage.clientAuth
+        ChainPurpose.Any -> true
     }
     if permitted {
         return Ok(())
@@ -66,6 +67,7 @@ pure fn requirePermittedIssuer(cert: &Certificate, purpose: ChainPurpose) -> Res
     match purpose {
         ChainPurpose.ServerAuth -> fail validationFailure("issuer certificate extendedKeyUsage does not permit TLS server authentication")
         ChainPurpose.ClientAuth -> fail validationFailure("issuer certificate extendedKeyUsage does not permit TLS client authentication")
+        ChainPurpose.Any -> Ok(())
     }
 }
 
@@ -122,13 +124,14 @@ pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], 
     leaf.checkValidity(nowMillis)?
     checkSupportedExtensions(leaf)?
     leaf.verifyHostname(host)?
-    verifyPath(anchors, chain, nowMillis)
+    verifyPath(anchors, chain, nowMillis, purpose)
 }
 
 /// Validates `chain` (leaf first, anchor excluded) at `nowMillis` up to one
 /// of `anchors`, without a hostname: the path checks of `verifyChain` for a
-/// leaf that is not a server certificate, such as an AMD VCEK.
-pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowMillis: Int) -> Result[Void, ValidationError] {
+/// leaf that is not a server certificate, such as an AMD VCEK; `purpose`
+/// is the issuer extendedKeyUsage role to require, `Any` for none.
+pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowMillis: Int, purpose: ChainPurpose) -> Result[Void, ValidationError] {
     if chain.len() == 0 {
         fail validationFailure("certificate chain is empty")
     }

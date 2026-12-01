@@ -48,10 +48,12 @@ pub type ExtKeyUsage = {
 
 /// The TLS application purpose a path is validated for. Issuer extended key
 /// usage is checked against this purpose; `verifyChain` is the server
-/// shorthand, and client-authentication callers use `verifyChainFor`.
+/// shorthand, client-authentication callers use `verifyChainFor`, and `Any`
+/// (a path with no TLS role, such as an endorsement chain) skips that check.
 pub type ChainPurpose =
     | ServerAuth
     | ClientAuth
+    | Any
 
 /// Basic constraints; `present` is false when the extension is absent, in
 /// which case the certificate is not a CA.

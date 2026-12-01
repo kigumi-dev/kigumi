@@ -54,7 +54,7 @@ pub fn verifyCertificateChain(chain: Bytes, anchor: Bytes, report: &Report, nowM
     if certs.len() != 2 {
         fail badChain("expected the endorsement key and its signing key, found ${certs.len()} certificates")
     }
-    match x509.verifyPath(&Array.of(root), &certs, nowMillis) {
+    match x509.verifyPath(&Array.of(root), &certs, nowMillis, x509.ChainPurpose.Any) {
         Ok(_) -> {}
         Err(error) -> fail badChain(error.message())
     }
