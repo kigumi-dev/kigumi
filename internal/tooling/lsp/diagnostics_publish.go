@@ -95,7 +95,7 @@ func pickEntry(mod *driver.Module, prefer string) string {
 	var found []string
 	for _, p := range mod.Order {
 		pkg := mod.Packages[p]
-		if pkg.Std || strings.HasPrefix(mod.Rel(p), "cmd/") {
+		if pkg.Std || pkg.Module != "" || strings.HasPrefix(mod.Rel(p), "cmd/") {
 			continue
 		}
 		for _, t := range pkg.Files {

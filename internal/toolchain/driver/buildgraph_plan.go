@@ -49,6 +49,8 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 		plan.DeriveProvenance = schema.BuildProvenance(p.Res, nil)
 		if cc, err := CCompilerFor(p.Module); err == nil {
 			plan.NativeToolchain, zigVersion = cc, link.ZigVersionOf(cc)
+		} else {
+			cache.stats.ToolchainErrors = append(cache.stats.ToolchainErrors, err.Error())
 		}
 	}
 	for i, f := range rg.Graph.Frameworks {

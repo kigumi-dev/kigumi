@@ -73,4 +73,7 @@ func TestTestRejectsNegativeTimeouts(t *testing.T) {
 	if code, _, errOut := clitest.Execute(t, "--std", std, "--stack-budget-kib", "1", "test", dir); code == 0 || !strings.Contains(errOut, "requires --stack-profile strict") {
 		t.Fatalf("stack budget without strict: exit %d stderr %q", code, errOut)
 	}
+	if code, _, errOut := clitest.Execute(t, "--std", std, "--stack-profile", "hosted-growable", "--stack-budget-kib", "1", "test", dir); code == 0 || !strings.Contains(errOut, "requires --stack-profile strict") {
+		t.Fatalf("stack budget with an explicit hosted-growable profile: exit %d stderr %q", code, errOut)
+	}
 }

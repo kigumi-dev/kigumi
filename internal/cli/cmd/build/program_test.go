@@ -43,6 +43,35 @@ func TestBuildPlanExitsNonZeroForAnArtifactWithoutAnEntry(t *testing.T) {
 	}
 }
 
+// TestBuildPlanRefusesAnUnsatisfiedZigPinOffline covers a module that pins a
+// zig the store cannot satisfy under --offline: the plan must report the pin,
+// never silently fall back to the plain C compiler.
+func TestBuildPlanRefusesAnUnsatisfiedZigPinOffline(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := t.TempDir()
+	// Isolate the managed store and the tool search path so no real zig can satisfy the pin.
+	t.Setenv("KIGUMI_ZIG_HOME", filepath.Join(root, "zig-home"))
+	t.Setenv("KIGUMI_ZIG", "")
+	t.Setenv("PATH", t.TempDir())
+	write := func(rel, body string) {
+		t.Helper()
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", "Module {\n    name: \"zigplan\"\n    kigumi: \"0.1\"\n    zig: \"0.17.0\"\n}\n")
+	write("cmd/app/main.kg", "print \"x\"\n")
+	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"app\", \"cmd/app\", b.request().target())?\n}\n")
+	code, out, errOut := clitest.Execute(t, "--std", std, "build", "--plan", "--offline", root)
+	if code == 0 || !strings.Contains(errOut, "E1563") {
+		t.Fatalf("an unsatisfiable zig pin under --offline must fail the plan, exit %d, stdout %q, stderr %q", code, out, errOut)
+	}
+}
+
 // TestBuildProgramPlanHonorsNoLocal checks that the artifact facts reload the
 // module with the same --no-local the first load honored: a mod.local.kg that
 // points at a missing directory must not fail a plan that ignores it.

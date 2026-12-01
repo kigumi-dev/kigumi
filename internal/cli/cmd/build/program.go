@@ -54,6 +54,12 @@ func runProgram(io session.IO, opts options) error {
 	}
 	if opts.plan {
 		plan, stats := driver.PlanJSONWithStats(rg, p)
+		if len(stats.ToolchainErrors) > 0 {
+			for _, msg := range stats.ToolchainErrors {
+				fmt.Fprintln(io.Err, "build: "+msg)
+			}
+			return exit.Code(1)
+		}
 		if len(stats.EntryErrors) > 0 {
 			for _, msg := range stats.EntryErrors {
 				fmt.Fprintln(io.Err, "build: "+msg)

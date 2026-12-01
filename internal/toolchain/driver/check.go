@@ -204,8 +204,10 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 				continue
 			}
 			// Every cmd/ package keeps its own script as an entry, so one
-			// module can hold several programs (build.kg artifacts).
-			if strings.HasPrefix(m.Rel(p.Path), "cmd/") {
+			// module can hold several programs (build.kg artifacts). A
+			// dependency's package can look like ours only by path prefix;
+			// it is still a library package of that dependency.
+			if p.Module == "" && strings.HasPrefix(m.Rel(p.Path), "cmd/") {
 				if !t.HasTopLevelStatements() && !t.HasExplicitMain() {
 					continue
 				}

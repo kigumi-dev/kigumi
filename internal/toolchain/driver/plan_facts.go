@@ -22,6 +22,8 @@ type PlanStats struct {
 	Provisions, ProvisionReused int
 	// EntryErrors lists artifacts whose directory does not name exactly one entry file; the build cannot run them.
 	EntryErrors []string
+	// ToolchainErrors lists modules whose pinned toolchain cannot be resolved; the plan's tools are then unknown.
+	ToolchainErrors []string
 }
 
 // planFacts is what a plan reads from one artifact's analysis; reach is nil when the checker rejected the module.
