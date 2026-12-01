@@ -18,16 +18,18 @@ type teeManifest struct {
 }
 
 type teeSuite struct {
-	Primitive string      `json:"primitive"`
-	Source    string      `json:"source"`
-	Path      string      `json:"path"`
-	Vectors   []teeVector `json:"vectors"`
+	Primitive string            `json:"primitive"`
+	Source    string            `json:"source"`
+	Path      string            `json:"path"`
+	Blobs     map[string]string `json:"-"`
+	Vectors   []teeVector       `json:"vectors"`
 }
 
 type teeVectorFile struct {
-	Primitive string      `json:"primitive"`
-	Source    string      `json:"source"`
-	Vectors   []teeVector `json:"vectors"`
+	Primitive string            `json:"primitive"`
+	Source    string            `json:"source"`
+	Blobs     map[string]string `json:"blobs"`
+	Vectors   []teeVector       `json:"vectors"`
 }
 
 type teeVector struct {
@@ -47,7 +49,35 @@ type teeVector struct {
 	Rems            []string       `json:"rems"`
 	ReportKey       string         `json:"reportKey"`
 	Signatures      []teeSignature `json:"signatures"`
+	Quote           string         `json:"quote"`
+	Anchors         string         `json:"anchors"`
+	Now             int64          `json:"now"`
+	ReportData      string         `json:"reportData"`
+	Collateral      *teeCollateral `json:"collateral"`
+	Accept          string         `json:"accept"`
+	MinEvaluation   uint32         `json:"minEvaluation"`
 	Expected        string         `json:"expected"`
+}
+
+// teeCollateral names the blobs that make up one DCAP collateral set.
+type teeCollateral struct {
+	TcbInfo    string `json:"tcbInfo"`
+	TcbChain   string `json:"tcbChain"`
+	QeIdentity string `json:"qeIdentity"`
+	QeChain    string `json:"qeChain"`
+	PckCrl     string `json:"pckCrl"`
+	RootCrl    string `json:"rootCrl"`
+}
+
+func (v *teeVector) blobRefs() []string {
+	var refs []string
+	if v.Quote != "" {
+		refs = append(refs, v.Quote)
+	}
+	if c := v.Collateral; c != nil {
+		refs = append(refs, c.TcbInfo, c.TcbChain, c.QeIdentity, c.QeChain, c.PckCrl, c.RootCrl)
+	}
+	return refs
 }
 
 type teeSignature struct {
@@ -121,8 +151,14 @@ func loadTeeCorpus(t *testing.T, p *teePlatform) *teeManifest {
 			if err := p.validate(v); err != nil {
 				t.Fatalf("%s/%s: %v", suite.Primitive, v.ID, err)
 			}
+			for _, ref := range v.blobRefs() {
+				if _, ok := f.Blobs[ref]; !ok {
+					t.Fatalf("%s/%s: references missing blob %q", suite.Primitive, v.ID, ref)
+				}
+			}
 		}
 		suite.Vectors = f.Vectors
+		suite.Blobs = f.Blobs
 		if suite.Source == "" {
 			suite.Source = f.Source
 		}

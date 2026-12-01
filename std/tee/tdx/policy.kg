@@ -1,4 +1,5 @@
 import sha512 from std/crypto/sha512
+import sgx from std/tee/sgx
 
 /// The 64-byte value a guest places in TD REPORTDATA so that a report or
 /// quote is bound to a caller-chosen challenge.
@@ -49,28 +50,53 @@ pub type RtmrRule = {
     pub value Bytes
 }
 
-/// Measurement, freshness and debug requirements. `None` means the field is
-/// not constrained; an empty `requireRtmr` constrains no register.
-/// `allowUnauthenticated` is false by default: a bare TDREPORT cannot prove
-/// which TD produced it, so a verifier accepts one only when it explicitly
-/// opts in (for example to debug a guest locally).
+/// Measurement, debug and trust requirements; `None` leaves a field open. A bare
+/// TDREPORT needs `allowUnauthenticated`, a quote without `collateral` `allowSignatureOnly`.
 pub type Policy = {
     pub mut requireReportData ReportData?
     pub mut requireMrTd Bytes?
     pub mut requireRtmr Array[RtmrRule]
     pub mut rejectDebug Bool
     pub mut allowUnauthenticated Bool
+    pub mut allowSignatureOnly Bool
+    /// False lets a non-Intel QE (a test PKI) through; production keeps it true.
+    pub mut requireIntelQeVendor Bool
+    pub mut pckAnchorsPem String
+    pub mut nowMillis Int
+    pub mut collateral sgx.Collateral?
+    pub mut acceptedStatuses Array[sgx.Status]
+    pub mut requireFmspc Bytes?
+    pub mut minimumTcbEvaluationDataNumber u32?
 }
 
-/// The expected REPORTDATA and MRTD, no debug TD and no bare TDREPORT; RTMR
-/// expectations are added by the caller.
-pub pure fn Policy.production(reportData: ReportData, mrTd: Bytes) -> Policy {
+/// The expected REPORTDATA and MRTD, no debug TD, Intel's QE and a quote anchored
+/// with `collateral` at `Good`; without collateral every quote is `MissingCollateral`.
+pub pure fn Policy.production(anchorsPem: String, collateral: sgx.Collateral?, reportData: ReportData, mrTd: Bytes, nowMillis: Int) -> Policy {
     Policy {
         requireReportData: Some(reportData)
         requireMrTd: Some(mrTd)
         requireRtmr: Array.empty()
         rejectDebug: true
         allowUnauthenticated: false
+        allowSignatureOnly: false
+        requireIntelQeVendor: true
+        pckAnchorsPem: anchorsPem
+        nowMillis: nowMillis
+        collateral: collateral
+        acceptedStatuses: Array.of(sgx.Status.Good)
+        requireFmspc: None
+        minimumTcbEvaluationDataNumber: None
+    }
+}
+
+pure fn Policy.requirements(self) -> sgx.Requirements {
+    sgx.Requirements {
+        anchorsPem: self.pckAnchorsPem
+        nowMillis: self.nowMillis
+        requireIntelQeVendor: self.requireIntelQeVendor
+        requireFmspc: self.requireFmspc
+        minimumTcbEvaluationDataNumber: self.minimumTcbEvaluationDataNumber
+        acceptedStatuses: self.acceptedStatuses.clone()
     }
 }
 

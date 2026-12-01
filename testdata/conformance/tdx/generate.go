@@ -13,17 +13,34 @@ import (
 )
 
 type vector struct {
-	ID       string `json:"id"`
-	Op       string `json:"op"`
-	Expected string `json:"expected"`
-	Hex      string `json:"hex,omitempty"`
-	MrTd     string `json:"mrTd,omitempty"`
+	ID            string         `json:"id"`
+	Op            string         `json:"op"`
+	Expected      string         `json:"expected"`
+	Hex           string         `json:"hex,omitempty"`
+	MrTd          string         `json:"mrTd,omitempty"`
+	Log           string         `json:"log,omitempty"`
+	Rtmrs         []string       `json:"rtmrs,omitempty"`
+	Quote         string         `json:"quote,omitempty"`
+	Anchors       string         `json:"anchors,omitempty"`
+	Now           int64          `json:"now,omitempty"`
+	ReportData    string         `json:"reportData,omitempty"`
+	Collateral    *collateralRef `json:"collateral,omitempty"`
+	Accept        string         `json:"accept,omitempty"`
+	MinEvaluation uint32         `json:"minEvaluation,omitempty"`
 }
 
 type suite struct {
-	Primitive string   `json:"primitive"`
-	Source    string   `json:"source"`
-	Vectors   []vector `json:"vectors"`
+	Primitive string            `json:"primitive"`
+	Source    string            `json:"source"`
+	Blobs     map[string]string `json:"blobs,omitempty"`
+	Vectors   []vector          `json:"vectors"`
+}
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
 }
 
 const (
@@ -53,16 +70,10 @@ var (
 	}
 )
 
-func decode(value string) []byte {
-	out, err := hex.DecodeString(value)
-	if err != nil {
-		panic(err)
-	}
-	return out
-}
+func decode(value string) []byte { return must(hex.DecodeString(value)) }
 
-func sum384(data []byte) []byte {
-	digest := sha512.Sum384(data)
+func sum384(data string) []byte {
+	digest := sha512.Sum384([]byte(data))
 	return digest[:]
 }
 
@@ -75,15 +86,16 @@ func report(version byte, attributes uint64) []byte {
 	copy(r[macOff:], mac)
 	binary.LittleEndian.PutUint64(r[tcbInfoOff:], 1)
 	copy(r[tcbInfoOff+8:], cpuSvn)
-	copy(r[tcbInfoOff+24:], sum384([]byte("seam")))
+	copy(r[tcbInfoOff+24:], sum384("seam"))
 	binary.LittleEndian.PutUint64(r[tdInfoOff:], attributes)
 	binary.LittleEndian.PutUint64(r[tdInfoOff+8:], 0x602e7)
 	copy(r[mrTdOff:], mrTd)
 	for i, value := range rtmrs {
 		copy(r[rtmrOff+48*i:], value)
 	}
-	copy(r[tcbHashOff:], sum384(r[tcbInfoOff:tcbInfoEnd]))
-	copy(r[infoHashOff:], sum384(r[tdInfoOff:]))
+	tcbHash, infoHash := sha512.Sum384(r[tcbInfoOff:tcbInfoEnd]), sha512.Sum384(r[tdInfoOff:])
+	copy(r[tcbHashOff:], tcbHash[:])
+	copy(r[infoHashOff:], infoHash[:])
 	return r
 }
 
@@ -116,7 +128,7 @@ func reportSuite() suite {
 			{ID: "reserved-attribute", Op: "tdx-report", Expected: "error:bad-attributes", Hex: h(with(valid, tdInfoOff, 2))},
 			{ID: "truncated", Op: "tdx-report", Expected: "error:bad-length", Hex: h(valid[:reportSize-1])},
 			{ID: "attest-valid", Op: "attest-report", Expected: "ok authenticated=false debug=false", Hex: h(valid), MrTd: h(mrTd)},
-			{ID: "attest-wrong-mrtd", Op: "attest-report", Expected: "error:policy-rejected", Hex: h(valid), MrTd: h(sum384([]byte("other")))},
+			{ID: "attest-wrong-mrtd", Op: "attest-report", Expected: "error:policy-rejected", Hex: h(valid), MrTd: h(sum384("other"))},
 			{ID: "unsigned-requires-opt-in", Op: "attest-report-unsigned", Expected: "error:evidence-not-signed", Hex: h(valid)},
 			{ID: "debug", Op: "tdx-report", Expected: ok(true), Hex: h(debug)},
 			{ID: "attest-debug", Op: "attest-report", Expected: "error:policy-rejected", Hex: h(debug)},
@@ -138,20 +150,33 @@ func main() {
 	check := flag.Bool("check", false, "check that the generated fixtures are current")
 	dir := flag.String("dir", "testdata/conformance/tdx", "fixture directory")
 	flag.Parse()
-	path := filepath.Join(*dir, "tdx_report.json")
-	data, err := json.MarshalIndent(reportSuite(), "", "  ")
-	if err != nil {
-		panic(err)
-	}
-	data = append(data, '\n')
-	if *check {
-		current, err := os.ReadFile(path)
-		if err != nil || !bytes.Equal(data, current) {
+	w := newWorld()
+	write(filepath.Join(*dir, "tdx_report.json"), reportSuite(), *check)
+	write(filepath.Join(*dir, "tdx_quote.json"), quoteSuite(w, eventLog(*dir)), *check)
+	write(filepath.Join(*dir, "tdx_verify.json"), verifySuite(w), *check)
+}
+
+func write(path string, file suite, check bool) {
+	data := append(must(json.MarshalIndent(file, "", "  ")), '\n')
+	if check {
+		if current, err := os.ReadFile(path); err != nil || !bytes.Equal(data, current) {
 			panic(fmt.Sprintf("stale fixture %s", path))
 		}
-		return
-	}
-	if err := os.WriteFile(path, data, 0o644); err != nil {
+	} else if err := os.WriteFile(path, data, 0o644); err != nil {
 		panic(err)
 	}
+}
+
+// eventLog is the `valid` log of rtmr_eventlog.json, whose replay the quotes' RTMRs carry.
+func eventLog(dir string) []byte {
+	var file suite
+	if err := json.Unmarshal(must(os.ReadFile(filepath.Join(dir, "rtmr_eventlog.json"))), &file); err != nil {
+		panic(err)
+	}
+	for _, v := range file.Vectors {
+		if v.ID == "valid" {
+			return decode(v.Hex)
+		}
+	}
+	panic("rtmr_eventlog.json has no valid log")
 }

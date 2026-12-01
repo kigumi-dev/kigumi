@@ -44,10 +44,6 @@ pure fn claimsOf(quoteReport: &Report, qeReport: &Report, qeSvn: u16, pceSvn: u1
     }
 }
 
-pure fn terminalFailure(status: TcbStatus) -> Error {
-    failure(TcbRevoked, "TCB status ${status.name()} is terminal")
-}
-
 /// Verifies the quote, QE, PCK chain, claims and collateral, never Ok without it;
 /// collateral needs the pinned root even when the PCK chain stops at a pinned CA.
 pub fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
@@ -56,38 +52,23 @@ pub fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, Ve
 
 fn verifyQuoteBytes(quoteBytes: Bytes, policy: &Policy) -> Result[VerificationResult, Error] {
     let quote = Quote.parse(quoteBytes)?
+    let requirements = policy.requirements()
+    requirements.checkQeVendor(quote.header.qeVendorId)?
     verifyQuoteSignature(&quote)?
-    if policy.requireIntelQeVendor && !isIntelQeVendorId(quote.header.qeVendorId) {
-        fail failure(PolicyRejected, "QE vendor ID is not Intel's")
-    }
     let qe = qeCertificationOf(&quote)?
-    let verified = verifyQe(&qe, quote.attestationKey)?
-    let anchors = parseAnchors(policy.pckAnchorsPem)?
-    let qeReport = move verified.report
-    let chain = move verified.chain
-    let reached = chain.verifyTo(&anchors, policy.nowMillis)?
-    let claims = claimsOf(&quote.report, &qeReport, quote.header.qeSvn, quote.header.pceSvn)
+    let anchored = anchorQe(&qe, quote.attestationKey, &requirements)?
+    let claims = claimsOf(&quote.report, &anchored.report, quote.header.qeSvn, quote.header.pceSvn)
     checkClaims(&claims, policy)?
 
     let collateral = match &policy.collateral {
         Some(value) -> value
         None -> fail failure(MissingCollateral, "the policy supplies no collateral")
     }
-    let path = pckPath(&chain, &anchors, &reached, policy.nowMillis)?
-    let appraised = appraise(collateral, &path, &qeReport, policy)?
-    let status = match appraised.status.acceptable() {
-        Some(value) -> value
-        None -> fail terminalFailure(appraised.status)
-    }
-    if !policy.accepts(status) {
-        fail failure(StatusRejected, "TCB status ${status.name()} is not accepted by the policy")
-    }
-    let mut advisoryIds = appraised.appraisal.platform.advisoryIds.clone()
-    advisoryIds.appendAll(appraised.appraisal.qe.advisoryIds.clone())
+    let verdict = anchored.appraise(collateral, &QuotedTcb.Enclave, &requirements)?
     Ok(VerificationResult {
-        status: status
+        status: verdict.status
         claims: claims
-        appraisal: move appraised.appraisal
-        advisoryIds: advisoryIds
+        advisoryIds: verdict.appraisal.advisoryIds()
+        appraisal: move verdict.appraisal
     })
 }

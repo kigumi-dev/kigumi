@@ -86,7 +86,7 @@ func validateCcaVector(v *teeVector) error {
 	return nil
 }
 
-func emitCcaVector(b *strings.Builder, v teeVector, idx int) {
+func emitCcaVector(b *strings.Builder, v teeVector, idx int, _ func(string) string) {
 	hexArg, emit := teeEmitters(b, idx)
 	switch v.Op {
 	case "cca-token":

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "comment": "Deterministic TDX TDREPORT, v4 quote and RTMR event-log vectors. Generated from fixed keys; no hardware is involved and no vector marks an unverified structure as valid.",
+  "comment": "TDX TDREPORT, v4 quote, anchored DCAP verification and RTMR event-log vectors. The local vectors come from generate.go with fixed keys and a synthetic Intel-shaped hierarchy; no hardware is involved and no vector marks an unverified structure as valid. tdx-intel pins Intel's QVL sample TD quote (QVL d12717e3 sampleData/tdx/quote.dat, SHA-256 aa2cafadb32b80c51b74222bba189e311a6a49e369adfde5add67609e781989e, BSD-3-Clause), two production TD quotes from go-tdx-guest dd3f7929 (tdx_prod_quote_SPR_E4.dat SHA-256 6dde5548bec99147fef832643301f113df99931547be26df8ac376c4eaa5b5a7 and ccel/cos-113-tdx-quote.dat SHA-256 54334c81b4e03634ab3a269ad397c9cea3b5c9ee96c57505b684470b964fd15e, Apache-2.0) and Intel PCS collateral fetched on 2026-11-22 at 17:43:14Z and 17:44:34Z, anchored at the production Intel SGX Root CA.",
   "suites": [
     {
       "primitive": "tdx-report",
@@ -9,8 +9,18 @@
     },
     {
       "primitive": "tdx-quote",
-      "source": "Deterministic local v4 quote signed with fixed P-256 keys",
+      "source": "Deterministic local v4 quotes (generate.go) with the Intel TDQE QE REPORTDATA binding",
       "path": "tdx_quote.json"
+    },
+    {
+      "primitive": "tdx-verify",
+      "source": "Anchored TDX verification against a synthetic Intel-shaped hierarchy (generate.go), TCB rules per Intel QVL tdxEvaluateTCB",
+      "path": "tdx_verify.json"
+    },
+    {
+      "primitive": "tdx-intel",
+      "source": "Intel's QVL sample TD quote, production TD quotes from go-tdx-guest and Intel PCS collateral (static, see intel_quotes.json)",
+      "path": "intel_quotes.json"
     },
     {
       "primitive": "rtmr-eventlog",

@@ -1,0 +1,170 @@
+// TCB level selection after Intel QVL sgxEvaluateTCB and tdxEvaluateTCB: a TD
+// level must also be reached by the quote's TEE_TCB_SVN.
+import json from std/json
+
+/// One TCB level. `tdxComponents` is empty in an SGX document.
+pub type TcbLevel = {
+    pub components Bytes
+    pub pceSvn u16
+    pub tdxComponents Bytes
+    pub tcbDate String
+    pub tcbDateMillis Int
+    pub status TcbLevelStatus
+    pub advisoryIds Array[String]
+}
+
+/// The TCB level a platform reached.
+pub type TcbEvaluation = {
+    pub status TcbLevelStatus
+    pub tcbDate String
+    pub tcbDateMillis Int
+    pub advisoryIds Array[String]
+}
+
+/// Bytes of a TCB component SVN list, the PCK certificate's and the TEE_TCB_SVN.
+const componentCount: usize = 16
+
+pure fn bytesOrder(a: Bytes, b: Bytes) -> Int {
+    let mut i: usize = 0
+    for i < a.len() && i < b.len() {
+        if a[i] != b[i] {
+            return a[i].toInt() - b[i].toInt()
+        }
+        i = i + 1
+    }
+    if a.len() == b.len() {
+        0
+    } else if a.len() > b.len() {
+        1
+    } else {
+        -1
+    }
+}
+
+/// Positive when `a` sorts above `b` in QVL's level order: component SVNs
+/// compared lexicographically, then the PCE SVN, then a TD level's TDX SVNs.
+pure fn levelOrder(a: &TcbLevel, b: &TcbLevel) -> Int {
+    let components = bytesOrder(a.components, b.components)
+    if components != 0 {
+        return components
+    }
+    if a.pceSvn != b.pceSvn {
+        return a.pceSvn.toInt() - b.pceSvn.toInt()
+    }
+    bytesOrder(a.tdxComponents, b.tdxComponents)
+}
+
+pure fn insertLevel(levels: &mut Array[TcbLevel], level: TcbLevel) -> Result[Void, Error] {
+    let mut at: usize = 0
+    for at < levels.len() {
+        let order = levelOrder(&level, &levels[at])
+        if order == 0 {
+            fail failure(BadTcbInfo, "duplicate TCB level")
+        }
+        if order > 0 {
+            break
+        }
+        at = at + 1
+    }
+    if !levels.insertAt(at, level) {
+        fail failure(BadTcbInfo, "TCB level position is out of range")
+    }
+}
+
+fn tdxComponentsOf(level: &TcbLevelJson) -> Result[Bytes, Error] {
+    let raw = match &level.tcb.tdx {
+        Some(value) -> value
+        None -> fail failure(BadTcbInfo, "TDX TCB level needs tdxtcbcomponents")
+    }
+    let decoded = match json.decode[Array[ComponentJson]](raw.text) {
+        Ok(list) -> componentSvns(&list, "tdxtcbcomponents")
+        Err(err) -> Err(err)
+    }
+    match decoded {
+        Ok(svns) -> Ok(svns)
+        Err(err) -> fail failure(BadTcbInfo, "tdxtcbcomponents: ${err.message()}")
+    }
+}
+
+fn decodeLevel(level: &TcbLevelJson, version: u32, kind: TeeKind) -> Result[TcbLevel, Error] {
+    if level.tcb.shape != version {
+        fail failure(BadTcbInfo, "TCB level layout does not match TCB Info version ${version}")
+    }
+    let tdxComponents = match kind {
+        TeeKind.Sgx -> Bytes.zeros(0)
+        TeeKind.Tdx -> tdxComponentsOf(level)?
+    }
+    Ok(TcbLevel {
+        components: level.tcb.components
+        pceSvn: level.tcb.pcesvn
+        tdxComponents: tdxComponents
+        tcbDate: level.tcbDate
+        tcbDateMillis: collateralDate(level.tcbDate, "tcbDate", BadTcbInfo)?
+        status: statusFromText(level.tcbStatus, BadTcbInfo)?
+        advisoryIds: match &level.advisoryIDs {
+            Some(ids) -> ids.clone()
+            None -> Array.empty[String]()
+        }
+    })
+}
+
+/// Whether every SVN of `have` from `from` on reaches the level's.
+pure fn svnsReach(have: Bytes, need: Bytes, from: usize) -> Bool {
+    if have.len() != componentCount || need.len() != componentCount {
+        return false
+    }
+    let mut i = from
+    for i < componentCount {
+        if have[i] < need[i] {
+            return false
+        }
+        i = i + 1
+    }
+    true
+}
+
+/// QVL skips TEE_TCB_SVN[0..2] once TEE_TCB_SVN[1] names a TDX module major
+/// version; the module's own TCB levels judge those two bytes.
+pure fn tdxComponentsFrom(teeTcbSvn: Bytes) -> usize {
+    if teeTcbSvn.len() > 1 && teeTcbSvn[1] > 0 {
+        2
+    } else {
+        0
+    }
+}
+
+pure fn levelReached(level: &TcbLevel, components: Bytes, pceSvn: u16, quoted: &QuotedTcb) -> Bool {
+    if !svnsReach(components, level.components, 0) || pceSvn < level.pceSvn {
+        return false
+    }
+    match quoted {
+        QuotedTcb.Enclave -> true
+        QuotedTcb.TrustDomain(td) -> svnsReach(td.teeTcbSvn, level.tdxComponents, tdxComponentsFrom(td.teeTcbSvn))
+    }
+}
+
+/// Selects the first level the PCK certificate's TCB reaches, as QVL does; a
+/// platform below every level is `TcbNotSupported`.
+pub fn TcbInfo.evaluate(self, components: Bytes, pceSvn: u16) -> Result[TcbEvaluation, Error] {
+    self.evaluateFor(components, pceSvn, &QuotedTcb.Enclave)
+}
+
+/// `TcbInfo.evaluate` for either TEE kind: a TD's level must also be reached by
+/// its TEE_TCB_SVN, and the document must be issued for the quote's kind.
+pub fn TcbInfo.evaluateFor(self, components: Bytes, pceSvn: u16, quoted: &QuotedTcb) -> Result[TcbEvaluation, Error] {
+    let kind = quoted.kind()
+    if !self.kind.same(kind) {
+        fail failure(TcbInfoMismatch, "TCB Info is issued for ${self.kind.name()}, not ${kind.name()}")
+    }
+    for level in &self.tcbLevels {
+        if levelReached(level, components, pceSvn, quoted) {
+            return Ok(TcbEvaluation {
+                status: level.status
+                tcbDate: level.tcbDate
+                tcbDateMillis: level.tcbDateMillis
+                advisoryIds: level.advisoryIds.clone()
+            })
+        }
+    }
+    fail failure(TcbNotSupported, "no TCB level matches the platform TCB")
+}

@@ -1,0 +1,48 @@
+/// The TEE a TCB Info document or an enclave identity is issued for.
+pub type TeeKind =
+    | Sgx
+    | Tdx
+
+/// The TD report fields TDX TCB levels (TEE_TCB_SVN) and module identities
+/// (MRSIGNERSEAM, SEAMATTRIBUTES) match beyond the PCK certificate's TCB.
+pub type TdTcb = {
+    pub teeTcbSvn Bytes
+    pub mrSignerSeam Bytes
+    pub seamAttributes u64
+}
+
+/// The quote side of a TCB appraisal.
+pub type QuotedTcb =
+    | Enclave
+    | TrustDomain(TdTcb)
+
+/// The TEE kind the quote's collateral must be issued for.
+pub pure fn QuotedTcb.kind(self) -> TeeKind {
+    match self {
+        QuotedTcb.Enclave -> TeeKind.Sgx
+        QuotedTcb.TrustDomain(_) -> TeeKind.Tdx
+    }
+}
+
+/// The kind in upper case, as the `id` member of a TCB Info document spells it.
+pub fn TeeKind.name(self) -> String {
+    match self {
+        TeeKind.Sgx -> "SGX"
+        TeeKind.Tdx -> "TDX"
+    }
+}
+
+/// The enclave identity `id` of the QE that signs this kind's quotes.
+pub pure fn TeeKind.qeIdentityId(self) -> String {
+    match self {
+        TeeKind.Sgx -> "QE"
+        TeeKind.Tdx -> "TD_QE"
+    }
+}
+
+pure fn TeeKind.same(self, other: TeeKind) -> Bool {
+    match self {
+        TeeKind.Sgx -> other is TeeKind.Sgx
+        TeeKind.Tdx -> other is TeeKind.Tdx
+    }
+}

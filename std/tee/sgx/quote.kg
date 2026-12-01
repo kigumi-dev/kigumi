@@ -11,7 +11,8 @@ pub type Header = {
     pub userData Bytes
 }
 
-/// The QE report, authentication data and PCK chain from an SGX v3 signature.
+/// The QE report, authentication data and PCK chain of an SGX v3 or TDX v4
+/// quote signature.
 pub type QeCertification = {
     pub report Bytes
     pub signature Bytes
@@ -88,7 +89,7 @@ pub pure fn Quote.parse(data: Bytes) -> Result[Quote, Error] {
     let quoteSignature = sliceAt(data, sigDataOff, signatureSize, "quote signature")?
     let attestationKey = sliceAt(data, sigDataOff + signatureSize, signatureSize, "attestation key")?
     let qeBase = sigDataOff + signatureSize * 2
-    let certificationData = parseQeCertification(sliceAt(data, qeBase, declared - signatureSize * 2, "QE certification data")?)?
+    let certificationData = parseQeCertificationData(sliceAt(data, qeBase, declared - signatureSize * 2, "QE certification data")?)?
 
     Ok(Quote {
         header: Header {
@@ -108,7 +109,9 @@ pub pure fn Quote.parse(data: Bytes) -> Result[Quote, Error] {
     })
 }
 
-pure fn parseQeCertification(data: Bytes) -> Result[CertificationData, Error] {
+/// Parses the QE report, its signature, the QE auth data and the nested PCK data
+/// after the attestation key; SGX v3 and TDX v4 (type 6) share this layout.
+pub pure fn parseQeCertificationData(data: Bytes) -> Result[CertificationData, Error] {
     if data.len() < reportSize + signatureSize + 2 + certPrefixSize {
         fail failure(BadCertificationData, "QE certification data is truncated")
     }
@@ -166,12 +169,17 @@ pub pure fn Quote.verifySignature(self) -> Result[Void, Error] {
 /// Returns the QE report and PCK chain carried in a v3 quote.
 pub pure fn qeCertificationOf(quote: &Quote) -> Result[QeCertification, Error] {
     match &quote.certificationData {
-        CertificationData.PckCertChain(qe) -> Ok(QeCertification {
-            report: qe.report
-            signature: qe.signature
-            authData: qe.authData
-            pckCertChain: qe.pckCertChain
-        })
+        CertificationData.PckCertChain(qe) -> Ok(qe.clone())
         CertificationData.Unknown(tag, _) -> fail failure(BadCertificationData, "unknown certification data type ${tag}")
+    }
+}
+
+/// A copy; the record holds only byte strings.
+pub pure fn QeCertification.clone(self) -> QeCertification {
+    QeCertification {
+        report: self.report
+        signature: self.signature
+        authData: self.authData
+        pckCertChain: self.pckCertChain
     }
 }

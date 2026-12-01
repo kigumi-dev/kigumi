@@ -1,0 +1,62 @@
+// JSON mirrors of the TDX members of a TCB Info v3 body.
+import json from std/json
+
+type TdxModuleJson = {
+    pub mrsigner String
+    pub attributes String
+    pub attributesMask String
+}
+
+fn TdxModuleJson.fromJson(value: json.Value) -> TdxModuleJson! {
+    let mut o = json.Record.expect(value, "TDX module")?
+    Ok(TdxModuleJson {
+        mrsigner: o.field("mrsigner")?
+        attributes: o.field("attributes")?
+        attributesMask: o.field("attributesMask")?
+    })
+}
+
+type TdxModuleTcbJson = {
+    pub isvsvn u16
+}
+
+fn TdxModuleTcbJson.fromJson(value: json.Value) -> TdxModuleTcbJson! {
+    let mut o = json.Record.expect(value, "TDX module TCB")?
+    Ok(TdxModuleTcbJson { isvsvn: o.field("isvsvn")? })
+}
+
+type TdxModuleTcbLevelJson = {
+    pub tcb TdxModuleTcbJson
+    pub tcbDate String
+    pub tcbStatus String
+    pub advisoryIDs Array[String]?
+}
+
+fn TdxModuleTcbLevelJson.fromJson(value: json.Value) -> TdxModuleTcbLevelJson! {
+    let mut o = json.Record.expect(value, "TDX module TCB level")?
+    Ok(TdxModuleTcbLevelJson {
+        tcb: o.field("tcb")?
+        tcbDate: o.field("tcbDate")?
+        tcbStatus: o.field("tcbStatus")?
+        advisoryIDs: o.optional("advisoryIDs")?
+    })
+}
+
+type TdxModuleIdentityJson = {
+    pub id String
+    pub mrsigner String
+    pub attributes String
+    pub attributesMask String
+    pub tcbLevels Array[TdxModuleTcbLevelJson]
+}
+
+fn TdxModuleIdentityJson.fromJson(value: json.Value) -> TdxModuleIdentityJson! {
+    let mut o = json.Record.expect(value, "TDX module identity")?
+    Ok(TdxModuleIdentityJson {
+        id: o.field("id")?
+        mrsigner: o.field("mrsigner")?
+        attributes: o.field("attributes")?
+        attributesMask: o.field("attributesMask")?
+        tcbLevels: o.field("tcbLevels")?
+    })
+}

@@ -1,13 +1,17 @@
-/// How far `verify` authenticated the evidence. Neither variant reaches
-/// Intel's root: the PCK chain and TCB collateral are not checked here.
+import sgx from std/tee/sgx
+
+/// How far `verify` authenticated the evidence; only `Anchored` reaches Intel's
+/// root, with `tcb` the converged TCB status the policy accepted.
 pub type Status =
     | Unauthenticated
     | SignatureOnly
+    | Anchored(tcb: sgx.Status, appraisal: sgx.Appraisal)
 
 /// The status in kebab case, as printed in diagnostics.
 pub fn Status.name(self) -> String {
     match self {
         Unauthenticated -> "unauthenticated"
         SignatureOnly -> "signature-only"
+        Anchored(_, _) -> "anchored"
     }
 }

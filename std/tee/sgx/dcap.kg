@@ -1,0 +1,79 @@
+// The steps after the quote signature that SGX and TDX quotes share: the QE,
+// the PCK path to a pinned root, and the collateral appraisal.
+import x509 from std/crypto/x509
+
+/// A verified QE whose PCK chain reached a pinned trust anchor.
+pub type AnchoredQe = {
+    pub report Report
+    chain Chain
+    anchors Array[x509.Certificate]
+    reached Array[Anchored]
+}
+
+/// What a policy asks of the shared steps beyond Intel's own checks; each
+/// policy builds one from its fields.
+pub type Requirements = {
+    pub anchorsPem String
+    pub nowMillis Int
+    pub requireIntelQeVendor Bool
+    pub requireFmspc Bytes?
+    pub minimumTcbEvaluationDataNumber u32?
+    pub acceptedStatuses Array[Status]
+}
+
+/// An appraisal the requirements accepted.
+pub type Verdict = {
+    pub status Status
+    pub appraisal Appraisal
+}
+
+/// QVL Quote::validate's QE vendor check; verifiers run it before the quote
+/// signature so a foreign QE is the cheapest refusal.
+pub pure fn Requirements.checkQeVendor(self, qeVendorId: Bytes) -> Result[Void, Error] {
+    if self.requireIntelQeVendor && !isIntelQeVendorId(qeVendorId) {
+        fail failure(PolicyRejected, "QE vendor ID is not Intel's")
+    }
+}
+
+/// `verifyQe`, then the PCK chain verified up to a pinned anchor, before any
+/// collateral is read; the caller has run `checkQeVendor`.
+pub fn anchorQe(qe: &QeCertification, attestationKey: Bytes, requirements: &Requirements) -> Result[AnchoredQe, Error] {
+    let verified = verifyQe(qe, attestationKey)?
+    let anchors = parseAnchors(requirements.anchorsPem)?
+    let report = move verified.report
+    let chain = move verified.chain
+    let reached = chain.verifyTo(&anchors, requirements.nowMillis)?
+    Ok(AnchoredQe {
+        report: report
+        chain: chain
+        anchors: anchors
+        reached: reached
+    })
+}
+
+pure fn acceptsStatus(accepted: &Array[Status], status: Status) -> Bool {
+    for candidate in accepted {
+        if candidate.same(status) {
+            return true
+        }
+    }
+    false
+}
+
+/// The PCK path to its root, `collateral` authenticated for the quote's kind,
+/// and the TCB levels; a revoked status is refused whatever is accepted.
+pub fn AnchoredQe.appraise(self, collateral: &Collateral, quoted: &QuotedTcb, requirements: &Requirements) -> Result[Verdict, Error] {
+    let path = pckPath(&self.chain, &self.anchors, &self.reached, requirements.nowMillis)?
+    let appraised = appraise(collateral, &path, &self.report, quoted, requirements)?
+    let status = match appraised.status.acceptable() {
+        Some(value) -> value
+        None -> fail failure(TcbRevoked, "TCB status ${appraised.status.name()} is terminal")
+    }
+    if !acceptsStatus(&requirements.acceptedStatuses, status) {
+        fail failure(StatusRejected, "TCB status ${status.name()} is not accepted by the policy")
+    }
+    Ok(Verdict {
+        status: status
+        appraisal: move appraised.appraisal
+    })
+}

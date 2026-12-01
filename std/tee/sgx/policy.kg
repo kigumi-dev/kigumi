@@ -13,6 +13,7 @@ pub type Policy = {
     pub mut requireIsvSvn u16?
     pub mut requireFmspc Bytes?
     pub mut allowDebug Bool
+    /// False lets a non-Intel QE (a test PKI) through; production keeps it true.
     pub mut requireIntelQeVendor Bool
     pub mut pckAnchorsPem String
     pub mut nowMillis Int
@@ -55,12 +56,18 @@ pub pure fn Policy.production(anchorsPem: String, collateral: Collateral, report
 
 /// Whether the policy accepts `status`.
 pub pure fn Policy.accepts(self, status: Status) -> Bool {
-    for accepted in &self.acceptedStatuses {
-        if accepted.same(status) {
-            return true
-        }
+    acceptsStatus(&self.acceptedStatuses, status)
+}
+
+pure fn Policy.requirements(self) -> Requirements {
+    Requirements {
+        anchorsPem: self.pckAnchorsPem
+        nowMillis: self.nowMillis
+        requireIntelQeVendor: self.requireIntelQeVendor
+        requireFmspc: self.requireFmspc
+        minimumTcbEvaluationDataNumber: self.minimumTcbEvaluationDataNumber
+        acceptedStatuses: self.acceptedStatuses.clone()
     }
-    false
 }
 
 pure fn expectBytes(value: Bytes?, expected: usize, field: String) -> Result[Void, Error] {

@@ -27,6 +27,7 @@ pub type VerifyCode =
     | CollateralExpired
     | CollateralNotYetValid
     | TcbInfoMismatch
+    | TdxModuleMismatch
     | TcbNotSupported
     | StatusRejected
     | TcbRevoked
@@ -60,6 +61,7 @@ pub fn VerifyCode.name(self) -> String {
         CollateralExpired -> "collateral-expired"
         CollateralNotYetValid -> "collateral-not-yet-valid"
         TcbInfoMismatch -> "tcb-info-mismatch"
+        TdxModuleMismatch -> "tdx-module-mismatch"
         TcbNotSupported -> "tcb-not-supported"
         StatusRejected -> "status-rejected"
         TcbRevoked -> "tcb-revoked"

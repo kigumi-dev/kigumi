@@ -1,11 +1,12 @@
 -- module --
 stage: driver
 -- src --
+import sgx from std/tee/sgx
 import tdx from std/tee/tdx
 
 fn pinned() {
     let verify: fn(Bytes, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verify
-    let production: fn(tdx.ReportData, Bytes) -> tdx.Policy = tdx.Policy.production
+    let production: fn(String, sgx.Collateral?, tdx.ReportData, Bytes, Int) -> tdx.Policy = tdx.Policy.production
     let verifyReport: fn(tdx.TdReport, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verifyReport
     let verifyQuote: fn(tdx.Quote, &tdx.Policy) -> Result[tdx.VerificationResult, tdx.VerifyError] = tdx.verifyQuote
     let _ = verify
@@ -19,6 +20,7 @@ fn describe(result: &tdx.VerificationResult, error: &tdx.VerifyError) -> String 
     let status = match result.status {
         tdx.Status.Unauthenticated -> "unauthenticated"
         tdx.Status.SignatureOnly -> "signature-only"
+        tdx.Status.Anchored(tcb, appraisal) -> "anchored ${tcb.name()} ${appraisal.tcbDate}"
     }
     let code: tdx.VerifyCode = error.code
     "${status} ${claims.debug} ${code.name()} ${error.message()}"

@@ -6,17 +6,10 @@
 //   0x278  signature data length, u32 little-endian
 //   0x27c  signature data: quote signature, attestation key, certification data
 //
-// `verifySignature` checks the ECDSA P-256 signature over the header and the
-// report body with the attestation key carried in the envelope. That is the
-// check that makes the report contents authentic; the attestation key's own
-// trust comes from the QE report and the PCK chain, which
-// `verifyQeSignature` binds to the key but does not anchor. A caller that
-// needs a full DCAP verdict must additionally validate the PCK chain against
-// a pinned Intel root and apply Intel's TCB collateral, which this package
-// does not ship.
+// The attestation key's trust comes from the QE report and PCK chain of
+// certification data type 6, which `std/tee/sgx` parses and verifies.
 import p256 from std/crypto/p256
-import sha256 from std/crypto/sha256
-import x509 from std/crypto/x509
+import sgx from std/tee/sgx
 
 /// The 48-byte v4 quote header.
 pub type Header = {
@@ -47,19 +40,11 @@ pub type QuoteReport = {
     pub reportData Bytes
 }
 
-/// Certification data type 6: the QE report, its signature, the QE auth data
-/// and the PCK certificate chain that vouches for the QE.
-pub type QeCertification = {
-    pub report Bytes
-    pub signature Bytes
-    pub authData Bytes
-    pub pckCertChain Bytes
-}
-
-/// Certification data carried after the attestation key.
+/// Certification data carried after the attestation key; type 6 holds the QE
+/// report, its signature, the QE auth data and the PCK chain in the SGX layout.
 pub type CertificationData =
     | PckCertChain(Bytes)
-    | QeReport(QeCertification)
+    | QeReport(sgx.QeCertification)
     | Unknown(tag: u16, data: Bytes)
 
 /// A parsed v4 quote.
@@ -183,35 +168,11 @@ pub pure fn Quote.parse(data: Bytes) -> Result[Quote, Error] {
 }
 
 pure fn parseQeCertification(data: Bytes) -> Result[CertificationData, Error] {
-    if data.len() < 384 + 64 + 2 + 2 + 4 {
-        fail failure(BadCertificationData, "QE certification data is truncated")
+    match sgx.parseQeCertificationData(data) {
+        Ok(sgx.CertificationData.PckCertChain(qe)) -> Ok(CertificationData.QeReport(qe))
+        Ok(sgx.CertificationData.Unknown(tag, _)) -> fail failure(BadCertificationData, "QE certification data carries chain type ${tag}, need 5")
+        Err(err) -> fail dcapFailure(err)
     }
-    let report = bytesAt(data, 0, 384)
-    let signature = bytesAt(data, 384, 64)
-    let authLength = leU16(data, 448).toUsize()
-    if authLength > data.len() - 450 {
-        fail failure(BadCertificationData, "QE auth data runs past the certification data")
-    }
-    let authData = bytesAt(data, 450, authLength)
-    let innerBase = 450 + authLength
-    if data.len() - innerBase < 6 {
-        fail failure(BadCertificationData, "PCK certificate data is missing")
-    }
-    let innerType = leU16(data, innerBase)
-    let innerLength = leU32(data, innerBase + 2).toUsize()
-    if innerLength != data.len() - innerBase - 6 {
-        fail failure(BadCertificationData, "PCK certificate data length does not match the envelope")
-    }
-    let chain = bytesAt(data, innerBase + 6, innerLength)
-    if innerType != 5 {
-        fail failure(BadCertificationData, "QE certification data carries chain type ${innerType}, need 5")
-    }
-    Ok(CertificationData.QeReport(QeCertification {
-        report: report
-        signature: signature
-        authData: authData
-        pckCertChain: chain
-    }))
 }
 
 /// A deep copy. `Quote` owns arrays, so a caller that both verifies and
@@ -245,12 +206,7 @@ pub pure fn Quote.clone(self) -> Quote {
         attestationKey: self.attestationKey
         certificationData: match self.certificationData {
             CertificationData.PckCertChain(chain) -> CertificationData.PckCertChain(chain)
-            CertificationData.QeReport(qe) -> CertificationData.QeReport(QeCertification {
-                report: qe.report
-                signature: qe.signature
-                authData: qe.authData
-                pckCertChain: qe.pckCertChain
-            })
+            CertificationData.QeReport(qe) -> CertificationData.QeReport(qe.clone())
             CertificationData.Unknown(tag, data) -> CertificationData.Unknown(tag, data)
         }
         signed: self.signed
@@ -286,54 +242,31 @@ pub pure fn Quote.pckCertChain(self) -> Bytes? {
     }
 }
 
-/// Verifies the QE report signature with the leaf certificate of the PCK
-/// chain embedded in the quote, then checks that the QE report's REPORTDATA
-/// is the published binding `SHA-256(attestation key) || SHA-256(QE auth
-/// data)`. The chain is NOT anchored here; a caller that trusts only Intel
-/// must validate it with `x509.verifyChain` and a pinned root.
-pub pure fn verifyQeReportSignature(quote: &Quote) -> Result[Void, Error] {
-    if quote.header.keyType != keyTypeEcdsaP256 {
-        fail failure(UnsupportedAlgorithm, "P-384 QE report signatures are not implemented")
-    }
-    let qe = match &quote.certificationData {
-        CertificationData.QeReport(value) -> value
+/// The type 6 certification data, or `BadCertificationData`.
+pub pure fn Quote.qeCertification(self) -> Result[sgx.QeCertification, Error] {
+    match &self.certificationData {
+        CertificationData.QeReport(qe) -> Ok(qe.clone())
         _ -> fail failure(BadCertificationData, "quote does not carry a QE report")
     }
-    let chainText = match String.fromBytes(qe.pckCertChain) {
-        Ok(value) -> value
-        Err(_) -> fail failure(BadCertificationData, "PCK chain is not UTF-8 PEM")
-    }
-    let chain = match x509.parsePem(chainText) {
-        Ok(value) -> value
-        Err(err) -> fail failure(BadCertificationData, err.message())
-    }
-    if chain.len() == 0 {
-        fail failure(BadCertificationData, "PCK chain is empty")
-    }
-    let leaf = &chain[0]
-    let public = match &leaf.publicKey {
-        x509.PublicKey.EcP256(value) -> value
-        x509.PublicKey.Rsa(_) -> fail failure(UnsupportedAlgorithm, "PCK leaf key is not P-256")
-    }
-    match p256.verifyMessage(public, qe.report, qe.signature) {
-        Ok(true) -> {}
-        Ok(false) -> fail failure(SignatureInvalid, "QE report signature does not match the PCK leaf")
-        Err(err) -> fail failure(BadSignature, err.message())
-    }
-    let keyDigest = sha256.sum(quote.attestationKey)
-    let authDigest = sha256.sum(qe.authData)
-    if !keyDigest.equals(&bytesAt(qe.report, 320, 32)) {
-        fail failure(QeReportMismatch, "QE report does not bind the attestation key")
-    }
-    if !authDigest.equals(&bytesAt(qe.report, 352, 32)) {
-        fail failure(QeReportMismatch, "QE report does not bind the QE auth data")
-    }
-    Ok(())
 }
 
-/// `verifyQeReportSignature` as a consuming method.
-pub pure fn Quote.verifyQeSignature(self) -> Result[Void, Error] {
-    verifyQeReportSignature(&self)
+/// `sgx.verifyQe` on the QE report: REPORTDATA is SHA-256(attestation key || QE
+/// auth data) || zero[32] as Intel TDQE writes it; the PCK chain is not anchored.
+pub pure fn Quote.verifyQeSignature(self) -> Result[sgx.Verified, Error] {
+    if self.header.keyType != keyTypeEcdsaP256 {
+        fail failure(UnsupportedAlgorithm, "P-384 QE report signatures are not implemented")
+    }
+    let qe = self.qeCertification()?
+    sgx.verifyQe(&qe, self.attestationKey).mapErr(dcapFailure)
+}
+
+/// The TD report fields TDX TCB levels and module identities are matched against.
+pub pure fn Quote.tdTcb(self) -> sgx.TdTcb {
+    sgx.TdTcb {
+        teeTcbSvn: self.report.teeTcbSvn
+        mrSignerSeam: self.report.mrSignerSeam
+        seamAttributes: self.report.seamAttributes
+    }
 }
 
 /// Whether the quote's TD attributes carry the DEBUG bit. A debug TD has no

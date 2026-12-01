@@ -145,11 +145,29 @@ pure fn outOfDate(platform: TcbLevelStatus) -> TcbStatus {
 /// Intel QVL's convergence: only an out-of-date or revoked QE level moves the
 /// platform status, and a hardening status for the QE is refused.
 pub pure fn convergeStatus(platform: TcbLevelStatus, qe: TcbLevelStatus) -> Result[TcbStatus, Error] {
+    requireQeStatus(qe)?
+    Ok(convergeComponents(platform, &Array.of(qe)))
+}
+
+pure fn requireQeStatus(qe: TcbLevelStatus) -> Result[Void, Error] {
     match qe {
         TcbLevelStatus.SWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status sw-hardening-needed is not a QE status")
         TcbLevelStatus.ConfigurationAndSWHardeningNeeded -> fail failure(TcbNotSupported, "QE Identity level status configuration-and-sw-hardening-needed is not a QE status")
-        TcbLevelStatus.Revoked -> Ok(TcbStatus.Revoked)
-        TcbLevelStatus.OutOfDate -> Ok(outOfDate(platform))
-        _ -> Ok(platformStatus(platform))
+        _ -> Ok(())
     }
+}
+
+/// QVL convergeTcbStatuses: any out-of-date component (the QE, a TDX module)
+/// makes the platform status out of date, and any revoked one revokes it.
+pure fn convergeComponents(platform: TcbLevelStatus, components: &Array[TcbLevelStatus]) -> TcbStatus {
+    let mut status = platformStatus(platform)
+    for component in components {
+        if component is TcbLevelStatus.Revoked {
+            return TcbStatus.Revoked
+        }
+        if component is TcbLevelStatus.OutOfDate {
+            status = outOfDate(platform)
+        }
+    }
+    status
 }

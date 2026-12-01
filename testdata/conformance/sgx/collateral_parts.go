@@ -117,19 +117,20 @@ func partsSuite(w *world) suite {
 	duplicate := qeIdentityBody("QE", issuedAt, nextUpdate, 17, append(fixtureQeLevels(), fixtureQeLevels()[0]))
 	b.put("qe-duplicate", signedDocument("enclaveIdentity", duplicate, w.signer.key, nil))
 	for name, edit := range map[string]func([]byte) []byte{
-		"tcb-escape":     replaceOnce(`"tcbStatus":"UpToDate"`, `"tcbStatus":"UpTo\u0044ate"`),
-		"tcb-float":      replaceOnce(`"tcbType":0`, `"tcbType":0.0`),
-		"tcb-duplicate":  replaceOnce(`"tcbType":0`, `"tcbType":0,"tcbType":0`),
-		"tcb-tdx":        replaceOnce(`"id":"SGX"`, `"id":"TDX"`),
-		"tcb-tdx-module": replaceOnce(`"tcbType":0`, `"tdxModule":{},"tcbType":0`),
-		"tcb-type":       replaceOnce(`"tcbType":0`, `"tcbType":1`),
-		"tcb-version":    replaceOnce(`"version":3`, `"version":4`),
-		"tcb-date":       replaceOnce(`"tcbDate":"2025-02-12T00:00:00Z"`, `"tcbDate":"2025-02-30T00:00:00Z"`),
-		"tcb-zone":       replaceOnce(`"issueDate":"2025-05-25T00:00:00Z"`, `"issueDate":"2025-05-25T00:00:00+00:00"`),
-		"tcb-status":     replaceOnce(`"tcbStatus":"Revoked"`, `"tcbStatus":"TcbRevoked"`),
-		"tcb-levels":     replaceOnce(`{"tcb":{"sgxtcbcomponents":[{"svn":1,"category":"BIOS"},`, `{"tcb":{"sgxtcbcomponents":[`),
-		"tcb-mixed":      replaceOnce(`{"tcb":{"sgxtcbcomponents":[{"svn":1,"category":"BIOS"},{"svn":1},{"svn":1},{"svn":1},{"svn":1},{"svn":1},{"svn":0},{"svn":1},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0}],"pcesvn":9}`, `{"tcb":{"sgxtcbcomp01svn":1,"sgxtcbcomp02svn":1,"sgxtcbcomp03svn":1,"sgxtcbcomp04svn":1,"sgxtcbcomp05svn":1,"sgxtcbcomp06svn":1,"sgxtcbcomp07svn":0,"sgxtcbcomp08svn":1,"sgxtcbcomp09svn":0,"sgxtcbcomp10svn":0,"sgxtcbcomp11svn":0,"sgxtcbcomp12svn":0,"sgxtcbcomp13svn":0,"sgxtcbcomp14svn":0,"sgxtcbcomp15svn":0,"sgxtcbcomp16svn":0,"pcesvn":9}`),
-		"tcb-trailing":   func(raw []byte) []byte { return raw },
+		"tcb-escape":         replaceOnce(`"tcbStatus":"UpToDate"`, `"tcbStatus":"UpTo\u0044ate"`),
+		"tcb-float":          replaceOnce(`"tcbType":0`, `"tcbType":0.0`),
+		"tcb-duplicate":      replaceOnce(`"tcbType":0`, `"tcbType":0,"tcbType":0`),
+		"tcb-tdx":            replaceOnce(`"id":"SGX"`, `"id":"TDX"`),
+		"tcb-tdx-module":     replaceOnce(`"tcbType":0`, `"tdxModule":{},"tcbType":0`),
+		"tcb-tdx-components": replaceOnce(`"pcesvn":13}`, `"pcesvn":13,"tdxtcbcomponents":[{"svn":1}]}`),
+		"tcb-type":           replaceOnce(`"tcbType":0`, `"tcbType":1`),
+		"tcb-version":        replaceOnce(`"version":3`, `"version":4`),
+		"tcb-date":           replaceOnce(`"tcbDate":"2025-02-12T00:00:00Z"`, `"tcbDate":"2025-02-30T00:00:00Z"`),
+		"tcb-zone":           replaceOnce(`"issueDate":"2025-05-25T00:00:00Z"`, `"issueDate":"2025-05-25T00:00:00+00:00"`),
+		"tcb-status":         replaceOnce(`"tcbStatus":"Revoked"`, `"tcbStatus":"TcbRevoked"`),
+		"tcb-levels":         replaceOnce(`{"tcb":{"sgxtcbcomponents":[{"svn":1,"category":"BIOS"},`, `{"tcb":{"sgxtcbcomponents":[`),
+		"tcb-mixed":          replaceOnce(`{"tcb":{"sgxtcbcomponents":[{"svn":1,"category":"BIOS"},{"svn":1},{"svn":1},{"svn":1},{"svn":1},{"svn":1},{"svn":0},{"svn":1},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0},{"svn":0}],"pcesvn":9}`, `{"tcb":{"sgxtcbcomp01svn":1,"sgxtcbcomp02svn":1,"sgxtcbcomp03svn":1,"sgxtcbcomp04svn":1,"sgxtcbcomp05svn":1,"sgxtcbcomp06svn":1,"sgxtcbcomp07svn":0,"sgxtcbcomp08svn":1,"sgxtcbcomp09svn":0,"sgxtcbcomp10svn":0,"sgxtcbcomp11svn":0,"sgxtcbcomp12svn":0,"sgxtcbcomp13svn":0,"sgxtcbcomp14svn":0,"sgxtcbcomp15svn":0,"sgxtcbcomp16svn":0,"pcesvn":9}`),
+		"tcb-trailing":       func(raw []byte) []byte { return raw },
 	} {
 		doc := signedDocument("tcbInfo", body, w.signer.key, edit)
 		if name == "tcb-trailing" {
@@ -161,6 +162,7 @@ func partsSuite(w *world) suite {
 	tcb("level-one-component-below", "tcb", "one-component-below", "ok status=out-of-date date=2024-08-14T00:00:00Z advisories=INTEL-SA-00615")
 	tcb("v2-layout", "tcb-v2", "configuration", "ok status=configuration-needed date=2025-02-12T00:00:00Z advisories=")
 	tcb("pretty-printed", "tcb-pretty", "up-to-date", "ok status=up-to-date date=2025-02-12T00:00:00Z advisories=")
+	tcb("ignores-tdx-components", "tcb-tdx-components", "up-to-date", "ok status=up-to-date date=2025-02-12T00:00:00Z advisories=")
 	for _, c := range []struct{ doc, expected string }{
 		{"tcb-escape", "error:bad-tcb-info"}, {"tcb-float", "error:bad-tcb-info"}, {"tcb-duplicate", "error:bad-tcb-info"},
 		{"tcb-tdx", "error:tcb-info-mismatch"}, {"tcb-tdx-module", "error:bad-tcb-info"}, {"tcb-type", "error:bad-tcb-info"},

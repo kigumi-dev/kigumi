@@ -6,8 +6,19 @@ import sgx from std/tee/sgx
 fn pinned() {
     let verify: fn(Bytes, &sgx.Policy) -> Result[sgx.VerificationResult, sgx.VerifyError] = sgx.verify
     let production: fn(String, sgx.Collateral, Bytes, sgx.Measurement, Int) -> sgx.Policy = sgx.Policy.production
+    let anchor: fn(&sgx.QeCertification, Bytes, &sgx.Requirements) -> Result[sgx.AnchoredQe, sgx.Error] = sgx.anchorQe
+    let parseFor: fn(String, sgx.TeeKind) -> Result[sgx.TcbInfo, sgx.Error] = sgx.TcbInfo.parseFor
     let _ = verify
     let _ = production
+    let _ = anchor
+    let _ = parseFor
+}
+
+fn quoted(tcb: &sgx.QuotedTcb) -> String {
+    match tcb {
+        sgx.QuotedTcb.Enclave -> "enclave"
+        sgx.QuotedTcb.TrustDomain(td) -> "td ${td.teeTcbSvn.len()} ${td.seamAttributes}"
+    }
 }
 
 fn describe(result: &sgx.VerificationResult, error: &sgx.VerifyError) -> String {

@@ -1,0 +1,151 @@
+// TDX module identities after Intel QVL TdxModule, TdxModuleIdentity and the
+// TDX module steps of QuoteVerifier::verify and tdxEvaluateTCB.
+import hex from std/encoding/hex
+
+/// The MRSIGNERSEAM and SEAMATTRIBUTES a TDX module identity names.
+pub type TdxModule = {
+    pub mrSigner Bytes
+    pub attributes Bytes
+    pub attributesMask Bytes
+}
+
+/// One TCB level of a TDX module identity, selected by TEE_TCB_SVN[0].
+pub type TdxModuleTcbLevel = {
+    pub isvSvn u16
+    pub tcbDate String
+    pub tcbDateMillis Int
+    pub status TcbLevelStatus
+    pub advisoryIds Array[String]
+}
+
+/// The module of one major version, `TDX_<TEE_TCB_SVN[1] in hex>`.
+pub type TdxModuleIdentity = {
+    pub id String
+    pub module TdxModule
+    pub tcbLevels Array[TdxModuleTcbLevel]
+}
+
+/// The TDX module TCB level a TD report reached.
+pub type TdxModuleEvaluation = {
+    pub id String
+    pub status TcbLevelStatus
+    pub tcbDate String
+    pub tcbDateMillis Int
+    pub advisoryIds Array[String]
+}
+
+pure fn decodeModule(mrSigner: String, attributes: String, mask: String) -> Result[TdxModule, Error] {
+    Ok(TdxModule {
+        mrSigner: hexField(mrSigner, "tdxModule mrsigner", 48, BadTcbInfo)?
+        attributes: hexField(attributes, "tdxModule attributes", 8, BadTcbInfo)?
+        attributesMask: hexField(mask, "tdxModule attributesMask", 8, BadTcbInfo)?
+    })
+}
+
+/// QVL reads any status here and refuses all but these when it evaluates the level.
+pure fn requireModuleStatus(status: TcbLevelStatus) -> Result[Void, Error] {
+    match status {
+        TcbLevelStatus.UpToDate -> Ok(())
+        TcbLevelStatus.OutOfDate -> Ok(())
+        TcbLevelStatus.Revoked -> Ok(())
+        _ -> fail failure(TcbNotSupported, "TDX module TCB level status ${status.name()} is not a module status")
+    }
+}
+
+pure fn decodeModuleIdentity(identity: &TdxModuleIdentityJson) -> Result[TdxModuleIdentity, Error] {
+    if identity.tcbLevels.len() == 0 {
+        fail failure(BadTcbInfo, "TDX module identity ${identity.id} has no TCB levels")
+    }
+    let mut levels = Array.empty[TdxModuleTcbLevel]()
+    for level in &identity.tcbLevels {
+        let mut at: usize = 0
+        for at < levels.len() && levels[at].isvSvn > level.tcb.isvsvn {
+            at = at + 1
+        }
+        if at < levels.len() && levels[at].isvSvn == level.tcb.isvsvn {
+            fail failure(BadTcbInfo, "duplicate TDX module TCB level")
+        }
+        let decoded = TdxModuleTcbLevel {
+            isvSvn: level.tcb.isvsvn
+            tcbDate: level.tcbDate
+            tcbDateMillis: collateralDate(level.tcbDate, "tcbDate", BadTcbInfo)?
+            status: statusFromText(level.tcbStatus, BadTcbInfo)?
+            advisoryIds: match &level.advisoryIDs {
+                Some(ids) -> ids.clone()
+                None -> Array.empty[String]()
+            }
+        }
+        if !levels.insertAt(at, decoded) {
+            fail failure(BadTcbInfo, "TDX module TCB level position is out of range")
+        }
+    }
+    Ok(TdxModuleIdentity {
+        id: identity.id
+        module: decodeModule(identity.mrsigner, identity.attributes, identity.attributesMask)?
+        tcbLevels: levels
+    })
+}
+
+/// TEE_TCB_SVN[1], the TDX module major version; 0 is a TDX 1.0 module.
+pure fn moduleVersion(td: &TdTcb) -> u8 {
+    if td.teeTcbSvn.len() < 2 {
+        return 0
+    }
+    td.teeTcbSvn[1]
+}
+
+/// The index of the identity for the TD's module major version, compared as
+/// QVL does after upper-casing the document's id.
+fn TcbInfo.moduleIdentity(self, version: u8) -> usize? {
+    let wanted = "TDX_${hex.encode(Bytes.fill(version, 1)).toUpper()}"
+    let mut i: usize = 0
+    for i < self.tdxModuleIdentities.len() {
+        if self.tdxModuleIdentities[i].id.toUpper() == wanted {
+            return Some(i)
+        }
+        i = i + 1
+    }
+    None
+}
+
+/// The TD's module must be signed by the identity's MRSIGNER, and SEAMATTRIBUTES
+/// must be zero and equal to the identity's attributes; QVL ignores the mask.
+pub fn TcbInfo.checkTdxModule(self, td: &TdTcb) -> Result[Void, Error] {
+    let version = moduleVersion(td)
+    let module = if version > 0 {
+        let at = self.moduleIdentity(version) || fail failure(TdxModuleMismatch, "TCB Info has no identity for TDX module version ${version}")
+        self.tdxModuleIdentities[at].module
+    } else {
+        self.tdxModule || fail failure(TdxModuleMismatch, "TCB Info has no tdxModule")
+    }
+    if !module.mrSigner.equals(&td.mrSignerSeam) {
+        fail failure(TdxModuleMismatch, "MRSIGNERSEAM does not match the TDX module identity")
+    }
+    if td.seamAttributes != 0 || !allZero(module.attributes) {
+        fail failure(TdxModuleMismatch, "SEAMATTRIBUTES are not zero and equal to the TDX module identity's")
+    }
+}
+
+/// The module TCB level for TEE_TCB_SVN[0], the highest one it reaches; None
+/// for a TDX 1.0 module, whose SVN the TCB level's TDX components judge.
+pub fn TcbInfo.evaluateTdxModule(self, td: &TdTcb) -> Result[TdxModuleEvaluation?, Error] {
+    let version = moduleVersion(td)
+    if version == 0 {
+        return Ok(None)
+    }
+    let at = self.moduleIdentity(version) || fail failure(TcbNotSupported, "TCB Info has no identity for TDX module version ${version}")
+    let identity = &self.tdxModuleIdentities[at]
+    for level in &identity.tcbLevels {
+        if td.teeTcbSvn[0].toU16() >= level.isvSvn {
+            requireModuleStatus(level.status)?
+            return Ok(Some(TdxModuleEvaluation {
+                id: identity.id
+                status: level.status
+                tcbDate: level.tcbDate
+                tcbDateMillis: level.tcbDateMillis
+                advisoryIds: level.advisoryIds.clone()
+            }))
+        }
+    }
+    fail failure(TcbNotSupported, "TEE_TCB_SVN[0] ${td.teeTcbSvn[0]} is below every ${identity.id} TCB level")
+}

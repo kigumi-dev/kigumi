@@ -2,16 +2,6 @@
 // use derived codecs, so each mirror decodes field for field.
 import json from std/json
 
-type PresentJson = {
-    pub present Bool
-}
-
-fn PresentJson.fromJson(value: json.Value) -> PresentJson! {
-    match value {
-        _ -> Ok(PresentJson { present: true })
-    }
-}
-
 type ComponentJson = {
     pub svn u8
 }
@@ -21,12 +11,22 @@ fn ComponentJson.fromJson(value: json.Value) -> ComponentJson! {
     Ok(ComponentJson { svn: o.field("svn")? })
 }
 
-/// The SGX half of a TCB level; `shape` is the TCB Info version whose
-/// layout it used, 2 for `sgxtcbcompNNsvn` members and 3 for the array.
+/// The TCB of a level; `shape` is the version whose layout it used (2 for
+/// `sgxtcbcompNNsvn` members, 3 for the array), `tdx` the raw `tdxtcbcomponents`.
 type SgxTcbJson = {
     pub components Bytes
     pub pcesvn u16
     pub shape u32
+    pub tdx RawJson?
+}
+
+/// A member kept as JSON text; QVL reads `tdxtcbcomponents` only in a TDX document.
+type RawJson = {
+    pub text String
+}
+
+fn RawJson.fromJson(value: json.Value) -> RawJson! {
+    Ok(RawJson { text: json.render(value)? })
 }
 
 fn componentName(index: usize) -> String {
@@ -41,32 +41,42 @@ fn SgxTcbJson.fromJson(value: json.Value) -> SgxTcbJson! {
     let mut o = json.Record.expect(value, "SGX TCB")?
     let pcesvn: u16 = o.field("pcesvn")?
     let listed: Array[ComponentJson]? = o.optional("sgxtcbcomponents")?
-    let mut components = Array.empty[u8]()
+    let tdx: RawJson? = o.optional("tdxtcbcomponents")?
+    let mut components = Bytes.zeros(0)
     let mut shape: u32 = 2
     match listed {
         Some(list) -> {
-            if list.len() != 16 {
-                fail json.Error { text: "sgxtcbcomponents must have 16 entries, got ${list.len()}" }
-            }
-            for component in &list {
-                components.push(component.svn)
-            }
+            components = componentSvns(&list, "sgxtcbcomponents")?
             shape = 3
         }
         None -> {
+            let mut svns = Array.empty[u8]()
             let mut index: usize = 1
             for index <= 16 {
                 let svn: u8 = o.field(componentName(index))?
-                components.push(svn)
+                svns.push(svn)
                 index = index + 1
             }
+            components = Bytes.fromArray(&svns)
         }
     }
     Ok(SgxTcbJson {
-        components: Bytes.fromArray(&components)
+        components: components
         pcesvn: pcesvn
         shape: shape
+        tdx: tdx
     })
+}
+
+fn componentSvns(list: &Array[ComponentJson], member: String) -> Bytes! {
+    if list.len() != 16 {
+        fail json.Error { text: "${member} must have 16 entries, got ${list.len()}" }
+    }
+    let mut svns = Array.empty[u8]()
+    for component in list {
+        svns.push(component.svn)
+    }
+    Ok(Bytes.fromArray(&svns))
 }
 
 type TcbLevelJson = {
@@ -96,8 +106,8 @@ type TcbInfoBodyJson = {
     pub tcbType Int
     pub tcbEvaluationDataNumber u32
     pub tcbLevels Array[TcbLevelJson]
-    pub tdxModule PresentJson?
-    pub tdxModuleIdentities PresentJson?
+    pub tdxModule TdxModuleJson?
+    pub tdxModuleIdentities Array[TdxModuleIdentityJson]?
 }
 
 fn TcbInfoBodyJson.fromJson(value: json.Value) -> TcbInfoBodyJson! {

@@ -90,7 +90,7 @@ func validateSevVector(v *teeVector) error {
 	return nil
 }
 
-func emitSevVector(b *strings.Builder, v teeVector, idx int) {
+func emitSevVector(b *strings.Builder, v teeVector, idx int, _ func(string) string) {
 	hexArg, emit := teeEmitters(b, idx)
 	switch v.Op {
 	case "idblock":

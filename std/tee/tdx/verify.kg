@@ -1,13 +1,7 @@
-// Verification of TD reports and quotes.
-//
-// `Claims` is what a TD report or quote says about the workload, `Policy` is
-// the separate business decision applied to those claims, and `verify*`
-// functions do the cryptography and event-log replay. This mirrors the
-// dcap-qvl split between claims and policy: `verifyQuote` proves that the
-// quote is signed by its attestation key and that the TD is not in debug
-// mode, while `Policy` decides which MRTD / RTMR / REPORTDATA values are
-// acceptable. A TDREPORT has no readable MAC key, so `verifyReport` only
-// checks internal consistency and reports `Unauthenticated`.
+// `Claims` is what a TD report or quote says, `Policy` the decision applied to
+// them, as in dcap-qvl; a TDREPORT's MAC key is unreadable, so it is `Unauthenticated`.
+import sgx from std/tee/sgx
+
 pure fn claimsFromReport(report: &TdReport) -> Claims {
     Claims {
         kind: EvidenceKind.TdxReport
@@ -42,7 +36,7 @@ pub type VerificationResult = {
 
 /// Verifies a TDREPORT or a v4 quote, told apart by byte 0: REPORTTYPE.TYPE
 /// 0x81 for a TDREPORT, the low byte of the version for a quote.
-pub pure fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+pub fn verify(evidence: Bytes, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     if evidence.len() > 0 && evidence[0] == reportTypeTdx {
         return match TdReport.parse(evidence) {
             Ok(report) -> verifyReport(report, policy)
@@ -74,20 +68,38 @@ pub pure fn verifyReport(report: TdReport, policy: &Policy) -> Result[Verificati
     })
 }
 
-/// Verifies a quote's ECDSA signature and then applies `policy`. This does
-/// not validate the PCK chain to Intel's root or the TCB collateral; callers
-/// that need a full DCAP verdict do that separately with the exposed
-/// certification data.
-pub pure fn verifyQuote(quote: Quote, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+/// The quote signature and `policy`; with collateral the QE, PCK chain and TCB
+/// must pass as `Anchored`, without it only `allowSignatureOnly` admits it.
+pub fn verifyQuote(quote: Quote, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let claims = claimsFromQuote(&quote)
-    let checked = quote.clone()
-    match checked.verifySignature() {
+    let requirements = policy.requirements()
+    requirements.checkQeVendor(quote.header.qeVendorId).mapErr(anchorFailure)?
+    match verifyQuoteSignature(&quote) {
         Ok(_) -> {}
         Err(err) -> fail evidenceFailure(err)
     }
+    let collateral = match &policy.collateral {
+        Some(value) -> value
+        None -> {
+            if !policy.allowSignatureOnly {
+                fail verifyFailure(MissingCollateral, "the policy supplies no collateral and does not allow signature-only quotes")
+            }
+            policy.check(&claims)?
+            return Ok(VerificationResult {
+                status: Status.SignatureOnly
+                claims: claims
+            })
+        }
+    }
+    let qe = match quote.qeCertification() {
+        Ok(value) -> value
+        Err(err) -> fail evidenceFailure(err)
+    }
+    let anchored = sgx.anchorQe(&qe, quote.attestationKey, &requirements).mapErr(anchorFailure)?
     policy.check(&claims)?
+    let verdict = anchored.appraise(collateral, &sgx.QuotedTcb.TrustDomain(quote.tdTcb()), &requirements).mapErr(anchorFailure)?
     Ok(VerificationResult {
-        status: Status.SignatureOnly
+        status: Status.Anchored(verdict.status, move verdict.appraisal)
         claims: claims
     })
 }
@@ -95,7 +107,7 @@ pub pure fn verifyQuote(quote: Quote, policy: &Policy) -> Result[VerificationRes
 /// `verifyQuote` plus a strict event-log replay: the replayed RTMRs must
 /// equal the quote's registers exactly. A log that has grown past the quote
 /// must be truncated to the quote's extent by the caller before this call.
-pub pure fn verifyQuoteWithLog(quote: Quote, log: EventLog, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+pub fn verifyQuoteWithLog(quote: Quote, log: EventLog, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     let result = verifyQuote(quote, policy)?
     let replayed = match log.replay() {
         Ok(value) -> value
@@ -114,7 +126,7 @@ pub type Evidence =
     | TdxQuote(Quote)
 
 /// `verifyReport` or `verifyQuote`, by the evidence kind.
-pub pure fn verifyEvidence(evidence: Evidence, policy: &Policy) -> Result[VerificationResult, VerifyError] {
+pub fn verifyEvidence(evidence: Evidence, policy: &Policy) -> Result[VerificationResult, VerifyError] {
     match evidence {
         Evidence.TdxReport(report) -> verifyReport(report, policy)
         Evidence.TdxQuote(quote) -> verifyQuote(quote, policy)

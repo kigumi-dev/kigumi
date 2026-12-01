@@ -1,11 +1,11 @@
-// TCB appraisal after Intel QVL QuoteVerifier and sgxEvaluateTCB: the platform
-// level comes from the PCK certificate's TCB, never the quote header.
-/// What the collateral says about the platform and the QE.
+/// What the collateral says about the platform, the QE and a TD's module, as in QVL
+/// sgxEvaluateTCB / tdxEvaluateTCB: the platform level comes from the PCK certificate.
 pub type Appraisal = {
     pub fmspc Bytes
     pub pceId Bytes
     pub platform TcbEvaluation
     pub qe QeIdentityEvaluation
+    pub tdxModule TdxModuleEvaluation?
     pub tcbDate String
     pub tcbEvaluationDataNumber u32
     pub qeEvaluationDataNumber u32
@@ -16,51 +16,93 @@ type Appraised = {
     appraisal Appraisal
 }
 
-pure fn earlierDate(a: &TcbEvaluation, b: &QeIdentityEvaluation) -> String {
-    if b.tcbDateMillis < a.tcbDateMillis {
-        b.tcbDate
-    } else {
-        a.tcbDate
+/// The advisories of the platform level, then the QE's, then the TDX module's.
+pub pure fn Appraisal.advisoryIds(self) -> Array[String] {
+    let mut ids = self.platform.advisoryIds.clone()
+    ids.appendAll(self.qe.advisoryIds.clone())
+    if let Some(module) = &self.tdxModule {
+        ids.appendAll(module.advisoryIds.clone())
     }
+    ids
 }
 
-pure fn checkEvaluationNumber(policy: &Policy, value: u32, what: String) -> Result[Void, Error] {
-    if let Some(minimum) = policy.minimumTcbEvaluationDataNumber {
+/// The earliest TCB date of the selected levels, as QVL reports it.
+pure fn earliestDate(platform: &TcbEvaluation, qe: &QeIdentityEvaluation, module: &TdxModuleEvaluation?) -> String {
+    let mut date = platform.tcbDate
+    let mut millis = platform.tcbDateMillis
+    if qe.tcbDateMillis < millis {
+        date = qe.tcbDate
+        millis = qe.tcbDateMillis
+    }
+    if let Some(m) = module {
+        if m.tcbDateMillis < millis {
+            date = m.tcbDate
+        }
+    }
+    date
+}
+
+pure fn checkEvaluationNumber(requirements: &Requirements, value: u32, what: String) -> Result[Void, Error] {
+    if let Some(minimum) = requirements.minimumTcbEvaluationDataNumber {
         if value < minimum {
             fail failure(PolicyRejected, "${what} tcbEvaluationDataNumber ${value} is below ${minimum}")
         }
     }
 }
 
-fn appraise(collateral: &Collateral, path: &PckPath, qeReport: &Report, policy: &Policy) -> Result[Appraised, Error] {
-    let auth = authenticate(collateral, path, policy.nowMillis)?
+/// The TDX module identity check, which an enclave quote has nothing for.
+fn checkModule(info: &TcbInfo, quoted: &QuotedTcb) -> Result[Void, Error] {
+    if let QuotedTcb.TrustDomain(td) = quoted {
+        info.checkTdxModule(td)?
+    }
+}
+
+fn evaluateModule(info: &TcbInfo, quoted: &QuotedTcb) -> Result[TdxModuleEvaluation?, Error] {
+    match quoted {
+        QuotedTcb.Enclave -> Ok(None)
+        QuotedTcb.TrustDomain(td) -> info.evaluateTdxModule(td)
+    }
+}
+
+fn appraise(collateral: &Collateral, path: &PckPath, qeReport: &Report, quoted: &QuotedTcb, requirements: &Requirements) -> Result[Appraised, Error] {
+    let kind = quoted.kind()
+    let auth = authenticate(collateral, path, requirements.nowMillis, kind)?
     if !auth.tcbInfo.fmspc.equals(&auth.pck.fmspc) {
         fail failure(TcbInfoMismatch, "TCB Info FMSPC does not match the PCK certificate")
     }
     if !auth.tcbInfo.pceId.equals(&auth.pck.pceId) {
         fail failure(TcbInfoMismatch, "TCB Info PCE ID does not match the PCK certificate")
     }
-    if policy.requireFmspc is Some(expected) {
+    if requirements.requireFmspc is Some(expected) {
         if !auth.pck.fmspc.equals(&expected) {
             fail failure(PolicyRejected, "PCK certificate FMSPC does not match the required value")
         }
     }
-    if auth.qeIdentity.id != "QE" {
-        fail failure(QeIdentityMismatch, "enclave identity `${auth.qeIdentity.id}` is not the SGX QE")
+    let qeId = kind.qeIdentityId()
+    if auth.qeIdentity.id != qeId {
+        fail failure(QeIdentityMismatch, "enclave identity `${auth.qeIdentity.id}` is not the ${kind.name()} QE (${qeId})")
     }
-    checkEvaluationNumber(policy, auth.tcbInfo.tcbEvaluationDataNumber, "TCB Info")?
-    checkEvaluationNumber(policy, auth.qeIdentity.tcbEvaluationDataNumber, "QE Identity")?
+    checkEvaluationNumber(requirements, auth.tcbInfo.tcbEvaluationDataNumber, "TCB Info")?
+    checkEvaluationNumber(requirements, auth.qeIdentity.tcbEvaluationDataNumber, "QE Identity")?
+    checkModule(&auth.tcbInfo, quoted)?
     let qe = auth.qeIdentity.evaluate(qeReport)?
-    let platform = auth.tcbInfo.evaluate(auth.pck.components, auth.pck.pceSvn)?
-    let status = convergeStatus(platform.status, qe.status)?
+    let platform = auth.tcbInfo.evaluateFor(auth.pck.components, auth.pck.pceSvn, quoted)?
+    let module = evaluateModule(&auth.tcbInfo, quoted)?
+    requireQeStatus(qe.status)?
+    let mut components = Array.empty[TcbLevelStatus]()
+    if let Some(m) = &module {
+        components.push(m.status)
+    }
+    components.push(qe.status)
     Ok(Appraised {
-        status: status
+        status: convergeComponents(platform.status, &components)
         appraisal: Appraisal {
             fmspc: auth.pck.fmspc
             pceId: auth.pck.pceId
-            tcbDate: earlierDate(&platform, &qe)
+            tcbDate: earliestDate(&platform, &qe, &module)
             platform: platform
             qe: qe
+            tdxModule: module
             tcbEvaluationDataNumber: auth.tcbInfo.tcbEvaluationDataNumber
             qeEvaluationDataNumber: auth.qeIdentity.tcbEvaluationDataNumber
         }

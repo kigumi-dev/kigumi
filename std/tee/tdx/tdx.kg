@@ -11,6 +11,8 @@
 // cannot read, so this package never claims to authenticate a bare TDREPORT;
 // authenticity comes from a TDX quote, whose ECDSA signature `quote.verify`
 // checks. `TdReport.checkIntegrity` only checks internal consistency.
+import sgx from std/tee/sgx
+
 /// Why a TDX structure was refused.
 pub type Code =
     | BadLength
@@ -28,10 +30,10 @@ pub type Code =
     | BadCertificationData
     | BadSignature
     | SignatureInvalid
-    | QeReportMismatch
     | UnsupportedAlgorithm
     | BadIdBlock
     | BadAuthorKey
+    | Dcap(sgx.VerifyCode)
 
 /// A parse or verification failure. `text` is stable enough to log; `code`
 /// is what callers branch on.
@@ -57,10 +59,10 @@ pub fn Code.name(self) -> String {
         BadCertificationData -> "bad-certification-data"
         BadSignature -> "bad-signature"
         SignatureInvalid -> "signature-invalid"
-        QeReportMismatch -> "qe-report-mismatch"
         UnsupportedAlgorithm -> "unsupported-algorithm"
         BadIdBlock -> "bad-id-block"
         BadAuthorKey -> "bad-author-key"
+        Code.Dcap(code) -> code.name()
     }
 }
 
@@ -72,6 +74,14 @@ pub pure fn failure(code: Code, text: String) -> Error {
     Error {
         code: code
         text: "tdx: ${text}"
+    }
+}
+
+/// A QE, PCK or collateral refusal from `std/tee/sgx`, its code and text kept.
+pure fn dcapFailure(err: sgx.Error) -> Error {
+    Error {
+        code: Code.Dcap(err.code)
+        text: err.text
     }
 }
 

@@ -131,6 +131,7 @@ func oracleSelect(levels []oracleLevel, platform []int) *oracleLevel {
 type oraclePck struct {
 	platform []int
 	fmspc    string
+	pceID    string
 }
 
 func oraclePckExtension(t *testing.T, cert *x509.Certificate) *oraclePck {
@@ -162,6 +163,8 @@ func oraclePckExtension(t *testing.T, cert *x509.Certificate) *oraclePck {
 					}
 					out.platform = append(out.platform, v)
 				}
+			case "1.2.840.113741.1.13.1.3":
+				out.pceID = hex.EncodeToString(m.Value.Bytes)
 			case "1.2.840.113741.1.13.1.4":
 				out.fmspc = hex.EncodeToString(m.Value.Bytes)
 			}
