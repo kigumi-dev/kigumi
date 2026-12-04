@@ -1,0 +1,153 @@
+-- src --
+type Ops = {
+    pub run fn(ctx: Int, n: Int) -> Int
+    pub plain fn(Int, Int) -> Int
+    pub clean pure fn(a: Int) -> Int
+    pub lean noalloc fn(a: Int) -> Int
+    pub raw unsafe fn(p: *const Int) -> Int
+    pub poly pure? fn(f: fn(x: Int) -> Int) -> Int
+}
+fn many(f: fn(xs: ...Int) -> Int, g: fn(cb: escaping fn() -> Void) -> Void, h: fn(_: Int, _: Int) -> Void) {}
+fn c(f: extern(C) fn(a: Int, ...) -> Int) {}
+-- expect --
+File
+  TypeDecl
+    name: Ops
+    body: RecordBody
+      Field run
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident ctx
+            Ident n
+      Field plain
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+      Field clean
+        vis: Visibility
+        type: TypeFn
+          mods: pure
+          params: List
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident a
+      Field lean
+        vis: Visibility
+        type: TypeFn
+          mods: noalloc
+          params: List
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident a
+      Field raw
+        vis: Visibility
+        type: TypeFn
+          mods: unsafe
+          params: List
+            TypePtr
+              TypePath
+                Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident p
+      Field poly
+        vis: Visibility
+        type: TypeFn
+          mods: pure?
+          params: List
+            TypeFn
+              params: List
+                TypePath
+                  Path Int
+              ret: TypePath
+                Path Int
+              names: List
+                Ident x
+          ret: TypePath
+            Path Int
+          names: List
+            Ident f
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: many
+    generics: -
+    params: List
+      Param f
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+          flags: variadic
+          ret: TypePath
+            Path Int
+          names: List
+            Ident xs
+      Param g
+        type: TypeFn
+          params: List
+            TypeFn
+              params: List
+              flags: escaping
+              ret: TypePath
+                Path Void
+          ret: TypePath
+            Path Void
+          names: List
+            Ident cb
+      Param h
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Void
+          names: List
+            Ident _
+            Ident _
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: c
+    generics: -
+    params: List
+      Param f
+        type: TypeFn
+          abi: C
+          params: List
+            TypePath
+              Path Int
+          flags: variadic
+          ret: TypePath
+            Path Int
+          names: List
+            Ident a
+    ret: -
+    body: Block

@@ -1,0 +1,146 @@
+-- src --
+type A = { pub f fn(a: Int, Int) -> Int }
+type B = { pub f fn(Int, b: Int) -> Int }
+type C = { pub f fn(a: Int, a: Int) -> Int }
+type D = { pub f extern(C) fn(a: Int, args: ...) -> Int }
+type E = { pub f fn(
+    a
+    :
+    Int,
+    b: Int,
+) -> Int }
+type F = { pub f fn(type: Int, mut: Int) -> Int }
+-- expect --
+File
+  TypeDecl
+    name: A
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+  TypeDecl
+    name: B
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+  TypeDecl
+    name: C
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident a
+            Ident a
+  TypeDecl
+    name: D
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          abi: C
+          params: List
+            TypePath
+              Path Int
+          flags: variadic
+          ret: TypePath
+            Path Int
+          names: List
+            Ident a
+  TypeDecl
+    name: E
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path a
+            -
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+  TypeDecl
+    name: F
+    body: RecordBody
+      Field f
+        vis: Visibility
+        type: TypeFn
+          params: List
+            TypePath
+              Path Int
+            TypePath
+              Path Int
+          ret: TypePath
+            Path Int
+          names: List
+            Ident type
+            Ident mut
+-- diagnostics --
+error[E2199]: a function type names all of its parameters or none of them
+ --> fn_type_names_errors.txtar:1:29
+  |
+1 | type A = { pub f fn(a: Int, Int) -> Int }
+  |                             ^^^
+
+error[E2199]: a function type names all of its parameters or none of them
+ --> fn_type_names_errors.txtar:2:26
+  |
+2 | type B = { pub f fn(Int, b: Int) -> Int }
+  |                          ^
+
+error[E2199]: duplicate parameter name `a` in a function type
+ --> fn_type_names_errors.txtar:3:29
+  |
+3 | type C = { pub f fn(a: Int, a: Int) -> Int }
+  |                             ^
+
+error[E2199]: the bare `...` of an `extern(C)` function type takes no name
+ --> fn_type_names_errors.txtar:4:39
+  |
+4 | type D = { pub f extern(C) fn(a: Int, args: ...) -> Int }
+  |                                       ^^^^
+
+error[E2199]: expected type, found `:`
+ --> fn_type_names_errors.txtar:7:5
+  |
+7 |     :
+  |     ^
+
+error[E2199]: a function type parameter name must be an identifier, found `type`
+  --> fn_type_names_errors.txtar:11:21
+   |
+11 | type F = { pub f fn(type: Int, mut: Int) -> Int }
+   |                     ^^^^
+
+error[E2199]: a function type parameter name must be an identifier, found `mut`
+  --> fn_type_names_errors.txtar:11:32
+   |
+11 | type F = { pub f fn(type: Int, mut: Int) -> Int }
+   |                                ^^^
+

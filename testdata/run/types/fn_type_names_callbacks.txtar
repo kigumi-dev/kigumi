@@ -1,0 +1,63 @@
+-- src --
+type Handlers = {
+    pub combine fn(left: Int, right: Int) -> Int
+    pub label fn(Int) -> String
+    pub scale pure fn(factor: Int, value: Int) -> Int
+    pub each fn(visit: fn(item: Int) -> Void, count: Int) -> Void
+}
+
+fn add(a: Int, b: Int) -> Int {
+    a + b
+}
+
+pure fn times(a: Int, b: Int) -> Int {
+    a * b
+}
+
+fn name(n: Int) -> String {
+    "n${n}"
+}
+
+fn countUp(visit: fn(Int) -> Void, count: Int) {
+    for i in 0..count {
+        visit(i)
+    }
+}
+
+fn run(h: Handlers) {
+    print "combine=${h.combine(2, 3)}"
+    print "label=${h.label(7)}"
+    print "scale=${h.scale(4, 5)}"
+    h.each((item: Int) => print "item=${item}", 3)
+}
+
+fn takePositional(f: fn(Int, Int) -> Int) -> Int {
+    f(10, 20)
+}
+
+fn takeNamed(f: fn(x: Int, y: Int) -> Int) -> Int {
+    f(30, 40)
+}
+
+let named = Handlers { combine: add, label: name, scale: times, each: countUp }
+run(named)
+let lambdas = Handlers {
+    combine: (a: Int, b: Int) => a - b,
+    label: (n: Int) => "L${n}",
+    scale: times,
+    each: (visit: fn(Int) -> Void, count: Int) => visit(count),
+}
+run(lambdas)
+print "positional=${takePositional(named.combine)} named=${takeNamed(lambdas.combine)} swapped=${takeNamed(add)}"
+-- stdout --
+combine=5
+label=n7
+scale=20
+item=0
+item=1
+item=2
+combine=-1
+label=L7
+scale=20
+item=3
+positional=30 named=-10 swapped=70

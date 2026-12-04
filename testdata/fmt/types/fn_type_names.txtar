@@ -1,0 +1,29 @@
+-- src --
+type Ops = {
+    pub run fn(ctx: Int,n:Int)->Int
+    pub plain fn(Int,Int)->Int
+    pub clean pure fn(a: Int) -> Int
+    pub lean noalloc fn(a: Int) -> Int
+    pub raw unsafe fn(p: *const Int) -> Int
+    pub poly pure? fn(f: fn(x: Int) -> Int) -> Int
+    pub broken fn(
+        left: Int,
+        right: Int
+    ) -> Int
+}
+fn many(f: fn(xs: ...Int) -> Int, g: fn(cb: escaping fn() -> Void) -> Void, h: fn(_: Int, _: Int) -> Void) {}
+fn c(f: extern(C) fn(a: Int, ...) -> Int) {}
+-- expect --
+type Ops = {
+    pub run fn(ctx: Int, n: Int) -> Int
+    pub plain fn(Int, Int) -> Int
+    pub clean pure fn(a: Int) -> Int
+    pub lean noalloc fn(a: Int) -> Int
+    pub raw unsafe fn(p: *const Int) -> Int
+    pub poly pure? fn(f: fn(x: Int) -> Int) -> Int
+    pub broken fn(left: Int, right: Int) -> Int
+}
+
+fn many(f: fn(xs: ...Int) -> Int, g: fn(cb: escaping fn() -> Void) -> Void, h: fn(_: Int, _: Int) -> Void) {}
+
+fn c(f: extern(C) fn(a: Int, ...) -> Int) {}

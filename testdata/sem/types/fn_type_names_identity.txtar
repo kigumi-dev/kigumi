@@ -1,0 +1,79 @@
+-- src --
+type Ops = {
+    pub run fn(ctx: Int, n: Int) -> Int
+    pub pos fn(Int, Int) -> Int
+}
+
+interface Runner {
+    fn run(self, cb: fn(code: Int) -> Int) -> Int
+}
+
+type Local = {
+    pub n Int
+}
+
+fn Local.run(self, cb: fn(Int) -> Int) -> Int {
+    cb(self.n)
+}
+
+fn plain(a: Int, b: Int) -> Int {
+    a + b
+}
+
+fn takePositional(f: fn(Int, Int) -> Int) -> Int {
+    f(1, 2)
+}
+
+fn takeNamed(f: fn(x: Int, y: Int) -> Int) -> Int {
+    f(1, 2)
+}
+
+fn takeOther(f: fn(left: Int, right: Int) -> Int) -> Int {
+    takeNamed(f)
+}
+
+fn drive[R: Runner](r: R) -> Int {
+    r.run((c: Int) => c + 1)
+}
+
+fn use(o: Ops) -> Int {
+    let a: fn(Int, Int) -> Int = o.run
+    let b: fn(p: Int, q: Int) -> Int = o.pos
+    let named = Ops { run: plain, pos: (x: Int, y: Int) => x * y }
+    let positional = Ops { run: (x: Int, y: Int) => x - y, pos: plain }
+    takePositional(o.run) + takeNamed(o.pos) + takeOther(plain) + drive(Local { n: 1 }) + a(1, 2) + b(3, 4) + named.run(1, 2) + positional.pos(1, 2)
+}
+
+fn viaNamedArg(o: Ops) -> Int {
+    o.run(1, n: 2) //~ ERROR a `fn` value takes positional arguments only
+}
+
+fn wrong(o: Ops) -> Int {
+    let bad: fn(x: Int) -> Int = o.run //~ ERROR expected `fn(Int) -> Int`, found `fn(Int, Int) -> Int`
+    bad(1)
+}
+
+fn positionalMessage(o: Ops) -> Int {
+    let bad: fn(only: Int, third: Int, fourth: Int) -> Int = o.run //~ ERROR expected `fn(Int, Int, Int) -> Int`, found `fn(Int, Int) -> Int`
+    bad(1, 2, 3)
+}
+-- expect --
+error[E1014]: a `fn` value takes positional arguments only
+  --> main/main.kg:47:14
+   |
+47 |     o.run(1, n: 2) //~ ERROR a `fn` value takes positional arguments only
+   |              ^^^^
+   = help: call it positionally: o.run(1, 2)
+
+error[E400]: expected `fn(Int) -> Int`, found `fn(Int, Int) -> Int`
+  --> main/main.kg:51:34
+   |
+51 |     let bad: fn(x: Int) -> Int = o.run //~ ERROR expected `fn(Int) -> Int`, found `fn(Int, Int) -> Int`
+   |                                  ^^^^^
+
+error[E400]: expected `fn(Int, Int, Int) -> Int`, found `fn(Int, Int) -> Int`
+  --> main/main.kg:56:62
+   |
+56 |     let bad: fn(only: Int, third: Int, fourth: Int) -> Int = o.run //~ ERROR expected `fn(Int, Int, Int) -> Int`, found `fn(Int, Int) -> Int`
+   |                                                              ^^^^^
+

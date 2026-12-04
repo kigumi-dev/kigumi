@@ -15,7 +15,7 @@ fn use() {
     greet(name: "x", name: "x") //~ ERROR argument `name` given more than once
     greet(times: 1, "x") //~ ERROR positional argument after a named argument
     let f = identity
-    _ = f(a: 1) //~ ERROR a `fn` value has no parameter names
+    _ = f(a: 1) //~ ERROR a `fn` value takes positional arguments only
 }
 
 fn useCVariadic() {
@@ -45,12 +45,12 @@ error[E1011]: positional argument after a named argument
 15 |     greet(times: 1, "x") //~ ERROR positional argument after a named argument
    |                     ^^^
 
-error[E1014]: a `fn` value has no parameter names
+error[E1014]: a `fn` value takes positional arguments only
   --> app/t/t.kg:17:11
    |
-17 |     _ = f(a: 1) //~ ERROR a `fn` value has no parameter names
+17 |     _ = f(a: 1) //~ ERROR a `fn` value takes positional arguments only
    |           ^^^^
-   = help: call it positionally
+   = help: call it positionally: f(1)
 
 error[E1012]: `printf` has no parameter named `nope`
   --> app/t/t.kg:24:20

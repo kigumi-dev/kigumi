@@ -77,6 +77,9 @@ func describe(res *sem.Result, ent sem.EntityID, at sem.TypeID) string {
 	case sem.EntVariant:
 		return "variant " + res.Entity(e.Parent).Name + "." + e.Name
 	case sem.EntField:
+		if typ := declaredType(res, e); typ != "" {
+			return "field " + e.Name + ": " + typ
+		}
 		return "field " + e.Name + ": " + res.TypeString(e.Type)
 	}
 	if at == 0 && e.Kind == sem.EntParam && e.Type != 0 {

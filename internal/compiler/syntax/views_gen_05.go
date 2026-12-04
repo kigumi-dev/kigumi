@@ -35,6 +35,7 @@ func (v TypeFnView) Abi() TokenRef     { return v.tokRef(v.rec(1)) }
 func (v TypeFnView) Params() ListView  { return ListView{v.at(v.rec(2))} }
 func (v TypeFnView) Flags() uint32     { return v.rec(3) }
 func (v TypeFnView) Ret() TypeExprView { return v.at(v.rec(4)).AsTypeExpr() }
+func (v TypeFnView) Names() ListView   { return ListView{v.at(v.rec(5))} }
 
 type TypePtrView struct{ View }
 

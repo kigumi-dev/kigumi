@@ -347,6 +347,16 @@
       ]
     },
     {
+      "id": "fmt/fn_type_names",
+      "kind": "fmt",
+      "group": "types",
+      "stage": "format",
+      "path": "testdata/fmt/types/fn_type_names.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
       "id": "fmt/fn_void_forms",
       "kind": "fmt",
       "group": "declarations",
@@ -3515,6 +3525,16 @@
       ]
     },
     {
+      "id": "parser/decl_fn_type_names",
+      "kind": "parser",
+      "group": "declarations",
+      "stage": "parse",
+      "path": "testdata/parser/declarations/decl_fn_type_names.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
       "id": "parser/decl_fn_void",
       "kind": "parser",
       "group": "declarations",
@@ -3670,6 +3690,16 @@
       "group": "statements",
       "stage": "parse",
       "path": "testdata/parser/statements/fix_syntax_redirect_fd_overflow.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/fn_type_names_errors",
+      "kind": "parser",
+      "group": "diagnostics",
+      "stage": "parse",
+      "path": "testdata/parser/diagnostics/fn_type_names_errors.txtar",
       "mode": [
         "parse"
       ]
@@ -10844,6 +10874,17 @@
       "group": "language",
       "stage": "run",
       "path": "testdata/run/language/fn_ref_written_path.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fn_type_names_callbacks",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fn_type_names_callbacks.txtar",
       "mode": [
         "vm",
         "native"
@@ -22225,6 +22266,16 @@
       "group": "types",
       "stage": "planned",
       "path": "testdata/sem/types/fn_ref_written_path_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/fn_type_names_identity",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/fn_type_names_identity.txtar",
       "mode": [
         "check"
       ]

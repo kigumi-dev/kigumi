@@ -80,11 +80,12 @@ func (c *checker) layoutNamed(args []syntax.NodeID, names []string) namedLayout 
 }
 
 // declParams == nil means a fn-typed value with no parameter names: named args are rejected and stripped.
-func (c *checker) resolveNamedArgs(fnName string, args []syntax.NodeID, declParams []EntityID, fixed int) ([]int, bool) {
+func (c *checker) resolveNamedArgs(call syntax.NodeID, fnName string, args []syntax.NodeID, declParams []EntityID, fixed int) ([]int, bool) {
 	if declParams == nil {
+		help := c.positionalHelp(call, args, fixed)
 		for _, a := range args {
 			if c.t.Kind(a) == syntax.NamedArg {
-				c.errAt(a, cNamedArgOnFnValue)
+				c.errAtHelp(a, help, cNamedArgOnFnValue)
 			}
 		}
 		place := make([]int, len(args))

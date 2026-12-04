@@ -27,7 +27,7 @@ fn use(values: Array[Int], names: Array[String]) {
     _ = k() //~ ERROR `this function` expects 1 argument, 0 given
     _ = f(...names) //~ ERROR expected `Array[Int]`, found `Array[String]`
     _ = f("s") //~ ERROR expected `Int`, found `String`
-    _ = f(x: 1) //~ ERROR a `fn` value has no parameter names
+    _ = f(x: 1) //~ ERROR a `fn` value takes positional arguments only
     _ = callAll(sum)
     _ = callAll(fixed) //~ ERROR `fn(Array[Int]) -> Int` does not satisfy `Fn[fn(...Int) -> Int]`: signature differs
     let mid = (xs: ...Int, y: Int) => y //~ ERROR only the last parameter may be variadic
@@ -113,12 +113,12 @@ error[E400]: expected `Int`, found `String`
 28 |     _ = f("s") //~ ERROR expected `Int`, found `String`
    |           ^^^
 
-error[E1014]: a `fn` value has no parameter names
+error[E1014]: a `fn` value takes positional arguments only
   --> app/t/t.kg:29:11
    |
-29 |     _ = f(x: 1) //~ ERROR a `fn` value has no parameter names
+29 |     _ = f(x: 1) //~ ERROR a `fn` value takes positional arguments only
    |           ^^^^
-   = help: call it positionally
+   = help: drop the argument names
 
 error[E300]: `fn(Array[Int]) -> Int` does not satisfy `Fn[fn(...Int) -> Int]`: signature differs
   --> app/t/t.kg:31:9

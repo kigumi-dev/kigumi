@@ -124,7 +124,7 @@ var (
 	cPositionalAfterNamed = defineCode("E1011", "positional-after-named", "positional argument after a named argument")
 	cNamedArgUnknown      = defineCode("E1012", "named-arg-unknown", "`{fn}` has no parameter named `{name}`")
 	cNamedArgDuplicate    = defineCode("E1013", "named-arg-duplicate", "argument `{name}` given more than once")
-	cNamedArgOnFnValue    = defineCode("E1014", "named-arg-fn-value", "a `fn` value has no parameter names; call it positionally")
+	cNamedArgOnFnValue    = defineCode("E1014", "named-arg-fn-value", "a `fn` value takes positional arguments only")
 
 	// Named lifetimes.
 	cLifetimeReturnAnnot = defineCode("E1016", "lifetime-return-annotation", "a returned borrow needs a lifetime; annotate `&'a` here, or give the function exactly one reference parameter (the receiver counts first) to elide it")

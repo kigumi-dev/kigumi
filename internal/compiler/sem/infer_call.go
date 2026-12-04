@@ -122,7 +122,7 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 	}
 	plan := identityPlan(args)
 	if c.hasNamedArg(args) {
-		place, ok := c.resolveNamedArgs(name, args, declParams, fixed)
+		place, ok := c.resolveNamedArgs(n, name, args, declParams, fixed)
 		if !ok {
 			return c.abandonCall(sig, args), nil
 		}

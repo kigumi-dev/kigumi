@@ -40,7 +40,8 @@ func isFnTypeStart(k token.Kind) bool {
 }
 
 // fnType parses `pure noalloc unsafe fn(A, B) -> R`, `pure? fn(A) -> R`
-// (effect polymorphism) and `extern(C) fn(A, ...) -> R`.
+// (effect polymorphism) and `extern(C) fn(A, ...) -> R`. Parameters are all
+// `name: A` or all `A`.
 func (p *parser) fnType(escaping bool) NodeID {
 	start := p.pos
 	var mods uint32
@@ -87,16 +88,21 @@ func (p *parser) fnType(escaping bool) NodeID {
 	if escaping {
 		flags |= FlagEscaping
 	}
+	names := fnTypeNames{seen: map[string]bool{}, errs: p.bag.Len()}
 	p.layoutList(token.LParen, token.RParen, func() {
 		if flags&FlagVariadic != 0 {
 			p.errorf("only the last parameter may be variadic")
 		}
+		name := p.fnTypeParamName()
 		if p.at(token.Ellipsis) {
 			flags |= FlagVariadic
 			p.advance()
 			if p.at(token.RParen) || p.at(token.Comma) {
 				if abi == 0 {
 					p.errorf("`...` needs an element type outside `extern(C)`: write `fn(...T) -> R`")
+				}
+				if name != 0 {
+					p.errorAt(p.tree.Span(name), "the bare `...` of an `extern(C)` function type takes no name")
 				}
 				return
 			}
@@ -112,9 +118,14 @@ func (p *parser) fnType(escaping bool) NodeID {
 				flags |= FlagEscapingParam0 << len(params)
 			}
 		}
+		names.add(p, name, typ)
 		params = append(params, typ)
 	})
 	p.expect(token.Arrow)
 	ret := p.typ()
-	return p.tree.addRec(TypeFn, start, []uint32{mods, abi, uint32(p.tree.addList(List, start, params)), flags, uint32(ret)})
+	var nameList NodeID
+	if len(names.items) > 0 && !names.mixed {
+		nameList = p.tree.addList(List, start, names.items)
+	}
+	return p.tree.addRec(TypeFn, start, []uint32{mods, abi, uint32(p.tree.addList(List, start, params)), flags, uint32(ret), uint32(nameList)})
 }
