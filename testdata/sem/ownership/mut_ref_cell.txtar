@@ -59,13 +59,13 @@ fn letBoundAssign() {
 fn letBoundForward() {
     let mut s: Shape = Circle(1)
     let r = &mut s
-    reset(r, 2) //~ ERROR with no owner a whole new value could go back to
+    reset(r, 2)
 }
 
 fn letBoundRecv() {
     let mut s: Shape = Circle(1)
     let r = &mut s
-    r.flatten() //~ ERROR with no owner a whole new value could go back to
+    r.flatten()
 }
 
 fn forLoopBinding() {
@@ -99,20 +99,6 @@ error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value c
   --> main/main.kg:55:5
    |
 55 |     r = Dot //~ ERROR with no owner a whole new value could go back to
-   |     ^
-   = help: write through the place itself, or pass `&mut` straight into the call
-
-error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
-  --> main/main.kg:61:11
-   |
-61 |     reset(r, 2) //~ ERROR with no owner a whole new value could go back to
-   |           ^
-   = help: write through the place itself, or pass `&mut` straight into the call
-
-error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
-  --> main/main.kg:67:5
-   |
-67 |     r.flatten() //~ ERROR with no owner a whole new value could go back to
    |     ^
    = help: write through the place itself, or pass `&mut` straight into the call
 

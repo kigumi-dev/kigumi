@@ -1,0 +1,85 @@
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(r: Res) {
+    print "consume ${r.id}"
+}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+fn lentToCall() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    apply(() => touch(&mut x))
+    print "after call ${x.id}"
+    consume(x)
+}
+
+fn keptByClosure() {
+    let mut x = Res { id: 3 }
+    {
+        let r = &mut x
+        *r = Res { id: 4 }
+    }
+    let mut f = () => {
+        touch(&mut x)
+        print "in closure ${x.id}"
+    }
+    f()
+    x = Res { id: 5 }
+    f()
+    touch(&mut x)
+    print "outside ${x.id}"
+}
+
+fn readersKeepTheirValue() {
+    let mut x = Res { id: 6 }
+    {
+        let r = &mut x
+        *r = Res { id: 7 }
+    }
+    let g = () => print "first sees ${x.id}"
+    let h = () => print "second sees ${x.id}"
+    g()
+    x = Res { id: 8 }
+    h()
+    g()
+}
+
+lentToCall()
+keptByClosure()
+readersKeepTheirValue()
+print "end"
+-- stdout --
+drop 1
+after call 102
+consume 102
+drop 102
+drop 3
+in closure 104
+in closure 204
+outside 105
+drop 204
+drop 105
+drop 6
+first sees 7
+second sees 7
+first sees 7
+drop 7
+drop 8
+end

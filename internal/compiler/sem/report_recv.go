@@ -36,7 +36,7 @@ func (c *checker) recvMutabilityFix(n syntax.NodeID) (fix string, tok uint32, fi
 // tok/file name the insert-before token only when the returned fixes has exactly one entry.
 func (c *checker) recvMutabilityFixes(n syntax.NodeID) (fixes []string, tok uint32, file FileID) {
 	switch c.t.Kind(n) {
-	case syntax.Paren, syntax.BracketExpr:
+	case syntax.Paren, syntax.DerefExpr, syntax.BracketExpr:
 		return c.recvMutabilityFixes(c.t.View(n).Base().ID())
 	case syntax.MemberExpr:
 		rest, rtok, rfile := c.recvMutabilityFixes(c.t.View(n).Base().ID())

@@ -34,7 +34,7 @@ func checkCapturedFieldMoves(p *ownquery.Input, f *midir.Func) {
 			switch {
 			case d.Op == midir.OpField:
 				path, _ = path.Under(d, true, nil)
-			case d.Op == midir.OpCopy && f.Locals[l].Ent == 0:
+			case d.Op == midir.OpCopy && f.Locals[l].Ent == 0, readsCellLocal(f, d):
 			default:
 				return capturedPlace{l, path}
 			}
@@ -106,4 +106,9 @@ func reportCapturedMove(p *ownquery.Input, f *midir.Func, n syntax.NodeID, root 
 	t := p.R.Tree(f.File)
 	msg := "`" + f.Locals[root].Name + "` is shared with a closure that runs later, so a field cannot be moved out of it here"
 	f.Diags = append(f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(n)), Code: "move-while-borrowed", Msg: msg})
+}
+
+// readsCellLocal is a read of a named local's cell, which stands for the local wherever a captured place is traced.
+func readsCellLocal(f *midir.Func, d *midir.Inst) bool {
+	return d.Op == midir.OpCellGet && f.Locals[d.Args[0]].Ent != 0
 }

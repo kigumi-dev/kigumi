@@ -66,6 +66,7 @@ func (p *parser) stmt() NodeID {
 	}
 	if p.at(token.Assign) || p.tok().Kind.IsCompoundAssign() {
 		op := p.advance()
+		p.markDerefPlace(e)
 		p.skipNewlinesAfterAssign()
 		return p.node2(AssignStmt, op, e, p.expr())
 	}

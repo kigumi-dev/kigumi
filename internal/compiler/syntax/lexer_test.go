@@ -42,6 +42,7 @@ func TestLex(t *testing.T) {
 		{"a..b ... c.d", "identifier(a) .. identifier(b) ... identifier(c) . identifier(d)", 0},
 		{"-> => == <<= >>= &&", "-> => == <<= >>= &&", 0},
 		{"a +^ b *- c", "identifier(a) operator(+^) identifier(b) operator(*-) identifier(c)", 0},
+		{"a**b -*r &*r x *= *y", "identifier(a) * * identifier(b) - * identifier(r) & * identifier(r) identifier(x) *= * identifier(y)", 0},
 		{"x =- 1", "identifier(x) operator(=-) integer(1)", 1},
 		{"0x_ff 0b1_0 0o7 1_000 1.5 2e10 1.5e-3 1..2", "integer(0x_ff) integer(0b1_0) integer(0o7) integer(1_000) float(1.5) float(2e10) float(1.5e-3) integer(1) .. integer(2)", 0},
 		{"1u8", "integer(1u8)", 1},

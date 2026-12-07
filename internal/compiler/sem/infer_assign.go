@@ -12,6 +12,12 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		c.consumeWhole(rhs)
 		return
 	}
+	written := lhs
+	lhs, ok := c.derefTarget(lhs)
+	if !ok {
+		c.synth(rhs)
+		return
+	}
 	target := c.synthPlace(lhs)
 	if c.rejectCtxKeyWrite(lhs, "") {
 		c.check(rhs, target)
@@ -51,7 +57,7 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		}
 		return
 	}
-	c.noteWholeRefAssign(lhs)
+	c.noteWholeRefAssign(lhs, written == lhs)
 	if elem, ok := c.r.MutRefElem(target); ok && c.isIdentPlace(lhs) {
 		target = elem
 	} else if ent, ok := c.identPlaceEnt(lhs); ok && c.t.Kind(lhs) == syntax.Ident && !c.capturedHere(ent) {

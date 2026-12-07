@@ -1,0 +1,127 @@
+-- src --
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+type P = {
+    pub mut a Int
+    pub mut name String
+}
+
+fn get(r: &Int) -> Int {
+    *r
+}
+
+fn getName(s: &String) -> String {
+    *s
+}
+
+fn fields(p: &P) -> String {
+    "${(*p).a} ${(*p).name} ${(*p).name.len()}"
+}
+
+fn first(xs: &Array[Int]) -> Int {
+    (*xs)[0] + (*xs)[1]
+}
+
+fn ops(a: &Int, b: &Int, f: &Bool) -> String {
+    "${*a * *b} ${*a**b} ${-*a} ${!*f} ${*a < *b}"
+}
+
+fn setInt(r: &mut Int, v: Int) {
+    *r = v
+}
+
+fn setName(r: &mut String) {
+    *r = "renamed"
+}
+
+fn setRecord(r: &mut P) {
+    *r = P { a: 40, name: "whole" }
+    (*r).a += 2
+}
+
+fn setOption(r: &mut Int?) {
+    *r = Some(7)
+}
+
+fn swapRes(r: &mut Res, id: Int) {
+    *r = Res { id: id }
+}
+
+fn loopInto(r: &mut String, n: Int) {
+    for i in 0..n {
+        *r = "step ${i}"
+    }
+}
+
+fn forward(r: &mut Res, id: Int) {
+    swapRes(r, id)
+    swapRes(r, id + 1)
+}
+
+fn count(r: &mut Int, n: Int) {
+    for i in 0..n {
+        *r += i
+    }
+}
+
+let x = 6
+let y = 3
+let t = true
+print "${get(&x)} ${getName(&"name")}"
+print fields(&P { a: 1, name: "rec" })
+print "${first(&Array.of(10, 20, 30))}"
+print ops(&x, &y, &t)
+
+let mut i = 0
+setInt(&mut i, 5)
+count(&mut i, 4)
+print "int ${i}"
+
+let mut s = "old"
+setName(&mut s)
+print s
+loopInto(&mut s, 3)
+print s
+
+let mut p = P { a: 1, name: "p" }
+setRecord(&mut p)
+print "${p.a} ${p.name}"
+
+let mut o: Int? = None
+setOption(&mut o)
+print "${o || 0}"
+
+let mut r = Res { id: 1 }
+swapRes(&mut r, 2)
+forward(&mut r, 3)
+print "res ${r.id}"
+
+let mut local = 1
+{
+    let m = &mut local
+    *m = 9
+    *m *= 2
+}
+print "local ${local}"
+-- stdout --
+6 name
+1 rec 3
+30
+18 18 -6 false false
+int 11
+renamed
+step 2
+42 whole
+7
+drop 1
+drop 3
+drop 2
+res 4
+local 18
+drop 4

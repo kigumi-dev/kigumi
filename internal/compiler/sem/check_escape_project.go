@@ -18,6 +18,8 @@ func (c *checker) projectionAlias(expr syntax.NodeID) EntityID {
 		base = v.AsBorrow().Operand().ID()
 	case syntax.MoveExpr:
 		base = v.AsMove().Operand().ID()
+	case syntax.DerefExpr:
+		base = v.AsDeref().Operand().ID()
 	case syntax.TryExpr:
 		base = v.AsTry().Operand().ID()
 	}

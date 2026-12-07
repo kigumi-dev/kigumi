@@ -315,24 +315,24 @@ read then collected 3 3
 drop 60
 cell 61
 close 61
-end sharedCellLate
 drop 61
+end sharedCellLate
 drop 70
 close 71
 drop 71
 close 72
-end cellReinit
 drop 72
+end cellReinit
 drop 73
 close 74
 drop 74
 close 75
-end cellBranchReinit true
 drop 75
+end cellBranchReinit true
 drop 73
 close 74
-end cellBranchReinit false
 drop 74
+end cellBranchReinit false
 a 5
 close 131
 end siblingStoreInGuard
@@ -341,8 +341,8 @@ drop 141
 none
 drop 142
 close 143
-end writingLambdaAfterConsume
 drop 143
+end writingLambdaAfterConsume
 drop 144
 none
 drop 145
@@ -350,8 +350,8 @@ close 150
 drop 150
 drop 146
 close 151
-end writingLambdaInLoop
 drop 151
+end writingLambdaInLoop
 drop 147
 none
 end writingLambdaAfterLet
@@ -363,5 +363,5 @@ drop 112
 end cellFieldMoveRefill 2
 drop 113
 close 121
-end cellGuardReads
 drop 121
+end cellGuardReads

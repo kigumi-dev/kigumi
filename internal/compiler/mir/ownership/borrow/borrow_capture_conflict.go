@@ -9,14 +9,15 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// changes lists in-place writes and field moves; whole reassignment is left out since the closure keeps the old value.
+// changes lists in-place writes, field moves and takes that empty a cell; whole reassignment is left out since the
+// closure keeps the old value.
 func (c *readCheck) changes() []ownquery.MoveEvent {
 	var out []ownquery.MoveEvent
 	for bi := range c.f.Blocks {
 		for i, in := range c.f.Blocks[bi].Insts {
 			changed, field := false, false
 			switch in.Op {
-			case midir.OpSetField, midir.OpSetIndex:
+			case midir.OpSetField, midir.OpSetIndex, midir.OpCellTake:
 				changed = true
 			case midir.OpFieldMove:
 				changed, field = true, true
@@ -94,7 +95,7 @@ func (c *readCheck) lentParam(prm sem.EntityID) bool {
 func (c *readCheck) root(l midir.LocalID) midir.LocalID {
 	for d := c.defs[l]; d != nil; d = c.defs[l] {
 		switch {
-		case d.Op == midir.OpField || d.Op == midir.OpIndex || d.Op == midir.OpPayload:
+		case d.Op == midir.OpField || d.Op == midir.OpIndex || d.Op == midir.OpPayload, readsCellLocal(c.f, d):
 		case d.Op == midir.OpCopy && c.f.Locals[l].Ent == 0:
 		default:
 			return l

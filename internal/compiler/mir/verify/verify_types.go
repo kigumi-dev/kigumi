@@ -93,7 +93,7 @@ func (p *verifier) verifyTypes(f *midir.Func) *Error {
 					return fail("types", bid, i, "fn item %s of %s into %s", p.R.Entity(in.Ent).Name, p.R.TypeString(sig), p.R.TypeString(ty(in.Dst)))
 				}
 			case midir.OpNewCell:
-				if ty(in.Dst) != ty(in.Args[0]) {
+				if !p.SameType(ty(in.Dst), ty(in.Args[0])) {
 					return fail("types", bid, i, "cell of %s into %s", p.R.TypeString(ty(in.Args[0])), p.R.TypeString(ty(in.Dst)))
 				}
 			}
@@ -129,10 +129,14 @@ func (p *verifier) returnable(f *midir.Func, t sem.TypeID) bool {
 	return false
 }
 
-// sameTypeAcrossRef is sameType after peeling one reference layer off each
-// side: a wrap/unwrap aliases its receiver's own bits even through a borrow.
+// sameTypeAcrossRef is sameType after peeling one reference layer off each side, at any depth of shared outer layers:
+// a wrap/unwrap aliases its receiver's own bits even through a borrow, and `**r` reads `&T` out of `&&T`.
 func (p *verifier) sameTypeAcrossRef(a, b sem.TypeID) bool {
-	return p.SameType(p.derefOnce(a), p.derefOnce(b))
+	if p.SameType(p.derefOnce(a), p.derefOnce(b)) {
+		return true
+	}
+	tt := p.R.Types
+	return tt.Kind(a) == sem.KRef && tt.Kind(b) == sem.KRef && p.sameTypeAcrossRef(tt.Node(a).Elem, tt.Node(b).Elem)
 }
 
 func (p *verifier) derefOnce(t sem.TypeID) sem.TypeID {

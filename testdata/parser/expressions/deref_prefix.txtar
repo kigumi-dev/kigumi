@@ -1,0 +1,125 @@
+-- src --
+let a = *r
+let b = -*r + !*f
+let c = x * *r
+let d = x**r
+let e = *r.a
+let f = (*r).a + (*r)[0]
+let g = (*r).len()
+let h = (*r)?.a
+let i = &*r
+let j = **rr
+let k = xs[*i]
+let l: FixedArray[*const u8, 2] = v
+*r = 1
+*r += 2
+(*r).a = 3
+(*r)[0] = 4
+-- expect --
+File
+  Let
+    pattern: PatBind a
+    init: Deref
+      Ident r
+  Let
+    pattern: PatBind b
+    init: Binary +
+      Unary -
+        Deref
+          Ident r
+      Unary !
+        Deref
+          Ident f
+  Let
+    pattern: PatBind c
+    init: Binary *
+      Ident x
+      Deref
+        Ident r
+  Let
+    pattern: PatBind d
+    init: Binary *
+      Ident x
+      Deref
+        Ident r
+  Let
+    pattern: PatBind e
+    init: Deref
+      Member a
+        Ident r
+  Let
+    pattern: PatBind f
+    init: Binary +
+      Member a
+        Paren
+          Deref place
+            Ident r
+      Bracket
+        Paren
+          Deref place
+            Ident r
+        List
+          IntLit 0
+  Let
+    pattern: PatBind g
+    init: Call
+      Member len
+        Paren
+          Deref place
+            Ident r
+      List
+  Let
+    pattern: PatBind h
+    init: OptMember a
+      Paren
+        Deref place
+          Ident r
+  Let
+    pattern: PatBind i
+    init: Borrow
+      Deref place
+        Ident r
+  Let
+    pattern: PatBind j
+    init: Deref
+      Deref
+        Ident rr
+  Let
+    pattern: PatBind k
+    init: Bracket
+      Ident xs
+      List
+        Deref
+          Ident i
+  Let
+    pattern: PatBind l
+    type: TypePath
+      Path FixedArray
+      List
+        TypePtr
+          TypePath
+            Path u8
+        IntLit 2
+    init: Ident v
+  Assign =
+    Deref place
+      Ident r
+    IntLit 1
+  Assign +=
+    Deref place
+      Ident r
+    IntLit 2
+  Assign =
+    Member a
+      Paren
+        Deref place
+          Ident r
+    IntLit 3
+  Assign =
+    Bracket
+      Paren
+        Deref place
+          Ident r
+      List
+        IntLit 0
+    IntLit 4

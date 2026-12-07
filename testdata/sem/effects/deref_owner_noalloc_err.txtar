@@ -1,0 +1,34 @@
+-- src --
+type P = {
+    pub mut a Int
+    pub mut b Int
+}
+
+noalloc fn recordThroughLet() -> Int {
+    let mut p = P { a: 1, b: 2 }
+    let r = &mut p //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
+    *r = P { a: 3, b: 4 } //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
+    p.a
+}
+
+noalloc fn scalarThroughLet() -> Int {
+    let mut i = 1
+    let r = &mut i
+    *r = 5
+    i
+}
+-- expect --
+error[E1610]: handing `P` to a slot that holds a reference allocates a box for it
+ --> main/main.kg:8:18
+  |
+8 |     let r = &mut p //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
+  |                  ^
+  = help: keep it in a value of its own, or drop the declaration
+
+error[E1610]: handing `P` to a slot that holds a reference allocates a box for it
+ --> main/main.kg:9:6
+  |
+9 |     *r = P { a: 3, b: 4 } //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
+  |      ^
+  = help: keep it in a value of its own, or drop the declaration
+

@@ -2,6 +2,20 @@
 
 package syntax
 
+type DeferView struct{ View }
+
+func (v View) AsDefer() DeferView { return DeferView{v} }
+func (v DeferView) Kw() TokenRef  { return v.Tok() }
+func (v DeferView) Body() View    { return v.at(v.lhs()) }
+
+type DeferFailView struct{ View }
+
+func (v View) AsDeferFail() DeferFailView { return DeferFailView{v} }
+func (v DeferFailView) Kw() TokenRef      { return v.Tok() }
+func (v DeferFailView) Body() View        { return v.at(v.lhs()) }
+
+func (v ListView) Open() TokenRef { return v.Tok() }
+
 type TypePathView struct{ View }
 
 func (v View) AsTypePath() TypePathView { return TypePathView{v} }

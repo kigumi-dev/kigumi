@@ -37,6 +37,7 @@ var leafExamples = map[syntax.NodeKind]string{
 	syntax.ComptimeExpr:  "comptime { 1 }",
 	syntax.BorrowExpr:    "&x",
 	syntax.MoveExpr:      "move x.y",
+	syntax.DerefExpr:     "*r",
 	syntax.AsmExpr:       "asm {\n        \"nop\"\n    }",
 	syntax.Block:         "{\n        x\n    }",
 	syntax.IfExpr:        "if c { x } else { y }",

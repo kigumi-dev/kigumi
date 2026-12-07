@@ -13,6 +13,8 @@ func (l *lowerer) place(lhs syntax.NodeID) *Place {
 	switch v.Kind() {
 	case syntax.Paren:
 		return l.place(v.AsParen().Inner().ID())
+	case syntax.DerefExpr:
+		return l.place(v.AsDeref().Operand().ID())
 	case syntax.MemberExpr:
 		base := v.AsMember().Base().ID()
 		if ent := l.info.Uses[lhs]; ent != 0 && l.r.Entity(ent).Kind == sem.EntType {

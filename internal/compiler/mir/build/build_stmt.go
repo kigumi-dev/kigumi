@@ -91,6 +91,9 @@ func (b *builder) exprMoved(e *hir.Expr) midir.LocalID {
 		v := b.emit(midir.Inst{Op: midir.OpFieldMove, Dst: b.temp(e.Type), Args: []midir.LocalID{base}, Index: e.Index, Node: e.Node})
 		return b.coerce(e.Coercion, e.Node, v)
 	}
+	if v, ok := b.takeCell(e); ok {
+		return b.coerce(e.Coercion, e.Node, v)
+	}
 	v := b.transfer(e, b.exprRaw(e))
 	if e.Kind == hir.Fallback && e.HitLift {
 		return v

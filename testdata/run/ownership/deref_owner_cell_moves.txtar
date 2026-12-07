@@ -1,0 +1,112 @@
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(r: Res) {
+    print "consume ${r.id}"
+}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+fn consumeAfterWrite() {
+    let mut s = Res { id: 1 }
+    {
+        let r = &mut s
+        *r = Res { id: 2 }
+    }
+    consume(s)
+    print "after consume"
+}
+
+fn moveIntoBlock() {
+    let mut s = Res { id: 3 }
+    {
+        let r = &mut s
+        *r = Res { id: 4 }
+    }
+    {
+        let m = s
+        print "moved ${m.id}"
+    }
+    print "after block"
+}
+
+fn reborrowSequence() {
+    let mut x = Res { id: 5 }
+    {
+        let r = &mut x
+        *r = Res { id: 6 }
+        touch(r)
+    }
+    touch(&mut x)
+    {
+        let r = &mut x
+        *r = Res { id: 7 }
+    }
+    consume(x)
+    x = Res { id: 8 }
+    touch(&mut x)
+    let r = &mut x
+    *r = Res { id: 9 }
+    print "end ${x.id}"
+}
+
+fn lambdaCell() {
+    let mut s = Res { id: 10 }
+    apply(() => {
+        s = Res { id: 11 }
+    })
+    consume(s)
+    print "after lambda consume"
+}
+
+fn fnCell() -> Int {
+    let mut f: fn(Int) -> Int = (x: Int) => x + 1
+    {
+        let r = &mut f
+        *r = (x: Int) => x * 10
+    }
+    let mut g: fn(Int) -> Int = (x: Int) => x + 2
+    apply(() => {
+        g = (x: Int) => x * 3
+    })
+    f(5) + g(5)
+}
+
+consumeAfterWrite()
+moveIntoBlock()
+reborrowSequence()
+lambdaCell()
+print "${fnCell()}"
+-- stdout --
+drop 1
+consume 2
+drop 2
+after consume
+drop 3
+moved 4
+drop 4
+after block
+drop 5
+drop 206
+consume 7
+drop 7
+drop 108
+end 9
+drop 9
+drop 10
+consume 11
+drop 11
+after lambda consume
+65

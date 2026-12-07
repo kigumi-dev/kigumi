@@ -51,9 +51,10 @@ func (c *borrowCheck) touch(in midir.Inst, owner midir.LocalID) (touched bool, p
 			return true, p, ex
 		}
 		return false, nil, true
-	// A closure literal shares a cell it captures without reading it; running the closure is the touch (cellRunHit).
+	// A closure literal shares a cell it captures without reading it; running the closure is the touch (cellRunHit),
+	// unless a stored closure keeps reading it, which needs the cell from its creation on.
 	case midir.OpClosure:
-		return touchesLocal(in, owner) && !c.f.Locals[owner].Cell, nil, true
+		return touchesLocal(in, owner) && (!c.f.Locals[owner].Cell || c.keepsReading(in, owner)), nil, true
 	// Dropping a cell the caller handed in releases only this body's handle; the frame owning the cell keeps the content.
 	case midir.OpDrop:
 		return in.Args[0] == owner && !c.paramCell(owner), nil, true

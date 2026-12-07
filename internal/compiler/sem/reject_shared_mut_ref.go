@@ -11,8 +11,8 @@ func (c *checker) rejectSharedMutRef(n syntax.NodeID, t TypeID) {
 func (c *checker) behindShared(n syntax.NodeID) bool {
 	for i := 0; n != 0 && i < 64; i++ {
 		switch c.t.Kind(n) {
-		case syntax.Paren:
-			n = c.t.View(n).AsParen().Inner().ID()
+		case syntax.Paren, syntax.DerefExpr:
+			n = c.t.View(n).Base().ID()
 			continue
 		case syntax.MemberExpr, syntax.BracketExpr:
 			n = c.t.View(n).Base().ID()

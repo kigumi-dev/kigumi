@@ -27,8 +27,8 @@ func (c *checker) closureRunsDuring(w mutWriteSite, call outsideMutCall) bool {
 func (c *checker) receiverOperands(n syntax.NodeID, out []syntax.NodeID) []syntax.NodeID {
 	v := c.t.View(n)
 	switch v.Kind() {
-	case syntax.Paren:
-		return c.receiverOperands(v.AsParen().Inner().ID(), out)
+	case syntax.Paren, syntax.DerefExpr:
+		return c.receiverOperands(v.Base().ID(), out)
 	case syntax.MemberExpr:
 		return c.receiverOperands(v.AsMember().Base().ID(), out)
 	case syntax.BracketExpr:
@@ -84,8 +84,8 @@ func (c *checker) pathOf(n syntax.NodeID) (placePath, bool) {
 	case syntax.Ident:
 		ent := c.info.Uses[n]
 		return placePath{root: ent}, ent != 0
-	case syntax.Paren:
-		return c.pathOf(v.AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return c.pathOf(v.Base().ID())
 	case syntax.MemberExpr:
 		p, ok := c.pathOf(v.AsMember().Base().ID())
 		fld := c.info.Uses[n]

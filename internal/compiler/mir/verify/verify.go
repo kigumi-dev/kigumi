@@ -60,7 +60,7 @@ func (p *verifier) verifyFunc(f *midir.Func) error {
 			return err
 		}
 	}
-	if err := runRules(f, []func(*midir.Func) *Error{p.verifyOwnership, p.verifyCellCaptures, p.verifyCellOps, p.verifyCellValues, p.verifyBuiltins, p.verifyDropOwned, p.verifyReturnOwned}); err != nil {
+	if err := runRules(f, []func(*midir.Func) *Error{p.verifyOwnership, p.verifyCellCaptures, p.verifyCellOps, p.verifyCellValues, p.verifyCellHeld, p.verifyBuiltins, p.verifyDropOwned, p.verifyReturnOwned}); err != nil {
 		return err
 	}
 	if changed {

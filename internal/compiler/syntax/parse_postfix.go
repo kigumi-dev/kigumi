@@ -60,12 +60,15 @@ func (p *parser) postfixChain(e NodeID) NodeID {
 					items = append(items, p.expr())
 				}
 			})
+			p.markDerefPlace(e)
 			e = p.node2(BracketExpr, tok, e, p.tree.addList(List, tok, items))
 		case p.at(token.Dot):
 			p.advance()
+			p.markDerefPlace(e)
 			e = p.node1(MemberExpr, p.memberName(), e)
 		case p.at(token.QuestionDot):
 			p.advance()
+			p.markDerefPlace(e)
 			e = p.node1(OptMemberExpr, p.memberName(), e)
 		case p.at(token.Question) && !p.tok().HasSpaceBefore():
 			e = p.node1(TryExpr, p.advance(), e)
@@ -83,7 +86,18 @@ func (p *parser) postfixChain(e NodeID) NodeID {
 // startsTypeOnly is true at a token that opens a type but never an
 // expression, so a bracket list item there is a type argument.
 func (p *parser) startsTypeOnly() bool {
-	return p.at(token.KwExtern) || p.at(token.KwFn) || p.at(token.KwPure) || p.at(token.KwNoalloc) || p.at(token.Star)
+	if p.at(token.Star) {
+		next := p.peek(1)
+		return next == token.KwConst || next == token.KwMut
+	}
+	return p.at(token.KwExtern) || p.at(token.KwFn) || p.at(token.KwPure) || p.at(token.KwNoalloc)
+}
+
+// markDerefPlace flags a `*r` that a projection or an assignment reaches through, which names r's referent place.
+func (p *parser) markDerefPlace(e NodeID) {
+	if d := p.tree.Unparen(e); p.tree.nodes[d].Kind == DerefExpr {
+		p.tree.nodes[d].Lhs |= FlagPlace
+	}
 }
 
 func (p *parser) memberName() uint32 {

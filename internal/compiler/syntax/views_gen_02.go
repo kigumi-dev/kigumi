@@ -111,6 +111,13 @@ func (v View) AsMove() MoveView      { return MoveView{v} }
 func (v MoveView) Kw() TokenRef      { return v.Tok() }
 func (v MoveView) Operand() ExprView { return v.at(v.lhs()).AsExpr() }
 
+type DerefView struct{ View }
+
+func (v View) AsDeref() DerefView     { return DerefView{v} }
+func (v DerefView) Op() TokenRef      { return v.Tok() }
+func (v DerefView) Flags() uint32     { return v.lhs() }
+func (v DerefView) Operand() ExprView { return v.at(v.rhs()).AsExpr() }
+
 type AsmView struct{ View }
 
 func (v View) AsAsm() AsmView     { return AsmView{v} }
@@ -163,10 +170,3 @@ type PatLitView struct{ View }
 func (v View) AsPatLit() PatLitView { return PatLitView{v} }
 func (v PatLitView) Head() TokenRef { return v.Tok() }
 func (v PatLitView) Lit() ExprView  { return v.at(v.lhs()).AsExpr() }
-
-type PatCtorView struct{ View }
-
-func (v View) AsPatCtor() PatCtorView { return PatCtorView{v} }
-func (v PatCtorView) Head() TokenRef  { return v.Tok() }
-func (v PatCtorView) Path() PathView  { return v.at(v.lhs()).AsPath() }
-func (v PatCtorView) Args() ListView  { return ListView{v.at(v.rhs())} }

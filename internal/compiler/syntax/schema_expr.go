@@ -53,6 +53,7 @@ var exprSchema = []kindSchema{
 	{ContractExpr, "Contract", layFlagR, "Head", []slot{num("Mods"), ch("Body", blk)}},
 	{BorrowExpr, "Borrow", layFlagR, "Op", []slot{num("Flags"), ch("Operand", exprSet)}},
 	{MoveExpr, "Move", layL, "Kw", []slot{ch("Operand", exprSet)}},
+	{DerefExpr, "Deref", layFlagR, "Op", []slot{num("Flags"), ch("Operand", exprSet)}},
 	{AsmExpr, "Asm", layL, "Kw", []slot{lst("Lines", set(AsmTemplate, AsmOperand, AsmClobber, AsmOptions))}},
 	{AsmTemplate, "AsmTemplate", layL, "Head", []slot{ch("Text", set(StringLit))}},
 	{AsmOperand, "AsmOperand", layRec, "", []slot{otk("Label"), tk("Dir"), otk("Reg"), och("Expr", exprSet)}},

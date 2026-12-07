@@ -1,0 +1,217 @@
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(r: Res) {
+    print "consume ${r.id}"
+}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+type Pair = {
+    pub a Res
+    pub b Res
+}
+
+fn ownerReaderKeepsValue() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => print "owner reader sees ${x.id}"
+    x = Res { id: 3 }
+    g()
+    print "owner x ${x.id}"
+}
+
+fn lambdaReaderSharesCell() {
+    let mut x = Res { id: 4 }
+    apply(() => {
+        x = Res { id: 5 }
+    })
+    let g = () => print "lambda reader sees ${x.id}"
+    x = Res { id: 6 }
+    g()
+}
+
+fn nestedTakes() {
+    let mut x = Res { id: 7 }
+    {
+        let r = &mut x
+        *r = Res { id: 8 }
+    }
+    let mut outer = () => {
+        let mut inner = () => {
+            touch(&mut x)
+            print "inner ${x.id}"
+        }
+        inner()
+        x = Res { id: 9 }
+        inner()
+        print "outer ${x.id}"
+    }
+    outer()
+    print "end nestedTakes"
+}
+
+fn bindAfterReader() {
+    let mut x = Res { id: 10 }
+    {
+        let r = &mut x
+        *r = Res { id: 11 }
+    }
+    let g = () => print "reader ${x.id}"
+    g()
+    if let w = x {
+        consume(w)
+        print "in if let"
+    }
+    print "end bindAfterReader"
+}
+
+fn ownerPairs() {
+    let mut p = Pair { a: Res { id: 12 }, b: Res { id: 13 } }
+    {
+        let r = &mut p
+        *r = Pair { a: Res { id: 14 }, b: Res { id: 15 } }
+    }
+    match p {
+        Pair { a } -> consume(a)
+    }
+    print "rest b ${p.b.id}"
+    let mut q = Pair { a: Res { id: 16 }, b: Res { id: 17 } }
+    {
+        let r = &mut q
+        *r = Pair { a: Res { id: 18 }, b: Res { id: 19 } }
+    }
+    match q {
+        Pair { a, b } -> consume(a)
+    }
+    print "end ownerPairs"
+}
+
+fn lambdaPair() {
+    let mut p = Pair { a: Res { id: 20 }, b: Res { id: 21 } }
+    apply(() => {
+        p = Pair { a: Res { id: 22 }, b: Res { id: 23 } }
+    })
+    match p {
+        Pair { a } -> consume(a)
+    }
+    print "rest b ${p.b.id}"
+}
+
+fn nestedMoveKeepsValue() {
+    let mut x = Res { id: 30 }
+    let mut outer = () => {
+        x = Res { id: 31 }
+        let inner = move () => print "inner sees ${x.id}"
+        inner()
+        x = Res { id: 33 }
+        inner()
+        print "outer ${x.id}"
+    }
+    outer()
+    print "end nestedMoveKeepsValue"
+}
+
+fn innerMoveOwner() {
+    let mut x = Res { id: 40 }
+    {
+        let r = &mut x
+        *r = Res { id: 41 }
+    }
+    let g = () => {
+        let inner = move () => consume(x)
+        inner()
+    }
+    g()
+    print "end innerMoveOwner"
+}
+
+fn innerMovePlain() {
+    let x = Res { id: 42 }
+    let g = () => {
+        let inner = move () => consume(x)
+        inner()
+    }
+    g()
+    print "end innerMovePlain"
+}
+
+ownerReaderKeepsValue()
+lambdaReaderSharesCell()
+nestedTakes()
+bindAfterReader()
+ownerPairs()
+lambdaPair()
+nestedMoveKeepsValue()
+innerMoveOwner()
+innerMovePlain()
+-- stdout --
+drop 1
+owner reader sees 2
+owner x 3
+drop 2
+drop 3
+drop 4
+drop 5
+lambda reader sees 6
+drop 6
+drop 7
+inner 108
+inner 208
+outer 9
+drop 208
+end nestedTakes
+drop 9
+drop 10
+reader 11
+consume 11
+in if let
+end bindAfterReader
+drop 11
+drop 13
+drop 12
+consume 14
+drop 14
+rest b 15
+drop 17
+drop 16
+consume 18
+drop 18
+drop 19
+end ownerPairs
+drop 15
+drop 21
+drop 20
+consume 22
+drop 22
+rest b 23
+drop 23
+drop 30
+inner sees 31
+inner sees 31
+outer 33
+drop 31
+end nestedMoveKeepsValue
+drop 33
+drop 40
+consume 41
+drop 41
+end innerMoveOwner
+consume 42
+end innerMovePlain
+drop 42

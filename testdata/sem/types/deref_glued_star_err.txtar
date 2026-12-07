@@ -1,0 +1,31 @@
+-- src --
+pub type V = {
+    pub x Int
+}
+
+fn product(a: V, b: V) -> V {
+    a ** b //~ ERROR cannot dereference `V`, which is not a borrow
+}
+
+fn glued(a: V, b: V) -> V {
+    a +* b //~ ERROR cannot dereference `V`, which is not a borrow
+}
+
+fn throughBorrow(a: Int, b: &Int) -> Int {
+    a ** b + a**b
+}
+-- expect --
+error[E630]: cannot dereference `V`, which is not a borrow
+ --> main/main.kg:6:8
+  |
+6 |     a ** b //~ ERROR cannot dereference `V`, which is not a borrow
+  |        ^^^
+  = help: `*` cannot follow another character in an operator token, so `**` is `*` followed by a deref `*`
+
+error[E630]: cannot dereference `V`, which is not a borrow
+  --> main/main.kg:10:8
+   |
+10 |     a +* b //~ ERROR cannot dereference `V`, which is not a borrow
+   |        ^^^
+   = help: `*` cannot follow another character in an operator token, so `+*` is `+` followed by a deref `*`
+

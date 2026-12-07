@@ -22,7 +22,7 @@ func (c *checker) checkStaticAccess(n syntax.NodeID, ent EntityID, name string) 
 func (c *checker) staticRootOf(n syntax.NodeID) (EntityID, bool) {
 	for {
 		switch c.t.Kind(n) {
-		case syntax.Paren, syntax.MemberExpr, syntax.OptMemberExpr, syntax.BracketExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr, syntax.OptMemberExpr, syntax.BracketExpr:
 			n = c.t.View(n).Base().ID()
 			continue
 		case syntax.Ident:
@@ -54,7 +54,7 @@ func (c *checker) checkStaticAssign(lhs syntax.NodeID, ent EntityID) {
 func (c *checker) checkStaticFieldMut(lhs syntax.NodeID) {
 	for n := lhs; ; {
 		switch c.t.Kind(n) {
-		case syntax.Paren, syntax.BracketExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.BracketExpr:
 			n = c.t.View(n).Base().ID()
 			continue
 		case syntax.MemberExpr:

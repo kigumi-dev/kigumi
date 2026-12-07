@@ -108,7 +108,7 @@ func (s *selfScan) scan(t *syntax.Tree, n syntax.NodeID) bool {
 			return replaced
 		}
 	case syntax.MemberExpr:
-		if base := v.AsMember().Base().ID(); t.Kind(base) == syntax.Ident && t.View(base).Tok().Text() == s.root {
+		if base := t.Unparen(v.AsMember().Base().ID()); t.Kind(base) == syntax.Ident && t.View(base).Tok().Text() == s.root {
 			return s.selfMember(v.Tok().Text())
 		}
 		if handled, replaced := s.reservedPartUse(t, v); handled {
@@ -165,8 +165,8 @@ func rootedAtSelf(t *syntax.Tree, n syntax.NodeID, root string, indexed bool) bo
 	switch t.Kind(n) {
 	case syntax.Ident:
 		return indexed && t.View(n).Tok().Text() == root
-	case syntax.Paren:
-		return rootedAtSelf(t, t.View(n).AsParen().Inner().ID(), root, indexed)
+	case syntax.Paren, syntax.DerefExpr:
+		return rootedAtSelf(t, t.View(n).Base().ID(), root, indexed)
 	case syntax.MemberExpr:
 		return rootedAtSelf(t, t.View(n).AsMember().Base().ID(), root, indexed)
 	case syntax.BracketExpr:

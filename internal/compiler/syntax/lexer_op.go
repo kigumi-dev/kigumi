@@ -2,9 +2,8 @@ package syntax
 
 import "kigumi/internal/lang/token"
 
-// Operator tokens use maximal munch over the character set: the first
-// character comes from opStart, later ones from opStart plus '.'. Built-in
-// tokens are recognized after the munch; anything else is a user operator.
+// Operator tokens munch an opStart character, then '.' and opStart characters except '*', so `a**b` and `-*r` keep `*` apart.
+// Built-in tokens are recognized after the munch; anything else is a user operator.
 const opStart = "!~*%+-=<>&^"
 
 var builtinOps = map[string]token.Kind{
@@ -31,7 +30,7 @@ func isOperatorStart(c byte) bool {
 func (lx *lexer) lexOperator() {
 	start := lx.pos
 	lx.pos++
-	for lx.pos < lx.end && (isOperatorStart(lx.src[lx.pos]) || lx.src[lx.pos] == '.') {
+	for lx.pos < lx.end && (isOperatorStart(lx.src[lx.pos]) && lx.src[lx.pos] != '*' || lx.src[lx.pos] == '.') {
 		lx.pos++
 	}
 	text := string(lx.src[start:lx.pos])

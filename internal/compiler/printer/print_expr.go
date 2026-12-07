@@ -153,14 +153,18 @@ func (p *printer) exprNode(id syntax.NodeID) {
 			p.prefixSep(b.Operand().ID())
 		}
 		p.expr(b.Operand().ID())
+	case syntax.DerefExpr:
+		p.write("*")
+		p.prefixSep(v.AsDeref().Operand().ID())
+		p.expr(v.AsDeref().Operand().ID())
 	}
 }
 
 // prefixSep writes a space when a prefix operator would otherwise fuse with the operand's first
-// token (`- -n` printed as `--n` is a different token). A lifetime stays joined: `&'a T`.
+// token (`- -n` printed as `--n` is a different token). A lifetime and a deref `*` stay joined: `&'a T`, `-*r`.
 func (p *printer) prefixSep(next syntax.NodeID) {
 	text := p.t.View(next).Tok().Text()
-	if text == "" || text[0] == '\'' {
+	if text == "" || text[0] == '\'' || p.t.Kind(next) == syntax.DerefExpr {
 		return
 	}
 	switch text[0] {

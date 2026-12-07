@@ -74,6 +74,10 @@ type builder struct {
 	ghostRuns ghostSet
 	ghosts    []pendingGhost
 	full      fullState
+	// cellReads maps a cellget temporary to the cell local it read.
+	cellReads map[midir.LocalID]midir.LocalID
+	// takenCaps are the captures this closure took by move.
+	takenCaps map[midir.LocalID]bool
 }
 
 // scope tracks the owned locals and deferred statements of one block.

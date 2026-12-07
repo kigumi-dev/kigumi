@@ -1,0 +1,112 @@
+-- src --
+pub pure fn V.**(a: V, b: V) -> V { a }
+pub pure fn V.<*>(a: V, b: V) -> V { a }
+pub pure fn V.+*(a: V, b: V) -> V { b }
+let c = a <*> b
+let d = a ** b
+let e = a **b
+-- expect --
+File
+  FnDecl
+    attrs: -
+    mods: pure
+    vis: Visibility
+    recv: TypePath
+      Path V
+    name: *
+    generics: -
+    params: List
+      Param a
+        type: TypePath
+          Path V
+      Param b
+        type: TypePath
+          Path V
+    ret: TypePath
+      Path V
+    body: Block
+      ExprStmt
+        Ident a
+  FnDecl
+    attrs: -
+    mods: pure
+    vis: Visibility
+    recv: TypePath
+      Path V
+    name: <
+    generics: -
+    params: List
+      Param a
+        type: TypePath
+          Path V
+      Param b
+        type: TypePath
+          Path V
+    ret: TypePath
+      Path V
+    body: Block
+      ExprStmt
+        Ident a
+  FnDecl
+    attrs: -
+    mods: pure
+    vis: Visibility
+    recv: TypePath
+      Path V
+    name: +
+    generics: -
+    params: List
+      Param a
+        type: TypePath
+          Path V
+      Param b
+        type: TypePath
+          Path V
+    ret: TypePath
+      Path V
+    body: Block
+      ExprStmt
+        Ident b
+  Let
+    pattern: PatBind c
+    init: Binary <
+      Ident a
+      Ident b
+  Let
+    pattern: PatBind d
+    init: Binary *
+      Ident a
+      Deref
+        Ident b
+  Let
+    pattern: PatBind e
+    init: Binary *
+      Ident a
+      Deref
+        Ident b
+-- diagnostics --
+error[E2199]: `*` cannot follow another character in an operator token
+ --> operator_star_continuation.txtar:1:15
+  |
+1 | pub pure fn V.**(a: V, b: V) -> V { a }
+  |               ^^
+
+error[E2199]: `*` cannot follow another character in an operator token
+ --> operator_star_continuation.txtar:2:15
+  |
+2 | pub pure fn V.<*>(a: V, b: V) -> V { a }
+  |               ^^^
+
+error[E2199]: `*` cannot follow another character in an operator token
+ --> operator_star_continuation.txtar:3:15
+  |
+3 | pub pure fn V.+*(a: V, b: V) -> V { b }
+  |               ^^
+
+error[E2199]: `*` cannot follow another character in an operator token
+ --> operator_star_continuation.txtar:4:12
+  |
+4 | let c = a <*> b
+  |            ^^
+  = help: an operator token is `*` alone or starts with it
+

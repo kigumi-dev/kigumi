@@ -1,0 +1,84 @@
+-- src --
+type P = {
+    pub mut a Int
+    pub mut s String
+}
+
+fn readInt(r: &Int) -> Int {
+    let a = *r //~ TYPE a : Int
+    a + *r
+}
+
+fn readString(s: &String) -> String {
+    let t = *s //~ TYPE t : String
+    t
+}
+
+fn readField(p: &P) -> Int {
+    (*p).a + p.a
+}
+
+fn readMutRef(r: &mut Int) -> Int {
+    *r * 2
+}
+
+fn writeRecord(r: &mut P) {
+    *r = P { a: 1, s: "x" }
+    (*r).a = 2
+    (*r).s = "y"
+}
+
+fn writeOption(r: &mut Int?) {
+    *r = Some(3)
+}
+
+fn writeString(r: &mut String) {
+    *r = "z"
+}
+
+fn bump(r: &mut Int) {
+    *r += 1
+    (*r) -= 2
+}
+
+fn index(xs: &Array[Int]) -> Int {
+    (*xs)[0]
+}
+
+fn copyGeneric[T: Copy](r: &T) -> T {
+    *r
+}
+
+fn shared(r: &String) -> usize {
+    let q = &*r
+    q.len()
+}
+
+fn twice() -> Int {
+    let x = 1
+    let r = &x
+    let rr = &r
+    **rr
+}
+
+type V = {
+    x Int
+    y Int
+}
+
+fn V.sum(self) -> Int {
+    let c = *self //~ TYPE c : V
+    c.x + (*self).y
+}
+
+fn P.reset(mut self) {
+    *self = P { a: 0, s: "" }
+}
+
+fn letBound() -> String {
+    let mut s = "a"
+    let r = &mut s
+    *r = "b"
+    s
+}
+-- expect --

@@ -91,6 +91,10 @@ func (t *Tree) dump(d *dumper, id NodeID, label string) {
 		if n.Lhs&FlagMut != 0 {
 			d.sb.WriteString(" mut")
 		}
+	case DerefExpr:
+		if n.Lhs&FlagPlace != 0 {
+			d.sb.WriteString(" place")
+		}
 	case Path:
 		d.sb.WriteString(" ")
 		for i, tk := range t.extra[n.Lhs:n.Rhs] {

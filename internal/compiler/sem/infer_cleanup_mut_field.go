@@ -6,8 +6,8 @@ func (s *selfScan) selfFieldType(t *syntax.Tree, n syntax.NodeID) (TypeID, int, 
 	switch t.Kind(n) {
 	case syntax.Ident:
 		return 0, 0, t.View(n).Tok().Text() == s.root
-	case syntax.Paren:
-		return s.selfFieldType(t, t.View(n).AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return s.selfFieldType(t, t.View(n).Base().ID())
 	case syntax.MemberExpr:
 		v := t.View(n)
 		bt, depth, ok := s.selfFieldType(t, v.AsMember().Base().ID())
@@ -80,8 +80,8 @@ func (s *selfScan) fieldMethodMayReplace(t *syntax.Tree, v syntax.View) bool {
 func (s *selfScan) firstSelfField(t *syntax.Tree, n syntax.NodeID) string {
 	for {
 		switch t.Kind(n) {
-		case syntax.Paren:
-			n = t.View(n).AsParen().Inner().ID()
+		case syntax.Paren, syntax.DerefExpr:
+			n = t.View(n).Base().ID()
 			continue
 		case syntax.MemberExpr:
 			base := t.Unparen(t.View(n).AsMember().Base().ID())

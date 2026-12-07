@@ -63,7 +63,7 @@ func (c *checker) plainValue(elem TypeID) bool {
 func (c *checker) indexRoot(n syntax.NodeID) (syntax.NodeID, bool) {
 	for {
 		switch c.t.Kind(n) {
-		case syntax.Paren, syntax.MemberExpr, syntax.OptMemberExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr, syntax.OptMemberExpr:
 			n = c.t.View(n).Base().ID()
 		case syntax.BracketExpr:
 			return n, true

@@ -58,7 +58,11 @@ func (c *checker) synthUnary(n syntax.NodeID, want TypeID) TypeID {
 func (c *checker) synthBorrow(n syntax.NodeID, want TypeID) TypeID {
 	b := c.t.View(n).AsBorrow()
 	inner := b.Operand().ID()
-	t := c.synthPlace(inner)
+	mut := b.Flags()&syntax.FlagMut != 0
+	t, ok := c.derefBorrowElem(n, inner, mut, c.synthPlace(inner))
+	if !ok {
+		return TyPoison
+	}
 	c.rejectJoinBase(inner)
 	if w := c.r.Types.Node(c.vars.resolve(want)); w.Kind == KRef && c.r.Types.Kind(c.vars.resolve(t)) == KUntyped {
 		target := c.vars.resolve(w.Elem)
@@ -67,7 +71,6 @@ func (c *checker) synthBorrow(n syntax.NodeID, want TypeID) TypeID {
 		}
 		t = c.adopt(c.literalNode(inner), target)
 	}
-	mut := b.Flags()&syntax.FlagMut != 0
 	if staticEnt, ok := c.staticRootOf(inner); ok && c.atomicPlace[n] {
 	} else if ok && c.r.Static(staticEnt).Mut {
 		name := c.r.Entities[staticEnt].Name

@@ -1,0 +1,231 @@
+-- module --
+mir: planned
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {}
+
+fn consume(r: Res) {}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+type Box2 = {
+    pub r Res
+}
+
+fn ownerWholeBindingWhileRead() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => x.id
+    if let w = x { //~ ERROR `x` is shared with a closure that may still run
+        _ = w.id
+    }
+    _ = g()
+}
+
+fn lambdaWholeBindingWhileRead() {
+    let mut x = Res { id: 1 }
+    apply(() => {
+        x = Res { id: 2 }
+    })
+    let g = () => x.id
+    match x {
+        w -> consume(w) //~ ERROR `x` is shared with a closure that may still run
+    }
+    _ = g()
+}
+
+fn ownerNestedTake() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let outer = move () => {
+        let inner = move () => consume(x)
+        consume(x) //~ ERROR `x` was moved; it cannot be used again
+        inner()
+    }
+    outer()
+}
+
+fn lambdaNestedTake() {
+    let mut x = Res { id: 1 }
+    let mut outer = () => {
+        x = Res { id: 2 }
+        let inner = move () => consume(x)
+        consume(x) //~ ERROR `x` was moved; it cannot be used again
+        inner()
+    }
+    outer()
+}
+
+fn ownerNestedWriteAfterConsume() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let mut outer = () => {
+        let mut inner = () => touch(&mut x)
+        inner()
+        consume(x) //~ ERROR `x` was moved; it cannot be used again
+        inner()
+    }
+    outer()
+}
+
+fn lambdaNestedWriteAfterConsume() {
+    let mut x = Res { id: 1 }
+    let mut outer = () => {
+        x = Res { id: 2 }
+        let mut inner = () => touch(&mut x)
+        inner()
+        consume(x) //~ ERROR `x` was moved; it cannot be used again
+        inner()
+    }
+    outer()
+}
+
+fn ownerNestedAlias() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let mut outer = () => {
+        let mut inner = () => touch(&mut x)
+        let saved = Box2 { r: x } //~ ERROR `x` was moved; it cannot be used again
+        inner()
+        _ = saved.r.id
+    }
+    outer()
+}
+
+fn lambdaMoveClosureThenRead() {
+    let mut x = Res { id: 1 }
+    apply(() => {
+        x = Res { id: 2 }
+    })
+    let f = move () => x.id
+    _ = f()
+    _ = x.id //~ ERROR `x` was moved; it cannot be used again
+}
+
+fn lambdaMoveClosureThenConsume() {
+    let mut x = Res { id: 1 }
+    apply(() => {
+        x = Res { id: 2 }
+    })
+    let f = move () => x.id
+    consume(x) //~ ERROR `x` was moved; it cannot be used again
+    _ = f()
+}
+-- expect --
+error[move-while-borrowed]: `x` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:28:12
+   |
+28 |     if let w = x { //~ ERROR `x` is shared with a closure that may still run
+   |            ^
+
+error[move-while-borrowed]: `x` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:41:9
+   |
+41 |         w -> consume(w) //~ ERROR `x` is shared with a closure that may still run
+   |         ^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:54:17
+   |
+54 |         consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |                 ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:53:26
+   |
+53 |         let inner = move () => consume(x)
+   |                          ^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:65:17
+   |
+65 |         consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |                 ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:64:26
+   |
+64 |         let inner = move () => consume(x)
+   |                          ^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:80:17
+   |
+80 |         consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |                 ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:78:25
+   |
+78 |         let mut inner = () => touch(&mut x)
+   |                         ^^^^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:92:17
+   |
+92 |         consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |                 ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:90:25
+   |
+90 |         let mut inner = () => touch(&mut x)
+   |                         ^^^^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+   --> main.kg:106:31
+    |
+106 |         let saved = Box2 { r: x } //~ ERROR `x` was moved; it cannot be used again
+    |                               ^
+    = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+   --> main.kg:105:25
+    |
+105 |         let mut inner = () => touch(&mut x)
+    |                         ^^^^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+   --> main.kg:120:9
+    |
+120 |     _ = x.id //~ ERROR `x` was moved; it cannot be used again
+    |         ^
+    = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+   --> main.kg:118:18
+    |
+118 |     let f = move () => x.id
+    |                  ^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+   --> main.kg:129:13
+    |
+129 |     consume(x) //~ ERROR `x` was moved; it cannot be used again
+    |             ^
+    = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+   --> main.kg:128:18
+    |
+128 |     let f = move () => x.id
+    |                  ^^^^^^^^^^
+

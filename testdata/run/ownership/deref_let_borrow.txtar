@@ -1,0 +1,112 @@
+-- src --
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+type R = {
+    pub mut x Int
+    pub mut tag String
+}
+
+fn R.withX(self, x: Int) -> R {
+    R { x: self.x + x, tag: self.tag }
+}
+
+fn inner(p: &mut Res, id: Int) {
+    *p = Res { id: id }
+}
+
+fn outer(p: &mut Res, id: Int) {
+    inner(p, id)
+}
+
+fn letString() -> String {
+    let mut s = "old"
+    let r = &mut s
+    *r = "new"
+    s
+}
+
+fn letRecord() -> R {
+    let mut v = R { x: 1, tag: "a" }
+    let r = &mut v
+    let snap = *r
+    *r = R { x: 10, tag: "b" }
+    *r = (*r).withX(1)
+    (*r).tag = "${(*r).tag}${snap.tag}"
+    v
+}
+
+fn letOption() -> Int {
+    let mut o: Int? = None
+    let r = &mut o
+    *r = Some(3)
+    o || 0
+}
+
+fn letArray() -> usize {
+    let mut xs = Array.of(1, 2)
+    let r = &mut xs
+    *r = Array.of(7, 8, 9)
+    xs.len()
+}
+
+fn letLoop() -> String {
+    let mut s = ""
+    for i in 0..3 {
+        let r = &mut s
+        *r = "${*r}${i}"
+    }
+    s
+}
+
+let mut res = Res { id: 1 }
+{
+    let r = &mut res
+    *r = Res { id: 2 }
+    for i in 3..5 {
+        *r = Res { id: i }
+    }
+    outer(r, 5)
+}
+print "owned ${res.id}"
+outer(&mut res, 6)
+print "owned ${res.id}"
+
+print letString()
+let v = letRecord()
+print "${v.x} ${v.tag}"
+print "${letOption()} ${letArray()} ${letLoop()}"
+
+let mut grid = Array.of(Array.of(1), Array.of(2, 2))
+let _ = grid.withMut(0, (row: &mut Array[Int]) => {
+    *row = Array.of(5, 5, 5)
+})
+print "${grid[0].len()} ${grid[1].len()}"
+
+let mut slots = Array.of(Res { id: 10 }, Res { id: 11 })
+let _ = slots.withMut(1, (s: &mut Res) => {
+    *s = Res { id: 12 }
+})
+print "slot ${slots[1].id}"
+-- stdout --
+drop 1
+drop 2
+drop 3
+drop 4
+owned 5
+drop 5
+owned 6
+new
+11 ba
+3 3 012
+3 2
+drop 11
+slot 12
+drop 12
+drop 10
+drop 6

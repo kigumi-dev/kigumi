@@ -71,9 +71,8 @@ const (
 	EfNamedPayload
 	EfOperator
 	EfEntryOnly
-	// EfAddrTaken marks a local/parameter that a scalar `&mut` is
-	// taken of: like EfCapturedMut, MIR gives it a cell so the borrow can
-	// alias its storage instead of a disconnected copy.
+	// EfAddrTaken marks a local/parameter a scalar `&mut`, or a `let` borrow written whole, aliases: like EfCapturedMut,
+	// MIR gives it a cell so the borrow reaches its storage instead of a disconnected copy.
 	EfAddrTaken
 	// EfEscaping: the callee may keep this fn parameter (`escaping`, or implied by async/extern/bodiless).
 	EfEscaping

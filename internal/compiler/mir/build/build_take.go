@@ -10,10 +10,18 @@ import (
 // takesScrutinee: the pattern moved a resource out of a named scrutinee and left only Copy parts,
 // so emptying the scrutinee leaves the bindings as the only owners.
 func (b *builder) takesScrutinee(p *hir.Pat, v midir.LocalID) bool {
-	if p == nil || p.Borrow || p.Kind == hir.PatBind || !b.wholeLocal(v) {
+	if p == nil || p.Borrow {
 		return false
 	}
-	if p.Kind == hir.PatRecord && !p.Variant {
+	_, cell := b.scrutineeCell(v)
+	switch {
+	// A whole binding copies a cell's read rather than moving it (bindLocal), so the cell is emptied here too.
+	case p.Kind == hir.PatBind && cell:
+		moves, _ := b.bindMoves(p.Ent)
+		return moves
+	case p.Kind == hir.PatBind, !cell && !b.wholeLocal(v):
+		return false
+	case p.Kind == hir.PatRecord && !p.Variant:
 		return b.recordTaken(p)
 	}
 	moves, ok := b.patMovesAll(p)
@@ -93,6 +101,10 @@ func (b *builder) patFieldCount(p *hir.Pat) int {
 // takeScrutinee sits at the first moving binding, so a borrow conflict reports there only once.
 func (b *builder) takeScrutinee(v midir.LocalID, p *hir.Pat, guarded bool) {
 	n := b.movingBind(p)
+	if c, ok := b.scrutineeCell(v); ok {
+		b.emptyCell(c, n, true)
+		return
+	}
 	t := b.emit(midir.Inst{Op: midir.OpMove, Dst: b.temp(b.fn.Locals[v].Type), Args: []midir.LocalID{v}, Node: n, Guarded: guarded, Rest: true})
 	b.emit(midir.Inst{Op: midir.OpDrop, Args: []midir.LocalID{t}, Node: n, Rest: true})
 }
@@ -125,7 +137,11 @@ func (b *builder) movingBind(p *hir.Pat) syntax.NodeID {
 
 // takesField moves a bound resource field out of a named record, leaving the rest to drop with the record's scope.
 func (b *builder) takesField(p *hir.Pat, f *hir.PatField, v midir.LocalID) bool {
-	if b.guardedArm || f.Payload || p.Variant || p.Borrow || !b.wholeLocal(v) || !b.r.HoldsResource(f.Type) || b.recordTaken(p) {
+	// A cell's scrutinee is a read that keeps the record alive past the arm, so even a whole pattern moves each field out.
+	if _, cell := b.scrutineeCell(v); !cell && (!b.wholeLocal(v) || b.recordTaken(p)) {
+		return false
+	}
+	if b.guardedArm || f.Payload || p.Variant || p.Borrow || !b.r.HoldsResource(f.Type) {
 		return false
 	}
 	bind := f.Bind

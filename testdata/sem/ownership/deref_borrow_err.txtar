@@ -1,0 +1,174 @@
+-- src --
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {}
+
+type P = {
+    pub mut a Int
+}
+
+type View['a] = {
+    pub data &'a mut Int
+}
+
+fn moveOut(r: &Res) -> Res {
+    *r //~ ERROR cannot move `Res` out of a borrow
+}
+
+fn moveGeneric[T](r: &T) -> T {
+    *r //~ ERROR cannot move `T` out of a borrow
+}
+
+fn writeShared(r: &Int) {
+    *r = 5 //~ ERROR `r` is immutable
+}
+
+fn compoundShared(r: &Int) {
+    *r += 1 //~ ERROR `r` is immutable
+}
+
+fn writeSharedField(p: &P) {
+    (*p).a = 5 //~ ERROR `p` is immutable
+}
+
+fn notBorrow(x: Int) -> Int {
+    *x //~ ERROR cannot dereference `Int`, which is not a borrow
+}
+
+fn rawRead(p: *const Int) -> Int {
+    *p //~ ERROR dereferencing a raw pointer is not an expression here
+}
+
+fn rawWrite(p: *mut Int) {
+    unsafe {
+        *p = 1 //~ ERROR dereferencing a raw pointer is not an expression here
+    }
+}
+
+fn notNamed['a](v: View['a]) {
+    *v.data = 3 //~ ERROR `*` assigns only through a `&mut` parameter or local named directly
+}
+
+fn reborrow(r: &mut Int) -> Int {
+    let q = &*r //~ ERROR a borrow of `*r` through a `&mut` is not supported
+    0
+}
+
+fn reborrowMut(r: &mut Int) -> Int {
+    let q = &mut *r //~ ERROR a borrow of `*r` through a `&mut` is not supported
+    0
+}
+
+fn twice() -> Int {
+    let x = 1
+    let r = &x
+    let rr = &r
+    let q = *rr //~ ERROR reading a borrow out of a borrow with `*` other than as `**r` is not supported yet
+    0
+}
+
+fn P.byValue(move self) -> P {
+    *self //~ ERROR cannot dereference `P`, which is not a borrow
+}
+
+fn P.sharedWrite(self) {
+    *self = P { a: 0 } //~ ERROR `self` is immutable
+}
+-- expect --
+error[E517]: cannot move `Res` out of a borrow
+  --> main/main.kg:16:5
+   |
+16 |     *r //~ ERROR cannot move `Res` out of a borrow
+   |     ^^
+
+error[E517]: cannot move `T` out of a borrow
+  --> main/main.kg:20:5
+   |
+20 |     *r //~ ERROR cannot move `T` out of a borrow
+   |     ^^
+
+error[E701]: `r` is immutable
+  --> main/main.kg:24:6
+   |
+24 |     *r = 5 //~ ERROR `r` is immutable
+   |      ^
+   = help: annotate `r` as `&mut Int`
+
+error[E701]: `r` is immutable
+  --> main/main.kg:28:6
+   |
+28 |     *r += 1 //~ ERROR `r` is immutable
+   |      ^
+   = help: annotate `r` as `&mut Int`
+
+error[E701]: `p` is immutable
+  --> main/main.kg:32:7
+   |
+32 |     (*p).a = 5 //~ ERROR `p` is immutable
+   |       ^
+   = help: annotate `p` as `&mut P`
+
+error[E630]: cannot dereference `Int`, which is not a borrow
+  --> main/main.kg:36:5
+   |
+36 |     *x //~ ERROR cannot dereference `Int`, which is not a borrow
+   |     ^^
+   = help: `*` reads through a `&T` or `&mut T`, so use the value itself
+
+error[E631]: dereferencing a raw pointer is not an expression here
+  --> main/main.kg:40:5
+   |
+40 |     *p //~ ERROR dereferencing a raw pointer is not an expression here
+   |     ^^
+   = help: inside `unsafe`, read and write through it with `std/ffi` (`ffi.readI32`, `ffi.readRecord`, `ffi.writeRecord` and the other `read*` / `write*` functions); `mem.volatileRead` / `mem.volatileWrite` are for memory-mapped registers
+
+error[E631]: dereferencing a raw pointer is not an expression here
+  --> main/main.kg:45:9
+   |
+45 |         *p = 1 //~ ERROR dereferencing a raw pointer is not an expression here
+   |         ^^
+   = help: inside `unsafe`, read and write through it with `std/ffi` (`ffi.readI32`, `ffi.readRecord`, `ffi.writeRecord` and the other `read*` / `write*` functions); `mem.volatileRead` / `mem.volatileWrite` are for memory-mapped registers
+
+error[E632]: `*` assigns only through a `&mut` parameter or local named directly
+  --> main/main.kg:50:5
+   |
+50 |     *v.data = 3 //~ ERROR `*` assigns only through a `&mut` parameter or local named directly
+   |     ^^^^^^^
+   = help: pass the borrow to a function that takes `&mut T` and assign through its parameter
+
+error[E633]: a borrow of `*r` through a `&mut` is not supported
+  --> main/main.kg:54:13
+   |
+54 |     let q = &*r //~ ERROR a borrow of `*r` through a `&mut` is not supported
+   |             ^^^
+   = help: pass `r` itself where a `&mut T` is wanted, which reborrows it, or borrow a copy of a Copy referent
+
+error[E633]: a borrow of `*r` through a `&mut` is not supported
+  --> main/main.kg:59:13
+   |
+59 |     let q = &mut *r //~ ERROR a borrow of `*r` through a `&mut` is not supported
+   |             ^^^^^^^
+   = help: pass `r` itself where a `&mut T` is wanted, which reborrows it, or borrow a copy of a Copy referent
+
+error[E521]: reading a borrow out of a borrow with `*` other than as `**r` is not supported yet
+  --> main/main.kg:67:13
+   |
+67 |     let q = *rr //~ ERROR reading a borrow out of a borrow with `*` other than as `**r` is not supported yet
+   |             ^^^
+
+error[E630]: cannot dereference `P`, which is not a borrow
+  --> main/main.kg:72:5
+   |
+72 |     *self //~ ERROR cannot dereference `P`, which is not a borrow
+   |     ^^^^^
+   = help: `*` reads through a `&T` or `&mut T`, so use the value itself
+
+error[E701]: `self` is immutable
+  --> main/main.kg:76:6
+   |
+76 |     *self = P { a: 0 } //~ ERROR `self` is immutable
+   |      ^^^^
+   = help: declare `let mut self`
+

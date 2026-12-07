@@ -200,6 +200,9 @@ type Result struct {
 	refCellParams             map[EntityID]bool
 	refCellHard               map[EntityID]bool
 	refCellEdgeList           []refCellEdge
+	refBackings               map[EntityID]EntityID
+	refCellBacked             map[EntityID]bool
+	refCellOwners             map[EntityID]bool
 	selfLentArgs              []selfLentArg
 	selfRecvCalls             []selfRecvCall
 	witnessPairs              []witnessPair

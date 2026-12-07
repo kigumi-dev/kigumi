@@ -79,24 +79,7 @@ func (b *builder) recordLit(e *hir.Expr) midir.LocalID {
 func (b *builder) lambda(e *hir.Expr) midir.LocalID {
 	var caps []midir.LocalID
 	for _, cap := range e.Fn.Captures {
-		id := b.local(cap.Ent)
-		t := b.fn.Locals[id].Type
-		switch {
-		// A scalar kept in a cell for its `&mut` but captured by copy hands the closure the value it holds now.
-		case b.fn.Locals[id].Cell && !cap.Cell && !cap.Move && b.r.IsCopy(t):
-			caps = append(caps, b.emit(midir.Inst{Op: midir.OpCellGet, Dst: b.temp(t), Args: []midir.LocalID{id}, Node: e.Node}))
-		case b.fn.Locals[id].Cell || cap.Cell && !cap.Move:
-			caps = append(caps, id)
-		case cap.Cell:
-			moved := b.emit(midir.Inst{Op: midir.OpMove, Dst: b.temp(t), Args: []midir.LocalID{id}, Node: e.Node})
-			cell := b.temp(t)
-			b.fn.Locals[cell].Cell = true
-			caps = append(caps, b.emit(midir.Inst{Op: midir.OpNewCell, Dst: cell, Args: []midir.LocalID{moved}, Node: e.Node}))
-		case cap.Move:
-			caps = append(caps, b.emit(midir.Inst{Op: midir.OpMove, Dst: b.temp(t), Args: []midir.LocalID{id}, Node: e.Node}))
-		default:
-			caps = append(caps, b.emit(midir.Inst{Op: midir.OpCopy, Dst: b.temp(t), Args: []midir.LocalID{id}, Node: e.Node}))
-		}
+		caps = append(caps, b.capture(cap, e.Node))
 	}
 	if _, built := b.p.ByEnt[e.Ent]; !built {
 		b.p.build(e.Fn)

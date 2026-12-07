@@ -1,0 +1,132 @@
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(r: Res) {
+    print "consume ${r.id}"
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+fn ownerInLoop() {
+    for i in 0..2 {
+        let mut x = Res { id: 10 + i }
+        {
+            let r = &mut x
+            *r = Res { id: 20 + i }
+        }
+        consume(x)
+    }
+}
+
+fn ownerInLoopSometimes() {
+    for i in 0..3 {
+        let mut x = Res { id: 30 + i }
+        if i != 1 {
+            let r = &mut x
+            *r = Res { id: 40 + i }
+        }
+        if i > 0 {
+            consume(x)
+        }
+    }
+}
+
+fn lambdaCellInLoop() {
+    for i in 0..2 {
+        let mut x = Res { id: 50 + i }
+        apply(() => {
+            x = Res { id: 60 + i }
+        })
+        consume(x)
+    }
+}
+
+fn matched(k: Int) {
+    let mut o: Option[Res] = Some(Res { id: 70 + k })
+    {
+        let r = &mut o
+        *r = Some(Res { id: 80 + k })
+    }
+    match o {
+        Some(v) if v.id > 80 -> consume(v)
+        Some(v) -> consume(v)
+        None -> print "none"
+    }
+    print "after match ${k}"
+}
+
+fn tested() {
+    let mut o: Option[Res] = Some(Res { id: 90 })
+    {
+        let r = &mut o
+        *r = Some(Res { id: 91 })
+    }
+    if o is Some(v) {
+        consume(v)
+    }
+    print "after is"
+}
+
+fn lambdaCellMatched() {
+    let mut o: Option[Res] = Some(Res { id: 92 })
+    apply(() => {
+        o = Some(Res { id: 93 })
+    })
+    match o {
+        Some(v) -> consume(v)
+        None -> print "none"
+    }
+    print "after lambda match"
+}
+
+ownerInLoop()
+ownerInLoopSometimes()
+lambdaCellInLoop()
+matched(0)
+matched(1)
+tested()
+lambdaCellMatched()
+-- stdout --
+drop 10
+consume 20
+drop 20
+drop 11
+consume 21
+drop 21
+drop 30
+drop 40
+consume 31
+drop 31
+drop 32
+consume 42
+drop 42
+drop 50
+consume 60
+drop 60
+drop 51
+consume 61
+drop 61
+drop 70
+consume 80
+drop 80
+after match 0
+drop 71
+consume 81
+drop 81
+after match 1
+drop 90
+consume 91
+drop 91
+after is
+drop 92
+consume 93
+drop 93
+after lambda match

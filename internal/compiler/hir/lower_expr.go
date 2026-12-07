@@ -34,6 +34,9 @@ func (l *lowerer) exprRaw(n syntax.NodeID) *Expr {
 	case syntax.ShellLit:
 		return l.shellLit(n)
 	case syntax.Paren:
+		if r, ok := l.derefPlace(n); ok {
+			return l.exprRaw(r)
+		}
 		return l.wrap(n, v.AsParen().Inner().ID())
 	case syntax.UnsafeExpr:
 		return l.wrap(n, v.AsUnsafe().Body().ID())
@@ -184,6 +187,8 @@ func (l *lowerer) exprRaw(n syntax.NodeID) *Expr {
 		return out
 	case syntax.MoveExpr:
 		return l.move(n, v.AsMove().Operand().ID())
+	case syntax.DerefExpr:
+		return l.deref(n, v.AsDeref())
 	}
 	out := l.node(n, Panic)
 	out.Name = "unsupported expression " + v.Kind().String()

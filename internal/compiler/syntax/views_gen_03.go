@@ -2,6 +2,13 @@
 
 package syntax
 
+type PatCtorView struct{ View }
+
+func (v View) AsPatCtor() PatCtorView { return PatCtorView{v} }
+func (v PatCtorView) Head() TokenRef  { return v.Tok() }
+func (v PatCtorView) Path() PathView  { return v.at(v.lhs()).AsPath() }
+func (v PatCtorView) Args() ListView  { return ListView{v.at(v.rhs())} }
+
 type PatRecordView struct{ View }
 
 func (v View) AsPatRecord() PatRecordView { return PatRecordView{v} }
@@ -158,15 +165,3 @@ type VariantView struct{ View }
 func (v View) AsVariant() VariantView  { return VariantView{v} }
 func (v VariantView) Name() TokenRef   { return v.Tok() }
 func (v VariantView) Fields() ListView { return ListView{v.at(v.lhs())} }
-
-type VariantFieldView struct{ View }
-
-func (v View) AsVariantField() VariantFieldView { return VariantFieldView{v} }
-func (v VariantFieldView) Name() TokenRef       { return v.Tok() }
-func (v VariantFieldView) Flags() uint32        { return v.lhs() }
-func (v VariantFieldView) Type() TypeExprView   { return v.at(v.rhs()).AsTypeExpr() }
-
-type MetadataView struct{ ListView }
-
-func (v View) AsMetadata() MetadataView { return MetadataView{ListView{v}} }
-func (v MetadataView) Open() TokenRef   { return v.Tok() }

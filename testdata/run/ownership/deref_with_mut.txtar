@@ -1,0 +1,49 @@
+-- src --
+import {Shared} from std/alloc
+
+type P = {
+    pub mut a Int
+    pub mut name String
+}
+
+let mut ps = Array.of(P { a: 1, name: "a" }, P { a: 2, name: "b" })
+let _ = ps.withMut(1, (p: &mut P) => {
+    *p = P { a: 20, name: "bb" }
+    (*p).a += 1
+})
+print "${ps[0].a} ${ps[0].name} ${ps[1].a} ${ps[1].name}"
+
+let mut names = Array.of("x", "y")
+for i in 0..2 {
+    let _ = names.withMut(i.toUsize().unwrap(), (s: &mut String) => {
+        *s = "n${i}"
+    })
+}
+print "${names[0]} ${names[1]}"
+
+let mut ns = Array.of(1, 2, 3)
+let _ = ns.withMut(2, (n: &mut Int) => {
+    *n = *n * 10
+})
+print "${ns[2]}"
+
+let shared = Shared.new(P { a: 5, name: "s" })
+let _ = shared.withMut((p: &mut P) => {
+    *p = P { a: 6, name: "replaced" }
+})
+let seen = shared.with((p: &P) => "${(*p).a} ${(*p).name}")
+print seen
+
+let counter = Shared.new(0)
+for _ in 0..3 {
+    let _ = counter.withMut((c: &mut Int) => {
+        *c += 2
+    })
+}
+print "${counter.get()}"
+-- stdout --
+1 a 21 bb
+n0 n1
+30
+6 replaced
+6

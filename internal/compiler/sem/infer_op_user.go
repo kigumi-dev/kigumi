@@ -87,6 +87,9 @@ func (c *checker) callOperator(n syntax.NodeID, op string, m EntityID, operands 
 func (c *checker) operatorUndefined(n syntax.NodeID, op string, operands []TypeID, nodes []syntax.NodeID) TypeID {
 	tt := c.r.Types
 	for i, t := range operands {
+		if c.vars.resolve(t) == TyPoison {
+			return TyPoison
+		}
 		if tt.Kind(c.vars.resolve(t)) == KUntyped {
 			operands[i] = c.adopt(c.literalNode(nodes[i]), defaultOf(c.vars.resolve(t)))
 		}

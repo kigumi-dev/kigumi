@@ -1,0 +1,122 @@
+-- src --
+type P = {
+    pub mut a Int
+    pub mut s String
+}
+
+type Q = {
+    pub mut p P
+}
+
+fn reset(p: &mut P) {
+    *p = P { a: 0, s: "" }
+}
+
+fn first['a](p: &'a mut P) -> &'a mut P {
+    p
+}
+
+fn plainSpelling() {
+    let mut s = "a"
+    let r = &mut s
+    r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn fieldReferent() {
+    let mut p = P { a: 1, s: "x" }
+    let r = &mut p.s
+    *r = "y" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn fieldReferentPassed() {
+    let mut q = Q { p: P { a: 1, s: "x" } }
+    let r = &mut q.p
+    reset(r) //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn elementReferent() {
+    let mut ps = Array.of(P { a: 1, s: "x" })
+    let r = &mut ps[0]
+    *r = P { a: 2, s: "y" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn rebindable() {
+    let mut s = "a"
+    let mut r = &mut s
+    *r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn loopElement() {
+    let mut ps = Array.of(P { a: 1, s: "x" })
+    for q in &mut ps {
+        *q = P { a: 2, s: "y" } //~ ERROR `q` is a borrow bound to a name, with no owner a whole new value could go back to
+    }
+}
+
+fn callResult() {
+    let mut p = P { a: 1, s: "x" }
+    let r = first(&mut p)
+    *r = P { a: 2, s: "y" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+
+fn P.selfBorrow(mut self) {
+    let r = &mut self
+    *r = P { a: 0, s: "" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+}
+-- expect --
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:21:5
+   |
+21 |     r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |     ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:27:6
+   |
+27 |     *r = "y" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |      ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:33:11
+   |
+33 |     reset(r) //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |           ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:39:6
+   |
+39 |     *r = P { a: 2, s: "y" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |      ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:45:6
+   |
+45 |     *r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |      ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `q` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:51:10
+   |
+51 |         *q = P { a: 2, s: "y" } //~ ERROR `q` is a borrow bound to a name, with no owner a whole new value could go back to
+   |          ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:58:6
+   |
+58 |     *r = P { a: 2, s: "y" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |      ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+
+error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+  --> main/main.kg:63:6
+   |
+63 |     *r = P { a: 0, s: "" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+   |      ^
+   = help: write through the place itself, or pass `&mut` straight into the call
+

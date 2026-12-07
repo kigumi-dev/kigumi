@@ -1,0 +1,24 @@
+-- src --
+fn f(r: &mut Int, p: &P, s: &Array[Int], b: &Bool) -> Int {
+    *r = *r+1
+    *r *= 2
+    (*r) -= 1
+    let x = 3* *r
+    let y = 3**r
+    let z = -*r + (*p).a + (*s)[0] + * - 1
+    let w = !*b
+    let v = **pp
+    x + y + z + w + v
+}
+-- expect --
+fn f(r: &mut Int, p: &P, s: &Array[Int], b: &Bool) -> Int {
+    *r = *r + 1
+    *r *= 2
+    (*r) -= 1
+    let x = 3 * *r
+    let y = 3 * *r
+    let z = -*r + (*p).a + (*s)[0] + * -1
+    let w = !*b
+    let v = **pp
+    x + y + z + w + v
+}

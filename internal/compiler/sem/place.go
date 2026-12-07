@@ -36,8 +36,8 @@ func (c *checker) buildPlace(n syntax.NodeID) (Place, bool) {
 			return Place{}, false
 		}
 		return c.r.identPlace(ent), true
-	case syntax.Paren:
-		return c.buildPlace(node.AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return c.buildPlace(node.Base().ID())
 	case syntax.MemberExpr:
 		if ent := c.info.Uses[n]; ent != 0 && c.r.Entities[ent].Kind == EntContextKey {
 			return c.ctxPlace(n)
@@ -68,7 +68,7 @@ func (c *checker) buildPlace(n syntax.NodeID) (Place, bool) {
 // only Array[T] and FixedArray[T, N] have an index-set (E617).
 func (c *checker) indexAssignUnsupported(n syntax.NodeID) bool {
 	switch c.t.Kind(n) {
-	case syntax.Paren, syntax.MemberExpr:
+	case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr:
 		return c.indexAssignUnsupported(c.t.View(n).Base().ID())
 	case syntax.BracketExpr:
 		base := c.t.View(n).AsBracket().Base().ID()
@@ -108,8 +108,8 @@ func (c *checker) isIdentPlace(n syntax.NodeID) bool {
 func (c *checker) identPlaceEnt(n syntax.NodeID) (EntityID, bool) {
 	for {
 		switch {
-		case c.t.Kind(n) == syntax.Paren:
-			n = c.t.View(n).AsParen().Inner().ID()
+		case c.t.Kind(n) == syntax.Paren, c.t.IsPlaceDeref(n):
+			n = c.t.View(n).Base().ID()
 			continue
 		case c.t.Kind(n) == syntax.MemberExpr:
 			// `.value` is the same storage as its receiver: peel through it
@@ -140,8 +140,8 @@ func (c *checker) placeName(n syntax.NodeID) string {
 		return c.placeName(node.AsMember().Base().ID()) + "." + node.Tok().Text()
 	case syntax.BracketExpr:
 		return c.placeName(node.AsBracket().Base().ID()) + "[..]"
-	case syntax.Paren:
-		return c.placeName(node.AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return c.placeName(node.Base().ID())
 	}
 	return "this expression"
 }

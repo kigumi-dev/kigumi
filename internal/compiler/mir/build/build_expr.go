@@ -41,7 +41,7 @@ func (b *builder) exprRaw(e *hir.Expr) midir.LocalID {
 	case hir.Local:
 		id := b.local(e.Ent)
 		if b.fn.Locals[id].Cell {
-			return b.emit(midir.Inst{Op: midir.OpCellGet, Dst: b.temp(b.r.Entity(e.Ent).Type), Args: []midir.LocalID{id}, Node: n})
+			return b.readCell(id, b.r.Entity(e.Ent).Type, n)
 		}
 		return id
 	case hir.Lit:
@@ -66,6 +66,8 @@ func (b *builder) exprRaw(e *hir.Expr) midir.LocalID {
 		return b.expr(e.Args[0])
 	case hir.DefinedWrap, hir.DefinedUnwrap:
 		return b.expr(definedBase(e.Args[0]))
+	case hir.Deref:
+		return b.derefRead(e)
 	case hir.Unary:
 		v := b.expr(e.Args[0])
 		if e.Ent != 0 {

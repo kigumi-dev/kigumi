@@ -297,6 +297,16 @@
       ]
     },
     {
+      "id": "fmt/deref_prefix",
+      "kind": "fmt",
+      "group": "expressions",
+      "stage": "format",
+      "path": "testdata/fmt/expressions/deref_prefix.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
       "id": "fmt/doc_comments",
       "kind": "fmt",
       "group": "comments",
@@ -3595,6 +3605,36 @@
       ]
     },
     {
+      "id": "parser/deref_ambiguous_call",
+      "kind": "parser",
+      "group": "diagnostics",
+      "stage": "parse",
+      "path": "testdata/parser/diagnostics/deref_ambiguous_call.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/deref_glued_prefix",
+      "kind": "parser",
+      "group": "diagnostics",
+      "stage": "parse",
+      "path": "testdata/parser/diagnostics/deref_glued_prefix.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/deref_prefix",
+      "kind": "parser",
+      "group": "expressions",
+      "stage": "parse",
+      "path": "testdata/parser/expressions/deref_prefix.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
       "id": "parser/errors_errdefer",
       "kind": "parser",
       "group": "diagnostics",
@@ -3880,6 +3920,16 @@
       "group": "expressions",
       "stage": "parse",
       "path": "testdata/parser/expressions/named_args_ws_call.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/operator_star_continuation",
+      "kind": "parser",
+      "group": "diagnostics",
+      "stage": "parse",
+      "path": "testdata/parser/diagnostics/operator_star_continuation.txtar",
       "mode": [
         "parse"
       ]
@@ -6704,11 +6754,33 @@
       ]
     },
     {
+      "id": "run/cell_capture_rules",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_capture_rules.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/cell_local_borrow",
       "kind": "run",
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/cell_local_borrow.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cell_take_generic",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_take_generic.txtar",
       "mode": [
         "vm",
         "native"
@@ -8471,6 +8543,83 @@
       "group": "types",
       "stage": "run",
       "path": "testdata/run/types/defined_type_scalar_ref_args.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_let_borrow",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_let_borrow.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_owner_cell_captures",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_owner_cell_captures.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_owner_cell_loop_match",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_owner_cell_loop_match.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_owner_cell_moves",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_owner_cell_moves.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_read_write",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_read_write.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_reborrow_self",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_reborrow_self.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/deref_with_mut",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/deref_with_mut.txtar",
       "mode": [
         "vm",
         "native"
@@ -19292,6 +19441,26 @@
       ]
     },
     {
+      "id": "sem/cell_capture_share_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/cell_capture_share_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/cell_capture_take_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/cell_capture_take_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/cell_local_borrow_err",
       "kind": "sem",
       "group": "ownership",
@@ -20267,6 +20436,76 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/defined_wrap_rejected_args.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_borrow_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/deref_borrow_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_borrow_ok",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/deref_borrow_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_glued_star_err",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/deref_glued_star_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_let_borrow_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/deref_let_borrow_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_owner_captured_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/deref_owner_captured_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_owner_moved_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/deref_owner_moved_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/deref_owner_noalloc_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/deref_owner_noalloc_err.txtar",
       "mode": [
         "check"
       ]

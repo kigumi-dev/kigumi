@@ -64,9 +64,22 @@ func (a *owner) cellStep(in *midir.Inst, st *dstate, report bool) {
 			a.pl.resetFields(c, st)
 		}
 		return
+	case midir.OpNewCell:
+		// A binding declared in a loop body starts whole on every iteration, whatever the last one moved.
+		if c := in.Dst; a.cellTracked(c) {
+			st.field.del(c)
+			a.pl.resetFields(c, st)
+		}
 	case midir.OpCellGet, midir.OpCellTake:
+		// A Rest take empties a scrutinee whose parts the pattern already took.
+		if c := in.Args[0]; a.cellTracked(c) && !in.Rest {
+			a.cellRead(in, c, st, report)
+		}
+	case midir.OpBorrow:
+		// A `let` borrow whose whole writes land in the owner lends the cell itself: a use of the content, as a read would be.
 		if c := in.Args[0]; a.cellTracked(c) {
 			a.cellRead(in, c, st, report)
+			a.checkWhole(in.Node, c, st, report)
 		}
 	case midir.OpClosure:
 		for i, c := range in.Args {

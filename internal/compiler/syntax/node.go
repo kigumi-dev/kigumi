@@ -51,6 +51,7 @@ const (
 	ContractExpr
 	BorrowExpr
 	MoveExpr
+	DerefExpr
 	AsmExpr
 	AsmTemplate
 	AsmOperand
@@ -120,6 +121,9 @@ const (
 	FlagEscaping
 )
 
+// FlagPlace marks a DerefExpr written as the base of a projection or as an assignment target.
+const FlagPlace uint32 = 1
+
 // FlagEscapingParam0 is the first of MaxEscapingParams TypeFn flag bits; bit
 // FlagEscapingParam0<<i marks parameter i written `escaping F`.
 const (
@@ -151,7 +155,7 @@ var exprKindNames = [...]string{
 	FailExpr: "Fail", BreakExpr: "Break", ContinueExpr: "Continue", AwaitExpr: "Await",
 	ComptimeExpr: "Comptime", UnsafeExpr: "Unsafe", AllocatorExpr: "Allocator",
 	ContextExpr:  "Context",
-	ContractExpr: "ContractExpr", BorrowExpr: "Borrow", MoveExpr: "Move",
+	ContractExpr: "ContractExpr", BorrowExpr: "Borrow", MoveExpr: "Move", DerefExpr: "Deref",
 	AsmExpr: "Asm", AsmTemplate: "AsmTemplate", AsmOperand: "AsmOperand",
 	AsmClobber: "AsmClobber", AsmOptions: "AsmOptions", AsmAbi: "AsmAbi",
 	PatWildcard: "PatWildcard", PatBind: "PatBind", PatLit: "PatLit",

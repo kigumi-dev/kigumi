@@ -1,0 +1,100 @@
+-- module --
+mir: planned
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {}
+
+fn consume(r: Res) {}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn bump(r: &mut Array[Int]) {
+    r.push(7)
+}
+
+fn movedThenBorrowed() {
+    let mut xs = Array.of(1)
+    {
+        let r = &mut xs
+        *r = Array.of(2)
+    }
+    let m = xs
+    bump(&mut xs) //~ ERROR `xs` was moved; it cannot be used again
+    _ = m
+}
+
+fn movedOnOnePath(c: Bool) {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    if c {
+        consume(x)
+    }
+    touch(&mut x) //~ ERROR `x` was moved; it cannot be used again
+}
+
+fn movedThenRead() {
+    let mut s = Res { id: 1 }
+    {
+        let m = s
+    }
+    let r = &mut s //~ ERROR `s` was moved; it cannot be used again
+    *r = Res { id: 2 }
+}
+
+fn movedThenReassigned() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    consume(x)
+    x = Res { id: 3 }
+    touch(&mut x)
+    let r = &mut x
+    *r = Res { id: 4 }
+}
+-- expect --
+error[E2197]: `xs` was moved; it cannot be used again
+  --> main.kg:24:10
+   |
+24 |     bump(&mut xs) //~ ERROR `xs` was moved; it cannot be used again
+   |          ^^^^^^^
+   = help: clone it before the move, borrow it with `&`, or make the move its last use
+note: `xs` is moved here
+  --> main.kg:23:13
+   |
+23 |     let m = xs
+   |             ^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:37:11
+   |
+37 |     touch(&mut x) //~ ERROR `x` was moved; it cannot be used again
+   |           ^^^^^^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:35:17
+   |
+35 |         consume(x)
+   |                 ^
+
+error[E2197]: `s` was moved; it cannot be used again
+  --> main.kg:45:13
+   |
+45 |     let r = &mut s //~ ERROR `s` was moved; it cannot be used again
+   |             ^^^^^^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `s` is moved here
+  --> main.kg:43:17
+   |
+43 |         let m = s
+   |                 ^
+

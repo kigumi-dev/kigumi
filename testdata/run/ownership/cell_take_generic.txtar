@@ -1,0 +1,92 @@
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(r: Res) {
+    print "consume ${r.id}"
+}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+fn regen[T](a: T, mk: fn() -> T) -> T {
+    let mut x = a
+    apply(() => {
+        x = mk()
+    })
+    x
+}
+
+fn swapIn[T](a: T, b: T) -> T {
+    let mut x = a
+    {
+        let r = &mut x
+        *r = b
+    }
+    x
+}
+
+fn handOff[T](a: T, b: T, use: escaping fn(T) -> Void) {
+    let mut x = a
+    {
+        let r = &mut x
+        *r = b
+    }
+    let g = move () => use(x)
+    g()
+    print "after hand-off"
+}
+
+fn showInt(n: Int) {
+    print "handed ${n}"
+}
+
+fn showRes(r: Res) {
+    print "handed ${r.id}"
+}
+
+fn two() -> Int {
+    2
+}
+
+fn word() -> String {
+    "made"
+}
+
+fn res() -> Res {
+    Res { id: 3 }
+}
+
+print "regen ${regen(1, two)}"
+print "regen ${regen("given", word)}"
+consume(regen(Res { id: 1 }, res))
+print "swapIn ${swapIn(4, 5)}"
+print "swapIn ${swapIn("a", "b")}"
+consume(swapIn(Res { id: 6 }, Res { id: 7 }))
+handOff(8, 9, showInt)
+handOff(Res { id: 10 }, Res { id: 11 }, showRes)
+print "end"
+-- stdout --
+regen 2
+regen made
+drop 1
+consume 3
+drop 3
+swapIn 5
+swapIn b
+drop 6
+consume 7
+drop 7
+handed 9
+after hand-off
+drop 10
+handed 11
+drop 11
+after hand-off
+end

@@ -11,6 +11,13 @@ func (p *verifier) verifyCellValues(f *midir.Func) *Error {
 	}
 	fresh, cells := cellLocals(f, true), cellLocals(f, false)
 	tt := p.R.Types
+	// A cell this frame owns releases its reference with a take when its value moves out; whether the value is Copy is
+	// left out, since a generic body decides that for every instance at once.
+	for l := range f.Locals {
+		if p.ownsCell(f, midir.LocalID(l)) {
+			fresh[l] = true
+		}
+	}
 	for bid, blk := range f.Blocks {
 		for i, in := range blk.Insts {
 			switch {
@@ -119,4 +126,23 @@ func cellLocals(f *midir.Func, fresh bool) []bool {
 		}
 	}
 	return is
+}
+
+// madeHere reports a local every definition of which is a newcell of this frame.
+func madeHere(f *midir.Func, l midir.LocalID) bool {
+	if isParam(f, l) {
+		return false
+	}
+	made := false
+	for _, blk := range f.Blocks {
+		for _, in := range blk.Insts {
+			if in.Op.Yields() && in.Dst == l {
+				if in.Op != midir.OpNewCell {
+					return false
+				}
+				made = true
+			}
+		}
+	}
+	return made
 }

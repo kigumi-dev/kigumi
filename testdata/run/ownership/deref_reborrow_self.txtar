@@ -1,0 +1,39 @@
+-- src --
+type V = {
+    pub mut x Int
+    pub mut y Int
+}
+
+fn total(v: &V) -> Int {
+    v.x + v.y
+}
+
+fn V.sum(self) -> Int {
+    let c = *self
+    c.x + (*self).y + total(&*self)
+}
+
+fn V.swap(mut self) {
+    *self = V { x: (*self).y, y: self.x }
+}
+
+fn shared(s: &String) -> usize {
+    let q = &*s
+    q.len() + (*q).len()
+}
+
+let v = V { x: 1, y: 2 }
+print "${v.sum()}"
+let mut w = V { x: 3, y: 4 }
+w.swap()
+print "${w.x} ${w.y}"
+print "${shared(&"abc")}"
+let n = 41
+let r = &n
+let rr = &r
+print "${**rr + 1}"
+-- stdout --
+6
+4 3
+6
+42

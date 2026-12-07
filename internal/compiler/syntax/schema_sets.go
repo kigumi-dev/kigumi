@@ -9,7 +9,7 @@ var (
 		BracketExpr, MemberExpr, OptMemberExpr, TryExpr, RecordLit, TupleLit, UnitLit,
 		Lambda, Block, IfExpr, IfLetExpr, MatchExpr, ForExpr, ReturnExpr, FailExpr,
 		BreakExpr, ContinueExpr, AwaitExpr, ComptimeExpr, UnsafeExpr, AllocatorExpr,
-		ContextExpr, ContractExpr, BorrowExpr, MoveExpr, AsmExpr).or(literalSet)
+		ContextExpr, ContractExpr, BorrowExpr, MoveExpr, DerefExpr, AsmExpr).or(literalSet)
 
 	// typeSet includes the literals a const generic argument is written with.
 	typeSet = set(TypePath, TypeLifetime, TypeOptional, TypeResult, TypeFn, TypePtr,

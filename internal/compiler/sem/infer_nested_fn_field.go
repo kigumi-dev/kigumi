@@ -59,8 +59,8 @@ func (r *Result) fnChainEnt(file FileID, expr syntax.NodeID) EntityID {
 		return r.nestedFnOwner(fieldFnKey{Ent: base, Field: field})
 	case syntax.BorrowExpr:
 		return r.fnChainEnt(file, t.View(expr).AsBorrow().Operand().ID())
-	case syntax.Paren:
-		return r.fnChainEnt(file, t.View(expr).AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return r.fnChainEnt(file, t.View(expr).Base().ID())
 	case syntax.CallExpr:
 		if id := r.resultEnts[literalEntKey{File: file, Node: expr}]; id != 0 {
 			return id

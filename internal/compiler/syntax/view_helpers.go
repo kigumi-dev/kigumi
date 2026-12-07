@@ -31,7 +31,7 @@ func (t *Tree) AddPath(first uint32, segs []uint32) NodeID {
 	return t.add(rawNode{Kind: Path, Tok: first, Lhs: start, Rhs: uint32(len(t.extra))})
 }
 
-// Base is the expression a Paren, Member, OptMember, Bracket or Try node
+// Base is the expression a Paren, Member, OptMember, Bracket, Try or place Deref node
 // wraps or selects from; absent for any other kind.
 func (v View) Base() ExprView {
 	switch v.Kind() {
@@ -45,16 +45,31 @@ func (v View) Base() ExprView {
 		return v.AsBracket().Base()
 	case TryExpr:
 		return v.AsTry().Operand()
+	case DerefExpr:
+		if v.AsDeref().Flags()&FlagPlace != 0 {
+			return v.AsDeref().Operand()
+		}
 	}
 	return ExprView{}
 }
 
-// Unparen strips the parentheses around id.
+// Unparen strips the parentheses around id, and a place `*` (FlagPlace), which names the same place as its borrow operand.
 func (t *Tree) Unparen(id NodeID) NodeID {
-	for t.Kind(id) == Paren {
-		id = t.View(id).AsParen().Inner().ID()
+	for {
+		switch {
+		case t.Kind(id) == Paren:
+			id = t.View(id).AsParen().Inner().ID()
+		case t.IsPlaceDeref(id):
+			id = t.View(id).AsDeref().Operand().ID()
+		default:
+			return id
+		}
 	}
-	return id
+}
+
+// IsPlaceDeref reports a `*r` in place position, which reaches the same place as r.
+func (t *Tree) IsPlaceDeref(id NodeID) bool {
+	return t.Kind(id) == DerefExpr && t.nodes[id].Lhs&FlagPlace != 0
 }
 
 // NodeCount is the number of node ids in use, counting the absent node 0.

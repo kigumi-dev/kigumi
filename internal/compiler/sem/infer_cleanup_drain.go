@@ -111,8 +111,8 @@ func rootedAt(t *syntax.Tree, n syntax.NodeID, root string) bool {
 		switch t.Kind(n) {
 		case syntax.Ident:
 			return t.View(n).Tok().Text() == root
-		case syntax.Paren:
-			n = t.View(n).AsParen().Inner().ID()
+		case syntax.Paren, syntax.DerefExpr:
+			n = t.View(n).Base().ID()
 		case syntax.MemberExpr:
 			n = t.View(n).AsMember().Base().ID()
 		case syntax.BracketExpr:

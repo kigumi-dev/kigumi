@@ -77,20 +77,22 @@ func (p *parser) checkMixing(parentTok uint32, child NodeID) {
 		p.tree.TokText(n.Tok), p.tree.TokText(parentTok))
 }
 
-// checkSpacedMinus rejects `f -1`, whose reading as a call or a subtraction
-// is ambiguous.
-func (p *parser) checkSpacedMinus(opTok uint32, lhs NodeID) {
+// checkSpacedPrefix rejects `f -1` and `f *r`, whose reading as a call or a binary operation is ambiguous.
+func (p *parser) checkSpacedPrefix(opTok uint32, lhs NodeID) {
 	op := p.toks[opTok]
-	if op.Kind != token.Minus || !op.HasSpaceBefore() || p.tree.Kind(lhs) != Ident {
+	what := "subtraction"
+	if op.Kind == token.Star {
+		what = "multiplication"
+	}
+	if op.Kind != token.Minus && op.Kind != token.Star || !op.HasSpaceBefore() || p.tree.Kind(lhs) != Ident {
 		return
 	}
-	if p.tok().HasSpaceBefore() || p.at(token.Newline) {
+	if p.tok().HasSpaceBefore() || p.at(token.Newline) || isOperatorToken(p.tok().Kind) {
 		return
 	}
-	p.errorAt(op.Span, "ambiguous `%s -%s`; write `%s - %s` for subtraction or `%s(-%s)` for a call",
-		p.tree.TokText(p.tree.nodes[lhs].Tok), p.describeText(),
-		p.tree.TokText(p.tree.nodes[lhs].Tok), p.describeText(),
-		p.tree.TokText(p.tree.nodes[lhs].Tok), p.describeText())
+	name, sym, next := p.tree.TokText(p.tree.nodes[lhs].Tok), op.Kind.String(), p.describeText()
+	p.errorAt(op.Span, "ambiguous `%s %s%s`; write `%s %s %s` for %s or `%s(%s%s)` for a call",
+		name, sym, next, name, sym, next, what, name, sym, next)
 }
 
 func (p *parser) describeText() string {

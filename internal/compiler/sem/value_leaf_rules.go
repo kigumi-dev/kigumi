@@ -36,7 +36,7 @@ var leafKinds = map[leafRule][]syntax.NodeKind{
 		syntax.Ident, syntax.IntLit, syntax.FloatLit, syntax.CharLit, syntax.BoolLit, syntax.StringLit, syntax.ByteStringLit,
 		syntax.ShellLit, syntax.Unary, syntax.Binary, syntax.IsExpr, syntax.CallExpr, syntax.WsCallExpr, syntax.BracketExpr,
 		syntax.MemberExpr, syntax.OptMemberExpr, syntax.TryExpr, syntax.RecordLit, syntax.TupleLit, syntax.UnitLit,
-		syntax.Lambda, syntax.AwaitExpr, syntax.ComptimeExpr, syntax.BorrowExpr, syntax.MoveExpr, syntax.AsmExpr,
+		syntax.Lambda, syntax.AwaitExpr, syntax.ComptimeExpr, syntax.BorrowExpr, syntax.MoveExpr, syntax.DerefExpr, syntax.AsmExpr,
 	},
 	leafOpaque: {
 		syntax.NoneKind, syntax.FieldInit, syntax.Spread, syntax.NamedArg, syntax.MatchArm, syntax.AsmTemplate,

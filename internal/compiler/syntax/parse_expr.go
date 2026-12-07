@@ -95,7 +95,7 @@ func (p *parser) binary(minPrec int) NodeID {
 		if p.incrementSuffix(op) {
 			return lhs
 		}
-		p.checkSpacedMinus(op, lhs)
+		p.checkSpacedPrefix(op, lhs)
 		p.skipNewlines()
 		p.checkMixing(op, lhs)
 		if p.toks[op].Kind == token.KwIs {
@@ -126,6 +126,12 @@ func (p *parser) unary() NodeID {
 		if c := p.text()[0]; c == '!' || c == '~' {
 			tok := p.advance()
 			return p.node1(Unary, tok, p.unary())
+		} else if c == '*' && !p.tok().HasSpaceBefore() && p.pos > 1 && isOperatorToken(p.toks[p.pos-1].Kind) {
+			p.errorHelp(p.tok().Span, "an operator token is `*` alone or starts with it", "`*` cannot follow another character in an operator token")
+			p.advance()
+			return p.unary()
+		} else if c == '*' {
+			return p.gluedDeref()
 		}
 	case token.KwAwait:
 		tok := p.advance()
@@ -133,13 +139,18 @@ func (p *parser) unary() NodeID {
 	case token.KwMove:
 		tok := p.advance()
 		return p.node1(MoveExpr, tok, p.unary())
+	case token.Star:
+		tok := p.advance()
+		return p.nodeFlag(DerefExpr, tok, 0, p.unary())
 	case token.Amp:
 		tok := p.advance()
 		var flags uint32
 		if p.eat(token.KwMut) {
 			flags = FlagMut
 		}
-		return p.nodeFlag(BorrowExpr, tok, flags, p.unary())
+		operand := p.unary()
+		p.markDerefPlace(operand)
+		return p.nodeFlag(BorrowExpr, tok, flags, operand)
 	}
 	return p.postfix()
 }

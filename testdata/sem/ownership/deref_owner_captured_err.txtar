@@ -1,0 +1,158 @@
+-- module --
+mir: planned
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {}
+
+fn consume(r: Res) {}
+
+fn touch(r: &mut Res) {
+    r.id += 100
+}
+
+fn applyOnce[F: FnOnce[fn() -> Void]](f: F) {
+    f()
+}
+
+fn mutCaptureThenConsume() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let mut f = () => {
+        touch(&mut x)
+    }
+    f()
+    consume(x) //~ ERROR `x` was moved; it cannot be used again
+    f()
+}
+
+fn moveCaptureThenConsume() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    applyOnce(move () => consume(x))
+    consume(x) //~ ERROR `x` was moved; it cannot be used again
+}
+
+fn readAfterMoveCapture() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => consume(x)
+    g()
+    let n = x.id //~ ERROR `x` was moved; it cannot be used again
+    _ = n
+}
+
+fn twoTakers() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let mut f = () => touch(&mut x)
+    let mut h = () => touch(&mut x) //~ ERROR `x` was moved; it cannot be used again
+    f()
+    h()
+}
+
+fn readerThenTaker() {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => x.id
+    let f = () => consume(x) //~ ERROR `x` is shared with a closure that may still run
+    _ = g()
+    f()
+}
+
+fn twoReaders() -> Int {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => x.id
+    let h = () => x.id
+    g() + h()
+}
+
+fn reassignedThenCalled() -> Int {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let mut f = () => touch(&mut x)
+    x = Res { id: 3 }
+    f()
+    let g = () => x.id
+    x = Res { id: 4 }
+    g() + x.id
+}
+-- expect --
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:27:13
+   |
+27 |     consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |             ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:23:17
+   |
+23 |     let mut f = () => {
+   |                 ^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:38:13
+   |
+38 |     consume(x) //~ ERROR `x` was moved; it cannot be used again
+   |             ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:37:20
+   |
+37 |     applyOnce(move () => consume(x))
+   |                    ^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:49:13
+   |
+49 |     let n = x.id //~ ERROR `x` was moved; it cannot be used again
+   |             ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:47:13
+   |
+47 |     let g = () => consume(x)
+   |             ^^^^^^^^^^^^^^^
+
+error[E2197]: `x` was moved; it cannot be used again
+  --> main.kg:60:17
+   |
+60 |     let mut h = () => touch(&mut x) //~ ERROR `x` was moved; it cannot be used again
+   |                 ^^^^^^^^^^^^^^^^^^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `x` is moved here
+  --> main.kg:59:17
+   |
+59 |     let mut f = () => touch(&mut x)
+   |                 ^^^^^^^^^^^^^^^^^^
+
+error[move-while-borrowed]: `x` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:72:13
+   |
+72 |     let f = () => consume(x) //~ ERROR `x` is shared with a closure that may still run
+   |             ^^^^^^^^^^^^^^^
+

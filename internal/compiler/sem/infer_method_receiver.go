@@ -41,7 +41,7 @@ func (c *checker) movableField(n, field syntax.NodeID, recv TypeID) bool {
 	}
 	for b := c.t.View(field).Base().ID(); ; {
 		switch c.t.Kind(b) {
-		case syntax.Paren, syntax.MemberExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr:
 			b = c.t.View(b).Base().ID()
 			continue
 		case syntax.Ident:
@@ -89,9 +89,7 @@ func (c *checker) lentRoot(n syntax.NodeID) bool {
 			return true
 		}
 		switch c.t.Kind(n) {
-		case syntax.Paren:
-			n = c.t.View(n).AsParen().Inner().ID()
-		case syntax.MemberExpr, syntax.BracketExpr, syntax.OptMemberExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr, syntax.BracketExpr, syntax.OptMemberExpr:
 			n = c.t.View(n).Base().ID()
 		case syntax.Ident:
 			ent := c.info.Uses[n]

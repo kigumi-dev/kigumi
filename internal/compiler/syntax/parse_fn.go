@@ -48,8 +48,13 @@ func (p *parser) fnName() (recv NodeID, name uint32) {
 		return 0, first
 	}
 	p.expect(token.Dot)
-	if p.at(token.Ident) || isOperatorToken(p.tok().Kind) {
+	if p.at(token.Ident) {
 		return recv, p.advance()
+	}
+	if isOperatorToken(p.tok().Kind) {
+		name := p.advance()
+		p.rejectStarContinuation(name)
+		return recv, name
 	}
 	p.errorf("expected method name or operator after `.`, found %s", p.describe())
 	return recv, p.pos

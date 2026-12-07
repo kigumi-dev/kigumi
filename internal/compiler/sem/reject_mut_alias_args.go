@@ -76,8 +76,8 @@ func (c *checker) mutAliasChain(n syntax.NodeID) (EntityID, []mutAliasStep, bool
 			return 0, nil, false
 		}
 		return p.Root, nil, true
-	case syntax.Paren:
-		return c.mutAliasChain(c.t.View(n).AsParen().Inner().ID())
+	case syntax.Paren, syntax.DerefExpr:
+		return c.mutAliasChain(c.t.View(n).Base().ID())
 	case syntax.MemberExpr:
 		root, steps, ok := c.mutAliasChain(c.t.View(n).AsMember().Base().ID())
 		if !ok {

@@ -99,7 +99,7 @@ func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 func (c *checker) rootIsChainHole(n syntax.NodeID) bool {
 	for cur := n; len(c.info.ChainHoles) > 0; {
 		switch c.t.Kind(cur) {
-		case syntax.Paren, syntax.MemberExpr, syntax.BracketExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr, syntax.BracketExpr:
 			cur = c.t.View(cur).Base().ID()
 		case syntax.Ident:
 			_, ok := c.info.ChainHoles[cur]

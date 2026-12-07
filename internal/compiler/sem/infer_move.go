@@ -109,9 +109,7 @@ func (c *checker) capturedFieldRoot(field syntax.NodeID) (EntityID, bool) {
 func (c *checker) fieldRoot(field syntax.NodeID) EntityID {
 	for b := field; ; {
 		switch c.t.Kind(b) {
-		case syntax.Paren:
-			b = c.t.View(b).AsParen().Inner().ID()
-		case syntax.MemberExpr:
+		case syntax.Paren, syntax.DerefExpr, syntax.MemberExpr:
 			b = c.t.View(b).Base().ID()
 		case syntax.Ident:
 			return c.info.Uses[b]

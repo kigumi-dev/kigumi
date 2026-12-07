@@ -80,7 +80,7 @@ func (c *checker) restrictedAliasOf(expr syntax.NodeID) EntityID {
 		return 0
 	case syntax.CallExpr, syntax.WsCallExpr:
 		return c.taintedCall[expr]
-	case syntax.MemberExpr, syntax.OptMemberExpr, syntax.BracketExpr, syntax.Unary, syntax.BorrowExpr, syntax.MoveExpr, syntax.TryExpr:
+	case syntax.MemberExpr, syntax.OptMemberExpr, syntax.BracketExpr, syntax.Unary, syntax.BorrowExpr, syntax.MoveExpr, syntax.DerefExpr, syntax.TryExpr:
 		return c.projectionAlias(expr)
 	default:
 		p := c.aliasChase(c.info.Uses[expr])

@@ -24,14 +24,14 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Call sites of the count and cell runtime calls in the IR of every native run fixture, std included.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1260,
-	"rt_retain":        40523,
-	"rt_release":       149660,
-	"rt_release_outer": 116329,
-	"rt_drop":          120019,
-	"rt_cell_init":     13522,
-	"rt_cell_take":     4995,
-	"rt_setfield_swap": 1559,
+	"fixtures":         1269,
+	"rt_retain":        40539,
+	"rt_release":       149771,
+	"rt_release_outer": 116750,
+	"rt_drop":          120046,
+	"rt_cell_init":     13535,
+	"rt_cell_take":     5044,
+	"rt_setfield_swap": 1564,
 	"rt_setindex_swap": 1949,
 }
 
@@ -783,6 +783,15 @@ var addedAfterBaseline = map[string]bool{
 	"json_float_key_nonfinite.txtar":                true,
 	"std_http_router_percent.txtar":                 true,
 	"tls_clienthello_limits.txtar":                  true,
+	"deref_read_write.txtar":                        true,
+	"deref_with_mut.txtar":                          true,
+	"deref_let_borrow.txtar":                        true,
+	"deref_reborrow_self.txtar":                     true,
+	"deref_owner_cell_moves.txtar":                  true,
+	"deref_owner_cell_captures.txtar":               true,
+	"deref_owner_cell_loop_match.txtar":             true,
+	"cell_take_generic.txtar":                       true,
+	"cell_capture_rules.txtar":                      true,
 }
 
 func TestRCCallCounts(t *testing.T) {

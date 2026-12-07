@@ -1,0 +1,200 @@
+-- module --
+mir: planned
+-- src --
+type Res = resource {
+    pub mut id Int
+}
+
+fn Res.drop(move self) {}
+
+fn consume(r: Res) {}
+
+fn apply[F: FnMut[fn() -> Void]](mut f: F) {
+    f()
+}
+
+type Holder = {
+    pub mut res Res
+    pub mut tag String
+}
+
+type Pair = {
+    pub a Res
+    pub b Res
+}
+
+fn ownerReaderWhileBorrowed() {
+    let mut x = Res { id: 1 }
+    let r = &mut x
+    *r = Res { id: 2 }
+    let g = () => x.id //~ ERROR `x` is exclusively borrowed and cannot be used here
+    *r = Res { id: 3 }
+    _ = g()
+}
+
+fn ownerLentReaderWhileBorrowed() {
+    let mut x = Res { id: 1 }
+    let r = &mut x
+    *r = Res { id: 2 }
+    apply(() => { //~ ERROR `x` is exclusively borrowed and cannot be used here
+        _ = x.id
+    })
+    *r = Res { id: 3 }
+}
+
+fn lambdaReaderWhileBorrowed() {
+    let mut x = Res { id: 1 }
+    apply(() => {
+        x = Res { id: 2 }
+    })
+    let r = &mut x
+    let g = () => x.id //~ ERROR `x` is exclusively borrowed and cannot be used here
+    r.id = 30
+    _ = g()
+}
+
+fn ownerFieldWritesWhileRead() {
+    let mut h = Holder { res: Res { id: 1 }, tag: "t0" }
+    {
+        let r = &mut h
+        *r = Holder { res: Res { id: 2 }, tag: "t1" }
+    }
+    let g = () => h.res.id
+    h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
+    h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
+    h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
+    _ = g()
+}
+
+fn lambdaFieldWritesWhileRead() {
+    let mut h = Holder { res: Res { id: 1 }, tag: "t0" }
+    apply(() => {
+        h = Holder { res: Res { id: 2 }, tag: "t1" }
+    })
+    let g = () => h.res.id
+    h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
+    h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
+    h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
+    _ = g()
+}
+
+fn ownerPatternFieldWhileRead() {
+    let mut p = Pair { a: Res { id: 1 }, b: Res { id: 2 } }
+    {
+        let r = &mut p
+        *r = Pair { a: Res { id: 3 }, b: Res { id: 4 } }
+    }
+    let g = () => p.b.id
+    match p {
+        Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
+    }
+    _ = g()
+}
+
+fn lambdaPatternFieldWhileRead() {
+    let mut p = Pair { a: Res { id: 1 }, b: Res { id: 2 } }
+    apply(() => {
+        p = Pair { a: Res { id: 3 }, b: Res { id: 4 } }
+    })
+    let g = () => p.b.id
+    match p {
+        Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
+    }
+    _ = g()
+}
+
+fn ownerReassignWhileRead() -> Int {
+    let mut x = Res { id: 1 }
+    {
+        let r = &mut x
+        *r = Res { id: 2 }
+    }
+    let g = () => x.id
+    x = Res { id: 3 }
+    g() + x.id
+}
+-- expect --
+error[E2198]: `x` is exclusively borrowed and cannot be used here
+  --> main.kg:27:13
+   |
+27 |     let g = () => x.id //~ ERROR `x` is exclusively borrowed and cannot be used here
+   |             ^^^^^^^^^^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here
+  --> main.kg:25:13
+   |
+25 |     let r = &mut x
+   |             ^^^^^^
+
+error[E2198]: `x` is exclusively borrowed and cannot be used here
+  --> main.kg:36:11
+   |
+36 |     apply(() => { //~ ERROR `x` is exclusively borrowed and cannot be used here
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here
+  --> main.kg:34:13
+   |
+34 |     let r = &mut x
+   |             ^^^^^^
+
+error[E2198]: `x` is exclusively borrowed and cannot be used here
+  --> main.kg:48:13
+   |
+48 |     let g = () => x.id //~ ERROR `x` is exclusively borrowed and cannot be used here
+   |             ^^^^^^^^^^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here
+  --> main.kg:47:13
+   |
+47 |     let r = &mut x
+   |             ^^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:62:5
+   |
+62 |     h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:61:5
+   |
+61 |     h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:60:5
+   |
+60 |     h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:74:5
+   |
+74 |     h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:73:5
+   |
+73 |     h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^
+
+error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+  --> main.kg:72:5
+   |
+72 |     h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
+   |     ^^^^^
+
+error[move-while-borrowed]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
+  --> main.kg:86:16
+   |
+86 |         Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
+   |                ^
+
+error[move-while-borrowed]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
+  --> main.kg:98:16
+   |
+98 |         Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
+   |                ^
+

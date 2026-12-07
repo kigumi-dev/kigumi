@@ -53,6 +53,7 @@ func (c *checker) reportImmutable(lhs syntax.NodeID) {
 
 // reportImmutableBase is reportImmutable for the base of a written place, which a write goes through.
 func (c *checker) reportImmutableBase(base syntax.NodeID) {
+	base = c.t.Unparen(base)
 	if c.t.Kind(base) == syntax.Ident {
 		if fix, ok := c.sharedRefFix(c.rootOf(base)); ok {
 			c.errAt(base, cAssignImmutable, c.t.View(base).Tok().Text(), fix)
@@ -88,7 +89,7 @@ func (c *checker) assignImmutableFix(n syntax.NodeID) (fix string, tok uint32, f
 // chain can carry both a non-mut field and an immutable root, so it must not stop at the first.
 func (c *checker) assignImmutableFixes(n syntax.NodeID) (fixes []string, tok uint32, file FileID) {
 	switch c.t.Kind(n) {
-	case syntax.Paren, syntax.BracketExpr:
+	case syntax.Paren, syntax.DerefExpr, syntax.BracketExpr:
 		return c.assignImmutableFixes(c.t.View(n).Base().ID())
 	case syntax.MemberExpr:
 		rest, rtok, rfile := c.assignImmutableFixes(c.t.View(n).Base().ID())

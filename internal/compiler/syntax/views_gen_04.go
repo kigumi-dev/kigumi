@@ -2,6 +2,18 @@
 
 package syntax
 
+type VariantFieldView struct{ View }
+
+func (v View) AsVariantField() VariantFieldView { return VariantFieldView{v} }
+func (v VariantFieldView) Name() TokenRef       { return v.Tok() }
+func (v VariantFieldView) Flags() uint32        { return v.lhs() }
+func (v VariantFieldView) Type() TypeExprView   { return v.at(v.rhs()).AsTypeExpr() }
+
+type MetadataView struct{ ListView }
+
+func (v View) AsMetadata() MetadataView { return MetadataView{ListView{v}} }
+func (v MetadataView) Open() TokenRef   { return v.Tok() }
+
 type MetaItemView struct{ View }
 
 func (v View) AsMetaItem() MetaItemView { return MetaItemView{v} }
@@ -156,17 +168,3 @@ func (v View) AsAssign() AssignView   { return AssignView{v} }
 func (v AssignView) Op() TokenRef     { return v.Tok() }
 func (v AssignView) Target() ExprView { return v.at(v.lhs()).AsExpr() }
 func (v AssignView) Value() ExprView  { return v.at(v.rhs()).AsExpr() }
-
-type DeferView struct{ View }
-
-func (v View) AsDefer() DeferView { return DeferView{v} }
-func (v DeferView) Kw() TokenRef  { return v.Tok() }
-func (v DeferView) Body() View    { return v.at(v.lhs()) }
-
-type DeferFailView struct{ View }
-
-func (v View) AsDeferFail() DeferFailView { return DeferFailView{v} }
-func (v DeferFailView) Kw() TokenRef      { return v.Tok() }
-func (v DeferFailView) Body() View        { return v.at(v.lhs()) }
-
-func (v ListView) Open() TokenRef { return v.Tok() }

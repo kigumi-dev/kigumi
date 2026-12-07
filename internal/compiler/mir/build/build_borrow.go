@@ -20,6 +20,9 @@ func baseLocal(e *hir.Expr) (*hir.Expr, bool) {
 }
 
 func (b *builder) borrowExpr(e *hir.Expr, n syntax.NodeID, t sem.TypeID) midir.LocalID {
+	if ref, ok := b.derefBorrow(e, n, t); ok {
+		return ref
+	}
 	// A scalar `&mut` of a bare local/parameter aliases that local's own
 	// cell (sem flags it EfAddrTaken) instead of boxing a disconnected copy.
 	if e.Mut {
@@ -37,6 +40,9 @@ func (b *builder) borrowExpr(e *hir.Expr, n syntax.NodeID, t sem.TypeID) midir.L
 				}
 			}
 		}
+	}
+	if ref, ok := b.ownerCellBorrow(e, n, t); ok {
+		return ref
 	}
 	mut := 0
 	if e.Mut {

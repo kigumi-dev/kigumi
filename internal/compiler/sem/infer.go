@@ -182,6 +182,8 @@ func (c *checker) synthNode(n syntax.NodeID, want TypeID) TypeID {
 		return c.synthBorrow(n, want)
 	case syntax.MoveExpr:
 		return c.synthMove(n, want)
+	case syntax.DerefExpr:
+		return c.synthDeref(n)
 	case syntax.Spread:
 		c.errAt(n, cSpreadNonVariadic, "this call")
 		c.synth(node.AsSpread().Value().ID())

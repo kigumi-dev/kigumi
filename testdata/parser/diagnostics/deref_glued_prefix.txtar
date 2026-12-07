@@ -1,0 +1,110 @@
+-- src --
+fn n(x: Int) -> Int {
+    *&x
+}
+fn m(r: &Int) -> Int {
+    *-r
+}
+fn k(r: &Int) -> Int {
+    *&(r)
+}
+fn spaced(x: Int, r: &Int) -> Int {
+    * &x + * -r
+}
+-- expect --
+File
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: n
+    generics: -
+    params: List
+      Param x
+        type: TypePath
+          Path Int
+    ret: TypePath
+      Path Int
+    body: Block
+      ExprStmt
+        Ident x
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: m
+    generics: -
+    params: List
+      Param r
+        type: TypeRef
+          TypePath
+            Path Int
+    ret: TypePath
+      Path Int
+    body: Block
+      ExprStmt
+        Ident r
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: k
+    generics: -
+    params: List
+      Param r
+        type: TypeRef
+          TypePath
+            Path Int
+    ret: TypePath
+      Path Int
+    body: Block
+      ExprStmt
+        Paren
+          Ident r
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: spaced
+    generics: -
+    params: List
+      Param x
+        type: TypePath
+          Path Int
+      Param r
+        type: TypeRef
+          TypePath
+            Path Int
+    ret: TypePath
+      Path Int
+    body: Block
+      ExprStmt
+        Binary +
+          Deref
+            Borrow
+              Ident x
+          Deref
+            Unary -
+              Ident r
+-- diagnostics --
+error[E2199]: expected expression, found `*&`
+ --> deref_glued_prefix.txtar:2:5
+  |
+2 |     *&x
+  |     ^^
+  = help: write `* &x`; an operator token that starts with `*` is read whole
+
+error[E2199]: expected expression, found `*-`
+ --> deref_glued_prefix.txtar:5:5
+  |
+5 |     *-r
+  |     ^^
+  = help: write `* -r`; an operator token that starts with `*` is read whole
+
+error[E2199]: expected expression, found `*&`
+ --> deref_glued_prefix.txtar:8:5
+  |
+8 |     *&(r)
+  |     ^^
+  = help: write `* &` with a space; an operator token that starts with `*` is read whole
+

@@ -35,6 +35,7 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 		}
 	}
 	fieldRead := make([]syntax.NodeID, len(f.Locals))
+	cellOf := map[midir.LocalID]midir.LocalID{}
 	// origin is where a borrowed value was read, for a join temporary whose own copies carry no node.
 	origin := make([]syntax.NodeID, len(f.Locals))
 	for _, blk := range f.Blocks {
@@ -63,6 +64,7 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 			case midir.OpCellGet:
 				if propagates && f.Locals[in.Args[0]].Ent != 0 {
 					borrowed[in.Dst] = true
+					cellOf[in.Dst] = in.Args[0]
 				}
 			}
 		}
@@ -79,6 +81,9 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 			clone = ""
 		}
 		msg := "a value borrowed here cannot be moved out" + clone
+		if c, ok := cellOf[l]; ok && !f.Locals[c].Borrowed {
+			l = c
+		}
 		if name := f.Locals[l].Name; f.Locals[l].Ent != 0 {
 			msg = "`" + name + "` is borrowed by this method and cannot be moved out; clone it or take `move self`"
 			if clone == "" {
