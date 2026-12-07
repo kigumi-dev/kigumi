@@ -9,6 +9,9 @@ func (l *lowerer) exprRaw(n syntax.NodeID) *Expr {
 	if ch, ok := l.info.OptChains[n]; ok {
 		return l.optChain(n, ch)
 	}
+	if body, ok := l.info.ResultChains[n]; ok {
+		return l.expr(body)
+	}
 	v := l.t.View(n)
 	switch v.Kind() {
 	case syntax.Ident:

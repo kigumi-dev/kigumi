@@ -162,6 +162,9 @@ func (c *checker) synthOptMember(n syntax.NodeID) TypeID {
 	member := c.t.View(n).AsOptMember()
 	base := c.vars.resolve(c.synthPlace(member.Base().ID()))
 	c.rejectJoinBase(member.Base().ID())
+	if c.isResultOperand(base) {
+		return c.resultChainOn(n, n)
+	}
 	if bn := c.r.Types.Node(base); bn.Kind == KRef {
 		if _, isOpt := c.r.Types.IsOption(c.vars.resolve(bn.Elem)); isOpt {
 			return c.optChainOn(n, n, base)

@@ -1,0 +1,93 @@
+-- src --
+type P = {
+    pub n Int
+}
+
+type E = Bad | Worse
+
+fn P.get(self) -> Int {
+    self.n
+}
+
+fn P.next(self) -> Result[P, E] {
+    P { n: self.n + 1 }
+}
+
+fn make() -> Result[P, E] {
+    P { n: 1 }
+}
+
+fn viaField() -> Result[Int, E] {
+    make()?.n
+}
+
+fn viaMethod() -> Result[Int, E] {
+    make()?.get()
+}
+
+fn viaChain() -> Result[Int, E] {
+    make()?.next()?.next()?.get()
+}
+
+fn optionOfResult(o: Option[Result[P, E]]) -> Option[Result[Int, E]] {
+    o?.get() //~ ERROR `Result[P, E]` has no field or method `get`
+}
+
+fn resultOfOption(f: fn() -> Result[Option[P], E]) -> Result[Int, E] {
+    f()?.n //~ ERROR `P?` has no field or method `n`
+}
+
+fn noPropagate() -> Int {
+    make()?.n //~ ERROR `?` requires a `Result` return type
+}
+
+fn optionReturn() -> Option[Int] {
+    make()?.n //~ ERROR `?` requires a `Result` return type
+}
+
+fn plain(i: Int) -> Int? {
+    i?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `Int`
+}
+
+fn generic[T](t: T) -> Int? {
+    t?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `T`
+}
+-- expect --
+error[E510]: `Result[P, E]` has no field or method `get`
+  --> main/main.kg:32:5
+   |
+32 |     o?.get() //~ ERROR `Result[P, E]` has no field or method `get`
+   |     ^^^^^^
+
+error[E510]: `P?` has no field or method `n`
+  --> main/main.kg:36:5
+   |
+36 |     f()?.n //~ ERROR `P?` has no field or method `n`
+   |     ^^^^^^
+
+error[E712]: `?` requires a `Result` return type
+  --> main/main.kg:40:5
+   |
+40 |     make()?.n //~ ERROR `?` requires a `Result` return type
+   |     ^^^^^^^
+   = help: this returns `Int`
+
+error[E712]: `?` requires a `Result` return type
+  --> main/main.kg:44:5
+   |
+44 |     make()?.n //~ ERROR `?` requires a `Result` return type
+   |     ^^^^^^^
+   = help: this returns `Int?`
+
+error[E520]: `?.` needs an `Option` or a `Result` operand, found `Int`
+  --> main/main.kg:48:5
+   |
+48 |     i?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `Int`
+   |     ^^^^^^
+
+error[E520]: `?.` needs an `Option` or a `Result` operand, found `T`
+  --> main/main.kg:52:5
+   |
+52 |     t?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `T`
+   |     ^^^^^^
+

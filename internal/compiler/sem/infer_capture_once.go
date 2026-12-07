@@ -91,6 +91,9 @@ func (c *checker) exitsBetween(blk, from, to syntax.NodeID) bool {
 }
 
 func (c *checker) hasExit(n, from syntax.NodeID) bool {
+	if _, ok := c.failureExit(n); ok {
+		return true
+	}
 	switch c.t.Kind(n) {
 	case syntax.ReturnExpr, syntax.TryExpr, syntax.FailExpr, syntax.BreakExpr, syntax.ContinueExpr:
 		return true
@@ -116,6 +119,9 @@ func (c *checker) hasExit(n, from syntax.NodeID) bool {
 
 // hasLeave is hasExit inside a loop that does not hold the consume, where break and continue stay in that loop.
 func (c *checker) hasLeave(n syntax.NodeID) bool {
+	if _, ok := c.failureExit(n); ok {
+		return true
+	}
 	switch c.t.Kind(n) {
 	case syntax.ReturnExpr, syntax.TryExpr, syntax.FailExpr:
 		return true

@@ -138,15 +138,14 @@ func (c *checker) noFailureAfterSkip(n, use syntax.NodeID, skip map[syntax.NodeI
 	}
 	u := c.t.Span(use)
 	sp := c.t.Span(n)
+	if try, ok := c.failureExit(n); ok && c.t.Span(try).End > u.End {
+		return false
+	}
 	switch c.t.Kind(n) {
 	case syntax.Lambda:
 		return !c.within(use, n)
 	case syntax.ForExpr:
 		if c.within(use, n) && !c.movedByBreak(n, use) {
-			return false
-		}
-	case syntax.TryExpr:
-		if sp.End > u.End {
 			return false
 		}
 	case syntax.FailExpr, syntax.ReturnExpr:

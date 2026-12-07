@@ -27,6 +27,8 @@ type FileInfo struct {
 	Literals      map[syntax.NodeID]constValue
 	Asm           map[syntax.NodeID]*AsmInfo
 	OptChains     map[syntax.NodeID]*OptChain
+	ResultChains  map[syntax.NodeID]syntax.NodeID
+	ResultTries   map[syntax.NodeID]syntax.NodeID
 	ChainHoles    map[syntax.NodeID]EntityID
 	Diags         []diag.Diagnostic
 	// CtxUse resolves a direct context-key value reference.

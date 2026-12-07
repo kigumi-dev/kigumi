@@ -14098,6 +14098,17 @@
       ]
     },
     {
+      "id": "run/opt_chain_result",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/opt_chain_result.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/option_result_combinators",
       "kind": "run",
       "group": "std",
@@ -23866,6 +23877,26 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/opt_chain_ref_call_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/opt_chain_result_equiv",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/opt_chain_result_equiv.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/opt_chain_result_err",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/opt_chain_result_err.txtar",
       "mode": [
         "check"
       ]

@@ -32,7 +32,7 @@ fn okChain(h: H?) -> Int? {
 }
 
 fn nonOption(i: Int) -> Int? {
-    i?.get() //~ ERROR `?.` needs an `Option` operand, found `Int`
+    i?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `Int`
 }
 
 fn mutThrough(h: H?) -> Void? {
@@ -55,10 +55,10 @@ fn doubled(h: H?) -> Int? {
     h?.get()?.toInt() //~ ERROR `Int` has no field or method `toInt`
 }
 -- expect --
-error[E520]: `?.` needs an `Option` operand, found `Int`
+error[E520]: `?.` needs an `Option` or a `Result` operand, found `Int`
   --> main/main.kg:34:5
    |
-34 |     i?.get() //~ ERROR `?.` needs an `Option` operand, found `Int`
+34 |     i?.get() //~ ERROR `?.` needs an `Option` or a `Result` operand, found `Int`
    |     ^^^^^^
 
 error[E516]: `bump` takes `mut self` but the receiver is a temporary

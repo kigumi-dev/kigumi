@@ -1,0 +1,72 @@
+-- src --
+type P = {
+    pub n Int
+}
+
+type Bad = Neg(v: Int) | Big
+
+fn P.double(self) -> Int {
+    self.n * 2
+}
+
+fn P.next(self) -> Result[P, Bad] {
+    if self.n > 50 { fail Big }
+    P { n: self.n + 1 }
+}
+
+fn make(n: Int) -> Result[P, Bad] {
+    if n < 0 { fail Neg(n) }
+    P { n: n }
+}
+
+fn field(n: Int) -> Result[Int, Bad] {
+    make(n)?.n
+}
+
+fn method(n: Int) -> Result[Int, Bad] {
+    make(n)?.double()
+}
+
+fn chained(n: Int) -> Result[Int, Bad] {
+    make(n)?.next()?.next()?.n
+}
+
+fn show(r: Result[Int, Bad]) -> String {
+    match r {
+        Ok(v) -> "ok ${v}"
+        Err(Neg(v)) -> "neg ${v}"
+        Err(Big) -> "big"
+    }
+}
+
+fn after(n: Int) -> Result[Int, Bad] {
+    print "before ${n}"
+    let v = make(n)?.n
+    print "after ${v}"
+    v
+}
+
+print show(field(4))
+print show(field(-3))
+print show(method(5))
+print show(method(-1))
+print show(chained(10))
+print show(chained(49))
+print show(chained(60))
+print show(chained(-7))
+print show(after(1))
+print show(after(-2))
+-- stdout --
+ok 4
+neg -3
+ok 10
+neg -1
+ok 12
+ok 51
+big
+neg -7
+before 1
+after 1
+ok 1
+before -2
+neg -2

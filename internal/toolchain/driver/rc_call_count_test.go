@@ -24,11 +24,11 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Call sites of the count and cell runtime calls in the IR of every native run fixture, std included.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1259,
+	"fixtures":         1260,
 	"rt_retain":        40523,
-	"rt_release":       149637,
+	"rt_release":       149660,
 	"rt_release_outer": 116329,
-	"rt_drop":          120003,
+	"rt_drop":          120019,
 	"rt_cell_init":     13522,
 	"rt_cell_take":     4995,
 	"rt_setfield_swap": 1559,
@@ -51,6 +51,7 @@ var baselineRCCalls = map[string]int{
 
 var addedAfterBaseline = map[string]bool{
 	"crypto_p384.txtar":                             true,
+	"opt_chain_result.txtar":                        true,
 	"fn_type_names_callbacks.txtar":                 true,
 	"http_client_framing.txtar":                     true,
 	"http_server_head.txtar":                        true,

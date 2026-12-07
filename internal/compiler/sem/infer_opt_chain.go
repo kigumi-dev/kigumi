@@ -45,6 +45,9 @@ func (c *checker) synthOptChain(n, o syntax.NodeID) TypeID {
 func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 	baseNode := c.t.View(o).AsOptMember().Base().ID()
 	c.rejectJoinBase(baseNode)
+	if c.isResultOperand(base) {
+		return c.resultChainOn(n, o)
+	}
 	through := false
 	if bn := c.r.Types.Node(base); bn.Kind == KRef {
 		if _, isOpt := c.r.Types.IsOption(c.vars.resolve(bn.Elem)); isOpt {
@@ -64,22 +67,7 @@ func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 		holeType = c.r.Types.Ref(elem, false)
 	}
 	hole := c.t.AddIdentAt(c.t.View(baseNode).Tok().Index())
-	body := c.t.OptMemberAsMember(o, hole)
-	spine := []syntax.NodeID{}
-	for cur := n; cur != o; {
-		spine = append(spine, cur)
-		if c.t.Kind(cur) == syntax.CallExpr {
-			cur = c.t.View(cur).AsCallLike().Callee().ID()
-		} else {
-			cur = c.t.View(cur).Base().ID()
-		}
-	}
-	clones := make([]syntax.NodeID, len(spine)+1)
-	clones[len(spine)] = body
-	for i := len(spine) - 1; i >= 0; i-- {
-		body = c.t.Rebased(spine[i], body)
-		clones[i] = body
-	}
+	body, spine, clones := c.rebaseChain(n, o, c.t.OptMemberAsMember(o, hole))
 	c.growTables()
 	saved := c.scope
 	c.pushScope(ScopeArm, n)
@@ -92,9 +80,7 @@ func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 	t := c.vars.resolve(c.synth(body))
 	c.branch--
 	c.popScope(saved)
-	for i, orig := range append(spine, o) {
-		c.info.Uses[orig] = c.info.Uses[clones[i]]
-	}
+	c.copyChainUses(spine, o, clones)
 	if t == TyPoison {
 		return TyPoison
 	}
@@ -141,4 +127,29 @@ func (c *checker) rejectOptFieldValue(n, baseNode syntax.NodeID, field string, t
 	name := c.takeName(baseNode) + "?." + field
 	c.errAtHelp(n, "match on the option and `move` the field out of the payload, or call a method that returns what you need", cFieldValueMove, name, t, name, name)
 	return true
+}
+
+func (c *checker) rebaseChain(n, o, member syntax.NodeID) (body syntax.NodeID, spine, clones []syntax.NodeID) {
+	for cur := n; cur != o; {
+		spine = append(spine, cur)
+		if c.t.Kind(cur) == syntax.CallExpr {
+			cur = c.t.View(cur).AsCallLike().Callee().ID()
+		} else {
+			cur = c.t.View(cur).Base().ID()
+		}
+	}
+	clones = make([]syntax.NodeID, len(spine)+1)
+	body = member
+	clones[len(spine)] = body
+	for i := len(spine) - 1; i >= 0; i-- {
+		body = c.t.Rebased(spine[i], body)
+		clones[i] = body
+	}
+	return body, spine, clones
+}
+
+func (c *checker) copyChainUses(spine []syntax.NodeID, o syntax.NodeID, clones []syntax.NodeID) {
+	for i, orig := range append(spine, o) {
+		c.info.Uses[orig] = c.info.Uses[clones[i]]
+	}
 }

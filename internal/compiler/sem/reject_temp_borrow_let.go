@@ -45,6 +45,9 @@ func (c *checker) tempBorrow(init syntax.NodeID) (syntax.NodeID, syntax.NodeID, 
 			continue
 		}
 		switch {
+		case c.info.ResultTries[root] != 0:
+			root, below = c.info.ResultTries[root], true
+			continue
 		case k == syntax.OptMemberExpr:
 			root, opt, below = c.t.View(root).AsOptMember().Base().ID(), true, true
 			continue

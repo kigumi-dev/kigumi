@@ -1,0 +1,142 @@
+-- src --
+type H = resource {
+    pub id Int
+}
+
+fn H.drop(move self) {
+    _ = self
+}
+
+fn H.close(move self) {
+    _ = self
+}
+
+type P = {
+    pub x Int
+    pub s String
+}
+
+type R = resource {
+    pub s String
+}
+
+fn R.drop(move self) {
+    _ = self
+}
+
+fn step(ok: Bool) -> Result[P, String] {
+    if ok { P { x: 1, s: "a" } } else { fail "no" }
+}
+
+fn mk() -> Result[R, String] {
+    R { s: "a" }
+}
+
+fn keep(h: H, x: Int) -> Int {
+    _ = h
+    x
+}
+
+fn reserveLane(ok: Bool) -> Result[Int, String] {
+    let h = H { id: 1 }
+    defer(fail) { h.close() }
+    keep(h, step(ok)?.x) //~ ERROR is reserved by a cleanup
+}
+
+fn reserveHand(ok: Bool) -> Result[Int, String] {
+    let h = H { id: 1 }
+    defer(fail) { h.close() }
+    keep(h, (step(ok)?).x) //~ ERROR is reserved by a cleanup
+}
+
+fn spanLane() -> Int {
+    step(true)?.x //~ ERROR `?` requires a `Result` return type
+}
+
+fn spanHand() -> Int {
+    (step(true)?).x //~ ERROR `?` requires a `Result` return type
+}
+
+fn defaultLane(a: Int = step(true)?.x) -> Result[Int, Error] { //~ ERROR `?` requires a `Result` return type
+    a
+}
+
+fn defaultHand(a: Int = (step(true)?).x) -> Result[Int, Error] { //~ ERROR cannot propagate `String`
+    a
+}
+
+fn tempLane() -> Result[usize, String] {
+    let r = &mk()?.s //~ ERROR cannot keep a borrow of a temporary `R`
+    r.len()
+}
+
+fn tempHand() -> Result[usize, String] {
+    let r = &(mk()?).s //~ ERROR cannot keep a borrow of a temporary `R`
+    r.len()
+}
+-- expect --
+error[E2101]: `h` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+  --> main/main.kg:42:10
+   |
+42 |     keep(h, step(ok)?.x) //~ ERROR is reserved by a cleanup
+   |          ^
+   = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
+note: `h` is reserved by this cleanup
+  --> main/main.kg:41:5
+   |
+41 |     defer(fail) { h.close() }
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E2101]: `h` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+  --> main/main.kg:48:10
+   |
+48 |     keep(h, (step(ok)?).x) //~ ERROR is reserved by a cleanup
+   |          ^
+   = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
+note: `h` is reserved by this cleanup
+  --> main/main.kg:47:5
+   |
+47 |     defer(fail) { h.close() }
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E712]: `?` requires a `Result` return type
+  --> main/main.kg:52:5
+   |
+52 |     step(true)?.x //~ ERROR `?` requires a `Result` return type
+   |     ^^^^^^^^^^^
+   = help: this returns `Int`
+
+error[E712]: `?` requires a `Result` return type
+  --> main/main.kg:56:6
+   |
+56 |     (step(true)?).x //~ ERROR `?` requires a `Result` return type
+   |      ^^^^^^^^^^^
+   = help: this returns `Int`
+
+error[E712]: `?` requires a `Result` return type
+  --> main/main.kg:59:25
+   |
+59 | fn defaultLane(a: Int = step(true)?.x) -> Result[Int, Error] { //~ ERROR `?` requires a `Result` return type
+   |                         ^^^^^^^^^^^
+   = help: this returns `Int`
+
+error[E713]: cannot propagate `String` from a function returning `Result[_, Error]`
+  --> main/main.kg:63:26
+   |
+63 | fn defaultHand(a: Int = (step(true)?).x) -> Result[Int, Error] { //~ ERROR cannot propagate `String`
+   |                          ^^^^^^^^^^^
+
+error[E2234]: `let` cannot keep a borrow of a temporary `R`, which is dropped at the end of this statement
+  --> main/main.kg:68:13
+   |
+68 |     let r = &mk()?.s //~ ERROR cannot keep a borrow of a temporary `R`
+   |             ^^^^^^^^
+   = help: bind the value to a local first and borrow the local
+
+error[E2234]: `let` cannot keep a borrow of a temporary `R`, which is dropped at the end of this statement
+  --> main/main.kg:73:13
+   |
+73 |     let r = &(mk()?).s //~ ERROR cannot keep a borrow of a temporary `R`
+   |             ^^^^^^^^^^
+   = help: bind the value to a local first and borrow the local
+

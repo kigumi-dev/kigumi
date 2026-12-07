@@ -52,7 +52,7 @@ var (
 	cPanicCall           = defineCode("E2123", "panic-call", "`panic` is reserved for the std runtime and cannot be called from application code; report a failure the caller can handle with `fail`, `T!` or `?`, or stop deliberately with `unwrap`, `expect` or `test.assert`")
 	cPanicArgs           = defineCode("E518", "panic-args", "`panic` takes at most one argument, a `String` message")
 	cPrintArg            = defineCode("E519", "print-arg", "`{name}` takes one `String` argument")
-	cOptMemberNotOption  = defineCode("E520", "opt-member-not-option", "`?.` needs an `Option` operand, found `{type}`")
+	cOptMemberNotOption  = defineCode("E520", "opt-member-not-option", "`?.` needs an `Option` or a `Result` operand, found `{type}`")
 	cNotSupportedYet     = defineCode("E521", "not-supported-yet", "{what} is not supported yet")
 
 	cOperatorUndefined       = defineCode("E600", "operator-undefined", "no operator `{op}` for ({types})")
