@@ -151,7 +151,7 @@ func (r *Result) resolveSelected(p pendingImport) (done bool) {
 			if p.origNode != 0 {
 				node = p.origNode
 			}
-			r.errAt(e.File, node, cUnresolvedMember, r.Packages[p.target].Path, p.origName)
+			r.errUnresolvedMember(e.File, node, p.target, p.origName)
 		}
 		e.Flags |= EfPoison
 		return true

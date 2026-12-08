@@ -1,0 +1,62 @@
+package sem
+
+import "kigumi/internal/compiler/syntax"
+
+// DeclaredNames lists the names a file declares at the top level, and its methods as `Type.name`.
+func DeclaredNames(t *syntax.Tree) []string {
+	var out []string
+	add := func(tok uint32) { out = append(out, t.TokText(tok)) }
+	for _, d := range t.List(t.Root).AppendIDs(nil) {
+		switch t.Kind(d) {
+		case syntax.FnDecl:
+			s := fnDecl(t, d)
+			if s.Recv == 0 {
+				add(s.Name)
+			} else {
+				out = append(out, t.View(s.Recv).AsTypePath().Path().Join(".")+"."+t.TokText(s.Name))
+			}
+		case syntax.TypeDecl:
+			add(typeDecl(t, d).Name)
+		case syntax.InterfaceDecl:
+			add(ifaceDecl(t, d).Name)
+		case syntax.ConstDecl:
+			add(constDecl(t, d).Name)
+		}
+	}
+	return out
+}
+
+// errUnresolvedMember reports a package member that is not declared; a std
+// member declared only for other targets also gets the target in a help line.
+func (r *Result) errUnresolvedMember(f FileID, n syntax.NodeID, pkg PackageID, name string) {
+	d, ok := r.diagAt(f, n, cUnresolvedMember, r.Packages[pkg].Path, name)
+	if !ok {
+		return
+	}
+	if lookup := r.Packages[pkg].Unavailable; lookup != nil {
+		if help := lookup(name); help != "" {
+			d.Help = []string{help}
+		}
+	}
+	r.emitDiag(f, d)
+}
+
+// errMissingMember reports `owner` without a member `name`, adding the target
+// help when std declares that member only for other targets.
+func (c *checker) errMissingMember(n syntax.NodeID, owner EntityID, name string, candidates []string, args ...any) {
+	help := ""
+	if owner != 0 {
+		e := &c.r.Entities[owner]
+		if lookup := c.r.Packages[e.Pkg].Unavailable; lookup != nil {
+			help = lookup(e.Name + "." + name)
+		}
+	}
+	c.errSuggestHelp(n, cMemberNotFound, name, candidates, help, args...)
+}
+
+func (m *Module) offTargetHelp(path string) string {
+	if m == nil {
+		return ""
+	}
+	return m.OffTarget[path]
+}

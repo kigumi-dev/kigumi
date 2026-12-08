@@ -81,9 +81,16 @@ func (r *Result) memberNames(ent EntityID) []string {
 }
 
 func (c *checker) errSuggest(n syntax.NodeID, code Code, name string, candidates []string, args ...any) {
+	c.errSuggestHelp(n, code, name, candidates, "", args...)
+}
+
+func (c *checker) errSuggestHelp(n syntax.NodeID, code Code, name string, candidates []string, help string, args ...any) {
 	d, ok := c.r.diagAt(c.f, n, code, args...)
 	if !ok {
 		return
+	}
+	if help != "" {
+		d = d.WithHelp(help)
 	}
 	if name == "display" && code.Num == cMemberNotFound.Num {
 		d = d.WithHelp(c.displayMissingHelp(args))

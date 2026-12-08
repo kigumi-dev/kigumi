@@ -8,10 +8,19 @@ import (
 )
 
 func (r *Result) packageNotFound(f FileID, t *syntax.Tree, s importSlots, path string) {
-	if d, ok := r.diagAt(f, s.Path, cUnresolvedPackage, path); ok {
+	code, args := cUnresolvedPackage, []any{path}
+	if r.mod.offTargetHelp(path) != "" && stdLayer[path] == LayerPlatform && !r.Packages[r.packageOf(f)].Std {
+		if blocked, ok := r.platformBlockedCode(); ok {
+			code, args = blocked, []any{path}
+		}
+	}
+	if d, ok := r.diagAt(f, s.Path, code, args...); ok {
 		if r.inNestedModule(path) {
 			d = d.WithNote(r.loc(f, r.Files[f].span(s.Path)), "`"+path+"` is a separate module (it has its own mod.kg), so it is not a package of this one")
 			d.Help = append(d.Help, "add it as a dependency (`kigumi get`) and import it by its module name, or remove its mod.kg to make it a package of this module")
+		}
+		if help := r.mod.offTargetHelp(path); help != "" {
+			d.Help = append(d.Help, help)
 		}
 		if to, moved := movedPackages[path]; moved {
 			d.Help = append(d.Help, "`"+path+"` moved to "+to)

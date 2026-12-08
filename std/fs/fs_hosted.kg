@@ -579,3 +579,22 @@ pub fn Files.chmod(self, path: Path, mode: u32) -> Void! {
     }
     platform.chmodFile(path.text, mode)
 }
+
+/// Creates or truncates the file at path and writes text into it; loops
+/// over File.write's short writes to send all of it (std/io's writeAll law).
+pub fn Files.writeText(self, path: Path, text: String) -> Void! {
+    let mut file = self.create(path)?
+    let data = text.toBytes()
+    let mut sent: usize = 0
+    for sent < data.len() {
+        let n = file.write(data.slice(sent, data.len()).unwrap())?
+        if n == 0 {
+            fail ffi.CError {
+                code: 0
+                text: "write returned 0 with data remaining"
+            }
+        }
+        sent += n
+    }
+    file.close()
+}

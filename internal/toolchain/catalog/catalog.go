@@ -81,7 +81,7 @@ const (
 )
 
 // Availability lists the build modes and targets a package covers. Targets is
-// "all" or an OS list (linux, macos, windows, wasi).
+// "all" or an OS list (linux, macos, windows, wasi, freebsd, netbsd, openbsd).
 type Availability struct {
 	Sys     []Sys    `json:"sys"`
 	Targets []string `json:"targets"`

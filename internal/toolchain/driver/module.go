@@ -29,6 +29,7 @@ type Package struct {
 	// such a module that imports its own real-name subpackages is resolved
 	// through this map instead of by rewriting its source.
 	ImportPrefixes map[string]string
+	Unavailable    func(name string) string
 }
 
 // Module is a module root plus the std stubs it can import.
@@ -72,7 +73,9 @@ type Module struct {
 	depInterrupt []sem.DepInterrupt
 	local        module.Local
 	target       buildconfig.Target
-	headers      headerLibc
+	// offTargetPkgs maps a std package whose files are all filtered out for the target to the help for its import.
+	offTargetPkgs map[string]string
+	headers       headerLibc
 	// deny, ceiling and artifactName carry an artifact's declared
 	// availability (LoadOptions) through to semModule (check.go).
 	deny          []string

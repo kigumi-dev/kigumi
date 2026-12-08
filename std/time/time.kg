@@ -13,11 +13,6 @@ pub pure noalloc fn Instant.unixMillis(self) -> i64 {
     self.ms
 }
 
-/// Milliseconds elapsed since this instant was taken.
-pub fn Instant.elapsedMillis(self) -> i64 {
-    saturatingSubMillis(now().unixMillis(), self.unixMillis())
-}
-
 // Saturates instead of trapping for readings near the ends of the i64 range.
 fn saturatingSubMillis(current: i64, then: i64) -> i64 {
     let max = 9223372036854775807
@@ -42,11 +37,6 @@ pub pure noalloc fn Monotonic.diffMillis(self, earlier: Monotonic) -> i64 {
     saturatingSubMillis(self.ticks, earlier.ticks)
 }
 
-/// Milliseconds elapsed since this reading was taken.
-pub fn Monotonic.elapsedMillis(self) -> i64 {
-    monotonic().diffMillis(self)
-}
-
 /// Clock access as an explicit capability value from `host.clock()`.
 /// Safety: holds no state; every reading is independent, so sharing or duplicating it is free.
 pub type SystemClock = {
@@ -57,16 +47,6 @@ pub type SystemClock = {
 /// A clock capability over the host's wall and monotonic clocks.
 pub pure noalloc fn SystemClock.new() -> SystemClock {
     SystemClock { present: true }
-}
-
-/// The current time, like `now`.
-pub fn SystemClock.now(self) -> Instant {
-    now()
-}
-
-/// The current monotonic reading, like `monotonic`.
-pub fn SystemClock.monotonic(self) -> Monotonic {
-    monotonic()
 }
 
 /// This instant moved by d, saturating at the ends of the i64 range.

@@ -32,7 +32,7 @@ func (r *Result) resolveTypeName(f FileID, scope ScopeID, path syntax.NodeID) En
 	second := segs.At(1).Text()
 	member, ok := r.Scopes[r.Packages[pkg].Scope].Names[second]
 	if !ok {
-		r.errAt(f, path, cUnresolvedMember, r.Packages[pkg].Path, second)
+		r.errUnresolvedMember(f, path, pkg, second)
 		return 0
 	}
 	if member.Ent == 0 {

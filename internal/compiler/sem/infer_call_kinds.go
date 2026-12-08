@@ -127,7 +127,7 @@ func (c *checker) callMethodOn(n, callee, base syntax.NodeID, recv, valueType Ty
 		} else if pkg := c.hiddenMemberPackage(valueType, name); pkg != "" {
 			c.errAtHelp(callee, hiddenMemberHelp(name, pkg), cMemberNotFound, c.foreignTypeArg(valueType), name)
 		} else {
-			c.errSuggest(callee, cMemberNotFound, name, c.r.memberNames(c.r.namedEnt(valueType)), c.foreignTypeArg(valueType), name)
+			c.errMissingMember(callee, c.r.namedEnt(valueType), name, c.r.memberNames(c.r.namedEnt(valueType)), c.foreignTypeArg(valueType), name)
 		}
 		return TyPoison
 	}

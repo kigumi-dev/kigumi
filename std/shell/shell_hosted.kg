@@ -345,6 +345,10 @@ fn applyRedirs(redirs: &Array[ProcessRedir], statusfd: i32) -> Bool {
             return false
         }
         let c = cBytes(r.target)
+        if ffi.isNull(ffi.toConst(c)) {
+            report(statusfd, "cannot open redirect target: out of memory")
+            return false
+        }
         let fd = unsafe {
             open(ffi.toConst(c), mode, 420)
         }
@@ -464,6 +468,12 @@ fn runChild(st: &ProcessStage, infd: i32, outfd: i32, errfd: i32, statusfd: i32)
     for i in 0..n {
         let arg = st.argv.get(i) || b""
         let c = cBytes(arg)
+        if ffi.isNull(ffi.toConst(c)) {
+            report(statusfd, "exec: out of memory")
+            unsafe {
+                _exit(127)
+            }
+        }
         unsafe {
             ffi.writePtr(ffi.toMut(ffi.offset(ffi.toConst(argv), (i * ptrSize).toInt() || 0)), ffi.toConst(c))
         }

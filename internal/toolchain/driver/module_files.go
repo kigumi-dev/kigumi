@@ -90,14 +90,18 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 		m.fileOrder(sorted)
 	}
 	var files []*indexedFile
+	var skipped []string
 	for _, name := range sorted {
 		if strings.HasSuffix(name, "_test.kg") && !test {
 			continue
 		}
+		full := filepath.Join(dir, name)
 		if tagged, ok := m.platformFile(name); tagged && !ok {
+			if !strings.HasSuffix(name, "_test.kg") {
+				skipped = append(skipped, full)
+			}
 			continue
 		}
-		full := filepath.Join(dir, name)
 		// Root-relative names keep golden output independent of the checkout path.
 		display := name
 		if fileRel != "" {
@@ -116,6 +120,7 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 		files = append(files, f)
 	}
 	if len(files) == 0 {
+		m.noteOffTarget(pkgPath, skipped)
 		return nil
 	}
 	// Files at the root of a manifest-less directory form package main:
@@ -126,7 +131,7 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 	if _, dup := m.index.pkgs[pkgPath]; dup {
 		return fmt.Errorf("package %q is defined by two directories", pkgPath)
 	}
-	m.index.pkgs[pkgPath] = &indexedPackage{path: pkgPath, dir: dir, std: std, files: files}
+	m.index.pkgs[pkgPath] = &indexedPackage{path: pkgPath, dir: dir, std: std, files: files, skipped: skipped}
 	m.index.order = append(m.index.order, pkgPath)
 	m.idxStats.PackagesIndexed++
 	return nil
@@ -150,7 +155,7 @@ func (m *Module) parsePackage(ip *indexedPackage) error {
 	ip.parsed = true
 	m.idxStats.PackagesParsed++
 	m.idxStats.FilesParsed += len(trees)
-	m.Packages[ip.path] = &Package{Path: ip.path, Dir: ip.dir, Files: trees, Std: ip.std, Module: ip.module, ImportPrefixes: ip.importPrefixes}
+	m.Packages[ip.path] = &Package{Path: ip.path, Dir: ip.dir, Files: trees, Std: ip.std, Module: ip.module, ImportPrefixes: ip.importPrefixes, Unavailable: m.offTarget(ip.path, ip.skipped)}
 	return nil
 }
 

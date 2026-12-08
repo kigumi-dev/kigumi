@@ -1151,3 +1151,24 @@ pub async fn Session.close(mut self) {
     }
     self.open = false
 }
+
+/// A configuration with TLS 1.3 defaults, ALPN "http/1.1" and the current
+/// time. `random` is the only mandatory capability.
+pub fn Config.new(serverName: String, anchors: Array[x509.Certificate], random: escaping fn(usize) -> Bytes!) -> Config {
+    Config {
+        serverName: serverName
+        anchors: anchors
+        random: random
+        alpn: Array.of("http/1.1")
+        nowMillis: time.now().unixMillis()
+        maxRecordBytes: maxCiphertext
+        maxHandshakeBytes: 1048576
+        maxCertificateBytes: 1048576
+        handshakeTimeoutMillis: 0
+        session: None
+        earlyData: sec.SecretBuffer.fromBytes(Bytes.zeros(0))
+        earlyDataMaxAgeMillis: 60000
+        clientCertificates: Array.empty[Bytes]()
+        clientKey: None
+    }
+}

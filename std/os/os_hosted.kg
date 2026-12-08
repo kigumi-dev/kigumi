@@ -412,3 +412,21 @@ pub fn Host.unsetEnv(self, name: String) -> Void! {
         fail ffi.lastError()
     }
 }
+
+/// Value of the environment variable name exactly as the OS holds it,
+/// valid UTF-8 or not; None only when it is unset or name contains NUL.
+pub fn Host.envOsString(self, name: String) -> OsString? {
+    match self.envBytes(name) {
+        Some(bytes) -> Some(OsString.fromUnixBytes(bytes))
+        None -> None
+    }
+}
+
+/// The host's standard streams, from `stdio.hostStdio(host)`.
+pub fn hostStdio(host: Host) -> Stdio {
+    Stdio {
+        stdin: host.stdin()
+        stdout: host.stdout()
+        stderr: host.stderr()
+    }
+}

@@ -67,7 +67,7 @@ func (e Entry) validate() error {
 	}
 	for _, t := range e.Availability.Targets {
 		switch t {
-		case "all", "linux", "macos", "windows", "wasi":
+		case "all", "linux", "macos", "windows", "wasi", "freebsd", "netbsd", "openbsd":
 		default:
 			add("unknown availability target %q", t)
 		}

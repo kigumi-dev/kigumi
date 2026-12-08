@@ -26,6 +26,8 @@ type Package struct {
 	// alias prefix its packages are indexed under, so internal imports
 	// spelled with the real name resolve without rewriting source text.
 	ImportPrefixes map[string]string
+	// Unavailable returns a help line for a member that this package declares only for other targets, or "".
+	Unavailable func(name string) string
 }
 
 type Module struct {
@@ -35,6 +37,8 @@ type Module struct {
 	Name          string
 	Target        Target
 	NestedModules []string
+	// OffTarget maps a std package that no file of this target declares to a help line.
+	OffTarget map[string]string
 	// Sources numbers files across the module so diagnostics can point into any of them.
 	Sources *token.SourceStore
 	// derived marks the second pass, which carries the generated codecs.

@@ -58,15 +58,6 @@ pub fn Args.toArray(self) -> Array[OsString] {
     out
 }
 
-/// Value of the environment variable name exactly as the OS holds it,
-/// valid UTF-8 or not; None only when it is unset or name contains NUL.
-pub fn Host.envOsString(self, name: String) -> OsString? {
-    match self.envBytes(name) {
-        Some(bytes) -> Some(OsString.fromUnixBytes(bytes))
-        None -> None
-    }
-}
-
 /// File system access.
 pub fn Host.files(self) -> fs.Files
 

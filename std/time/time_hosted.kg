@@ -11,7 +11,7 @@ fn readClock(clock: i32) -> platform.Timespec {
     })
     let err = platform.clockGettime(clock, cv.ptr())
     if err != 0 {
-        panic("clock_gettime failed")
+        panic("clock_gettime failed for a clock id the system always has")
     }
     cv.get()
 }
@@ -53,7 +53,7 @@ pub fn sleep(millis: i64) {
         if err == 0 {
             waiting = false
         } else if err != platform.eintr() {
-            panic("nanosleep failed")
+            panic("nanosleep failed with a valid interval")
         } else {
             let left = millis - (monotonicNanos() - start) / 1000000
             if left <= 0 {
@@ -67,4 +67,24 @@ pub fn sleep(millis: i64) {
             }
         }
     }
+}
+
+/// Milliseconds elapsed since this instant was taken.
+pub fn Instant.elapsedMillis(self) -> i64 {
+    saturatingSubMillis(now().unixMillis(), self.unixMillis())
+}
+
+/// Milliseconds elapsed since this reading was taken.
+pub fn Monotonic.elapsedMillis(self) -> i64 {
+    monotonic().diffMillis(self)
+}
+
+/// The current time, like `now`.
+pub fn SystemClock.now(self) -> Instant {
+    now()
+}
+
+/// The current monotonic reading, like `monotonic`.
+pub fn SystemClock.monotonic(self) -> Monotonic {
+    monotonic()
 }

@@ -41,6 +41,6 @@ func (c *checker) typeMember(n syntax.NodeID, base headRef, name string) headRef
 		c.errAtHelp(n, hiddenMemberHelp(name, pkg), cMemberNotFound, e.Name, name)
 		return headRef{kind: headNone}
 	}
-	c.errSuggest(n, cMemberNotFound, name, c.r.memberNames(base.ent), e.Name, name)
+	c.errMissingMember(n, base.ent, name, c.r.memberNames(base.ent), e.Name, name)
 	return headRef{kind: headNone}
 }

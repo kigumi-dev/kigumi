@@ -32,7 +32,9 @@ type indexedPackage struct {
 	// alias it was required under; nil when the two are the same.
 	importPrefixes map[string]string
 	files          []*indexedFile
-	parsed         bool
+	// skipped holds the files this target filters out, kept to explain a missing member.
+	skipped []string
+	parsed  bool
 }
 
 type pkgIndex struct {

@@ -156,7 +156,7 @@ func (r *Result) resolveValueName(f FileID, scope ScopeID, path syntax.NodeID) E
 		pkg := r.Entities[e.Target].Pkg
 		next, ok := r.Scopes[r.Packages[pkg].Scope].Names[segs.At(i).Text()]
 		if !ok {
-			r.errAt(f, path, cUnresolvedMember, r.Packages[pkg].Path, segs.At(i).Text())
+			r.errUnresolvedMember(f, path, pkg, segs.At(i).Text())
 			return 0
 		}
 		cur = next

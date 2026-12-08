@@ -169,6 +169,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	mod.LayerCeiling = m.ceiling
 	mod.ArtifactName = m.artifactName
 	mod.NestedModules = m.nestedModules
+	mod.OffTarget = m.offTargetPkgs
 	if m.Entry == "" {
 		m.Entry = m.defaultEntry()
 	}
@@ -181,7 +182,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 		if keep != nil && !p.Std && !keep(path) {
 			continue
 		}
-		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes}
+		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
 		if p.Std {
 			sp.Module = "std"
 		}

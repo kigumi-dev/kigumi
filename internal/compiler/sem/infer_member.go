@@ -131,7 +131,7 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 		c.errAtHelp(n, hiddenMemberHelp(name, pkg), cMemberNotFound, c.foreignTypeArg(recv), name)
 		return TyPoison
 	}
-	c.errSuggest(n, cMemberNotFound, name, c.r.memberNames(c.r.namedEnt(recv)), c.foreignTypeArg(recv), name)
+	c.errMissingMember(n, c.r.namedEnt(recv), name, c.r.memberNames(c.r.namedEnt(recv)), c.foreignTypeArg(recv), name)
 	return TyPoison
 }
 

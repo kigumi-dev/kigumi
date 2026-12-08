@@ -28,7 +28,7 @@ fn Rng.next(mut self) -> u64 {
 /// Uniform integer in 0..bound; bound must be positive.
 pub fn Rng.nextInt(mut self, bound: Int) -> Int {
     if bound <= 0 {
-        panic()
+        panic("Rng.nextInt: bound must be positive")
     }
     let b = bound.toU64() || 1
     let zero: u64 = 0

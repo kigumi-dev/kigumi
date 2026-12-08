@@ -30,7 +30,7 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 		pkg := r.Entities[r.Entities[b.Ent].Target].Pkg
 		member, ok := r.Scopes[r.Packages[pkg].Scope].Names[node.Tok().Text()]
 		if !ok || member.Ent == 0 {
-			r.errAt(f, n, cUnresolvedMember, r.Packages[pkg].Path, node.Tok().Text())
+			r.errUnresolvedMember(f, n, pkg, node.Tok().Text())
 			return 0, nil, false
 		}
 		ent := r.follow(member.Ent)

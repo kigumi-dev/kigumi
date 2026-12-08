@@ -5,7 +5,7 @@ fn cBytes(bytes: Bytes) -> *mut u8 {
         malloc(bytes.len() + 1)
     }
     if ffi.isNull(ffi.toConst(out)) {
-        panic("out of memory")
+        return out
     }
     for i in 0..bytes.len() {
         unsafe {

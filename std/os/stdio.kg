@@ -18,12 +18,3 @@ pub type Stdio = {
     pub mut stdout io.Writer
     pub mut stderr io.Writer
 }
-
-/// The host's standard streams, from `stdio.hostStdio(host)`.
-pub fn hostStdio(host: Host) -> Stdio {
-    Stdio {
-        stdin: host.stdin()
-        stdout: host.stdout()
-        stderr: host.stderr()
-    }
-}

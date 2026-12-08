@@ -147,7 +147,7 @@ func (c *checker) classify(ent EntityID) headRef {
 func (c *checker) packageMember(n syntax.NodeID, pkg PackageID, name string) headRef {
 	b, ok := c.r.Scopes[c.r.Packages[pkg].Scope].Names[name]
 	if !ok {
-		c.errAt(n, cUnresolvedMember, c.r.Packages[pkg].Path, name)
+		c.r.errUnresolvedMember(c.f, n, pkg, name)
 		return headRef{kind: headNone}
 	}
 	if b.Ent == 0 {

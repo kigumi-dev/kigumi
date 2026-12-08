@@ -54,7 +54,7 @@ func (c *checker) resolveCtorPath(p, path syntax.NodeID, scrutinee TypeID) (Enti
 				}
 				return 0, false
 			}
-			c.errAt(p, cUnresolvedMember, c.r.Packages[pkg].Path, name)
+			c.r.errUnresolvedMember(c.f, p, pkg, name)
 		}
 	default:
 		c.errAt(p, cUnresolvedConstructor, name)
