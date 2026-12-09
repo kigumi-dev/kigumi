@@ -131,7 +131,7 @@ func TestLockZeroDependencyDocumentKept(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a zero-dependency lock must keep its file: %v", err)
 	}
-	if !strings.HasPrefix(string(src), `ModuleLock { format: "1"`) {
+	if !strings.HasPrefix(string(src), "ModuleLock {\n    format: \"1\"") {
 		t.Fatalf("lock does not start with the header:\n%s", src)
 	}
 	got, err := module.ReadLock(root)

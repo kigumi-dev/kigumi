@@ -73,8 +73,5 @@ print "len=${data.len()} first=${data.get(0) || 0} mid=${data.get(mid) || 0} las
 	// Generous bound for a busy, parallel-lane machine; the byte-by-byte
 	// concat this replaces took over 60s for a 6 MB file on a slow CPU.
 	const bound = 20 * time.Second
-	if elapsed > bound {
-		t.Errorf("readBytes took %s for 6 MB, want under %s", elapsed, bound)
-	}
-	t.Logf("read 6 MB natively in %s", elapsed)
+	withinBound(t, "readBytes of 6 MB", elapsed, bound)
 }

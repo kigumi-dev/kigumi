@@ -377,6 +377,9 @@ int rt_exit_code(val r, rt_type* exit_t, rt_type* ctx, int64_t wrapped, int64_t 
 #ifdef KIGUMI_RC_CHECK
     report_live_objs(r);
 #endif
+#ifdef KIGUMI_TEST_HARNESS
+    write_line(2, "", 0, "\x1ekigumi-test-done\x1e", 18);
+#endif
     return 0;
 }
 // The argument array lives in this frame: an adapter only rt_at's out of it,

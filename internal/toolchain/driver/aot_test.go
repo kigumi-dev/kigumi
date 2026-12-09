@@ -48,6 +48,12 @@ func TestAotCorpus(t *testing.T) {
 			})
 			continue
 		}
+		if fixture.TimingBound(path) && !timingTests() {
+			t.Run(filepath.Base(path), func(t *testing.T) {
+				t.Skip("asserts a wall-clock bound; set KIGUMI_TIMING_TESTS=1")
+			})
+			continue
+		}
 		want.Add(1)
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			t.Parallel()

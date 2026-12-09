@@ -70,8 +70,5 @@ func TestScalarUnboxingTiming(t *testing.T) {
 	// Generous bound for a busy, parallel-lane machine: native registers
 	// run this loop in well under 40ms.
 	const bound = 3 * time.Second
-	if elapsed > bound {
-		t.Errorf("256 KiB byte-XOR loop took %s, want under %s", elapsed, bound)
-	}
-	t.Logf("256 KiB byte-XOR loop in %s", elapsed)
+	withinBound(t, "256 KiB byte-XOR loop", elapsed, bound)
 }

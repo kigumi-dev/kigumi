@@ -114,7 +114,7 @@ type RuntimeProfile struct {
 
 // RuntimeProfileOf analyzes and lowers m for t without invoking a C compiler.
 func RuntimeProfileOf(m *Module, stderr io.Writer, t buildconfig.Target, cflags []string) (RuntimeProfile, bool, error) {
-	code, ok, err := compile(m, stderr, t, emitOptionsFor(t))
+	code, ok, err := compile(m, stderr, t, emitOptionsFor(t), 0)
 	if err != nil || !ok {
 		return RuntimeProfile{}, ok, err
 	}

@@ -1,0 +1,12 @@
+-- src --
+ModuleLock { format: "1", resolver: "ordered-v1", inputs: "h1:00" }
+
+Source { id: "a" }
+-- expect --
+ModuleLock {
+    format: "1"
+    resolver: "ordered-v1"
+    inputs: "h1:00"
+}
+
+Source { id: "a" }

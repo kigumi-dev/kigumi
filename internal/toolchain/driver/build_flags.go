@@ -11,8 +11,8 @@ var noUnwindTables = []string{"-fno-unwind-tables", "-fno-asynchronous-unwind-ta
 // lto reports a target whose link reads bitcode: an archive's embedder may not, and zig links Mach-O without LLD.
 func lto(t buildconfig.Target) bool { return !t.Bare() && t.OS != "darwin" }
 
-// codegenFlags are the optimization flags of a build. -O1 keeps zig cc out of Debug mode, which instruments C with
-// UBSan calls freestanding has no runtime for.
+// codegenFlags are the optimisation flags of a build. -O1 keeps zig cc out of Debug mode (UBSan calls freestanding has no runtime for);
+// zig cc runs -O1, -O2 and -O3 as the same -O2, so a higher level changes nothing.
 func codegenFlags(t buildconfig.Target, sizeMin bool) []string {
 	switch {
 	case sizeMin && lto(t):

@@ -34,9 +34,7 @@ func runGeneratedVM(t *testing.T, src string, limit time.Duration) string {
 	if err != nil || code != 0 {
 		t.Fatalf("vm: exit %d, err %v\n%s", code, err, errOut.String())
 	}
-	if !raceDetector && took > limit {
-		t.Fatalf("vm took %v, limit %v", took, limit)
-	}
+	withinBound(t, "vm", took, limit)
 	return out.String()
 }
 
@@ -57,8 +55,6 @@ func runGeneratedAOT(t *testing.T, src string, limit time.Duration) string {
 	if err != nil {
 		t.Fatalf("native: %v\n%s", err, out)
 	}
-	if took > limit {
-		t.Fatalf("native took %v, limit %v", took, limit)
-	}
+	withinBound(t, "native", took, limit)
 	return string(out)
 }

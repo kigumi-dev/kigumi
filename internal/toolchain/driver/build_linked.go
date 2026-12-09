@@ -25,7 +25,7 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 	if t.OS == "" {
 		t = m.compiler.HostOrAmbient()
 	}
-	code, ok, err := compile(m, stderr, t, emitOptionsFor(t))
+	code, ok, err := compile(m, stderr, t, emitOptionsFor(t), opts.Root)
 	if err != nil || !ok {
 		return linked{code: code}, ok, err
 	}

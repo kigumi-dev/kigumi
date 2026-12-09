@@ -34,6 +34,11 @@ func TestGetLock(t *testing.T) {
 	if err != nil || !strings.Contains(string(lock), "name: \"github.com/kigumilang/exp/sgx\"") {
 		t.Fatalf("lock not written: %v\n%s", err, lock)
 	}
+	for _, name := range []string{"mod.kg", "mod.lock.kg"} {
+		if code, out, errOut := clitest.Execute(t, "fmt", "--check", filepath.Join(app, name)); code != 0 {
+			t.Fatalf("fmt --check %s after get: exit %d out %q err %q", name, code, out, errOut)
+		}
+	}
 	std, _ := filepath.Abs("../../../../std")
 	if code, out, errOut := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "hi\n" {
 		t.Fatalf("run: exit %d out %q err %q", code, out, errOut)

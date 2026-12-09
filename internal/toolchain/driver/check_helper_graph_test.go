@@ -18,9 +18,7 @@ func TestCheckDuplicatedHelperGraph(t *testing.T) {
 	if out != "checked" {
 		t.Fatalf("output = %q", out)
 	}
-	if !raceDetector && cpu > 30*time.Second {
-		t.Fatalf("cpu time %v, limit 30s", cpu)
-	}
+	withinBound(t, "cpu time", cpu, 30*time.Second)
 	t.Logf("check used %v of CPU time", cpu)
 }
 

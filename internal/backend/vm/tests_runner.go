@@ -1,0 +1,131 @@
+package vm
+
+import (
+	"cmp"
+	"fmt"
+	"io"
+	"strings"
+	"time"
+
+	"kigumi/internal/compiler/mir"
+	midir "kigumi/internal/compiler/mir/ir"
+)
+
+type Case struct {
+	Func *midir.Func
+	ID   TestID
+	Site mir.Site
+}
+
+type Chunk struct {
+	Stream string
+	Data   []byte
+}
+
+// Result is what one test did; Outcome is "pass", "fail", "timeout", "build" (the test could not be built, counted as failed) or "skip" (Message says why).
+type Result struct {
+	Outcome string
+	Message string
+	Site    mir.Site
+	Took    time.Duration
+	Chunks  []Chunk
+}
+
+// CaseRunner runs one test; a returned error ends the whole run.
+type CaseRunner func(Case) (Result, error)
+
+func selectTests(prog *mir.Program, module, filter string) []Case {
+	var out []Case
+	for _, f := range testFuncs(prog) {
+		tc := Case{Func: f, ID: testIDOf(prog, module, f), Site: prog.EntitySite(f)}
+		if filter == "" || strings.Contains(tc.ID.String(), filter) {
+			out = append(out, tc)
+		}
+	}
+	return out
+}
+
+// ReportTests lists or runs the tests of prog with run and prints the results in `kigumi test`'s formats.
+func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, errOut io.Writer) (failed int, err error) {
+	cases := selectTests(prog, opts.Module, opts.Filter)
+	if len(cases) == 0 && opts.Filter != "" {
+		return 0, &NoTestsMatch{Filter: opts.Filter}
+	}
+	w := newEventWriter(out, opts.JSON)
+	if opts.List {
+		for _, tc := range cases {
+			if opts.JSON {
+				w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testList", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line})
+				continue
+			}
+			fmt.Fprintf(out, "%s\t%s:%d\n", tc.ID, tc.Site.File, tc.Site.Line)
+		}
+		return 0, nil
+	}
+
+	w.emit(suiteStartEvent{FormatVersion: TestEventFormatVersion, Type: "suiteStart", Total: len(cases)})
+	suiteStart := time.Now()
+	var deadline time.Time
+	if opts.SuiteTimeout > 0 {
+		deadline = suiteStart.Add(opts.SuiteTimeout)
+	}
+	var passed, skipped int
+	var failures []testFailure
+	for _, tc := range cases {
+		if !deadline.IsZero() && time.Now().After(deadline) {
+			skipped++
+			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: "suite timeout exceeded"})
+			if !opts.JSON {
+				fmt.Fprintf(out, "SKIP %s (suite timeout exceeded)\n", tc.ID.Name)
+			}
+			continue
+		}
+		res, err := run(tc)
+		if err != nil {
+			return failed, err
+		}
+		if res.Outcome == "skip" {
+			skipped++
+			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: res.Message})
+			if !opts.JSON {
+				fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, res.Message)
+			}
+			continue
+		}
+		// Replay what the test wrote in the order it wrote it, so a captured stdout+stderr keeps its interleaving.
+		for _, c := range res.Chunks {
+			replayChunk(w, opts, tc, c, out, errOut)
+		}
+		site := res.Site
+		if res.Outcome == "fail" || res.Outcome == "timeout" || res.Outcome == "build" {
+			failed++
+			failures = append(failures, testFailure{id: tc.ID.String(), file: cmp.Or(site.File, tc.Site.File), line: cmp.Or(site.Line, tc.Site.Line)})
+		} else {
+			passed++
+		}
+		if site == (mir.Site{}) {
+			site = tc.Site
+		}
+		w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: eventType(res.Outcome), ID: tc.ID.String(), File: site.File, Line: site.Line, DurationMS: res.Took.Milliseconds(), Message: res.Message})
+		if !opts.JSON {
+			writePlainLine(out, res.Outcome, tc.ID.Name)
+		}
+	}
+	if !opts.JSON {
+		writeSummary(out, passed, failed, skipped, failures)
+	}
+	w.emit(suiteEndEvent{FormatVersion: TestEventFormatVersion, Type: "suiteEnd", Total: len(cases), Passed: passed, Failed: failed, Skipped: skipped, DurationMS: time.Since(suiteStart).Milliseconds()})
+	return failed + skipped, nil
+}
+
+func replayChunk(w *eventWriter, opts TestRunOptions, tc Case, c Chunk, out, errOut io.Writer) {
+	switch {
+	case len(c.Data) == 0:
+	case opts.JSON:
+		w.emit(testOutputEvent{FormatVersion: TestEventFormatVersion, Type: "testOutput", ID: tc.ID.String(), Stream: c.Stream, Message: string(c.Data)})
+	case c.Stream == "stderr":
+		errOut.Write(c.Data)
+	default:
+		out.Write(c.Data)
+	}
+}

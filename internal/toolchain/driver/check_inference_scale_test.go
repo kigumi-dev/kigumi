@@ -37,7 +37,5 @@ func TestCheckOnlyDeepGenericInference(t *testing.T) {
 		t.Fatalf("output = %q", out)
 	}
 	t.Logf("check used %v of CPU time", cpu)
-	if !raceDetector && cpu > 30*time.Second {
-		t.Fatalf("cpu time %v, limit 30s", cpu)
-	}
+	withinBound(t, "cpu time", cpu, 30*time.Second)
 }

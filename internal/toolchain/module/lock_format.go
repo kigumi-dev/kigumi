@@ -225,7 +225,7 @@ func encodeLockFormat(state LockState) ([]byte, error) {
 	state = state.Clone()
 	state.SortRecords()
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "%s { format: %q, resolver: %q, inputs: %q }\n", state.Kind, strconv.Itoa(state.Format), state.Resolver, state.Inputs)
+	writeRecord(&sb, state.Kind.String(), "format", strconv.Itoa(state.Format), "resolver", state.Resolver, "inputs", state.Inputs)
 	for _, src := range state.Sources {
 		sb.WriteString("\n")
 		writeRecord(&sb, "Source",

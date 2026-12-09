@@ -39,9 +39,7 @@ func TestRunWideFanOutStaysLinear(t *testing.T) {
 	if err != nil || code != 0 || out.String() != want {
 		t.Fatalf("run: %v, exit %d, stdout %q", err, code, out.String())
 	}
-	if took > 30*time.Second {
-		t.Fatalf("300000 children per shape took %v", took)
-	}
+	withinBound(t, "300000 children per shape", took, 30*time.Second)
 }
 
 func TestAotWideFanOutStaysLinear(t *testing.T) {
@@ -60,7 +58,5 @@ func TestAotWideFanOutStaysLinear(t *testing.T) {
 	if err != nil || string(out) != want {
 		t.Fatalf("run: %v, stdout %q", err, out)
 	}
-	if took > 20*time.Second {
-		t.Fatalf("600000 children per shape took %v", took)
-	}
+	withinBound(t, "600000 children per shape", took, 20*time.Second)
 }

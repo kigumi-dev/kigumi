@@ -43,7 +43,7 @@ func TestGetReplacesUnreadableLock(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.HasPrefix(string(lock), "ModuleLock { format: \"1\"") {
+			if !strings.HasPrefix(string(lock), "ModuleLock {\n    format: \"1\"") {
 				t.Fatalf("get did not replace the old lock:\n%s", lock)
 			}
 			std, _ := filepath.Abs("../../../../std")

@@ -37,6 +37,9 @@ func TestRunCorpusEngines(t *testing.T) {
 			if !fx.Runs("vm") {
 				t.Skipf("manifest: %s only runs native (%v)", id, fx.Skip)
 			}
+			if fixture.TimingBound(path) && !timingTests() {
+				t.Skip("asserts a wall-clock bound; set KIGUMI_TIMING_TESTS=1")
+			}
 			want.Add(1)
 			root, wantOut, wantErr, wantExit := loadRunFixture(t, path)
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})

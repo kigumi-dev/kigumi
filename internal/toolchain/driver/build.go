@@ -1,9 +1,11 @@
 package driver
 
 import (
+	"fmt"
 	"io"
 
 	"kigumi/internal/backend/llgen"
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/toolchain/artifact"
 	buildconfig "kigumi/internal/toolchain/config"
 )
@@ -42,11 +44,11 @@ type compiled struct {
 	Abi string
 }
 
-func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitOptions) (compiled, bool, error) {
+func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitOptions, root sem.EntityID) (compiled, bool, error) {
 	if m.ReportDiagnostics(stderr) {
 		return compiled{}, false, nil
 	}
-	a, err := Analyze(m)
+	a, err := analyzeEntry(m, root)
 	if err != nil {
 		return compiled{}, false, err
 	}
@@ -54,6 +56,9 @@ func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitO
 		a.Snapshot()
 		io.WriteString(stderr, a.Res.Render())
 		return compiled{}, false, nil
+	}
+	if a.Prog.Entry == nil && root != 0 {
+		return compiled{}, false, fmt.Errorf("entry function %d was not lowered", root)
 	}
 	reach := a.checkProvision(t)
 	a.Snapshot()
@@ -85,6 +90,8 @@ type BuildOptions struct {
 	Link LinkMode
 	// SizeMin is --size-min: -Os, LTO, no unwind tables and a stripped executable.
 	SizeMin bool
+	// Root builds the function with this entity as the program's entry instead of main; 0 keeps main.
+	Root sem.EntityID
 	// Report, when set, receives what the build resolved for the build summary.
 	Report *BuildReport
 	// pinCompDir and ccEnv are set only by buildReproducible's nested builds, for the cmd.Dir treatment buildArchive always uses; a plain build leaves both zero.
@@ -119,4 +126,11 @@ func buildReproducible(m *Module, out string, stderr io.Writer, opts BuildOption
 		once.ccEnv = env
 		return buildOnce(m, buildOut, stderr, once)
 	})
+}
+
+func analyzeEntry(m *Module, root sem.EntityID) (*Analysis, error) {
+	if root == 0 {
+		return Analyze(m)
+	}
+	return analyzeRootOpen(m, root)
 }

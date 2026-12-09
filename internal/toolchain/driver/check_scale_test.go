@@ -15,9 +15,7 @@ func scaleRSS(t *testing.T, src string, cpuLimit time.Duration, maxMB int64) str
 	if raceDetector {
 		return out
 	}
-	if cpu > cpuLimit {
-		t.Fatalf("cpu time %v, limit %v", cpu, cpuLimit)
-	}
+	withinBound(t, "cpu time", cpu, cpuLimit)
 	if rss>>10 > maxMB {
 		t.Fatalf("peak rss %d MB, limit %d MB", rss>>10, maxMB)
 	}

@@ -29,10 +29,17 @@ type TestRunOptions struct {
 	SuiteTimeout time.Duration
 	// JSON streams versioned testEvent JSON lines instead of ok/FAIL/TIME text.
 	JSON bool
+	// Native, when set, builds every test as its own native program with these options and runs it, instead of running the VM.
+	Native *BuildOptions
 }
 
 // RunTestsReportingWith is RunTestsWith with the list/filter/timeout/JSON surface.
 func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Writer) (int, error) {
+	if opts.Native != nil {
+		if err := checkNativeTarget(m, opts.Native); err != nil {
+			return 1, err
+		}
+	}
 	a, err := Analyze(m)
 	if err != nil {
 		return 1, err
@@ -42,7 +49,7 @@ func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Wri
 		io.WriteString(stderr, a.Res.Render())
 		return 1, nil
 	}
-	failed, err := vm.RunTestsReporting(a.Prog, vm.TestRunOptions{
+	vmOpts := vm.TestRunOptions{
 		Options:        vm.Options{Stdin: opts.Stdin, Cwd: m.cwdFor(opts.Cwd), NoAccel: opts.NoAccel, DenySignals: true, DenyExit: true},
 		Module:         m.Name,
 		Filter:         opts.Filter,
@@ -51,11 +58,20 @@ func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Wri
 		SuiteTimeout:   opts.SuiteTimeout,
 		JSON:           opts.JSON,
 		Unsupported:    func(why string) string { return vmRefusalError(why).Error() },
-	}, stdout, stderr)
+	}
+	var failed int
+	if opts.Native != nil {
+		failed, err = runNativeTests(m, a.Prog, vmOpts, opts, stdout, stderr)
+	} else {
+		failed, err = vm.RunTestsReporting(a.Prog, vmOpts, stdout, stderr)
+	}
 	var noMatch *vm.NoTestsMatch
 	if errors.As(err, &noMatch) {
 		fmt.Fprintf(stderr, "%s: %v\n", diag.Prefix("error"), noMatch)
 		return 1, nil
+	}
+	if err != nil && opts.Native != nil {
+		return 1, err
 	}
 	if err != nil {
 		return 1, fmt.Errorf("%w (use `kigumi build` to run natively)", err)

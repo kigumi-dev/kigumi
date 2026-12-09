@@ -244,6 +244,15 @@ func (m *Module) LastAnalysis() *Analysis { return m.lastAnalysis }
 // AnalyzeRoot checks and lowers m with root as the entry function. It is the
 // REPL's cell path: the generated cell has no implicit or explicit main.
 func AnalyzeRoot(m *Module, root sem.EntityID) (*Analysis, error) {
+	a, err := analyzeRootOpen(m, root)
+	if a != nil {
+		a.Snapshot()
+	}
+	return a, err
+}
+
+// analyzeRootOpen is AnalyzeRoot before the snapshot, so the caller can still add diagnostics.
+func analyzeRootOpen(m *Module, root sem.EntityID) (*Analysis, error) {
 	mod, err := m.semModule()
 	if err != nil {
 		return nil, err
@@ -251,7 +260,6 @@ func AnalyzeRoot(m *Module, root sem.EntityID) (*Analysis, error) {
 	a, err := m.analyzeCoreRoot(mod, nil, nil, root)
 	if a != nil {
 		m.recordPackages(a.Res, a.Prog != nil)
-		a.Snapshot()
 	}
 	return a, err
 }

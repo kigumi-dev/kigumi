@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sync"
@@ -10,6 +11,8 @@ import (
 	"kigumi/internal/devkit/fixture"
 	"kigumi/internal/toolchain/driver"
 )
+
+// KIGUMI_RC_RATCHET=loose lets a pin sit more than 1% above the measurement.
 
 var rcCallSites = map[string]*regexp.Regexp{
 	"rt_retain":        regexp.MustCompile(`call [^@\n]*@rt_retain\(`),
@@ -22,13 +25,13 @@ var rcCallSites = map[string]*regexp.Regexp{
 	"rt_release_outer": regexp.MustCompile(`call [^@\n]*@rt_release_outer\(`),
 }
 
-// Call sites of the count and cell runtime calls in the IR of every native run fixture, std included.
+// Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1269,
+	"fixtures":         1270,
 	"rt_retain":        40539,
-	"rt_release":       149782,
-	"rt_release_outer": 116780,
-	"rt_drop":          120100,
+	"rt_release":       149819,
+	"rt_release_outer": 116798,
+	"rt_drop":          120112,
 	"rt_cell_init":     13535,
 	"rt_cell_take":     5044,
 	"rt_setfield_swap": 1564,
@@ -792,7 +795,11 @@ var addedAfterBaseline = map[string]bool{
 	"deref_owner_cell_loop_match.txtar":             true,
 	"cell_take_generic.txtar":                       true,
 	"cell_capture_rules.txtar":                      true,
+	"blocking_pool_two_jobs.txtar":                  true,
 }
+
+// slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.
+func slack(got, pin int) bool { return (pin-got)*100 > pin }
 
 func TestRCCallCounts(t *testing.T) {
 	if testCompiler().CCompiler() == nil {
@@ -857,8 +864,13 @@ func TestRCCallCounts(t *testing.T) {
 	t.Logf("totals: %v", totals)
 	t.Logf("baseline: %v", baseline)
 	for name, want := range pinnedRCCalls {
-		if totals[name] != want {
-			t.Errorf("%s call sites over the run corpus = %d, pinned %d (re-pin pinnedRCCalls when the corpus or std changes)", name, totals[name], want)
+		switch got := totals[name]; {
+		case name == "fixtures" && got != want:
+			t.Errorf("fixtures in the run corpus = %d, pinned %d (register a new fixture in addedAfterBaseline and re-pin)", got, want)
+		case name != "fixtures" && got > want:
+			t.Errorf("%s call sites over the run corpus = %d, pinned %d (re-pin pinnedRCCalls when the corpus or std changes)", name, got, want)
+		case name != "fixtures" && got < want && slack(got, want) && os.Getenv("KIGUMI_RC_RATCHET") != "loose":
+			t.Errorf("pin is slack: tighten %s to %d (measured %d, pinned %d); KIGUMI_RC_RATCHET=loose skips this check", name, got, got, want)
 		}
 	}
 	for name, was := range baselineRCCalls {

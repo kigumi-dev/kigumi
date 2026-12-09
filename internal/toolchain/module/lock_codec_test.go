@@ -144,7 +144,7 @@ func TestLockFormatRoundTripDeterministic(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EncodeLock: %v", err)
 	}
-	if !strings.HasPrefix(string(first), `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "h1:`) {
+	if !strings.HasPrefix(string(first), "ModuleLock {\n    format: \"1\"\n    resolver: \"ordered-v1\"\n    inputs: \"h1:") {
 		t.Fatalf("header is not the expected first line:\n%s", first)
 	}
 	decoded, err := module.DecodeLock("mod.lock.kg", module.LockKindModule, first)

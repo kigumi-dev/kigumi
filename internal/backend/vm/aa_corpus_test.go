@@ -3,6 +3,7 @@ package vm_test
 import (
 	"bytes"
 	devfixture "kigumi/internal/devkit/fixture"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -109,6 +110,9 @@ func corpusFixtures(t *testing.T) (zero, nonzero []string) {
 }
 
 func runCorpusFixture(t *testing.T, path string, gate *liveGate, unsupported *atomic.Int64) {
+	if devfixture.TimingBound(path) && os.Getenv("KIGUMI_TIMING_TESTS") != "1" {
+		t.Skip("asserts a wall-clock bound; set KIGUMI_TIMING_TESTS=1")
+	}
 	fx := readFixture(t, path)
 	if !strings.Contains(fx.src, "/proc/self/fd") {
 		t.Parallel()

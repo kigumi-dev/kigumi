@@ -437,6 +437,16 @@
       ]
     },
     {
+      "id": "fmt/lock_record",
+      "kind": "fmt",
+      "group": "declarations",
+      "stage": "format",
+      "path": "testdata/fmt/declarations/lock_record.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
       "id": "fmt/method_type_args",
       "kind": "fmt",
       "group": "expressions",
@@ -6009,6 +6019,17 @@
       "group": "concurrency",
       "stage": "run",
       "path": "testdata/run/concurrency/blocking_pool_stored_closure.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/blocking_pool_two_jobs",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/blocking_pool_two_jobs.txtar",
       "mode": [
         "vm",
         "native"

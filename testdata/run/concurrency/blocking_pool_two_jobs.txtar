@@ -1,0 +1,29 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn both() -> Int! {
+    let pool = task.BlockingPool.new(4)
+    let a = pool.run(() => {
+        time.sleep(20)
+        1
+    })?
+    let b = pool.run(() => {
+        time.sleep(20)
+        2
+    })?
+    let x = await a
+    let y = await b
+    x * 10 + y
+}
+
+async fn root() -> Int! {
+    let r = await both()
+    r?
+}
+
+let ex = task.threadPoolExecutor(2)
+let r = ex.runToCompletion(root())
+print "result ${r.unwrap()}"
+-- stdout --
+result 12
