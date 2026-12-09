@@ -105,7 +105,7 @@ async fn lenOf(s: &String) -> usize {
 }
 
 fn setF(out: &mut Future[usize], f: Future[usize]) {
-    out = f
+    *out = f
 }
 
 fn replacedViaMutParam() -> usize {

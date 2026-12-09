@@ -1,6 +1,6 @@
 -- lib/a/a.kg --
 fn reset(p: &mut Pad, k: Int) -> Void {
-    p = Pad { n: k }
+    *p = Pad { n: k }
 }
 
 pub type Pad = { pub mut n Int }

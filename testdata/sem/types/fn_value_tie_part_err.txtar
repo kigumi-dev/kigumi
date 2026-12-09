@@ -4,8 +4,8 @@ mir: planned
 type V['a] = { pub s &'a String }
 type R2['a] = { pub mut v V['a], pub mut w V['a] }
 fn mkV['a](s: &'a String) -> V['a] { V { s: s } }
-fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) { out = f(&items[0]) }
-fn putSome[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, go: Bool) { if go { out = f(&items[0]) } }
+fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) { *out = f(&items[0]) }
+fn putSome[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, go: Bool) { if go { *out = f(&items[0]) } }
 fn R2['a].swap(mut self) {
     let t = self.v
     self.v = self.w

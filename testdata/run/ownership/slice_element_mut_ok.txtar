@@ -30,7 +30,7 @@ fn pushIt(a: &mut Array[Res]) {
 }
 
 fn inc(v: &mut Int) {
-    v = v + 1
+    *v = v + 1
 }
 
 fn main() {

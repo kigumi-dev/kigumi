@@ -8,7 +8,7 @@ fn bump(r: &mut R) {
 }
 
 fn inc(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 let mut r = R { n: 0 }

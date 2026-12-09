@@ -18,7 +18,7 @@ fn pokeScalar(x: &mut i32, v: i32) -> i32 {
 fn bumped(c: &mut Counter, by: i32) -> i32 {
     let mut raw = by
     let step = unsafe { ffi.withAddress(&mut raw, (p: *mut i32) => ffi.readI32(ffi.toConst(p))) }
-    c = Counter { n: c.n + step }
+    *c = Counter { n: c.n + step }
     c.n
 }
 

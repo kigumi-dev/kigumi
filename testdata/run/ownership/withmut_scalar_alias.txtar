@@ -1,15 +1,15 @@
 -- src --
 fn incr(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 fn setByte(x: &mut u8) {
-    x = 250
+    *x = 250
 }
 
 let mut y = 41
 let r = &mut y
-r = 9
+*r = 9
 print "${y}"
 
 let mut z = 41

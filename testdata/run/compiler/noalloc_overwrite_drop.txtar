@@ -55,7 +55,7 @@ fn store(sink: &mut Array[Buf], b: Buf) {
 }
 
 fn throughRef(s: &mut Buf, b: Buf) {
-    s = b
+    *s = b
 }
 
 fn rebind(a: Buf, b: Buf) -> Buf {

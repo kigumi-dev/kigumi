@@ -30,7 +30,7 @@ let mut b = array.BoundedArray.new[Int, 3]()
 print "${b.tryPush(1) is Ok(_)} ${b.tryPush(2) is Ok(_)} ${b.tryPush(3) is Ok(_)} ${b.tryPush(4) is Ok(_)} ${b.len()} ${b.capacity()} ${b.isFull()}"
 print "${b[0]} ${b[2]} ${b.get(1) || -1} ${b.get(3) || -1} ${b.pop() || -1} ${b.len()}"
 print "${b.toArray().len()} ${b.set(0, 50)} ${b.set(5, 1)} ${b[0]}"
-_ = b.withMut(1, (x: &mut Int) => { x = x + 100 })
+_ = b.withMut(1, (x: &mut Int) => { *x = x + 100 })
 print "${b[1]} ${b.withMut(9, (x: &mut Int) => 0) is None}"
 b.clear()
 print "${b.len()} ${b.isEmpty()} ${b.pop() is None}"

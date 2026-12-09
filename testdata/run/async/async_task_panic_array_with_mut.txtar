@@ -5,7 +5,7 @@ import {Shared} from std/alloc
 async fn boom(s: Shared[Array[Int]]) -> Int {
     let _ = s.withMut((xs: &mut Array[Int]) => {
         xs.withMut(0, (v: &mut Int) => {
-            v = 9
+            *v = 9
             if v == 9 {
                 let _: Void = None.expect("inside")
             }

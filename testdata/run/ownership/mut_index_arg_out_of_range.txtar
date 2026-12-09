@@ -1,6 +1,6 @@
 -- src --
 fn bump(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 let mut arr = Array.of(1, 2, 3)

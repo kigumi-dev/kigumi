@@ -37,7 +37,7 @@ fn pickLetStore['a](b: &'a mut B) -> H['a] {
     H { r: n } //~ ERROR `n` holds a copy of the scalar from a `&mut` match
 }
 
-fn bump(x: &mut Int) { x = x + 1 }
+fn bump(x: &mut Int) { *x = x + 1 }
 
 fn pickTuple(b: &mut B) {
     match b {
@@ -119,7 +119,7 @@ fn tupleAlias(b: &mut B) {
     let t = (n, 0)
     let u = t
     let r = u._0
-    r = 5 //~ ERROR assignment to `r` is lost
+    *r = 5 //~ ERROR assignment to `r` is lost
 }
 
 fn id[T](x: T) -> T { x }
@@ -208,10 +208,10 @@ error[E2170]: `r` holds a copy of the scalar from a `&mut` match, so a callee's 
     = help: pass `&mut b.n` instead
 
 error[E2169]: assignment to `r` is lost: a binding from a `&mut` match holds a copy of the scalar
-   --> main/main.kg:121:5
+   --> main/main.kg:121:6
     |
-121 |     r = 5 //~ ERROR assignment to `r` is lost
-    |     ^
+121 |     *r = 5 //~ ERROR assignment to `r` is lost
+    |      ^
     = help: assign to `b.n` instead
 
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost

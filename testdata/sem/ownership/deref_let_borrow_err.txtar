@@ -19,7 +19,7 @@ fn first['a](p: &'a mut P) -> &'a mut P {
 fn plainSpelling() {
     let mut s = "a"
     let r = &mut s
-    r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+    r = "b" //~ ERROR `r` is immutable
 }
 
 fn fieldReferent() {
@@ -64,12 +64,12 @@ fn P.selfBorrow(mut self) {
     *r = P { a: 0, s: "" } //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
 }
 -- expect --
-error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+error[E701]: `r` is immutable
   --> main/main.kg:21:5
    |
-21 |     r = "b" //~ ERROR `r` is a borrow bound to a name, with no owner a whole new value could go back to
+21 |     r = "b" //~ ERROR `r` is immutable
    |     ^
-   = help: write through the place itself, or pass `&mut` straight into the call
+   = help: write through the borrow with `*r = v`
 
 error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
   --> main/main.kg:27:6

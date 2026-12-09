@@ -134,21 +134,21 @@ fn Slot[U].reset(mut self, f: fn(&String) -> U) {
 }
 
 fn put[U](out: &mut U, f: fn(&String) -> U) {
-    out = f(&mks(14)) //~ ERROR cannot be stored through `out`
+    *out = f(&mks(14)) //~ ERROR cannot be stored through `out`
 }
 
 fn putLocal[U](out: &mut U, f: fn(&String) -> U) {
     let t = mks(15)
-    out = f(&t) //~ ERROR cannot be stored through `out`
+    *out = f(&t) //~ ERROR cannot be stored through `out`
 }
 
 fn cput['a](out: &mut V['a], s: &'a String) {
-    out = mkV(&mks(16)) //~ ERROR cannot be stored through `out`
+    *out = mkV(&mks(16)) //~ ERROR cannot be stored through `out`
 }
 
 fn cputLocal['a](out: &mut V['a], s: &'a String) {
     let t = mks(17)
-    out = mkV(&t) //~ ERROR cannot be stored through `out`
+    *out = mkV(&t) //~ ERROR cannot be stored through `out`
 }
 
 fn pushLocal[U](f: fn(&String) -> U, show: fn(U) -> usize) -> usize {
@@ -179,11 +179,11 @@ fn keepAcc(a: String, s: &String) -> String {
 }
 
 fn putParam[U](out: &mut U, s: &String, f: fn(&String) -> U) {
-    out = f(s)
+    *out = f(s)
 }
 
 fn cputParam['a](out: &mut V['a], s: &'a String) {
-    out = mkV(s)
+    *out = mkV(s)
 }
 
 fn pushParam[U](out: &mut Array[U], s: &String, f: fn(&String) -> U) {
@@ -200,7 +200,7 @@ fn collect[U](items: &Array[String], f: fn(&String) -> U) -> Array[U] {
 
 fn putCopy[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     let x = items[0]
-    out = f(&x) //~ ERROR cannot be stored through `out`
+    *out = f(&x) //~ ERROR cannot be stored through `out`
 }
 
 fn pushCopy[U](out: &mut Array[U], items: &Array[Int], f: fn(&Int) -> U) {
@@ -225,26 +225,26 @@ fn foldFirst[A](items: &Array[Int], init: A, step: fn(A, &Int) -> A, show: fn(A)
 fn mixedRef[U](out: &mut U, items: &Array[Int], c: Bool, f: fn(&Int) -> U) {
     let t = items[0]
     let r = if c { &items[1] } else { &t }
-    out = f(r) //~ ERROR cannot be stored through `out`
+    *out = f(r) //~ ERROR cannot be stored through `out`
 }
 
 fn copyOfLoop[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     for n in items {
         let x = n
-        out = f(&x) //~ ERROR cannot be stored through `out`
+        *out = f(&x) //~ ERROR cannot be stored through `out`
     }
 }
 
 fn putLoop[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     for n in items {
-        out = f(n) //~ ERROR cannot be stored through `out`
+        *out = f(n) //~ ERROR cannot be stored through `out`
     }
 }
 
 fn putGotInt[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     match items.get(0) {
         Some(x) -> {
-            out = f(&x) //~ ERROR cannot be stored through `out`
+            *out = f(&x) //~ ERROR cannot be stored through `out`
         }
         None -> {}
     }
@@ -261,7 +261,7 @@ fn pushGet[U](out: &mut Array[U], items: &Array[String], f: fn(&String) -> U) {
 fn putGet[U](out: &mut U, items: &Array[String], f: fn(&String) -> U) {
     match items.get(0) {
         Some(x) -> {
-            out = f(x)
+            *out = f(x)
         }
         None -> {}
     }
@@ -362,28 +362,28 @@ error[borrow-escape]: a borrow of a value this function owns cannot be stored th
     |     ^^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:134:5
+   --> main.kg:134:6
     |
-134 |     out = f(&mks(14)) //~ ERROR cannot be stored through `out`
-    |     ^^^
+134 |     *out = f(&mks(14)) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:139:5
+   --> main.kg:139:6
     |
-139 |     out = f(&t) //~ ERROR cannot be stored through `out`
-    |     ^^^
+139 |     *out = f(&t) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:143:5
+   --> main.kg:143:6
     |
-143 |     out = mkV(&mks(16)) //~ ERROR cannot be stored through `out`
-    |     ^^^
+143 |     *out = mkV(&mks(16)) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:148:5
+   --> main.kg:148:6
     |
-148 |     out = mkV(&t) //~ ERROR cannot be stored through `out`
-    |     ^^^
+148 |     *out = mkV(&t) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[E2158]: a value borrowing a temporary cannot go into shared storage: another handle to that storage can keep it after a temporary is gone
    --> main.kg:154:5
@@ -416,10 +416,10 @@ error[E2159]: a borrow cannot be stored into `out` here: it belongs to the calle
     |     ^^^^^^^^^^^^^^^^^^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:200:5
+   --> main.kg:200:6
     |
-200 |     out = f(&x) //~ ERROR cannot be stored through `out`
-    |     ^^^
+200 |     *out = f(&x) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[E2159]: a borrow cannot be stored into `out` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
    --> main.kg:205:5
@@ -477,26 +477,26 @@ note: `first` is borrowed here
     |               ^^^^^^^^^^^^^^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:225:5
+   --> main.kg:225:6
     |
-225 |     out = f(r) //~ ERROR cannot be stored through `out`
-    |     ^^^
+225 |     *out = f(r) //~ ERROR cannot be stored through `out`
+    |      ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:231:9
+   --> main.kg:231:10
     |
-231 |         out = f(&x) //~ ERROR cannot be stored through `out`
-    |         ^^^
+231 |         *out = f(&x) //~ ERROR cannot be stored through `out`
+    |          ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:237:9
+   --> main.kg:237:10
     |
-237 |         out = f(n) //~ ERROR cannot be stored through `out`
-    |         ^^^
+237 |         *out = f(n) //~ ERROR cannot be stored through `out`
+    |          ^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:244:13
+   --> main.kg:244:14
     |
-244 |             out = f(&x) //~ ERROR cannot be stored through `out`
-    |             ^^^
+244 |             *out = f(&x) //~ ERROR cannot be stored through `out`
+    |              ^^^
 

@@ -6,7 +6,7 @@ type Box = {
 
 fn Box.touch(mut self, x: &mut Int) {
     self.v = self.v + 1
-    x = x + 100
+    *x = x + 100
 }
 
 type Reader = {
@@ -15,7 +15,7 @@ type Reader = {
 }
 
 fn Reader.peek(self, x: &mut Int) {
-    x = x + self.v
+    *x = x + self.v
 }
 
 fn useAlias(w: &mut Box) {

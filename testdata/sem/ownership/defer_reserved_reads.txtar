@@ -46,7 +46,7 @@ fn sink(n: Int) {}
 fn take[T](x: T) {}
 
 fn reset(p: &mut Handle) {
-    p = mkh(9)
+    *p = mkh(9)
 }
 
 fn apply(f: fn() -> Int) -> Int {

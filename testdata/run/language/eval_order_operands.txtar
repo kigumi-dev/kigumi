@@ -43,15 +43,15 @@ fn pair[T: Copy](x: T, y: T, f: fn(T, T) -> Int) -> Int {
 }
 
 fn viaRef(r: &mut Int) {
-    let sum = r + { r = 5; 1 }
-    r = 1
-    let text = "${r}${{ r = 5; 7 }}${r}"
-    r = 1
-    let eq = r == { r = 5; 1 }
-    r = 1
-    let viaIf = r + if r > 0 { r = 5; 1 } else { 2 }
-    r = 1
-    r = r + { r = 5; 1 }
+    let sum = r + { *r = 5; 1 }
+    *r = 1
+    let text = "${r}${{ *r = 5; 7 }}${r}"
+    *r = 1
+    let eq = r == { *r = 5; 1 }
+    *r = 1
+    let viaIf = r + if r > 0 { *r = 5; 1 } else { 2 }
+    *r = 1
+    *r = r + { *r = 5; 1 }
     print "ref ${sum} ${text} ${eq} ${viaIf} ${r}"
 }
 

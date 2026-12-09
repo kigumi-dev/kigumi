@@ -137,12 +137,12 @@ async fn lenOf(s: &String) -> usize {
 }
 
 fn setF(out: &mut Future[usize], f: Future[usize]) {
-    out = f
+    *out = f
 }
 
 fn maybeSetF(out: &mut Future[usize], f: Future[usize], c: Bool) {
     if c {
-        out = f
+        *out = f
     }
 }
 

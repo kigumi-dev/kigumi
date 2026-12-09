@@ -18,7 +18,7 @@ fn conc(f: fn(&String) -> Future[usize], items: &Array[String]) -> Future[usize]
 }
 
 fn concOut(out: &mut Future[usize], f: fn(&String) -> Future[usize], items: &Array[String]) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn viaRec(b: &Box, items: &Array[String]) -> Future[usize] {

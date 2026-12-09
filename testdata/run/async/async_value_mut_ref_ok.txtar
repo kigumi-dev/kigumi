@@ -16,7 +16,7 @@ async fn mut2(a: &mut Array[String], b: &mut Array[String]) -> usize {
 }
 
 async fn bump(n: &mut Int) -> Int {
-    n = n + 1
+    *n = n + 1
     0
 }
 

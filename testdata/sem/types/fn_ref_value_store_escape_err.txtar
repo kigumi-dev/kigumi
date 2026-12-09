@@ -73,7 +73,7 @@ pub fn outRef['a](out: &mut fn(R0['a, fn(&'a String, Sink['a]) -> Void]) -> usiz
     let ra: R0['a, fn(&'a String, Sink['a]) -> Void] = R0 { cb: nop, k: k1 }
     let g = hn.measure
     let x = g(ra)
-    out = g //~ ERROR cannot be erased
+    *out = g //~ ERROR cannot be erased
     x
 }
 -- expect --
@@ -121,8 +121,8 @@ error[E2297]: the reference lifetime of `measure` cannot be erased: only a direc
    |             ^
 
 error[E2297]: the reference lifetime of `measure` cannot be erased: only a direct call through the value can prove its argument, and this use passes it on
-  --> main.kg:73:11
+  --> main.kg:73:12
    |
-73 |     out = g //~ ERROR cannot be erased
-   |           ^
+73 |     *out = g //~ ERROR cannot be erased
+   |            ^
 

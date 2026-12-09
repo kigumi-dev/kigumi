@@ -7,14 +7,14 @@ type Count = Int
 fn P.shift(mut self) { self.x = self.x + 10 }
 fn Count.inc(mut self) { self = Count(self.value + 1) }
 
-fn bump(k: &mut Int) { k = k + 1 }
-fn bump8(k: &mut u8) { k = k + 1 }
-fn flip(k: &mut Bool) { k = !k }
-fn half(k: &mut f64) { k = k / 2.0 }
-fn next(k: &mut Char) { k = 'z' }
+fn bump(k: &mut Int) { *k = k + 1 }
+fn bump8(k: &mut u8) { *k = k + 1 }
+fn flip(k: &mut Bool) { *k = !k }
+fn half(k: &mut f64) { *k = k / 2.0 }
+fn next(k: &mut Char) { *k = 'z' }
 fn moveP(k: &mut P) { k.x = k.x + 1 }
-fn grow(k: &mut String) { k = "${k}!" }
-fn fill(k: &mut Int?) { k = Some(9) }
+fn grow(k: &mut String) { *k = "${k}!" }
+fn fill(k: &mut Int?) { *k = Some(9) }
 fn applyInt(f: fn() -> Int) -> Int { f() }
 
 fn rangeLit() -> String {

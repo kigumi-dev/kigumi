@@ -36,7 +36,7 @@ async fn mut1(a: &mut Array[String]) -> usize {
 
 async fn bump(n: &mut Int) -> Int {
     let w = await later()
-    n = n + 1
+    *n = n + 1
     n + (w.toInt() || 0)
 }
 

@@ -16,7 +16,7 @@ fn Shape.area(self) -> Int {
 }
 
 fn reset(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 fn forward(s: &mut Shape, k: Int) {

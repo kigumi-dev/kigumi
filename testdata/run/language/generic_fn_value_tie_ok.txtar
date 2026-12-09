@@ -18,7 +18,7 @@ fn lenKey['a](n: &Int, s: &'a String) -> V['a] {
 }
 
 fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn pushMut[U](out: &mut Array[U], items: &mut Array[String], f: fn(&String) -> U) {
@@ -30,15 +30,15 @@ fn oneMut[U](items: &mut Array[String], f: fn(&String) -> U) -> U {
 }
 
 fn putV[U](out: &mut U, items: &Array[String], f: fn(&String) -> U) {
-    out = f(&items[1])
+    *out = f(&items[1])
 }
 
 fn Sack.putInto[U](self, out: &mut U, f: fn(&String) -> U) {
-    out = f(&self.xs[0])
+    *out = f(&self.xs[0])
 }
 
 fn putFromV['a, U](out: &mut U, v: V['a], f: fn(V['a]) -> U) {
-    out = f(v)
+    *out = f(v)
 }
 
 fn getFromV['a, U](v: V['a], f: fn(V['a]) -> U) -> U {
@@ -77,28 +77,28 @@ fn showV['a](v: &V['a]) -> String {
 }
 
 fn putW['a, U](out: &mut U, items: &'a mut Array[String], f: fn(V['a]) -> U) {
-    out = f(V { s: &items[1] })
+    *out = f(V { s: &items[1] })
 }
 
 fn putWn['a, U](out: &mut U, items: &'a Array[String], nums: &Array[Int], f: fn(V['a]) -> U) {
-    out = f(V { s: &items[0] })
+    *out = f(V { s: &items[0] })
 }
 
 fn storeRead[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) -> usize {
     items.push("pre")
-    out = f(&items[0])
+    *out = f(&items[0])
     items.len()
 }
 
 fn storeReplace[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, k: &String) {
-    out = f(&items[0])
-    out = f(k)
+    *out = f(&items[0])
+    *out = f(k)
     items.push("after")
 }
 
 fn storeLRead['a](out: &mut V['a], items: &'a mut Array[String]) -> usize {
     items.push("pre")
-    out = mkV(&items[0])
+    *out = mkV(&items[0])
     items.len()
 }
 
@@ -166,7 +166,7 @@ fn fwdPutTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
 }
 
 fn putValTie[U](out: &mut U, v: U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = v
+    *out = v
 }
 
 fn idTie[T](x: T) -> T {
@@ -346,7 +346,7 @@ fn main() {
     print "asyncForms ${task.currentThreadExecutor().runToCompletion(asyncForms())}"
 }
 fn putLateTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn fwdLateTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
@@ -358,7 +358,7 @@ fn Sack.fwdLateInto[U](self, out: &mut U, f: fn(&String) -> U) {
 }
 
 fn Sack.putLateInto[U](self, out: &mut U, f: fn(&String) -> U) {
-    out = f(&self.xs[0])
+    *out = f(&self.xs[0])
 }
 -- stdout --
 putMut 2 a

@@ -12,7 +12,7 @@ fn V['a].reset(mut self, s: &'a String) {
 }
 
 fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn fieldTarget() -> usize {

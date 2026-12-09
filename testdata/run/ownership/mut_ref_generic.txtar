@@ -46,7 +46,7 @@ type Bumper = {
 }
 
 fn Replacer.fill(self, out: &mut Shape) {
-    out = Circle(self.k)
+    *out = Circle(self.k)
 }
 
 fn Bumper.fill(self, out: &mut Shape) {

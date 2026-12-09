@@ -1,23 +1,23 @@
 -- src --
 async fn bump(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 fn syncBump(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 type Box = { mut v Int }
 
 async fn Box.touch(self, x: &mut Int) {
-    x = x + self.v
+    *x = x + self.v
 }
 
 type Counter = { mut v Int }
 
 async fn Counter.bump(mut self, x: &mut Int) {
     self.v = self.v + 1
-    x = x + 100
+    *x = x + 100
 }
 
 async fn indexArg() {

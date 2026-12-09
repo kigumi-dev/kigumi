@@ -57,7 +57,7 @@ fn out2(f: fn(&mut Bump) -> Future[Int], c: &mut Bump, o: &mut Array[Future[Int]
 }
 
 fn out1(f: fn(&mut Bump) -> Future[Int], c: &mut Bump, o: &mut Future[Int]) {
-    o = f(c)
+    *o = f(c)
 }
 
 fn outR(f: fn(&mut Bump) -> Future[Int], c: &mut Bump, o: &mut Slot) {
@@ -105,7 +105,7 @@ fn run[T](f: Future[T]) -> T {
 type SlotU = { pub mut f Future[usize] }
 
 fn outF(f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], o: &mut Future[usize]) {
-    o = f(c)
+    *o = f(c)
 }
 
 fn outS(f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], o: &mut SlotU) {

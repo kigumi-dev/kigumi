@@ -12,7 +12,7 @@ fn atMissing(n: Int) -> Bool {
 
 fn withMutInPlace(n: Int) -> Int {
     let mut a = FixedArray.filled[Int, 8](n)
-    let _ = a.withMut(3, (x: &mut Int) => { x = x + 10 })
+    let _ = a.withMut(3, (x: &mut Int) => { *x = x + 10 })
     a[3] + a[2]
 }
 

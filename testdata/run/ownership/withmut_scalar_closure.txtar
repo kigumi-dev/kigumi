@@ -1,13 +1,13 @@
 -- src --
 fn setIt(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 let mut y = 1
 let mut untouched = 2
 let cl = () => {
     let r = &mut y
-    r = 7
+    *r = 7
 }
 cl()
 print "${y} ${untouched}"

@@ -39,7 +39,7 @@ print "${s}"`, 0},
 let mut s = 0
 for r in 0..%[1]d { for x in &xs { s = s + x } }
 print "${s > 0}"`, 0},
-	{"store through a mut reference", `fn bump(r: &mut Int, i: Int) { r = r + i + 2000 }
+	{"store through a mut reference", `fn bump(r: &mut Int, i: Int) { *r = r + i + 2000 }
 let mut c = 0
 for i in 0..%[1]d { bump(&mut c, i) }
 print "${c > 0}"`, 1},

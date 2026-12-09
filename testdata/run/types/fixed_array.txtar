@@ -26,7 +26,7 @@ let doubled = a.at(1, (v: &i32) => v * 2) || 0
 print "${doubled} ${a.at(9, (v: &i32) => v + 0) is None}"
 
 let mut c = FixedArray.filled[i32, 3](5)
-let _ = c.withMut(1, (v: &mut i32) => { v = v + 1 })
+let _ = c.withMut(1, (v: &mut i32) => { *v = v + 1 })
 print "${c.get(0) || 0} ${c.get(1) || 0}"
 
 // Eq / Hash derive the way a record's do, through the wrapped Array.

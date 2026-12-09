@@ -60,7 +60,7 @@ fn pv(f: fn(&mut Array[String]) -> Future[usize], fs: &mut Array[Future[usize]],
 }
 
 fn po(f: fn(&mut Array[String]) -> Future[usize], o: &mut Option[Future[usize]], c: &mut Array[String]) -> Future[usize] {
-    o = Some(f(c))
+    *o = Some(f(c))
     match o.take() {
         Some(x) -> x
         None -> later()

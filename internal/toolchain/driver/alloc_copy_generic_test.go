@@ -14,7 +14,7 @@ const genericCopySrc = `type Named = {
 }
 
 fn incr(v: &mut Int) {
-    v = v + 1
+    *v = v + 1
 }
 
 fn bump(v: &mut Named) {

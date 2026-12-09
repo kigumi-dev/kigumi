@@ -42,13 +42,13 @@ fn pickTwo['a](a: &'a mut FB, b: &'a mut FB, first: Bool) -> &'a mut Array[Futur
 fn mkV['a](s: &'a String) -> V['a] { V { s: s } }
 fn run[F: FnMut[fn() -> Void]](mut f: F) { f() }
 fn readWith[F: Fn[fn() -> usize]](s: &String, f: F) -> String { "${s} ${f()}" }
-fn setS(s: &mut String) { s = "set${churn()}" }
-fn bumpI(k: &mut Int) { k = k + 1 }
+fn setS(s: &mut String) { *s = "set${churn()}" }
+fn bumpI(k: &mut Int) { *k = k + 1 }
 async fn work[F: FnMut[fn() -> Void]](mut f: F) -> Int { f(); 1 }
 fn bumpBox(b: &mut Box) { b.n = b.n + 1 }
 fn callMut[F: FnMut[fn() -> usize]](mut f: F) -> usize { f() }
 fn keepInt(f: fn() -> Int) -> Int { f() }
-fn setTo(s: &mut String, v: String) { s = v }
+fn setTo(s: &mut String, v: String) { *s = v }
 fn churn() -> Int {
     let mut arr: Array[String] = Array.of("x")
     for i in 100..400 { arr.push("w${i}") }

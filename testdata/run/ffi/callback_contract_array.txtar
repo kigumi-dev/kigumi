@@ -9,7 +9,7 @@ fn Res.drop(move self) {
 
 fn readAt(xs: &Array[Int], i: usize, calls: &mut Int, r: Res) -> Int? {
     let v = xs.with(i, (x: &Int) => {
-        calls = calls + 1
+        *calls = calls + 1
         x + r.n
     })
     print "with returned ${v || -1}"
@@ -18,8 +18,8 @@ fn readAt(xs: &Array[Int], i: usize, calls: &mut Int, r: Res) -> Int? {
 
 fn bumpAt(xs: &mut Array[Int], i: usize, calls: &mut Int, r: Res) -> Int? {
     let v = xs.withMut(i, (x: &mut Int) => {
-        calls = calls + 1
-        x = x + r.n
+        *calls = calls + 1
+        *x = x + r.n
         x + 0
     })
     print "withMut returned ${v || -1}"
@@ -28,7 +28,7 @@ fn bumpAt(xs: &mut Array[Int], i: usize, calls: &mut Int, r: Res) -> Int? {
 
 fn mapAll(xs: &Array[Int], calls: &mut Int, r: Res) -> Array[Int] {
     let out = xs.map((x: &Int) => {
-        calls = calls + 1
+        *calls = calls + 1
         x * r.n
     })
     print "map returned"
@@ -37,7 +37,7 @@ fn mapAll(xs: &Array[Int], calls: &mut Int, r: Res) -> Array[Int] {
 
 fn keepAll(xs: &Array[Int], calls: &mut Int, r: Res) -> Array[Int] {
     let out = xs.filter((x: &Int) => {
-        calls = calls + 1
+        *calls = calls + 1
         x > r.n
     })
     print "filter returned"
@@ -59,8 +59,8 @@ print "kept ${k.len()} calls ${calls}"
 
 fn fixedBump(a: &mut FixedArray[Int, 4], calls: &mut Int) -> Int? {
     a.withMut(2, (x: &mut Int) => {
-        calls = calls + 1
-        x = x + 1
+        *calls = calls + 1
+        *x = x + 1
         x + 0
     })
 }

@@ -17,7 +17,7 @@ async fn later() -> usize {
 
 async fn bump(n: &mut Int) -> Int {
     let w = await later()
-    n = n + 1
+    *n = n + 1
     w.toInt() || 0
 }
 
@@ -38,7 +38,7 @@ async fn zero() -> Int {
 }
 
 fn mkInto(f: fn(&mut Int) -> Future[Int], n: &mut Int, out: &mut Future[Int]) {
-    out = f(n)
+    *out = f(n)
 }
 
 fn putRec(f: fn(&mut Int) -> Future[Int], n: &mut Int, out: &mut Hold) {

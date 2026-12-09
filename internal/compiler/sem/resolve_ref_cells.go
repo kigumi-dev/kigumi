@@ -27,8 +27,6 @@ type refCellSite struct {
 	file  FileID
 	node  syntax.NodeID
 	async bool
-	// plain marks `r = v`, which stays a rebind question for a `let` binding; `*r = v` is never one.
-	plain bool
 }
 
 // A scalar `&mut` is boxed at every call site already; only the rest of `&mut T` is decided here.
@@ -51,10 +49,10 @@ func (c *checker) refBinding(n syntax.NodeID) (EntityID, bool) {
 	return ent, c.r.wholeRefBinding(c.r.Entities[ent].Type)
 }
 
-func (c *checker) noteWholeRefAssign(lhs syntax.NodeID, plain bool) {
+func (c *checker) noteWholeRefAssign(lhs syntax.NodeID) {
 	if ent, ok := c.refBinding(lhs); ok {
 		c.r.refCellSeeds = append(c.r.refCellSeeds, ent)
-		c.r.refCellSites = append(c.r.refCellSites, refCellSite{ent: ent, file: c.f, node: lhs, plain: plain})
+		c.noteRefCellSite(ent, lhs, false)
 	}
 }
 
@@ -183,7 +181,7 @@ func (r *Result) reportRefCellSites() {
 			continue
 		}
 		// One report per binding, not per use of it.
-		if r.Entities[s.ent].Kind == EntLocal && (s.plain || !r.refCellBacked[s.ent]) && !seen[s.ent] {
+		if r.Entities[s.ent].Kind == EntLocal && !r.refCellBacked[s.ent] && !seen[s.ent] {
 			seen[s.ent] = true
 			r.errAt(s.file, s.node, cRefCellNoOwner, r.Entities[s.ent].Name)
 		}

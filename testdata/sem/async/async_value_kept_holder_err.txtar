@@ -356,7 +356,7 @@ fn escapeLent['a](hold: &mut Hold['a]) {
 }
 
 async fn mutInt(c: &mut Int) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 

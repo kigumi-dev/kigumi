@@ -31,7 +31,7 @@ fn store() -> Int {
 }
 
 fn incI(p: &mut Int) {
-    p += 1
+    *p += 1
 }
 
 fn lend() -> Int {

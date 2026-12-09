@@ -1,7 +1,7 @@
 -- src --
 fn addBoth(a: &mut Int, b: &mut Int) {
-    a = a + 10
-    b = b + 100
+    *a = a + 10
+    *b = b + 100
 }
 
 fn sameIndexLiteral() {

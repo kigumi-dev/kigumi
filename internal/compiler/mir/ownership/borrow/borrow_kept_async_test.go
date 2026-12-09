@@ -6,7 +6,7 @@ import (
 
 const keptAsyncSrc = `
 type Hold['a] = { pub r &'a mut Array[Future[usize]] }
-async fn mutInt(c: &mut Int) -> usize { c = c + 1; 1 }
+async fn mutInt(c: &mut Int) -> usize { *c = c + 1; 1 }
 async fn storeFrame(c: &mut Int, h: &mut Array[Future[usize]]) -> usize {
     let f = mutInt
     h.push(f(c))
@@ -18,11 +18,11 @@ async fn storeHold['a](c: &mut Int, h: &mut Hold['a]) -> usize {
     1
 }
 async fn countFrame(c: &mut Int, h: &mut Array[Future[usize]]) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 async fn countHold['a](c: &mut Int, h: &mut Hold['a]) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 `

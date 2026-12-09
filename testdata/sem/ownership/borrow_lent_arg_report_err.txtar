@@ -3,8 +3,8 @@ mir: planned
 -- src --
 type P = { pub mut a String, pub mut b String }
 
-fn setS(s: &mut String) { s = "q" }
-fn two(a: &mut String, b: &mut String) { a = "1"; b = "2" }
+fn setS(s: &mut String) { *s = "q" }
+fn two(a: &mut String, b: &mut String) { *a = "1"; *b = "2" }
 
 fn sharedThenLent() -> usize {
     let mut other = "o"

@@ -31,7 +31,7 @@ fn R.setSettled(mut self) {
     self.f = f
 }
 
-fn bumpI(k: &mut Int) { k = k + 1 }
+fn bumpI(k: &mut Int) { *k = k + 1 }
 fn apply(f: fn() -> Int) -> Int { f() }
 
 fn unwrapDead() -> String {

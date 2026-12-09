@@ -88,12 +88,12 @@ fn resourceReset() -> Int {
 }
 
 fn zap(c: &mut C) -> Int {
-    c = C { n: 500 }
+    *c = C { n: 500 }
     1
 }
 
 fn zapR(r: &mut R) -> Int {
-    r = R { id: 500 }
+    *r = R { id: 500 }
     1
 }
 
@@ -143,7 +143,7 @@ fn ancestorResourceMethod() -> Int {
 type W = { pub mut h C, pub mut xs Array[C] }
 
 fn zapW(w: &mut W) -> Int {
-    w = W { h: C { n: 500 }, xs: Array.of(C { n: 1 }) }
+    *w = W { h: C { n: 500 }, xs: Array.of(C { n: 1 }) }
     1
 }
 
@@ -207,19 +207,19 @@ fn elementFieldReplacedResource(i: usize, j: usize) -> Int {
 }
 
 fn C.both(mut self, o: &mut C) -> Int {
-    o = C { n: 500 }
+    *o = C { n: 500 }
     self.n = self.n + 1
     self.n
 }
 
 fn R.both(mut self, o: &mut R) -> Int {
-    o = R { id: 500 }
+    *o = R { id: 500 }
     self.id = self.id + 1
     self.id
 }
 
 fn R.show(self, o: &mut R) -> Int {
-    o = R { id: 500 }
+    *o = R { id: 500 }
     self.id
 }
 
@@ -248,13 +248,13 @@ fn bothThroughRef(c: &mut C) -> Int {
 }
 
 fn P.both(mut self, o: &mut C) -> Int {
-    o = C { n: 500 }
+    *o = C { n: 500 }
     self.h.n = self.h.n + 1
     self.h.n
 }
 
 fn RP.both(mut self, o: &mut R) -> Int {
-    o = R { id: 500 }
+    *o = R { id: 500 }
     self.r.id = self.r.id + 1
     self.r.id
 }

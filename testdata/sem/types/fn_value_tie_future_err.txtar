@@ -18,7 +18,7 @@ fn fwd[U](items: &Array[String], f: fn(&String) -> U) -> U {
 }
 
 fn putTie[U](out: &mut U, items: &Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn optOne[U](items: &Array[String], f: fn(&String) -> U) -> Option[U] {

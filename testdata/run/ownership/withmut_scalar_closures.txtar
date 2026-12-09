@@ -2,7 +2,7 @@
 let mut a = 5
 let clA = () => {
     let r = &mut a
-    r = 100
+    *r = 100
 }
 let readerA = () => {
     print "${a}"
@@ -16,7 +16,7 @@ let readerB = () => {
 }
 let clB = () => {
     let r = &mut b
-    r = 100
+    *r = 100
 }
 clB()
 readerB()
@@ -26,11 +26,11 @@ let readerC = () => {
     print "${c}"
 }
 let r = &mut c
-r = 100
+*r = 100
 readerC()
 
 fn setInt(x: &mut Int) {
-    x = 100
+    *x = 100
 }
 fn run() {
     let mut d = 5

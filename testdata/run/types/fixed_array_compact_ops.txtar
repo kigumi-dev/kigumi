@@ -23,8 +23,8 @@ fn main() -> Void! {
     }
     print "sum ${sum} ${viaRef} ${moved.len()}"
 
-    let hit = ints.withMut(20, (x: &mut Int) => { x = x + 4 })
-    let miss = ints.withMut(100, (x: &mut Int) => { x = 0 })
+    let hit = ints.withMut(20, (x: &mut Int) => { *x = x + 4 })
+    let miss = ints.withMut(100, (x: &mut Int) => { *x = 0 })
     print "withMut ${hit is Some(_)} ${ints[20]} ${miss is None}"
 
     let mut floats = FixedArray.filled[f64, 80](1.5)

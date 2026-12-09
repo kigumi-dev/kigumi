@@ -4,12 +4,12 @@ import task from std/task
 type H = { pub n Int }
 
 async fn rep(a: &mut Array[String]) -> usize {
-    a = Array.of("z")
+    *a = Array.of("z")
     a.len()
 }
 
 fn swapAll(a: &mut Array[String]) {
-    a = Array.of("q")
+    *a = Array.of("q")
 }
 
 async fn viaInner(a: &mut Array[String]) -> usize {
@@ -18,7 +18,7 @@ async fn viaInner(a: &mut Array[String]) -> usize {
 }
 
 async fn H.fill(self, a: &mut Array[String]) -> usize {
-    a = Array.of("w")
+    *a = Array.of("w")
     a.len()
 }
 

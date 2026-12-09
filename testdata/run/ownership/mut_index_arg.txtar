@@ -8,7 +8,7 @@ type Holder = {
 }
 
 fn bump(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 let mut arr = Array.of(10, 20, 30)
@@ -32,8 +32,8 @@ bump(&mut arr[0])
 print "arr0twice=${arr[0]}"
 
 fn addBoth(a: &mut Int, b: &mut Int) {
-    a = a + 10
-    b = b + 100
+    *a = a + 10
+    *b = b + 100
 }
 addBoth(&mut arr[0], &mut arr[2])
 print "distinct=${arr[0]} ${arr[1]} ${arr[2]}"

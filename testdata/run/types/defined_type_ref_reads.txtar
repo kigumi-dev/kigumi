@@ -16,7 +16,7 @@ type MaybeInt = Option[i64]
 
 fn take(p: Pt) -> i64 { p.x * 10 + p.y }
 fn rd(p: &Pt) -> i64 { p.x * 10 + p.y }
-fn incId(p: &mut u64) { p += 1 }
+fn incId(p: &mut u64) { *p += 1 }
 
 fn ret1(r: &L1) -> Pt { r.value }
 fn ret2(r: &L2) -> Pt { r.value.value }

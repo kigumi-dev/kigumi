@@ -11,7 +11,7 @@ noalloc fn Tick.reset(mut self) {
 }
 
 noalloc fn clear(t: &mut Tick) {
-    t = Flat
+    *t = Flat
 }
 
 noalloc fn clearField(c: &mut Clock) {
@@ -23,7 +23,7 @@ noalloc fn clearSlot(xs: &mut Array[Tick]) {
 }
 
 noalloc fn clearVia(t: &mut Tick, other: &Tick) {
-    t = Tick.Flat
+    *t = Tick.Flat
 }
 
 let mut t = Up(3)

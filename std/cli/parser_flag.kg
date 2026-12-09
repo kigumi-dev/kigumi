@@ -145,7 +145,7 @@ pub fn Parser.flagWith[T](mut self, name: String, dest: &mut T, argName: String,
             Ok(s) -> {
                 match convert(s) {
                     Ok(v) -> {
-                        dest = v
+                        *dest = v
                     }
                     Err(reason) -> {
                         self.errors.push(ParseError.InvalidValue("--${name}", raw.toStringLossy(), reason))

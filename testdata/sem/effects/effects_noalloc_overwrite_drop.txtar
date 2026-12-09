@@ -26,7 +26,7 @@ noalloc fn store(sink: &mut Array[Buf], b: Buf) {
 }
 
 noalloc fn throughRef(s: &mut Buf, b: Buf) {
-    s = b //~ ERROR dropping `Buf` may allocate or deallocate
+    *s = b //~ ERROR dropping `Buf` may allocate or deallocate
 }
 
 noalloc fn rebind(a: Buf, b: Buf) -> Buf {
@@ -101,10 +101,10 @@ error[E912]: dropping `Buf` may allocate or deallocate
    |     ^^^^^^
 
 error[E912]: dropping `Buf` may allocate or deallocate
-  --> main/main.kg:28:5
+  --> main/main.kg:28:6
    |
-28 |     s = b //~ ERROR dropping `Buf` may allocate or deallocate
-   |     ^
+28 |     *s = b //~ ERROR dropping `Buf` may allocate or deallocate
+   |      ^
 
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:33:5

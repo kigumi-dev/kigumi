@@ -30,7 +30,7 @@ fn mkV['a](s: &'a String) -> V['a] {
 }
 
 fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn setWhole() -> Int {

@@ -41,12 +41,12 @@ fn mkV['a](s: &'a String) -> V['a] {
 }
 
 fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn putTry[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, r: Result[Int, String]) -> Result[Int, String] {
     let n = r?
-    out = f(&items[0])
+    *out = f(&items[0])
     Ok(n)
 }
 

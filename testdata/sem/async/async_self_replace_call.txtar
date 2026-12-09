@@ -17,7 +17,7 @@ fn Counter.tag(mut self) {
 }
 
 fn swap(c: &mut Counter) {
-    c = Off
+    *c = Off
 }
 
 type Box = { pub mut n Int }

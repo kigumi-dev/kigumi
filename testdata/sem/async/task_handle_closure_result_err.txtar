@@ -23,7 +23,7 @@ type Holder[T] = { pub t T }
 fn Holder[T].value(self) -> Int { 1 }
 
 fn hide[T](x: T, slot: &mut Show?) {
-    slot = Some(Holder { t: x })
+    *slot = Some(Holder { t: x })
 }
 
 fn go(f: Future[Void], slot: &mut Show?) {

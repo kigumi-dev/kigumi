@@ -8,7 +8,7 @@ type Nm = {
 }
 
 fn clear(x: &mut Nm?) {
-    x = None
+    *x = None
 }
 
 // rt_copy ends the process when the allocator refuses, so a planned copy is a fatal path like a construction.

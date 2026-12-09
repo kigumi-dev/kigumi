@@ -17,7 +17,7 @@ noalloc fn Tick.reset(mut self) {
 }
 
 noalloc fn clear(t: &mut Tick) {
-    t = Tick.Flat
+    *t = Tick.Flat
 }
 
 noalloc fn clearField(c: &mut Clock) {
@@ -45,7 +45,7 @@ noalloc fn Tick.bump(mut self) {
 }
 
 noalloc fn setUp(t: &mut Tick, n: Int) {
-    t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
+    *t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
 }
 
 noalloc fn setNested(o: &mut Outer, n: Int) {
@@ -66,10 +66,10 @@ error[E1610]: handing `Tick` to a slot that holds a reference allocates a box fo
    = help: keep it in a value of its own, or drop the declaration
 
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
-  --> main.kg:45:5
+  --> main.kg:45:6
    |
-45 |     t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
-   |     ^
+45 |     *t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
+   |      ^
    = help: keep it in a value of its own, or drop the declaration
 
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it

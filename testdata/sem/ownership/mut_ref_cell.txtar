@@ -20,7 +20,7 @@ fn Shape.area(self) -> Int {
 }
 
 fn reset(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 fn forwardIsFine(s: &mut Shape, k: Int) {
@@ -53,7 +53,7 @@ fn ownedIsFine() {
 fn letBoundAssign() {
     let mut s: Shape = Circle(1)
     let r = &mut s
-    r = Dot //~ ERROR with no owner a whole new value could go back to
+    r = Dot //~ ERROR `r` is immutable
 }
 
 fn letBoundForward() {
@@ -71,7 +71,7 @@ fn letBoundRecv() {
 fn forLoopBinding() {
     let mut xs = Array.of[Shape](Circle(1), Dot)
     for s in &mut xs {
-        s = Dot //~ ERROR with no owner a whole new value could go back to
+        *s = Dot //~ ERROR with no owner a whole new value could go back to
     }
 }
 
@@ -82,7 +82,7 @@ fn letBoundReadIsFine() -> Int {
 }
 
 async fn resetLater(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 async fn awaitsReset() {
@@ -95,18 +95,18 @@ fn viaLease() -> Int {
     seat.area()
 }
 -- expect --
-error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
+error[E701]: `r` is immutable
   --> main/main.kg:55:5
    |
-55 |     r = Dot //~ ERROR with no owner a whole new value could go back to
+55 |     r = Dot //~ ERROR `r` is immutable
    |     ^
-   = help: write through the place itself, or pass `&mut` straight into the call
+   = help: write through the borrow with `*r = v`
 
 error[E1500]: `s` is a borrow bound to a name, with no owner a whole new value could go back to
-  --> main/main.kg:73:9
+  --> main/main.kg:73:10
    |
-73 |         s = Dot //~ ERROR with no owner a whole new value could go back to
-   |         ^
+73 |         *s = Dot //~ ERROR with no owner a whole new value could go back to
+   |          ^
    = help: write through the place itself, or pass `&mut` straight into the call
 
 error[E1501]: a `&mut` the callee may replace as a whole cannot be lent to an `async` call, which outlives the storage the new value would go back to

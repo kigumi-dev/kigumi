@@ -17,7 +17,7 @@ interface Thing {
 }
 
 fn Shape.tweak(mut self, s: &mut Shape) {
-    s = Dot
+    *s = Dot
 }
 
 type Gauge = {
@@ -43,7 +43,7 @@ interface Sink {
 }
 
 fn Shape.drain(mut self, s: &mut Shape) {
-    s = Circle(self.area())
+    *s = Circle(self.area())
 }
 
 fn drain(s: &mut Shape) -> Int {

@@ -8,7 +8,7 @@ fn R.drop(move self) {
 type Pad = { pub mut n Int }
 
 fn reset(p: &mut Pad, k: Int) -> Void {
-    p = Pad { n: k }
+    *p = Pad { n: k }
 }
 
 fn Pad.growG[F: Fn[fn(&mut Pad, Int) -> Void]](mut self, f: F, k: Int) {
@@ -18,7 +18,7 @@ fn Pad.growG[F: Fn[fn(&mut Pad, Int) -> Void]](mut self, f: F, k: Int) {
 type Box = resource { pub mut r R, pub mut tag String }
 
 fn swapIn(b: &mut Box, k: Int) -> Void {
-    b = Box { r: R { id: k }, tag: "new" }
+    *b = Box { r: R { id: k }, tag: "new" }
 }
 
 fn peek(s: &String) -> Int {

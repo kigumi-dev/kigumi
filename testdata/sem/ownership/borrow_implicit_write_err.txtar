@@ -1,0 +1,101 @@
+-- src --
+type P = {
+    pub mut n Int
+}
+
+fn setScalar(r: &mut Int) {
+    r = 1 //~ ERROR `r` is immutable
+}
+
+fn bumpScalar(r: &mut Int) {
+    r += 1 //~ ERROR `r` is immutable
+}
+
+fn setRecord(p: &mut P) {
+    p = P { n: 2 } //~ ERROR `p` is immutable
+}
+
+fn throughIsFine(r: &mut Int, p: &mut P) {
+    *r = 1
+    *r += 1
+    *p = P { n: 2 }
+}
+
+fn letBound() {
+    let mut x = 1
+    let r = &mut x
+    r = 5 //~ ERROR `r` is immutable
+}
+
+fn rebind() {
+    let mut x = 1
+    let mut y = 2
+    let r = &mut x
+    r = &mut y //~ ERROR expected `Int`, found `&mut Int`
+    let mut q = &mut x
+    q = &mut y //~ ERROR expected `Int`, found `&mut Int`
+}
+
+fn mutParam(mut r: &mut Int) {
+    r = 5 //~ ERROR `r` is a mutable borrow
+}
+
+fn mutCopy(r: &mut Int) {
+    let mut q = r
+    q = 5 //~ ERROR `q` is a mutable borrow
+}
+-- expect --
+error[E701]: `r` is immutable
+ --> main/main.kg:6:5
+  |
+6 |     r = 1 //~ ERROR `r` is immutable
+  |     ^
+  = help: write through the borrow with `*r = v`
+
+error[E701]: `r` is immutable
+  --> main/main.kg:10:5
+   |
+10 |     r += 1 //~ ERROR `r` is immutable
+   |     ^
+   = help: write through the borrow with `*r += v`
+
+error[E701]: `p` is immutable
+  --> main/main.kg:14:5
+   |
+14 |     p = P { n: 2 } //~ ERROR `p` is immutable
+   |     ^
+   = help: write through the borrow with `*p = v`
+
+error[E701]: `r` is immutable
+  --> main/main.kg:26:5
+   |
+26 |     r = 5 //~ ERROR `r` is immutable
+   |     ^
+   = help: write through the borrow with `*r = v`
+
+error[E400]: expected `Int`, found `&mut Int`
+  --> main/main.kg:33:9
+   |
+33 |     r = &mut y //~ ERROR expected `Int`, found `&mut Int`
+   |         ^^^^^^
+
+error[E400]: expected `Int`, found `&mut Int`
+  --> main/main.kg:35:9
+   |
+35 |     q = &mut y //~ ERROR expected `Int`, found `&mut Int`
+   |         ^^^^^^
+
+error[E701]: `r` is a mutable borrow; `r = v` would rebind it, but the value is not a borrow
+  --> main/main.kg:39:5
+   |
+39 |     r = 5 //~ ERROR `r` is a mutable borrow
+   |     ^
+   = help: write through the borrow with `*r = v`
+
+error[E701]: `q` is a mutable borrow; `q = v` would rebind it, but the value is not a borrow
+  --> main/main.kg:44:5
+   |
+44 |     q = 5 //~ ERROR `q` is a mutable borrow
+   |     ^
+   = help: write through the borrow with `*q = v`
+

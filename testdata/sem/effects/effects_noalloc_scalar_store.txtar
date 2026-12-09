@@ -12,8 +12,8 @@ noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) ->
 }
 
 noalloc fn throughRef(r: &mut Int, i: Int) {
-    r = r + i //~ ERROR storing a computed `Int` in it allocates a box
-    r = 7
+    *r = r + i //~ ERROR storing a computed `Int` in it allocates a box
+    *r = 7
 }
 
 noalloc fn intoRecord(p: &mut P, i: Int) {
@@ -49,10 +49,10 @@ noalloc fn constantClosure() -> Bool {
 fn main() -> Void! {}
 -- expect --
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box
-  --> main/main.kg:14:9
+  --> main/main.kg:14:10
    |
-14 |     r = r + i //~ ERROR storing a computed `Int` in it allocates a box
-   |         ^^^^^
+14 |     *r = r + i //~ ERROR storing a computed `Int` in it allocates a box
+   |          ^^^^^
    = help: store a constant, keep the value in a local, or drop the declaration
 
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box

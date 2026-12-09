@@ -19,7 +19,7 @@ async fn joinIt[T](t: task.Task[T]) -> T {
 }
 
 fn putOut[T](out: &mut T, f: fn() -> T) {
-    out = f()
+    *out = f()
 }
 
 fn putN(slot: &mut Slot, f: Future[Int]) {

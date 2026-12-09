@@ -12,7 +12,7 @@ async fn boom(s: Shared[Int]) -> Int {
 }
 
 async fn sib(s: Shared[Int]) -> Int {
-    s.withMut((v: &mut Int) => { v = v + 1 })
+    s.withMut((v: &mut Int) => { *v = v + 1 })
     let x = s.get()
     print "sibling ${x}"
     x

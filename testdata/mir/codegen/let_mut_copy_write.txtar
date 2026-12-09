@@ -1,5 +1,5 @@
 -- src --
-fn bump(k: &mut Int) { k = k + 1 }
+fn bump(k: &mut Int) { *k = k + 1 }
 
 fn plain() -> String {
     let mut out = ""

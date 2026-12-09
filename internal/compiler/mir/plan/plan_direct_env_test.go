@@ -71,7 +71,7 @@ type Point = {
 fn inPlace(seed: Int) -> Int {
     let mut fa = FixedArray.filled[Int, 4](seed)
     fa[1] = fa[0] + 1
-    let _ = fa.withMut(2, (v: &mut Int) => { v = v * 3 })
+    let _ = fa.withMut(2, (v: &mut Int) => { *v = v * 3 })
     let mut s = 0
     for x in fa {
         s = s + x

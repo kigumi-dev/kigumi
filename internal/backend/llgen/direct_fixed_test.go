@@ -10,7 +10,7 @@ const fixedWorkSrc = `
 fn work(seed: Int) -> Int {
     let mut fa = FixedArray.filled[Int, 4](seed)
     fa[1] = fa[0] + 10
-    let _ = fa.withMut(2, (v: &mut Int) => { v = v * 3 })
+    let _ = fa.withMut(2, (v: &mut Int) => { *v = v * 3 })
     let mut sum = 0
     for x in fa {
         sum = sum + x

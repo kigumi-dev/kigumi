@@ -5,13 +5,13 @@ fn shared(c: &Int) {
 
 fn captured(c: &mut Int) {
     let f = () => {
-        c += 1 //~ ERROR closure cannot capture the borrow `c`
+        *c += 1 //~ ERROR closure cannot capture the borrow `c`
     }
     f()
 }
 
 fn wrongType(c: &mut Int) {
-    c += 1.5 //~ ERROR
+    *c += 1.5 //~ ERROR
 }
 
 type R = resource { pub mut id Int }
@@ -51,16 +51,16 @@ error[E701]: `c` is immutable
   = help: annotate `c` as `&mut Int`
 
 error[E412]: closure cannot capture the borrow `c`
- --> main/main.kg:7:9
+ --> main/main.kg:7:10
   |
-7 |         c += 1 //~ ERROR closure cannot capture the borrow `c`
-  |         ^
+7 |         *c += 1 //~ ERROR closure cannot capture the borrow `c`
+  |          ^
 
 error[E403]: float literal `1.5` cannot be `Int`
-  --> main/main.kg:13:10
+  --> main/main.kg:13:11
    |
-13 |     c += 1.5 //~ ERROR
-   |          ^^^
+13 |     *c += 1.5 //~ ERROR
+   |           ^^^
 
 error[E701]: `r` is immutable
   --> main/main.kg:23:5

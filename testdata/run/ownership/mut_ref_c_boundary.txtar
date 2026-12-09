@@ -21,14 +21,14 @@ fn show(b: &Bytes) -> String {
 fn scrub(b: &mut Bytes, replace: Bool) -> usize {
     mem.secureErase(b)
     if replace {
-        b = Bytes.zeros(2)
+        *b = Bytes.zeros(2)
     }
     b.len()
 }
 
 fn reseat(x: &mut i32, v: i32) -> Bool {
     let null = unsafe { ffi.withAddress(x, (p: *mut i32) => ffi.isNull(ffi.toConst(p))) }
-    x = v
+    *x = v
     null
 }
 

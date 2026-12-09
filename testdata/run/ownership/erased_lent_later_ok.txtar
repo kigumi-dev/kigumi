@@ -13,7 +13,7 @@ fn bothRefH[F: FnMut[fn() -> Void]](f: fn() -> Int, h: &mut H[F]) -> Int { h.f()
 fn apply2(f: fn() -> Int, x: Int) -> Int { f() + x }
 fn applyF[F: Fn[fn() -> Int]](f: F, x: Int) -> Int { f() + x }
 fn applyM[F: FnMut[fn() -> Int]](mut f: F, x: Int) -> Int { f() + x }
-fn bump(k: &mut Int) -> Int { k = k + 1; 0 }
+fn bump(k: &mut Int) -> Int { *k = k + 1; 0 }
 fn peek(k: &Int) -> Int { k * 10 }
 fn runIt[F: FnMut[fn() -> Void]](mut f: F) -> Int { f(); 0 }
 

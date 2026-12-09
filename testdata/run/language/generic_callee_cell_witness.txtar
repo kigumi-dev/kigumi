@@ -28,7 +28,7 @@ fn Slot[V: Copy].take(mut self) -> V? {
 }
 
 fn put[T](x: &mut T, v: T) {
-    x = v
+    *x = v
 }
 
 fn putVia[T](x: &mut T, v: T) {

@@ -40,7 +40,7 @@ fn E.reset(mut self) -> Int {
 }
 
 fn touch(o: &mut Array[Int]?) {
-    o = None
+    *o = None
 }
 
 fn matchShared() -> Int {

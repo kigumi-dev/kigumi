@@ -31,7 +31,7 @@ pub type SwapHolder['a] = {
     pub mut r &'a mut Swap
 }
 fn reset(p: &mut Rebound, k: Int) {
-    p = Rebound { n: k }
+    *p = Rebound { n: k }
 }
 
 pub type Rebound = {

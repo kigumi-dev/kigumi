@@ -23,6 +23,9 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		c.check(rhs, target)
 		return
 	}
+	if written == lhs && c.rejectImplicitWrite(n, lhs, rhs, target) {
+		return
+	}
 	c.rejectScalarCopyWrite(lhs)
 	if !op.IsCompoundAssign() {
 		c.reserveAssign(lhs, target)
@@ -57,7 +60,7 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		}
 		return
 	}
-	c.noteWholeRefAssign(lhs, written == lhs)
+	c.noteWholeRefAssign(lhs)
 	if elem, ok := c.r.MutRefElem(target); ok && c.isIdentPlace(lhs) {
 		target = elem
 	} else if ent, ok := c.identPlaceEnt(lhs); ok && c.t.Kind(lhs) == syntax.Ident && !c.capturedHere(ent) {

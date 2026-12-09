@@ -70,11 +70,11 @@ fn setHold['a](out: &mut Hold['a], h: H['a]) {
 }
 
 fn emit['a](out: &mut H['a], h: H['a]) {
-    out = h
+    *out = h
 }
 
 fn tally['a](a: &mut Array[H['a]], c: &mut Int) {
-    c = c + 1
+    *c = c + 1
 }
 
 fn bumpBeside['a](a: &mut Array[H['a]], b: &mut Box) {

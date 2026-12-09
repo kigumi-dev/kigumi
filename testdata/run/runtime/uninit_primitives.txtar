@@ -17,7 +17,7 @@ noalloc fn viaSlot(s: &mut mem.Uninit[Int]) -> Int {
 }
 
 fn bump(x: &mut Int) {
-    x = x + 10
+    *x = x + 10
 }
 
 let mut s = mem.uninit[Int]()

@@ -13,7 +13,7 @@ fn Res.drop(move self) {
 
 fn bump(x: &mut i32, calls: &mut Int, r: Res) -> i32 {
     let v = ffi.withAddress(x, (p: *mut i32) => unsafe {
-        calls = calls + 1
+        *calls = calls + 1
         ffi.writeI32(p, ffi.readI32(ffi.toConst(p)) + 1)
         ffi.readI32(ffi.toConst(p)) + r.n
     })
@@ -23,7 +23,7 @@ fn bump(x: &mut i32, calls: &mut Int, r: Res) -> i32 {
 
 fn peek(x: &i32, calls: &mut Int, r: Res) -> i32 {
     let v = ffi.withAddressConst(x, (p: *const i32) => unsafe {
-        calls = calls + 1
+        *calls = calls + 1
         ffi.readI32(p) + r.n
     })
     print "withAddressConst returned ${v}"

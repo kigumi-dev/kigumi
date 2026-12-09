@@ -39,7 +39,7 @@ type Env = {
 }
 
 fn bump(p: &mut Int) {
-    p = p + 1
+    *p = p + 1
 }
 
 fn inCallee() {

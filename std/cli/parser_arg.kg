@@ -63,7 +63,7 @@ pub fn Parser.argOs(mut self, name: String, dest: &mut os.OsString, help: String
         self.errors.push(ParseError.MissingArgument(name))
     }
     for raw in found {
-        dest = raw
+        *dest = raw
     }
 }
 
@@ -75,7 +75,7 @@ pub fn Parser.argOsOption(mut self, name: String, dest: &mut os.OsString?, help:
     }, help, false)
     let found = self.takeArgs(false)
     for raw in found {
-        dest = Some(raw)
+        *dest = Some(raw)
     }
 }
 

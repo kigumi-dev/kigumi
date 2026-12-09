@@ -47,7 +47,7 @@ noalloc fn applyDyn(f: noalloc fn(Int) -> Bool) -> Bool {
     f(1)
 }
 
-noalloc fn putI(r: &mut Int, i: Int) { r = i }
+noalloc fn putI(r: &mut Int, i: Int) { *r = i }
 noalloc fn putF(p: &mut Pt, f: Float) { p.x = 1 }
 noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { f(x) }
 noalloc fn fwdI(r: &mut Int, i: Int) { putI(r, i) }
@@ -172,7 +172,7 @@ var noallocProbes = []noallocProbe{
 	{"noalloc fn d7(f: noalloc fn(Int) -> Bool, i: Int) -> Bool { callI(f, i + 1) }", "E2147"},
 	{"noalloc fn d8(r: &mut Int, mut i: Int) { i = i + 1\n putI(r, i) }", "E2147"},
 	{"noalloc fn d9(p: &mut Pt, i: Int) { putF(p, i.toFloat()) }", ""},
-	{"noalloc fn c6(r: &mut Int, n: Int) { r = r + n }", "E2125"},
+	{"noalloc fn c6(r: &mut Int, n: Int) { *r = r + n }", "E2125"},
 	{"fn q0(n: Nm) -> Bool { applyGen((x: Int) => take(n) + x > 0) }", "E422"},
 	{"fn q1(n: Nm) -> Bool { applyDyn((x: Int) => take(n) + x > 0) }", "E422"},
 	{"fn q2(w: W) -> Bool { applyGen((x: Int) => w.nm.n + x > 0) }", ""},

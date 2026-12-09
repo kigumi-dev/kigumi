@@ -643,7 +643,7 @@ async fn forwardedToUnknownFn(sp: fn(Future[Int]) -> Void) -> Int {
 
 fn forwardPlain(f: fn(Future[Int]) -> Void, h: Future[Int]) { f(h) }
 fn dropTask(h: Future[Int]) { }
-fn setToSpawn(f: &mut fn(Future[Int]) -> Void) { f = spawnTask }
+fn setToSpawn(f: &mut fn(Future[Int]) -> Void) { *f = spawnTask }
 fn helperSpawns(h: Future[Int]) { forwardPlain(spawnTask, h) }
 fn helperDrops(h: Future[Int]) { forwardPlain(dropTask, h) }
 async fn helperSpawnsAsync(h: Future[Int]) -> Int {

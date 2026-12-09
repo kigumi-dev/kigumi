@@ -8,7 +8,7 @@ type Tag = {pub mut n String, pub mut k i64}
 type TagL = Tag
 
 fn incI(p: &mut i64) {
-    p += 10
+    *p += 10
 }
 
 fn viaRef(r: &mut L2) {

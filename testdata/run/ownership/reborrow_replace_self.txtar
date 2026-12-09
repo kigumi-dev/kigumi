@@ -16,7 +16,7 @@ plain.grow(5)
 print "plain ${plain.n}"
 -- lib/a/a.kg --
 fn reset(p: &mut Rebound, k: Int) {
-    p = Rebound { n: k }
+    *p = Rebound { n: k }
 }
 
 pub type Rebound = {
@@ -32,7 +32,7 @@ fn forward(p: &mut Chained, k: Int) {
 }
 
 fn swap(p: &mut Chained, k: Int) {
-    p = Chained { n: k }
+    *p = Chained { n: k }
 }
 
 pub type Chained = {

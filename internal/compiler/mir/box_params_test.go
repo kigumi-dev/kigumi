@@ -10,7 +10,7 @@ import (
 )
 
 const boxedParamSrc = `
-fn put(r: &mut Int, i: Int) { r = i }
+fn put(r: &mut Int, i: Int) { *r = i }
 
 fn forward(r: &mut Int, i: Int, j: Int) { put(r, i) }
 
@@ -57,7 +57,7 @@ func TestBoxedParamsTakeEveryClosureParameterBoxed(t *testing.T) {
 }
 
 const mutualSrc = `
-fn put(r: &mut Int, i: Int) { r = i }
+fn put(r: &mut Int, i: Int) { *r = i }
 
 fn f(r: &mut Int, i: Int, n: Int) {
     if n > 0 { g(r, i, n - 1) }

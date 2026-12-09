@@ -13,7 +13,7 @@ t.rename("y")
 print "tag ${t.name}"
 -- lib/a/a.kg --
 fn reset(p: &mut Pad, k: Int) -> Void {
-    p = Pad { n: k }
+    *p = Pad { n: k }
 }
 
 pub type Pad = { pub mut n Int }
@@ -24,7 +24,7 @@ pub fn Pad.grow(mut self, k: Int) -> Void {
 }
 
 fn retag(t: &mut Tag, s: String) {
-    t = Tag { name: s }
+    *t = Tag { name: s }
 }
 
 pub type Tag = { pub mut name String }

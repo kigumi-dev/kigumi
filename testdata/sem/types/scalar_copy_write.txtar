@@ -12,7 +12,7 @@ type B = {
 fn viaMatch(b: &mut B) {
     match b {
         B { n } -> {
-            n = n + 1 //~ ERROR
+            *n = n + 1 //~ ERROR
         }
     }
 }
@@ -20,7 +20,7 @@ fn viaMatch(b: &mut B) {
 fn viaRename(b: &mut B) {
     match b {
         B { n: k } -> {
-            k = 2 //~ ERROR
+            *k = 2 //~ ERROR
         }
     }
 }
@@ -28,28 +28,28 @@ fn viaRename(b: &mut B) {
 fn viaNested(b: &mut B) {
     match b {
         B { i: In { v } } -> {
-            v = 3 //~ ERROR
+            *v = 3 //~ ERROR
         }
     }
 }
 
 fn viaIs(b: &mut B) {
     if b is (B { n }) {
-        n = 1 //~ ERROR
+        *n = 1 //~ ERROR
     }
 }
 
 fn viaPayload(o: &mut Int?) {
     match o {
         Some(n) -> {
-            n = 3 //~ ERROR
+            *n = 3 //~ ERROR
         }
         None -> {}
     }
 }
 
 fn bump(x: &mut Int) {
-    x = x + 1
+    *x = x + 1
 }
 
 fn viaCall(b: &mut B) {
@@ -92,38 +92,38 @@ fn readOnly(b: &mut B) -> Int {
 }
 -- expect --
 error[E2169]: assignment to `n` is lost: a binding from a `&mut` match holds a copy of the scalar
-  --> main/main.kg:14:13
+  --> main/main.kg:14:14
    |
-14 |             n = n + 1 //~ ERROR
-   |             ^
+14 |             *n = n + 1 //~ ERROR
+   |              ^
    = help: assign to `b.n` instead
 
 error[E2169]: assignment to `k` is lost: a binding from a `&mut` match holds a copy of the scalar
-  --> main/main.kg:22:13
+  --> main/main.kg:22:14
    |
-22 |             k = 2 //~ ERROR
-   |             ^
+22 |             *k = 2 //~ ERROR
+   |              ^
    = help: assign to `b.n` instead
 
 error[E2169]: assignment to `v` is lost: a binding from a `&mut` match holds a copy of the scalar
-  --> main/main.kg:30:13
+  --> main/main.kg:30:14
    |
-30 |             v = 3 //~ ERROR
-   |             ^
+30 |             *v = 3 //~ ERROR
+   |              ^
    = help: assign to `b.i.v` instead
 
 error[E2169]: assignment to `n` is lost: a binding from a `&mut` match holds a copy of the scalar
-  --> main/main.kg:37:9
+  --> main/main.kg:37:10
    |
-37 |         n = 1 //~ ERROR
-   |         ^
+37 |         *n = 1 //~ ERROR
+   |          ^
    = help: assign to `b.n` instead
 
 error[E2169]: assignment to `n` is lost: a binding from a `&mut` match holds a copy of the scalar
-  --> main/main.kg:44:13
+  --> main/main.kg:44:14
    |
-44 |             n = 3 //~ ERROR
-   |             ^
+44 |             *n = 3 //~ ERROR
+   |              ^
    = help: assign to the matched place instead
 
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost

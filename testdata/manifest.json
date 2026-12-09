@@ -18902,6 +18902,16 @@
       ]
     },
     {
+      "id": "sem/borrow_implicit_write_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_implicit_write_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/borrow_in_existential_err",
       "kind": "sem",
       "group": "ownership",

@@ -29,7 +29,7 @@ fn scalars() {
     b.set(b.get() + 1)
     print "set ${b.get()}"
     b.withMut((n: &mut Int) => {
-        n = n + 100
+        *n = n + 100
     })
     print "withMut ${b.with((n: &Int) => n + 0)}"
     print "into ${b.into()}"

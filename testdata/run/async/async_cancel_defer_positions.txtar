@@ -10,7 +10,7 @@ fn Res.drop(move self) {
 }
 
 fn bump(n: &mut Int, by: Int) -> Int {
-    n = n + by
+    *n = n + by
     by
 }
 

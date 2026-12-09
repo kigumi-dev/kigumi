@@ -8,19 +8,19 @@ import map from std/map
 fn arrayLiteralBorrow() {
     let mut ns = Array.of(1, 2, 3)
     for x in &mut ns { //~ ERROR cannot bind a mutable `Int` element
-        x = x + 1
+        *x = x + 1
     }
 }
 
 fn arrayParamBorrow(xs: &mut Array[Int]) {
     for x in xs { //~ ERROR cannot bind a mutable `Int` element
-        x = x + 1
+        *x = x + 1
     }
 }
 
 fn mapValueBorrow(m: &mut map.Map[String, Int]) {
     for (k, v) in m { //~ ERROR cannot bind a mutable `Int` element
-        v = v + 1
+        *v = v + 1
     }
 }
 -- expect --

@@ -17,7 +17,7 @@ fn Bad.drop(move self) {
 }
 
 fn replace(x: &mut Bad) {
-    x = Bad { id: 4 }
+    *x = Bad { id: 4 }
 }
 
 fn scope() {

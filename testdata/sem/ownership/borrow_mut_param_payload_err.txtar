@@ -19,7 +19,7 @@ fn sameFieldTwice(e: &mut E) {
 
 fn reassigned(e: &mut E) {
     if e is B(p, q) {
-        e = C //~ ERROR `e` is exclusively borrowed
+        *e = C //~ ERROR `e` is exclusively borrowed
         p.push(1)
     }
 }
@@ -56,10 +56,10 @@ note: `e` is borrowed here
   |           ^
 
 error[E2198]: `e` is exclusively borrowed and cannot be used here
-  --> main.kg:19:9
+  --> main.kg:19:10
    |
-19 |         e = C //~ ERROR `e` is exclusively borrowed
-   |         ^
+19 |         *e = C //~ ERROR `e` is exclusively borrowed
+   |          ^
    = help: end the borrow first or use a copy
 note: `e` is borrowed here
   --> main.kg:18:15

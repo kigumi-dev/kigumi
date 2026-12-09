@@ -45,7 +45,7 @@ fn Shape.grow(mut self, k: Int) {
 }
 
 fn reset(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 fn forward(s: &mut Shape, k: Int) {
@@ -95,7 +95,7 @@ fn fieldOnly(h: &mut Holder) {
 }
 
 fn rename(s: &mut String) {
-    s = "renamed"
+    *s = "renamed"
 }
 
 fn drain(o: &mut Int?) -> Int {
@@ -103,7 +103,7 @@ fn drain(o: &mut Int?) -> Int {
 }
 
 fn swapRes(r: &mut Res, id: Int) {
-    r = Res { id: id }
+    *r = Res { id: id }
 }
 
 fn loopReset(s: &mut Shape, n: Int) {

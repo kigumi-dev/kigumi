@@ -16,7 +16,7 @@ type Counter = {
 fn pinned(p: *mut u8, calls: &mut Int, r: Res) -> Int {
     let v = unsafe {
         ffi.Pin.with(p, (c: &Counter) => {
-            calls = calls + 1
+            *calls = calls + 1
             c.base + r.n
         })
     }
@@ -26,7 +26,7 @@ fn pinned(p: *mut u8, calls: &mut Int, r: Res) -> Int {
 
 fn handled(table: &ffi.HandleTable[Int], h: &ffi.FfiHandle[Int], calls: &mut Int, r: Res) -> Int {
     let v = table.with(h, (x: &Int) => {
-        calls = calls + 1
+        *calls = calls + 1
         x + r.n
     })
     print "table returned ${v}"

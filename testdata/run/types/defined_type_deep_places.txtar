@@ -7,7 +7,7 @@ type HL = Hold
 type Box2 = {pub mut o OW, pub mut hl HL}
 
 fn incI(p: &mut i64) {
-    p += 10
+    *p += 10
 }
 
 fn setH(h: &mut Hold) {

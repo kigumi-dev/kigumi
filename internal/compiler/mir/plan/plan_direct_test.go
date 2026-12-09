@@ -394,7 +394,7 @@ type Point = {
 
 type Marked = Point
 
-fn bump(p: &mut Point, n: Int) { p = Point { x: n, y: n + 1 } }
+fn bump(p: &mut Point, n: Int) { *p = Point { x: n, y: n + 1 } }
 
 fn marked(n: Int) -> Int {
     let mut m = Marked(Point { x: n * 2, y: n })

@@ -21,19 +21,19 @@ fn andLet(z: FixedArray[u8, 4], k: Int) -> Bool {
 
 fn orLet(z: FixedArray[u8, 4], k: Int) -> Bool {
     let mut y = z
-    let r = k > 0 || (y.withMut(1, (v: &mut u8) => { v = v + 1 }) is Some(_))
+    let r = k > 0 || (y.withMut(1, (v: &mut u8) => { *v = v + 1 }) is Some(_))
     r && y[1] < 2
 }
 
 fn notLet(z: FixedArray[u8, 4], k: Int) -> Bool {
     let mut y = z
-    let r = k > 0 && !(y.withMut(k.toUsize() || 0, (v: &mut u8) => { v = v + 1 }) is None)
+    let r = k > 0 && !(y.withMut(k.toUsize() || 0, (v: &mut u8) => { *v = v + 1 }) is None)
     r
 }
 
 fn andIf(z: FixedArray[u8, 4], k: Int, i: usize) -> Int {
     let mut y = z
-    if k > 0 && (y.withMut(i, (v: &mut u8) => { v = v + 1 }) is Some(_)) {
+    if k > 0 && (y.withMut(i, (v: &mut u8) => { *v = v + 1 }) is Some(_)) {
         y[2].toInt() + 10
     } else {
         y[2].toInt() + 20
@@ -55,7 +55,7 @@ fn andFor(z: FixedArray[u8, 4], k: Int) -> Int {
     let mut y = z
     let mut i = k
     let mut c = 0
-    for i > 0 && (y.withMut(0, (v: &mut u8) => { v = v + 1 }) is Some(_)) && y[0] < 3 {
+    for i > 0 && (y.withMut(0, (v: &mut u8) => { *v = v + 1 }) is Some(_)) && y[0] < 3 {
         i = i - 1
         c = c + 1
     }

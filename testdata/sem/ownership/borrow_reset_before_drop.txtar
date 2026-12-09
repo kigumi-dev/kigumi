@@ -67,7 +67,7 @@ fn loopReset(n: Int) -> Int {
 }
 fn bumpView['a](v: &mut View['a], n: Int) {
     if n > 100 {
-        v = View { data: v.data, off: 0 }
+        *v = View { data: v.data, off: 0 }
     }
 }
 

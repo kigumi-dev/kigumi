@@ -3,7 +3,7 @@ type Box = { mut v Int, mut w Int }
 
 fn Box.touch(mut self, y: &mut Int) {
     self.v = self.v + 1
-    y = y + 100
+    *y = y + 100
 }
 
 fn fieldArg() {
@@ -16,7 +16,7 @@ type Box2 = { mut v Int, mut inner Inner }
 
 fn Box2.touch(mut self, y: &mut Int) {
     self.v = self.v + 1
-    y = y + 100
+    *y = y + 100
 }
 
 fn nestedFieldArg() {
@@ -28,7 +28,7 @@ type Box3 = { mut arr Array[Int] }
 
 fn Box3.touch(mut self, y: &mut Int) {
     self.arr[0] = self.arr[0] + 1
-    y = y + 100
+    *y = y + 100
 }
 
 fn indexedElementArg() {
@@ -41,7 +41,7 @@ type Box4 = { mut row Row }
 
 fn Box4.touch(mut self, y: &mut Int) {
     self.row.cells[0] = self.row.cells[0] + 1
-    y = y + 100
+    *y = y + 100
 }
 
 fn elementBehindFieldArg() {
@@ -56,7 +56,7 @@ fn receiverLocalAlias(w: &mut Box) {
 type Reader = { v Int, mut w Int }
 
 fn Reader.peek(self, y: &mut Int) {
-    y = y + self.v
+    *y = y + self.v
 }
 
 fn sharedSelfFieldArg() {

@@ -108,7 +108,7 @@ async fn boundOnly() -> Int {
 }
 
 fn park(slot: &mut Show?) {
-    slot = Some(ShowHolder { t: task.spawn(leaf()) })
+    *slot = Some(ShowHolder { t: task.spawn(leaf()) })
 }
 
 interface Shown {
@@ -122,7 +122,7 @@ type Wrapped[T] = {
 fn Wrapped[T].value(self) -> Int { 1 }
 
 fn hideIn[T](x: T, slot: &mut Shown?) {
-    slot = Some(Wrapped { t: x })
+    *slot = Some(Wrapped { t: x })
 }
 
 fn wrapAny[T](x: T) -> Shown {
@@ -169,7 +169,7 @@ type Keep[T] = {
 fn Keep[T].value(self) -> Int { 1 }
 
 fn keepIn[T](x: T, slot: &mut Kept?) {
-    slot = Some(Keep { t: x })
+    *slot = Some(Keep { t: x })
 }
 
 async fn viaValue() -> Kept { //~ ERROR `Kept` holds a `Task` handle and cannot leave the task that spawned it as the result of an async fn
@@ -190,7 +190,7 @@ type Bay[T] = {
 fn Bay[T].value(self) -> Int { 1 }
 
 fn Bay[T].park(move self, slot: &mut Parked?) {
-    slot = Some(self)
+    *slot = Some(self)
 }
 
 async fn viaReceiver() -> Parked { //~ ERROR `Parked` holds a `Task` handle and cannot leave the task that spawned it as the result of an async fn
@@ -279,10 +279,10 @@ error[E2203]: `Shown` holds a `Task` handle and cannot leave the task that spawn
     |                             ^^^^^
     = help: await the task there and pass on its result
 note: `Wrapped[T]` is converted to `Shown` here; an instantiation makes it `Wrapped[Task[Int]]`, which holds a `Task` handle
-   --> main/main.kg:124:17
+   --> main/main.kg:124:18
     |
-124 |     slot = Some(Wrapped { t: x })
-    |                 ^^^^^^^^^^^^^^
+124 |     *slot = Some(Wrapped { t: x })
+    |                  ^^^^^^^^^^^^^^
 
 error[E2203]: `Kept` holds a `Task` handle and cannot leave the task that spawned it as the result of an async fn
    --> main/main.kg:174:24
@@ -291,10 +291,10 @@ error[E2203]: `Kept` holds a `Task` handle and cannot leave the task that spawne
     |                        ^^^^
     = help: await the task there and pass on its result
 note: `Keep[T]` is converted to `Kept` here; an instantiation makes it `Keep[Task[Int]]`, which holds a `Task` handle
-   --> main/main.kg:171:17
+   --> main/main.kg:171:18
     |
-171 |     slot = Some(Keep { t: x })
-    |                 ^^^^^^^^^^^
+171 |     *slot = Some(Keep { t: x })
+    |                  ^^^^^^^^^^^
 
 error[E2203]: `Parked` holds a `Task` handle and cannot leave the task that spawned it as the result of an async fn
    --> main/main.kg:195:27
@@ -303,8 +303,8 @@ error[E2203]: `Parked` holds a `Task` handle and cannot leave the task that spaw
     |                           ^^^^^^
     = help: await the task there and pass on its result
 note: `Bay[T]` is converted to `Parked` here; an instantiation makes it `Bay[Task[Int]]`, which holds a `Task` handle
-   --> main/main.kg:192:17
+   --> main/main.kg:192:18
     |
-192 |     slot = Some(self)
-    |                 ^^^^
+192 |     *slot = Some(self)
+    |                  ^^^^
 

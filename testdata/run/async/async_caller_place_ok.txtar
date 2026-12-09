@@ -74,7 +74,7 @@ fn mutField() -> usize {
 }
 
 async fn mutInt(a: &mut Int) -> usize {
-    a = a + 1
+    *a = a + 1
     1
 }
 

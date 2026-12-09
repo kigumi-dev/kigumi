@@ -25,22 +25,22 @@ fn applyHere(f: fn(&mut Shape) -> Void) -> Int {
 }
 
 fn reset(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 fn pick(k: Int) -> fn(&mut Shape) -> Void {
-    (s: &mut Shape) => { s = Circle(k) }
+    (s: &mut Shape) => { *s = Circle(k) }
 }
 
 let mut viaValue: Shape = Dot
-apply((s: &mut Shape) => { s = Circle(11) }, &mut viaValue)
+apply((s: &mut Shape) => { *s = Circle(11) }, &mut viaValue)
 print "value=${viaValue.area()}"
 
 let mut viaFnItem: Shape = Dot
 apply((s: &mut Shape) => reset(s, 12), &mut viaFnItem)
 print "fnItem=${viaFnItem.area()}"
 
-print "ownedArg=${applyHere((s: &mut Shape) => { s = Circle(13) })}"
+print "ownedArg=${applyHere((s: &mut Shape) => { *s = Circle(13) })}"
 
 let mut returned: Shape = Dot
 apply(pick(14), &mut returned)
@@ -51,17 +51,17 @@ apply((s: &mut Shape) => { s.flatten() }, &mut readOnly)
 print "recvInClosure=${readOnly.area()}"
 
 let mut xs = Array.of[Shape](Circle(1), Circle(2))
-let _ = xs.withMut(1, (e: &mut Shape) => { e = Circle(16) })
+let _ = xs.withMut(1, (e: &mut Shape) => { *e = Circle(16) })
 let _ = xs.withMut(0, (e: &mut Shape) => { e.flatten() })
 print "withMut=${xs[0].area()} ${xs[1].area()}"
 
 let sh = alloc.Shared.new[Shape](Circle(3))
-let _ = sh.withMut((e: &mut Shape) => { e = Circle(17) })
+let _ = sh.withMut((e: &mut Shape) => { *e = Circle(17) })
 print "shared=${sh.get().area()}"
 
 let mut counted: Shape = Dot
 for i in 1..4 {
-    apply((s: &mut Shape) => { s = Circle(i * 10) }, &mut counted)
+    apply((s: &mut Shape) => { *s = Circle(i * 10) }, &mut counted)
 }
 print "loop=${counted.area()}"
 -- stdout --

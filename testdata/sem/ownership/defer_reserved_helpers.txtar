@@ -62,7 +62,7 @@ fn tweakShared(p: &mut Handle) {
 }
 
 fn replace(p: &mut Handle) {
-    p = mkh(9)
+    *p = mkh(9)
 }
 
 fn replaceViaHelper(p: &mut Handle) {
@@ -199,7 +199,7 @@ fn forBorrowsInCleanup() {
 fn sink(n: Int) {}
 
 fn refill(p: &mut Array[Handle]) {
-    p = Array.of(mkh(9))
+    *p = Array.of(mkh(9))
 }
 
 fn append(p: &mut Array[Handle]) {
@@ -363,11 +363,11 @@ fn loopReassignDescendant() {
 fn gen[T](p: &mut T) {}
 
 fn setIt(p: &mut Handle, v: Handle) {
-    p = v
+    *p = v
 }
 
 fn genSet[T](p: &mut T, v: T) {
-    p = v
+    *p = v
 }
 
 fn over(p: &mut Handle) {
@@ -375,7 +375,7 @@ fn over(p: &mut Handle) {
 }
 
 fn over(p: &mut Handle, n: Int) {
-    p = mkh(n)
+    *p = mkh(n)
 }
 
 fn overT(p: &mut Handle) {

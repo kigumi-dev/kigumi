@@ -134,7 +134,7 @@ fn W.bumpK(mut self) {
 }
 
 fn swapIn(p: &mut Handle) {
-    p = mkh(8)
+    *p = mkh(8)
 }
 
 type Boxed = {
@@ -174,7 +174,7 @@ fn mkOuter() -> Outer {
 }
 
 fn reset(p: &mut Handle) {
-    p = mkh(9)
+    *p = mkh(9)
 }
 
 fn resetPack(p: &mut Pack) {
@@ -192,7 +192,7 @@ fn take[T](x: T) {}
 fn sink(n: Int) {}
 
 fn incr(n: &mut Int) {
-    n = n + 1
+    *n = n + 1
 }
 
 fn borrowWhole() {
@@ -290,7 +290,7 @@ fn recvBoxSet() {
 fn recvArrayWithMut() {
     let mut xs = Array.of(mkh(1))
     defer { closeAll(xs) }
-    let r = xs.withMut(0, (h: &mut Handle) => { h = mkh(2) }) //~ ERROR
+    let r = xs.withMut(0, (h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
 }
 
 fn recvMapSet() {
@@ -308,7 +308,7 @@ fn recvMapRemove() {
 fn recvBoxWithMut() {
     let mut bx = Box.new(mkh(1))
     defer { bx.into().close() }
-    let r = bx.withMut((h: &mut Handle) => { h = mkh(2) }) //~ ERROR
+    let r = bx.withMut((h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
 }
 
 fn recvWholeFieldAssign() {
@@ -699,7 +699,7 @@ note: `bx` is reserved by this cleanup
 error[E2150]: `xs` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
    --> main.kg:290:13
     |
-290 |     let r = xs.withMut(0, (h: &mut Handle) => { h = mkh(2) }) //~ ERROR
+290 |     let r = xs.withMut(0, (h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
     |             ^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `xs` is reserved by this cleanup
@@ -735,7 +735,7 @@ note: `m` is reserved by this cleanup
 error[E2150]: `bx` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
    --> main.kg:308:13
     |
-308 |     let r = bx.withMut((h: &mut Handle) => { h = mkh(2) }) //~ ERROR
+308 |     let r = bx.withMut((h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
     |             ^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `bx` is reserved by this cleanup

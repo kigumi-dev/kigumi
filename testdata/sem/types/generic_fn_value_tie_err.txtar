@@ -39,7 +39,7 @@ fn collectBytes[U](items: &Array[Bytes], f: fn(&Bytes) -> U) -> Array[U] {
 }
 fn putV[U](out: &mut U, items: &Array[String], f: fn(&String) -> U) {
     for s in items {
-        out = f(s)
+        *out = f(s)
     }
 }
 fn foldItems[A](items: &Array[String], init: A, step: fn(A, &String) -> A) -> A {
@@ -125,7 +125,7 @@ fn mapPn[U](items: &Array[Pn], f: fn(&String) -> U) -> Array[U] {
 
 fn recName[U](out: &mut U, items: &Array[Pn], f: fn(&String) -> U) {
     for p in items {
-        out = f(&p.name)
+        *out = f(&p.name)
     }
 }
 
@@ -140,7 +140,7 @@ fn okNested2[U](out: &mut Array[U], items: &Array[String?], f: fn(&String) -> U)
 
 fn ptX[U](out: &mut U, items: &Array[Pt], f: fn(&Int) -> U) {
     for p in items {
-        out = f(&p.x) //~ ERROR cannot be stored through `out`
+        *out = f(&p.x) //~ ERROR cannot be stored through `out`
     }
 }
 
@@ -216,7 +216,7 @@ fn lenField() -> usize {
 fn writeAfter[U](items: &mut Array[String], f: fn(&String) -> U, show: fn(&U, Int) -> String) -> String {
     let s = &items[0]
     let u = f(s)
-    items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
+    *items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
     show(&u, churn())
 }
 
@@ -268,7 +268,7 @@ fn fwdMut[U](items: &mut Array[String], f: fn(&String) -> U) -> Array[U] {
 
 fn fwdMutWrite[U](items: &mut Array[String], f: fn(&String) -> U, show: fn(&U, Int) -> String) -> String {
     let rs = collectMut(items, f)
-    items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
     show(&rs[0], churn())
 }
 
@@ -280,7 +280,7 @@ fn fwdLen(f: fn(&String) -> usize) -> usize {
 }
 
 fn rep(items: &mut Array[String]) {
-    items = Array.of("zz${churn()}")
+    *items = Array.of("zz${churn()}")
 }
 
 fn passOn(items: &mut Array[String]) -> String {
@@ -330,14 +330,14 @@ fn readerCall(items: &mut Array[String]) -> String {
 fn pushLocalTie[U](items: &mut Array[String], f: fn(&String) -> U, g: fn(&U, Int) -> String) -> String {
     let mut out: Array[U] = Array.empty()
     out.push(f(&items[0]))
-    items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
     g(&out[0], churn())
 }
 
 fn fieldLocalTie[U](items: &mut Array[String], f: fn(&String) -> U, g: fn(&U, Int) -> String) -> String {
     let mut h = Box3 { v: f(&items[1]) }
     h.v = f(&items[0])
-    items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
     g(&h.v, churn())
 }
 
@@ -345,7 +345,7 @@ fn literalLocalTie[U](items: &mut Array[String], f: fn(&String) -> U, g: fn(&U, 
     let h = Box3 { v: f(&items[0]) }
     let o = Some(f(&items[1]))
     let a = Array.of(f(&items[0]))
-    items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
     g(&h.v, churn())
 }
 
@@ -374,7 +374,7 @@ fn dropHeld[U](xs: &mut Array[String], f: fn(&String) -> U) {
 }
 
 fn putMut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn pushMut[U](out: &mut Array[U], items: &mut Array[String], f: fn(&String) -> U) {
@@ -384,7 +384,7 @@ fn pushMut[U](out: &mut Array[U], items: &mut Array[String], f: fn(&String) -> U
 type Sack = { pub mut xs Array[String] }
 
 fn Sack.putInto[U](self, out: &mut U, f: fn(&String) -> U) {
-    out = f(&self.xs[0])
+    *out = f(&self.xs[0])
 }
 
 fn idV['a](v: V['a]) -> V['a] {
@@ -392,7 +392,7 @@ fn idV['a](v: V['a]) -> V['a] {
 }
 
 fn putFromV['a, U](out: &mut U, v: V['a], f: fn(V['a]) -> U) {
-    out = f(v)
+    *out = f(v)
 }
 
 fn getFromV['a, U](v: V['a], f: fn(V['a]) -> U) -> U {
@@ -483,11 +483,11 @@ fn Sack.fwdSelf['a](self, out: &mut V['a]) {
 }
 
 fn putWMut['a, U](out: &mut U, items: &'a mut Array[String], f: fn(V['a]) -> U) {
-    out = f(V { s: &items[0] })
+    *out = f(V { s: &items[0] })
 }
 
 fn putWRef['a, U](out: &mut U, items: &'a Array[String], f: fn(V['a]) -> U) {
-    out = f(V { s: &items[0] })
+    *out = f(V { s: &items[0] })
 }
 
 fn carrierParamMut() -> String {
@@ -519,12 +519,12 @@ fn closureCapture() -> String {
 }
 
 fn storeThenWrite[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = f(&items[0])
-    items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
+    *out = f(&items[0])
+    *items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
 }
 
 fn storeLThenWrite['a](out: &mut V['a], items: &'a mut Array[String]) {
-    out = mkV(&items[0])
+    *out = mkV(&items[0])
     items.push("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
 }
 
@@ -577,7 +577,7 @@ fn closureMap() -> String {
 }
 
 fn putVia[U, W](out: &mut U, g: fn() -> W, f: fn(W) -> U) {
-    out = f(g())
+    *out = f(g())
 }
 
 fn closureOtherFn() -> String {
@@ -618,7 +618,7 @@ async fn closureAsync() -> String {
 
 fn maybePut[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, c: Bool) {
     if c {
-        out = f(&items[0])
+        *out = f(&items[0])
     }
 }
 
@@ -626,12 +626,12 @@ fn putEarly[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, c: B
     if c {
         return
     }
-    out = f(&items[0])
+    *out = f(&items[0])
 }
 
 fn Sack.maybeInto[U](self, out: &mut U, f: fn(&String) -> U) {
     if self.xs.len() > 5 {
-        out = f(&self.xs[0])
+        *out = f(&self.xs[0])
     }
 }
 
@@ -812,7 +812,7 @@ fn writeBackCycle() -> String {
 }
 
 fn putValTie[U](out: &mut U, v: U, items: &mut Array[String], f: fn(&String) -> U) {
-    out = v
+    *out = v
 }
 
 fn storeCopyBack() -> String {
@@ -930,7 +930,7 @@ fn main() {
 }
 fn maybeLateTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, c: Bool) {
     if c {
-        out = f(&items[0])
+        *out = f(&items[0])
     }
 }
 
@@ -940,7 +940,7 @@ fn fwdMaybeLateTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> 
 
 fn pingTie[U](out: &mut U, items: &mut Array[String], f: fn(&String) -> U, n: Int) {
     if n > 100 {
-        out = f(&items[0])
+        *out = f(&items[0])
     } else {
         pongTie(out, items, f, n)
     }
@@ -1073,10 +1073,10 @@ error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped h
    |     ^^^^^
 
 error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:140:9
+   --> main.kg:140:10
     |
-140 |         out = f(&p.x) //~ ERROR cannot be stored through `out`
-    |         ^^^
+140 |         *out = f(&p.x) //~ ERROR cannot be stored through `out`
+    |          ^^^
 
 error[E2198]: `people` is borrowed and cannot be mutated here
    --> main.kg:156:5
@@ -1163,10 +1163,10 @@ error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped h
     |     ^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:216:5
+   --> main.kg:216:6
     |
-216 |     items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+216 |     *items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
    --> main.kg:215:13
@@ -1205,10 +1205,10 @@ error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped h
     |     ^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:268:5
+   --> main.kg:268:6
     |
-268 |     items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+268 |     *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
    --> main.kg:267:14
@@ -1277,10 +1277,10 @@ note: `items` is borrowed here, and the `&mut` argument may write through it
     |                 ^^^^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:330:5
+   --> main.kg:330:6
     |
-330 |     items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+330 |     *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
    --> main.kg:329:14
@@ -1289,10 +1289,10 @@ note: `items` is borrowed here
     |              ^^^^^^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:337:5
+   --> main.kg:337:6
     |
-337 |     items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+337 |     *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
    --> main.kg:335:27
@@ -1301,10 +1301,10 @@ note: `items` is borrowed here
     |                           ^^^^^^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:345:5
+   --> main.kg:345:6
     |
-345 |     items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+345 |     *items = Array.of("q") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
    --> main.kg:343:18
@@ -1523,16 +1523,16 @@ note: `other` is borrowed here
     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:520:5
+   --> main.kg:520:6
     |
-520 |     items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
-    |     ^^^^^
+520 |     *items = Array.of("zzz${churn()}") //~ ERROR `items` is borrowed and cannot be mutated
+    |      ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
-   --> main.kg:519:5
+   --> main.kg:519:6
     |
-519 |     out = f(&items[0])
-    |     ^^^
+519 |     *out = f(&items[0])
+    |      ^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
    --> main.kg:525:5
@@ -1541,10 +1541,10 @@ error[E2198]: `items` is borrowed and cannot be mutated here
     |     ^^^^^
     = help: end the borrow first or use a copy
 note: `items` is borrowed here
-   --> main.kg:524:5
+   --> main.kg:524:6
     |
-524 |     out = mkV(&items[0])
-    |     ^^^
+524 |     *out = mkV(&items[0])
+    |      ^^^
 
 error[E2198]: `items` is borrowed and cannot be mutated here
    --> main.kg:530:5

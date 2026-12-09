@@ -5,7 +5,7 @@ type P = {
 }
 
 noalloc fn put(r: &mut Int, i: Int) {
-    r = i
+    *r = i
 }
 
 noalloc fn putAt(xs: &mut Array[Int], i: Int) {
@@ -85,7 +85,7 @@ noalloc fn callsGenComputed[G: Fn[noalloc fn(Int) -> Int]](g: G, i: Int) -> Int 
 // A reassigned parameter no longer holds the box its caller made.
 noalloc fn reassigned(r: &mut Int, mut i: Int) {
     i = i + 1
-    r = i //~ ERROR storing a computed `Int` in it allocates a box
+    *r = i //~ ERROR storing a computed `Int` in it allocates a box
 }
 
 // A function nothing stores or hands on takes its parameter in a register.
@@ -142,9 +142,9 @@ error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box,
    = help: pass a constant or a value that is already boxed, or drop the declaration
 
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box
-  --> main/main.kg:87:9
+  --> main/main.kg:87:10
    |
-87 |     r = i //~ ERROR storing a computed `Int` in it allocates a box
-   |         ^
+87 |     *r = i //~ ERROR storing a computed `Int` in it allocates a box
+   |          ^
    = help: store a constant, keep the value in a local, or drop the declaration
 

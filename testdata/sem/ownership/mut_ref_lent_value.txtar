@@ -17,7 +17,7 @@ type Nest['a] = {
 }
 
 fn reset(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 fn readOnly(s: &mut Shape) -> Int {
@@ -50,7 +50,7 @@ fn blockArg() {
 }
 
 async fn resetLater(s: &mut Shape, k: Int) {
-    s = Circle(k)
+    *s = Circle(k)
 }
 
 async fn asyncFieldArg['a](h: Holder['a]) {
@@ -87,7 +87,7 @@ type Count['a] = {
 }
 
 fn setScalar(x: &mut Int, k: Int) {
-    x = k
+    *x = k
 }
 
 fn scalarFieldIsFine['a](c: Count['a]) {

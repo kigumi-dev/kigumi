@@ -53,7 +53,7 @@ fn mk(n: Int) -> Pack {
 }
 
 fn reset(p: &mut Handle) {
-    p = mkh(90)
+    *p = mkh(90)
 }
 
 fn showPack(p: &Pack) {
@@ -65,7 +65,7 @@ fn show(h: &Handle) {
 }
 
 fn incr(n: &mut Int) {
-    n = n + 1
+    *n = n + 1
 }
 
 fn closeAll(xs: Array[Handle]) {

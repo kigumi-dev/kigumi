@@ -11,7 +11,7 @@ fn both2[F: FnMut[fn() -> Void]](f: fn() -> Int, mut g: F) -> Int { g(); f() }
 fn both2r[F: FnMut[fn() -> Void]](mut g: F, f: fn() -> Int) -> Int { g(); f() }
 fn packed[F: FnMut[fn() -> Void]](mut g: F, fs: ...fn() -> Int) -> Int { g(); fs[0]() }
 fn keepOnly[T](f: fn() -> Int, x: T) -> Int { f() }
-fn bump(k: &mut Int) { k = k + 1 }
+fn bump(k: &mut Int) { *k = k + 1 }
 
 fn besideReader() -> String {
     let mut k = 1

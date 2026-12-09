@@ -21,7 +21,7 @@ fn mkV['a](s: &'a String) -> V['a] {
 
 fn putLast['a](out: &mut V['a], items: &'a Array[String]) {
     for s in items {
-        out = mkV(s)
+        *out = mkV(s)
     }
 }
 

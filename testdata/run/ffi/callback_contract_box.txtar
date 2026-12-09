@@ -16,7 +16,7 @@ type Pt = {
 
 fn readTwice(b: &Box[Pt], calls: &mut Int, r: Res) -> Int {
     let v = b.with((p: &Pt) => {
-        calls = calls + 1
+        *calls = calls + 1
         p.x + p.y + r.n
     })
     print "with returned ${v}"
@@ -25,7 +25,7 @@ fn readTwice(b: &Box[Pt], calls: &mut Int, r: Res) -> Int {
 
 fn bumpTwice(b: &mut Box[Pt], calls: &mut Int, r: Res) {
     b.withMut((p: &mut Pt) => {
-        calls = calls + 1
+        *calls = calls + 1
         p.x = p.x + 1
         p.y = p.y * 2
     })

@@ -498,7 +498,7 @@ fn boundFrame() -> usize {
 }
 
 async fn mutInt(c: &mut Int) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 
@@ -727,12 +727,12 @@ fn asyncLentIntDirect() -> usize {
 }
 
 async fn cnt(c: &mut Int, a: &mut Array[Future[usize]]) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 
 async fn cntHold['a](c: &mut Int, h: &mut Hold['a]) -> usize {
-    c = c + 1
+    *c = c + 1
     1
 }
 

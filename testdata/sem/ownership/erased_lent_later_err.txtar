@@ -7,7 +7,7 @@ fn P.incA(mut self) -> Int { self.a = self.a + 1; 0 }
 fn P.getB(self) -> Int { self.b }
 fn both2[F: FnMut[fn() -> Void]](f: fn() -> Int, mut g: F) -> Int { g(); f() }
 fn apply2(f: fn() -> Int, x: Int) -> Int { f() + x }
-fn bump(k: &mut Int) -> Int { k = k + 1; 0 }
+fn bump(k: &mut Int) -> Int { *k = k + 1; 0 }
 fn peek(k: &Int) -> Int { k * 10 }
 fn runIt[F: FnMut[fn() -> Void]](mut f: F) -> Int { f(); 0 }
 

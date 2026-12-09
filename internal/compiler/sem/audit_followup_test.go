@@ -73,7 +73,7 @@ func TestDropSummaryTracksDestructorFixpoint(t *testing.T) {
 
 func TestPureCallerMutationContract(t *testing.T) {
 	reject := map[string]string{
-		"scalar":  "pure fn bump(n: &mut Int) { n += 1 }\nlet mut n = 0\nbump(&mut n)",
+		"scalar":  "pure fn bump(n: &mut Int) { *n += 1 }\nlet mut n = 0\nbump(&mut n)",
 		"array":   "pure fn change(a: &mut Array[Int]) { a.push(7) }\nlet mut a = Array.empty[Int]()\nchange(&mut a)",
 		"builder": "import {StringBuilder} from std/text\npure fn change(b: &mut StringBuilder) { b.push(\"x\") }\nlet mut b = StringBuilder.new()\nchange(&mut b)",
 		"self":    "type R = { pub mut value Int }\npure fn R.bump(mut self) { self.value += 1 }\nlet mut r = R { value: 0 }\nr.bump()",

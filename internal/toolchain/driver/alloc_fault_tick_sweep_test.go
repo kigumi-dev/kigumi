@@ -51,7 +51,7 @@ run(3)`},
     s
 }
 run(3)`},
-	{"parameter stored, argument is a user call result", `fn put(r: &mut Int, i: Int) { r = i }
+	{"parameter stored, argument is a user call result", `fn put(r: &mut Int, i: Int) { *r = i }
 fn f(x: Int) -> Int { x * 3 }
 fn run(n: Int) -> Int {
     let mut c = 0
@@ -60,7 +60,7 @@ fn run(n: Int) -> Int {
     c
 }
 run(3)`},
-	{"parameter stored, argument is a mutable accumulator", `fn put(r: &mut Int, i: Int) { r = i }
+	{"parameter stored, argument is a mutable accumulator", `fn put(r: &mut Int, i: Int) { *r = i }
 fn run(n: Int) -> Int {
     let mut c = 0
     let mut k = 2000

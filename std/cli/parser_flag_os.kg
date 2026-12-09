@@ -8,7 +8,7 @@ pub fn Parser.flagOs(mut self, name: String, dest: &mut os.OsString, help: Strin
     }, help, required)
     let found = self.collect(name, short, Shape.Single, required)
     for raw in found {
-        dest = raw
+        *dest = raw
     }
 }
 
@@ -20,7 +20,7 @@ pub fn Parser.flagOsOption(mut self, name: String, dest: &mut os.OsString?, help
     }, help, required)
     let found = self.collect(name, short, Shape.Optional, required)
     for raw in found {
-        dest = Some(raw)
+        *dest = Some(raw)
     }
 }
 

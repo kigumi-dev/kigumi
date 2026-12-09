@@ -2,7 +2,7 @@
 fn call[F: Fn[fn() -> usize]](f: F) -> usize { f() }
 fn callVoid[F: Fn[fn() -> Void]](f: F) { f() }
 fn callInt[F: Fn[fn() -> Int]](f: F) -> Int { f() }
-fn setS(s: &mut String, v: String) { s = v }
+fn setS(s: &mut String, v: String) { *s = v }
 
 fn readerAfterMutIsFnMut() -> usize {
     let mut s = "abc"

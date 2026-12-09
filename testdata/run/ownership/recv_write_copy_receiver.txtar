@@ -50,12 +50,12 @@ fn A.show(self, k: Int) -> Int {
 }
 
 fn inc(n: &mut Int) -> Int {
-    n = n + 5
+    *n = n + 5
     10
 }
 
 fn zap(c: &mut C) -> Int {
-    c = C { n: 500 }
+    *c = C { n: 500 }
     1
 }
 

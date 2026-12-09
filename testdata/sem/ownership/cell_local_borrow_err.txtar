@@ -29,7 +29,7 @@ type N7['a] = { pub mut n &'a mut N6['a] }
 type N8['a] = { pub mut n &'a mut N7['a] }
 
 fn mkV['a](s: &'a String) -> V['a] { V { s: s } }
-fn setS(s: &mut String) { s = "q" }
+fn setS(s: &mut String) { *s = "q" }
 fn run[F: FnMut[fn() -> Void]](mut f: F) { f() }
 fn runWith[F: FnMut[fn() -> Void]](s: &String, mut f: F) -> usize { f(); s.len() }
 async fn work[F: FnMut[fn() -> Void]](mut f: F) -> Int { f(); 1 }
@@ -37,7 +37,7 @@ fn runs[F: FnMut[fn() -> Void]](x: Named, mut f: F) -> Int { f(); x.n }
 fn viaShared[F: FnMut[fn() -> Void]](w: &W, mut f: F) -> Int { runs(w.nm, f) }
 fn peekLen(s: &String) { let n = s.len() }
 fn Guard[F: FnMut[fn() -> Void]].drop(move self) { self.f() }
-fn two(a: &mut String, b: &mut String) { a = "1"; b = "2" }
+fn two(a: &mut String, b: &mut String) { *a = "1"; *b = "2" }
 async fn holdGuard[F: FnMut[fn() -> Void]](g: Guard[F]) -> Int { 1 }
 fn eatGuard[F: FnMut[fn() -> Void]](g: Guard[F]) { }
 async fn workEsc[F: FnMut[fn() -> Void]](mut f: escaping F) -> Int { f(); 1 }
@@ -58,9 +58,9 @@ fn futsOf(b: &mut FB) -> &mut Array[Future[Int]] { &mut b.futs }
 fn pickTwo['a](a: &'a mut FB, b: &'a mut FB, first: Bool) -> &'a mut Array[Future[Int]] { if first { &mut a.futs } else { &mut b.futs } }
 fn spawnLater[F: FnMut[fn() -> Void]](f: escaping F) { let tk = task.spawn(workEsc(f)) }
 fn viaOnce[G: FnOnce[fn() -> Int]](g: G) -> Int { g() }
-fn both(s: &mut String, f: fn() -> usize) -> usize { s = "z"; f() }
-fn bothRev(f: fn() -> usize, s: &mut String) -> usize { s = "z"; f() }
-fn bothWrapped(s: &mut String, w: FW) -> usize { s = "z"; w.f() }
+fn both(s: &mut String, f: fn() -> usize) -> usize { *s = "z"; f() }
+fn bothRev(f: fn() -> usize, s: &mut String) -> usize { *s = "z"; f() }
+fn bothWrapped(s: &mut String, w: FW) -> usize { *s = "z"; w.f() }
 
 fn writeAfterBorrow() -> Int {
     let mut other = "o"

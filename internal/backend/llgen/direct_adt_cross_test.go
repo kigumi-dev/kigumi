@@ -18,7 +18,7 @@ fn Tick.value(self) -> Int {
     }
 }
 
-fn bumpTo(t: &mut Tick, n: Int) { t = Up(n) }
+fn bumpTo(t: &mut Tick, n: Int) { *t = Up(n) }
 
 fn marked(n: Int) -> Int {
     let mut m = Marked(Up(n * 2))

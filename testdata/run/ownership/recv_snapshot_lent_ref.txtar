@@ -16,12 +16,12 @@ fn C.both(mut self, o: &mut C) -> Int {
 }
 
 fn C.peek(self, o: &mut C) -> Int {
-    o = C { n: 500 }
+    *o = C { n: 500 }
     self.n
 }
 
 fn zap(c: &mut C) -> Int {
-    c = C { n: 500 }
+    *c = C { n: 500 }
     1
 }
 
@@ -30,7 +30,7 @@ fn lentWhole(c: &mut C) -> Int {
 }
 
 fn lentBlock(c: &mut C) -> Int {
-    c.show({ c = C { n: 7 }; 10 })
+    c.show({ *c = C { n: 7 }; 10 })
 }
 
 type S = { pub mut name String, pub mut n Int }
@@ -40,7 +40,7 @@ fn S.label(self, k: Int) -> String {
 }
 
 fn zapS(s: &mut S) -> Int {
-    s = S { name: "yyyy", n: 8 }
+    *s = S { name: "yyyy", n: 8 }
     1
 }
 
@@ -154,7 +154,7 @@ fn pushA(a: &mut A) -> Int {
 }
 
 fn swapA(a: &mut A) -> Int {
-    a = A { xs: Array.of(7, 7, 7) }
+    *a = A { xs: Array.of(7, 7, 7) }
     1
 }
 
@@ -257,7 +257,7 @@ fn wrappedLoop() -> Int {
 }
 
 fn C.swapBoth(mut self, o: &mut C) -> Int {
-    o = C { n: 500 }
+    *o = C { n: 500 }
     self.n = self.n + 1
     self.n
 }
@@ -390,7 +390,7 @@ fn foldShow[A](items: &Array[String], init: A, step: fn(A, &String) -> A, show: 
 }
 
 fn putVia[U](out: &mut U, s: &String, f: fn(&String) -> U) {
-    out = f(s)
+    *out = f(s)
 }
 
 fn showRef['a](v: &V['a], k: Int) -> String {
@@ -408,7 +408,7 @@ fn pushGot[U](out: &mut Array[U], items: &Array[String], f: fn(&String) -> U) {
 fn putGot[U](out: &mut U, items: &Array[String], f: fn(&String) -> U) {
     match items.get(0) {
         Some(x) -> {
-            out = f(x)
+            *out = f(x)
         }
         None -> {}
     }
@@ -432,7 +432,7 @@ fn mapPn[U](items: &Array[Pn], f: fn(&String) -> U) -> Array[U] {
 
 fn recName[U](out: &mut U, items: &Array[Pn], f: fn(&String) -> U) {
     for p in items {
-        out = f(&p.name)
+        *out = f(&p.name)
     }
 }
 
@@ -480,7 +480,7 @@ fn fwdMut[U](items: &mut Array[String], f: fn(&String) -> U) -> Array[U] {
 }
 
 fn repAll(items: &mut Array[String]) {
-    items = Array.of("zz${churn()}")
+    *items = Array.of("zz${churn()}")
 }
 
 fn repThenRead(items: &mut Array[String]) -> String {

@@ -64,7 +64,7 @@ fn pv(f: fn(&mut Bump) -> Future[Int], fs: &mut Array[Future[Int]], c: &mut Bump
 }
 
 fn po(f: fn(&mut Bump) -> Future[Int], o: &mut Option[Future[Int]], c: &mut Bump) -> Future[Int] {
-    o = Some(f(c))
+    *o = Some(f(c))
     match o.take() {
         Some(x) -> x
         None -> zero()

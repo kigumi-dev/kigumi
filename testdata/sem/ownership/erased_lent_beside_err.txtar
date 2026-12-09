@@ -19,7 +19,7 @@ fn bothOpt[F: FnMut[fn() -> Void]](f: fn() -> Int, g: Option[F]) -> Int {
 }
 fn packed[F: FnMut[fn() -> Void]](mut g: F, fs: ...fn() -> Int) -> Int { g(); fs[0]() }
 fn keepOnly[T](f: fn() -> Int, x: T) -> Int { f() }
-fn bump(k: &mut Int) { k = k + 1 }
+fn bump(k: &mut Int) { *k = k + 1 }
 
 fn besideWriter() -> Int {
     let mut k = 1

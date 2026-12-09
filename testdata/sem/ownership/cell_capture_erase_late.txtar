@@ -1,12 +1,12 @@
 -- src --
 import json from std/json
 
-fn bump(k: &mut Int) { k = k + 1 }
+fn bump(k: &mut Int) { *k = k + 1 }
 fn apply(f: fn() -> Int) -> Int { f() }
 fn keep(f: escaping fn() -> Int) -> Int { f() }
 type Runner = { n Int }
 fn Runner.run(self, f: fn() -> Int) -> Int { f() + self.n }
-fn setS(s: &mut String, v: String) { s = v }
+fn setS(s: &mut String, v: String) { *s = v }
 
 fn openBorrowInPlainFn() -> String {
     if let Ok(v) = json.decode("5") {

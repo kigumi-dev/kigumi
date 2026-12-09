@@ -38,14 +38,14 @@ func TestVerifyRejectsAliasedMutBorrows(t *testing.T) {
 func TestVerifyAllowsSequentialAndDisjointMutBorrows(t *testing.T) {
 	p := mirfixture.Built(t, `
 type P = { pub mut a Int, pub mut b Int }
-fn bump(k: &mut Int) { k = k + 1 }
+fn bump(k: &mut Int) { *k = k + 1 }
 fn twice(k: &mut Int) {
     bump(k)
     bump(k)
 }
 fn two(x: &mut Int, y: &mut Int) -> Int {
-    x = x + 1
-    y = y + 2
+    *x = x + 1
+    *y = y + 2
     x + y
 }
 let mut p = P { a: 1, b: 2 }

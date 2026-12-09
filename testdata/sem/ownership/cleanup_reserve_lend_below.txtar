@@ -18,11 +18,11 @@ fn W.close(move self) {
 type Pack = { pub mut w W }
 
 fn swapIn(p: &mut Handle) {
-    p = Handle { id: 9 }
+    *p = Handle { id: 9 }
 }
 
 fn bumpK(k: &mut Int) {
-    k = k + 1
+    *k = k + 1
 }
 
 fn main() {

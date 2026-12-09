@@ -5,7 +5,7 @@ type Pt = {
 }
 
 fn putI(r: &mut Int, i: Int) {
-    r = i
+    *r = i
 }
 
 noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool {
