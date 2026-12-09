@@ -61,6 +61,8 @@ func (r *Result) phases() []func() {
 		r.checkForeignWake,
 		r.checkNomono,
 		r.reportUnused,
+		r.reportUnusedLets,
+		r.warnDeprecatedNoalloc,
 		r.reportEqHash,
 		r.emit,
 	}

@@ -28,33 +28,40 @@ fn takesTick(t: Tick) -> Int {
 
 // A literal's type settles after the call is checked, so the crossing
 // into a function value's parameter is judged once it has.
-noalloc fn literalIntoAValue(f: fn(Int?) -> Int) -> Int {
+noalloc fn literalIntoAValue(f: fn(Int?) -> Int) -> Int { //~ WARNING `noalloc` is deprecated
     f(Some(1)) //~ ERROR `f` may allocate //~ ERROR handing `Int?` to a slot that holds a reference allocates a box for it //~ ERROR this call goes through a function value or an interface, so the `Int` it returns arrives in a box
 }
 
-noalloc fn tupleIntoAValue(f: fn((Int, Int)) -> Int) -> Int {
+noalloc fn tupleIntoAValue(f: fn((Int, Int)) -> Int) -> Int { //~ WARNING `noalloc` is deprecated
     f((1, 2)) //~ ERROR `f` may allocate //~ ERROR handing `(Int, Int)` to a slot that holds a reference allocates a box for it //~ ERROR this call goes through a function value or an interface, so the `Int` it returns arrives in a box
 }
 
 // The instantiation for a direct type argument takes the literal unboxed.
-noalloc fn literalIntoAParam() -> Int {
+noalloc fn literalIntoAParam() -> Int { //~ WARNING `noalloc` is deprecated
     ident(Some(1)) + ident((1, 2))
 }
 
-noalloc fn literalRecv() -> Int {
+noalloc fn literalRecv() -> Int { //~ WARNING `noalloc` is deprecated
     One(3).count() //~ ERROR handing `Pair[Int]` to a slot that holds a reference allocates a box for it
 }
 
 // The same literals reach a parameter of their own type unboxed.
-noalloc fn literalStaysDirect() -> Int {
+noalloc fn literalStaysDirect() -> Int { //~ WARNING `noalloc` is deprecated
     takesOpt(Some(1)) + takesOpt(None) + takesTick(Up(2)) + takesTick(Flat)
 }
 
 // A payload-free variant handed on alone is built as its boxed immortal.
-noalloc fn nullaryIntoAParam() -> Int {
+noalloc fn nullaryIntoAParam() -> Int { //~ WARNING `noalloc` is deprecated
     ident(Flat) + ident(Ordering.Less)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:30:1
+   |
+30 | noalloc fn literalIntoAValue(f: fn(Int?) -> Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E908]: `f` may allocate
   --> lib/na.kg:31:5
    |
@@ -75,6 +82,13 @@ error[E1610]: handing `Int?` to a slot that holds a reference allocates a box fo
 31 |     f(Some(1)) //~ ERROR `f` may allocate //~ ERROR handing `Int?` to a slot that holds a reference allocates a box for it //~ ERROR this call goes through a function value or an interface, so the `Int` it returns arrives in a box
    |       ^^^^^^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:34:1
+   |
+34 | noalloc fn tupleIntoAValue(f: fn((Int, Int)) -> Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E908]: `f` may allocate
   --> lib/na.kg:35:5
@@ -97,10 +111,38 @@ error[E1610]: handing `(Int, Int)` to a slot that holds a reference allocates a 
    |       ^^^^^
    = help: keep it in a value of its own, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:39:1
+   |
+39 | noalloc fn literalIntoAParam() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:43:1
+   |
+43 | noalloc fn literalRecv() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `Pair[Int]` to a slot that holds a reference allocates a box for it
   --> lib/na.kg:44:5
    |
 44 |     One(3).count() //~ ERROR handing `Pair[Int]` to a slot that holds a reference allocates a box for it
    |     ^^^^^^^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:48:1
+   |
+48 | noalloc fn literalStaysDirect() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:53:1
+   |
+53 | noalloc fn nullaryIntoAParam() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

@@ -3,57 +3,71 @@ mir: planned
 -- src --
 import {Box, Shared} from std/alloc
 
-noalloc fn zeros() {
+noalloc fn zeros() { //~ WARNING `noalloc` is deprecated
     let _ = Bytes.zeros(3) //~ ERROR `zeros` is not `noalloc`
 }
 
-noalloc fn fill() {
+noalloc fn fill() { //~ WARNING `noalloc` is deprecated
     let _ = Bytes.fill(1, 3) //~ ERROR `fill` is not `noalloc`
 }
 
-noalloc fn fromArray(raw: &Array[u8]) {
+noalloc fn fromArray(raw: &Array[u8]) { //~ WARNING `noalloc` is deprecated
     let _ = Bytes.fromArray(raw) //~ ERROR `fromArray` is not `noalloc`
 }
 
-noalloc fn concat(a: Bytes, b: Bytes) {
+noalloc fn concat(a: Bytes, b: Bytes) { //~ WARNING `noalloc` is deprecated
     let _ = a.concat(b) //~ ERROR `concat` is not `noalloc`
 }
 
-noalloc fn slice(a: Bytes) {
+noalloc fn slice(a: Bytes) { //~ WARNING `noalloc` is deprecated
     let _ = a.slice(0, 1) //~ ERROR `slice` is not `noalloc`
 }
 
-noalloc fn sliceBytes(s: String) {
+noalloc fn sliceBytes(s: String) { //~ WARNING `noalloc` is deprecated
     let _ = s.sliceBytes(0, 1) //~ ERROR `sliceBytes` is not `noalloc`
 }
 
-noalloc fn clone(a: Array[Int]) {
+noalloc fn clone(a: Array[Int]) { //~ WARNING `noalloc` is deprecated
     let _ = a.clone() //~ ERROR `clone` is not `noalloc`
 }
 
-noalloc fn sharedNew(n: Int) {
+noalloc fn sharedNew(n: Int) { //~ WARNING `noalloc` is deprecated
     let _ = Shared.new(n) //~ ERROR `new` is not `noalloc`
 }
 
-noalloc fn sharedGet(s: Shared[Int]) {
+noalloc fn sharedGet(s: Shared[Int]) { //~ WARNING `noalloc` is deprecated
     let _ = s.get() //~ ERROR `get` is not `noalloc`
 }
 
-noalloc fn downgrade(s: Shared[Int]) {
+noalloc fn downgrade(s: Shared[Int]) { //~ WARNING `noalloc` is deprecated
     let _ = s.downgrade() //~ ERROR `downgrade` is not `noalloc`
 }
 
-noalloc fn boxNew(n: Int) {
+noalloc fn boxNew(n: Int) { //~ WARNING `noalloc` is deprecated
     let _ = Box.new(n) //~ ERROR `new` is not `noalloc`
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:3:1
+  |
+3 | noalloc fn zeros() { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E907]: `zeros` is not `noalloc`
  --> main.kg:4:13
   |
 4 |     let _ = Bytes.zeros(3) //~ ERROR `zeros` is not `noalloc`
   |             ^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:7:1
+  |
+7 | noalloc fn fill() { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
 
 error[E907]: `fill` is not `noalloc`
  --> main.kg:8:13
@@ -61,11 +75,25 @@ error[E907]: `fill` is not `noalloc`
 8 |     let _ = Bytes.fill(1, 3) //~ ERROR `fill` is not `noalloc`
   |             ^^^^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:11:1
+   |
+11 | noalloc fn fromArray(raw: &Array[u8]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `fromArray` is not `noalloc`
   --> main.kg:12:13
    |
 12 |     let _ = Bytes.fromArray(raw) //~ ERROR `fromArray` is not `noalloc`
    |             ^^^^^^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:15:1
+   |
+15 | noalloc fn concat(a: Bytes, b: Bytes) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `concat` is not `noalloc`
   --> main.kg:16:13
@@ -73,11 +101,25 @@ error[E907]: `concat` is not `noalloc`
 16 |     let _ = a.concat(b) //~ ERROR `concat` is not `noalloc`
    |             ^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:19:1
+   |
+19 | noalloc fn slice(a: Bytes) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `slice` is not `noalloc`
   --> main.kg:20:13
    |
 20 |     let _ = a.slice(0, 1) //~ ERROR `slice` is not `noalloc`
    |             ^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:23:1
+   |
+23 | noalloc fn sliceBytes(s: String) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `sliceBytes` is not `noalloc`
   --> main.kg:24:13
@@ -85,11 +127,25 @@ error[E907]: `sliceBytes` is not `noalloc`
 24 |     let _ = s.sliceBytes(0, 1) //~ ERROR `sliceBytes` is not `noalloc`
    |             ^^^^^^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:27:1
+   |
+27 | noalloc fn clone(a: Array[Int]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `clone` is not `noalloc`
   --> main.kg:28:13
    |
 28 |     let _ = a.clone() //~ ERROR `clone` is not `noalloc`
    |             ^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:31:1
+   |
+31 | noalloc fn sharedNew(n: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `new` is not `noalloc`
   --> main.kg:32:13
@@ -97,17 +153,38 @@ error[E907]: `new` is not `noalloc`
 32 |     let _ = Shared.new(n) //~ ERROR `new` is not `noalloc`
    |             ^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:35:1
+   |
+35 | noalloc fn sharedGet(s: Shared[Int]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `get` is not `noalloc`
   --> main.kg:36:13
    |
 36 |     let _ = s.get() //~ ERROR `get` is not `noalloc`
    |             ^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:39:1
+   |
+39 | noalloc fn downgrade(s: Shared[Int]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `downgrade` is not `noalloc`
   --> main.kg:40:13
    |
 40 |     let _ = s.downgrade() //~ ERROR `downgrade` is not `noalloc`
    |             ^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:43:1
+   |
+43 | noalloc fn boxNew(n: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `new` is not `noalloc`
   --> main.kg:44:13

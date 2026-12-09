@@ -11,6 +11,13 @@ fn main() {
     _ = f
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:9
+  |
+2 |     pub noalloc fn idle() {}
+  |         ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E2317]: `main` passed --allocator none, yet producing this `extern(C) fn() -> Void` result allocates a box from the default allocator; allocate inside an `allocator` block
  --> main.kg:6:37
   |

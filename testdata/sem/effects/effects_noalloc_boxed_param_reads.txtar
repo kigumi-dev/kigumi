@@ -8,31 +8,31 @@ fn putI(r: &mut Int, i: Int) {
     *r = i
 }
 
-noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool {
+noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(x)
 }
 
-noalloc fn pos(x: Int) -> Bool {
+noalloc fn pos(x: Int) -> Bool { //~ WARNING `noalloc` is deprecated
     x > 0
 }
 
-noalloc fn viaRef(r: &mut Int, p: &Pt) {
+noalloc fn viaRef(r: &mut Int, p: &Pt) { //~ WARNING `noalloc` is deprecated
     putI(r, p.x) //~ ERROR goes to a parameter its callee keeps in a box
 }
 
-noalloc fn viaTuple(r: &mut Int, t: &(Int, Int)) {
+noalloc fn viaTuple(r: &mut Int, t: &(Int, Int)) { //~ WARNING `noalloc` is deprecated
     putI(r, t._0) //~ ERROR goes to a parameter its callee keeps in a box
 }
 
-noalloc fn viaOwned(r: &mut Int, p: Pt) {
+noalloc fn viaOwned(r: &mut Int, p: Pt) { //~ WARNING `noalloc` is deprecated
     putI(r, p.y) //~ ERROR goes to a parameter its callee keeps in a box
 }
 
-noalloc fn viaSlot(r: &mut Int, xs: &Array[Int]) {
+noalloc fn viaSlot(r: &mut Int, xs: &Array[Int]) { //~ WARNING `noalloc` is deprecated
     putI(r, xs[0])
 }
 
-noalloc fn ap[F: Fn[noalloc fn(Int) -> Bool]](f: F, n: Int) -> Bool {
+noalloc fn ap[F: Fn[noalloc fn(Int) -> Bool]](f: F, n: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(n)
 }
 
@@ -44,12 +44,47 @@ fn captured(n: Int) -> Bool {
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:10:1
+   |
+10 | noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:10:21
+   |
+10 | noalloc fn callI(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                     ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:1
+   |
+14 | noalloc fn pos(x: Int) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:18:1
+   |
+18 | noalloc fn viaRef(r: &mut Int, p: &Pt) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box, so the call allocates one for it
   --> main/main.kg:19:13
    |
 19 |     putI(r, p.x) //~ ERROR goes to a parameter its callee keeps in a box
    |             ^^^
    = help: pass a constant or a value that is already boxed, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:22:1
+   |
+22 | noalloc fn viaTuple(r: &mut Int, t: &(Int, Int)) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box, so the call allocates one for it
   --> main/main.kg:23:13
@@ -58,12 +93,40 @@ error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box,
    |             ^^^^
    = help: pass a constant or a value that is already boxed, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:26:1
+   |
+26 | noalloc fn viaOwned(r: &mut Int, p: Pt) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box, so the call allocates one for it
   --> main/main.kg:27:13
    |
 27 |     putI(r, p.y) //~ ERROR goes to a parameter its callee keeps in a box
    |             ^^^
    = help: pass a constant or a value that is already boxed, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:30:1
+   |
+30 | noalloc fn viaSlot(r: &mut Int, xs: &Array[Int]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:34:1
+   |
+34 | noalloc fn ap[F: Fn[noalloc fn(Int) -> Bool]](f: F, n: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:34:21
+   |
+34 | noalloc fn ap[F: Fn[noalloc fn(Int) -> Bool]](f: F, n: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                     ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E422]: closure is not `noalloc` (allocates)
   --> main/main.kg:41:8

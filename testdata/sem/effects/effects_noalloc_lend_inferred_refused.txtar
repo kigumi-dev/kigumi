@@ -26,9 +26,9 @@ type Big = {
     pub q Int
 }
 
-noalloc fn keep['a](p: &'a Point) -> &'a Point { p }
+noalloc fn keep['a](p: &'a Point) -> &'a Point { p } //~ WARNING `noalloc` is deprecated
 
-noalloc fn peekBig(b: &Big) -> Int { b.a + b.q }
+noalloc fn peekBig(b: &Big) -> Int { b.a + b.q } //~ WARNING `noalloc` is deprecated
 
 fn boxedKeep(i: Int) -> Int {
     let p = Point { x: i, y: 2 }
@@ -42,16 +42,16 @@ fn boxedBig(i: Int) -> Int {
 
 fn chained(i: Int) -> Int { boxedKeep(i) + 1 }
 
-noalloc fn viaKeep() -> Int { boxedKeep(3) } //~ ERROR `boxedKeep` is not `noalloc`
+noalloc fn viaKeep() -> Int { boxedKeep(3) } //~ ERROR `boxedKeep` is not `noalloc` //~ WARNING `noalloc` is deprecated
 
-noalloc fn viaBig() -> Int { boxedBig(3) } //~ ERROR `boxedBig` is not `noalloc`
+noalloc fn viaBig() -> Int { boxedBig(3) } //~ ERROR `boxedBig` is not `noalloc` //~ WARNING `noalloc` is deprecated
 
-noalloc fn viaChain() -> Int { chained(3) } //~ ERROR `chained` is not `noalloc`
+noalloc fn viaChain() -> Int { chained(3) } //~ ERROR `chained` is not `noalloc` //~ WARNING `noalloc` is deprecated
 
 fn keepsBoxed(i: Int) -> Bool { boxedKeep(i) > 0 }
 
-noalloc fn viaClosure() -> Int {
-    let f: noalloc fn(Int) -> Bool = keepsBoxed //~ ERROR `keepsBoxed` is not `noalloc`
+noalloc fn viaClosure() -> Int { //~ WARNING `noalloc` is deprecated
+    let f: noalloc fn(Int) -> Bool = keepsBoxed //~ ERROR `keepsBoxed` is not `noalloc` //~ WARNING `noalloc` is deprecated
     if f(2) { 1 } else { 0 }
 }
 
@@ -59,27 +59,76 @@ fn main() -> Void! {
     let n = viaKeep() + viaBig() + viaChain() + viaClosure()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:26:1
+   |
+26 | noalloc fn keep['a](p: &'a Point) -> &'a Point { p } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn peekBig(b: &Big) -> Int { b.a + b.q } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:42:1
+   |
+42 | noalloc fn viaKeep() -> Int { boxedKeep(3) } //~ ERROR `boxedKeep` is not `noalloc` //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:44:1
+   |
+44 | noalloc fn viaBig() -> Int { boxedBig(3) } //~ ERROR `boxedBig` is not `noalloc` //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:46:1
+   |
+46 | noalloc fn viaChain() -> Int { chained(3) } //~ ERROR `chained` is not `noalloc` //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:50:1
+   |
+50 | noalloc fn viaClosure() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:51:12
+   |
+51 |     let f: noalloc fn(Int) -> Bool = keepsBoxed //~ ERROR `keepsBoxed` is not `noalloc` //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `boxedKeep` is not `noalloc`
   --> main.kg:42:31
    |
-42 | noalloc fn viaKeep() -> Int { boxedKeep(3) } //~ ERROR `boxedKeep` is not `noalloc`
+42 | noalloc fn viaKeep() -> Int { boxedKeep(3) } //~ ERROR `boxedKeep` is not `noalloc` //~ WARNING `noalloc` is deprecated
    |                               ^^^^^^^^^^^
 
 error[E907]: `boxedBig` is not `noalloc`
   --> main.kg:44:30
    |
-44 | noalloc fn viaBig() -> Int { boxedBig(3) } //~ ERROR `boxedBig` is not `noalloc`
+44 | noalloc fn viaBig() -> Int { boxedBig(3) } //~ ERROR `boxedBig` is not `noalloc` //~ WARNING `noalloc` is deprecated
    |                              ^^^^^^^^^^
 
 error[E907]: `chained` is not `noalloc`
   --> main.kg:46:32
    |
-46 | noalloc fn viaChain() -> Int { chained(3) } //~ ERROR `chained` is not `noalloc`
+46 | noalloc fn viaChain() -> Int { chained(3) } //~ ERROR `chained` is not `noalloc` //~ WARNING `noalloc` is deprecated
    |                                ^^^^^^^^^
 
 error[E423]: `keepsBoxed` is not `noalloc` (calls `boxedKeep`)
   --> main.kg:51:38
    |
-51 |     let f: noalloc fn(Int) -> Bool = keepsBoxed //~ ERROR `keepsBoxed` is not `noalloc`
+51 |     let f: noalloc fn(Int) -> Bool = keepsBoxed //~ ERROR `keepsBoxed` is not `noalloc` //~ WARNING `noalloc` is deprecated
    |                                      ^^^^^^^^^^
 

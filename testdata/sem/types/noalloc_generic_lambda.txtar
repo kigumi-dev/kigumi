@@ -6,34 +6,69 @@ fn W[T].same(self, s: &Show) -> Bool { s is W(_) }
 
 // A lambda whose type names T but which does nothing with T at runtime carries
 // no environment, so it costs nothing to hand out.
-noalloc fn id[T: Copy](x: T) -> fn(T) -> T {
+noalloc fn id[T: Copy](x: T) -> fn(T) -> T { //~ WARNING `noalloc` is deprecated
     (y: T) => y
 }
-noalloc fn pick[T: Copy](first: Bool) -> fn(T, T) -> T {
+noalloc fn pick[T: Copy](first: Bool) -> fn(T, T) -> T { //~ WARNING `noalloc` is deprecated
     if first { (a: T, b: T) => a } else { (a: T, b: T) => b }
 }
 
 fn tests[T](s: &Show) -> Bool { W[T] { n: 0 }.same(s) }
 
 // A lambda that calls a body testing a fixed type needs no environment either.
-noalloc fn fixed[T: Copy](x: T) -> fn(T, &Show) -> T {
+noalloc fn fixed[T: Copy](x: T) -> fn(T, &Show) -> T { //~ WARNING `noalloc` is deprecated
     (y: T, s: &Show) => if tests[Int](s) { y } else { y }
 }
 
 // A lambda that tests T, or hands T to a body that does, needs T at runtime:
 // it captures the environment, and handing it out boxes it.
-noalloc fn tester[T]() -> fn(&Show) -> Bool {
+noalloc fn tester[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
     (s: &Show) => W[T] { n: 0 }.same(s) //~ ERROR boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
 }
-noalloc fn viaHelper[T]() -> fn(&Show) -> Bool {
+noalloc fn viaHelper[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
     (s: &Show) => tests[T](s) //~ ERROR boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> app/t/t.kg:8:1
+  |
+8 | noalloc fn id[T: Copy](x: T) -> fn(T) -> T { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:11:1
+   |
+11 | noalloc fn pick[T: Copy](first: Bool) -> fn(T, T) -> T { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:18:1
+   |
+18 | noalloc fn fixed[T: Copy](x: T) -> fn(T, &Show) -> T { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:24:1
+   |
+24 | noalloc fn tester[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E910]: boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
   --> app/t/t.kg:25:5
    |
 25 |     (s: &Show) => W[T] { n: 0 }.same(s) //~ ERROR boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:27:1
+   |
+27 | noalloc fn viaHelper[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E910]: boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
   --> app/t/t.kg:28:5

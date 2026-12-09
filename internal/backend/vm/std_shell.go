@@ -137,20 +137,28 @@ func (m *Machine) filterOf(f *obj, cwd string) (func(io.Reader, io.Writer) error
 	return nil, "unknown filter stage"
 }
 
+func statusCodes(statuses []int) *obj {
+	codes := mkArray(nil)
+	for _, st := range statuses {
+		codes.fields = append(codes.fields, mkInt(int64(st), 64|256))
+	}
+	return codes
+}
+
 func (m *Machine) registerShell() {
 	h := m.host
 	h["os.Host.shell"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Shell", nil) }
-	h["shell.capture"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["shell.captureAllowingFailure"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		plan, problem := m.planOf(a[0], m.machineCwd())
 		if problem != "" {
 			return m.errMsg(problem)
 		}
-		out, errOut, _, err := shell.RunWithPath(plan, m.machineCwd(), m.pathSet())
+		out, errOut, statuses, err := shell.RunWithPath(plan, m.machineCwd(), m.pathSet())
 		if err != nil {
 			return m.errMsg(err.Error())
 		}
 		captured := m.r.Types.Node(m.resultPayload(fn)).Ent
-		return m.ok(mkRecord(captured, []*obj{mkBytes(out), mkBytes(errOut)}))
+		return m.ok(mkRecord(captured, []*obj{mkBytes(out), mkBytes(errOut), statusCodes(statuses)}))
 	}
 	h["shell.run"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		plan, problem := m.planOf(a[0], m.machineCwd())
@@ -163,12 +171,8 @@ func (m *Machine) registerShell() {
 		}
 		m.writeOut(out)
 		m.writeErr(errOut)
-		codes := mkArray(nil)
-		for _, st := range statuses {
-			codes.fields = append(codes.fields, mkInt(int64(st), 64|256))
-		}
 		result := m.r.Types.Node(m.resultPayload(fn)).Ent
-		return m.ok(mkRecord(result, []*obj{codes}))
+		return m.ok(mkRecord(result, []*obj{statusCodes(statuses)}))
 	}
 	h["shell.runHere"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		plan, problem := m.planOf(a[0], m.machineCwd())
@@ -179,11 +183,7 @@ func (m *Machine) registerShell() {
 		if err != nil {
 			return m.errMsg(err.Error())
 		}
-		codes := mkArray(nil)
-		for _, st := range statuses {
-			codes.fields = append(codes.fields, mkInt(int64(st), 64|256))
-		}
 		result := m.r.Types.Node(m.resultPayload(fn)).Ent
-		return m.ok(mkRecord(result, []*obj{codes}))
+		return m.ok(mkRecord(result, []*obj{statusCodes(statuses)}))
 	}
 }

@@ -183,7 +183,7 @@ func (l *lowerer) exprRaw(n syntax.NodeID) *Expr {
 	case syntax.BorrowExpr:
 		b := v.AsBorrow()
 		out := l.node(n, Borrow)
-		out.Args, out.Mut = []*Expr{l.expr(b.Operand().ID())}, b.Flags()&syntax.FlagMut != 0
+		out.Args, out.Mut = []*Expr{l.expr(l.t.Unparen(b.Operand().ID()))}, b.Flags()&syntax.FlagMut != 0
 		return out
 	case syntax.MoveExpr:
 		return l.move(n, v.AsMove().Operand().ID())

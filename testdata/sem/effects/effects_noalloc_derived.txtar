@@ -18,25 +18,25 @@ type Listed = {
     pub items Array[Int]
 }
 
-noalloc fn sameNamed(a: &Named, b: &Named) -> Bool {
+noalloc fn sameNamed(a: &Named, b: &Named) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
-noalloc fn samePair(a: &Pair, b: &Pair) -> Bool {
+noalloc fn samePair(a: &Pair, b: &Pair) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
-noalloc fn sameTag(a: &Tag, b: &Tag) -> Bool {
+noalloc fn sameTag(a: &Tag, b: &Tag) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
 // A derived hash boxes its u64 result, so it stays allocating.
-noalloc fn hashNamed(a: &Named) -> u64 {
+noalloc fn hashNamed(a: &Named) -> u64 { //~ WARNING `noalloc` is deprecated
     hash(a) //~ ERROR `hash` is not `noalloc`
 }
 
 // An Array field is compared element by element through callbacks that allocate.
-noalloc fn sameListed(a: &Listed, b: &Listed) -> Bool {
+noalloc fn sameListed(a: &Listed, b: &Listed) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b //~ ERROR `equals` is not `noalloc`
 }
 
@@ -45,11 +45,46 @@ fn main() -> Void! {
     print "${sameNamed(&n, &n)}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:18:1
+   |
+18 | noalloc fn sameNamed(a: &Named, b: &Named) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:22:1
+   |
+22 | noalloc fn samePair(a: &Pair, b: &Pair) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:26:1
+   |
+26 | noalloc fn sameTag(a: &Tag, b: &Tag) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:31:1
+   |
+31 | noalloc fn hashNamed(a: &Named) -> u64 { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `hash` is not `noalloc`
   --> main.kg:32:5
    |
 32 |     hash(a) //~ ERROR `hash` is not `noalloc`
    |     ^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:36:1
+   |
+36 | noalloc fn sameListed(a: &Listed, b: &Listed) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `equals` is not `noalloc`
   --> main.kg:37:5

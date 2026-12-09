@@ -32,6 +32,8 @@ type checker struct {
 	edges           *[]EffectEdge
 	// locals is the current edge scope's EntLocal list for dropsAtScopeExit.
 	locals []EntityID
+	// letPattern is set while a `let` pattern declares its bindings.
+	letPattern bool
 	// consumed marks a binding or a part of one moved out before scope exit, skipped by dropsAtScopeExit.
 	consumed consumeLog
 	// branch counts enclosing code that may not run (arms, guards, short-circuit operands), where a consuming use doesn't mark consumed.

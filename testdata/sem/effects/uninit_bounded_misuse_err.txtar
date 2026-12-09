@@ -53,24 +53,24 @@ fn ignore_full(b: &mut array.BoundedArray[Int, 2]) {
 fn push_wrong(b: &mut array.BoundedArray[Int, 2]) {
     let _ = b.tryPush("x") //~ ERROR expected `Int`, found `String`
 }
-noalloc fn make_slot() {
+noalloc fn make_slot() { //~ WARNING `noalloc` is deprecated
     let _ = mem.uninit[Int]() //~ ERROR `uninit` needs the allocator
 }
 
-noalloc fn make_array() {
+noalloc fn make_array() { //~ WARNING `noalloc` is deprecated
     let _ = array.BoundedArray.new[Int, 2]() //~ ERROR `new` needs the allocator
 }
 
-noalloc fn push_pop(b: &mut array.BoundedArray[Int, 2], v: Int) -> Int {
+noalloc fn push_pop(b: &mut array.BoundedArray[Int, 2], v: Int) -> Int { //~ WARNING `noalloc` is deprecated
     _ = b.tryPush(v) //~ ERROR `tryPush` needs the allocator
     b.pop() || 0 //~ ERROR `pop` needs the allocator
 }
 
-noalloc fn read(b: &array.BoundedArray[Int, 2]) -> Int {
+noalloc fn read(b: &array.BoundedArray[Int, 2]) -> Int { //~ WARNING `noalloc` is deprecated
     (b.get(0) || 0) + b[1] //~ ERROR `get` needs the allocator //~ ERROR `index` needs the allocator
 }
 
-noalloc fn no_storage(b: &array.BoundedArray[Int, 2], s: &mut mem.Uninit[Int], owned: array.BoundedArray[Int, 2]) -> usize {
+noalloc fn no_storage(b: &array.BoundedArray[Int, 2], s: &mut mem.Uninit[Int], owned: array.BoundedArray[Int, 2]) -> usize { //~ WARNING `noalloc` is deprecated
     unsafe {
         mem.initialize(s, 4)
         mem.dropInitialized(s)
@@ -147,6 +147,13 @@ error[E400]: expected `Int`, found `String`
 53 |     let _ = b.tryPush("x") //~ ERROR expected `Int`, found `String`
    |                       ^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:55:1
+   |
+55 | noalloc fn make_slot() { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2246]: `uninit` needs the allocator, since this implementation keeps `Uninit` in heap cells
   --> main/main.kg:56:13
    |
@@ -154,12 +161,26 @@ error[E2246]: `uninit` needs the allocator, since this implementation keeps `Uni
    |             ^^^^^^^^^^^^^^^^
    = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:59:1
+   |
+59 | noalloc fn make_array() { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2246]: `new` needs the allocator, since this implementation keeps `BoundedArray` in heap cells
   --> main/main.kg:60:13
    |
 60 |     let _ = array.BoundedArray.new[Int, 2]() //~ ERROR `new` needs the allocator
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:63:1
+   |
+63 | noalloc fn push_pop(b: &mut array.BoundedArray[Int, 2], v: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E2246]: `tryPush` needs the allocator, since this implementation keeps `BoundedArray` in heap cells
   --> main/main.kg:64:9
@@ -175,6 +196,13 @@ error[E2246]: `pop` needs the allocator, since this implementation keeps `Bounde
    |     ^^^^^^
    = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:68:1
+   |
+68 | noalloc fn read(b: &array.BoundedArray[Int, 2]) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2246]: `get` needs the allocator, since this implementation keeps `BoundedArray` in heap cells
   --> main/main.kg:69:6
    |
@@ -188,4 +216,11 @@ error[E2246]: `index` needs the allocator, since this implementation keeps `Boun
 69 |     (b.get(0) || 0) + b[1] //~ ERROR `get` needs the allocator //~ ERROR `index` needs the allocator
    |                       ^^^
    = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:72:1
+   |
+72 | noalloc fn no_storage(b: &array.BoundedArray[Int, 2], s: &mut mem.Uninit[Int], owned: array.BoundedArray[Int, 2]) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

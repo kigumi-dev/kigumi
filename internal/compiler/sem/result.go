@@ -97,6 +97,8 @@ type Result struct {
 	pendingImports  []pendingImport
 	order           []PackageID
 	bodiesChecked   bool
+	letBindings     []EntityID
+	unresolvedNames map[unresolvedKey]bool
 	resolveMisses   int
 	cancelled       bool
 	declScopes      map[EntityID]ScopeID

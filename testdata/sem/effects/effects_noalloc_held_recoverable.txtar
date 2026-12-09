@@ -2,7 +2,7 @@
 mir: planned
 profile: recoverable-only
 -- src --
-noalloc fn has[T: Copy](a: &Array[T]) -> Bool {
+noalloc fn has[T: Copy](a: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
     a.last() is Some(_)
 }
 
@@ -24,6 +24,13 @@ fn main() {
     }
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:1:1
+  |
+1 | noalloc fn has[T: Copy](a: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1280]: `copied` may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
   --> main.kg:19:17
    |

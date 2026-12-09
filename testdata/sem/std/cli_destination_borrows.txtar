@@ -45,7 +45,7 @@ fn useAfter(p: &mut cli.Parser) -> Int {
 
 fn declaresAfterFinish(mut p: cli.Parser) {
     let mut n: Int = 0
-    let _outcome = p.finish()
+    let _ = p.finish()
     p.flag("n", &mut n)
 }
 -- expect --
@@ -80,8 +80,8 @@ error[E2197]: `p` was moved; it cannot be used again
    |     ^
    = help: clone it before the move, borrow it with `&`, or make the move its last use
 note: `p` is moved here
-  --> main.kg:45:20
+  --> main.kg:45:13
    |
-45 |     let _outcome = p.finish()
-   |                    ^
+45 |     let _ = p.finish()
+   |             ^
 

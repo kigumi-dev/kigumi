@@ -14,13 +14,13 @@ fn setX(p: &mut Point) {
     p.x = 5
 }
 
-noalloc fn viaReceiver() -> Int {
+noalloc fn viaReceiver() -> Int { //~ WARNING `noalloc` is deprecated
     let mut p = Point { x: 1, y: 2 }
     p.bump() //~ ERROR handing `Point` to a slot that holds a reference allocates a box for it //~ ERROR `bump` is not `noalloc`
     p.x
 }
 
-noalloc fn viaMutBorrow() -> Int {
+noalloc fn viaMutBorrow() -> Int { //~ WARNING `noalloc` is deprecated
     let mut p = Point { x: 1, y: 2 }
     setX(&mut p) //~ ERROR handing `Point` to a slot that holds a reference allocates a box for it
     p.x
@@ -30,6 +30,13 @@ fn main() -> Void! {
     let n = viaReceiver() + viaMutBorrow()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:14:1
+   |
+14 | noalloc fn viaReceiver() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `bump` is not `noalloc`
   --> main.kg:16:5
    |
@@ -42,6 +49,13 @@ error[E1610]: handing `Point` to a slot that holds a reference allocates a box f
 16 |     p.bump() //~ ERROR handing `Point` to a slot that holds a reference allocates a box for it //~ ERROR `bump` is not `noalloc`
    |     ^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:20:1
+   |
+20 | noalloc fn viaMutBorrow() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1610]: handing `Point` to a slot that holds a reference allocates a box for it
   --> main.kg:22:15

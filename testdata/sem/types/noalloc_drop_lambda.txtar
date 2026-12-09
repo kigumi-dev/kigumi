@@ -7,13 +7,20 @@ fn R[T].drop(move self) { let w: Show = W[T] { n: 0 } }
 fn makeR[T]() -> Bool { let r = R[T] { tag: 1 }; true }
 
 // A lambda that drops a value whose drop needs T captures T.
-noalloc fn byDrop[T]() -> fn(&Show) -> Bool {
+noalloc fn byDrop[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
     (s: &Show) => makeR[T]() //~ ERROR boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
 }
 fn instantiate() {
     let a = byDrop[Int]()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> app/t/t.kg:9:1
+  |
+9 | noalloc fn byDrop[T]() -> fn(&Show) -> Bool { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E910]: boxing `closure fn(&Show) -> Bool` into `fn(&Show) -> Bool` allocates
   --> app/t/t.kg:10:5
    |

@@ -3,7 +3,7 @@ mir: planned
 profile: recoverable-only
 -- src --
 interface Putter {
-    noalloc fn put(self, v: Int?) -> Int
+    noalloc fn put(self, v: Int?) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Nm = {
@@ -11,7 +11,7 @@ type Nm = {
     pub n Int
 }
 
-noalloc fn Nm.put(self, v: Int?) -> Int {
+noalloc fn Nm.put(self, v: Int?) -> Int { //~ WARNING `noalloc` is deprecated
     match v {
         Some(x) -> x + self.n
         None -> self.n
@@ -33,6 +33,20 @@ fn main() -> Void! {
     let _ = use(sink, 2)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn put(self, v: Int?) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:1
+   |
+10 | noalloc fn Nm.put(self, v: Int?) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2313]: `use` passed the recoverable-only profile as if `Int?` stayed unboxed, yet handing it to a slot that holds a reference allocates a box here that a refused allocation would end the program on; call a form that takes it unboxed, or allocate inside an `allocator` block
   --> main.kg:25:5
    |

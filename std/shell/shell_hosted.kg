@@ -35,12 +35,27 @@ type Run = {
 }
 
 /// Runs the plan and collects its stdout and stderr (`plan |> capture(sh)`);
-/// fails when a command cannot start.
+/// fails when a command cannot start or any stage exits non-zero (like `pipefail`).
 pub fn capture(plan: Plan, sh: Shell) -> Captured! {
+    let c = captureAllowingFailure(plan, sh)?
+    if failingStatus(&c.statuses) != 0 {
+        fail CaptureFailure {
+            statuses: move c.statuses
+            stdout: move c.stdout
+            stderr: move c.stderr
+        }
+    }
+    c
+}
+
+/// Like `capture`, but a non-zero exit status is returned in `statuses` instead of failing;
+/// fails only when a command cannot start.
+pub fn captureAllowingFailure(plan: Plan, sh: Shell) -> Captured! {
     let r = runPlan(&plan)?
     Captured {
         stdout: r.stdout
         stderr: r.stderr
+        statuses: move r.statuses
     }
 }
 

@@ -16,40 +16,40 @@ type Cell[T] = {
 }
 
 // Both backends compare and hash a direct record, tuple or closed ADT in place.
-noalloc fn same(a: Pt, b: Pt) -> Bool {
+noalloc fn same(a: Pt, b: Pt) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
-noalloc fn differ(a: Tag, b: Tag) -> Bool {
+noalloc fn differ(a: Tag, b: Tag) -> Bool { //~ WARNING `noalloc` is deprecated
     a != b
 }
 
-noalloc fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool {
+noalloc fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
-noalloc fn viaMethod(a: Pt, b: Pt) -> Bool {
+noalloc fn viaMethod(a: Pt, b: Pt) -> Bool { //~ WARNING `noalloc` is deprecated
     a.equals(&b)
 }
 
-noalloc fn fingerprint(a: Pt) -> u64 {
+noalloc fn fingerprint(a: Pt) -> u64 { //~ WARNING `noalloc` is deprecated
     hash(&a)
 }
 
-noalloc fn fingerprintTag(a: Tag) -> u64 {
+noalloc fn fingerprintTag(a: Tag) -> u64 { //~ WARNING `noalloc` is deprecated
     hash(&a)
 }
 
-noalloc fn viaGeneric(a: Cell[Int], b: Cell[Int]) -> Bool {
+noalloc fn viaGeneric(a: Cell[Int], b: Cell[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
 // A record holding a String is not a direct aggregate, so its equals is an ordinary call, but one that allocates nothing.
-noalloc fn named(a: Named, b: Named) -> Bool {
+noalloc fn named(a: Named, b: Named) -> Bool { //~ WARNING `noalloc` is deprecated
     a == b
 }
 
-noalloc fn borrowed(a: Pt) -> Int {
+noalloc fn borrowed(a: Pt) -> Int { //~ WARNING `noalloc` is deprecated
     size(&a)
 }
 
@@ -57,3 +57,66 @@ fn size(p: &Pt) -> Int {
     p.x
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:18:1
+   |
+18 | noalloc fn same(a: Pt, b: Pt) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:22:1
+   |
+22 | noalloc fn differ(a: Tag, b: Tag) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:26:1
+   |
+26 | noalloc fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:30:1
+   |
+30 | noalloc fn viaMethod(a: Pt, b: Pt) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:34:1
+   |
+34 | noalloc fn fingerprint(a: Pt) -> u64 { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:38:1
+   |
+38 | noalloc fn fingerprintTag(a: Tag) -> u64 { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:42:1
+   |
+42 | noalloc fn viaGeneric(a: Cell[Int], b: Cell[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:47:1
+   |
+47 | noalloc fn named(a: Named, b: Named) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/np.kg:51:1
+   |
+51 | noalloc fn borrowed(a: Pt) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+

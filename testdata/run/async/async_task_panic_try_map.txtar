@@ -21,7 +21,7 @@ fn mk(x: &Int) -> Res {
 }
 
 async fn mapBoom(a: Array[Int]) -> Int {
-    let r = a.tryMap((x: &Int) => mk(x))
+    let _ = a.tryMap((x: &Int) => mk(x))
     0
 }
 

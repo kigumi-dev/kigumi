@@ -99,7 +99,7 @@ fn main() -> Void! {
     print "${call(Point { x: 1, y: 2 }, Point { x: 1, y: 2 })} ${differ(On(1), Off)} ${viaTuple((1, true), (1, false))}"
 }
 `, "\t", "", 0))
-	if out != "" {
+	if withoutW900(out) != "" {
 		t.Fatalf("expected the comparisons and the hash to pass the build's check, got:\n%s", out)
 	}
 }

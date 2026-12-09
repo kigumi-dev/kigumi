@@ -2,26 +2,26 @@
 mir: planned
 -- src --
 interface Sz {
-    noalloc fn isEmpty(self) -> Bool
+    noalloc fn isEmpty(self) -> Bool //~ WARNING `noalloc` is deprecated
 }
 
-noalloc fn total[T: Sz](x: T) -> Bool {
+noalloc fn total[T: Sz](x: T) -> Bool { //~ WARNING `noalloc` is deprecated
     x.isEmpty()
 }
 
-noalloc fn takes(f: noalloc fn(String) -> Bool, p: String) -> Bool {
+noalloc fn takes(f: noalloc fn(String) -> Bool, p: String) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(p)
 }
 
-noalloc fn direct(p: String) -> Bool {
+noalloc fn direct(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
     total(p)
 }
 
-noalloc fn viaParam(p: String) -> Bool {
+noalloc fn viaParam(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
     takes(total[String], p) //~ ERROR binding the witnesses of `total`
 }
 
-noalloc fn viaLocal(p: String) -> Bool {
+noalloc fn viaLocal(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
     let f = total[String] //~ ERROR binding the witnesses of `total`
     f(p)
 }
@@ -30,7 +30,7 @@ fn inferred(p: String) -> Bool {
     takes(total[String], p)
 }
 
-noalloc fn callsInferred(p: String) -> Bool {
+noalloc fn callsInferred(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
     inferred(p) //~ ERROR `inferred` is not `noalloc`
 }
 
@@ -43,6 +43,48 @@ fn main() -> Void! {
     print "${direct("a")} ${viaParam("b")} ${viaLocal("c")} ${callsInferred("d")} ${plain("e")}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn isEmpty(self) -> Bool //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:5:1
+  |
+5 | noalloc fn total[T: Sz](x: T) -> Bool { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:9:1
+  |
+9 | noalloc fn takes(f: noalloc fn(String) -> Bool, p: String) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:9:21
+  |
+9 | noalloc fn takes(f: noalloc fn(String) -> Bool, p: String) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:13:1
+   |
+13 | noalloc fn direct(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:17:1
+   |
+17 | noalloc fn viaParam(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1820]: binding the witnesses of `total` into a function value allocates
   --> main.kg:18:11
    |
@@ -50,12 +92,26 @@ error[E1820]: binding the witnesses of `total` into a function value allocates
    |           ^^^^^^^^^^^^
    = help: call it directly or bind it outside the `noalloc` body
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:21:1
+   |
+21 | noalloc fn viaLocal(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1820]: binding the witnesses of `total` into a function value allocates
   --> main.kg:22:13
    |
 22 |     let f = total[String] //~ ERROR binding the witnesses of `total`
    |             ^^^^^^^^^^^^
    = help: call it directly or bind it outside the `noalloc` body
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:30:1
+   |
+30 | noalloc fn callsInferred(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `inferred` is not `noalloc`
   --> main.kg:31:5

@@ -12,7 +12,7 @@ fn needsTok() -> Int {
     tok
 }
 
-noalloc fn useClosure(b: Bundle) -> Int {
+noalloc fn useClosure(b: Bundle) -> Int { //~ WARNING `noalloc` is deprecated
     context (b) {
         let f = () => { //~ ERROR constructing `closure fn() -> Int` allocates
             needsTok()
@@ -23,6 +23,13 @@ noalloc fn useClosure(b: Bundle) -> Int {
 
 _ = useClosure(Bundle { tok: 1 })
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:1
+   |
+14 | noalloc fn useClosure(b: Bundle) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E961]: constructing `closure fn() -> Int` allocates
   --> main/main.kg:16:17
    |

@@ -6,7 +6,7 @@ type Point = {
     pub y Int
 }
 
-noalloc fn peek(p: &Point) -> Int { p.x + p.y }
+noalloc fn peek(p: &Point) -> Int { p.x + p.y } //~ WARNING `noalloc` is deprecated
 
 fn lendsOnce(i: Int) -> Int {
     let p = Point { x: i, y: 2 }
@@ -19,12 +19,12 @@ fn lendsTwice(i: Int) -> Int {
     peek(&p) + peek(q) + lendsOnce(i)
 }
 
-noalloc fn direct() -> Int { lendsOnce(3) + lendsTwice(4) }
+noalloc fn direct() -> Int { lendsOnce(3) + lendsTwice(4) } //~ WARNING `noalloc` is deprecated
 
 fn lendsOnceOk(i: Int) -> Bool { lendsOnce(i) > 0 }
 
-noalloc fn throughClosure() -> Int {
-    let f: noalloc fn(Int) -> Bool = lendsOnceOk
+noalloc fn throughClosure() -> Int { //~ WARNING `noalloc` is deprecated
+    let f: noalloc fn(Int) -> Bool = lendsOnceOk //~ WARNING `noalloc` is deprecated
     if f(2) { 1 } else { 0 }
 }
 
@@ -32,3 +32,31 @@ fn main() -> Void! {
     let n = direct() + throughClosure()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:6:1
+  |
+6 | noalloc fn peek(p: &Point) -> Int { p.x + p.y } //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:19:1
+   |
+19 | noalloc fn direct() -> Int { lendsOnce(3) + lendsTwice(4) } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:23:1
+   |
+23 | noalloc fn throughClosure() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:24:12
+   |
+24 |     let f: noalloc fn(Int) -> Bool = lendsOnceOk //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+

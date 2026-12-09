@@ -106,7 +106,7 @@ func TestCheckForEditorReportsAPlannedCopy(t *testing.T) {
 	if strings.Count(out, "error[E1700]") != 2 {
 		t.Fatalf("expected two E1700 (the copy and its caller), got:\n%s", out)
 	}
-	if want := checkAllocClaim(t, editorCopySrc); out != want {
+	if want := checkAllocClaim(t, editorCopySrc); withoutW900(out) != withoutW900(want) {
 		t.Errorf("the editor says\n%s\nbut `kigumi check` says\n%s", out, want)
 	}
 }

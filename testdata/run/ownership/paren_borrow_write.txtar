@@ -1,0 +1,60 @@
+-- src --
+type Item = {
+    pub mut value Int
+    pub mut tag Int
+}
+
+type Pair = {
+    pub mut a Item
+    pub mut b Int
+}
+
+fn incId(x: &mut Int) {
+    *x += 1
+}
+
+fn viaParam(i: &mut Item) {
+    incId(&mut (i).value)
+}
+
+fn viaDeref(i: &mut Item) {
+    incId(&mut (*i).value)
+}
+
+fn readTag(i: &Item) -> Int {
+    let r = &(i).tag
+    *r
+}
+
+let mut i = Item { value: 1, tag: 7 }
+viaParam(&mut i)
+viaDeref(&mut i)
+incId(&mut (i).value)
+print "item ${i.value} ${readTag(&i)}"
+
+let mut n = 5
+incId(&mut (n))
+incId(&mut ((n)))
+print "int ${n}"
+
+let mut p = Pair { a: Item { value: 1, tag: 0 }, b: 2 }
+incId(&mut (p.a).value)
+incId(&mut ((p.a.value)))
+incId(&mut (p.b))
+print "pair ${p.a.value} ${p.b}"
+
+let mut arr = Array.of(1, 2, 3)
+incId(&mut (arr[0]))
+incId(&mut ((arr[2])))
+print "array ${arr[0]} ${arr[1]} ${arr[2]}"
+
+let mut k = 1
+let z = &mut (k)
+z += 1
+print "let ${k}"
+-- stdout --
+item 4 7
+int 7
+pair 3 3
+array 2 2 4
+let 2

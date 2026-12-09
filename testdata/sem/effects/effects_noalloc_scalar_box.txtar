@@ -3,60 +3,88 @@ fn twice(x: Int) -> Int { x * 2 }
 
 fn even(x: Int) -> Bool { x % 2 == 0 }
 
-noalloc fn intResult(f: noalloc fn() -> Int) -> Int {
+noalloc fn intResult(f: noalloc fn() -> Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f() //~ ERROR the `Int` it returns arrives in a box
 }
 
-noalloc fn floatResult(f: noalloc fn() -> Float) -> Float {
+noalloc fn floatResult(f: noalloc fn() -> Float) -> Float { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f() //~ ERROR the `Float` it returns arrives in a box
 }
 
-noalloc fn charResult(f: noalloc fn() -> Char) -> Char {
+noalloc fn charResult(f: noalloc fn() -> Char) -> Char { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f() //~ ERROR the `Char` it returns arrives in a box
 }
 
-noalloc fn byteResult(f: noalloc fn() -> u8) -> u8 {
+noalloc fn byteResult(f: noalloc fn() -> u8) -> u8 { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f()
 }
 
 // Bool and Void boxes are immortals.
-noalloc fn boolResult(f: noalloc fn() -> Bool) -> Bool {
+noalloc fn boolResult(f: noalloc fn() -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f()
 }
 
-noalloc fn unitResult(f: noalloc fn() -> Void) {
+noalloc fn unitResult(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f()
 }
 
-noalloc fn intArgument(f: noalloc fn(Int) -> Bool, x: Int) -> Bool {
+noalloc fn intArgument(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(x)
 }
 
 // A literal argument is handed over as its immortal.
-noalloc fn literalArgument(f: noalloc fn(Int) -> Bool) -> Bool {
+noalloc fn literalArgument(f: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(7)
 }
 
-noalloc fn itemValue() -> Bool {
+noalloc fn itemValue() -> Bool { //~ WARNING `noalloc` is deprecated
     let f = twice //~ ERROR `twice` returns `Int` unboxed
-    let g: noalloc fn(Int) -> Bool = even
+    let g: noalloc fn(Int) -> Bool = even //~ WARNING `noalloc` is deprecated
     g(4)
 }
 
 fn inferred(f: fn(Int) -> Int, x: Int) -> Int { f(x) }
 
-noalloc fn callsInferred() -> Int {
+noalloc fn callsInferred() -> Int { //~ WARNING `noalloc` is deprecated
     inferred(twice, 3) //~ ERROR `inferred` is not `noalloc` //~ ERROR `twice` returns `Int` unboxed
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:5:1
+  |
+5 | noalloc fn intResult(f: noalloc fn() -> Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:5:25
+  |
+5 | noalloc fn intResult(f: noalloc fn() -> Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                         ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1841]: this call goes through a function value or an interface, so the `Int` it returns arrives in a box the callee allocates
  --> main/main.kg:6:5
   |
 6 |     f() //~ ERROR the `Int` it returns arrives in a box
   |     ^^
   = help: call the function directly, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:1
+  |
+9 | noalloc fn floatResult(f: noalloc fn() -> Float) -> Float { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:27
+  |
+9 | noalloc fn floatResult(f: noalloc fn() -> Float) -> Float { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                           ^^^^^^^
+  = help: allocation is inferred, remove the modifier
 
 error[E1841]: this call goes through a function value or an interface, so the `Float` it returns arrives in a box the callee allocates
   --> main/main.kg:10:5
@@ -65,6 +93,20 @@ error[E1841]: this call goes through a function value or an interface, so the `F
    |     ^^
    = help: call the function directly, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:13:1
+   |
+13 | noalloc fn charResult(f: noalloc fn() -> Char) -> Char { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:13:26
+   |
+13 | noalloc fn charResult(f: noalloc fn() -> Char) -> Char { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1841]: this call goes through a function value or an interface, so the `Char` it returns arrives in a box the callee allocates
   --> main/main.kg:14:5
    |
@@ -72,12 +114,103 @@ error[E1841]: this call goes through a function value or an interface, so the `C
    |     ^^
    = help: call the function directly, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:17:1
+   |
+17 | noalloc fn byteResult(f: noalloc fn() -> u8) -> u8 { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:17:26
+   |
+17 | noalloc fn byteResult(f: noalloc fn() -> u8) -> u8 { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:22:1
+   |
+22 | noalloc fn boolResult(f: noalloc fn() -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:22:26
+   |
+22 | noalloc fn boolResult(f: noalloc fn() -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:26:1
+   |
+26 | noalloc fn unitResult(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:26:26
+   |
+26 | noalloc fn unitResult(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:30:1
+   |
+30 | noalloc fn intArgument(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:30:27
+   |
+30 | noalloc fn intArgument(f: noalloc fn(Int) -> Bool, x: Int) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                           ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:35:1
+   |
+35 | noalloc fn literalArgument(f: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:35:31
+   |
+35 | noalloc fn literalArgument(f: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                               ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:39:1
+   |
+39 | noalloc fn itemValue() -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1840]: `twice` returns `Int` unboxed, so every call through this function value allocates a box for the result
   --> main/main.kg:40:13
    |
 40 |     let f = twice //~ ERROR `twice` returns `Int` unboxed
    |             ^^^^^
    = help: call `twice` directly, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:41:12
+   |
+41 |     let g: noalloc fn(Int) -> Bool = even //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:47:1
+   |
+47 | noalloc fn callsInferred() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `inferred` is not `noalloc`
   --> main/main.kg:48:5

@@ -18,7 +18,12 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		c.synth(rhs)
 		return
 	}
+	unmark := func() {}
+	if written == lhs && !op.IsCompoundAssign() {
+		unmark = c.keepUnreadOnWrite(lhs)
+	}
 	target := c.synthPlace(lhs)
+	unmark()
 	if c.rejectCtxKeyWrite(lhs, "") {
 		c.check(rhs, target)
 		return

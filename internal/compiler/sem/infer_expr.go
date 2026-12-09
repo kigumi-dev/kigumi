@@ -101,6 +101,7 @@ func (c *checker) inScript() bool {
 }
 
 func (c *checker) unresolved(n syntax.NodeID, name string) TypeID {
+	c.r.noteUnresolved(c.f, name)
 	d, ok := c.r.diagAt(c.f, n, cUnresolvedName, name)
 	if !ok {
 		return TyPoison

@@ -7,7 +7,14 @@ fn positive(i: Int) -> Bool {
 }
 
 fn main() {
-    let f: noalloc fn(Int) -> Bool = positive
+    let f: noalloc fn(Int) -> Bool = positive //~ WARNING `noalloc` is deprecated
     let b = f(2)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:6:12
+  |
+6 |     let f: noalloc fn(Int) -> Bool = positive //~ WARNING `noalloc` is deprecated
+  |            ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+

@@ -1,0 +1,22 @@
+-- src --
+fn bad() -> Int! {
+    1
+}
+
+let top = bad()
+
+fn readTop() -> Int {
+    top || 0 //~ ERROR
+}
+-- expect --
+error[E100]: undefined name `top`
+ --> main/main.kg:8:5
+  |
+8 |     top || 0 //~ ERROR
+  |     ^^^
+note: `top` is a script-local `let` of `main`; pass it as a parameter
+ --> main/main.kg:8:5
+  |
+8 |     top || 0 //~ ERROR
+  |     ^^^
+

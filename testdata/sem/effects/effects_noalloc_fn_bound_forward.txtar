@@ -8,11 +8,11 @@ fn mkn(x: Int) -> Nm { Nm { name: "b", n: x } }
 
 fn plainFn(x: Int) -> Int { mkn(x).n }
 
-noalloc fn cheap(x: Int) -> Int { x + 1 }
+noalloc fn cheap(x: Int) -> Int { x + 1 } //~ WARNING `noalloc` is deprecated
 
 pure fn spotless(x: Int) -> Int { x * 2 }
 
-noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int {
+noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(v)
 }
 
@@ -20,19 +20,19 @@ pure fn applyPure[F: Fn[pure fn(Int) -> Int]](f: F, v: Int) -> Int {
     f(v)
 }
 
-noalloc pure fn applyBoth[F: Fn[noalloc pure fn(Int) -> Int]](f: F, v: Int) -> Int {
+noalloc pure fn applyBoth[F: Fn[noalloc pure fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(v)
 }
 
-fn okNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+fn okNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ WARNING `noalloc` is deprecated
 
 fn okPure[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) }
 
-fn okBoth[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int {
+fn okBoth[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int { //~ WARNING `noalloc` is deprecated
     applyGen(g, 1) + applyPure(g, 1) + applyBoth(g, 1)
 }
 
-fn okWider[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+fn okWider[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ WARNING `noalloc` is deprecated
 
 fn badNoalloc[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ ERROR `G` cannot be used as `noalloc fn(Int) -> Int`
 
@@ -40,9 +40,9 @@ fn badPure[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G`
 
 fn badOnlyPure[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ ERROR `G` cannot be used as `noalloc fn(Int) -> Int`
 
-fn badOnlyNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+fn badOnlyNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
 
-fn badBoth[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure noalloc fn(Int) -> Int`
+fn badBoth[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure noalloc fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
 
 fn badChain[G: Fn[fn(Int) -> Int]](g: G) -> Int { okNoalloc(g) } //~ ERROR `G` cannot be used as `noalloc fn(Int) -> Int`
 
@@ -54,6 +54,62 @@ fn badItem() -> Int { okNoalloc(plainFn) } //~ ERROR `plainFn` is not `noalloc`
 
 fn badClosure() -> Int { okNoalloc((x: Int) => mkn(x).n) } //~ ERROR closure is not `noalloc`
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:10:1
+   |
+10 | noalloc fn cheap(x: Int) -> Int { x + 1 } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:1
+   |
+14 | noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:27
+   |
+14 | noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                           ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:22:1
+   |
+22 | noalloc pure fn applyBoth[F: Fn[noalloc pure fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:22:33
+   |
+22 | noalloc pure fn applyBoth[F: Fn[noalloc pure fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                 ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:26:20
+   |
+26 | fn okNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ WARNING `noalloc` is deprecated
+   |                    ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:30:17
+   |
+30 | fn okBoth[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int { //~ WARNING `noalloc` is deprecated
+   |                 ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:34:18
+   |
+34 | fn okWider[G: Fn[noalloc pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ WARNING `noalloc` is deprecated
+   |                  ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E421]: `G` cannot be used as `noalloc fn(Int) -> Int`: it is not declared `noalloc`
   --> main/main.kg:36:62
    |
@@ -72,16 +128,30 @@ error[E421]: `G` cannot be used as `noalloc fn(Int) -> Int`: it is not declared 
 40 | fn badOnlyPure[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) } //~ ERROR `G` cannot be used as `noalloc fn(Int) -> Int`
    |                                                                    ^
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:42:25
+   |
+42 | fn badOnlyNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
+   |                         ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E421]: `G` cannot be used as `pure fn(Int) -> Int`: it is not declared `pure`
   --> main/main.kg:42:75
    |
-42 | fn badOnlyNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+42 | fn badOnlyNoalloc[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
    |                                                                           ^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:44:18
+   |
+44 | fn badBoth[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure noalloc fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
+   |                  ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E421]: `G` cannot be used as `pure noalloc fn(Int) -> Int`: it is not declared `pure`
   --> main/main.kg:44:68
    |
-44 | fn badBoth[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure noalloc fn(Int) -> Int`
+44 | fn badBoth[G: Fn[noalloc fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure noalloc fn(Int) -> Int` //~ WARNING `noalloc` is deprecated
    |                                                                    ^
 
 error[E421]: `G` cannot be used as `noalloc fn(Int) -> Int`: it is not declared `noalloc`

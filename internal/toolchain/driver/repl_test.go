@@ -214,3 +214,19 @@ func TestReplShellCompositeBindingsStayRecoverable(t *testing.T) {
 		t.Fatalf("after failure: %+v %v\n%s", res, err, errOut.String())
 	}
 }
+
+func TestReplFallibleLetReadByLaterCell(t *testing.T) {
+	r, out, errOut := newTestRepl(t)
+	for _, src := range []string{"fn bad() -> Int! {\n    1\n}\n", "let r = bad()\n"} {
+		if res, err := r.Eval(src, false); err != nil || res.Status != 0 {
+			t.Fatalf("%q: %+v %v\n%s", src, res, err, errOut.String())
+		}
+	}
+	if res, err := r.Eval(`print "${r || 0}"`, false); err != nil || res.Status != 0 || out.String() != "1\n" {
+		t.Fatalf("later cell: %+v %v %q\n%s", res, err, out.String(), errOut.String())
+	}
+	res, err := r.Eval("fn unread() {\n    let q = bad()\n}\n", false)
+	if err != nil || res.Status == 0 || !strings.Contains(res.Message, "E700") {
+		t.Fatalf("a let inside a function body must stay rejected: %+v %v", res, err)
+	}
+}

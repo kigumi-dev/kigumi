@@ -6,12 +6,19 @@ type Named = {
     pub mut n Int
 }
 
-noalloc fn copyNamed(xs: &mut FixedArray[Named, 2]) {
+noalloc fn copyNamed(xs: &mut FixedArray[Named, 2]) { //~ WARNING `noalloc` is deprecated
     xs[0] = xs[1] //~ ERROR copying `Named`
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:6:1
+  |
+6 | noalloc fn copyNamed(xs: &mut FixedArray[Named, 2]) { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `Named` here allocates a box of its own for the copy
  --> main.kg:7:5
   |

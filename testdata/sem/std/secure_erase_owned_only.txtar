@@ -10,15 +10,15 @@ fn tryWipe(b: &mut Bytes) {
     _ = mem.trySecureErase(b) //~ ERROR trySecureErase
 }
 
-noalloc fn wipeArray(a: &mut Array[u8]) {
+noalloc fn wipeArray(a: &mut Array[u8]) { //~ WARNING `noalloc` is deprecated
     mem.secureErase(a)
 }
 
-noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) {
+noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) { //~ WARNING `noalloc` is deprecated
     mem.secureErase(a)
 }
 
-noalloc fn wipeBuffer(b: &mut ByteBuffer) {
+noalloc fn wipeBuffer(b: &mut ByteBuffer) { //~ WARNING `noalloc` is deprecated
     mem.secureErase(b)
 }
 -- expect --
@@ -34,4 +34,25 @@ error[E103]: package `std/mem` has no visible `trySecureErase`
   |
 9 |     _ = mem.trySecureErase(b) //~ ERROR trySecureErase
   |         ^^^^^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:12:1
+   |
+12 | noalloc fn wipeArray(a: &mut Array[u8]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:16:1
+   |
+16 | noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:20:1
+   |
+20 | noalloc fn wipeBuffer(b: &mut ByteBuffer) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

@@ -108,7 +108,7 @@ func (c *checker) letStmt(n syntax.NodeID) {
 			c.rejectFieldValue(s.Init)
 		}
 		c.info.Pats[s.Pattern] = PatInfo{Kind: PatBinding, Type: got, Borrow: borrow}
-		c.declareLocal(s.Pattern, c.t.View(s.Pattern).Tok().Text(), typ, mut)
+		c.noteLetBinding(c.declareLocal(s.Pattern, c.t.View(s.Pattern).Tok().Text(), typ, mut))
 		c.noteSliceView(c.info.Defs[s.Pattern], s.Init, borrow)
 		c.setType(s.Pattern, typ)
 		c.inheritScalarCopy(c.info.Defs[s.Pattern], s.Init)
@@ -163,7 +163,9 @@ func (c *checker) letStmt(n syntax.NodeID) {
 		return
 	}
 	c.held.patWhole = true
+	c.letPattern = true
 	pi := c.checkPatternOn(s.Pattern, s.Init, got, mut, c.scope)
+	c.letPattern = false
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
 	// A destructuring `let` materializes its initializer in a temporary and
 	// drops whatever the pattern does not bind when the statement ends.
@@ -188,7 +190,9 @@ func (c *checker) letElse(n syntax.NodeID, s letSlots, got TypeID) {
 	}
 	c.scope = saved
 	c.held.patWhole = true
+	c.letPattern = true
 	c.checkPatternOn(s.Pattern, s.Init, got, s.Flags&syntax.FlagMut != 0, c.scope)
+	c.letPattern = false
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
 	// When the pattern does not match, the whole initializer drops; the arm
 	// that does match still drops whatever the pattern leaves unbound.

@@ -2,7 +2,7 @@
 allocator: none
 -- src --
 extern(C) {
-    noalloc fn serial_putc(c: u8)
+    noalloc fn serial_putc(c: u8) //~ WARNING `noalloc` is deprecated
 }
 
 fn main() {
@@ -11,3 +11,10 @@ fn main() {
     }
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:2:5
+  |
+2 |     noalloc fn serial_putc(c: u8) //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+

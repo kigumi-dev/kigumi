@@ -3,11 +3,11 @@ mir: planned
 -- src --
 import {Box} from std/alloc
 
-noalloc fn pureCallback(b: &Box[Int]) -> Bool {
+noalloc fn pureCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     b.with((x: &Int) => x == 1)
 }
 
-noalloc fn allocatingCallback(b: &Box[Int]) -> Bool {
+noalloc fn allocatingCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     b.with((x: &Int) => { //~ ERROR closure is not `noalloc`
         let c = Box.new(x)
         true
@@ -16,6 +16,20 @@ noalloc fn allocatingCallback(b: &Box[Int]) -> Bool {
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:3:1
+  |
+3 | noalloc fn pureCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:7:1
+  |
+7 | noalloc fn allocatingCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E422]: closure is not `noalloc` (calls `new`)
  --> main.kg:8:12
   |

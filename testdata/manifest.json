@@ -14444,6 +14444,19 @@
       ]
     },
     {
+      "id": "run/paren_borrow_write",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/paren_borrow_write.txtar",
+      "mode": [
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
+    },
+    {
       "id": "run/parse_float_nul",
       "kind": "run",
       "group": "std",
@@ -15573,6 +15586,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/shell.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/shell_capture_status",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/shell_capture_status.txtar",
       "mode": [
         "vm",
         "native"
@@ -24075,6 +24099,16 @@
       ]
     },
     {
+      "id": "sem/noalloc_deprecated_warn",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/noalloc_deprecated_warn.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/noalloc_drop_lambda",
       "kind": "sem",
       "group": "types",
@@ -24290,6 +24324,16 @@
       "group": "diagnostics",
       "stage": "check",
       "path": "testdata/sem/diagnostics/panic_call_rejected.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/paren_borrow_ok",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/paren_borrow_ok.txtar",
       "mode": [
         "check"
       ]
@@ -26130,6 +26174,26 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/untyped_option_fit_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/unused_let_result_err",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/unused_let_result_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/unused_let_unresolved_use_err",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/unused_let_unresolved_use_err.txtar",
       "mode": [
         "check"
       ]

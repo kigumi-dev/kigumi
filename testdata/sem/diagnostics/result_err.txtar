@@ -44,7 +44,7 @@ fn failInt() -> Void! {
 fn unused() -> Void! {
     parse("x") //~ ERROR unused `Result[Int, ParseError]`
     _ = parse("y")
-    let r = parse("z")
+    let r = parse("z") //~ ERROR unused `Result[Int, ParseError]`
 }
 
 fn missing() -> Void! {
@@ -100,6 +100,13 @@ error[E700]: unused `Result[Int, ParseError]`
    |
 44 |     parse("x") //~ ERROR unused `Result[Int, ParseError]`
    |     ^^^^^^^^^
+   = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Result[Int, ParseError]`
+  --> lib/res.kg:46:9
+   |
+46 |     let r = parse("z") //~ ERROR unused `Result[Int, ParseError]`
+   |         ^
    = help: use `?`, `||`, or `_ =`
 
 error[E704]: `return` needs a value of type `Error`

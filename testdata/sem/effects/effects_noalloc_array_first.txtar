@@ -12,69 +12,69 @@ type Pt = {
 }
 
 // A scalar element comes back in a direct option, so first and last allocate no more than get does.
-noalloc fn firstInt(a: &Array[Int]) -> Int {
+noalloc fn firstInt(a: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
     a.first() || -1
 }
 
-noalloc fn lastByte(a: &Array[u8]) -> u8 {
+noalloc fn lastByte(a: &Array[u8]) -> u8 { //~ WARNING `noalloc` is deprecated
     a.last() || 0
 }
 
-noalloc fn getInt(a: &Array[Int]) -> Int {
+noalloc fn getInt(a: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
     a.get(0) || -1
 }
 
-noalloc fn firstStr(a: &Array[String]) -> Bool {
+noalloc fn firstStr(a: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
     a.first() is Some(_) //~ ERROR copying `String?`
 }
 
-noalloc fn lastNamed(a: &Array[Named]) -> Bool {
+noalloc fn lastNamed(a: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
     a.last() is Some(_) //~ ERROR copying `Named`
 }
 
-noalloc fn firstPt(a: &Array[Pt]) -> Bool {
+noalloc fn firstPt(a: &Array[Pt]) -> Bool { //~ WARNING `noalloc` is deprecated
     a.first() is Some(_) //~ ERROR copying `Pt`
 }
 
 // A `T: Copy` element is charged at each call; only a specialized instance hands a scalar out directly.
-noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? {
+noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
     xs.get(0)
 }
 
-noalloc fn genericFirst[T: Copy](xs: &Array[T]) -> T? {
+noalloc fn genericFirst[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
     xs.first()
 }
 
-noalloc fn genericLast[T: Copy](xs: &Array[T]) -> T? {
+noalloc fn genericLast[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
     xs.last()
 }
 
-noalloc fn genericThrough[T: Copy](xs: &Array[T]) -> T? {
+noalloc fn genericThrough[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
     genericFirst(xs)
 }
 
-noalloc fn viaInt(xs: &Array[Int]) -> Int {
+noalloc fn viaInt(xs: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
     (genericGet(xs) || 0) + (genericLast(xs) || 0) + (genericThrough(xs) || 0)
 }
 
-noalloc fn viaNamed(xs: &Array[Named]) -> Bool {
+noalloc fn viaNamed(xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
     genericFirst(xs) is Some(_) //~ ERROR copying `Named`
 }
 
-noalloc fn lastStr(xs: &Array[String]) -> Bool {
+noalloc fn lastStr(xs: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
     genericLast(xs) is Some(_) //~ ERROR copying `String?`
 }
 
-noalloc fn throughStr(xs: &Array[String]) -> Bool {
+noalloc fn throughStr(xs: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
     genericThrough(xs) is Some(_) //~ ERROR copying `String?`
 }
 
 // A call from a noalloc body is always specialized; a fn value reaches the shared body, which boxes the Option.
-noalloc fn genericAny[T: Copy](xs: &Array[T]) -> Bool {
+noalloc fn genericAny[T: Copy](xs: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
     xs.last() is Some(_)
 }
 
-noalloc fn anyInt(xs: &Array[Int]) -> Bool {
+noalloc fn anyInt(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     genericAny(xs)
 }
 
@@ -82,25 +82,25 @@ fn plainAnyInt(xs: &Array[Int]) -> Bool {
     genericAny(xs)
 }
 
-noalloc fn viaPlain(xs: &Array[Int]) -> Bool {
+noalloc fn viaPlain(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     plainAnyInt(xs)
 }
 
-noalloc fn someEq[T: Copy + Eq](xs: &Array[T]) -> Bool {
+noalloc fn someEq[T: Copy + Eq](xs: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
     xs.last() is Some(_)
 }
 
-noalloc fn someEqInt(xs: &Array[Int]) -> Bool {
+noalloc fn someEqInt(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     someEq(xs)
 }
 
 fn erasedInt(xs: &Array[Int]) -> Bool {
-    let f: noalloc fn(&Array[Int]) -> Bool = genericAny[Int] //~ ERROR `genericAny` is not `noalloc`
+    let f: noalloc fn(&Array[Int]) -> Bool = genericAny[Int] //~ ERROR `genericAny` is not `noalloc` //~ WARNING `noalloc` is deprecated
     f(xs)
 }
 
 fn erasedStr(xs: &Array[String]) -> Bool {
-    let f: noalloc fn(&Array[String]) -> String? = genericLast //~ ERROR `genericLast` is not `noalloc`
+    let f: noalloc fn(&Array[String]) -> String? = genericLast //~ ERROR `genericLast` is not `noalloc` //~ WARNING `noalloc` is deprecated
     f(xs) is Some(_)
 }
 
@@ -113,12 +113,47 @@ fn main() -> Void! {
     print "${firstInt(&a)} ${getInt(&a)}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:12:1
+   |
+12 | noalloc fn firstInt(a: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:16:1
+   |
+16 | noalloc fn lastByte(a: &Array[u8]) -> u8 { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:20:1
+   |
+20 | noalloc fn getInt(a: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:24:1
+   |
+24 | noalloc fn firstStr(a: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `String?` here allocates a box of its own for the copy
   --> main.kg:25:5
    |
 25 |     a.first() is Some(_) //~ ERROR copying `String?`
    |     ^^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn lastNamed(a: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1700]: copying `Named` here allocates a box of its own for the copy
   --> main.kg:29:5
@@ -127,12 +162,61 @@ error[E1700]: copying `Named` here allocates a box of its own for the copy
    |     ^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:32:1
+   |
+32 | noalloc fn firstPt(a: &Array[Pt]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `Pt` here allocates a box of its own for the copy
   --> main.kg:33:5
    |
 33 |     a.first() is Some(_) //~ ERROR copying `Pt`
    |     ^^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:37:1
+   |
+37 | noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:41:1
+   |
+41 | noalloc fn genericFirst[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:45:1
+   |
+45 | noalloc fn genericLast[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:49:1
+   |
+49 | noalloc fn genericThrough[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:53:1
+   |
+53 | noalloc fn viaInt(xs: &Array[Int]) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:57:1
+   |
+57 | noalloc fn viaNamed(xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1700]: copying `Named` here allocates a box of its own for the copy
   --> main.kg:58:5
@@ -141,12 +225,26 @@ error[E1700]: copying `Named` here allocates a box of its own for the copy
    |     ^^^^^^^^^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:61:1
+   |
+61 | noalloc fn lastStr(xs: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `String?` here allocates a box of its own for the copy
   --> main.kg:62:5
    |
 62 |     genericLast(xs) is Some(_) //~ ERROR copying `String?`
    |     ^^^^^^^^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:65:1
+   |
+65 | noalloc fn throughStr(xs: &Array[String]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1700]: copying `String?` here allocates a box of its own for the copy
   --> main.kg:66:5
@@ -155,15 +253,64 @@ error[E1700]: copying `String?` here allocates a box of its own for the copy
    |     ^^^^^^^^^^^^^^^^^
    = help: use the original instead of a copy, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:70:1
+   |
+70 | noalloc fn genericAny[T: Copy](xs: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:74:1
+   |
+74 | noalloc fn anyInt(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:82:1
+   |
+82 | noalloc fn viaPlain(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:86:1
+   |
+86 | noalloc fn someEq[T: Copy + Eq](xs: &Array[T]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:90:1
+   |
+90 | noalloc fn someEqInt(xs: &Array[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:95:12
+   |
+95 |     let f: noalloc fn(&Array[Int]) -> Bool = genericAny[Int] //~ ERROR `genericAny` is not `noalloc` //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E423]: `genericAny` is not `noalloc` (copies `Int?`, which allocates)
   --> main.kg:95:46
    |
-95 |     let f: noalloc fn(&Array[Int]) -> Bool = genericAny[Int] //~ ERROR `genericAny` is not `noalloc`
+95 |     let f: noalloc fn(&Array[Int]) -> Bool = genericAny[Int] //~ ERROR `genericAny` is not `noalloc` //~ WARNING `noalloc` is deprecated
    |                                              ^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> main.kg:100:12
+    |
+100 |     let f: noalloc fn(&Array[String]) -> String? = genericLast //~ ERROR `genericLast` is not `noalloc` //~ WARNING `noalloc` is deprecated
+    |            ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E423]: `genericLast` is not `noalloc` (copies `String?`, which allocates)
    --> main.kg:100:52
     |
-100 |     let f: noalloc fn(&Array[String]) -> String? = genericLast //~ ERROR `genericLast` is not `noalloc`
+100 |     let f: noalloc fn(&Array[String]) -> String? = genericLast //~ ERROR `genericLast` is not `noalloc` //~ WARNING `noalloc` is deprecated
     |                                                    ^^^^^^^^^^^
 

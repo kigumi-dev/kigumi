@@ -24,7 +24,7 @@ func TestRecoverableOnlyRejectsFatalConvenience(t *testing.T) {
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Array.push must be rejected under recoverable-only:\n%s", bad.Render())
 	}
-	good := checkRecoverableOnly(t, "let mut xs = Array.tryEmpty[Int]().unwrap()\nlet r = xs.tryPush(1)\n")
+	good := checkRecoverableOnly(t, "let mut xs = Array.tryEmpty[Int]().unwrap()\nlet _ = xs.tryPush(1)\n")
 	if good.HasErrors() {
 		t.Fatalf("Array.tryPush must pass under recoverable-only:\n%s", good.Render())
 	}
@@ -36,7 +36,7 @@ func TestRecoverableOnlyRejectsSharedNew(t *testing.T) {
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Shared.new must be rejected under recoverable-only:\n%s", bad.Render())
 	}
-	good := checkRecoverableOnly(t, "import {Shared} from std/alloc\n\nlet c = Shared.tryNew(1)\n")
+	good := checkRecoverableOnly(t, "import {Shared} from std/alloc\n\nlet _ = Shared.tryNew(1)\n")
 	if good.HasErrors() {
 		t.Fatalf("Shared.tryNew must pass under recoverable-only:\n%s", good.Render())
 	}
@@ -47,7 +47,7 @@ func TestRecoverableOnlyRejectsBoxNew(t *testing.T) {
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Box.new must be rejected under recoverable-only:\n%s", bad.Render())
 	}
-	good := checkRecoverableOnly(t, "import {Box} from std/alloc\n\nlet c = Box.tryNew(1)\n")
+	good := checkRecoverableOnly(t, "import {Box} from std/alloc\n\nlet _ = Box.tryNew(1)\n")
 	if good.HasErrors() {
 		t.Fatalf("Box.tryNew must pass under recoverable-only:\n%s", good.Render())
 	}
@@ -80,7 +80,7 @@ func TestRecoverableOnlyRejectsCompilerGeneratedAlloc(t *testing.T) {
 }
 
 func TestRecoverableOnlyAcceptsADirectVariant(t *testing.T) {
-	ok := checkRecoverableOnly(t, "type Tick = Up(n: Int) | Flat\n\nfn pick(n: Int) -> Tick { if n > 0 { Up(n) } else { Flat } }\n\nlet r: Result[Int, Int] = Ok(if pick(1) is Up(v) { v } else { 0 })\nlet s = Some(2)\nlet n = s || 0\n")
+	ok := checkRecoverableOnly(t, "type Tick = Up(n: Int) | Flat\n\nfn pick(n: Int) -> Tick { if n > 0 { Up(n) } else { Flat } }\n\nlet _: Result[Int, Int] = Ok(if pick(1) is Up(v) { v } else { 0 })\nlet s = Some(2)\nlet n = s || 0\n")
 	if ok.HasErrors() {
 		t.Fatalf("a direct variant must pass under recoverable-only:\n%s", ok.Render())
 	}
@@ -93,7 +93,7 @@ func TestRecoverableOnlyAcceptsADirectVariant(t *testing.T) {
 // TestRecoverableOnlyJudgesMapKeyImpl runs sem alone: a planned build of Map.trySet with a derived record key stops in MIR.
 func TestRecoverableOnlyJudgesMapKeyImpl(t *testing.T) {
 	src := "import map from std/map\n\ntype Id = { pub n Int }\n\npure fn Id.hash(self) -> u64 {\n    let s = \"${self.n}\"\n    1\n}\n\n" +
-		"if map.tryEmpty[Id, Int]() is Ok(m0) {\n    let mut m = m0\n    let r = m.trySet(Id { n: 1 }, 2)\n}\n"
+		"if map.tryEmpty[Id, Int]() is Ok(m0) {\n    let mut m = m0\n    let _ = m.trySet(Id { n: 1 }, 2)\n}\n"
 	bad := checkRecoverableOnly(t, src)
 	if want := "`trySet`, which calls `Id.hash` as `Hash.hash`"; !strings.Contains(bad.Render(), want) {
 		t.Fatalf("an allocating key hash must be named through Map.trySet, want %q:\n%s", want, bad.Render())

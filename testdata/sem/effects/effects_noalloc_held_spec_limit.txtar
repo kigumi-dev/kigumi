@@ -20,10 +20,17 @@ fn g14[T](n: Int) -> Int { n }
 // The same fan-out from plain code stays under the ordinary budget with a warning.
 fn plain(n: Int) -> Int { g0[(u8, u8)](n) } //~ WARNING would bring in more than 256 instantiations
 
-noalloc fn run(n: Int) -> Int { g0[Int](n) }
+noalloc fn run(n: Int) -> Int { g0[Int](n) } //~ WARNING `noalloc` is deprecated
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:20:1
+   |
+20 | noalloc fn run(n: Int) -> Int { g0[Int](n) } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 warning[W1711]: calling `g0` with `Tuple2[u8,u8]` would bring in more than 256 instantiations, so the calls past that stay on their shared bodies and box the values they pass; pass fewer distinct type arguments down the calls, or hold the values in an interface or an `alloc.Shared`
   --> main.kg:18:27
    |

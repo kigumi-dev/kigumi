@@ -24,7 +24,7 @@ fn use(files: fs.Files, p: fs.Path) {
         _ = files.remove(p)
         x
     }
-    let g: noalloc fn(Int) -> String = (x) => "${x}" //~ ERROR closure is not `noalloc` (allocates)
+    let g: noalloc fn(Int) -> String = (x) => "${x}" //~ ERROR closure is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
     let h: pure fn(Int) -> Int = double
     let i: pure fn(Int) -> Int = impureDouble //~ ERROR `impureDouble` is not `pure` (contains `unsafe`)
     let mut n = 0
@@ -58,10 +58,17 @@ error[E422]: closure is not `pure` (calls `remove`)
 22 |     let f: pure fn(Int) -> Int = (x) => { //~ ERROR closure is not `pure` (calls `remove`)
    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/cl.kg:26:12
+   |
+26 |     let g: noalloc fn(Int) -> String = (x) => "${x}" //~ ERROR closure is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E422]: closure is not `noalloc` (allocates)
   --> lib/cl.kg:26:40
    |
-26 |     let g: noalloc fn(Int) -> String = (x) => "${x}" //~ ERROR closure is not `noalloc` (allocates)
+26 |     let g: noalloc fn(Int) -> String = (x) => "${x}" //~ ERROR closure is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
    |                                        ^^^^^^^^^^^^^
 
 error[E423]: `impureDouble` is not `pure` (contains `unsafe`)

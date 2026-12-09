@@ -28,7 +28,7 @@ There are no `_test.kg` blocks; the run plus `expect.txt` is the check.
 success path, `defer(fail)` firing only on the failing path, a partial move
 followed by a field reinitialization, two disjoint `&mut` field borrows and a
 read-only slice, `Box` use/move-out, `Shared`/`Weak` upgrade and a reference
-cycle broken by `Weak`, a `noalloc` function and a `pure?` field holding both
+cycle broken by `Weak`, an allocation-free function (no modifier needed) and a `pure?` field holding both
 pure and printing callbacks, nested arena scopes with reset/close, and
 `FixedArray`/`BoundedArray` stack storage.
 

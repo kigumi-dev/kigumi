@@ -11,7 +11,7 @@ fn render(n: Note) -> String! {
     json.encode(n)
 }
 
-let r = render(Note { text: 1 })
+let _ = render(Note { text: 1 })
 -- expect --
 error[E1430]: `Note`'s `Encode` derive generator failed: derive.json.encode on main#type:Note: `json.omitNone` on field `text` needs an Option type
  --> main/main.kg:3:1

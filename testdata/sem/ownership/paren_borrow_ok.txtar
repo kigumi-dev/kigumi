@@ -1,0 +1,27 @@
+-- lib/paren.kg --
+type Item = {
+    pub mut value Int
+    pub mut tag Int
+}
+
+fn incId(x: &mut Int) {
+    *x += 1
+}
+
+fn parenField(i: &mut Item) {
+    incId(&mut (i).value)
+}
+
+fn parenWhole(n: Int, xs: Array[Int]) {
+    let mut a = n
+    incId(&mut (a))
+    incId(&mut ((a)))
+    let mut ys = xs
+    incId(&mut (ys[0]))
+}
+
+fn parenRead(i: &Item) -> Int {
+    let r = &(i).tag //~ TYPE r : &Int
+    *r
+}
+-- expect --

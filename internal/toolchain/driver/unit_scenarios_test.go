@@ -23,6 +23,7 @@ func runScenario(t *testing.T, app string, steps []scenarioStep) {
 		writeGraph(t, root, files)
 		m, got, _ := unitCheck(t, root, cache, "cmd/app/main.kg")
 		whole, _ := wholeCheck(t, root, "cmd/app/main.kg")
+		got, whole = withoutW900(got), withoutW900(whole)
 		if got != whole {
 			t.Fatalf("step %d: unit check differs from the whole check\n--- unit\n%s--- whole\n%s", i, got, whole)
 		}
@@ -45,7 +46,8 @@ func TestUnitCrossPackageNoallocFlips(t *testing.T) {
 	allocating := "pub fn size(x: Int) -> Int {\n    let s = \"${x}\"\n    s.len()\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: pure},
-		{lib: pureToo, replayed: []string{"cmd/app"}},
+		// The deprecated `noalloc` spelling warns, and a warning is re-reported each run instead of replayed.
+		{lib: pureToo},
 		{lib: allocating, want: "error["},
 		{lib: pure},
 		{lib: allocating, want: "error["},

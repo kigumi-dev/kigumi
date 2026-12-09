@@ -15,80 +15,192 @@ type Spot = {
 
 // Some and Ok a coercion adds build the wrapper like a constructor call, in the frame:
 // an Option or Result keeps a String or a boxed record inline as the reference it already is.
-noalloc fn wrapDirect(t: Tick, n: Int) -> Result[Tick?, Int] {
+noalloc fn wrapDirect(t: Tick, n: Int) -> Result[Tick?, Int] { //~ WARNING `noalloc` is deprecated
     if n > 0 { return t }
     Ok(None)
 }
 
-noalloc fn wrapCounted(s: String) -> String? {
+noalloc fn wrapCounted(s: String) -> String? { //~ WARNING `noalloc` is deprecated
     s
 }
 
-noalloc fn wrapBesideCounted(t: Tick) -> Result[Tick, String] {
+noalloc fn wrapBesideCounted(t: Tick) -> Result[Tick, String] { //~ WARNING `noalloc` is deprecated
     t
 }
 
 // Any other sum type with a reference payload is still a box.
-noalloc fn wrapIntoABox(s: String) -> Held {
+noalloc fn wrapIntoABox(s: String) -> Held { //~ WARNING `noalloc` is deprecated
     Held.Has(s) //~ ERROR constructing `Held` allocates
 }
 
 // `fail` and a `?` that cannot hand its operand on build an Err the same way.
-noalloc fn failDirect(n: Int) -> Result[Int, Tick] {
+noalloc fn failDirect(n: Int) -> Result[Int, Tick] { //~ WARNING `noalloc` is deprecated
     if n > 0 { fail Up(n) }
     Ok(n)
 }
 
-noalloc fn failCounted(n: Int) -> Result[String, Tick] {
+noalloc fn failCounted(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
     fail Up(n)
 }
 
-noalloc fn rethrowDirect(r: Result[Int, Tick]) -> Result[Bool, Tick] {
+noalloc fn rethrowDirect(r: Result[Int, Tick]) -> Result[Bool, Tick] { //~ WARNING `noalloc` is deprecated
     let v = r?
     Ok(v > 0)
 }
 
-noalloc fn rethrowCounted(r: Result[Int, Tick], s: Result[String, Tick]) -> Result[String, Tick] {
+noalloc fn rethrowCounted(r: Result[Int, Tick], s: Result[String, Tick]) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
     let v = r?
     s
 }
 
 // An optional member read builds the Option it yields.
-noalloc fn optDirect(o: Spot?) -> Int? {
+noalloc fn optDirect(o: Spot?) -> Int? { //~ WARNING `noalloc` is deprecated
     o?.y
 }
 
-noalloc fn optCounted(o: Named?) -> String? {
+noalloc fn optCounted(o: Named?) -> String? { //~ WARNING `noalloc` is deprecated
     o?.name
 }
 
 // A wrapper around a fixed value is one immortal shared by every site.
-noalloc fn fixedOk() -> Void! {
+noalloc fn fixedOk() -> Void! { //~ WARNING `noalloc` is deprecated
     Ok(())
 }
 
-noalloc fn fixedTail() -> Void! {}
+noalloc fn fixedTail() -> Void! {} //~ WARNING `noalloc` is deprecated
 
-noalloc fn fixedLiteral() -> String? {
+noalloc fn fixedLiteral() -> String? { //~ WARNING `noalloc` is deprecated
     "lit"
 }
 
-noalloc fn fixedNullary() -> Result[String, Tick] {
+noalloc fn fixedNullary() -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
     Err(Flat)
 }
 
-noalloc fn notFixed(n: Int) -> Result[String, Tick] {
+noalloc fn notFixed(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
     Err(Up(n))
 }
 
-noalloc fn fixedFail(n: Int) -> Result[String, Tick] {
+noalloc fn fixedFail(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
     if n > 0 { fail Flat }
     Ok("ok")
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:17:1
+   |
+17 | noalloc fn wrapDirect(t: Tick, n: Int) -> Result[Tick?, Int] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:22:1
+   |
+22 | noalloc fn wrapCounted(s: String) -> String? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:26:1
+   |
+26 | noalloc fn wrapBesideCounted(t: Tick) -> Result[Tick, String] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:31:1
+   |
+31 | noalloc fn wrapIntoABox(s: String) -> Held { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E961]: constructing `Held` allocates
   --> lib/na.kg:32:5
    |
 32 |     Held.Has(s) //~ ERROR constructing `Held` allocates
    |     ^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:36:1
+   |
+36 | noalloc fn failDirect(n: Int) -> Result[Int, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:41:1
+   |
+41 | noalloc fn failCounted(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:45:1
+   |
+45 | noalloc fn rethrowDirect(r: Result[Int, Tick]) -> Result[Bool, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:50:1
+   |
+50 | noalloc fn rethrowCounted(r: Result[Int, Tick], s: Result[String, Tick]) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:56:1
+   |
+56 | noalloc fn optDirect(o: Spot?) -> Int? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:60:1
+   |
+60 | noalloc fn optCounted(o: Named?) -> String? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:65:1
+   |
+65 | noalloc fn fixedOk() -> Void! { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:69:1
+   |
+69 | noalloc fn fixedTail() -> Void! {} //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:71:1
+   |
+71 | noalloc fn fixedLiteral() -> String? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:75:1
+   |
+75 | noalloc fn fixedNullary() -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:79:1
+   |
+79 | noalloc fn notFixed(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:83:1
+   |
+83 | noalloc fn fixedFail(n: Int) -> Result[String, Tick] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

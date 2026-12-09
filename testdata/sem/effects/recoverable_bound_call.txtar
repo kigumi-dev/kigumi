@@ -137,7 +137,7 @@ export(C) {
     pub fn lib_set(n: i64) -> i64 {
         if map.tryEmpty[Key, Int]() is Ok(m0) {
             let mut m = m0
-            let r = m.trySet(Key { n: 1 }, 2) //~ ERROR `trySet`, which calls `Key.equals` as `Eq.equals`
+            let _ = m.trySet(Key { n: 1 }, 2) //~ ERROR `trySet`, which calls `Key.equals` as `Eq.equals`
         }
         n
     }
@@ -170,7 +170,7 @@ export(C) {
         if map.tryEmpty[Array[Int], Int]() is Ok(m0) {
             if Array.tryWithCapacity[Int](1) is Ok(a) {
                 let mut m = m0
-                let r = m.trySet(a, 1) //~ ERROR `trySet`, which calls `Array.equals` as `Eq.equals`
+                let _ = m.trySet(a, 1) //~ ERROR `trySet`, which calls `Array.equals` as `Eq.equals`
             }
         }
         n
@@ -229,7 +229,7 @@ error[E1280]: `run`, which calls `Putter.put` on an interface value, may termina
 error[E1280]: `trySet`, which calls `Key.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:136:21
     |
-136 |             let r = m.trySet(Key { n: 1 }, 2) //~ ERROR `trySet`, which calls `Key.equals` as `Eq.equals`
+136 |             let _ = m.trySet(Key { n: 1 }, 2) //~ ERROR `trySet`, which calls `Key.equals` as `Eq.equals`
     |                     ^^^^^^^^^^^^^^^^^^^^^^^^
     = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.equals` instead
 
@@ -264,7 +264,7 @@ error[E1280]: `hashed`, whose call to `digest` runs `Key.hash` as `Hash.hash`, m
 error[E1280]: `trySet`, which calls `Array.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:169:25
     |
-169 |                 let r = m.trySet(a, 1) //~ ERROR `trySet`, which calls `Array.equals` as `Eq.equals`
+169 |                 let _ = m.trySet(a, 1) //~ ERROR `trySet`, which calls `Array.equals` as `Eq.equals`
     |                         ^^^^^^^^^^^^^
     = help: use a type argument whose `equals` is `noalloc` or only uses the fallible (`try`-prefixed) forms instead
 

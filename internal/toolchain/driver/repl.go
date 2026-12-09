@@ -240,11 +240,11 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 	if err != nil {
 		return EvalResult{}, err
 	}
-	if res.HasErrors() {
+	letEnts, _, _ := generatedCellLocals(m, res, tree, cellName)
+	if res.HasErrors() && !onlySessionLetsUnused(res, tree, letEnts) {
 		r.setLastStatus(1)
 		return EvalResult{Message: r.renderDiags(res, tree, cell, chunksTry), Status: 1}, nil
 	}
-	letEnts, _, _ := generatedCellLocals(m, res, tree, cellName)
 	for _, let := range cell.lets {
 		if strings.HasPrefix(let.name, "__repl_") {
 			continue

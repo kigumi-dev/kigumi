@@ -20,7 +20,7 @@ fn nothing() -> Int? {
 // The Option stays in the frame, so the sweep drops it in place.
 fn hold(n: Int) -> Int {
     let w: Wrap? = Some(Wrap { r: Res { id: n } })
-    let label: Result[String, Int] = Ok("label ${n}")
+    let _: Result[String, Int] = Ok("label ${n}")
     let _z = nothing().expect("boom ${n}")
     match w {
         Some(x) -> x.r.id

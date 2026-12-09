@@ -7,32 +7,32 @@ type Point = {
 }
 
 interface Maker {
-    noalloc fn make(self, i: Int) -> Point
-    noalloc fn take(self, p: Point) -> Int
+    noalloc fn make(self, i: Int) -> Point //~ WARNING `noalloc` is deprecated
+    noalloc fn take(self, p: Point) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Pm = {
     pub k Int
 }
 
-noalloc fn Pm.make(self, i: Int) -> Point { Point { x: i, y: self.k } }
+noalloc fn Pm.make(self, i: Int) -> Point { Point { x: i, y: self.k } } //~ WARNING `noalloc` is deprecated
 
-noalloc fn Pm.take(self, p: Point) -> Int { p.x + self.k }
+noalloc fn Pm.take(self, p: Point) -> Int { p.x + self.k } //~ WARNING `noalloc` is deprecated
 
 type Named = {
     pub name String
 }
 
-noalloc fn Named.make(self, i: Int) -> Point { Point { x: i, y: 0 } }
+noalloc fn Named.make(self, i: Int) -> Point { Point { x: i, y: 0 } } //~ WARNING `noalloc` is deprecated
 
-noalloc fn Named.take(self, p: Point) -> Int { p.y }
+noalloc fn Named.take(self, p: Point) -> Int { p.y } //~ WARNING `noalloc` is deprecated
 
 // A specialized instance calls the witness directly; only the shared body a boxed type runs boxes.
-noalloc fn viaWitness[T: Maker](m: &T, p: Point) -> Int {
+noalloc fn viaWitness[T: Maker](m: &T, p: Point) -> Int { //~ WARNING `noalloc` is deprecated
     m.make(1).y + m.take(p) //~ ERROR `viaWitness` is declared `noalloc`, and the `Point` this call returns //~ ERROR `viaWitness` is declared `noalloc`, and handing `Point`
 }
 
-noalloc fn onlyDirect[T: Maker](m: &T, p: Point) -> Int {
+noalloc fn onlyDirect[T: Maker](m: &T, p: Point) -> Int { //~ WARNING `noalloc` is deprecated
     m.make(1).y + m.take(p)
 }
 
@@ -48,6 +48,62 @@ fn main() -> Void! {
     print "${viaWitness(&pm, p)} ${viaWitness(&nm, p)} ${onlyDirect(&pm, p)} ${inferred(&pm, p)}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:7:5
+  |
+7 |     noalloc fn make(self, i: Int) -> Point //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:8:5
+  |
+8 |     noalloc fn take(self, p: Point) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:15:1
+   |
+15 | noalloc fn Pm.make(self, i: Int) -> Point { Point { x: i, y: self.k } } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:17:1
+   |
+17 | noalloc fn Pm.take(self, p: Point) -> Int { p.x + self.k } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:23:1
+   |
+23 | noalloc fn Named.make(self, i: Int) -> Point { Point { x: i, y: 0 } } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:25:1
+   |
+25 | noalloc fn Named.take(self, p: Point) -> Int { p.y } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn viaWitness[T: Maker](m: &T, p: Point) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:32:1
+   |
+32 | noalloc fn onlyDirect[T: Maker](m: &T, p: Point) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1570]: `viaWitness` is declared `noalloc`, and handing `Point` to a slot that holds a reference allocates a box for it here; pass it by reference, or drop the declaration
   --> main.kg:29:19
    |

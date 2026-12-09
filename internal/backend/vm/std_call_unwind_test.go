@@ -41,7 +41,7 @@ const (
 )
 
 func stdCallLeakSrc(setup, call string) string {
-	return fmt.Sprintf("%s%s    let r = %s\n    0\n%s", stdCallLeakHead, setup, call, stdCallLeakTail)
+	return fmt.Sprintf("%s%s    let _ = %s\n    0\n%s", stdCallLeakHead, setup, call, stdCallLeakTail)
 }
 
 // The panic itself leaves a fixed set of objects, so a call that adds any is leaking.

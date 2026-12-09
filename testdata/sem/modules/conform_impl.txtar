@@ -4,7 +4,7 @@ pub interface Display {
 }
 
 pub interface Identified {
-    pure noalloc fn idValue(self) -> Int
+    pure noalloc fn idValue(self) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 @impl(Display, Identified)
@@ -16,7 +16,7 @@ pub fn User.display(self) -> String {
     ""
 }
 
-pub pure noalloc fn User.idValue(self) -> Int {
+pub pure noalloc fn User.idValue(self) -> Int { //~ WARNING `noalloc` is deprecated
     self.id
 }
 
@@ -98,6 +98,20 @@ pub fn Twice.display(self) -> String {
     ""
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> app/c/c.kg:6:10
+  |
+6 |     pure noalloc fn idValue(self) -> Int //~ WARNING `noalloc` is deprecated
+  |          ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> app/c/c.kg:18:10
+   |
+18 | pub pure noalloc fn User.idValue(self) -> Int { //~ WARNING `noalloc` is deprecated
+   |          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E304]: `Report` does not implement `Display`: missing `fn display(self) -> String`
   --> app/c/c.kg:22:7
    |

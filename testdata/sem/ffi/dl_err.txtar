@@ -8,7 +8,7 @@ fn use(lib: dl.Library, s: dl.Symbol[Twice], bad: dl.Symbol[i32]) -> i32 {
     let b = unsafe { s.call("x") } //~ ERROR expected `i32`, found `String`
     let c = unsafe { bad.call(1) } //~ ERROR `i32` is not a C function pointer type
     let d = unsafe { s.call() } //~ ERROR `call` expects 1 argument, 0 given
-    let e: dl.Symbol[String]! = lib.get("y") //~ ERROR `String` is not a C function pointer type
+    let _: dl.Symbol[String]! = lib.get("y") //~ ERROR `String` is not a C function pointer type
     a + b + c + d
 }
 
@@ -47,7 +47,7 @@ error[E501]: `call` expects 1 argument, 0 given
 error[E931]: `String` is not a C function pointer type
   --> app/t/t.kg:10:33
    |
-10 |     let e: dl.Symbol[String]! = lib.get("y") //~ ERROR `String` is not a C function pointer type
+10 |     let _: dl.Symbol[String]! = lib.get("y") //~ ERROR `String` is not a C function pointer type
    |                                 ^^^^^^^^^^^
    = help: `dl.Symbol` needs `extern(C) fn(...) -> R`
 

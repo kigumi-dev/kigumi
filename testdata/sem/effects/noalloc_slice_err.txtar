@@ -7,6 +7,13 @@ noalloc fn f(a: &Array[Int]) -> Array[Int] {
 
 fn main() {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:1:1
+  |
+1 | noalloc fn f(a: &Array[Int]) -> Array[Int] {
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E907]: `slice` is not `noalloc`
  --> main.kg:2:5
   |

@@ -38,7 +38,8 @@ func editorReportsABox(t *testing.T, lazyStd bool) {
 			last = p
 		}
 	}
-	if last == nil || len(last.Diagnostics) != 1 || last.Diagnostics[0].Code != protocol.String("E1570") || last.Diagnostics[0].Range.Start.Line != 9 {
+	errs := errorsOf(last)
+	if len(errs) != 1 || errs[0].Code != protocol.String("E1570") || errs[0].Range.Start.Line != 9 {
 		t.Fatalf("want one E1570 at `keep(&p)`, got %+v", last)
 	}
 	syms, _ := s.DocumentSymbol(ctx, &protocol.DocumentSymbolParams{TextDocument: protocol.TextDocumentIdentifier{URI: doc}})

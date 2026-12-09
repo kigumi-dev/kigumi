@@ -1,0 +1,41 @@
+-- src --
+import shell from std/shell
+
+let sh = host.shell()
+let ok = ($"printf out" |> shell.capture(sh))?
+print "ok ${String.fromBytes(ok.stdout) || "?"} ${ok.statuses[0]}"
+match $"sh -c 'printf seen; exit 3'" |> shell.capture(sh) {
+    Ok(_) -> print "capture ok"
+    Err(e) -> {
+        print "capture ${e.message()}"
+    }
+}
+let bad = ($"sh -c 'printf seen; exit 3'" |> shell.captureAllowingFailure(sh))?
+print "stdout ${String.fromBytes(bad.stdout) || "?"}"
+print "status ${bad.statuses[0]}"
+match bad.check() {
+    Ok(_) -> print "check ok"
+    Err(e) -> print "check ${e.message()}"
+}
+let piped = ($"echo a | sh -c 'cat >/dev/null; exit 5'" |> shell.captureAllowingFailure(sh))?
+print "pipe ${piped.statuses[0]} ${piped.statuses[1]}"
+match $"sh -c 'exit 4' | cat" |> shell.capture(sh) {
+    Ok(_) -> print "middle ok"
+    Err(e) -> print "middle ${e.message()}"
+}
+let early = ($"sh -c 'exit 4' | cat" |> shell.captureAllowingFailure(sh))?
+print "early ${early.statuses[0]} ${early.statuses[1]}"
+match $"sh -c 'yes a | head -n 3000; exit 1'" |> shell.capture(sh) {
+    Ok(_) -> print "big ok"
+    Err(e) -> print "big ${e.message().len() < 4300} ${e.message().contains("1904 more bytes")}"
+}
+-- stdout --
+ok out 0
+capture command exited with status 3 (statuses 3); use captureAllowingFailure to inspect the status; stdout so far: seen
+stdout seen
+status 3
+check command exited with status 3
+pipe 0 5
+middle command exited with status 4 (statuses 4 0); use captureAllowingFailure to inspect the status; stdout so far: 
+early 4 0
+big true true

@@ -1,0 +1,42 @@
+-- src --
+noalloc fn declared() -> Int { //~ WARNING `noalloc` is deprecated
+    1
+}
+
+pure noalloc fn declaredPure() -> Int { //~ WARNING `noalloc` is deprecated
+    2
+}
+
+fn takes(f: noalloc fn() -> Int) -> Int { //~ WARNING `noalloc` is deprecated
+    f()
+}
+
+fn inferred() -> Int {
+    3
+}
+
+fn usesBoth() -> Int {
+    takes(inferred) + declared() + declaredPure()
+}
+-- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:1:1
+  |
+1 | noalloc fn declared() -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:5:6
+  |
+5 | pure noalloc fn declaredPure() -> Int { //~ WARNING `noalloc` is deprecated
+  |      ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:13
+  |
+9 | fn takes(f: noalloc fn() -> Int) -> Int { //~ WARNING `noalloc` is deprecated
+  |             ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+

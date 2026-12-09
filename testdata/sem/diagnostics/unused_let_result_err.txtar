@@ -1,0 +1,122 @@
+-- lib/unused.kg --
+fn bad() -> Int! {
+    1
+}
+
+
+fn unusedLet() -> Void! {
+    let r = bad() //~ ERROR unused `Int!`
+}
+
+fn usedWithTry() -> Void! {
+    let r = bad()
+    let v = r?
+}
+
+fn usedInMatch() -> Int {
+    let r = bad()
+    match r {
+        Ok(v) -> v,
+        Err(_) -> 0,
+    }
+}
+
+fn passedOn() -> Int! {
+    let r = bad()
+    r
+}
+
+fn explicitDiscard() {
+    let _ = bad()
+}
+
+fn tupleDestructure() {
+    let (a, n) = (bad(), 1) //~ ERROR unused `Int!`
+}
+
+fn shadowed() -> Void! {
+    let r = bad() //~ ERROR unused `Int!`
+    {
+        let r = bad()
+        let v = r?
+    }
+}
+
+fn inClosure() {
+    let f = () => {
+        let r = bad() //~ ERROR unused `Int!`
+    }
+    _ = f()
+}
+
+fn capturedByClosure() -> Void! {
+    let r = bad()
+    let f = () => {
+        match r {
+            Ok(v) -> v,
+            Err(_) -> 0,
+        }
+    }
+    let v = f()
+}
+
+fn assignOnly() {
+    let mut r = bad() //~ ERROR unused `Int!`
+    r = bad()
+}
+
+fn underscoreName() {
+    let _r = bad() //~ ERROR unused `Int!`
+}
+
+fn assignThenRead() -> Int {
+    let mut r = bad()
+    r = bad()
+    match r {
+        Ok(v) -> v,
+        Err(_) -> 0,
+    }
+}
+-- expect --
+error[E700]: unused `Int!`
+ --> lib/unused.kg:7:9
+  |
+7 |     let r = bad() //~ ERROR unused `Int!`
+  |         ^
+  = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Int!`
+  --> lib/unused.kg:33:10
+   |
+33 |     let (a, n) = (bad(), 1) //~ ERROR unused `Int!`
+   |          ^
+   = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Int!`
+  --> lib/unused.kg:37:9
+   |
+37 |     let r = bad() //~ ERROR unused `Int!`
+   |         ^
+   = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Int!`
+  --> lib/unused.kg:46:13
+   |
+46 |         let r = bad() //~ ERROR unused `Int!`
+   |             ^
+   = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Int!`
+  --> lib/unused.kg:63:13
+   |
+63 |     let mut r = bad() //~ ERROR unused `Int!`
+   |             ^
+   = help: use `?`, `||`, or `_ =`
+
+error[E700]: unused `Int!`
+  --> lib/unused.kg:68:9
+   |
+68 |     let _r = bad() //~ ERROR unused `Int!`
+   |         ^^
+   = help: use `?`, `||`, or `_ =`
+

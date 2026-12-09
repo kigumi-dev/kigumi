@@ -2,33 +2,33 @@
 mir: planned
 -- src --
 interface Counter {
-    noalloc fn count(self) -> Int
+    noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Pick[T] = Neither | One(T)
 
 type Tally = Low | High
 
-noalloc fn Pick[T: Counter].count(self) -> Int {
+noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
     match self {
         Pick.Neither -> 0
         Pick.One(v) -> v.count()
     }
 }
 
-noalloc fn Tally.count(self) -> Int {
+noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
     1
 }
 
-noalloc fn total[T: Counter](g: T) -> Int {
+noalloc fn total[T: Counter](g: T) -> Int { //~ WARNING `noalloc` is deprecated
     g.count()
 }
 
-noalloc fn direct() -> Int {
+noalloc fn direct() -> Int { //~ WARNING `noalloc` is deprecated
     total(Tally.High)
 }
 
-noalloc fn wrapped() -> Int {
+noalloc fn wrapped() -> Int { //~ WARNING `noalloc` is deprecated
     total(Pick.One(Tally.High)) //~ ERROR handing `Pick.count` over as a witness binds its own witnesses
 }
 
@@ -37,6 +37,48 @@ fn main() {
     let b = wrapped()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:9:1
+  |
+9 | noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:16:1
+   |
+16 | noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:20:1
+   |
+20 | noalloc fn total[T: Counter](g: T) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:24:1
+   |
+24 | noalloc fn direct() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn wrapped() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1821]: handing `Pick.count` over as a witness binds its own witnesses into a closure, which allocates
   --> main.kg:29:5
    |

@@ -4,17 +4,17 @@ type Point = {
     pub y Int
 }
 
-noalloc fn apply(f: noalloc fn(Int) -> Int, v: Int) -> Int {
+noalloc fn apply(f: noalloc fn(Int) -> Int, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(v) //~ ERROR this call goes through a function value or an interface, so the `Int` it returns arrives in a box
 }
 
-noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int {
+noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(v)
 }
 
 // A closure over register-wide values keeps its environment inline, so
 // building, copying and calling it costs nothing.
-noalloc fn directScalars(n: Int) -> Int {
+noalloc fn directScalars(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let k = n + 1
     let on = n > 0
     let f = (x: Int) => if on { x + k } else { x }
@@ -22,44 +22,79 @@ noalloc fn directScalars(n: Int) -> Int {
     g(2) + f(3) //~ ERROR `g` is not `noalloc` //~ ERROR `f` is not `noalloc`
 }
 
-noalloc fn directRecord(p: Point) -> Int {
+noalloc fn directRecord(p: Point) -> Int { //~ WARNING `noalloc` is deprecated
     let f = (d: Int) => p.x * d + p.y
     f(1) //~ ERROR `f` is not `noalloc`
 }
 
-noalloc fn directNested(n: Int) -> Int {
+noalloc fn directNested(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let inner = (x: Int) => x + n
     let outer = (x: Int) => inner(x) * 2
     outer(1) //~ ERROR `outer` is not `noalloc`
 }
 
-noalloc fn carrierCapture(s: String) -> Int {
+noalloc fn carrierCapture(s: String) -> Int { //~ WARNING `noalloc` is deprecated
     let f = () => s.len() //~ ERROR constructing `closure fn() -> usize` allocates
     f().toInt() || 0 //~ ERROR `f` is not `noalloc`
 }
 
-noalloc fn erases(n: Int) -> Int {
+noalloc fn erases(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     apply((x: Int) => x + n, 1) //~ ERROR boxing `closure fn(Int) -> Int` into `noalloc fn(Int) -> Int` allocates //~ ERROR closure is not `noalloc` (allocates)
 }
 
 // The instantiation for this closure type takes its environment unboxed.
-noalloc fn toGeneric(n: Int) -> Int {
+noalloc fn toGeneric(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     applyGen((x: Int) => x + n, 1) //~ ERROR closure is not `noalloc` (allocates)
 }
 
-noalloc fn mutCapture() -> Int {
+noalloc fn mutCapture() -> Int { //~ WARNING `noalloc` is deprecated
     let mut c = 0
     let f = () => { c = c + 1 } //~ ERROR constructing `closure fn() -> Void` allocates
     f() //~ ERROR `f` is not `noalloc`
     c
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> lib/clo.kg:6:1
+  |
+6 | noalloc fn apply(f: noalloc fn(Int) -> Int, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> lib/clo.kg:6:21
+  |
+6 | noalloc fn apply(f: noalloc fn(Int) -> Int, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1841]: this call goes through a function value or an interface, so the `Int` it returns arrives in a box the callee allocates
  --> lib/clo.kg:7:5
   |
 7 |     f(v) //~ ERROR this call goes through a function value or an interface, so the `Int` it returns arrives in a box
   |     ^^^
   = help: call the function directly, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:10:1
+   |
+10 | noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:10:27
+   |
+10 | noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                           ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:16:1
+   |
+16 | noalloc fn directScalars(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `g` is not `noalloc`
   --> lib/clo.kg:21:5
@@ -73,17 +108,38 @@ error[E907]: `f` is not `noalloc`
 21 |     g(2) + f(3) //~ ERROR `g` is not `noalloc` //~ ERROR `f` is not `noalloc`
    |            ^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:24:1
+   |
+24 | noalloc fn directRecord(p: Point) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `f` is not `noalloc`
   --> lib/clo.kg:26:5
    |
 26 |     f(1) //~ ERROR `f` is not `noalloc`
    |     ^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:29:1
+   |
+29 | noalloc fn directNested(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `outer` is not `noalloc`
   --> lib/clo.kg:32:5
    |
 32 |     outer(1) //~ ERROR `outer` is not `noalloc`
    |     ^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:35:1
+   |
+35 | noalloc fn carrierCapture(s: String) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E961]: constructing `closure fn() -> usize` allocates
   --> lib/clo.kg:36:13
@@ -97,6 +153,13 @@ error[E907]: `f` is not `noalloc`
 37 |     f().toInt() || 0 //~ ERROR `f` is not `noalloc`
    |     ^^
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:40:1
+   |
+40 | noalloc fn erases(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E422]: closure is not `noalloc` (allocates)
   --> lib/clo.kg:41:11
    |
@@ -109,11 +172,25 @@ error[E910]: boxing `closure fn(Int) -> Int` into `noalloc fn(Int) -> Int` alloc
 41 |     apply((x: Int) => x + n, 1) //~ ERROR boxing `closure fn(Int) -> Int` into `noalloc fn(Int) -> Int` allocates //~ ERROR closure is not `noalloc` (allocates)
    |           ^^^^^^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:45:1
+   |
+45 | noalloc fn toGeneric(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E422]: closure is not `noalloc` (allocates)
   --> lib/clo.kg:46:14
    |
 46 |     applyGen((x: Int) => x + n, 1) //~ ERROR closure is not `noalloc` (allocates)
    |              ^^^^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/clo.kg:49:1
+   |
+49 | noalloc fn mutCapture() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E961]: constructing `closure fn() -> Void` allocates
   --> lib/clo.kg:51:13

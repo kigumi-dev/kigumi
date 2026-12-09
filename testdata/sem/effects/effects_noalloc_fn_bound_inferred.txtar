@@ -1,17 +1,38 @@
 -- src --
-noalloc fn cheap(x: Int) -> Int { x + 1 }
+noalloc fn cheap(x: Int) -> Int { x + 1 } //~ WARNING `noalloc` is deprecated
 
 // An undeclared body is judged by its summary, which charges the argument.
-fn inferred[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int {
+fn inferred[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
     f(v + 1)
 }
 
-noalloc fn viaInferred(n: Int) -> Int {
+noalloc fn viaInferred(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     inferred(cheap, n) //~ ERROR `inferred` is not `noalloc` //~ ERROR `cheap` returns `Int` unboxed
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:1:1
+  |
+1 | noalloc fn cheap(x: Int) -> Int { x + 1 } //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:4:19
+  |
+4 | fn inferred[F: Fn[noalloc fn(Int) -> Int]](f: F, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
+  |                   ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:8:1
+  |
+8 | noalloc fn viaInferred(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E907]: `inferred` is not `noalloc`
  --> main/main.kg:9:5
   |

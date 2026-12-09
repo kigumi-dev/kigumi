@@ -71,6 +71,7 @@ func TestDoctorZig(t *testing.T) {
 	writeFakeZig(t, binDir, "0.16.0-dev.2287+eb3f16db5")
 	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("KIGUMI_ZIG_HOME", t.TempDir())
+	t.Setenv("KIGUMI_ZIG", "")
 	t.Chdir(dir)
 
 	code, out, _ := clitest.Execute(t, "--std", std, "doctor")

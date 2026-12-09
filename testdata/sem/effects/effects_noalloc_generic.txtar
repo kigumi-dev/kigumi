@@ -18,32 +18,60 @@ fn Pt.keep[T](self, v: T) -> T {
 
 // An instantiation takes the record unboxed, so the alloc-claim check of
 // the built program answers for the slot instead of the generic signature.
-noalloc fn viaPick(p: Pt) -> Pt {
+noalloc fn viaPick(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
     pick(p)
 }
 
-noalloc fn viaMethod(p: Pt) -> Pt {
+noalloc fn viaMethod(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
     p.keep(p)
 }
 
 // The shared body builds `(T, T)` as an object, which the summary still counts.
-noalloc fn viaDup(p: Pt) -> Int {
+noalloc fn viaDup(p: Pt) -> Int { //~ WARNING `noalloc` is deprecated
     dup(p)._0.x //~ ERROR `dup` is not `noalloc`
 }
 
-noalloc fn viaValue(f: fn(Pt) -> Pt, p: Pt) -> Pt {
+noalloc fn viaValue(f: fn(Pt) -> Pt, p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
     f(p) //~ ERROR `f` may allocate //~ ERROR the `Pt` it returns arrives in a box the callee allocates //~ ERROR handing `Pt` to a slot that holds a reference allocates a box for it
 }
 
-noalloc fn viaPush(p: Pt, mut xs: Array[Pt]) {
+noalloc fn viaPush(p: Pt, mut xs: Array[Pt]) { //~ WARNING `noalloc` is deprecated
     xs.push(p) //~ ERROR `push` is not `noalloc` //~ ERROR handing `Pt` to a slot that holds a reference allocates a box for it
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:20:1
+   |
+20 | noalloc fn viaPick(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:24:1
+   |
+24 | noalloc fn viaMethod(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:29:1
+   |
+29 | noalloc fn viaDup(p: Pt) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `dup` is not `noalloc`
   --> lib/na.kg:30:5
    |
 30 |     dup(p)._0.x //~ ERROR `dup` is not `noalloc`
    |     ^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:33:1
+   |
+33 | noalloc fn viaValue(f: fn(Pt) -> Pt, p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E908]: `f` may allocate
   --> lib/na.kg:34:5
@@ -65,6 +93,13 @@ error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for 
 34 |     f(p) //~ ERROR `f` may allocate //~ ERROR the `Pt` it returns arrives in a box the callee allocates //~ ERROR handing `Pt` to a slot that holds a reference allocates a box for it
    |       ^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:37:1
+   |
+37 | noalloc fn viaPush(p: Pt, mut xs: Array[Pt]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `push` is not `noalloc`
   --> lib/na.kg:38:5

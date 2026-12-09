@@ -10,43 +10,43 @@ type Nm = {
     pub mut n Int
 }
 
-noalloc fn size(b: Bytes) -> usize {
+noalloc fn size(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
     b.len()
 }
 
 // A Bytes copy is a retain, as a String copy is, so none of these allocate.
-noalloc fn twice(b: Bytes) -> usize {
+noalloc fn twice(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
     size(b) + size(b)
 }
 
-noalloc fn viaField(h: &Holder) -> usize {
+noalloc fn viaField(h: &Holder) -> usize { //~ WARNING `noalloc` is deprecated
     size(h.key)
 }
 
-noalloc fn viaIndex(a: &Array[Bytes]) -> usize {
+noalloc fn viaIndex(a: &Array[Bytes]) -> usize { //~ WARNING `noalloc` is deprecated
     size(a[0])
 }
 
-noalloc fn viaLet(b: Bytes) -> usize {
+noalloc fn viaLet(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
     let c = b
     size(c) + size(b)
 }
 
-noalloc fn keep(b: Bytes) -> Bytes {
+noalloc fn keep(b: Bytes) -> Bytes { //~ WARNING `noalloc` is deprecated
     let c = b
     c
 }
 
-noalloc fn cloneBytes(b: &Bytes) -> Bytes {
+noalloc fn cloneBytes(b: &Bytes) -> Bytes { //~ WARNING `noalloc` is deprecated
     b.clone()
 }
 
-noalloc fn cloneString(s: &String) -> String {
+noalloc fn cloneString(s: &String) -> String { //~ WARNING `noalloc` is deprecated
     s.clone()
 }
 
 // A record with a `mut` field still gets a box of its own.
-noalloc fn hold(n: Nm) -> Nm {
+noalloc fn hold(n: Nm) -> Nm { //~ WARNING `noalloc` is deprecated
     let m = n
     m //~ ERROR copying `Nm`
 }
@@ -58,6 +58,69 @@ fn main() -> Void! {
     print "${twice(b)} ${viaField(&h)} ${viaIndex(&Array.of(b))} ${viaLet(b)} ${keep(b).len()} ${cloneBytes(&b).len()} ${cloneString(&s)} ${hold(Nm { name: s, n: 1 }).n}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:1
+   |
+10 | noalloc fn size(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:15:1
+   |
+15 | noalloc fn twice(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:19:1
+   |
+19 | noalloc fn viaField(h: &Holder) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:23:1
+   |
+23 | noalloc fn viaIndex(a: &Array[Bytes]) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:27:1
+   |
+27 | noalloc fn viaLet(b: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:32:1
+   |
+32 | noalloc fn keep(b: Bytes) -> Bytes { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:37:1
+   |
+37 | noalloc fn cloneBytes(b: &Bytes) -> Bytes { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:41:1
+   |
+41 | noalloc fn cloneString(s: &String) -> String { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:46:1
+   |
+46 | noalloc fn hold(n: Nm) -> Nm { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `Nm` here allocates a box of its own for the copy
   --> main.kg:48:5
    |

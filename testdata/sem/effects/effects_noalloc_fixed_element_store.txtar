@@ -4,22 +4,36 @@ type Pt = {
     pub mut y Int
 }
 
-noalloc fn storeLiteral(xs: &mut FixedArray[Pt, 2]) {
+noalloc fn storeLiteral(xs: &mut FixedArray[Pt, 2]) { //~ WARNING `noalloc` is deprecated
     xs[0] = Pt { x: 1, y: 2 } //~ ERROR handing `Pt`
 }
 
-noalloc fn storeLocal(xs: &mut FixedArray[Pt, 2], p: Pt) {
+noalloc fn storeLocal(xs: &mut FixedArray[Pt, 2], p: Pt) { //~ WARNING `noalloc` is deprecated
     xs[0] = p //~ ERROR handing `Pt`
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:6:1
+  |
+6 | noalloc fn storeLiteral(xs: &mut FixedArray[Pt, 2]) { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
  --> main/main.kg:7:5
   |
 7 |     xs[0] = Pt { x: 1, y: 2 } //~ ERROR handing `Pt`
   |     ^^^^
   = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:10:1
+   |
+10 | noalloc fn storeLocal(xs: &mut FixedArray[Pt, 2], p: Pt) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
   --> main/main.kg:11:5

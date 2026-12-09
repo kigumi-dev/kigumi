@@ -182,7 +182,7 @@ fn main() -> Void! {
     print "${run(w, 4)} ${nested(w, 5)} ${parity(w, 7)}"
 }
 `)
-	if out != "" {
+	if withoutW900(out) != "" {
 		t.Fatalf("expected the noalloc callers to keep their instantiations, got:\n%s", out)
 	}
 }

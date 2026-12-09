@@ -17,7 +17,7 @@ fn use() {
     n(2) //~ ERROR `Int` is not callable
     let p = nope() //~ ERROR undefined name `nope`
     let q = Int //~ ERROR `Int` is a type, not a value
-    let r = String.fromBytes("s") //~ ERROR expected `Bytes`, found `String`
+    let _ = String.fromBytes("s") //~ ERROR expected `Bytes`, found `String`
 }
 
 type Counter = {
@@ -114,7 +114,7 @@ error[E123]: `Int` is a type, not a value
 error[E400]: expected `Bytes`, found `String`
   --> lib/inf.kg:19:30
    |
-19 |     let r = String.fromBytes("s") //~ ERROR expected `Bytes`, found `String`
+19 |     let _ = String.fromBytes("s") //~ ERROR expected `Bytes`, found `String`
    |                              ^^^
 
 error[E515]: `inc` takes `mut self` but `c` is immutable

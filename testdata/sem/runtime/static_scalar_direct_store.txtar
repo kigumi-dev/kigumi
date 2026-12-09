@@ -4,7 +4,7 @@ static mut level: Int = 3
 static mut armed: Bool = false
 static mut gain: f64 = 1.5
 
-noalloc fn bump() {
+noalloc fn bump() { //~ WARNING `noalloc` is deprecated
     unsafe {
         ticks = ticks.wrappingAdd(1)
         level = level * 2
@@ -23,7 +23,7 @@ export(interrupt) {
     }
 }
 
-noalloc fn viaFnValue(g: noalloc fn(Int) -> Bool) -> Bool {
+noalloc fn viaFnValue(g: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     unsafe {
         g(level) //~ ERROR a call through a function value receives this `Int` in a box
     }
@@ -32,6 +32,27 @@ noalloc fn viaFnValue(g: noalloc fn(Int) -> Bool) -> Bool {
 bump()
 tick()
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:6:1
+  |
+6 | noalloc fn bump() { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:25:1
+   |
+25 | noalloc fn viaFnValue(g: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:25:26
+   |
+25 | noalloc fn viaFnValue(g: noalloc fn(Int) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2124]: a call through a function value receives this `Int` in a box allocated for it
   --> main/main.kg:27:11
    |

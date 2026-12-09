@@ -114,7 +114,7 @@ fn ring(strongBack: Bool) -> Weak[Node] {
 print "cycle strong alive ${ring(true).upgrade() is Some(_)}"
 print "cycle weak alive ${ring(false).upgrade() is Some(_)}"
 
-// 8. noalloc promises no allocation and FixedArray keeps its length in the type;
+// 8. FixedArray keeps its length in the type and stackSum allocates nothing;
 // pure? carries a pure or an effectful callee through the same field.
 type View = {
     pub render pure? fn(Int) -> Int
@@ -126,7 +126,7 @@ let noisy = View { render: (x: Int) => {
     x + 1
 } }
 
-noalloc fn stackSum(seed: Int) -> Int {
+fn stackSum(seed: Int) -> Int {
     let mut fa = FixedArray.filled[Int, 3](seed)
     fa[1] = fa[0] + 1
     let mut s = 0

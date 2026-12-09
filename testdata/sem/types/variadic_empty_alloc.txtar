@@ -1,12 +1,26 @@
 -- lib/vea.kg --
-noalloc fn count(xs: ...Int) -> usize {
+noalloc fn count(xs: ...Int) -> usize { //~ WARNING `noalloc` is deprecated
     xs.len()
 }
 
-noalloc fn callsEmpty() -> usize {
+noalloc fn callsEmpty() -> usize { //~ WARNING `noalloc` is deprecated
     count() //~ ERROR listed variadic arguments allocate
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> lib/vea.kg:1:1
+  |
+1 | noalloc fn count(xs: ...Int) -> usize { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> lib/vea.kg:5:1
+  |
+5 | noalloc fn callsEmpty() -> usize { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E911]: listed variadic arguments allocate
  --> lib/vea.kg:6:5
   |

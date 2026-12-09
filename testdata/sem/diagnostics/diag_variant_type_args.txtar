@@ -2,8 +2,8 @@
 fn use() {
     let a = Ok[Int, String](1) //~ ERROR `Ok` is a variant and takes no type arguments of its own
     let b = Err[Int, String]("x") //~ ERROR `Err` is a variant and takes no type arguments of its own
-    let c: Result[Int, String] = Ok(1)
-    let d = Result[Int, String].Err("x")
+    let _: Result[Int, String] = Ok(1)
+    let _ = Result[Int, String].Err("x")
 }
 -- expect --
 error[E2239]: `Ok` is a variant and takes no type arguments of its own

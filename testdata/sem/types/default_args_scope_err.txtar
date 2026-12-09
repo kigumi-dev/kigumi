@@ -16,8 +16,8 @@ fn borrow(r: Res, n: Int = r.n) -> Int { n }
 fn Logger.bump(mut self, by: Int = self.level) {} //~ ERROR a `mut self` method whose default reads `self`
 fn Logger.show(self, by: Int = self.level) -> Int { by }
 fn effectful(a: Int = impure()) -> Int { a }
-noalloc fn quiet(a: Int = 1) -> Int { a }
-noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate
+noalloc fn quiet(a: Int = 1) -> Int { a } //~ WARNING `noalloc` is deprecated
+noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate //~ WARNING `noalloc` is deprecated
 fn impure() -> Int { 1 }
 -- expect --
 error[E100]: undefined name `b`
@@ -45,16 +45,30 @@ error[E2188]: default arguments are not allowed on a `mut self` method whose def
    |                          ^^^^^^^^^^^^^^^^^^^^
    = help: write a wrapper function that supplies the value
 
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:18:1
+   |
+18 | noalloc fn quiet(a: Int = 1) -> Int { a } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> app/t/t.kg:19:1
+   |
+19 | noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E907]: `of` is not `noalloc`
   --> app/t/t.kg:19:35
    |
-19 | noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate
+19 | noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate //~ WARNING `noalloc` is deprecated
    |                                   ^^^^^^^^^^
 
 error[E911]: listed variadic arguments allocate
   --> app/t/t.kg:19:35
    |
-19 | noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate
+19 | noalloc fn allocs(a: Array[Int] = Array.of(1)) -> Int { 1 } //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate //~ WARNING `noalloc` is deprecated
    |                                   ^^^^^^^^^^
    = help: pass `...array`
 

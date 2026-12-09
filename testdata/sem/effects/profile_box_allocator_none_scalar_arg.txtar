@@ -19,7 +19,7 @@ type Nm = {
     pub n Int
 }
 
-noalloc fn Nm.count(self, n: Int) -> Int {
+noalloc fn Nm.count(self, n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     n + self.n
 }
 
@@ -37,6 +37,13 @@ fn main() -> Void! {
     let _ = probe.tally(sink, 5000)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:8:1
+  |
+8 | noalloc fn Nm.count(self, n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E2314]: `main` passed --allocator none as if `Int` stayed unboxed, yet handing it to a slot that holds a reference allocates a box from the default allocator here; `n` of `tally` takes it boxed, so pass a constant or a value that is already boxed, or allocate inside an `allocator` block
   --> main.kg:22:31
    |

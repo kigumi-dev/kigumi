@@ -7,53 +7,88 @@ type P = {
 const BIG: Int = 5000
 
 // A constant argument is handed over as its immortal, folded or negated alike.
-noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) -> Bool) -> Bool {
+noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(-1) && f(-5000) && f(1 + 2) && f(BIG) && g(-1.5) && g((2.5))
 }
 
-noalloc fn throughRef(r: &mut Int, i: Int) {
+noalloc fn throughRef(r: &mut Int, i: Int) { //~ WARNING `noalloc` is deprecated
     *r = r + i //~ ERROR storing a computed `Int` in it allocates a box
     *r = 7
 }
 
-noalloc fn intoRecord(p: &mut P, i: Int) {
+noalloc fn intoRecord(p: &mut P, i: Int) { //~ WARNING `noalloc` is deprecated
     p.a = i + 2000 //~ ERROR storing a computed `Int` in it allocates a box
     p.b = 1.5
     p.a += i //~ ERROR storing a computed `Int` in it allocates a box
 }
 
-noalloc fn intoArray(xs: &mut Array[Int], i: Int) {
+noalloc fn intoArray(xs: &mut Array[Int], i: Int) { //~ WARNING `noalloc` is deprecated
     xs[0] = i + 2000 //~ ERROR storing a computed `Int` in it allocates a box
     xs[1] = xs[0]
     xs[2] = 9
 }
 
 // A local record of its own holds the value unboxed.
-noalloc fn intoLocal(i: Int) -> Int {
+noalloc fn intoLocal(i: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let mut p = P { a: 0, b: 0.0 }
     p.a = i + 2000
     p.a
 }
 
-noalloc fn knownClosure(n: Int) -> Int {
+noalloc fn knownClosure(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let k = n + 1
     let f = (x: Int) => x + k
     f(n + 1) //~ ERROR a closure takes and returns `Int` in a box //~ ERROR `f` is not `noalloc`
 }
 
-noalloc fn constantClosure() -> Bool {
+noalloc fn constantClosure() -> Bool { //~ WARNING `noalloc` is deprecated
     let f = (x: Int) => x > 2
     f(3)
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:1
+  |
+9 | noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:33
+  |
+9 | noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                                 ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:9:61
+  |
+9 | noalloc fn constantArguments(f: noalloc fn(Int) -> Bool, g: noalloc fn(Float) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+  |                                                             ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:13:1
+   |
+13 | noalloc fn throughRef(r: &mut Int, i: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box
   --> main/main.kg:14:10
    |
 14 |     *r = r + i //~ ERROR storing a computed `Int` in it allocates a box
    |          ^^^^^
    = help: store a constant, keep the value in a local, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:18:1
+   |
+18 | noalloc fn intoRecord(p: &mut P, i: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box
   --> main/main.kg:19:11
@@ -69,12 +104,33 @@ error[E2125]: this place holds its value boxed, so storing a computed `Int` in i
    |     ^^^^^^^^
    = help: store a constant, keep the value in a local, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:24:1
+   |
+24 | noalloc fn intoArray(xs: &mut Array[Int], i: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2125]: this place holds its value boxed, so storing a computed `Int` in it allocates a box
   --> main/main.kg:25:13
    |
 25 |     xs[0] = i + 2000 //~ ERROR storing a computed `Int` in it allocates a box
    |             ^^^^^^^^
    = help: store a constant, keep the value in a local, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:31:1
+   |
+31 | noalloc fn intoLocal(i: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:37:1
+   |
+37 | noalloc fn knownClosure(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `f` is not `noalloc`
   --> main/main.kg:40:5
@@ -88,4 +144,11 @@ error[E2126]: a closure takes and returns `Int` in a box, so this call allocates
 40 |     f(n + 1) //~ ERROR a closure takes and returns `Int` in a box //~ ERROR `f` is not `noalloc`
    |       ^^^^^
    = help: use a named function, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:43:1
+   |
+43 | noalloc fn constantClosure() -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

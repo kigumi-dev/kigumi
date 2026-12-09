@@ -48,9 +48,9 @@ var boxLeakShapes = []boxLeakShape{
 
 func boxLeakSrc(s boxLeakShape, call string, async bool) string {
 	if !async {
-		return fmt.Sprintf("%sfn scan() -> Int {\n%s    let r = %s\n    0\n}\n\nasync fn boom() -> Int {\n    scan()\n}\n%s", boxLeakHead, s.setup, call, boxLeakTail)
+		return fmt.Sprintf("%sfn scan() -> Int {\n%s    let _ = %s\n    0\n}\n\nasync fn boom() -> Int {\n    scan()\n}\n%s", boxLeakHead, s.setup, call, boxLeakTail)
 	}
-	return fmt.Sprintf("%sasync fn boom() -> Int {\n%s    let r = %s\n    0\n}\n%s", boxLeakHead, s.setup, call, boxLeakTail)
+	return fmt.Sprintf("%sasync fn boom() -> Int {\n%s    let _ = %s\n    0\n}\n%s", boxLeakHead, s.setup, call, boxLeakTail)
 }
 
 func TestUnwoundStdCallLeavesNoBoxBehindNative(t *testing.T) {

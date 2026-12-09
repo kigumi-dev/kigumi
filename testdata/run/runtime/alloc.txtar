@@ -35,7 +35,7 @@ let sum = a.with((x) => x + 1)
 print "${a.get()} ${b.get()} ${sum}"
 let words = Shared.new(Array.of("x"))
 words.with((ws) => print "${ws.len()}")
-let r = run()
+let _ = run()
 print "done"
 -- stdout --
 41 41 42

@@ -23,7 +23,7 @@ export(C) {
     pub fn lib_option_key(n: i64) -> i64 {
         if map.tryEmpty[Int?, Int]() is Ok(m0) { //~ ERROR binding the witnesses of `Option.equals` for this call
             let mut m = m0
-            let r = m.trySet(Some(1), 2)
+            let _ = m.trySet(Some(1), 2)
         }
         n
     }

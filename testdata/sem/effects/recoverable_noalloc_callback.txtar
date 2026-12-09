@@ -20,3 +20,73 @@ fn main() {
     _ = octet(identity, 255)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:1:1
+  |
+1 | noalloc fn noop() {}
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:1
+  |
+2 | noalloc fn invoke(f: noalloc fn() -> Void) { f() }
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:22
+  |
+2 | noalloc fn invoke(f: noalloc fn() -> Void) { f() }
+  |                      ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:3:1
+  |
+3 | noalloc fn forward(f: noalloc fn() -> Void) { invoke(f) }
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:3:23
+  |
+3 | noalloc fn forward(f: noalloc fn() -> Void) { invoke(f) }
+  |                       ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:4:1
+  |
+4 | noalloc fn alias(f: noalloc fn() -> Void) {
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:4:21
+  |
+4 | noalloc fn alias(f: noalloc fn() -> Void) {
+  |                     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:9:6
+  |
+9 | pure noalloc fn identity(x: u8) -> u8 { x }
+  |      ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:1
+   |
+10 | noalloc fn octet(f: pure noalloc fn(u8) -> u8, x: u8) -> u8 { f(x) }
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:26
+   |
+10 | noalloc fn octet(f: pure noalloc fn(u8) -> u8, x: u8) -> u8 { f(x) }
+   |                          ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+

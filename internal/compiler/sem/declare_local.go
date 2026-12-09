@@ -33,6 +33,9 @@ func (c *checker) bindLocal(n syntax.NodeID, name string, typ TypeID, mut bool, 
 	id := c.r.newEntity(e)
 	c.r.Entities[id].Detail = c.r.addLocal(LocalInfo{Scope: c.scope})
 	c.info.Defs[n] = id
+	if c.letPattern {
+		c.noteLetBinding(id)
+	}
 	c.locals = append(c.locals, id)
 	c.consumed.declare(id)
 	if name == "nil" {

@@ -21,7 +21,7 @@ fn kinds(a: alloc.Shared[Future[Int]], b: alloc.Shared[Int], c: Future[Int]?, d:
 fn prims(s: alloc.Shared[Future[Int]?], pool: task.BlockingPool) -> Int {
     s.set(None)
     let n = s.with((o: &Future[Int]?) => 1)
-    let w = pool.run(() => 1)
+    let _ = pool.run(() => 1)
     n
 }
 fn keepFn(s: alloc.Shared[(fn(Int) -> Int)?]) { s.set(Some(target)) }

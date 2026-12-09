@@ -13,7 +13,7 @@ import (
 func TestVoidReturnForms(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
-	src := "fn cleanup() {}\n\nfn run() ! {}\n\nfn main() {\n    cleanup()\n    let r = run()\n}\n"
+	src := "fn cleanup() {}\n\nfn run() ! {}\n\nfn main() -> Void! {\n    cleanup()\n    let r = run()\n    r?\n}\n"
 	path := filepath.Join(root, "main", "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")

@@ -6,22 +6,43 @@ type Named = {
     pub n Int
 }
 
-noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? {
+noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
     xs.get(0)
 }
 
 // `Named?` holds its String inline, so a call through a function value gets it from the entry's box.
-noalloc fn callGet(f: noalloc fn(&Array[Named]) -> Named?, xs: &Array[Named]) -> Bool {
+noalloc fn callGet(f: noalloc fn(&Array[Named]) -> Named?, xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f(xs) is Some(_) //~ ERROR arrives in a box the callee allocates
 }
 
-noalloc fn erasedLocal(xs: &Array[Named]) -> Bool {
-    let f: noalloc fn(&Array[Named]) -> Named? = genericGet[Named] //~ ERROR allocates a box for the result
+noalloc fn erasedLocal(xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
+    let f: noalloc fn(&Array[Named]) -> Named? = genericGet[Named] //~ ERROR allocates a box for the result //~ WARNING `noalloc` is deprecated
     f(xs) is Some(_) //~ ERROR arrives in a box the callee allocates
 }
 
 fn main() -> Void! {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:6:1
+  |
+6 | noalloc fn genericGet[T: Copy](xs: &Array[T]) -> T? { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:11:1
+   |
+11 | noalloc fn callGet(f: noalloc fn(&Array[Named]) -> Named?, xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:11:23
+   |
+11 | noalloc fn callGet(f: noalloc fn(&Array[Named]) -> Named?, xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                       ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1841]: this call goes through a function value or an interface, so the `Named?` it returns arrives in a box the callee allocates
   --> main.kg:12:5
    |
@@ -29,10 +50,24 @@ error[E1841]: this call goes through a function value or an interface, so the `N
    |     ^^^^
    = help: call the function directly, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:15:1
+   |
+15 | noalloc fn erasedLocal(xs: &Array[Named]) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:16:12
+   |
+16 |     let f: noalloc fn(&Array[Named]) -> Named? = genericGet[Named] //~ ERROR allocates a box for the result //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1840]: `genericGet` returns `Named?` unboxed, so every call through this function value allocates a box for the result
   --> main.kg:16:50
    |
-16 |     let f: noalloc fn(&Array[Named]) -> Named? = genericGet[Named] //~ ERROR allocates a box for the result
+16 |     let f: noalloc fn(&Array[Named]) -> Named? = genericGet[Named] //~ ERROR allocates a box for the result //~ WARNING `noalloc` is deprecated
    |                                                  ^^^^^^^^^^^^^^^^
    = help: call `genericGet` directly, or drop the declaration
 

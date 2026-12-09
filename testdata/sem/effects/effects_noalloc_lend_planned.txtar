@@ -8,13 +8,13 @@ type Point = {
 
 type Prio = Low | Mid(n: Int) | High
 
-noalloc fn peek(p: &Point) -> Int { p.x + p.y }
+noalloc fn peek(p: &Point) -> Int { p.x + p.y } //~ WARNING `noalloc` is deprecated
 
-noalloc fn forward(p: &Point) -> Int { peek(p) }
+noalloc fn forward(p: &Point) -> Int { peek(p) } //~ WARNING `noalloc` is deprecated
 
 fn lentInferred(p: &Point) -> Int { p.x }
 
-pure noalloc fn Prio.rank(self) -> Int {
+pure noalloc fn Prio.rank(self) -> Int { //~ WARNING `noalloc` is deprecated
     match self {
         Low -> 0
         Mid(n) -> 1 + n
@@ -22,24 +22,80 @@ pure noalloc fn Prio.rank(self) -> Int {
     }
 }
 
-pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering {
+pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering { //~ WARNING `noalloc` is deprecated
     let a = self.rank()
     let b = other.rank()
     if a < b { Ordering.Less } else if a > b { Ordering.Greater } else { Ordering.Equal }
 }
 
-noalloc fn written() -> Int {
+noalloc fn written() -> Int { //~ WARNING `noalloc` is deprecated
     let p = Point { x: 1, y: 2 }
     peek(&p) + forward(&p) + lentInferred(&p)
 }
 
-noalloc fn coerced(p: Point) -> Int { peek(p) }
+noalloc fn coerced(p: Point) -> Int { peek(p) } //~ WARNING `noalloc` is deprecated
 
-noalloc fn compared(a: Prio, b: Prio) -> Bool { a < b }
+noalloc fn compared(a: Prio, b: Prio) -> Bool { a < b } //~ WARNING `noalloc` is deprecated
 
-noalloc fn same(a: Point, b: Point) -> Bool { a.equals(&b) && a == b }
+noalloc fn same(a: Point, b: Point) -> Bool { a.equals(&b) && a == b } //~ WARNING `noalloc` is deprecated
 
 fn main() -> Void! {
     let n = written() + coerced(Point { x: 1, y: 2 })
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:8:1
+  |
+8 | noalloc fn peek(p: &Point) -> Int { p.x + p.y } //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:1
+   |
+10 | noalloc fn forward(p: &Point) -> Int { peek(p) } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:14:6
+   |
+14 | pure noalloc fn Prio.rank(self) -> Int { //~ WARNING `noalloc` is deprecated
+   |      ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:22:6
+   |
+22 | pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering { //~ WARNING `noalloc` is deprecated
+   |      ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn written() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:33:1
+   |
+33 | noalloc fn coerced(p: Point) -> Int { peek(p) } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:35:1
+   |
+35 | noalloc fn compared(a: Prio, b: Prio) -> Bool { a < b } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:37:1
+   |
+37 | noalloc fn same(a: Point, b: Point) -> Bool { a.equals(&b) && a == b } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+

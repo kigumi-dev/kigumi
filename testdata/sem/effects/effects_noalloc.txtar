@@ -7,31 +7,31 @@ fn MyErr.message(self) -> String {
     "e"
 }
 
-noalloc fn interp(x: Int) -> String {
+noalloc fn interp(x: Int) -> String { //~ WARNING `noalloc` is deprecated
     "x=${x}" //~ ERROR string interpolation allocates
 }
 
-noalloc fn variadic() -> Array[Int] {
+noalloc fn variadic() -> Array[Int] { //~ WARNING `noalloc` is deprecated
     Array.of(1, 2) //~ ERROR `of` is not `noalloc` //~ ERROR listed variadic arguments allocate
 }
 
-noalloc fn widen() -> Void! {
+noalloc fn widen() -> Void! { //~ WARNING `noalloc` is deprecated
     fail MyErr { code: 1 } //~ ERROR boxing `MyErr` into `Error` allocates
 }
 
-pure noalloc fn ok(data: Bytes) -> usize {
+pure noalloc fn ok(data: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
     data.len()
 }
 
 // A record of register-wide fields has no storage of its own, so building,
 // copying, reading and returning one costs nothing.
-noalloc fn buildsDirect(n: Int) -> MyErr {
+noalloc fn buildsDirect(n: Int) -> MyErr { //~ WARNING `noalloc` is deprecated
     let a = MyErr { code: n }
     let b = a
     MyErr { code: a.code + b.code }
 }
 
-noalloc fn directPair(n: Int) -> Int {
+noalloc fn directPair(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let (x, y) = (n, n + 1)
     x + y
 }
@@ -40,27 +40,27 @@ fn MyErr.doubled(self) -> MyErr {
     MyErr { code: self.code * 2 }
 }
 
-noalloc fn directMethod(n: Int) -> Int {
+noalloc fn directMethod(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     MyErr { code: n }.doubled().code
 }
 
-noalloc fn directBorrowed(n: Int) -> Int {
+noalloc fn directBorrowed(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let p = MyErr { code: n }
     let r = &p //~ ERROR handing `MyErr` to a slot that holds a reference allocates a box for it
     r.code
 }
 
-noalloc fn directIntoAnArray(n: Int, mut xs: Array[MyErr]) {
+noalloc fn directIntoAnArray(n: Int, mut xs: Array[MyErr]) { //~ WARNING `noalloc` is deprecated
     xs.push(MyErr { code: n }) //~ ERROR `push` is not `noalloc` //~ ERROR handing `MyErr` to a slot that holds a reference allocates a box for it
 }
 
 type Mark = Cold | Hot
 
-noalloc fn nullaryVariant() -> Mark {
+noalloc fn nullaryVariant() -> Mark { //~ WARNING `noalloc` is deprecated
     Cold
 }
 
-noalloc fn optionNone() -> Int? {
+noalloc fn optionNone() -> Int? { //~ WARNING `noalloc` is deprecated
     None
 }
 
@@ -70,11 +70,11 @@ fn Slot.release(mut self) {
     self = Free
 }
 
-noalloc fn wholeAssignedVariant() -> Slot {
+noalloc fn wholeAssignedVariant() -> Slot { //~ WARNING `noalloc` is deprecated
     Free
 }
 
-noalloc fn payloadVariant(x: Int) -> Int? {
+noalloc fn payloadVariant(x: Int) -> Int? { //~ WARNING `noalloc` is deprecated
     Some(x)
 }
 
@@ -82,7 +82,7 @@ noalloc fn payloadVariant(x: Int) -> Int? {
 // the caller's own frame; matching one reads them back out.
 type Shape = Circle(r: Int) | Square(side: Int, filled: Bool) | Dot
 
-noalloc fn directVariant(n: Int) -> Int {
+noalloc fn directVariant(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     let s = Square(n, true)
     match s {
         Circle(r) -> r
@@ -91,7 +91,7 @@ noalloc fn directVariant(n: Int) -> Int {
     }
 }
 
-noalloc fn directVariantPropagates(x: Result[Int, Int]) -> Result[Int, Int] {
+noalloc fn directVariantPropagates(x: Result[Int, Int]) -> Result[Int, Int] { //~ WARNING `noalloc` is deprecated
     let v = x?
     Ok(v + 1)
 }
@@ -99,23 +99,23 @@ noalloc fn directVariantPropagates(x: Result[Int, Int]) -> Result[Int, Int] {
 // A payload with storage of its own keeps the whole ADT boxed.
 type Tagged = Labelled(name: String) | Blank
 
-noalloc fn carrierVariant(s: String) -> Tagged {
+noalloc fn carrierVariant(s: String) -> Tagged { //~ WARNING `noalloc` is deprecated
     Labelled(s) //~ ERROR constructing `Tagged` allocates
 }
 
-noalloc fn directVariantIntoAnArray(n: Int, mut xs: Array[Int?]) {
+noalloc fn directVariantIntoAnArray(n: Int, mut xs: Array[Int?]) { //~ WARNING `noalloc` is deprecated
     xs.push(Some(n)) //~ ERROR `push` is not `noalloc` //~ ERROR handing `Int?` to a slot that holds a reference allocates a box for it
 }
 
-noalloc fn bytes(s: String) -> Bytes {
+noalloc fn bytes(s: String) -> Bytes { //~ WARNING `noalloc` is deprecated
     s.toBytes() //~ ERROR `toBytes` is not `noalloc`
 }
 
-noalloc fn pushes(mut xs: Array[Int]) {
+noalloc fn pushes(mut xs: Array[Int]) { //~ WARNING `noalloc` is deprecated
     xs.push(1) //~ ERROR `push` is not `noalloc`
 }
 
-noalloc fn cb(f: fn() -> Void) {
+noalloc fn cb(f: fn() -> Void) { //~ WARNING `noalloc` is deprecated
     f() //~ ERROR `f` may allocate
 }
 
@@ -124,35 +124,35 @@ fn grows() {
     xs.push(1)
 }
 
-noalloc fn cbCaller() {
+noalloc fn cbCaller() { //~ WARNING `noalloc` is deprecated
     cb(() => grows()) //~ ERROR closure is not `noalloc` (calls `grows`)
 }
 
-noalloc fn noop(n: Int) {}
+noalloc fn noop(n: Int) {} //~ WARNING `noalloc` is deprecated
 
-noalloc fn cbCapturing(n: Int) {
+noalloc fn cbCapturing(n: Int) { //~ WARNING `noalloc` is deprecated
     cb(() => noop(n)) //~ ERROR boxing `closure fn() -> Void` into `fn() -> Void` allocates
 }
 
-noalloc fn cbOk(f: noalloc fn() -> Void) {
+noalloc fn cbOk(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     f()
 }
 
-noalloc fn dropsErr(e: Error) {
+noalloc fn dropsErr(e: Error) { //~ WARNING `noalloc` is deprecated
     _ = e //~ ERROR dropping `Error` may allocate or deallocate
 }
 
-noalloc fn dropsErrUnused(e: Error) {} //~ ERROR dropping `Error` may allocate or deallocate
+noalloc fn dropsErrUnused(e: Error) {} //~ ERROR dropping `Error` may allocate or deallocate //~ WARNING `noalloc` is deprecated
 
-noalloc fn dropsLocalUnused(e: Error) {
+noalloc fn dropsLocalUnused(e: Error) { //~ WARNING `noalloc` is deprecated
     let local = e //~ ERROR dropping `Error` may allocate or deallocate
 }
 
-noalloc fn passThrough(e: Error) -> Error {
+noalloc fn passThrough(e: Error) -> Error { //~ WARNING `noalloc` is deprecated
     e
 }
 
-noalloc fn tailReturn(e: Error) -> Error {
+noalloc fn tailReturn(e: Error) -> Error { //~ WARNING `noalloc` is deprecated
     return e
 }
 
@@ -160,7 +160,7 @@ fn helper(xs: Array[Int]) -> usize {
     xs.len()
 }
 
-noalloc fn inferred(xs: Array[Int]) -> usize {
+noalloc fn inferred(xs: Array[Int]) -> usize { //~ WARNING `noalloc` is deprecated
     helper(xs)
 }
 
@@ -168,7 +168,7 @@ fn helper2(x: Int) -> String {
     "${x}"
 }
 
-noalloc fn viaInferredAlloc(x: Int) -> String {
+noalloc fn viaInferredAlloc(x: Int) -> String { //~ WARNING `noalloc` is deprecated
     helper2(x) //~ ERROR `helper2` is not `noalloc`
 }
 
@@ -176,15 +176,29 @@ pure fn pureOnly(xs: Array[Int]) -> usize {
     xs.len()
 }
 
-noalloc fn callsDeclaredPure(xs: Array[Int]) -> usize {
+noalloc fn callsDeclaredPure(xs: Array[Int]) -> usize { //~ WARNING `noalloc` is deprecated
     pureOnly(xs) //~ ERROR `pureOnly` is not `noalloc`
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> lib/na.kg:9:1
+  |
+9 | noalloc fn interp(x: Int) -> String { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E909]: string interpolation allocates
   --> lib/na.kg:10:5
    |
 10 |     "x=${x}" //~ ERROR string interpolation allocates
    |     ^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:13:1
+   |
+13 | noalloc fn variadic() -> Array[Int] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `of` is not `noalloc`
   --> lib/na.kg:14:5
@@ -199,11 +213,53 @@ error[E911]: listed variadic arguments allocate
    |     ^^^^^^^^^^^^^
    = help: pass `...array`
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:17:1
+   |
+17 | noalloc fn widen() -> Void! { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E910]: boxing `MyErr` into `Error` allocates
   --> lib/na.kg:18:10
    |
 18 |     fail MyErr { code: 1 } //~ ERROR boxing `MyErr` into `Error` allocates
    |          ^^^^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:21:6
+   |
+21 | pure noalloc fn ok(data: Bytes) -> usize { //~ WARNING `noalloc` is deprecated
+   |      ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:27:1
+   |
+27 | noalloc fn buildsDirect(n: Int) -> MyErr { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:33:1
+   |
+33 | noalloc fn directPair(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:42:1
+   |
+42 | noalloc fn directMethod(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:46:1
+   |
+46 | noalloc fn directBorrowed(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1610]: handing `MyErr` to a slot that holds a reference allocates a box for it
   --> lib/na.kg:48:14
@@ -211,6 +267,13 @@ error[E1610]: handing `MyErr` to a slot that holds a reference allocates a box f
 48 |     let r = &p //~ ERROR handing `MyErr` to a slot that holds a reference allocates a box for it
    |              ^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:52:1
+   |
+52 | noalloc fn directIntoAnArray(n: Int, mut xs: Array[MyErr]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E907]: `push` is not `noalloc`
   --> lib/na.kg:53:5
@@ -225,11 +288,67 @@ error[E1610]: handing `MyErr` to a slot that holds a reference allocates a box f
    |             ^^^^^^^^^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:58:1
+   |
+58 | noalloc fn nullaryVariant() -> Mark { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:62:1
+   |
+62 | noalloc fn optionNone() -> Int? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:72:1
+   |
+72 | noalloc fn wholeAssignedVariant() -> Slot { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:76:1
+   |
+76 | noalloc fn payloadVariant(x: Int) -> Int? { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:84:1
+   |
+84 | noalloc fn directVariant(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:93:1
+   |
+93 | noalloc fn directVariantPropagates(x: Result[Int, Int]) -> Result[Int, Int] { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:101:1
+    |
+101 | noalloc fn carrierVariant(s: String) -> Tagged { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E961]: constructing `Tagged` allocates
    --> lib/na.kg:102:5
     |
 102 |     Labelled(s) //~ ERROR constructing `Tagged` allocates
     |     ^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:105:1
+    |
+105 | noalloc fn directVariantIntoAnArray(n: Int, mut xs: Array[Int?]) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E907]: `push` is not `noalloc`
    --> lib/na.kg:106:5
@@ -244,17 +363,38 @@ error[E1610]: handing `Int?` to a slot that holds a reference allocates a box fo
     |             ^^^^^^
     = help: keep it in a value of its own, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:109:1
+    |
+109 | noalloc fn bytes(s: String) -> Bytes { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E907]: `toBytes` is not `noalloc`
    --> lib/na.kg:110:5
     |
 110 |     s.toBytes() //~ ERROR `toBytes` is not `noalloc`
     |     ^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:113:1
+    |
+113 | noalloc fn pushes(mut xs: Array[Int]) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E907]: `push` is not `noalloc`
    --> lib/na.kg:114:5
     |
 114 |     xs.push(1) //~ ERROR `push` is not `noalloc`
     |     ^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:117:1
+    |
+117 | noalloc fn cb(f: fn() -> Void) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E908]: `f` may allocate
    --> lib/na.kg:118:5
@@ -263,11 +403,32 @@ error[E908]: `f` may allocate
     |     ^^
     = help: declare it `noalloc fn(...)`
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:126:1
+    |
+126 | noalloc fn cbCaller() { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E422]: closure is not `noalloc` (calls `grows`)
    --> lib/na.kg:127:8
     |
 127 |     cb(() => grows()) //~ ERROR closure is not `noalloc` (calls `grows`)
     |        ^^^^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:130:1
+    |
+130 | noalloc fn noop(n: Int) {} //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:132:1
+    |
+132 | noalloc fn cbCapturing(n: Int) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E910]: boxing `closure fn() -> Void` into `fn() -> Void` allocates
    --> lib/na.kg:133:8
@@ -275,17 +436,52 @@ error[E910]: boxing `closure fn() -> Void` into `fn() -> Void` allocates
 133 |     cb(() => noop(n)) //~ ERROR boxing `closure fn() -> Void` into `fn() -> Void` allocates
     |        ^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:136:1
+    |
+136 | noalloc fn cbOk(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:136:20
+    |
+136 | noalloc fn cbOk(f: noalloc fn() -> Void) { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+    |                    ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:140:1
+    |
+140 | noalloc fn dropsErr(e: Error) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Error` may allocate or deallocate
    --> lib/na.kg:141:9
     |
 141 |     _ = e //~ ERROR dropping `Error` may allocate or deallocate
     |         ^
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:144:1
+    |
+144 | noalloc fn dropsErrUnused(e: Error) {} //~ ERROR dropping `Error` may allocate or deallocate //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Error` may allocate or deallocate
    --> lib/na.kg:144:27
     |
-144 | noalloc fn dropsErrUnused(e: Error) {} //~ ERROR dropping `Error` may allocate or deallocate
+144 | noalloc fn dropsErrUnused(e: Error) {} //~ ERROR dropping `Error` may allocate or deallocate //~ WARNING `noalloc` is deprecated
     |                           ^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:146:1
+    |
+146 | noalloc fn dropsLocalUnused(e: Error) { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E912]: dropping `Error` may allocate or deallocate
    --> lib/na.kg:147:9
@@ -293,11 +489,46 @@ error[E912]: dropping `Error` may allocate or deallocate
 147 |     let local = e //~ ERROR dropping `Error` may allocate or deallocate
     |         ^^^^^
 
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:150:1
+    |
+150 | noalloc fn passThrough(e: Error) -> Error { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:154:1
+    |
+154 | noalloc fn tailReturn(e: Error) -> Error { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:162:1
+    |
+162 | noalloc fn inferred(xs: Array[Int]) -> usize { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:170:1
+    |
+170 | noalloc fn viaInferredAlloc(x: Int) -> String { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
+
 error[E907]: `helper2` is not `noalloc`
    --> lib/na.kg:171:5
     |
 171 |     helper2(x) //~ ERROR `helper2` is not `noalloc`
     |     ^^^^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+   --> lib/na.kg:178:1
+    |
+178 | noalloc fn callsDeclaredPure(xs: Array[Int]) -> usize { //~ WARNING `noalloc` is deprecated
+    | ^^^^^^^
+    = help: allocation is inferred, remove the modifier
 
 error[E907]: `pureOnly` is not `noalloc`
    --> lib/na.kg:179:5

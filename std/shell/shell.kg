@@ -42,10 +42,11 @@ pub type PipelineResult = {
     pub statuses Array[Int]
 }
 
-/// Output collected by `capture`.
+/// Output and exit statuses collected by `captureAllowingFailure`, and by `capture` when it succeeds.
 pub type Captured = {
     pub stdout Bytes
     pub stderr Bytes
+    pub statuses Array[Int]
 }
 
 /// A stage of a plan: an external command, or one in-process filter.
@@ -67,6 +68,52 @@ pub type Failure = {
     pub text String
 }
 
+/// Error from `capture` when any stage exits non-zero; it keeps what was collected.
+pub type CaptureFailure = {
+    pub statuses Array[Int]
+    pub stdout Bytes
+    pub stderr Bytes
+}
+
+/// The failing status, every stage's status, a pointer to `captureAllowingFailure`, and the first 4 KiB of stdout.
+pub fn CaptureFailure.message(self) -> String {
+    let n = self.stdout.len()
+    let shown = if n > 4096 {
+        self.stdout.slice(0, 4096) || self.stdout
+    } else {
+        self.stdout
+    }
+    let more = if n > 4096 {
+        "... (${n - 4096} more bytes)"
+    } else {
+        ""
+    }
+    "command exited with status ${failingStatus(&self.statuses)} (statuses ${statusList(&self.statuses)}); use captureAllowingFailure to inspect the status; stdout so far: ${String.fromBytes(shown) || ""}${more}"
+}
+
+/// The last non-zero status, or 0 when every stage succeeded.
+pure fn failingStatus(statuses: &Array[Int]) -> Int {
+    let mut out = 0
+    for status in statuses {
+        if status != 0 {
+            out = status
+        }
+    }
+    out
+}
+
+pure fn statusList(statuses: &Array[Int]) -> String {
+    let mut out = ""
+    for status in statuses {
+        if out != "" {
+            out = "${out} ${status}"
+        } else {
+            out = "${status}"
+        }
+    }
+    out
+}
+
 /// The failure text.
 pub fn Failure.message(self) -> String {
     self.text
@@ -85,7 +132,16 @@ pub pure fn planPush(mut p: Plan, item: Item) -> Plan {
 
 /// Fails when any stage exited with a non-zero status.
 pub pure fn check(result: PipelineResult) -> Void! {
-    for status in result.statuses {
+    checkStatuses(&result.statuses)
+}
+
+/// Fails when any stage of the captured pipeline exited with a non-zero status.
+pub pure fn Captured.check(self) -> Void! {
+    checkStatuses(&self.statuses)
+}
+
+pure fn checkStatuses(statuses: &Array[Int]) -> Void! {
+    for status in statuses {
         if status != 0 {
             fail Failure { text: "command exited with status ${status}" }
         }

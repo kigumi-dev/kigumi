@@ -14,36 +14,36 @@ type Pt = {
 type Tag = On(n: Int) | Off
 
 // The copy of a type parameter allocates only for an argument that needs a box of its own.
-noalloc fn keep[T: Copy](x: T) -> T {
+noalloc fn keep[T: Copy](x: T) -> T { //~ WARNING `noalloc` is deprecated
     let y = x
     y
 }
 
-noalloc fn keepTwice[T: Copy](x: T) -> T {
+noalloc fn keepTwice[T: Copy](x: T) -> T { //~ WARNING `noalloc` is deprecated
     keep(x)
 }
 
-noalloc fn onInt(n: Int) -> Int {
+noalloc fn onInt(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     keepTwice(n)
 }
 
-noalloc fn onPt(p: Pt) -> Pt {
+noalloc fn onPt(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
     keep(p)
 }
 
-noalloc fn onTag(t: Tag) -> Tag {
+noalloc fn onTag(t: Tag) -> Tag { //~ WARNING `noalloc` is deprecated
     keep(t)
 }
 
-noalloc fn onStr(s: String) -> String {
+noalloc fn onStr(s: String) -> String { //~ WARNING `noalloc` is deprecated
     keep(s)
 }
 
-noalloc fn onNamed(r: Named) -> Named {
+noalloc fn onNamed(r: Named) -> Named { //~ WARNING `noalloc` is deprecated
     keep(r) //~ ERROR copying `Named`
 }
 
-noalloc fn onNamedTwice(r: Named) -> Named {
+noalloc fn onNamedTwice(r: Named) -> Named { //~ WARNING `noalloc` is deprecated
     keepTwice(r) //~ ERROR copying `Named`
 }
 
@@ -55,12 +55,68 @@ fn main() -> Void! {
     let n = onInt(1)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:14:1
+   |
+14 | noalloc fn keep[T: Copy](x: T) -> T { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:19:1
+   |
+19 | noalloc fn keepTwice[T: Copy](x: T) -> T { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:23:1
+   |
+23 | noalloc fn onInt(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:27:1
+   |
+27 | noalloc fn onPt(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:31:1
+   |
+31 | noalloc fn onTag(t: Tag) -> Tag { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:35:1
+   |
+35 | noalloc fn onStr(s: String) -> String { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:39:1
+   |
+39 | noalloc fn onNamed(r: Named) -> Named { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1700]: copying `Named` here allocates a box of its own for the copy
   --> main.kg:40:5
    |
 40 |     keep(r) //~ ERROR copying `Named`
    |     ^^^^^^
    = help: use the original instead of a copy, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:43:1
+   |
+43 | noalloc fn onNamedTwice(r: Named) -> Named { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1700]: copying `Named` here allocates a box of its own for the copy
   --> main.kg:44:5

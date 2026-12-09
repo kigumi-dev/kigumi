@@ -8,34 +8,34 @@ fn Buf.drop(move self) {
 
 type W = resource { pub mut h Buf, pub mut k Int }
 
-noalloc fn set(w: &mut W, b: Buf) {
+noalloc fn set(w: &mut W, b: Buf) { //~ WARNING `noalloc` is deprecated
     w.h = b //~ ERROR dropping `Buf` may allocate or deallocate
 }
 
-noalloc fn W.pre(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> Bool {
+noalloc fn W.pre(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     self.h = fresh //~ ERROR dropping `Buf` may allocate or deallocate
     put(move self.h)
 }
 
-noalloc fn W.reset(mut self, fresh: Buf) {
+noalloc fn W.reset(mut self, fresh: Buf) { //~ WARNING `noalloc` is deprecated
     self.h = fresh //~ ERROR dropping `Buf` may allocate or deallocate
 }
 
-noalloc fn store(sink: &mut Array[Buf], b: Buf) {
+noalloc fn store(sink: &mut Array[Buf], b: Buf) { //~ WARNING `noalloc` is deprecated
     sink[0] = b //~ ERROR dropping `Buf` may allocate or deallocate
 }
 
-noalloc fn throughRef(s: &mut Buf, b: Buf) {
+noalloc fn throughRef(s: &mut Buf, b: Buf) { //~ WARNING `noalloc` is deprecated
     *s = b //~ ERROR dropping `Buf` may allocate or deallocate
 }
 
-noalloc fn rebind(a: Buf, b: Buf) -> Buf {
+noalloc fn rebind(a: Buf, b: Buf) -> Buf { //~ WARNING `noalloc` is deprecated
     let mut x = a
     x = b //~ ERROR dropping `Buf` may allocate or deallocate
     x
 }
 
-noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> Buf) -> Buf {
+noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     let mut x = a
     let mut i = 0
     for i < 2 {
@@ -45,42 +45,63 @@ noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> B
     x
 }
 
-noalloc fn W.refill(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> W {
+noalloc fn W.refill(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     let ok = put(move self.h)
     self.h = fresh
     self
 }
 
-noalloc fn relay(a: Buf, b: Buf, put: noalloc fn(Buf) -> Bool) -> Buf {
+noalloc fn relay(a: Buf, b: Buf, put: noalloc fn(Buf) -> Bool) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     let mut x = a
     let ok = put(x)
     x = b
     x
 }
 
-noalloc fn W.rechain(move self, g: noalloc fn(Buf) -> Buf) -> W {
+noalloc fn W.rechain(move self, g: noalloc fn(Buf) -> Buf) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     self.h = g(move self.h)
     self
 }
 
-noalloc fn chain(a: Buf, g: noalloc fn(Buf) -> Buf) -> Buf {
+noalloc fn chain(a: Buf, g: noalloc fn(Buf) -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
     let mut x = a
     x = g(x)
     x
 }
 
-noalloc fn setK(w: &mut W, k: Int) {
+noalloc fn setK(w: &mut W, k: Int) { //~ WARNING `noalloc` is deprecated
     w.k = k
 }
 
 let w = W { h: Buf { n: 1 }, k: 2 }
 print "${w.k}"
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:10:1
+   |
+10 | noalloc fn set(w: &mut W, b: Buf) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:11:5
    |
 11 |     w.h = b //~ ERROR dropping `Buf` may allocate or deallocate
    |     ^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:1
+   |
+14 | noalloc fn W.pre(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:14:46
+   |
+14 | noalloc fn W.pre(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> Bool { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                              ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:15:5
@@ -88,11 +109,25 @@ error[E912]: dropping `Buf` may allocate or deallocate
 15 |     self.h = fresh //~ ERROR dropping `Buf` may allocate or deallocate
    |     ^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:19:1
+   |
+19 | noalloc fn W.reset(mut self, fresh: Buf) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:20:5
    |
 20 |     self.h = fresh //~ ERROR dropping `Buf` may allocate or deallocate
    |     ^^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:23:1
+   |
+23 | noalloc fn store(sink: &mut Array[Buf], b: Buf) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:24:5
@@ -100,11 +135,25 @@ error[E912]: dropping `Buf` may allocate or deallocate
 24 |     sink[0] = b //~ ERROR dropping `Buf` may allocate or deallocate
    |     ^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:27:1
+   |
+27 | noalloc fn throughRef(s: &mut Buf, b: Buf) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:28:6
    |
 28 |     *s = b //~ ERROR dropping `Buf` may allocate or deallocate
    |      ^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:31:1
+   |
+31 | noalloc fn rebind(a: Buf, b: Buf) -> Buf { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:33:5
@@ -112,9 +161,93 @@ error[E912]: dropping `Buf` may allocate or deallocate
 33 |     x = b //~ ERROR dropping `Buf` may allocate or deallocate
    |     ^
 
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:37:1
+   |
+37 | noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:37:35
+   |
+37 | noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                   ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:37:64
+   |
+37 | noalloc fn relayLoop(a: Buf, put: noalloc fn(Buf) -> Bool, mk: noalloc fn() -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                                                ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E912]: dropping `Buf` may allocate or deallocate
   --> main/main.kg:41:9
    |
 41 |         x = mk() //~ ERROR dropping `Buf` may allocate or deallocate
    |         ^
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:47:1
+   |
+47 | noalloc fn W.refill(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:47:49
+   |
+47 | noalloc fn W.refill(move self, fresh: Buf, put: noalloc fn(Buf) -> Bool) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                                 ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:53:1
+   |
+53 | noalloc fn relay(a: Buf, b: Buf, put: noalloc fn(Buf) -> Bool) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:53:39
+   |
+53 | noalloc fn relay(a: Buf, b: Buf, put: noalloc fn(Buf) -> Bool) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                       ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:60:1
+   |
+60 | noalloc fn W.rechain(move self, g: noalloc fn(Buf) -> Buf) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:60:36
+   |
+60 | noalloc fn W.rechain(move self, g: noalloc fn(Buf) -> Buf) -> W { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                                    ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:65:1
+   |
+65 | noalloc fn chain(a: Buf, g: noalloc fn(Buf) -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:65:29
+   |
+65 | noalloc fn chain(a: Buf, g: noalloc fn(Buf) -> Buf) -> Buf { //~ WARNING `noalloc` is deprecated //~ WARNING `noalloc` is deprecated
+   |                             ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:71:1
+   |
+71 | noalloc fn setK(w: &mut W, k: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

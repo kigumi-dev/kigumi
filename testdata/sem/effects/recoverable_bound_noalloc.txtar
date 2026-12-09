@@ -3,30 +3,30 @@ mir: planned
 profile: recoverable-only
 -- src --
 interface Counter {
-    noalloc fn count(self, v: Int) -> Int
+    noalloc fn count(self, v: Int) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 interface Zeroed {
-    noalloc fn zeroed() -> Self
+    noalloc fn zeroed() -> Self //~ WARNING `noalloc` is deprecated
 }
 
 interface Scaled {
-    pure? noalloc fn scale(self, v: Int) -> Int
+    pure? noalloc fn scale(self, v: Int) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Tally = {
     pub n Int
 }
 
-noalloc fn Tally.count(self, v: Int) -> Int {
+noalloc fn Tally.count(self, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
     self.n + v
 }
 
-noalloc fn Tally.zeroed() -> Tally {
+noalloc fn Tally.zeroed() -> Tally { //~ WARNING `noalloc` is deprecated
     Tally { n: 0 }
 }
 
-noalloc fn Tally.scale(self, v: Int) -> Int {
+noalloc fn Tally.scale(self, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
     self.n * v
 }
 
@@ -49,3 +49,45 @@ fn main() {
     let b = scaled(t, 3)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn count(self, v: Int) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:6:5
+  |
+6 |     noalloc fn zeroed() -> Self //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:10:11
+   |
+10 |     pure? noalloc fn scale(self, v: Int) -> Int //~ WARNING `noalloc` is deprecated
+   |           ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:17:1
+   |
+17 | noalloc fn Tally.count(self, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:21:1
+   |
+21 | noalloc fn Tally.zeroed() -> Tally { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:25:1
+   |
+25 | noalloc fn Tally.scale(self, v: Int) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+

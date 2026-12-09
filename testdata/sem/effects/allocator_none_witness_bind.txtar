@@ -3,21 +3,21 @@ mir: planned
 allocator: none
 -- src --
 interface Counter {
-    noalloc fn count(self) -> Int
+    noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Pick[T] = Neither | One(T)
 
 type Tally = Low | High
 
-noalloc fn Pick[T: Counter].count(self) -> Int {
+noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
     match self {
         Pick.Neither -> 0
         Pick.One(v) -> v.count()
     }
 }
 
-noalloc fn Tally.count(self) -> Int {
+noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
     1
 }
 
@@ -37,6 +37,27 @@ export(C) {
 
 fn main() {}
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:9:1
+  |
+9 | noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:16:1
+   |
+16 | noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E959]: binding the witnesses of `Pick.count` needs the default allocator, but this build has none (--allocator none)
   --> main.kg:30:9
    |

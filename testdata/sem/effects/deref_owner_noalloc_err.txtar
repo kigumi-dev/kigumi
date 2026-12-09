@@ -4,20 +4,27 @@ type P = {
     pub mut b Int
 }
 
-noalloc fn recordThroughLet() -> Int {
+noalloc fn recordThroughLet() -> Int { //~ WARNING `noalloc` is deprecated
     let mut p = P { a: 1, b: 2 }
     let r = &mut p //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
     *r = P { a: 3, b: 4 } //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
     p.a
 }
 
-noalloc fn scalarThroughLet() -> Int {
+noalloc fn scalarThroughLet() -> Int { //~ WARNING `noalloc` is deprecated
     let mut i = 1
     let r = &mut i
     *r = 5
     i
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main/main.kg:6:1
+  |
+6 | noalloc fn recordThroughLet() -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `P` to a slot that holds a reference allocates a box for it
  --> main/main.kg:8:18
   |
@@ -31,4 +38,11 @@ error[E1610]: handing `P` to a slot that holds a reference allocates a box for i
 9 |     *r = P { a: 3, b: 4 } //~ ERROR handing `P` to a slot that holds a reference allocates a box for it
   |      ^
   = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main/main.kg:13:1
+   |
+13 | noalloc fn scalarThroughLet() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 

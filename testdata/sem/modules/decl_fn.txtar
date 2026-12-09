@@ -11,7 +11,7 @@ unsafe async fn ua() -> Int { //~ ERROR `unsafe async fn` is not allowed
     1
 }
 
-noalloc async fn na() -> Int { //~ ERROR async/await is not supported yet
+noalloc async fn na() -> Int { //~ ERROR async/await is not supported yet //~ WARNING `noalloc` is deprecated
     1
 }
 
@@ -84,11 +84,18 @@ error[E207]: `unsafe async fn` is not allowed
 9 | unsafe async fn ua() -> Int { //~ ERROR `unsafe async fn` is not allowed
   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W900]: `noalloc` is deprecated
+  --> app/f/f.kg:13:1
+   |
+13 | noalloc async fn na() -> Int { //~ ERROR async/await is not supported yet //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E917]: async/await is not supported yet
   --> app/f/f.kg:13:15
    |
-13 | noalloc async fn na() -> Int { //~ ERROR async/await is not supported yet
-   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 | noalloc async fn na() -> Int { //~ ERROR async/await is not supported yet //~ WARNING `noalloc` is deprecated
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E131]: `self` is only allowed in member functions
   --> app/f/f.kg:17:9

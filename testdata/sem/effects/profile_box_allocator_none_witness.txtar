@@ -3,7 +3,7 @@ mir: planned
 allocator: none
 -- src --
 interface Putter {
-    noalloc fn put(self, v: Pt) -> Int
+    noalloc fn put(self, v: Pt) -> Int //~ WARNING `noalloc` is deprecated
 }
 
 type Pt = {
@@ -16,7 +16,7 @@ type Nm = {
     pub n Int
 }
 
-noalloc fn Nm.put(self, v: Pt) -> Int {
+noalloc fn Nm.put(self, v: Pt) -> Int { //~ WARNING `noalloc` is deprecated
     v.x + v.y + self.n
 }
 
@@ -35,6 +35,20 @@ fn main() -> Void! {
     let _ = send(sink, 2)
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> main.kg:2:5
+  |
+2 |     noalloc fn put(self, v: Pt) -> Int //~ WARNING `noalloc` is deprecated
+  |     ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:15:1
+   |
+15 | noalloc fn Nm.put(self, v: Pt) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E2314]: `send` passed --allocator none as if `Pt` stayed unboxed, yet handing it to a slot that holds a reference allocates a box from the default allocator here; call a form that takes it unboxed, or allocate inside an `allocator` block
   --> main.kg:27:5
    |

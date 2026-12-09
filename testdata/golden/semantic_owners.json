@@ -29462,6 +29462,26 @@
     "status": "ok"
   },
   {
+    "key": "shell.CaptureFailure.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.Captured.check",
+    "signature": "pure fn() -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.Failure.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
@@ -29556,6 +29576,16 @@
     "signature": "fn(Plan, Shell) -\u003e Captured!",
     "has_body": true,
     "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.captureAllowingFailure",
+    "signature": "fn(Plan, Shell) -\u003e Captured!",
+    "has_body": true,
+    "kind": "",
     "vm": "implemented",
     "native": "gap",
     "accelerated": true,
@@ -29564,6 +29594,16 @@
   {
     "key": "shell.check",
     "signature": "pure fn(PipelineResult) -\u003e Void!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.checkStatuses",
+    "signature": "pure fn(\u0026Array[Int]) -\u003e Void!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29674,6 +29714,16 @@
   {
     "key": "shell.exitStatus",
     "signature": "fn(i32) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.failingStatus",
+    "signature": "pure fn(\u0026Array[Int]) -\u003e Int",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30084,6 +30134,16 @@
   {
     "key": "shell.stages",
     "signature": "pure fn(\u0026Plan) -\u003e Array[Stage]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.statusList",
+    "signature": "pure fn(\u0026Array[Int]) -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",

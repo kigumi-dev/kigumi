@@ -26,21 +26,21 @@ type Big = {
     pub q Int
 }
 
-noalloc fn keep['a](p: &'a Point) -> &'a Point { p }
+noalloc fn keep['a](p: &'a Point) -> &'a Point { p } //~ WARNING `noalloc` is deprecated
 
-noalloc fn peekBig(b: &Big) -> Int { b.a + b.q }
+noalloc fn peekBig(b: &Big) -> Int { b.a + b.q } //~ WARNING `noalloc` is deprecated
 
-noalloc fn viaKeep() -> Int {
+noalloc fn viaKeep() -> Int { //~ WARNING `noalloc` is deprecated
     let p = Point { x: 1, y: 2 }
     keep(&p).x //~ ERROR handing `Point` to a slot that holds a reference allocates a box for it here
 }
 
-noalloc fn viaBig() -> Int {
+noalloc fn viaBig() -> Int { //~ WARNING `noalloc` is deprecated
     let b = Big { a: 1, b: 2, c: 3, d: 4, e: 5, f: 6, g: 7, h: 8, i: 9, j: 10, k: 11, l: 12, m: 13, n: 14, o: 15, p: 16, q: 17 }
     peekBig(&b) //~ ERROR handing `Big` to a slot that holds a reference allocates a box for it here
 }
 
-noalloc fn viaCoerced(p: Point) -> Int {
+noalloc fn viaCoerced(p: Point) -> Int { //~ WARNING `noalloc` is deprecated
     keep(p).y //~ ERROR handing `Point` to a slot that holds a reference allocates a box for it here
 }
 
@@ -48,6 +48,41 @@ fn main() -> Void! {
     let n = viaKeep() + viaBig()
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:26:1
+   |
+26 | noalloc fn keep['a](p: &'a Point) -> &'a Point { p } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn peekBig(b: &Big) -> Int { b.a + b.q } //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:30:1
+   |
+30 | noalloc fn viaKeep() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:35:1
+   |
+35 | noalloc fn viaBig() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:40:1
+   |
+40 | noalloc fn viaCoerced(p: Point) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1570]: `viaKeep` is declared `noalloc`, and handing `Point` to a slot that holds a reference allocates a box for it here; pass it by reference, or drop the declaration
   --> main.kg:32:10
    |

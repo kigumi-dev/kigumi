@@ -86,7 +86,7 @@
     },
     {
       "tag": "mem.effects",
-      "shows": "noalloc and pure? functions"
+      "shows": "inferred allocation-free and pure? functions"
     },
     {
       "tag": "mem.fixed",

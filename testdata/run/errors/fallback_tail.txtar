@@ -25,6 +25,6 @@ fn run() -> Void! {
     print "${a} ${c} ${d}"
 }
 
-let r = run()
+let _ = run()
 -- stdout --
 41 41 41

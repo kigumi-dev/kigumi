@@ -12,27 +12,27 @@ type Outer = {
 }
 
 // A payload-free variant is the one immortal every site reads, so storing it builds no box.
-noalloc fn Tick.reset(mut self) {
+noalloc fn Tick.reset(mut self) { //~ WARNING `noalloc` is deprecated
     self = Flat
 }
 
-noalloc fn clear(t: &mut Tick) {
+noalloc fn clear(t: &mut Tick) { //~ WARNING `noalloc` is deprecated
     *t = Tick.Flat
 }
 
-noalloc fn clearField(c: &mut Clock) {
+noalloc fn clearField(c: &mut Clock) { //~ WARNING `noalloc` is deprecated
     c.tick = Flat
 }
 
-noalloc fn clearSlot(xs: &mut Array[Tick]) {
+noalloc fn clearSlot(xs: &mut Array[Tick]) { //~ WARNING `noalloc` is deprecated
     xs[0] = Flat
 }
 
-noalloc fn clearNested(o: &mut Outer) {
+noalloc fn clearNested(o: &mut Outer) { //~ WARNING `noalloc` is deprecated
     o.inner.tick = Flat
 }
 
-noalloc fn clearNestedSlot(xs: &mut Array[Outer]) {
+noalloc fn clearNestedSlot(xs: &mut Array[Outer]) { //~ WARNING `noalloc` is deprecated
     xs[0].inner.tick = Flat
 }
 
@@ -40,15 +40,15 @@ fn clearNestedPlain(o: &mut Outer) {
     o.inner.tick = Flat
 }
 
-noalloc fn Tick.bump(mut self) {
+noalloc fn Tick.bump(mut self) { //~ WARNING `noalloc` is deprecated
     self = Up(1) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
 }
 
-noalloc fn setUp(t: &mut Tick, n: Int) {
+noalloc fn setUp(t: &mut Tick, n: Int) { //~ WARNING `noalloc` is deprecated
     *t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
 }
 
-noalloc fn setNested(o: &mut Outer, n: Int) {
+noalloc fn setNested(o: &mut Outer, n: Int) { //~ WARNING `noalloc` is deprecated
     o.inner.tick = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
 }
 
@@ -58,6 +58,55 @@ fn main() -> Void! {
     print "${t is Flat}"
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:12:1
+   |
+12 | noalloc fn Tick.reset(mut self) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:16:1
+   |
+16 | noalloc fn clear(t: &mut Tick) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:20:1
+   |
+20 | noalloc fn clearField(c: &mut Clock) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:24:1
+   |
+24 | noalloc fn clearSlot(xs: &mut Array[Tick]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:28:1
+   |
+28 | noalloc fn clearNested(o: &mut Outer) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:32:1
+   |
+32 | noalloc fn clearNestedSlot(xs: &mut Array[Outer]) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:40:1
+   |
+40 | noalloc fn Tick.bump(mut self) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
   --> main.kg:41:5
    |
@@ -65,12 +114,26 @@ error[E1610]: handing `Tick` to a slot that holds a reference allocates a box fo
    |     ^^^^
    = help: keep it in a value of its own, or drop the declaration
 
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:44:1
+   |
+44 | noalloc fn setUp(t: &mut Tick, n: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
   --> main.kg:45:6
    |
 45 |     *t = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
    |      ^
    = help: keep it in a value of its own, or drop the declaration
+
+warning[W900]: `noalloc` is deprecated
+  --> main.kg:48:1
+   |
+48 | noalloc fn setNested(o: &mut Outer, n: Int) { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
 
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
   --> main.kg:49:5

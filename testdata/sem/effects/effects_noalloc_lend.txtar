@@ -5,7 +5,7 @@ type Marked = Tick
 
 type Prio = Low | Mid(n: Int) | High
 
-pure noalloc fn Prio.rank(self) -> Int {
+pure noalloc fn Prio.rank(self) -> Int { //~ WARNING `noalloc` is deprecated
     match self {
         Low -> 0
         Mid(n) -> 1 + n
@@ -13,13 +13,13 @@ pure noalloc fn Prio.rank(self) -> Int {
     }
 }
 
-pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering {
+pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering { //~ WARNING `noalloc` is deprecated
     let a = self.rank()
     let b = other.rank()
     if a < b { Ordering.Less } else if a > b { Ordering.Greater } else { Ordering.Equal }
 }
 
-noalloc fn peek(t: &Tick) -> Int {
+noalloc fn peek(t: &Tick) -> Int { //~ WARNING `noalloc` is deprecated
     match t {
         Up(n) -> n
         Flat -> 0
@@ -27,27 +27,83 @@ noalloc fn peek(t: &Tick) -> Int {
 }
 
 // A value lent to a `&T` parameter, by a coercion or an operator, is passed as it is when the callee only reads it, and a payload-free variant already is an object.
-noalloc fn lendParam(t: Tick) -> Int {
+noalloc fn lendParam(t: Tick) -> Int { //~ WARNING `noalloc` is deprecated
     peek(t)
 }
 
-noalloc fn lendNullary() -> Int {
+noalloc fn lendNullary() -> Int { //~ WARNING `noalloc` is deprecated
     peek(Flat)
 }
 
-noalloc fn lessParam(a: Prio, b: Prio) -> Bool {
+noalloc fn lessParam(a: Prio, b: Prio) -> Bool { //~ WARNING `noalloc` is deprecated
     a < b
 }
 
-noalloc fn lessNullary(n: Int) -> Bool {
+noalloc fn lessNullary(n: Int) -> Bool { //~ WARNING `noalloc` is deprecated
     Mid(n) < High
 }
 
 // A defined type's own value is boxed, so wrapping a direct one crosses.
-noalloc fn wrapDefined(t: Tick) -> Marked {
+noalloc fn wrapDefined(t: Tick) -> Marked { //~ WARNING `noalloc` is deprecated
     Marked(t) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
 }
 -- expect --
+warning[W900]: `noalloc` is deprecated
+ --> lib/na.kg:7:6
+  |
+7 | pure noalloc fn Prio.rank(self) -> Int { //~ WARNING `noalloc` is deprecated
+  |      ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:15:6
+   |
+15 | pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering { //~ WARNING `noalloc` is deprecated
+   |      ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:21:1
+   |
+21 | noalloc fn peek(t: &Tick) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:29:1
+   |
+29 | noalloc fn lendParam(t: Tick) -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:33:1
+   |
+33 | noalloc fn lendNullary() -> Int { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:37:1
+   |
+37 | noalloc fn lessParam(a: Prio, b: Prio) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:41:1
+   |
+41 | noalloc fn lessNullary(n: Int) -> Bool { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/na.kg:46:1
+   |
+46 | noalloc fn wrapDefined(t: Tick) -> Marked { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
   --> lib/na.kg:47:12
    |

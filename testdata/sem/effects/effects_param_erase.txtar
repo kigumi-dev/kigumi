@@ -17,7 +17,7 @@ fn erasedPure() -> Int {
 }
 
 fn erasedNoalloc() -> Int {
-    let g: noalloc fn(fn(Int) -> Int, Int) -> Int = relayDirect //~ ERROR `relayDirect` is not `noalloc` (allocates)
+    let g: noalloc fn(fn(Int) -> Int, Int) -> Int = relayDirect //~ ERROR `relayDirect` is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
     g(impureAdd, 1)
 }
 
@@ -88,10 +88,17 @@ error[E1060]: `relayDirect` is not `pure` (calls `f`, whose effect is not fixed)
    |                                                  ^^^^^^^^^^^
    = help: declare `f` as `pure fn(...)`, or call `relayDirect` directly instead of using it as a value
 
+warning[W900]: `noalloc` is deprecated
+  --> lib/param.kg:19:12
+   |
+19 |     let g: noalloc fn(fn(Int) -> Int, Int) -> Int = relayDirect //~ ERROR `relayDirect` is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
+   |            ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
 error[E423]: `relayDirect` is not `noalloc` (allocates)
   --> lib/param.kg:19:53
    |
-19 |     let g: noalloc fn(fn(Int) -> Int, Int) -> Int = relayDirect //~ ERROR `relayDirect` is not `noalloc` (allocates)
+19 |     let g: noalloc fn(fn(Int) -> Int, Int) -> Int = relayDirect //~ ERROR `relayDirect` is not `noalloc` (allocates) //~ WARNING `noalloc` is deprecated
    |                                                     ^^^^^^^^^^^
 
 error[E423]: `impureAdd` is not `pure` (contains `unsafe`)
