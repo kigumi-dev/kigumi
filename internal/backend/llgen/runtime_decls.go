@@ -12,7 +12,6 @@ var (
 	rtBool                = RuntimeFn{Name: "rt_bool", Params: []Type{TI32}, Ret: TPtr}
 	rtChar                = RuntimeFn{Name: "rt_char", Params: []Type{TI32}, Ret: TPtr}
 	rtStr                 = RuntimeFn{Name: "rt_str", Params: []Type{TPtr, TI64}, Ret: TPtr}
-	rtBytes               = RuntimeFn{Name: "rt_bytes", Params: []Type{TPtr, TI64}, Ret: TPtr}
 	rtCopy                = RuntimeFn{Name: "rt_copy", Params: []Type{TPtr}, Ret: TPtr}
 	rtCopyMut             = RuntimeFn{Name: "rt_copy_mut", Params: []Type{TPtr}, Ret: TPtr}
 	rtTruth               = RuntimeFn{Name: "rt_truth", Params: []Type{TPtr}, Ret: TI1}
@@ -138,7 +137,7 @@ var (
 // runtimeFns lists every RuntimeFn above in `declare` order: the single
 // source ir.RenderExterns and runtime_fns_test.go both read.
 var runtimeFns = []RuntimeFn{
-	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtInt, rtFloat, rtBool, rtChar, rtStr, rtBytes, rtCopy, rtCopyMut,
+	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtInt, rtFloat, rtBool, rtChar, rtStr, rtCopy, rtCopyMut,
 	rtTruth, rtAt, rtCallv, rtCallvI64, rtIterCount, rtIterAt, rtIterAtInt, rtBuiltin, rtStd, rtStdId, rtStdClosure, rtStdBind, rtCallSlot,
 	rtBinop, rtUnop, rtCast,
 	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray,

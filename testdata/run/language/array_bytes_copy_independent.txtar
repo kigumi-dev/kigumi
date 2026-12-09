@@ -1,7 +1,7 @@
 -- src --
 import mem from std/mem
 
-type V = Has(Bytes) | Nothing
+type V = Has(FixedArray[u8, 3]) | Nothing
 
 fn showV(v: &V) -> String {
     match v {
@@ -17,45 +17,51 @@ fn eraseV(v: &mut V) {
     }
 }
 
-fn showO(v: &Bytes?) -> String {
+fn showO(v: &FixedArray[u8, 3]?) -> String {
     match v {
         Some(b) -> show(b)
         None -> "-"
     }
 }
 
-fn eraseO(v: &mut Bytes?) {
+fn eraseO(v: &mut FixedArray[u8, 3]?) {
     match v {
         Some(b) -> mem.secureErase(b)
         None -> {}
     }
 }
 
-type Holder = { pub mut b Bytes }
+type Holder = { pub mut b FixedArray[u8, 2] }
 
-fn show(b: &Bytes) -> String {
+fn show[const N: usize](b: &FixedArray[u8, N]) -> String {
     let mut out = ""
     for x in b { out = "${out}${x}," }
     out
 }
 
-fn mk(xs: Array[u8]) -> Bytes { Bytes.fromArray(&xs) }
+fn mk(x: u8, y: u8, z: u8) -> FixedArray[u8, 3] {
+    let mut f = FixedArray.filled[u8, 3](x)
+    _ = f.set(1, y)
+    _ = f.set(2, z)
+    f
+}
 
-let a = Array.of(mk(Array.of[u8](1, 2, 3)))
+// Each copy of a FixedArray owns its elements, so erasing one inside a container never reaches the original.
+let a = Array.of(mk(1, 2, 3))
 let mut c = a.clone()
-_ = c.withMut(0, (x: &mut Bytes) => mem.secureErase(x))
+_ = c.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
 print "clone a=${show(&a[0])} c=${show(&c[0])}"
 let mut r = a.reverse()
-_ = r.withMut(0, (x: &mut Bytes) => mem.secureErase(x))
+_ = r.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
 print "reverse a=${show(&a[0])} r=${show(&r[0])}"
 let mut t = a.take(1)
-_ = t.withMut(0, (x: &mut Bytes) => mem.secureErase(x))
+_ = t.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
 print "take a=${show(&a[0])} t=${show(&t[0])}"
-let mut g = a.concat(Array.of(mk(Array.of[u8](9))))
-_ = g.withMut(0, (x: &mut Bytes) => mem.secureErase(x))
+let mut g = a.concat(Array.of(mk(9, 9, 9)))
+_ = g.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
 print "concat a=${show(&a[0])} g=${show(&g[0])}"
 
-let h = Array.of(Holder { b: mk(Array.of[u8](4, 5)) })
+let h = Array.of(Holder { b: FixedArray.filled[u8, 2](4) })
 let mut hc = h.clone()
 _ = hc.withMut(0, (x: &mut Holder) => mem.secureErase(&mut x.b))
 print "holder h=${show(&h[0].b)} hc=${show(&hc[0].b)}"
@@ -67,12 +73,12 @@ fn first(a: &Array[FixedArray[u8, 2]]) -> u8 {
     a.with(0, (f: &FixedArray[u8, 2]) => f.get(0) || 9) || 9
 }
 print "nested n=${first(&n)} nc=${first(&nc)}"
-let o: Array[Bytes?] = Array.of(Some(mk(Array.of[u8](1, 1, 1))), None)
+let o: Array[FixedArray[u8, 3]?] = Array.of(Some(mk(1, 1, 1)), None)
 let mut orv = o.reverse()
-_ = orv.withMut(1, (x: &mut Bytes?) => eraseO(x))
+_ = orv.withMut(1, (x: &mut FixedArray[u8, 3]?) => eraseO(x))
 print "option a=${showO(&o[0])} r=${showO(&orv[1])}"
 
-let vs = Array.of(Has(mk(Array.of[u8](2, 2, 2))))
+let vs = Array.of(Has(mk(2, 2, 2)))
 let mut vc = vs.clone()
 _ = vc.withMut(0, (x: &mut V) => eraseV(x))
 print "variant a=${showV(&vs[0])} c=${showV(&vc[0])}"
@@ -81,7 +87,7 @@ clone a=1,2,3, c=0,0,0,
 reverse a=1,2,3, r=0,0,0,
 take a=1,2,3, t=0,0,0,
 concat a=1,2,3, g=0,0,0,
-holder h=4,5, hc=0,0,
+holder h=4,4, hc=0,0,
 nested n=7 nc=0
 option a=1,1,1, r=0,0,0,
 variant a=2,2,2, c=0,0,0,

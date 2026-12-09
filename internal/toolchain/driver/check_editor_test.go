@@ -75,16 +75,24 @@ func TestCheckForEditorAcceptsAnInstantiatedCall(t *testing.T) {
 	}
 }
 
-const editorCopySrc = `noalloc fn sameStart(a: Bytes, b: Bytes) -> Bool {
-    a.startsWith(b)
+const editorCopySrc = `type Nm = {
+    pub name String
+    pub mut n Int
 }
 
-noalloc fn viaCaller(a: Bytes, b: Bytes) -> Bool {
-    sameStart(a, b)
+noalloc fn hold(n: Nm) -> Nm {
+    let m = n
+    m
+}
+
+noalloc fn viaCaller(n: Nm) -> Nm {
+    let m = n
+    _ = hold(m)
+    m
 }
 
 fn main() -> Void! {
-    print "${viaCaller("abc".toBytes(), "ab".toBytes())}"
+    print "${viaCaller(Nm { name: "a", n: 1 }).n}"
 }
 `
 

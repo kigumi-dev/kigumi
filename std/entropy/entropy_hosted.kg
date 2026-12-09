@@ -1,13 +1,12 @@
-import binary from std/encoding/binary
 import ffi from std/ffi
-import mem from std/mem
 
 extern(C) {
     fn malloc(n: usize) -> *mut u8
     fn free(p: *mut u8)
 }
 
-/// n cryptographically random bytes from the OS; the scratch buffer is erased before it is freed.
+/// n cryptographically random bytes from the OS; the scratch buffer is erased before it is freed,
+/// but the result is a Bytes, which is shared and never scrubbed.
 pub fn Entropy.bytes(self, n: usize) -> Bytes! {
     if n == 0 {
         return "".toBytes()
@@ -36,10 +35,33 @@ pub fn Entropy.bytes(self, n: usize) -> Bytes! {
     out
 }
 
-/// One random u64 from the OS.
+/// One random u64 from the OS, read big-endian from a scratch buffer that is
+/// erased before it is freed; no Bytes holds the value on the way.
 pub fn Entropy.u64(self) -> u64! {
-    let mut b = self.bytes(8)?
-    let v = binary.u64Be(b, 0) || 0
-    mem.secureErase(&mut b)
+    let buf = unsafe {
+        malloc(8)
+    }
+    if ffi.isNull(ffi.toConst(buf)) {
+        fail ffi.lastError()
+    }
+    let filled = fillEntropy(buf, 8)
+    let mut v: u64 = 0
+    if filled is Ok(_) {
+        let mut i: Int = 0
+        for i < 8 {
+            let b = unsafe {
+                ffi.readU8(ffi.offset(ffi.toConst(buf), i))
+            }
+            v = v.wrappingShiftLeft(8) | b.toU64()
+            i = i + 1
+        }
+    }
+    unsafe {
+        ffi.secureEraseRaw(buf, 8)
+        free(buf)
+    }
+    if filled is Err(e) {
+        fail e
+    }
     v
 }

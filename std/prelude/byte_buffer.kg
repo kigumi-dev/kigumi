@@ -5,6 +5,12 @@ pub type ByteBuffer
 /// n zero bytes, or AllocError when the allocator refuses.
 pub pure fn ByteBuffer.tryNew(n: usize) -> Result[ByteBuffer, AllocError]
 
+/// Number of bytes.
+pub pure noalloc fn ByteBuffer.len(self) -> usize
+
+/// Byte at index, or None past the end.
+pub pure noalloc fn ByteBuffer.get(self, index: usize) -> u8?
+
 /// Sets the byte at index; panics when index is past the end.
 pub pure noalloc fn ByteBuffer.set(mut self, index: usize, b: u8)
 

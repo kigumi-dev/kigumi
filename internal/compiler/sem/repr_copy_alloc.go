@@ -1,9 +1,6 @@
 package sem
 
 func (r *Result) CopyAllocates(t TypeID) bool {
-	if t == TyBytes {
-		return true
-	}
 	t = r.underlyingRepr(t)
 	switch n := r.Types.Node(t); n.Kind {
 	case KParam:

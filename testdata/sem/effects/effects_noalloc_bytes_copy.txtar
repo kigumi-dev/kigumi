@@ -1,0 +1,67 @@
+-- module --
+mir: planned
+-- src --
+type Holder = {
+    pub key Bytes
+}
+
+type Nm = {
+    pub name String
+    pub mut n Int
+}
+
+noalloc fn size(b: Bytes) -> usize {
+    b.len()
+}
+
+// A Bytes copy is a retain, as a String copy is, so none of these allocate.
+noalloc fn twice(b: Bytes) -> usize {
+    size(b) + size(b)
+}
+
+noalloc fn viaField(h: &Holder) -> usize {
+    size(h.key)
+}
+
+noalloc fn viaIndex(a: &Array[Bytes]) -> usize {
+    size(a[0])
+}
+
+noalloc fn viaLet(b: Bytes) -> usize {
+    let c = b
+    size(c) + size(b)
+}
+
+noalloc fn keep(b: Bytes) -> Bytes {
+    let c = b
+    c
+}
+
+noalloc fn cloneBytes(b: &Bytes) -> Bytes {
+    b.clone()
+}
+
+noalloc fn cloneString(s: &String) -> String {
+    s.clone()
+}
+
+// A record with a `mut` field still gets a box of its own.
+noalloc fn hold(n: Nm) -> Nm {
+    let m = n
+    m //~ ERROR copying `Nm`
+}
+
+fn main() -> Void! {
+    let b = Bytes.zeros(3)
+    let h = Holder { key: b }
+    let s = "ab"
+    print "${twice(b)} ${viaField(&h)} ${viaIndex(&Array.of(b))} ${viaLet(b)} ${keep(b).len()} ${cloneBytes(&b).len()} ${cloneString(&s)} ${hold(Nm { name: s, n: 1 }).n}"
+}
+-- expect --
+error[E1700]: copying `Nm` here allocates a box of its own for the copy
+  --> main.kg:48:5
+   |
+48 |     m //~ ERROR copying `Nm`
+   |     ^
+   = help: use the original instead of a copy, or drop the declaration
+

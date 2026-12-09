@@ -8,7 +8,7 @@
 # named section of std_dispatch_bodies.txt; guard is the capability macro compiling it.
 # vm=host is a host accelerator registered under the op's keys, vm=std a primitive the
 # VM's key dispatcher answers, and vm=gap an op only kigumi build runs.
-op 0 LEN primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.Bytes.len,prelude.String.len
+op 0 LEN primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.Bytes.len,prelude.String.len,prelude.ByteBuffer.len
 op 1 STRING_TO_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.toBytes
 op 2 STRING_FROM_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.fromBytes
 op 3 STRING_TRY_FROM_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.tryFromBytes
@@ -48,7 +48,7 @@ op 36 CSTRING_PTR provider cap=ffi.cstring c=rt_std_dispatch.inc:ffi/crypto/dl g
 op 37 CSTRING_DROP provider cap=ffi.cstring c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_CSTRING vm=gap:- reason="std/ffi CString owns foreign memory, which the VM leaves to kigumi build" keys=ffi.CString.drop
 op 38 FFI_BYTES_FROM provider cap=ffi.raw c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_RAW vm=gap:- reason="raw pointer to Bytes reads foreign memory, which the VM leaves to kigumi build" keys=ffi.bytesFrom
 op 39 FFI_BYTES_PTR provider cap=ffi.raw c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_RAW vm=gap:- reason="raw pointer to Bytes reads foreign memory, which the VM leaves to kigumi build" keys=ffi.bytesPtr
-op 40 BYTES_GET primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:bytesStd keys=prelude.Bytes.get
+op 40 BYTES_GET primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:bytesStd keys=prelude.Bytes.get,prelude.ByteBuffer.get
 op 41 SUBTLE_CT_EQ primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=crypto/subtle.constantTimeEq
 op 42 DL_SYMBOL_CALL provider cap=host.dl c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_HOST_DL vm=gap:- reason="calling a dynamically loaded symbol needs the loader of kigumi build" keys=ffi/dl.Symbol.call
 op 43 HOST_STDIN provider cap=host.stdio c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_HOST_STDIO vm=host:registerHost keys=os.Host.stdin
@@ -117,9 +117,9 @@ op 105 HANDLE_RAW provider cap=ffi.handle-table c=rt_std_dispatch.inc:ffi/crypto
 op 106 HANDLE_DROP provider cap=ffi.handle-table c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_HANDLE_TABLE vm=host:registerFFIHandle keys=ffi.FfiHandle.drop
 op 107 WITH_ADDRESS primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=host:registerFFI keys=ffi.withAddress,ffi.withAddressConst
 op 108 TASK_CANCEL_REQUESTED provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.cancelRequested
-op 109 SECURE_ERASE primitive cap=mem.secure-erase c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_MEM_SECURE_ERASE vm=std:memStd keys=mem.secureErase
+op 109 SECURE_ERASE primitive cap=mem.secure-erase c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_MEM_SECURE_ERASE vm=std:memStd keys=mem.secureErase,mem.eraseFixed,mem.eraseBuffer
 op 110 SECURE_ERASE_RAW provider cap=mem.secure-erase c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_MEM_SECURE_ERASE vm=gap:- reason="raw secure erase touches foreign memory, which the VM leaves to kigumi build" keys=ffi.secureEraseRaw
-op 111 SECURE_ERASE_TRY primitive cap=mem.secure-erase c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_MEM_SECURE_ERASE vm=std:memStd keys=mem.trySecureErase
+op 111 SECURE_ERASE_TRY retired
 op 112 TASK_THREAD_POOL_EXECUTOR provider cap=task.threads c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.threadPoolExecutor
 op 113 TASK_HANDOFF provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Executor.handoff
 op 114 ARRAY_FIRST primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.first
@@ -200,7 +200,7 @@ op 188 SECRET_BARRIER_U64 primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl gu
 op 189 SECRET_MASK_NONZERO_U64 primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.maskNonZeroU64
 op 190 SECRET_MASK_LT_U64 primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.maskLtU64
 op 191 SECRET_SELECT_U64 primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.selectU64
-op 192 SECRET_EQ_BYTES primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.eqBytes
+op 192 SECRET_EQ_BYTES primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.eqBytes,secret.eqUnits,secret.eqUnitsPublic
 op 193 SECRET_DECLASSIFY_BYTES primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.declassifyBytes
 op 194 MATH_TO_BITS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.toBits
 op 195 MATH_FROM_BITS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.fromBits
@@ -210,3 +210,4 @@ op 198 BLOCK_GET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm
 op 199 BLOCK_SET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.set
 op 200 ALLOCATOR_RESET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.AllocatorHandle.reset
 op 201 ALLOCATOR_CLOSE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.AllocatorHandle.close
+op 202 SECRET_UNITS_OF primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.unitsOf,secret.unitsOfString,secret.copyUnits

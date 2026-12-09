@@ -454,6 +454,11 @@ pub pure noalloc fn isize.rotateRight(self, count: isize) -> isize
 /// Length in bytes.
 pub pure noalloc fn String.len(self) -> usize
 
+/// Another handle to the same immutable bytes; nothing is copied.
+pub pure noalloc fn String.clone(self) -> String {
+    self
+}
+
 /// Whether the string has no bytes.
 pub pure noalloc fn String.isEmpty(self) -> Bool {
     self.len() == 0
@@ -683,6 +688,11 @@ pub pure noalloc fn String.compareTo(self, other: &String) -> Ordering
 
 /// Number of bytes.
 pub pure noalloc fn Bytes.len(self) -> usize
+
+/// Another handle to the same immutable bytes; nothing is copied.
+pub pure noalloc fn Bytes.clone(self) -> Bytes {
+    self
+}
 
 /// Byte at index, or None past the end.
 pub pure noalloc fn Bytes.get(self, index: usize) -> u8?

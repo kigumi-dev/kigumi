@@ -1,0 +1,37 @@
+-- src --
+import mem from std/mem
+
+// Bytes is immutable and shared, so only an owning buffer can be erased.
+fn wipeBytes(b: &mut Bytes) {
+    mem.secureErase(b) //~ ERROR no overload of `secureErase` takes (&mut Bytes)
+}
+
+fn tryWipe(b: &mut Bytes) {
+    _ = mem.trySecureErase(b) //~ ERROR trySecureErase
+}
+
+noalloc fn wipeArray(a: &mut Array[u8]) {
+    mem.secureErase(a)
+}
+
+noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) {
+    mem.secureErase(a)
+}
+
+noalloc fn wipeBuffer(b: &mut ByteBuffer) {
+    mem.secureErase(b)
+}
+-- expect --
+error[E502]: no overload of `secureErase` takes (&mut Bytes)
+ --> main/main.kg:5:5
+  |
+5 |     mem.secureErase(b) //~ ERROR no overload of `secureErase` takes (&mut Bytes)
+  |     ^^^^^^^^^^^^^^^^^
+  = help: candidates: `pure noalloc fn(&mut Array[u8]) -> Void`, `pure noalloc fn(&mut FixedArray[u8, N]) -> Void`, `pure noalloc fn(&mut ByteBuffer) -> Void`
+
+error[E103]: package `std/mem` has no visible `trySecureErase`
+ --> main/main.kg:9:9
+  |
+9 |     _ = mem.trySecureErase(b) //~ ERROR trySecureErase
+  |         ^^^^^^^^^^^^^^^^^^
+

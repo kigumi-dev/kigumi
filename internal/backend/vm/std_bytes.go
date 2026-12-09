@@ -20,7 +20,7 @@ func (m *Machine) bytesStd(key string, a0, a1, a2 *obj) *obj {
 			out[i] = byte(deref(x).i)
 		}
 		return m.okPlanned(key, mkBytes(out))
-	case "prelude.Bytes.get":
+	case "prelude.Bytes.get", "prelude.ByteBuffer.get":
 		if a1.i < 0 || a1.i >= int64(len(a0.str())) {
 			return m.none()
 		}

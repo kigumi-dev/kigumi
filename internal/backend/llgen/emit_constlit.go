@@ -35,7 +35,7 @@ func (e *emitter) constNum(kind, nk int, num string) string {
 	return key
 }
 
-// constText reserves the immortal for a string literal, whose bytes
+// constText reserves the immortal for a string or bytes literal, whose bytes
 // already live in the read-only data cstr emits.
 func (e *emitter) constText(kind int, s string) string {
 	key := fmt.Sprintf("t%d:%d:%s", kind, len(s), s)
@@ -45,7 +45,7 @@ func (e *emitter) constText(kind int, s string) string {
 
 // initLit writes one literal into its slot, from kg_init_immortals.
 func (e *emitter) initLit(sb *strings.Builder, slot string, lit *constLit) {
-	if lit.kind == kStr {
+	if lit.kind == kStr || lit.kind == kBytes {
 		e.irb(sb).Call(rtConstText, vptr(slot), vi32(lit.kind), vptr(lit.data), vi64(lit.len))
 		return
 	}

@@ -1,6 +1,5 @@
 // ECDSA over a digest as wide as the scalar field, with RFC 6979 nonces.
 import hash from std/crypto/hash
-import mem from std/mem
 import secret from std/secret
 
 /// Whether (r, s), both in [1, n), verifies the digest scalar `z` under `q`.
@@ -67,6 +66,7 @@ fn Curve[E: Limbs + Copy, F: Field[E] + Copy].signScalars[D: hash.SecretDigest](
 /// ECDSA over a prehashed digest of `E.size()` bytes, with an RFC 6979 nonce
 /// derived through HMAC over `D`, whose output must also be `E.size()` bytes.
 /// The private scalar is a `SecretBuffer`; the signature is public.
+/// The nonce derivation reads a shared, never-scrubbed Bytes copy of the scalar.
 pub fn Curve[E: Limbs + Copy, F: Field[E] + Copy].sign[D: hash.SecretDigest](self, secret: &secret.SecretBuffer, digest: Bytes) -> Result[Bytes, Failure] {
     if digest.len() != E.size() {
         return Err(Failure.BadDigestSize)
@@ -74,16 +74,13 @@ pub fn Curve[E: Limbs + Copy, F: Field[E] + Copy].sign[D: hash.SecretDigest](sel
     if secret.len() != E.size() {
         return Err(Failure.BadScalarSize)
     }
-    // The scalar and the nonce generator are written over public limbs. This
-    // is the explicit boundary that feeds them; the caller's buffer stays
-    // secret and the released copy is wiped before returning.
-    let mut raw = unsafe {
+    // The scalar and the nonce generator are written over public limbs and
+    // Bytes; this is the explicit boundary that feeds them.
+    let raw = unsafe {
         secret.copy().declassify()
     }
-    let result = match self.secretScalar(raw) {
+    match self.secretScalar(raw) {
         Ok(d) -> self.signScalars[D](d, raw, digest)
         Err(e) -> Err(e)
     }
-    mem.secureErase(&mut raw)
-    result
 }

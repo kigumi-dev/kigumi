@@ -53,6 +53,7 @@ var primArgTable = map[string][]primArg{
 	"array.Array.tryWithCapacity":       {sizeArg(0)},
 	"prelude.FixedArray.withMut":        {atIndex(1, 0), yieldArg(2)},
 	"prelude.Bytes.get":                 {atIndex(1, 0)},
+	"prelude.ByteBuffer.get":            {atIndex(1, 0)},
 	"prelude.Bytes.trySlice":            {atIndex(1, 0), atIndex(2, 0)},
 	"prelude.Bytes.tryZeros":            {sizeArg(0)},
 	"prelude.ByteBuffer.tryNew":         {sizeArg(0)},

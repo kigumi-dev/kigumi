@@ -64,7 +64,6 @@ var familyCases = []struct{ name, setup, try, plain string }{
 	{"Array.filter scalar closure", "let mut a = Array.tryEmpty[Int]().unwrap()\n", "_ = a.tryFilter((x: &Int) => x * 2 > 7)", "_ = a.filter((x: &Int) => x * 2 > 7)"},
 	{"array.sortedBy scalar closure", "import array from std/array\n\nlet items = Array.tryEmpty[Int]().unwrap()\n", "_ = array.trySortedBy(&items, (a, b) => (a * 3 - 1).compareTo(b * 3 - 1))", "_ = array.sortedBy(&items, (a, b) => (a * 3 - 1).compareTo(b * 3 - 1))"},
 	{"debug", "let v = 1\n", "_ = tryDebug(&v)", "_ = debug(&v)"},
-	{"mem.secureErase", "import mem from std/mem\n\nlet mut b = Bytes.tryZeros(1).unwrap()\n", "_ = mem.trySecureErase(&mut b)", "mem.secureErase(&mut b)"},
 }
 
 func TestRecoverableOnlyFamilyIsUniform(t *testing.T) {

@@ -7,11 +7,25 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
+const heldCopySrc = `type Nm = {
+    pub name String
+    pub mut n Int
+}
+
+%sfn hold(n: Nm) -> Nm {
+    let m = n
+    m
+}
+
+fn main() -> Void! {
+    print "${hold(Nm { name: "a", n: 1 }).n}"
+}
+`
+
 func TestNoallocRejectsAHeldCopy(t *testing.T) {
 	t.Parallel()
-	src := "noalloc fn sameStart(a: Bytes, b: Bytes) -> Bool {\n    a.startsWith(b)\n}\n\nfn main() -> Void! {\n    print \"${sameStart(\"abc\".toBytes(), \"ab\".toBytes())}\"\n}\n"
-	out := checkAllocClaim(t, src)
-	want := "error[E1700]: copying `Bytes` here allocates a box of its own for the copy\n --> main.kg:2:5"
+	out := checkAllocClaim(t, strings.Replace(heldCopySrc, "%s", "noalloc ", 1))
+	want := "error[E1700]: copying `Nm` here allocates a box of its own for the copy\n --> main.kg:8:5"
 	if !strings.Contains(out, want) {
 		t.Errorf("missing %q in:\n%s", want, out)
 	}
@@ -22,17 +36,24 @@ func TestNoallocRejectsAHeldCopy(t *testing.T) {
 
 func TestExplainNamesAHeldCopy(t *testing.T) {
 	t.Parallel()
-	src := "fn sameStart(a: Bytes, b: Bytes) -> Bool {\n    a.startsWith(b)\n}\n\nfn main() -> Void! {\n    print \"${sameStart(\"abc\".toBytes(), \"ab\".toBytes())}\"\n}\n"
-	a := analyzeModule(t, src, false, 0)
+	a := analyzeModule(t, strings.Replace(heldCopySrc, "%s", "", 1), false, 0)
 	if a.Res.HasErrors() {
 		t.Fatalf("unexpected errors:\n%s", a.Res.Render())
 	}
-	ex := a.Res.ExplainOpFact(mainFn(t, a.Res, "sameStart"), sem.FactAlloc)
+	ex := a.Res.ExplainOpFact(mainFn(t, a.Res, "hold"), sem.FactAlloc)
 	if !ex.Maybe {
-		t.Fatalf("sameStart does not report an allocation")
+		t.Fatalf("hold does not report an allocation")
 	}
-	if last := ex.Chain[len(ex.Chain)-1].Text; !strings.Contains(last, "copies `Bytes` into a box of its own here, because the local keeps its own value") {
+	if last := ex.Chain[len(ex.Chain)-1].Text; !strings.Contains(last, "copies `Nm` into a box of its own here, because the local keeps its own value") {
 		t.Errorf("chain %+v does not end at the held copy", ex.Chain)
+	}
+}
+
+func TestNoallocPassesABytesParameterOn(t *testing.T) {
+	t.Parallel()
+	src := "noalloc fn sameStart(a: Bytes, b: Bytes) -> Bool {\n    a.startsWith(b)\n}\n\nfn main() -> Void! {\n    print \"${sameStart(\"abc\".toBytes(), \"ab\".toBytes())}\"\n}\n"
+	if out := checkAllocClaim(t, src); strings.Contains(out, "error[") {
+		t.Fatalf("a Bytes copy is a retain, yet:\n%s", out)
 	}
 }
 

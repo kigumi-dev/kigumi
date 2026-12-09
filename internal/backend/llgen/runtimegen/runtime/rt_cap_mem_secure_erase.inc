@@ -3,36 +3,23 @@
 void rt_secure_zero(volatile unsigned char* p, int64_t n) {
     for (int64_t i = 0; i < n; i++) p[i] = 0;
 }
+// An Array's spare slots get the zero too, since a removed element's pointer still names its value.
+// A u8 element is always a small-int immortal, so the old slots are neither read nor released.
 static val cap_secure_erase(val a0) {
-    int64_t n = a0->u.s.len;
-    if (n <= 0) return rt_unit();
-    if (a0->owned) {
-        rt_secure_zero((volatile unsigned char*)a0->u.s.data, n);
+    if (a0->kind == K_BYTES) {
+        if (a0->owned && a0->u.s.len > 0) rt_secure_zero((volatile unsigned char*)a0->u.s.data, a0->u.s.len);
         return rt_unit();
     }
-    // a literal/foreign Bytes has no writable backing of its own; give
-    // self a fresh owned one instead of writing through static memory.
-    char* d = kg_calloc_n(n);
-    if (!d) rt_panic("out of memory");
-    a0->u.s.data = d;
-    a0->owned = 1;
+    if (!a0->u.arr.items) return rt_unit();
+    val* base = a0->u.arr.items - a0->u.arr.head;
+    int64_t slots = a0->u.arr.head + a0->u.arr.cap;
+    val zero = rt_int(0, 8);
+    volatile val* p = base;
+    for (int64_t i = 0; i < slots; i++) p[i] = zero;
     return rt_unit();
 }
 static val cap_secure_erase_raw(val a0, val a1) {
     int64_t n = a1->u.i;
     if (n > 0) rt_secure_zero((volatile unsigned char*)a0->u.p, n);
     return rt_unit();
-}
-static val cap_secure_erase_try(val a0) {
-    int64_t n = a0->u.s.len;
-    if (n <= 0) return try_ok(rt_unit());
-    if (a0->owned) {
-        rt_secure_zero((volatile unsigned char*)a0->u.s.data, n);
-        return try_ok(rt_unit());
-    }
-    char* d = fault_tick() ? NULL : kg_calloc_n(n);
-    if (!d) return alloc_error();
-    a0->u.s.data = d;
-    a0->owned = 1;
-    return try_ok(rt_unit());
 }

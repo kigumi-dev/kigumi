@@ -39,16 +39,16 @@ func (m *Machine) memStd(key string, a []*obj, a0, a1 *obj) *obj {
 		cell.inner = nil
 		m.release(old)
 		return unitObj
-	case "mem.secureErase":
-		for i := range a0.str() {
-			a0.str()[i] = 0
+	case "mem.secureErase", "mem.eraseFixed", "mem.eraseBuffer":
+		if a0.k == kBytes {
+			clear(a0.str())
+			return unitObj
+		}
+		for i, x := range a0.fields {
+			a0.fields[i] = mkInt(0, deref(x).nkind())
+			m.release(x)
 		}
 		return unitObj
-	case "mem.trySecureErase":
-		for i := range a0.str() {
-			a0.str()[i] = 0
-		}
-		return m.ok(unitObj)
 	}
 	return nil
 }

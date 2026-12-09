@@ -11010,8 +11010,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/x25519.clamp",
-    "signature": "pure fn(Bytes) -\u003e FixedArray[u8, 32]",
+    "key": "crypto/x25519.clampedScalar",
+    "signature": "fn(\u0026SecretBuffer) -\u003e FixedArray[u8, 32]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11102,16 +11102,6 @@
   {
     "key": "crypto/x25519.publicKey",
     "signature": "fn(\u0026SecretBuffer) -\u003e Result[Bytes, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/x25519.scalarBytes",
-    "signature": "fn(\u0026SecretBuffer) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17451,6 +17441,26 @@
     "status": "ok"
   },
   {
+    "key": "mem.eraseBuffer",
+    "signature": "pure noalloc fn(\u0026mut ByteBuffer) -\u003e Void",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "mem.eraseFixed",
+    "signature": "pure noalloc fn(\u0026mut FixedArray[u8, N]) -\u003e Void",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "mem.initialize",
     "signature": "pure noalloc unsafe fn(\u0026mut Uninit[T], T) -\u003e Void",
     "has_body": false,
@@ -17462,27 +17472,37 @@
   },
   {
     "key": "mem.secureErase",
-    "signature": "pure fn(\u0026mut Bytes) -\u003e Void",
+    "signature": "pure noalloc fn(\u0026mut Array[u8]) -\u003e Void",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
     "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "mem.secureErase",
+    "signature": "pure noalloc fn(\u0026mut FixedArray[u8, N]) -\u003e Void",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "mem.secureErase",
+    "signature": "pure noalloc fn(\u0026mut ByteBuffer) -\u003e Void",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
     "status": "ok"
   },
   {
     "key": "mem.takeInitialized",
     "signature": "pure noalloc unsafe fn(\u0026mut Uninit[T]) -\u003e T",
-    "has_body": false,
-    "kind": "primitive",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "mem.trySecureErase",
-    "signature": "pure fn(\u0026mut Bytes) -\u003e Result[Void, AllocError]",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -21752,6 +21772,26 @@
     "status": "ok"
   },
   {
+    "key": "prelude.ByteBuffer.get",
+    "signature": "pure noalloc fn(usize) -\u003e u8?",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.len",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.ByteBuffer.set",
     "signature": "pure noalloc fn(usize, u8) -\u003e Void",
     "has_body": false,
@@ -21774,6 +21814,16 @@
   {
     "key": "prelude.Bytes.at",
     "signature": "pure noalloc fn(usize, Bool) -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.Bytes.clone",
+    "signature": "pure noalloc fn() -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -22424,6 +22474,16 @@
   {
     "key": "prelude.String.chars",
     "signature": "pure fn() -\u003e Array[Char]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.String.clone",
+    "signature": "pure noalloc fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -28172,8 +28232,38 @@
     "status": "ok"
   },
   {
+    "key": "secret.copyUnits",
+    "signature": "pure fn(\u0026ByteBuffer) -\u003e ByteBuffer",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "secret.ctEqBytes",
     "signature": "pure noalloc fn(\u0026Bytes, \u0026Bytes) -\u003e Choice",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.ctEqUnits",
+    "signature": "pure noalloc fn(\u0026ByteBuffer, \u0026ByteBuffer) -\u003e Choice",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.ctEqUnitsPublic",
+    "signature": "pure noalloc fn(\u0026ByteBuffer, \u0026Bytes) -\u003e Choice",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -28203,7 +28293,7 @@
   },
   {
     "key": "secret.declassifyBytes",
-    "signature": "pure fn(\u0026Bytes) -\u003e Bytes",
+    "signature": "pure fn(\u0026ByteBuffer) -\u003e Bytes",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -28214,6 +28304,26 @@
   {
     "key": "secret.eqBytes",
     "signature": "pure noalloc fn(\u0026Bytes, \u0026Bytes) -\u003e u64",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.eqUnits",
+    "signature": "pure noalloc fn(\u0026ByteBuffer, \u0026ByteBuffer) -\u003e u64",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.eqUnitsPublic",
+    "signature": "pure noalloc fn(\u0026ByteBuffer, \u0026Bytes) -\u003e u64",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -28298,6 +28408,36 @@
     "kind": "",
     "vm": "gap",
     "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.unitAt",
+    "signature": "pure noalloc fn(\u0026ByteBuffer, usize) -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.unitsOf",
+    "signature": "pure fn(\u0026Bytes) -\u003e ByteBuffer",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.unitsOfString",
+    "signature": "pure fn(\u0026String) -\u003e ByteBuffer",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
@@ -29284,16 +29424,6 @@
   {
     "key": "secret/oram.selectBytes",
     "signature": "pure fn(u64, Bytes, Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "secret/oram.wipeBytes",
-    "signature": "fn(Bytes) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",

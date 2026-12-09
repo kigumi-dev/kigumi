@@ -203,10 +203,10 @@ pub pure fn cast[T](p: *const u8) -> *const T
 /// Copies n bytes at p into a Bytes value.
 pub unsafe fn bytesFrom(p: *const u8, n: usize) -> Bytes
 
-/// Pointer to the bytes; valid while b lives and is not changed.
+/// Pointer to the bytes; valid while b lives. A Bytes is immutable and may be shared, so nothing may write through it.
 pub unsafe fn bytesPtr(b: &Bytes) -> *const u8
 
-/// Zeros n bytes at p like mem.secureErase; p..p+n must be valid and writable. Native-only.
+/// Zeros n bytes at p, surviving the optimizer like mem.secureErase; p..p+n must be valid, writable and owned by the caller. Native-only.
 pub unsafe fn secureEraseRaw(p: *mut u8, n: usize)
 
 /// Reads the pointer stored at p.

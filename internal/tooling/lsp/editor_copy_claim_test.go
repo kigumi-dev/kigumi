@@ -13,7 +13,7 @@ import (
 func TestEditorReportsACopyOnlyThePlanFinds(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
-	src := "noalloc fn sameStart(a: Bytes, b: Bytes) -> Bool {\n    a.startsWith(b)\n}\n\nfn main() -> Void! {\n    print \"${sameStart(\"abc\".toBytes(), \"ab\".toBytes())}\"\n}\n"
+	src := "type Nm = {\n    pub name String\n    pub mut n Int\n}\n\nnoalloc fn hold(n: Nm) -> Nm {\n    let m = n\n    m\n}\n\nfn main() -> Void! {\n    print \"${hold(Nm { name: \"a\", n: 1 }).n}\"\n}\n"
 	path := filepath.Join(root, "main", "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
@@ -32,7 +32,7 @@ func TestEditorReportsACopyOnlyThePlanFinds(t *testing.T) {
 			last = p
 		}
 	}
-	if last == nil || len(last.Diagnostics) != 1 || last.Diagnostics[0].Code != protocol.String("E1700") || last.Diagnostics[0].Range.Start.Line != 1 {
-		t.Fatalf("want one E1700 at `a.startsWith(b)`, got %+v", last)
+	if last == nil || len(last.Diagnostics) != 1 || last.Diagnostics[0].Code != protocol.String("E1700") || last.Diagnostics[0].Range.Start.Line != 7 {
+		t.Fatalf("want one E1700 at the returned copy `m`, got %+v", last)
 	}
 }

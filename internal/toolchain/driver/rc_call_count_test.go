@@ -27,21 +27,21 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1270,
-	"rt_retain":        40539,
-	"rt_release":       149819,
-	"rt_release_outer": 116798,
-	"rt_drop":          120112,
-	"rt_cell_init":     13535,
-	"rt_cell_take":     5044,
-	"rt_setfield_swap": 1564,
-	"rt_setindex_swap": 1949,
+	"fixtures":         1273,
+	"rt_retain":        45606,
+	"rt_release":       149709,
+	"rt_release_outer": 116591,
+	"rt_drop":          120190,
+	"rt_cell_init":     13559,
+	"rt_cell_take":     5058,
+	"rt_setfield_swap": 1567,
+	"rt_setindex_swap": 1957,
 }
 
 // The same call sites over the fixtures that existed before the retain / release elimination, re-measured when a
 // representation change (direct Option / Result) moved them; the totals for those fixtures must stay at or below these.
 var baselineRCCalls = map[string]int{
-	"fixtures":         527,
+	"fixtures":         526,
 	"rt_retain":        5267,
 	"rt_release":       51119,
 	"rt_release_outer": 12954,
@@ -53,6 +53,9 @@ var baselineRCCalls = map[string]int{
 }
 
 var addedAfterBaseline = map[string]bool{
+	"bytes_clone_shared.txtar":                      true,
+	"bytes_shared_callers.txtar":                    true,
+	"secret_buffer_owned.txtar":                     true,
 	"crypto_p384.txtar":                             true,
 	"opt_chain_result.txtar":                        true,
 	"fn_type_names_callbacks.txtar":                 true,
@@ -235,6 +238,7 @@ var addedAfterBaseline = map[string]bool{
 	"defer_reserved_paths.txtar":                    true,
 	"defer_second_binding.txtar":                    true,
 	"exclusive_access_accepted.txtar":               true,
+	"secure_erase_noalloc.txtar":                    true,
 	"json_bytes_base64.txtar":                       true,
 	"const_float_typed_precision.txtar":             true,
 	"print_write_path.txtar":                        true,

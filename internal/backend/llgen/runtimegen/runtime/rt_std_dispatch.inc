@@ -533,6 +533,9 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_SECRET_DECLASSIFY_BYTES)
     case OP_SECRET_DECLASSIFY_BYTES: return bytes_val(a0->u.s.data, a0->u.s.len);
 #endif
+#if defined(KIGUMI_OP_SECRET_UNITS_OF)
+    case OP_SECRET_UNITS_OF: return bytes_val(a0->u.s.data, a0->u.s.len);
+#endif
 #if defined(KIGUMI_OP_SUBTLE_CT_EQ)
     case OP_SUBTLE_CT_EQ: return rt_bool(subtle_constant_time_eq(a0, a1));
 #endif
@@ -543,14 +546,10 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_SECURE_ERASE_RAW)
     case OP_SECURE_ERASE_RAW: return cap_secure_erase_raw(a0, a1);
 #endif
-#if defined(KIGUMI_OP_SECURE_ERASE_TRY)
-    case OP_SECURE_ERASE_TRY: return cap_secure_erase_try(a0);
-#endif
 #else
-#if defined(KIGUMI_OP_SECURE_ERASE) || defined(KIGUMI_OP_SECURE_ERASE_RAW) || defined(KIGUMI_OP_SECURE_ERASE_TRY)
+#if defined(KIGUMI_OP_SECURE_ERASE) || defined(KIGUMI_OP_SECURE_ERASE_RAW)
     case OP_SECURE_ERASE:
     case OP_SECURE_ERASE_RAW:
-    case OP_SECURE_ERASE_TRY:
         rt_panic("this build has no mem.secure-erase capability");
         return NULL;
 #endif

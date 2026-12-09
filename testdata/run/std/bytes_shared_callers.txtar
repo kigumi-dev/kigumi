@@ -1,0 +1,139 @@
+-- src --
+import mem from std/mem
+import sec from std/secret
+import tls from std/net/tls
+
+type Holder = {
+    pub mut key Bytes
+}
+
+type Wrapped = {
+    pub opt Bytes?
+    pub res Result[Bytes, Int]
+}
+
+type Transcript = {
+    pub hash Bytes
+}
+
+fn show(b: &Bytes) -> String {
+    let mut out = ""
+    for x in b { out = "${out}${x}," }
+    out
+}
+
+// Every helper takes its Bytes by value and erases what it owns: a SecretBuffer and an Array copy, never the caller's bytes.
+fn wipe(b: Bytes) -> usize {
+    let mut units = Array.empty[u8]()
+    for x in &b { units.push(x) }
+    mem.secureErase(&mut units)
+    sec.SecretBuffer.fromBytes(b).len()
+}
+
+fn seal(b: Bytes) -> usize {
+    sec.SecretBuffer.fromBytes(b).len()
+}
+
+fn passOn(b: Bytes) -> Bytes { b }
+
+fn eraseParam(mut b: Bytes) -> usize {
+    let n = wipe(b)
+    b = Bytes.zeros(n)
+    b.len()
+}
+
+fn gid[T](t: T) -> T { t }
+
+fn getKey(h: &Holder) -> Bytes { h.key }
+
+fn keyOf(h: Holder) -> Bytes { h.key }
+
+fn Holder.intoKey(move self) -> Bytes { self.key }
+
+fn tupleFirst(t: (Bytes, Int)) -> Bytes { t._0 }
+
+static G: Bytes = b"\x05\x05"
+
+fn fromStatic() -> Bytes { G }
+
+interface Sink { fn put(self, b: Bytes) -> usize }
+type Eraser = { pub n Int }
+fn Eraser.put(self, b: Bytes) -> usize { wipe(b) }
+
+fn viaRef(h: &Holder) -> usize { wipe(h.key) }
+
+fn tag(key: Bytes, x: &u8) -> String {
+    let seen = show(&key)
+    let s = sec.SecretBuffer.fromBytes(key)
+    "${x}:${seen}${s.len()}"
+}
+
+fn run(w: &Wrapped) -> usize {
+    w.opt.map(wipe) || 0
+}
+
+let h = Holder { key: Bytes.fill(3, 2) }
+print "field ${wipe(h.key)} ${show(&h.key)}"
+let h2 = Holder { key: Bytes.fill(4, 2) }
+print "ref ${viaRef(&h2)} ${show(&h2.key)}"
+let keys = Array.of(Bytes.fill(5, 2))
+print "index ${seal(keys[0])} ${show(&keys[0])}"
+let h3 = Holder { key: Bytes.fill(6, 2) }
+print "call ${wipe(getKey(&h3))} ${show(&h3.key)}"
+let h4 = Holder { key: Bytes.fill(7, 2) }
+let z = passOn(h4.key)
+print "passOn ${wipe(z)} ${show(&h4.key)}"
+let h5 = Holder { key: Bytes.fill(8, 2) }
+print "mutparam ${eraseParam(h5.key)} ${show(&h5.key)}"
+let h6 = Holder { key: Bytes.fill(9, 2) }
+print "generic ${wipe(gid(h6.key))} ${show(&h6.key)}"
+let h7 = Holder { key: Bytes.fill(2, 2) }
+let sk: Sink = Eraser { n: 1 }
+print "iface ${sk.put(h7.key)} ${show(&h7.key)}"
+let h8 = Holder { key: Bytes.fill(1, 2) }
+let fv: fn(Bytes) -> usize = wipe
+print "fnval ${fv(h8.key)} ${show(&h8.key)}"
+let base = sec.SecretBuffer.fromBytes(Bytes.fill(7, 32))
+let th = Transcript { hash: Bytes.fill(9, 4) }
+let ok = tls.finishedVerifyData(&base, th.hash) is Ok(_)
+print "tls ${ok} ${show(&th.hash)}"
+let key = Bytes.fill(7, 2)
+let out = Array.of[u8](1, 2, 3).map((x: &u8) => tag(key, x))
+print "closure ${out[0]} | ${out[1]} | ${out[2]} | ${show(&key)}"
+let h9 = Holder { key: Bytes.fill(1, 2) }
+print "byval ${wipe(keyOf(h9))} ${show(&h9.key)}"
+print "static ${wipe(fromStatic())} ${show(&G)}"
+let h10 = Holder { key: Bytes.fill(2, 2) }
+print "moveself ${wipe(h10.intoKey())}"
+let t = (Bytes.fill(3, 2), 1)
+print "tuple ${wipe(tupleFirst(t))} ${show(&t._0)}"
+let h11 = Holder { key: Bytes.fill(4, 2) }
+let k = keyOf(h11)
+print "named ${seal(k)} ${show(&h11.key)}"
+let w = Wrapped { opt: Some(Bytes.fill(8, 2)), res: Ok(Bytes.fill(9, 2)) }
+print "map ${run(&w)} ${show(&(w.opt || Bytes.zeros(0)))}"
+let r = w.res.map((b: Bytes) => wipe(b))
+print "resmap ${r || 0} ${show(&(w.res || Bytes.zeros(0)))}"
+let w2 = Wrapped { opt: Some(Bytes.fill(7, 2)), res: Ok(Bytes.fill(6, 2)) }
+let a = w2.opt.andThen((b: Bytes) => Some(wipe(b)))
+print "andthen ${a || 0} ${show(&(w2.opt || Bytes.zeros(0)))}"
+-- stdout --
+field 2 3,3,
+ref 2 4,4,
+index 2 5,5,
+call 2 6,6,
+passOn 2 7,7,
+mutparam 2 8,8,
+generic 2 9,9,
+iface 2 2,2,
+fnval 2 1,1,
+tls true 9,9,9,9,
+closure 1:7,7,2 | 2:7,7,2 | 3:7,7,2 | 7,7,
+byval 2 1,1,
+static 2 5,5,
+moveself 2
+tuple 2 3,3,
+named 2 4,4,
+map 2 8,8,
+resmap 2 9,9,
+andthen 2 7,7,

@@ -9,14 +9,22 @@ fn show(b: &Bytes) -> String {
 
 fn fresh() -> Bytes { b"abc" }
 
-let mut x = fresh()
+fn units(b: &Bytes) -> Array[u8] {
+    let mut out = Array.empty[u8]()
+    for x in b { out.push(x) }
+    out
+}
+
+// A literal is one immutable object: erasing a buffer built from it leaves every later evaluation intact.
+let mut x = units(&fresh())
 mem.secureErase(&mut x)
-print "erased: ${show(&x)}"
+print "erased: ${show(&Bytes.fromArray(&x))}"
 print "fresh again: ${show(&fresh())}"
 for i in 0..2 {
-    let mut z = b"xyz"
+    let z = b"xyz"
     print "loop ${i}: ${show(&z)}"
-    mem.secureErase(&mut z)
+    let mut u = units(&z)
+    mem.secureErase(&mut u)
 }
 -- stdout --
 erased: 0,0,0,

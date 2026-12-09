@@ -8,7 +8,7 @@ import (
 )
 
 // copier copies a value as one of native's two deep copies does, allocation for allocation: copy_try
-// (try set: exact array stores, an owned Bytes buffer is refusable, a refusal is reported) and rt_copy (a refusal aborts).
+// (try set: exact array stores, a refusal is reported) and rt_copy (a refusal aborts).
 type copier struct {
 	m   *Machine
 	try bool
@@ -105,15 +105,6 @@ func (c copier) value(v *obj) (*obj, bool) {
 			out.i = int64(len(out.fields))
 		}
 		return out, ok
-	case kBytes:
-		n := 1
-		if c.try {
-			n = 2
-		}
-		if m.ticks(n) {
-			return nil, false
-		}
-		return m.copy(v), true
 	case kBox:
 		if m.ticks(1) {
 			return nil, false

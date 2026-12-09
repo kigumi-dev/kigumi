@@ -109,7 +109,7 @@ import ffi from std/ffi
 import mem from std/mem
 
 let make = ffi.CString.new
-let erase = mem.secureErase
+let erase: fn(&mut Array[u8]) -> Void = mem.secureErase
 print "taken"
 `
 	main := &sem.Package{Path: "main"}

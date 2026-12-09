@@ -2,18 +2,20 @@
 import {secureErase} from std/mem
 import entropy from std/entropy
 
-// secureErase reaches only the value it is given: a copy made with `let b = a` owns its own bytes.
-let mut a = "secret".toBytes()
-let b = a
+// secureErase reaches only the buffer it is given: a clone owns its own bytes, and a Bytes copied out is never erased.
+let mut a = Array.of[u8](115, 101, 99)
+let b = a.clone()
+let c = Bytes.fromArray(&a)
 secureErase(&mut a)
-print "erased ${a.get(0) || 99} copy ${b.get(0) || 99}"
+print "erased ${a[0]} clone ${b[0]} bytes ${c.get(0) || 99}"
 
 let e = host.entropy()
-let mut key = e.bytes(16).unwrap()
-let kept = key
+let drawn = e.bytes(16).unwrap()
+let mut key = Array.empty[u8]()
+for x in &drawn { key.push(x) }
 secureErase(&mut key)
 let zeros = Bytes.zeros(16)
-print "key zero ${key.equals(zeros)} copy zero ${kept.equals(zeros)}"
+print "key zero ${Bytes.fromArray(&key).equals(&zeros)} drawn zero ${drawn.equals(&zeros)}"
 -- stdout --
-erased 0 copy 115
-key zero true copy zero false
+erased 0 clone 115 bytes 115
+key zero true drawn zero false

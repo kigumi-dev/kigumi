@@ -80,12 +80,11 @@ func (m *Machine) decode(f *midir.Func) *funcCode {
 	return c
 }
 
-// scalarConst is the shared immortal a scalar or string literal evaluates to, as llgen's static slots are;
-// bytes stay fresh because secureErase rewrites them in place.
+// scalarConst is the shared immortal a scalar, string or bytes literal evaluates to, as llgen's static slots are.
 func (m *Machine) scalarConst(in *midir.Inst) *obj {
 	v := m.constant(in)
 	switch v.k {
-	case kInt, kFloat, kChar, kStr:
+	case kInt, kFloat, kChar, kStr, kBytes:
 		m.immortalize(v)
 		return v
 	case kBool, kUnit:

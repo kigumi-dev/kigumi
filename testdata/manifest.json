@@ -6586,6 +6586,17 @@
       ]
     },
     {
+      "id": "run/bytes_clone_shared",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/bytes_clone_shared.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/bytes_concat_large",
       "kind": "run",
       "group": "std",
@@ -6624,6 +6635,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/bytes_search_agrees.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/bytes_shared_callers",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/bytes_shared_callers.txtar",
       "mode": [
         "vm",
         "native"
@@ -15104,6 +15126,17 @@
       ]
     },
     {
+      "id": "run/secret_buffer_owned",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/secret_buffer_owned.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/secret_debug",
       "kind": "run",
       "group": "std",
@@ -15379,6 +15412,17 @@
       ]
     },
     {
+      "id": "run/secure_erase_noalloc",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/secure_erase_noalloc.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/secure_erase_raw",
       "kind": "run",
       "group": "std",
@@ -15397,17 +15441,6 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/secure_erase_shared.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/secure_erase_try",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/secure_erase_try.txtar",
       "mode": [
         "vm",
         "native"
@@ -20832,6 +20865,16 @@
       ]
     },
     {
+      "id": "sem/effects_noalloc_bytes_copy",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/effects_noalloc_bytes_copy.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/effects_noalloc_closure",
       "kind": "sem",
       "group": "effects",
@@ -25137,6 +25180,16 @@
       "group": "diagnostics",
       "stage": "check",
       "path": "testdata/sem/diagnostics/section_bad_chars.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/secure_erase_owned_only",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/secure_erase_owned_only.txtar",
       "mode": [
         "check"
       ]

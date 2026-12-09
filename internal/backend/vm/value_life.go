@@ -157,12 +157,6 @@ func (m *Machine) copy(v *obj) *obj {
 		return m.inheritLabel(v, c)
 	case kRawArray:
 		return m.copyRaw(v)
-	case kBytes:
-		// A fresh backing array, not just a retain: secureErase mutates
-		// in place, and a shared slice would let it zero another copy too.
-		c := mkBytes(append([]byte(nil), v.str()...))
-		m.chargeMemory(c)
-		return m.inheritLabel(v, c)
 	case kBox:
 		c := newObj(kBox)
 		c.i, c.inner = v.i, m.copy(v.inner)
@@ -172,13 +166,13 @@ func (m *Machine) copy(v *obj) *obj {
 	return retain(v)
 }
 
-// writableInside mirrors the native rt_copy_mut's test; Bytes is erased in place.
+// writableInside mirrors the native rt_copy_mut's test.
 func (m *Machine) writableInside(v *obj) bool {
 	if v == nil {
 		return false
 	}
 	switch v.k {
-	case kArray, kRawArray, kBytes, kBox:
+	case kArray, kRawArray, kBox:
 		return true
 	case kRecord:
 		if m.r.RecordWritable(v.ent) {

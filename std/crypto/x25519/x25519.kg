@@ -4,7 +4,6 @@
 // bit only feeds a mask-based swap and the doubled-and-add formulas, and the
 // field helpers in `field.kg` keep every limb branchless. Only the native
 // backend gives a timing guarantee; the VM makes no such promise.
-import mem from std/mem
 import secret from std/secret
 
 /// Bytes of a scalar, u-coordinate or shared secret.
@@ -26,15 +25,22 @@ pub fn Error.message(self) -> String {
     }
 }
 
-/// The private scalar's bytes. X25519's field and ladder are written over
-/// public integers; this is the one release boundary that feeds them. Callers
-/// cannot reach it with a public `Bytes`: the API below demands a
-/// `SecretBuffer`. The copy is independent of the caller's buffer, which is
-/// wiped when it drops.
-fn scalarBytes(scalar: &secret.SecretBuffer) -> Bytes {
-    unsafe {
-        scalar.copy().declassify()
+/// The clamped private scalar, read from the buffer into an inline FixedArray so it never sits in a heap object.
+/// This is the one release boundary into X25519's public-integer field and ladder; callers must pass a `SecretBuffer`.
+fn clampedScalar(scalar: &secret.SecretBuffer) -> FixedArray[u8, keySize] {
+    let mut e = FixedArray.filled[u8, keySize](0)
+    let mut i: usize = 0
+    for i < keySize {
+        let b = unsafe {
+            scalar.byteAt(i).declassify()
+        }
+        _ = e.set(i, b)
+        i = i + 1
     }
+    // RFC 7748 §5: clear the low three bits and bit 255, set bit 254.
+    _ = e.set(0, e[0] & 248)
+    _ = e.set(keySize - 1, (e[keySize - 1] & 127) | 64)
+    e
 }
 
 fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, Error] {
@@ -44,10 +50,7 @@ fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, 
     if point.len() != keySize {
         return Err(Error.BadPointSize)
     }
-    let mut raw = scalarBytes(scalar)
-    let out = ladder(clamp(raw), point)
-    mem.secureErase(&mut raw)
-    Ok(out)
+    Ok(ladder(clampedScalar(scalar), point))
 }
 
 /// Multiplies `point` by the clamped secret `scalar`, as RFC 7748 defines
@@ -79,25 +82,13 @@ pub fn sharedSecret(scalar: &secret.SecretBuffer, peerPublic: Bytes) -> Result[s
     scalarMult(scalar, peerPublic)
 }
 
-pure fn clamp(scalar: Bytes) -> FixedArray[u8, keySize] {
-    let mut e = FixedArray.filled[u8, keySize](0)
-    let mut i: usize = 0
-    for i < keySize {
-        _ = e.set(i, scalar[i])
-        i = i + 1
-    }
-    // RFC 7748 §5: clear the low three bits and bit 255, set bit 254.
-    _ = e.set(0, scalar[0] & 248)
-    _ = e.set(keySize - 1, (scalar[keySize - 1] & 127) | 64)
-    e
-}
-
 pure fn basePoint() -> Bytes {
     let mut b = FixedArray.filled[u8, keySize](0)
     _ = b.set(0, 9)
     FixedArray.toBytes(b)
 }
 
+// e is taken by value: a borrow would box it, and the ladder would load each scalar byte through a pointer.
 pure fn ladder(e: FixedArray[u8, keySize], point: Bytes) -> Bytes {
     let x1 = fromBytes(point)
     let mut x2 = one()

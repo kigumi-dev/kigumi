@@ -3,10 +3,26 @@ native
 -- src --
 import ffi from std/ffi
 
-fn show(b: &Bytes) -> String {
+extern(C) {
+    fn malloc(n: usize) -> *mut u8
+    fn free(p: *mut u8)
+}
+
+fn fill(p: *mut u8, n: Int) {
+    let mut i: Int = 0
+    for i < n {
+        unsafe {
+            ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(p), i)), (i + 1).truncate[u8]())
+        }
+        i = i + 1
+    }
+}
+
+fn show(p: *mut u8, n: Int) -> String {
     let mut out = ""
-    let mut i: usize = 0
-    for x in b {
+    let mut i: Int = 0
+    for i < n {
+        let x = unsafe { ffi.readU8(ffi.offset(ffi.toConst(p), i)) }
         if i > 0 {
             out = "${out},${x}"
         } else {
@@ -17,17 +33,19 @@ fn show(b: &Bytes) -> String {
     out
 }
 
-let mut data = Bytes.fromArray(&Array.of[u8](1, 2, 3, 4))
+let buf = unsafe { malloc(4) }
+fill(buf, 4)
 unsafe {
-    ffi.secureEraseRaw(ffi.toMut(ffi.bytesPtr(&data)), data.len())
+    ffi.secureEraseRaw(buf, 4)
 }
-print "raw: ${show(&data)}"
+print "raw: ${show(buf, 4)}"
 
-let mut zeroLen = Bytes.fromArray(&Array.of[u8](7, 8))
+fill(buf, 2)
 unsafe {
-    ffi.secureEraseRaw(ffi.toMut(ffi.bytesPtr(&zeroLen)), 0)
+    ffi.secureEraseRaw(buf, 0)
 }
-print "zero-length no-op: ${show(&zeroLen)}"
+print "zero-length no-op: ${show(buf, 2)}"
+unsafe { free(buf) }
 -- stdout --
 raw: 0,0,0,0
-zero-length no-op: 7,8
+zero-length no-op: 1,2

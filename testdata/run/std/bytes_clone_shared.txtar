@@ -1,0 +1,66 @@
+-- src --
+import mem from std/mem
+
+type Holder = {
+    pub key Bytes
+    pub tag String
+}
+
+static G: Bytes = b"static"
+
+fn show(b: &Bytes) -> String {
+    let mut out = ""
+    for x in b { out = "${out}${x}," }
+    out
+}
+
+noalloc fn size(b: Bytes) -> usize {
+    b.len()
+}
+
+noalloc fn twice(b: Bytes) -> usize {
+    size(b) + size(b)
+}
+
+noalloc fn cloneBytes(b: &Bytes) -> Bytes {
+    b.clone()
+}
+
+noalloc fn cloneString(s: &String) -> String {
+    s.clone()
+}
+
+noalloc fn fromField(h: &Holder) -> usize {
+    size(h.key)
+}
+
+fn keep(b: Bytes) -> Bytes { b }
+
+// clone is another handle to the same immutable bytes.
+let a = Bytes.fromArray(&Array.of[u8](1, 2, 3))
+let c = cloneBytes(&a)
+print "clone ${show(&c)} equal=${c.equals(&a)} len=${twice(c)}"
+let s = "hello"
+print "string ${cloneString(&s)} ${s.clone().len()}"
+
+// One Bytes held by a container, a record, an option and a static reads the same everywhere.
+let xs = Array.of(a, c, a.clone())
+let h = Holder { key: xs[0], tag: "h" }
+let o: Bytes? = Some(h.key)
+print "array ${show(&xs[2])} field ${show(&h.key)} ${fromField(&h)} option ${show(&(o || Bytes.zeros(0)))}"
+let g1 = G
+let gs = Array.of(G, g1.clone(), keep(G))
+print "static ${String.fromBytes(gs[0]) || "?"} ${gs[1].equals(&G)} ${size(gs[2])}"
+
+// A Bytes copied out of an owned buffer before the buffer is erased keeps its bytes.
+let mut units = Array.of[u8](4, 5, 6)
+let out = Bytes.fromArray(&units)
+let shared = Array.of(out, out.clone())
+mem.secureErase(&mut units)
+print "erased ${units[0]},${units[1]},${units[2]} bytes ${show(&out)} ${show(&shared[1])}"
+-- stdout --
+clone 1,2,3, equal=true len=6
+string hello 5
+array 1,2,3, field 1,2,3, 3 option 1,2,3,
+static static true 6
+erased 0,0,0 bytes 4,5,6, 4,5,6,

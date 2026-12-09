@@ -2,37 +2,48 @@
 import mem from std/mem
 
 type Holder = {
-    pub mut key Bytes
+    pub mut key FixedArray[u8, 2]
 }
 
-fn show(b: &Bytes) -> String {
+fn show[const N: usize](a: &FixedArray[u8, N]) -> String {
     let mut out = ""
-    for x in b {
+    for x in a {
         out = "${out}${x},"
     }
     out
 }
 
-fn eraseCopy(b: Bytes) -> Void {
+fn eraseCopy(b: FixedArray[u8, 2]) -> Void {
     let mut own = b
     mem.secureErase(&mut own)
 }
 
-let mut src = Bytes.fromArray(&Array.of[u8](1, 2, 3))
-let mut xs = Array.empty[Bytes]()
+// A FixedArray copy owns its elements: erasing one place never reaches a copy in a container, a field read or a parameter.
+let mut src = FixedArray.filled[u8, 3](1)
+let mut xs = Array.empty[FixedArray[u8, 3]]()
 xs.push(src)
 mem.secureErase(&mut src)
 print "src ${show(&src)} arr ${show(&xs[0])}"
 
-let mut h = Holder { key: Bytes.fromArray(&Array.of[u8](4, 5)) }
+let mut h = Holder { key: FixedArray.filled[u8, 2](4) }
 let k = h.key
 mem.secureErase(&mut h.key)
 print "field ${show(&h.key)} read ${show(&k)}"
 
-let kept = Bytes.fromArray(&Array.of[u8](6, 7))
+let kept = FixedArray.filled[u8, 2](6)
 eraseCopy(kept)
 print "by value ${show(&kept)}"
+
+// A Bytes is immutable and shared by retain, so every holder sees the same bytes and nothing can erase them.
+let raw = Bytes.fromArray(&Array.of[u8](7, 8))
+let mut ys = Array.empty[Bytes]()
+ys.push(raw)
+let mut u = Array.empty[u8]()
+for x in &raw { u.push(x) }
+mem.secureErase(&mut u)
+print "bytes ${raw.get(0) || 0},${raw.get(1) || 0} arr ${ys[0].get(0) || 0},${ys[0].get(1) || 0} units ${u[0]},${u[1]}"
 -- stdout --
-src 0,0,0, arr 0,0,0,
-field 0,0, read 0,0,
-by value 6,7,
+src 0,0,0, arr 1,1,1,
+field 0,0, read 4,4,
+by value 6,6,
+bytes 7,8 arr 7,8 units 0,0

@@ -233,23 +233,6 @@ static val copy_try(val v) {
         }
         return c;
     }
-    case K_BYTES: {
-        val c = alloc_try(K_BYTES);
-        if (!c) return NULL;
-        c->u.s.len = v->u.s.len;
-        if (!v->owned) {
-            c->u.s.data = v->u.s.data;
-            return c;
-        }
-        char* d = try_dup(v->u.s.data, v->u.s.len);
-        if (!d) {
-            discard_header(c);
-            return NULL;
-        }
-        c->u.s.data = d;
-        c->owned = 1;
-        return c;
-    }
     case K_BOX: {
         val c = alloc_try(K_BOX);
         if (!c) return NULL;

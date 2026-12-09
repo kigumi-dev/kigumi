@@ -41,7 +41,7 @@ func (w *shareFacts) seenBut(l, dst midir.LocalID, at Point) bool {
 
 func (p *planner) retainsArg(f *midir.Func, in midir.Inst, i int, o midir.LocalID, w *shareFacts) bool {
 	g := p.ByEnt[in.Ent]
-	if in.Op != midir.OpCall || g == nil || g.Async || p.R.Fn(in.Ent).Abi != "" || p.R.Fn(in.Ent).Naked || p.R.Types.Kind(f.Locals[o].Type) == sem.KRef || f.Locals[o].Type == sem.TyBytes {
+	if in.Op != midir.OpCall || g == nil || g.Async || p.R.Fn(in.Ent).Abi != "" || p.R.Fn(in.Ent).Naked || p.R.Types.Kind(f.Locals[o].Type) == sem.KRef {
 		return false
 	}
 	rs := w.rootsOf(o)

@@ -1,0 +1,43 @@
+-- src --
+import mem from std/mem
+
+fn show(a: &Array[u8]) -> String {
+    let mut out = ""
+    let mut i: usize = 0
+    for i < a.len() {
+        if i > 0 {
+            out = "${out},${a[i]}"
+        } else {
+            out = "${a[i]}"
+        }
+        i = i + 1
+    }
+    out
+}
+
+// Erasing rewrites the slots in place, so it allocates nothing and cannot fail; a noalloc body may call it.
+noalloc fn wipe(a: &mut Array[u8]) -> usize {
+    mem.secureErase(a)
+    a.len()
+}
+
+noalloc fn wipeFixed(a: &mut FixedArray[u8, 3]) -> u8 {
+    mem.secureErase(a)
+    a[0] + a[1] + a[2]
+}
+
+let mut owned = Array.tryWithCapacity[u8](5) || Array.empty[u8]()
+owned.push(1)
+owned.push(2)
+owned.push(3)
+print "owned: ${wipe(&mut owned)} ${show(&owned)}"
+
+let mut empty = Array.tryWithCapacity[u8](0) || Array.empty[u8]()
+print "empty: ${wipe(&mut empty)}"
+
+let mut fixed = FixedArray.filled[u8, 3](9)
+print "fixed: ${wipeFixed(&mut fixed)}"
+-- stdout --
+owned: 3 0,0,0
+empty: 0
+fixed: 0

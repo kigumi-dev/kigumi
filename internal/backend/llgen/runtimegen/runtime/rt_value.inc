@@ -82,12 +82,6 @@ val rt_str(const char* data, int64_t len) {
     v->u.s.len = len;
     return v;
 }
-val rt_bytes(const char* data, int64_t len) {
-    val v = alloc(K_BYTES);
-    v->u.s.data = data;
-    v->u.s.len = len;
-    return v;
-}
 val rt_str_take(char* data, int64_t len) {
     val v = rt_str(data, len);
     v->owned = 1;
@@ -592,23 +586,6 @@ val rt_copy(val v) {
         for (int64_t i = 0; i < c->u.arr.len; i++) c->u.arr.items[i] = rt_copy(c->u.arr.items[i]);
         return c;
     }
-    case K_BYTES: {
-        // Each copy gets its own val, even when unowned, so secureErase on
-        // one cannot reach through a shared struct into another's fields.
-        val c = alloc(K_BYTES);
-        c->u.s.len = v->u.s.len;
-        if (!v->owned) {
-            c->u.s.data = v->u.s.data;
-            return c;
-        }
-        char* d = malloc((uint64_t)v->u.s.len + 1);
-        if (!d) rt_panic("out of memory");
-        memcpy(d, v->u.s.data, v->u.s.len);
-        d[v->u.s.len] = 0;
-        c->u.s.data = d;
-        c->owned = 1;
-        return c;
-    }
     case K_BOX: {
         val c = alloc(K_BOX);
         c->u.box.dyn = v->u.box.dyn;
@@ -622,12 +599,11 @@ val rt_copy(val v) {
 }
 
 #define KG_WRITABLE_RECORD 4
-// Bytes (secureErase) and a FixedArray are written in place, as is a record with a `mut` field; a Box is copied whole.
+// A FixedArray is written in place, as is a record with a `mut` field; a Box is copied whole.
 static int writable_inside(val v) {
     if (!v || v->rc < 0) return 0;
     switch (v->kind) {
     case K_ARRAY:
-    case K_BYTES:
     case K_BOX: return 1;
     case K_RECORD: {
         const rt_type* t = v->u.rec.type;

@@ -14,6 +14,9 @@ func (m *Machine) std(key string, a []*obj) *obj {
 			return r
 		}
 	}
+	if eraseCompact(key, a) {
+		return unitObj
+	}
 	arg := func(i int) *obj {
 		if i < len(a) {
 			return deref(a[i])
@@ -62,7 +65,7 @@ func (m *Machine) std(key string, a []*obj) *obj {
 		}
 	}
 	switch key {
-	case "prelude.String.len", "prelude.Bytes.len":
+	case "prelude.String.len", "prelude.Bytes.len", "prelude.ByteBuffer.len":
 		return mkInt(int64(len(a0.str())), 64)
 	case "prelude.String.toBytes", "prelude.String.bytes":
 		return mkBytes(append([]byte{}, a0.str()...))
@@ -94,7 +97,7 @@ func (m *Machine) std(key string, a []*obj) *obj {
 	case "secret.selectU64":
 		mask := uint64(a0.i)
 		return mkInt(int64((uint64(a1.i)&mask)|(uint64(a2.i)&^mask)), 64)
-	case "secret.eqBytes":
+	case "secret.eqBytes", "secret.eqUnits", "secret.eqUnitsPublic":
 		if len(a0.str()) != len(a1.str()) {
 			return mkInt(0, 64)
 		}
@@ -106,7 +109,7 @@ func (m *Machine) std(key string, a []*obj) *obj {
 			return mkInt(-1, 64)
 		}
 		return mkInt(0, 64)
-	case "secret.declassifyBytes":
+	case "secret.declassifyBytes", "secret.unitsOf", "secret.unitsOfString", "secret.copyUnits":
 		return mkBytes(append([]byte(nil), a0.str()...))
 	// The VM keeps no timing guarantee; this mirrors the algorithm for its result only.
 	case "crypto/subtle.constantTimeEq":

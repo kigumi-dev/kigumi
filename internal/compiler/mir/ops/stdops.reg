@@ -19,11 +19,12 @@
 # isr inert|mmio DEVICE.OP|sync OP width=W impl=I [nest=C] is the reviewed interrupt contract;
 # a `bodiless NAME` group gives it to key/prefix-matched std functions lowered without an op.
 
-op 0 LEN primitive (string|bytes) -> int
+op 0 LEN primitive (string|bytes|named) -> int
 isr inert
 direct Len
 key prelude.Bytes.len
 key prelude.String.len
+key prelude.ByteBuffer.len
 op 1 STRING_TO_BYTES primitive (string) -> bytes
 key prelude.String.toBytes
 op 2 STRING_FROM_BYTES primitive (bytes) -> result
@@ -125,9 +126,10 @@ key ffi.bytesFrom
 op 39 FFI_BYTES_PTR provider (bytes) -> ptr
 cap ffi.raw
 key ffi.bytesPtr
-op 40 BYTES_GET primitive (bytes, int) -> option
+op 40 BYTES_GET primitive (bytes|named, int) -> option
 direct BytesGet
 key prelude.Bytes.get
+key prelude.ByteBuffer.get
 op 41 SUBTLE_CT_EQ primitive (bytes, bytes) -> bool
 key crypto/subtle.constantTimeEq
 op 42 DL_SYMBOL_CALL provider (named) -> any
@@ -336,15 +338,15 @@ key ffi.withAddressConst
 op 108 TASK_CANCEL_REQUESTED provider () -> bool
 cap task.executor
 key task.cancelRequested
-op 109 SECURE_ERASE primitive (bytes) -> unit
+op 109 SECURE_ERASE primitive (array|named) -> unit
 cap mem.secure-erase
 key mem.secureErase
+key mem.eraseFixed
+key mem.eraseBuffer
 op 110 SECURE_ERASE_RAW provider (ptr, int) -> unit
 cap mem.secure-erase
 key ffi.secureEraseRaw
-op 111 SECURE_ERASE_TRY primitive (bytes) -> result
-cap mem.secure-erase
-key mem.trySecureErase
+op 111 SECURE_ERASE_TRY retired
 op 112 TASK_THREAD_POOL_EXECUTOR provider (int) -> named
 cap task.threads
 key task.threadPoolExecutor
@@ -614,9 +616,11 @@ key secret.maskLtU64
 op 191 SECRET_SELECT_U64 primitive (int, int, int) -> int
 direct SecretSelect
 key secret.selectU64
-op 192 SECRET_EQ_BYTES primitive (bytes, bytes) -> int
+op 192 SECRET_EQ_BYTES primitive (bytes|named, bytes|named) -> int
 key secret.eqBytes
-op 193 SECRET_DECLASSIFY_BYTES primitive (bytes) -> bytes
+key secret.eqUnits
+key secret.eqUnitsPublic
+op 193 SECRET_DECLASSIFY_BYTES primitive (named) -> bytes
 key secret.declassifyBytes
 op 194 MATH_TO_BITS primitive (float) -> int
 isr inert
@@ -640,3 +644,7 @@ key alloc.AllocatorHandle.reset
 op 201 ALLOCATOR_CLOSE primitive (named) -> result
 type std/alloc Busy
 key alloc.AllocatorHandle.close
+op 202 SECRET_UNITS_OF primitive (string|bytes|named) -> named
+key secret.unitsOf
+key secret.unitsOfString
+key secret.copyUnits

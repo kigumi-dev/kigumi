@@ -179,7 +179,6 @@ val rt_int(int64_t i, int nk);
 val rt_float(double f, int nk);
 val rt_bool(int b);
 val rt_str(const char* data, int64_t len);
-val rt_bytes(const char* data, int64_t len);
 val rt_str_take(char* data, int64_t len);
 val strdup_val(const char* s, int64_t len);
 val bytes_val(const char* s, int64_t len);

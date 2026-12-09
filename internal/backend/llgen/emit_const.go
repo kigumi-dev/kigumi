@@ -24,9 +24,6 @@ func (e *emitter) constant(sb *strings.Builder, in midir.Inst) string {
 		return e.boolBox(sb, b)
 	case sem.LitRecord:
 		return e.recordConstant(sb, in)
-	case sem.LitBytes:
-		// secureErase rewrites a Bytes in place, so a literal cannot be one shared object.
-		return e.irb(sb).Call(rtBytes, vptr(e.cstr(in.Lit.Str)), vi64(len(in.Lit.Str))).Text
 	}
 	return e.irb(sb).Call(rtUnit).Text
 }
@@ -69,6 +66,8 @@ func (e *emitter) litKey(in midir.Inst) (string, bool) {
 		return e.constNum(kChar, 0, strconv.Itoa(int(lit.Char))), true
 	case lit.Kind == sem.LitString:
 		return e.constText(kStr, lit.Str), true
+	case lit.Kind == sem.LitBytes:
+		return e.constText(kBytes, lit.Str), true
 	}
 	return "", false
 }

@@ -1,48 +1,65 @@
 -- src --
 import mem from std/mem
 
-fn show(b: &Bytes) -> String {
+fn show(a: &Array[u8]) -> String {
     let mut out = ""
     let mut i: usize = 0
-    for x in b {
+    for i < a.len() {
         if i > 0 {
-            out = "${out},${x}"
+            out = "${out},${a[i]}"
         } else {
-            out = "${x}"
+            out = "${a[i]}"
         }
         i = i + 1
     }
     out
 }
 
-let mut owned = Bytes.fromArray(&Array.of[u8](1, 2, 3, 4, 5))
+fn showBytes(b: &Bytes) -> String {
+    let mut out = ""
+    for x in b { out = "${out}${x}," }
+    out
+}
+
+let mut owned = Array.of[u8](1, 2, 3, 4, 5)
 mem.secureErase(&mut owned)
 print "owned: ${show(&owned)} len=${owned.len()}"
 
-let mut lit = b"hello"
-mem.secureErase(&mut lit)
-print "literal: ${show(&lit)} len=${lit.len()}"
-
-let mut empty = Bytes.zeros(0)
+let mut empty = Array.empty[u8]()
 mem.secureErase(&mut empty)
 print "empty len=${empty.len()}"
 
-let mut src = Bytes.fromArray(&Array.of[u8](9, 9, 9))
-let aliasCopy = src
+let mut src = Array.of[u8](9, 9, 9)
+let cloned = src.clone()
+let out = Bytes.fromArray(&src)
 mem.secureErase(&mut src)
 print "src: ${show(&src)}"
-print "copy untouched: ${show(&aliasCopy)}"
+print "clone untouched: ${show(&cloned)}"
+print "copied-out Bytes untouched: ${showBytes(&out)}"
 
-let mut litSrc = b"world"
-let litCopy = litSrc
-mem.secureErase(&mut litSrc)
-print "lit: ${show(&litSrc)}"
-print "lit copy untouched: ${show(&litCopy)}"
+let mut taken = Array.of[u8](7, 8, 9)
+_ = taken.takeAt(0)
+mem.secureErase(&mut taken)
+taken.push(5)
+print "after takeAt: ${show(&taken)}"
+
+let mut fixed = FixedArray.filled[u8, 4](6)
+let copy = fixed
+mem.secureErase(&mut fixed)
+print "fixed: ${fixed[0]},${fixed[3]} copy untouched: ${copy[0]},${copy[3]}"
+
+let mut buf = ByteBuffer.tryNew(3).unwrap()
+buf.set(0, 4)
+buf.set(2, 6)
+let frozenBefore = Bytes.fromArray(&Array.of[u8](buf.get(0) || 9, buf.get(2) || 9))
+mem.secureErase(&mut buf)
+print "buffer: ${buf.get(0) || 9},${buf.get(2) || 9} len=${buf.len()} copied ${showBytes(&frozenBefore)}"
 -- stdout --
 owned: 0,0,0,0,0 len=5
-literal: 0,0,0,0,0 len=5
 empty len=0
 src: 0,0,0
-copy untouched: 9,9,9
-lit: 0,0,0,0,0
-lit copy untouched: 119,111,114,108,100
+clone untouched: 9,9,9
+copied-out Bytes untouched: 9,9,9,
+after takeAt: 0,0,5
+fixed: 0,0 copy untouched: 6,6
+buffer: 0,0 len=3 copied 4,6,

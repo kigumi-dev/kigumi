@@ -2,14 +2,14 @@
 import ffi from std/ffi
 import mem from std/mem
 
-fn show(b: &Bytes) -> String {
+fn show(b: &Array[u8]) -> String {
     let mut out = ""
     let mut i: usize = 0
-    for x in b {
+    for i < b.len() {
         if i > 0 {
-            out = "${out},${x}"
+            out = "${out},${b[i]}"
         } else {
-            out = "${x}"
+            out = "${b[i]}"
         }
         i = i + 1
     }
@@ -18,10 +18,10 @@ fn show(b: &Bytes) -> String {
 
 // b reaches a runtime primitive that wants the object itself, and is
 // replaced as a whole in the same body, so it travels as a cell.
-fn scrub(b: &mut Bytes, replace: Bool) -> usize {
+fn scrub(b: &mut Array[u8], replace: Bool) -> usize {
     mem.secureErase(b)
     if replace {
-        *b = Bytes.zeros(2)
+        *b = Array.of[u8](0, 0)
     }
     b.len()
 }
@@ -32,13 +32,13 @@ fn reseat(x: &mut i32, v: i32) -> Bool {
     null
 }
 
-let mut keep = Bytes.fromArray(&Array.of[u8](1, 2, 3))
+let mut keep = Array.of[u8](1, 2, 3)
 print "erase=${scrub(&mut keep, false)} ${show(&keep)}"
 
-let mut swap = Bytes.fromArray(&Array.of[u8](4, 5, 6))
+let mut swap = Array.of[u8](4, 5, 6)
 print "replace=${scrub(&mut swap, true)} ${show(&swap)}"
 
-let mut nested = Bytes.fromArray(&Array.of[u8](7, 8))
+let mut nested = Array.of[u8](7, 8)
 print "again=${scrub(&mut nested, true)} ${show(&nested)}"
 
 let mut r: i32 = 1

@@ -207,8 +207,9 @@ enum std_op {
     OP_BLOCK_SET = 199,
     OP_ALLOCATOR_RESET = 200,
     OP_ALLOCATOR_CLOSE = 201,
+    OP_SECRET_UNITS_OF = 202,
 };
-#define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
+#define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_SECURE_ERASE_TRY: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
 #ifndef KIGUMI_OP_SELECT
 #define KIGUMI_OP_LEN
 #define KIGUMI_OP_STRING_TO_BYTES
@@ -308,7 +309,6 @@ enum std_op {
 #define KIGUMI_OP_TASK_CANCEL_REQUESTED
 #define KIGUMI_OP_SECURE_ERASE
 #define KIGUMI_OP_SECURE_ERASE_RAW
-#define KIGUMI_OP_SECURE_ERASE_TRY
 #define KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR
 #define KIGUMI_OP_TASK_HANDOFF
 #define KIGUMI_OP_ARRAY_FIRST
@@ -377,13 +377,14 @@ enum std_op {
 #define KIGUMI_OP_BLOCK_SET
 #define KIGUMI_OP_ALLOCATOR_RESET
 #define KIGUMI_OP_ALLOCATOR_CLOSE
+#define KIGUMI_OP_SECRET_UNITS_OF
 #define KIGUMI_STD_DYNAMIC
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
 static int rt_std_op_of(const char* key) {
     const char* k = key;
     if (!strncmp(k, "std/", 4)) k += 4;
-    if (!strcmp(k, "prelude.Bytes.len") || !strcmp(k, "prelude.String.len")) return OP_LEN;
+    if (!strcmp(k, "prelude.Bytes.len") || !strcmp(k, "prelude.String.len") || !strcmp(k, "prelude.ByteBuffer.len")) return OP_LEN;
     if (!strcmp(k, "prelude.String.toBytes")) return OP_STRING_TO_BYTES;
     if (!strcmp(k, "prelude.String.fromBytes")) return OP_STRING_FROM_BYTES;
     if (!strcmp(k, "prelude.String.tryFromBytes")) return OP_STRING_TRY_FROM_BYTES;
@@ -415,7 +416,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "ffi.CString.drop")) return OP_CSTRING_DROP;
     if (!strcmp(k, "ffi.bytesFrom")) return OP_FFI_BYTES_FROM;
     if (!strcmp(k, "ffi.bytesPtr")) return OP_FFI_BYTES_PTR;
-    if (!strcmp(k, "prelude.Bytes.get")) return OP_BYTES_GET;
+    if (!strcmp(k, "prelude.Bytes.get") || !strcmp(k, "prelude.ByteBuffer.get")) return OP_BYTES_GET;
     if (!strcmp(k, "crypto/subtle.constantTimeEq")) return OP_SUBTLE_CT_EQ;
     if (!strcmp(k, "ffi/dl.Symbol.call")) return OP_DL_SYMBOL_CALL;
     if (!strcmp(k, "os.Host.stdin")) return OP_HOST_STDIN;
@@ -468,9 +469,8 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "ffi.FfiHandle.drop")) return OP_HANDLE_DROP;
     if (!strcmp(k, "ffi.withAddress") || !strcmp(k, "ffi.withAddressConst")) return OP_WITH_ADDRESS;
     if (!strcmp(k, "task.cancelRequested")) return OP_TASK_CANCEL_REQUESTED;
-    if (!strcmp(k, "mem.secureErase")) return OP_SECURE_ERASE;
+    if (!strcmp(k, "mem.secureErase") || !strcmp(k, "mem.eraseFixed") || !strcmp(k, "mem.eraseBuffer")) return OP_SECURE_ERASE;
     if (!strcmp(k, "ffi.secureEraseRaw")) return OP_SECURE_ERASE_RAW;
-    if (!strcmp(k, "mem.trySecureErase")) return OP_SECURE_ERASE_TRY;
     if (!strcmp(k, "task.threadPoolExecutor")) return OP_TASK_THREAD_POOL_EXECUTOR;
     if (!strcmp(k, "task.Executor.handoff")) return OP_TASK_HANDOFF;
     if (!strcmp(k, "array.Array.first")) return OP_ARRAY_FIRST;
@@ -529,7 +529,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "secret.maskNonZeroU64")) return OP_SECRET_MASK_NONZERO_U64;
     if (!strcmp(k, "secret.maskLtU64")) return OP_SECRET_MASK_LT_U64;
     if (!strcmp(k, "secret.selectU64")) return OP_SECRET_SELECT_U64;
-    if (!strcmp(k, "secret.eqBytes")) return OP_SECRET_EQ_BYTES;
+    if (!strcmp(k, "secret.eqBytes") || !strcmp(k, "secret.eqUnits") || !strcmp(k, "secret.eqUnitsPublic")) return OP_SECRET_EQ_BYTES;
     if (!strcmp(k, "secret.declassifyBytes")) return OP_SECRET_DECLASSIFY_BYTES;
     if (!strcmp(k, "math.toBits")) return OP_MATH_TO_BITS;
     if (!strcmp(k, "math.fromBits")) return OP_MATH_FROM_BITS;
@@ -539,6 +539,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.Block.set")) return OP_BLOCK_SET;
     if (!strcmp(k, "alloc.AllocatorHandle.reset")) return OP_ALLOCATOR_RESET;
     if (!strcmp(k, "alloc.AllocatorHandle.close")) return OP_ALLOCATOR_CLOSE;
+    if (!strcmp(k, "secret.unitsOf") || !strcmp(k, "secret.unitsOfString") || !strcmp(k, "secret.copyUnits")) return OP_SECRET_UNITS_OF;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

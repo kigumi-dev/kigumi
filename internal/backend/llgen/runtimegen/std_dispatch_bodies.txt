@@ -415,6 +415,8 @@
  return rt_int((int64_t)secret_eq_bytes(a0, a1), 64);
 @op SECRET_DECLASSIFY_BYTES
  return bytes_val(a0->u.s.data, a0->u.s.len);
+@op SECRET_UNITS_OF
+ return bytes_val(a0->u.s.data, a0->u.s.len);
 @op SUBTLE_CT_EQ
  return rt_bool(subtle_constant_time_eq(a0, a1));
 @cap KIGUMI_CAP_MEM_SECURE_ERASE mem.secure-erase
@@ -422,9 +424,7 @@
  return cap_secure_erase(a0);
 @arm SECURE_ERASE_RAW
  return cap_secure_erase_raw(a0, a1);
-@arm SECURE_ERASE_TRY
- return cap_secure_erase_try(a0);
-@stub SECURE_ERASE SECURE_ERASE_RAW SECURE_ERASE_TRY
+@stub SECURE_ERASE SECURE_ERASE_RAW
 @endcap
 @cap KIGUMI_CAP_HOST_DL host.dl
 @arm DL_SYMBOL_CALL
