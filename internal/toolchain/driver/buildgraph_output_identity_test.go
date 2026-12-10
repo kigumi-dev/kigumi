@@ -59,7 +59,7 @@ func TestBuildWriteMayReuseAnInputFileName(t *testing.T) {
 		t.Fatal(err)
 	}
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
-		"    let input = b.file(\"notes.txt\")\n" +
+		"    let _ = b.file(\"notes.txt\")\n" +
 		"    let gen = b.write(\"notes.txt\", \"generated\")?\n" +
 		"}\n"
 	if err := buildWith(t, root, out, program); err != nil {
