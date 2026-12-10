@@ -1,0 +1,187 @@
+-- src --
+// A borrow inside Option, Result or a tuple may not be kept anywhere a bare `&T` may not.
+type Item = {
+    pub key Int
+}
+
+type Holder = {
+    pub item Option[&Item] //~ ERROR borrow types cannot appear in field types
+}
+
+type Tagged = Has((&Item, Int)) | Empty //~ ERROR borrow types cannot appear in variant payloads
+
+type Slot[T] = {
+    pub v T
+}
+
+type Loose[T] = Wrap(T) | Nothing
+
+static CURRENT: Option[&Item] = None //~ ERROR borrow types cannot appear in const types //~ ERROR is not a compile-time constant
+
+fn list(xs: Array[Option[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+
+fn nested(xs: Option[Array[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+
+fn intoRecord(x: &Item) -> Int {
+    let s = Slot { v: Some(x) } //~ ERROR `&Item?` carries a borrow and cannot be stored in `Slot`
+    0
+}
+
+fn intoPayload(x: &Item) -> Int {
+    let l = Wrap((x, 1)) //~ ERROR `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+    0
+}
+
+fn intoArray(x: &Item) -> usize {
+    let a = Array.of(Some(x)) //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+    a.len()
+}
+
+fn captured(x: &Item) -> fn() -> Int {
+    let o = Some(x)
+    () => match o { //~ ERROR closure cannot capture the borrow `o`
+        Some(i) -> i.key
+        None -> 0
+    }
+}
+
+fn closureReturns(xs: &Array[Item]) -> Int {
+    let f = (ys: &Array[Item]) => Some(&ys[0]) //~ ERROR borrow types cannot appear in closure return types
+    0
+}
+
+fn noSource() -> Option[&Item] { //~ ERROR a returned borrow needs a lifetime
+    None
+}
+
+fn twoSources(a: &Item, b: &Item) -> (&Item, Int) { //~ ERROR a returned borrow needs a lifetime
+    (a, 1)
+}
+
+fn twoTags['a, 'b](a: &'a Item, b: &'b Item) -> (&'a Item, &'b Item) { //~ ERROR more than one lifetime
+    (a, b)
+}
+fn scalarElement(xs: &mut Array[Int]) -> Int {
+    let o = Some(&mut xs[0]) //~ ERROR a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+    0
+}
+
+fn scalarField(it: &mut Counter) -> Int {
+    let t = (&mut it.n, 1) //~ ERROR a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+    0
+}
+
+type Counter = {
+    pub mut n Int
+}
+-- expect --
+error[E220]: borrow types cannot appear in field types
+ --> main/main.kg:7:21
+  |
+7 |     pub item Option[&Item] //~ ERROR borrow types cannot appear in field types
+  |                     ^^^^^
+  = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in variant payloads
+  --> main/main.kg:10:20
+   |
+10 | type Tagged = Has((&Item, Int)) | Empty //~ ERROR borrow types cannot appear in variant payloads
+   |                    ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in const types
+  --> main/main.kg:18:24
+   |
+18 | static CURRENT: Option[&Item] = None //~ ERROR borrow types cannot appear in const types //~ ERROR is not a compile-time constant
+   |                        ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E238]: `None` is not a compile-time constant
+  --> main/main.kg:18:33
+   |
+18 | static CURRENT: Option[&Item] = None //~ ERROR borrow types cannot appear in const types //~ ERROR is not a compile-time constant
+   |                                 ^^^^
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:20:26
+   |
+20 | fn list(xs: Array[Option[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+   |                          ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:22:28
+   |
+22 | fn nested(xs: Option[Array[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+   |                            ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E1020]: `&Item?` carries a borrow and cannot be stored in `Slot`
+  --> main/main.kg:25:13
+   |
+25 |     let s = Slot { v: Some(x) } //~ ERROR `&Item?` carries a borrow and cannot be stored in `Slot`
+   |             ^^^^^^^^^^^^^^^^
+   = help: `Slot` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+
+error[E1020]: `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+  --> main/main.kg:30:13
+   |
+30 |     let l = Wrap((x, 1)) //~ ERROR `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+   |             ^^^^^^^^^^
+   = help: `Loose` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+
+error[E1020]: `&Item?` carries a borrow and cannot be stored in `Array`
+  --> main/main.kg:35:13
+   |
+35 |     let a = Array.of(Some(x)) //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+   |             ^^^^^^^^^^^^^^^
+   = help: `Array` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+
+error[E412]: closure cannot capture the borrow `o`
+  --> main/main.kg:41:17
+   |
+41 |     () => match o { //~ ERROR closure cannot capture the borrow `o`
+   |                 ^
+
+error[E220]: borrow types cannot appear in closure return types
+  --> main/main.kg:48:35
+   |
+48 |     let f = (ys: &Array[Item]) => Some(&ys[0]) //~ ERROR borrow types cannot appear in closure return types
+   |                                   ^^^^^^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E1016]: a returned borrow needs a lifetime
+  --> main/main.kg:52:25
+   |
+52 | fn noSource() -> Option[&Item] { //~ ERROR a returned borrow needs a lifetime
+   |                         ^^^^^
+   = help: annotate `&'a` here, or give the function exactly one reference parameter (the receiver counts first) to elide it
+
+error[E1016]: a returned borrow needs a lifetime
+  --> main/main.kg:56:39
+   |
+56 | fn twoSources(a: &Item, b: &Item) -> (&Item, Int) { //~ ERROR a returned borrow needs a lifetime
+   |                                       ^^^^^
+   = help: annotate `&'a` here, or give the function exactly one reference parameter (the receiver counts first) to elide it
+
+error[E1042]: a borrow's source cannot be tracked when this type names more than one lifetime here
+  --> main/main.kg:60:61
+   |
+60 | fn twoTags['a, 'b](a: &'a Item, b: &'b Item) -> (&'a Item, &'b Item) { //~ ERROR more than one lifetime
+   |                                                             ^^^^^^^
+   = help: give it a single `'a` of its own, or take each lifetime as a separate parameter
+
+error[E1124]: a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+  --> main/main.kg:64:18
+   |
+64 |     let o = Some(&mut xs[0]) //~ ERROR a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+   |                  ^^^^^^^^^
+   = help: pass `&mut ...` directly as a `&mut T` argument instead
+
+error[E1124]: a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+  --> main/main.kg:69:14
+   |
+69 |     let t = (&mut it.n, 1) //~ ERROR a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+   |              ^^^^^^^^^
+   = help: pass `&mut ...` directly as a `&mut T` argument instead
+

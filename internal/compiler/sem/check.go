@@ -57,6 +57,8 @@ type checker struct {
 	argPlace map[syntax.NodeID]bool
 	// argAsyncPlace is argPlace for an async call, whose place is never boxed since the callee runs at await.
 	argAsyncPlace map[syntax.NodeID]bool
+	// slotPlace marks a `&mut` written directly as an Option, Result or tuple slot.
+	slotPlace map[syntax.NodeID]bool
 	// patBorrow is set while checking a pattern whose scrutinee is borrowed:
 	// bindings then borrow their payloads instead of moving them.
 	patBorrow bool
@@ -210,6 +212,7 @@ func (c *checker) checkBodyBlock(body syntax.NodeID) {
 	c.checkExitMoves()
 	c.checkEscapeTailReturn(body)
 	c.finish()
+	c.checkBorrowCarriers(body, true)
 	c.escapeHolderUses(body)
 	c.flushThreadChecks()
 	c.flushValueIfaceChecks()

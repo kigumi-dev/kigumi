@@ -174,6 +174,7 @@ type Result struct {
 	pendingWitnessCallbacks []pendingWitnessCallback
 	// lifetimeEscapeSeen dedupes an escaping (carrier, arg) pair.
 	lifetimeEscapeSeen map[lifetimeEscapeKey]bool
+	wrappedArgs        wrappedArgState
 	taskEscapeSeen     map[taskEscapeKey]bool
 	taskFutureUse      map[taskEscapeKey]uint8
 	taskHidden         []hiddenTaskSite
@@ -223,6 +224,7 @@ type Result struct {
 	envUse                    envUses
 	localLifetimes            map[localLifetimeKey]EntityID
 	localLifetimeFn           EntityID
+	retRefs                   *wrappedRetRefs
 	deferredClaims            bool
 	boxedParams               map[EntityID]bool
 	boxedForwards             []boxedForward

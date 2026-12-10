@@ -26,20 +26,24 @@ func replaceArg(args []midir.LocalID, i int, l midir.LocalID) []midir.LocalID {
 	return cp
 }
 
-// countlessRefs marks the reference temporaries holding no count of their own,
-// so a crossing out of one gives nothing back when its consumer keeps the copy.
+// countlessRefs marks the reference temporaries a crossing must give nothing back for: one holding no count of
+// its own, or one whose count a drop of the temporary itself still returns.
 func (p *planner) countlessRefs(f *midir.Func) []bool {
 	c := refCounts{defs: map[midir.LocalID][]midir.Inst{}, owns: map[midir.LocalID]bool{}}
+	dropped := map[midir.LocalID]bool{}
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
 			if in.Op.Yields() && f.Locals[in.Dst].Ent == 0 {
 				c.defs[in.Dst] = append(c.defs[in.Dst], in)
 			}
+			if in.Op == midir.OpDrop && len(in.Args) == 1 {
+				dropped[in.Args[0]] = true
+			}
 		}
 	}
 	out := make([]bool, len(f.Locals))
 	for l, loc := range f.Locals {
-		out[l] = loc.Ent == 0 && p.R.Types.Kind(loc.Type) == sem.KRef && !c.own(midir.LocalID(l))
+		out[l] = loc.Ent == 0 && p.R.Types.Kind(loc.Type) == sem.KRef && (!c.own(midir.LocalID(l)) || dropped[midir.LocalID(l)])
 	}
 	return out
 }

@@ -11,8 +11,8 @@ func (r *Result) resolveArrayType(f FileID, scope ScopeID, n syntax.NodeID, pos 
 	}
 	params := r.typeDecl(fixed).Params
 	args := []TypeID{
-		r.resolveGenericArg(f, scope, a.Elem().ID(), entAt(params, 0)),
-		r.resolveGenericArg(f, scope, a.Len().ID(), entAt(params, 1)),
+		r.resolveGenericArg(f, scope, a.Elem().ID(), entAt(params, 0), posTypeArg),
+		r.resolveGenericArg(f, scope, a.Len().ID(), entAt(params, 1), posTypeArg),
 	}
 	r.Files[f].Uses[n] = fixed
 	r.checkLifetimeEscapeArgs(f, n, fixed, args)

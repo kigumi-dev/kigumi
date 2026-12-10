@@ -1,0 +1,59 @@
+-- src --
+// A `&mut` inside an Option or a tuple writes through to its owner: a field, a `mut self` call, a scalar `*r = v`,
+// and a reborrow passed to two calls in a row.
+type Counter = {
+    pub name String
+    pub mut n Int
+}
+
+fn Counter.add(mut self, k: Int) {
+    self.n = self.n + k
+}
+
+fn slot(cs: &mut Array[Counter], name: String) -> Option[&mut Counter] {
+    let mut i: usize = 0
+    for i < cs.len() {
+        if cs[i].name == name {
+            return Some(&mut cs[i])
+        }
+        i = i + 1
+    }
+    None
+}
+
+fn tick(o: Option[&mut Counter]) {
+    if let Some(c) = o {
+        c.n = c.n + 1
+    }
+}
+
+let mut cs = Array.of(Counter { name: "a", n: 0 }, Counter { name: "b", n: 100 })
+if slot(&mut cs, "b") is Some(c) {
+    c.n = c.n + 5
+}
+match slot(&mut cs, "a") {
+    Some(c) -> c.add(10)
+    None -> {}
+}
+let missing = slot(&mut cs, "z")
+tick(missing)
+let o = slot(&mut cs, "a")
+tick(o)
+tick(o)
+print "a=${cs[0].n} b=${cs[1].n}"
+let mut solo = Counter { name: "solo", n: 1 }
+let start = solo.n
+let t = (&mut solo, start)
+let (r, before) = t
+r.add(41)
+print "solo=${solo.n} before=${before}"
+let mut x = 3
+let ox = Some(&mut x)
+if ox is Some(p) {
+    *p = *p * 7
+}
+print "x=${x}"
+-- stdout --
+a=12 b=105
+solo=42 before=1
+x=21

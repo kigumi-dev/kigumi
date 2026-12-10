@@ -41,6 +41,7 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 	var futures []taskFutureCall
 	for _, n := range nodes {
 		c.info.Types[n] = c.vars.resolve(c.info.Types[n])
+		stored := c.r.checkWrappedArgs(c.f, c.fn, n, c.info.Types[n])
 		// Bindings keep the resolved type too; the backends read it from
 		// the entity, not from the node.
 		if def := c.info.Defs[n]; def != 0 {
@@ -71,6 +72,9 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 				call.Box = c.vars.resolve(call.Box)
 			}
 			c.info.Calls[n] = call
+			if !stored {
+				c.r.checkBorrowInst(c.f, n, call)
+			}
 			c.r.checkLifetimeEscapeType(c.f, n, c.info.Types[n], map[TypeID]bool{})
 			c.r.checkTaskEscapeCall(c.f, n, call)
 			c.r.noteSpawnArgs(c.f, n, call)

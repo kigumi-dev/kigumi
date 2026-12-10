@@ -18,7 +18,9 @@ func (c *checker) resolveLocalType(n syntax.NodeID) TypeID {
 	if c.declaresNoLifetime() {
 		c.r.localLifetimeFn = c.fn
 	}
+	before := c.r.wrappedArgs.borrowErrs
 	t := c.r.resolveType(c.f, c.scope, n, posLocal)
+	c.r.wrappedArgs.noteWritten(c.fn, t, before)
 	c.r.localLifetimeFn = saved
 	return t
 }

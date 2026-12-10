@@ -11,13 +11,13 @@ import (
 // loop variable): a reborrow of a's referent, keeping a and what a borrows borrowed.
 func (c *borrowCheck) referentBorrow(a midir.LocalID, b *borrowInfo, recv sem.RecvKind) (*borrowInfo, bool) {
 	t := c.f.Locals[a].Type
-	if b.empty || b.fromStatic || b.multi != 0 || c.p.R.Types.Kind(t) != sem.KRef {
+	if b.empty || b.fromStatic || b.multi != 0 || !c.p.R.Types.CarriesBorrow(t) {
 		return nil, false
 	}
-	if root, path, exact, ok := c.walkPlace(a, false); !ok || len(path) > 0 || !exact || c.p.R.Types.Kind(c.f.Locals[root].Type) != sem.KRef {
+	if root, path, exact, ok := c.walkPlace(a, false); !ok || len(path) > 0 || !exact || !c.p.R.Types.CarriesBorrow(c.f.Locals[root].Type) {
 		return nil, false
 	}
-	mut := c.p.R.Types.RefMut(t)
+	mut := c.p.R.LendsMut(t)
 	if recv != sem.RecvNone {
 		mut = recv == sem.RecvMut
 	}

@@ -37,10 +37,11 @@ func (c *borrowCheck) collectParams() {
 	for _, prm := range c.f.Params {
 		typ := c.f.Locals[prm].Type
 		lt, node := c.paramLifetime(prm)
-		if lt == 0 && fn && c.p.R.Types.Kind(typ) != sem.KRef {
+		borrows := c.p.R.Types.CarriesBorrow(typ)
+		if lt == 0 && fn && !borrows {
 			lt = c.soleLifetime(typ)
 		}
-		if c.p.R.Types.Kind(typ) != sem.KRef && lt == 0 {
+		if !borrows && lt == 0 {
 			continue
 		}
 		b := &borrowInfo{lifetime: lt, node: node}

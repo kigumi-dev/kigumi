@@ -19,10 +19,11 @@ func (p *planner) copyable(t sem.TypeID) bool {
 	return p.R.IsCopy(t)
 }
 
-// mustCopy: the scope still drops a named Copy local at exit, so an operand that consumes it gets a duplicate.
+// mustCopy: the scope still drops a named Copy local at exit, or a reborrowed `&mut` inside an Option, Result or
+// tuple, so an operand that consumes it gets a duplicate.
 func (p *planner) mustCopy(f *midir.Func, in midir.Inst, a midir.LocalID) bool {
 	l := f.Locals[a]
-	if l.Ent == 0 || !p.copyable(l.Type) {
+	if l.Ent == 0 || !p.copyable(l.Type) && !p.reborrowedWrapper(in, l.Type) {
 		return false
 	}
 	switch in.Op {

@@ -1,5 +1,5 @@
 -- lib/slot.kg --
-// A slot of a type parameter owns what it holds, so a borrow cannot go there.
+// A slot of a type parameter owns what it holds, so a borrow cannot go there; an Option or tuple slot retains it.
 type Box = { pub mut n Int }
 
 type Wrap[T] = { pub v T }
@@ -174,18 +174,6 @@ error[E1531]: a borrow cannot go in `v`, a field of `Wrap` declared `T`: a field
    |
 19 |     let w = Wrap { v: Wrap { v: &b } }
    |                       ^^^^^^^^^^^^
-
-error[E1531]: a borrow cannot go in `_0`, an element of `Tuple2` declared `A`: an element declared that way is released with the tuple, and this borrow has no count to give; a tuple cannot take a `['a]` of its own, so put it in a record that can, or store a value the tuple can own
-  --> lib/slot.kg:24:13
-   |
-24 |     let t = (&b, 1)
-   |             ^^^^^^
-
-error[E1582]: a borrow cannot go in payload 0, a payload of `Option`: a payload declared that way is released with the variant, and this borrow has no count to give; nest it in a type that takes a `['a]` and routes the borrow through its own field, or store a value it can own
-  --> lib/slot.kg:29:13
-   |
-29 |     let o = Option.Some(&b)
-   |             ^^^^^^^^^^^^^^
 
 error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
   --> lib/slot.kg:34:13

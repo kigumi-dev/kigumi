@@ -140,6 +140,7 @@ error[E220]: borrow types cannot appear in type arguments
    |
 48 |     x.truncate[&u8]() //~ ERROR borrow types cannot appear
    |                ^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 
 error[E2247]: `truncate` needs its target type spelled out
   --> main/main.kg:52:13

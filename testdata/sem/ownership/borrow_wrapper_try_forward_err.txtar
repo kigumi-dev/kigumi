@@ -1,0 +1,51 @@
+-- module --
+mir: planned
+-- src --
+// `?` on a `Result[&T, E]` returns only the error, so a borrow of a local in the Ok value does not escape (`g`); returning that Ok value does (`escapes`), reported once.
+type Item = {
+    pub key Int
+    pub name String
+}
+
+fn need(xs: &Array[Item], key: Int) -> Result[&Item, String] {
+    if xs.len() > 0 {
+        return Ok(&xs[0])
+    }
+    Err("missing")
+}
+
+fn g(xs: &Array[Item]) -> Result[&Item, String] {
+    let local = Array.of(Item { key: 1, name: "l" })
+    let e = need(&local, 1)?
+    if e.key == 1 {
+        return Ok(&xs[0])
+    }
+    Err("x")
+}
+
+fn escapes(xs: &Array[Item]) -> Result[&Item, String] {
+    let local = Array.of(Item { key: 1, name: "l" }) //~ ERROR `local` is still borrowed when its scope ends here
+    let e = need(&local, 1)? //~ ERROR a borrow cannot be returned
+    Ok(e)
+}
+
+fn use() -> Int {
+    let xs = Array.of(Item { key: 1, name: "p" })
+    match g(&xs) {
+        Ok(i) -> i.key
+        Err(e) -> 0
+    }
+}
+-- expect --
+error[borrow-escape]: a borrow cannot be returned
+  --> main.kg:25:18
+   |
+25 |     let e = need(&local, 1)? //~ ERROR a borrow cannot be returned
+   |                  ^^^^^^
+
+error[move-while-borrowed]: `local` is still borrowed when its scope ends here
+  --> main.kg:24:9
+   |
+24 |     let local = Array.of(Item { key: 1, name: "l" }) //~ ERROR `local` is still borrowed when its scope ends here
+   |         ^^^^^
+

@@ -1,0 +1,70 @@
+-- module --
+mir: planned
+-- src --
+// A borrow bound out of a wrapper, or any named shared borrow, cannot go to a parameter declared as a type parameter (E1532); a call result can.
+type Item = {
+    pub key Int
+    pub name String
+}
+
+fn take[T](x: T) -> Int {
+    1
+}
+
+fn first(xs: &Array[Item]) -> &Item {
+    &xs[0]
+}
+
+fn f() -> Int {
+    let it = Item { key: 5, name: "n" }
+    let o = Some(&it)
+    if o is Some(a) {
+        return take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+    }
+    0
+}
+
+fn g(o: Option[&Item]) -> Int {
+    if o is Some(a) {
+        return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+    }
+    0
+}
+
+fn h() -> Int {
+    let xs = Array.of(Item { key: 5, name: "n" })
+    let a = first(&xs)
+    take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+}
+
+fn ok() -> Int {
+    let xs = Array.of(Item { key: 5, name: "n" })
+    take(first(&xs))
+}
+
+fn main() {}
+-- expect --
+error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
+  --> main.kg:19:16
+   |
+19 |         return take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+   |                ^^^^^^
+
+error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
+  --> main.kg:26:26
+   |
+26 |         return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+   |                          ^^^^^^
+
+error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
+  --> main.kg:26:16
+   |
+26 |         return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+   |                ^^^^^^
+
+error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
+  --> main.kg:34:5
+   |
+34 |     take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+   |     ^^^^^^
+

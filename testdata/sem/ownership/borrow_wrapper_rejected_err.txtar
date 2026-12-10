@@ -1,0 +1,269 @@
+-- src --
+// Every place an Option, Result or tuple carrying a borrow is not admitted, each reported once with E1583.
+type Item = {
+    pub key Int
+    pub mut n Int
+    pub tags Array[Int]
+}
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print("drop ${self.id}")
+}
+
+fn find(xs: &Array[Item]) -> Option[&Item] {
+    if xs.len() > 0 {
+        return Some(&xs[0])
+    }
+    None
+}
+
+fn findMut(xs: &mut Array[Item]) -> Option[&mut Item] {
+    Some(&mut xs[0])
+}
+
+async fn findLater(xs: &Array[Item]) -> Option[&Item] {
+    Some(&xs[0])
+}
+
+fn two(a: Option[&mut Item], b: Option[&mut Item]) -> Int {
+    0
+}
+
+fn apply(f: fn() -> Int) -> Int {
+    f()
+}
+
+fn letMut() -> Int {
+    let it = Item { key: 1, n: 3, tags: Array.of() }
+    let mut o: Option[&Item] = None //~ ERROR `&Item?` carries a borrow and cannot be bound with `let mut`
+    o = Some(&it) //~ ERROR `&Item?` carries a borrow and cannot be assigned
+    0
+}
+
+fn throughCell() -> Int {
+    let mut it = Item { key: 1, n: 3, tags: Array.of() }
+    let mut o: Option[&mut Item] = None //~ ERROR `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+    let p = &mut o //~ ERROR `(&mut Item)?` carries a borrow and cannot be borrowed with `&`
+    *p = Some(&mut it) //~ ERROR `(&mut Item)?` carries a borrow and cannot be assigned
+    0
+}
+
+fn mutParam(mut o: Option[&Item]) -> Int { //~ ERROR `&Item?` carries a borrow and cannot be a `mut` parameter
+    0
+}
+
+fn capture(xs: &Array[Item]) -> Int {
+    let o = find(xs)
+    apply(() => match o { //~ ERROR `&Item?` carries a borrow and cannot be captured by a closure
+        Some(r) -> r.n
+        None -> 0
+    })
+}
+
+async fn awaited() -> Int {
+    let xs = Array.of(Item { key: 1, n: 4, tags: Array.of() })
+    let o = await findLater(&xs) //~ ERROR `&Item?` carries a borrow and cannot be the result of `await`
+    match o {
+        Some(r) -> r.n
+        None -> 0
+    }
+}
+
+fn twice() -> Int {
+    let mut it = Item { key: 1, n: 0, tags: Array.of() }
+    let o = Some(&mut it)
+    two(o, o) //~ ERROR `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+}
+
+fn twiceShared(xs: &Array[Item]) -> Int {
+    let o = find(xs)
+    sumTwo(o, o)
+}
+
+fn sumTwo(a: Option[&Item], b: Option[&Item]) -> Int {
+    0
+}
+
+fn mixed(xs: &Array[Item], d: &Item) -> Int {
+    match find(xs) || d { //~ ERROR `&Item?` carries a borrow and cannot be combined by `||` with a value borrowing another ow
+        a -> a.n
+    }
+}
+
+fn forElement(xs: &Array[Item]) -> Option[&Item] {
+    for x in xs {
+        if x.n > 3 {
+            return Some(x) //~ ERROR `&Item?` carries a borrow and cannot be built from the `for` loop element
+        }
+    }
+    None
+}
+
+type Plain = {
+    pub key Int
+    pub name String
+}
+
+fn forPlain(xs: &Array[Plain]) -> Option[&Plain] {
+    for x in xs {
+        if x.key > 3 {
+            return Some(x) //~ ERROR `&Plain?` carries a borrow and cannot be built from the `for` loop element
+        }
+    }
+    None
+}
+
+fn borrowed(xs: &Array[Item]) -> Int {
+    let o = find(xs)
+    let p = &o //~ ERROR `&Item?` carries a borrow and cannot be borrowed with `&`
+    0
+}
+
+fn aliasLet(xs: &Array[Item]) -> Int {
+    let o = find(xs)
+    let o2 = o //~ ERROR `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Optio
+    0
+}
+
+fn matchLet(xs: &Array[Item], k: Int) -> Int {
+    let o = match k { //~ ERROR `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Optio
+        0 -> find(xs)
+        _ -> None
+    }
+    0
+}
+
+fn patternLet(xs: &Array[Item]) -> Int {
+    let o = find(xs)
+    if o is Some(a) {
+        let again = Some(a)
+        return 1
+    }
+    0
+}
+
+fn takeOut() -> Int {
+    let mut it = Item { key: 1, n: 0, tags: Array.of() }
+    let mut o = Some(&mut it) //~ ERROR `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+    let t = o.take()
+    0
+}
+
+fn main() {}
+-- expect --
+error[E1583]: `&Item?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:41:13
+   |
+41 |     let mut o: Option[&Item] = None //~ ERROR `&Item?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `&Item?` carries a borrow and cannot be assigned
+  --> main/main.kg:42:9
+   |
+42 |     o = Some(&it) //~ ERROR `&Item?` carries a borrow and cannot be assigned
+   |         ^^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:48:13
+   |
+48 |     let mut o: Option[&mut Item] = None //~ ERROR `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be borrowed with `&`
+  --> main/main.kg:49:18
+   |
+49 |     let p = &mut o //~ ERROR `(&mut Item)?` carries a borrow and cannot be borrowed with `&`
+   |                  ^
+   = help: a borrow of a wrapper hides the borrow it holds; pass the wrapper itself, or match it first
+
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be assigned
+  --> main/main.kg:50:10
+   |
+50 |     *p = Some(&mut it) //~ ERROR `(&mut Item)?` carries a borrow and cannot be assigned
+   |          ^^^^^^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `&Item?` carries a borrow and cannot be a `mut` parameter
+  --> main/main.kg:54:17
+   |
+54 | fn mutParam(mut o: Option[&Item]) -> Int { //~ ERROR `&Item?` carries a borrow and cannot be a `mut` parameter
+   |                 ^^^^^^^^^^^^^^^
+   = help: a parameter that can be reassigned could later hold a different borrow; declare it without `mut`
+
+error[E1583]: `&Item?` carries a borrow and cannot be captured by a closure
+  --> main/main.kg:60:23
+   |
+60 |     apply(() => match o { //~ ERROR `&Item?` carries a borrow and cannot be captured by a closure
+   |                       ^
+   = help: a closure may outlive the borrow's owner; pass the value to the closure as a parameter, or match it before the closure and capture the owned result
+
+error[E1583]: `&Item?` carries a borrow and cannot be the result of `await`
+  --> main/main.kg:68:13
+   |
+68 |     let o = await findLater(&xs) //~ ERROR `&Item?` carries a borrow and cannot be the result of `await`
+   |             ^^^^^^^^^^^^^^^^^^^
+   = help: the borrow cannot be tied to what the awaited call borrowed; return an owned value from the async function, or clone the referent
+
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+  --> main/main.kg:78:12
+   |
+78 |     two(o, o) //~ ERROR `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+   |            ^
+   = help: two `&mut` borrows of one owner cannot be live at once; pass it once
+
+error[E1583]: `&Item?` carries a borrow and cannot be combined by `||` with a value borrowing another owner
+  --> main/main.kg:91:11
+   |
+91 |     match find(xs) || d { //~ ERROR `&Item?` carries a borrow and cannot be combined by `||` with a value borrowing another ow
+   |           ^^^^^^^
+   = help: the fallback must borrow the same owner as the left side; use `match` to handle each case separately
+
+error[E1583]: `&Item?` carries a borrow and cannot be built from the `for` loop element `x`
+  --> main/main.kg:99:20
+   |
+99 |             return Some(x) //~ ERROR `&Item?` carries a borrow and cannot be built from the `for` loop element
+   |                    ^^^^^^
+   = help: the element borrow of a `for` loop ends with the iteration, so it cannot be returned or kept; loop over indexes and take `&xs[i]`, which stays tied to `xs`
+
+error[E1583]: `&Plain?` carries a borrow and cannot be built from the `for` loop element `x`
+   --> main/main.kg:113:20
+    |
+113 |             return Some(x) //~ ERROR `&Plain?` carries a borrow and cannot be built from the `for` loop element
+    |                    ^^^^^^
+    = help: the element borrow of a `for` loop ends with the iteration, so it cannot be returned or kept; loop over indexes and take `&xs[i]`, which stays tied to `xs`
+
+error[E1583]: `&Item?` carries a borrow and cannot be borrowed with `&`
+   --> main/main.kg:121:14
+    |
+121 |     let p = &o //~ ERROR `&Item?` carries a borrow and cannot be borrowed with `&`
+    |              ^
+    = help: a borrow of a wrapper hides the borrow it holds; pass the wrapper itself, or match it first
+
+error[E1583]: `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Option`, `Result` or tuple literal
+   --> main/main.kg:127:14
+    |
+127 |     let o2 = o //~ ERROR `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Optio
+    |              ^
+    = help: an immutable `let` takes a call or a literal whose borrow owner is visible; initialise it with `Some(&x)` or a call, or consume the value with `match` or `if let` where it is produced
+
+error[E1583]: `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Option`, `Result` or tuple literal
+   --> main/main.kg:132:13
+    |
+132 |     let o = match k { //~ ERROR `&Item?` carries a borrow and cannot be bound by `let` to anything but a call or an `Optio
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: an immutable `let` takes a call or a literal whose borrow owner is visible; initialise it with `Some(&x)` or a call, or consume the value with `match` or `if let` where it is produced
+
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+   --> main/main.kg:150:13
+    |
+150 |     let mut o = Some(&mut it) //~ ERROR `(&mut Item)?` carries a borrow and cannot be bound with `let mut`
+    |             ^
+    = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+

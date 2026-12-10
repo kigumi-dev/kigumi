@@ -14,7 +14,7 @@ const borrowOwnedTupleElem = "a borrow cannot go in `{name}`, an element of `{ty
 // Only a field declared `&'a T`, or one routing a borrow through its own `'a`,
 // is skipped by the destructor and by rt_copy; a type parameter is not.
 func (c *borrowCheck) checkHolderFields(in midir.Inst) {
-	if in.Ent == 0 || c.p.R.Entity(in.Ent).Kind != sem.EntType {
+	if in.Ent == 0 || c.p.R.Entity(in.Ent).Kind != sem.EntType || c.p.R.Types.BorrowWrapper(in.Ent) {
 		return
 	}
 	fields := c.p.R.TypeDecl(in.Ent).Fields
@@ -39,7 +39,7 @@ func (c *borrowCheck) checkHolderFields(in midir.Inst) {
 // that parameter is later instantiated.
 func (c *borrowCheck) checkOwningArgs(in midir.Inst) {
 	for i, a := range in.Args {
-		if !c.unownedRef(a) {
+		if !c.unownedRef(a) && !c.namedSharedRef(a) {
 			continue
 		}
 		prm, ok := ownquery.DeclaredParamEnt(c.p.R, in, i)
@@ -97,4 +97,18 @@ func (c *borrowCheck) reportCatalog(n syntax.NodeID, local midir.LocalID, name s
 // tuple element vs. record field): template already carries its help text.
 func (c *borrowCheck) reportTemplate(n syntax.NodeID, local midir.LocalID, num, template string, args ...any) {
 	c.report(n, local, num, sem.FillTemplate(template, args...))
+}
+
+// namedSharedRef reports a shared borrow copied out of a named local: the scope still releases the local, so an
+// owning parameter would release the same count again.
+func (c *borrowCheck) namedSharedRef(l midir.LocalID) bool {
+	for seen := 0; c.f.Locals[l].Ent == 0 && seen < len(c.f.Locals); seen++ {
+		d := c.definition(l)
+		if d == nil || d.Op != midir.OpCopy && d.Op != midir.OpAlias {
+			return false
+		}
+		l = d.Args[0]
+	}
+	t := c.f.Locals[l].Type
+	return c.f.Locals[l].Ent != 0 && c.p.R.Types.Kind(t) == sem.KRef && !c.p.R.Types.RefMut(t)
 }

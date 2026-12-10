@@ -18,8 +18,12 @@ func (r *Result) resolveTypePath(f FileID, scope ScopeID, n syntax.NodeID, pos t
 	var args []TypeID
 	if tp.Args().Valid() {
 		params := r.genericParamsOf(ent)
+		argPos := posTypeArg
+		if r.Types.BorrowWrapper(ent) {
+			argPos = pos.wrap()
+		}
 		for i, a := range tp.Args().EnumerateIDs() {
-			args = append(args, r.resolveGenericArg(f, scope, a, entAt(params, i)))
+			args = append(args, r.resolveGenericArg(f, scope, a, entAt(params, i), argPos))
 		}
 	}
 	r.checkLifetimeEscapeArgs(f, n, ent, args)
@@ -40,7 +44,7 @@ func (r *Result) genericParamsOf(ent EntityID) []EntityID {
 }
 
 // param is 0 when unknown, e.g. an arity mismatch.
-func (r *Result) resolveGenericArg(f FileID, scope ScopeID, n syntax.NodeID, param EntityID) TypeID {
+func (r *Result) resolveGenericArg(f FileID, scope ScopeID, n syntax.NodeID, param EntityID, pos typePos) TypeID {
 	if param != 0 {
 		info := r.typeParam(param)
 		switch {
@@ -50,7 +54,7 @@ func (r *Result) resolveGenericArg(f FileID, scope ScopeID, n syntax.NodeID, par
 			return r.resolveLifetimeArg(f, scope, n, param)
 		}
 	}
-	return r.resolveType(f, scope, n, posTypeArg)
+	return r.resolveType(f, scope, n, pos)
 }
 
 func (r *Result) instantiateTypeEntity(f FileID, n syntax.NodeID, ent EntityID, args []TypeID, pos typePos) TypeID {

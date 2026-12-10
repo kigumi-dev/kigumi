@@ -45,7 +45,7 @@ func (r *Result) resolveTupleType(f FileID, scope ScopeID, n syntax.NodeID, pos 
 	}
 	args := make([]TypeID, items.Len())
 	for i, it := range items.EnumerateIDs() {
-		args[i] = r.resolveType(f, scope, it, posTypeArg)
+		args[i] = r.resolveType(f, scope, it, pos.wrap())
 	}
 	return r.Types.Named(ent, args)
 }

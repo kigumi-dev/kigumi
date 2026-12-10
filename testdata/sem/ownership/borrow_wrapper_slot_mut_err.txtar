@@ -1,0 +1,49 @@
+-- src --
+// A scalar element `&mut` cannot go in a wrapper; an annotation already rejected with E220 is not reported again at its initialiser.
+import map from std/map
+
+type Item = {
+    pub key Int
+}
+
+fn bump(o: Option[&mut Int]) {
+    if o is Some(p) {
+        *p = *p + 1
+    }
+}
+
+fn slotElement(xs: &mut Array[Int]) {
+    bump(Some(&mut xs[1])) //~ ERROR cannot go in an `Option`, `Result` or tuple
+}
+
+fn annotated(x: &Item) -> usize {
+    let mut xs: Array[Option[&Item]] = Array.of() //~ ERROR borrow types cannot appear in type arguments
+    xs.len()
+}
+
+fn annotatedMap(x: &Item) -> usize {
+    let mut m: map.Map[String, (&Item, Int)] = map.empty() //~ ERROR borrow types cannot appear in type arguments
+    m.len()
+}
+-- expect --
+error[E1124]: a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple
+  --> main/main.kg:15:15
+   |
+15 |     bump(Some(&mut xs[1])) //~ ERROR cannot go in an `Option`, `Result` or tuple
+   |               ^^^^^^^^^
+   = help: pass `&mut ...` directly as a `&mut T` argument instead
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:19:30
+   |
+19 |     let mut xs: Array[Option[&Item]] = Array.of() //~ ERROR borrow types cannot appear in type arguments
+   |                              ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:24:33
+   |
+24 |     let mut m: map.Map[String, (&Item, Int)] = map.empty() //~ ERROR borrow types cannot appear in type arguments
+   |                                 ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+

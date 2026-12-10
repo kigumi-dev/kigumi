@@ -1,0 +1,174 @@
+-- src --
+// A `let mut` Option or tuple carrying a borrow is rejected: a reassignment would swap the borrow it holds for one the checker never sees.
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print("drop ${self.id}")
+}
+
+fn mk(n: Int) -> String {
+    "s${n}"
+}
+
+fn optBlock() -> String {
+    let base = mk(0)
+    let mut o: Option[&String] = Some(&base) //~ ERROR `&String?` carries a borrow and cannot be bound with `let mut`
+    {
+        let s = mk(8)
+        o = Some(&s) //~ ERROR `&String?` carries a borrow and cannot be assigned
+    }
+    match o {
+        Some(r) -> "${r}"
+        None -> "none"
+    }
+}
+
+fn tupleBlock() -> String {
+    let base = mk(0)
+    let mut t: (&String, Int) = (&base, 0) //~ ERROR `(&String, Int)` carries a borrow and cannot be bound with `let mut`
+    {
+        let s = mk(8)
+        t = (&s, 1) //~ ERROR `(&String, Int)` carries a borrow and cannot be assigned
+    }
+    "${t._0}"
+}
+
+fn resBlock() {
+    let base = Res { id: 0 }
+    let mut o = Some(&base) //~ ERROR `&Res?` carries a borrow and cannot be bound with `let mut`
+    {
+        let r = Res { id: 1 }
+        o = Some(&r) //~ ERROR `&Res?` carries a borrow and cannot be assigned
+    }
+    print("after inner")
+    if o is Some(x) {
+        print("x ${x.id}")
+    }
+}
+
+fn stale() -> String {
+    let base = mk(0)
+    let mut xs = Array.of(mk(1))
+    let mut o: Option[&String] = Some(&base) //~ ERROR `&String?` carries a borrow and cannot be bound with `let mut`
+    o = Some(&xs[0]) //~ ERROR `&String?` carries a borrow and cannot be assigned
+    xs[0] = mk(5)
+    match o {
+        Some(r) -> "${r}"
+        None -> "none"
+    }
+}
+
+fn mutInt() -> Int {
+    let mut a = 1
+    let mut b = 2
+    let mut o: Option[&mut Int] = Some(&mut a) //~ ERROR `(&mut Int)?` carries a borrow and cannot be bound with `let mut`
+    o = Some(&mut b) //~ ERROR `(&mut Int)?` carries a borrow and cannot be assigned
+    b = 40
+    if o is Some(p) {
+        *p = *p + 1
+    }
+    b
+}
+
+fn loopTuple() -> Int {
+    let mut a = 1
+    let mut t = (&mut a, 0) //~ ERROR `(&mut Int, Int)` carries a borrow and cannot be bound with `let mut`
+    let mut i = 0
+    for i < 3 {
+        let mut b = i * 10
+        t = (&mut b, i) //~ ERROR `(&mut Int, Int)` carries a borrow and cannot be assigned
+        i = i + 1
+    }
+    let (p, k) = t
+    *p = *p + 1
+    a
+}
+
+fn main() {}
+-- expect --
+error[E1583]: `&String?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:16:13
+   |
+16 |     let mut o: Option[&String] = Some(&base) //~ ERROR `&String?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `&String?` carries a borrow and cannot be assigned
+  --> main/main.kg:19:13
+   |
+19 |         o = Some(&s) //~ ERROR `&String?` carries a borrow and cannot be assigned
+   |             ^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `(&String, Int)` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:29:13
+   |
+29 |     let mut t: (&String, Int) = (&base, 0) //~ ERROR `(&String, Int)` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `(&String, Int)` carries a borrow and cannot be assigned
+  --> main/main.kg:32:13
+   |
+32 |         t = (&s, 1) //~ ERROR `(&String, Int)` carries a borrow and cannot be assigned
+   |             ^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `&Res?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:39:13
+   |
+39 |     let mut o = Some(&base) //~ ERROR `&Res?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `&Res?` carries a borrow and cannot be assigned
+  --> main/main.kg:42:13
+   |
+42 |         o = Some(&r) //~ ERROR `&Res?` carries a borrow and cannot be assigned
+   |             ^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `&String?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:53:13
+   |
+53 |     let mut o: Option[&String] = Some(&base) //~ ERROR `&String?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `&String?` carries a borrow and cannot be assigned
+  --> main/main.kg:54:9
+   |
+54 |     o = Some(&xs[0]) //~ ERROR `&String?` carries a borrow and cannot be assigned
+   |         ^^^^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `(&mut Int)?` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:65:13
+   |
+65 |     let mut o: Option[&mut Int] = Some(&mut a) //~ ERROR `(&mut Int)?` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `(&mut Int)?` carries a borrow and cannot be assigned
+  --> main/main.kg:66:9
+   |
+66 |     o = Some(&mut b) //~ ERROR `(&mut Int)?` carries a borrow and cannot be assigned
+   |         ^^^^^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
+error[E1583]: `(&mut Int, Int)` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:76:13
+   |
+76 |     let mut t = (&mut a, 0) //~ ERROR `(&mut Int, Int)` carries a borrow and cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `(&mut Int, Int)` carries a borrow and cannot be assigned
+  --> main/main.kg:80:13
+   |
+80 |         t = (&mut b, i) //~ ERROR `(&mut Int, Int)` carries a borrow and cannot be assigned
+   |             ^^^^^^^^^^
+   = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+

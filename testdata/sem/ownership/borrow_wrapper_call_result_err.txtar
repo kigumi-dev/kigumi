@@ -1,0 +1,70 @@
+-- module --
+mir: planned
+-- src --
+// A call result tied to a reborrowed Option keeps that Option borrowed, as `sub(r)` keeps a bare `&mut` borrowed.
+type Item = {
+    pub key Int
+    pub mut n Int
+}
+
+fn pass(o: Option[&mut Item]) -> Option[&mut Item] {
+    o
+}
+
+fn passI(o: Option[&mut Int]) -> Option[&mut Int] {
+    o
+}
+
+fn f() -> Int {
+    let mut it = Item { key: 1, n: 0 }
+    let o = Some(&mut it)
+    let o2 = pass(o)
+    if o is Some(x) { //~ ERROR `o` is exclusively borrowed and cannot be used here //~ ERROR `o` is borrowed and cannot be moved or dropped here //~ ERROR `o` is exclusively borrowed and cannot be used here
+        x.n = 1
+    }
+    if o2 is Some(y) {
+        y.n = 2
+    }
+    it.n
+}
+
+fn h(o: Option[&mut Int]) -> Int {
+    let o2 = passI(o)
+    if o2 is Some(p) {
+        *p = 3
+    }
+    0
+}
+
+fn main() {}
+-- expect --
+error[E2198]: `o` is exclusively borrowed and cannot be used here
+  --> main.kg:19:13
+   |
+19 |     if o is Some(x) { //~ ERROR `o` is exclusively borrowed and cannot be used here //~ ERROR `o` is borrowed and cannot be moved or dropped here //~ ERROR `o` is exclusively borrowed and cannot be used here
+   |             ^^^^^^
+   = help: end the borrow first or use a copy
+note: `o` is borrowed here
+  --> main.kg:18:14
+   |
+18 |     let o2 = pass(o)
+   |              ^^^^^^
+
+error[move-while-borrowed]: `o` is borrowed and cannot be moved or dropped here
+  --> main.kg:19:18
+   |
+19 |     if o is Some(x) { //~ ERROR `o` is exclusively borrowed and cannot be used here //~ ERROR `o` is borrowed and cannot be moved or dropped here //~ ERROR `o` is exclusively borrowed and cannot be used here
+   |                  ^
+
+error[E2198]: `o` is exclusively borrowed and cannot be used here
+  --> main.kg:19:18
+   |
+19 |     if o is Some(x) { //~ ERROR `o` is exclusively borrowed and cannot be used here //~ ERROR `o` is borrowed and cannot be moved or dropped here //~ ERROR `o` is exclusively borrowed and cannot be used here
+   |                  ^
+   = help: end the borrow first or use a copy
+note: `o` is borrowed here
+  --> main.kg:18:14
+   |
+18 |     let o2 = pass(o)
+   |              ^^^^^^
+

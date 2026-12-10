@@ -162,13 +162,13 @@ func (b *builder) try(e *hir.Expr) midir.LocalID {
 }
 
 // forwardErr returns the Result a `?` took apart instead of rebuilding Err,
-// which allocates; it needs one Result type and an owned temporary.
+// which allocates; it needs one Result type and an owned temporary that carries no borrow into the return.
 func (b *builder) forwardErr(e *hir.Expr, v midir.LocalID, rt sem.TypeID) bool {
 	ret := b.ret
 	if ret == 0 {
 		ret = b.fn.Ret
 	}
-	if e.BoxType != 0 || ret == 0 || ret != rt || b.fn.Locals[v].Ent != 0 {
+	if e.BoxType != 0 || ret == 0 || ret != rt || b.fn.Locals[v].Ent != 0 || b.r.Types.CarriesBorrow(rt) {
 		return false
 	}
 	if b.r.Types.Kind(e.Args[0].Type) == sem.KRef {

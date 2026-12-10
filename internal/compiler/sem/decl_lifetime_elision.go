@@ -21,8 +21,15 @@ func (r *Result) resolveReturnType(f FileID, scope ScopeID, id EntityID, selfTyp
 			return r.Types.Ref(elem, ref.Flags()&syntax.FlagMut != 0)
 		}
 	}
+	saved := r.retRefs
+	r.retRefs = &wrappedRetRefs{}
+	before := r.wrappedArgs.borrowErrs
 	ret := r.resolveType(f, scope, n, posReturn)
+	r.wrappedArgs.noteWritten(id, ret, before)
+	refs := r.retRefs
+	r.retRefs = saved
 	r.Fn(id).RetLifetime = r.explicitLifetimeOf(f, scope, n)
+	r.settleWrappedReturn(f, id, selfType, params, cand, refs)
 	return ret
 }
 
@@ -98,7 +105,7 @@ func (r *Result) elidedRefLifetime(id EntityID, selfType TypeID, params []Entity
 		if r.local(p).Lifetime != 0 {
 			return 0
 		}
-		if r.Types.Kind(r.Entities[p].Type) == KRef {
+		if r.Types.CarriesBorrow(r.Entities[p].Type) {
 			src = p
 			count++
 		}

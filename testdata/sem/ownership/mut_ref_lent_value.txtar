@@ -57,7 +57,7 @@ async fn asyncFieldArg['a](h: Holder['a]) {
     await resetLater(h.r, 6) //~ ERROR cannot be lent to an `async` call
 }
 
-fn optionOfRefs['a](o: (&'a mut Shape)?) { //~ ERROR borrow types cannot appear in type arguments
+fn optionOfRefs['a](o: (&'a mut Shape)?) {
     match o {
         Some(r) -> reset(r, 7) //~ ERROR with no owner a whole new value could go back to
         None -> {}
@@ -136,12 +136,6 @@ error[E1501]: a `&mut` the callee may replace as a whole cannot be lent to an `a
    |                      ^^^
    = help: pass the value itself, or make the call synchronous
 
-error[E220]: borrow types cannot appear in type arguments
-  --> main/main.kg:59:26
-   |
-59 | fn optionOfRefs['a](o: (&'a mut Shape)?) { //~ ERROR borrow types cannot appear in type arguments
-   |                          ^^^^^^^^^^^^
-
 error[E1500]: `r` is a borrow bound to a name, with no owner a whole new value could go back to
   --> main/main.kg:61:26
    |
@@ -154,6 +148,7 @@ error[E220]: borrow types cannot appear in type arguments
    |
 66 | fn arrayOfRefs['a](xs: Array[&'a mut Shape]) { //~ ERROR borrow types cannot appear in type arguments
    |                               ^^^^^^^^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 
 error[E1050]: reading `&mut Shape` out of an index by value needs `Copy`
   --> main/main.kg:67:11

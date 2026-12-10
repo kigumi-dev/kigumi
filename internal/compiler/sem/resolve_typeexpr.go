@@ -18,6 +18,14 @@ const (
 	posDefined
 )
 
+// posWrapped marks an Option, Result or tuple argument: a borrow there is judged by its holder's position.
+const posWrapped typePos = 1 << 7
+
+func (p typePos) base() typePos { return p &^ posWrapped }
+
+// wrap is the position of an argument of an Option, Result or tuple sitting at p.
+func (p typePos) wrap() typePos { return p | posWrapped }
+
 var typePosNames = [...]string{
 	"parameter types", "local types", "return types", "field types", "variant payloads",
 	"type arguments", "alias targets", "constraints", "const types", "defined type targets",
@@ -35,9 +43,9 @@ func (r *Result) resolveType(f FileID, scope ScopeID, n syntax.NodeID, pos typeP
 	case syntax.TypePath:
 		out = r.resolveTypePath(f, scope, n, pos)
 	case syntax.TypeOptional:
-		out = r.Types.Option(r.resolveType(f, scope, node.AsTypeOptional().Inner().ID(), posTypeArg))
+		out = r.Types.Option(r.resolveType(f, scope, node.AsTypeOptional().Inner().ID(), pos.wrap()))
 	case syntax.TypeResult:
-		out = r.Types.Result(r.resolveType(f, scope, node.AsTypeResult().Inner().ID(), posTypeArg), r.Types.errorType())
+		out = r.Types.Result(r.resolveType(f, scope, node.AsTypeResult().Inner().ID(), pos.wrap()), r.Types.errorType())
 	case syntax.TypeFn:
 		out = r.resolveFnType(f, scope, n)
 	case syntax.TypePtr:
@@ -60,6 +68,9 @@ func (r *Result) resolveType(f FileID, scope ScopeID, n syntax.NodeID, pos typeP
 }
 
 func (r *Result) resolveFnType(f FileID, scope ScopeID, n syntax.NodeID) TypeID {
+	saved := r.retRefs
+	r.retRefs = nil
+	defer func() { r.retRefs = saved }()
 	t := r.tree(f)
 	s := fnType(t, n)
 	var params []TypeID

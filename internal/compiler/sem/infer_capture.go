@@ -30,7 +30,7 @@ func (c *checker) noteCapture(n syntax.NodeID, ent EntityID, found ScopeID) {
 				mode = capBorrow
 			}
 		// A plain `self` has no write-back cell, so it is lent like a `&T` param.
-		case c.r.Types.Kind(e.Type) == KRef, mode == capMove && plainSelfReceiver(e):
+		case c.r.Types.CarriesBorrow(c.vars.resolve(e.Type)), mode == capMove && plainSelfReceiver(e):
 			c.errAt(n, cClosureCapturesRef, e.Name)
 			ctx.refCapture = true
 		case c.r.typeHasLifetime(e.Type):

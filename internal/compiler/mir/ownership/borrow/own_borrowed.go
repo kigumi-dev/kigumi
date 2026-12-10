@@ -36,6 +36,7 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 	}
 	fieldRead := make([]syntax.NodeID, len(f.Locals))
 	cellOf := map[midir.LocalID]midir.LocalID{}
+	copyOf := tempCopies(f)
 	// origin is where a borrowed value was read, for a join temporary whose own copies carry no node.
 	origin := make([]syntax.NodeID, len(f.Locals))
 	for _, blk := range f.Blocks {
@@ -99,10 +100,7 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 		})
 		f.Diags = append(f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, span), Code: "move-from-borrow", Msg: msg})
 	}
-	mutRef := func(l midir.LocalID) bool {
-		t := f.Locals[l].Type
-		return p.R.Types.Kind(t) == sem.KRef && !p.R.IsCopy(t)
-	}
+	mutRef := func(l midir.LocalID) bool { return p.R.LendsMut(f.Locals[l].Type) }
 	// checkAliasedMutArgs rejects a reborrowed `&mut T` (own_borrowed no
 	// longer moves it) handed to the same call twice: the callee
 	// would see two exclusive borrows of the one referent.
@@ -158,6 +156,9 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 					// A spread's projections were already reported at the spread itself.
 					if moveOnly(a) && !reported[defNode[a]] {
 						report(in.Node, a)
+					}
+					if o, ok := wrappedBinding(p.R, f, in, a, copyOf); ok && borrowed[o] && mutRef(o) {
+						report(in.Node, o)
 					}
 				}
 			}

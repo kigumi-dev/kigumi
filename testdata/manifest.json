@@ -6506,6 +6506,50 @@
       ]
     },
     {
+      "id": "run/borrow_wrapper_accepted",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/borrow_wrapper_accepted.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/borrow_wrapper_lookup",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/borrow_wrapper_lookup.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/borrow_wrapper_mut",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/borrow_wrapper_mut.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/borrow_wrapper_neighbours",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/borrow_wrapper_neighbours.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/borrowed_callable_call",
       "kind": "run",
       "group": "ownership",
@@ -19628,6 +19672,136 @@
       "group": "ownership",
       "stage": "planned",
       "path": "testdata/sem/ownership/borrow_store_holder_chain_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_call_result_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_call_result_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_flow_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_flow_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_generic_bound_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_generic_bound_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_ok",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_opt_chain_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_opt_chain_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_position_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_position_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_projection_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_projection_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_reassign_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_reassign_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_rejected_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_rejected_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_slot_mut_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_slot_mut_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_try_forward_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/borrow_wrapper_try_forward_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_twice_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_twice_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_wrapper_type_param_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_wrapper_type_param_err.txtar",
       "mode": [
         "check"
       ]

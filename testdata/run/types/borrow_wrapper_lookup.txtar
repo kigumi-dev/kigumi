@@ -1,0 +1,89 @@
+-- src --
+// Lookups hand back a borrow inside Option, Result or a tuple: no element is cloned, and the referents stay owned
+// by their arrays (both engines report no live object at exit).
+type Entry = {
+    pub key String
+    pub vals Array[Int]
+}
+
+fn at[T](xs: &Array[T], i: usize) -> Option[&T] {
+    if i < xs.len() {
+        return Some(&xs[i])
+    }
+    None
+}
+
+fn find(es: &Array[Entry], key: String) -> Option[&Entry] {
+    let mut i: usize = 0
+    for i < es.len() {
+        let e = &es[i]
+        if e.key == key {
+            return Some(e)
+        }
+        i = i + 1
+    }
+    None
+}
+
+fn need(es: &Array[Entry], key: String) -> Result[&Entry, String] {
+    match find(es, key) {
+        Some(e) -> Ok(e)
+        None -> Err("no ${key}")
+    }
+}
+
+fn total(es: &Array[Entry], key: String) -> Result[Int, String] {
+    let e = need(es, key)?
+    let mut sum = 0
+    for v in &e.vals {
+        sum = sum + v
+    }
+    Ok(sum)
+}
+
+fn ends(es: &Array[Entry]) -> Option[(&Entry, &Entry)] {
+    if es.len() == 0 {
+        return None
+    }
+    Some((&es[0], &es[es.len() - 1]))
+}
+
+fn withLen(s: &String) -> (&String, usize) {
+    (s, s.len())
+}
+
+let names = Array.of("ant", "bee", "cicada")
+let mut i: usize = 0
+let mut letters: usize = 0
+for i < 5 {
+    if at(&names, i) is Some(s) {
+        letters = letters + s.len()
+    }
+    i = i + 1
+}
+print "letters=${letters}"
+let es = Array.of(Entry { key: "a", vals: Array.of(1, 2) }, Entry { key: "b", vals: Array.of(10, 20, 30) })
+match total(&es, "b") {
+    Ok(n) -> print "b=${n}"
+    Err(e) -> print e
+}
+match total(&es, "z") {
+    Ok(n) -> print "z=${n}"
+    Err(e) -> print e
+}
+let hit = find(&es, "q") || &es[1]
+print "fallback=${hit.key}"
+print "vals=${find(&es, "a")?.vals.len() || 0}"
+if ends(&es) is Some((first, last)) {
+    print "ends=${first.key}${last.key}"
+}
+let p = withLen(&names[2])
+print "pair=${p._0}/${p._1}"
+-- stdout --
+letters=12
+b=60
+no z
+fallback=b
+vals=2
+ends=ab
+pair=cicada/6

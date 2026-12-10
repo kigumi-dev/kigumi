@@ -165,7 +165,7 @@ func (b *builder) argValue(a *hir.Expr, idx int, ent sem.EntityID, reborrow, syn
 	if v, ok := b.fieldReborrow(a, idx, ent, reborrow); ok {
 		return v
 	}
-	if inner := b.unparen(a); reborrow && inner.Kind == hir.Local && b.r.Types.Kind(inner.Type) == sem.KRef && !b.r.IsCopy(inner.Type) && b.declaredRef(ent, idx) {
+	if inner := b.unparen(a); reborrow && inner.Kind == hir.Local && b.r.LendsMut(inner.Type) && b.declaredRef(ent, idx) {
 		return b.expr(a)
 	}
 	return b.exprMoved(a)
@@ -181,7 +181,7 @@ func (b *builder) declaredRef(ent sem.EntityID, idx int) bool {
 	if idx < 0 || idx >= len(params) {
 		return false
 	}
-	return b.r.Types.Kind(b.r.Entity(params[idx]).Type) == sem.KRef
+	return b.r.Types.CarriesBorrow(b.r.Entity(params[idx]).Type)
 }
 
 // `mut self` takes a cell over the place, `move self` moves the value, `self` shares it; InPlace says the callee leaves the cell's content as it found it.

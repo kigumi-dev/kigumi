@@ -115,10 +115,10 @@ func (c *borrowCheck) multiLifetime(t sem.TypeID) bool {
 	return false
 }
 
-// elementHolder reports whether a value of type t may sit in a tracked
-// container: it names a lifetime and is not itself a bare reference.
+// elementHolder reports whether a value of type t may sit in a tracked container: it names a lifetime or carries
+// a borrow inside an Option, Result or tuple, and is not itself a bare reference.
 func (c *borrowCheck) elementHolder(t sem.TypeID) bool {
-	return c.p.R.Types.Kind(t) != sem.KRef && c.facts().DeclaredLifetime(t) != 0
+	return c.p.R.Types.Kind(t) != sem.KRef && (c.facts().DeclaredLifetime(t) != 0 || c.p.R.Types.WrapsBorrow(t))
 }
 
 // trackedContainer reports whether collect follows t's element sources: an array, fixed array,

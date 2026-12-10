@@ -116,9 +116,13 @@ func (p *verifier) canBeCell(f *midir.Func, l midir.LocalID, seen map[midir.Loca
 	for _, in := range p.yielders(f)[l] {
 		defined = true
 		switch in.Op {
+		case midir.OpPayload, midir.OpField:
+			if p.wrappedScalarMut(f, in) {
+				return true
+			}
 		case midir.OpConst, midir.OpUnit, midir.OpBinary, midir.OpUnary, midir.OpInterp, midir.OpShell, midir.OpTag, midir.OpIsVariant, midir.OpIsType, midir.OpRecord, midir.OpVariant, midir.OpArray, midir.OpClosure, midir.OpFnItem, midir.OpBind, midir.OpCFnPtr, midir.OpBox, midir.OpLendBox, midir.OpBoxDirect, midir.OpUnboxDirect,
 			midir.OpCall, midir.OpCallValue, midir.OpCallC, midir.OpBuiltin, midir.OpAwait, midir.OpFutureNew, midir.OpCellGet, midir.OpCellTake, midir.OpAsm,
-			midir.OpField, midir.OpFieldMove, midir.OpPayload, midir.OpIndex, midir.OpUnbox, midir.OpGlobalGet:
+			midir.OpFieldMove, midir.OpIndex, midir.OpUnbox, midir.OpGlobalGet:
 		case midir.OpAlias, midir.OpShare, midir.OpCopy, midir.OpMove, midir.OpBorrow:
 			if p.canBeCell(f, in.Args[0], seen) {
 				return true

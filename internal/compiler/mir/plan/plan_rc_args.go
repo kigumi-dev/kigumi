@@ -16,6 +16,8 @@ func (p *planner) shareArgs(f *midir.Func, in *midir.Inst, st *rcState, out *[]m
 	for i, a := range args {
 		kind := p.sinkAt(f, *in, i, w.sum)
 		switch {
+		case p.wrappedBorrowSlot(f, *in, i) && (p.countless(f, st, a) || f.Locals[st.origin(a)].Ent != 0):
+			args[i] = p.retainArg(f, in, a, out)
 		case kind == keepsArg && w.sinkShared(*in, i, at):
 			back = append(back, p.copyArg(f, in, a, &args[i], out))
 		case p.InPlace(*in, i) || st.borrowed[a]:

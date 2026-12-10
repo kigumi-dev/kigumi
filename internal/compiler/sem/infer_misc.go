@@ -184,6 +184,9 @@ func (c *checker) synthOptMember(n syntax.NodeID) TypeID {
 	if (c.isPlace(member.Base().ID()) || c.pathMode(member.Base().ID()).borrowed()) && !c.r.isCopy(elem) && c.rejectOptFieldValue(n, member.Base().ID(), member.Member().Text(), t) {
 		return TyPoison
 	}
+	if c.rejectBorrowedOptField(n, elem, t) {
+		return TyPoison
+	}
 	c.buildEdge(n, c.r.Types.Option(t))
 	return c.r.Types.Option(t)
 }

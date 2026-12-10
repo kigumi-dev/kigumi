@@ -5,9 +5,9 @@ import "kigumi/internal/compiler/syntax"
 // scalarBorrow is a `&mut` that may be scalar; MIR aliases a scalar `&mut` of a
 // bare local to the local's cell, so its final type decides EfAddrTaken.
 type scalarBorrow struct {
-	inner      syntax.NodeID
-	ref        TypeID
-	arg, async bool
+	node, inner      syntax.NodeID
+	ref              TypeID
+	arg, async, slot bool
 	// captured: the innermost lambda open at the borrow captured the borrowed local.
 	captured bool
 }
@@ -38,7 +38,7 @@ func (c *checker) mutRefShape(t TypeID) refShape {
 }
 
 func (c *checker) noteScalarBorrow(n, inner syntax.NodeID, refT TypeID) {
-	b := scalarBorrow{inner: inner, ref: refT, arg: c.argPlace[n], async: c.argAsyncPlace[n], captured: c.capturedHere(c.rootOf(inner))}
+	b := scalarBorrow{node: n, inner: inner, ref: refT, arg: c.argPlace[n], async: c.argAsyncPlace[n], slot: c.slotPlace[n], captured: c.capturedHere(c.rootOf(inner))}
 	switch c.mutRefShape(refT) {
 	case refScalar:
 		c.markScalarBorrow(b, nil)
@@ -75,6 +75,8 @@ func (c *checker) markScalarBorrow(b scalarBorrow, written func(scalarBorrow, En
 	case c.indexAssignUnsupported(b.inner) || !c.isMutablePlace(b.inner) || c.viewRefuses(b.inner, accessMutBorrow):
 	case b.async:
 		c.errAt(b.inner, cMutPlaceAsyncArg)
+	case b.slot:
+		c.errAt(b.node, cMutPlaceInWrapper)
 	case !b.arg:
 		c.errAt(b.inner, cMutPlaceEscape)
 	}

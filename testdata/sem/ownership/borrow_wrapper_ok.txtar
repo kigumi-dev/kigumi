@@ -1,0 +1,112 @@
+-- module --
+mir: planned
+-- src --
+// A borrow inside Option, Result or a tuple is a value like a bare `&T`: a local, a parameter, or a return
+// tied to a borrowed parameter.
+type Item = {
+    pub key Int
+    pub name String
+    pub mut hits Int
+}
+
+fn find(xs: &Array[Item], key: Int) -> Option[&Item] {
+    let mut i: usize = 0
+    for i < xs.len() {
+        let x = &xs[i]
+        if x.key == key {
+            return Some(x)
+        }
+        i = i + 1
+    }
+    None
+}
+
+fn findMut(xs: &mut Array[Item], key: Int) -> Option[&mut Item] {
+    let mut i: usize = 0
+    for i < xs.len() {
+        if xs[i].key == key {
+            return Some(&mut xs[i])
+        }
+        i = i + 1
+    }
+    None
+}
+
+fn named(xs: &Array[Item], key: Int) -> Result[&Item, String] {
+    match find(xs, key) {
+        Some(x) -> Ok(x)
+        None -> Err("missing ${key}")
+    }
+}
+
+fn firstTwo(xs: &Array[Item]) -> Option[(&Item, &Item)] {
+    if xs.len() < 2 {
+        return None
+    }
+    Some((&xs[0], &xs[1]))
+}
+
+fn withKey(x: &Item) -> (&String, Int) {
+    (&x.name, x.key)
+}
+
+fn orFirst(xs: &Array[Item], key: Int) -> &Item {
+    find(xs, key) || &xs[0]
+}
+
+fn armBorrow(xs: &Array[Item], key: Int) -> &Item {
+    match find(xs, key) {
+        Some(x) -> x
+        None -> &xs[0]
+    }
+}
+
+fn nameLen(xs: &Array[Item], key: Int) -> usize? {
+    find(xs, key)?.name.len()
+}
+
+fn keyOf(xs: &Array[Item], key: Int) -> Result[Int, String] {
+    let x = named(xs, key)?
+    Ok(x.key)
+}
+
+fn early(xs: &Array[Item], key: Int) -> Option[&Item] {
+    let x = find(xs, key) || return None
+    Some(x)
+}
+
+fn count(o: Option[&mut Item]) {
+    if let Some(x) = o {
+        x.hits = x.hits + 1
+    }
+}
+
+fn countTwice(xs: &mut Array[Item]) -> Int {
+    let o = findMut(xs, 2)
+    count(o)
+    count(o)
+    xs[1].hits
+}
+
+fn local(xs: &Array[Item]) -> Int {
+    let pair: Option[(&Item, &Item)] = firstTwo(xs)
+    if pair is Some((a, b)) {
+        return a.key + b.key
+    }
+    0
+}
+
+fn scalarWrite() -> Int {
+    let mut n = 1
+    let o = Some(&mut n)
+    if o is Some(r) {
+        *r = 5
+    }
+    n
+}
+fn wrapperMethods(xs: &Array[Item]) -> Int {
+    let o = find(xs, 1)
+    let k = o.map((i) => i.key) || 0
+    k + find(xs, 1).expect("first").key + o.unwrap().key
+}
+-- expect --

@@ -1,0 +1,54 @@
+-- src --
+// One Option or tuple carrying a `&mut` passed to two parameters of a call is rejected before the borrow checker.
+type Item = {
+    pub key Int
+    pub mut n Int
+}
+
+fn two(a: Option[&mut Item], b: Option[&mut Item]) -> Int {
+    if a is Some(x) {
+        if b is Some(y) {
+            x.n = 1
+            y.n = 2
+            return x.n
+        }
+    }
+    0
+}
+
+fn pairT(t: (&mut Item, Int), u: (&mut Item, Int)) -> Int {
+    let (x, i) = t
+    let (y, j) = u
+    x.n = 3
+    y.n = 4
+    x.n
+}
+
+fn f1() -> Int {
+    let mut it = Item { key: 1, n: 0 }
+    let o = Some(&mut it)
+    two(o, o) //~ ERROR `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+}
+
+fn f2() -> Int {
+    let mut it = Item { key: 1, n: 0 }
+    let t = (&mut it, 0)
+    pairT(t, t) //~ ERROR `(&mut Item, Int)` carries a borrow and cannot be passed twice to one call
+}
+
+fn main() {}
+-- expect --
+error[E1583]: `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+  --> main/main.kg:29:12
+   |
+29 |     two(o, o) //~ ERROR `(&mut Item)?` carries a borrow and cannot be passed twice to one call
+   |            ^
+   = help: two `&mut` borrows of one owner cannot be live at once; pass it once
+
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be passed twice to one call
+  --> main/main.kg:35:14
+   |
+35 |     pairT(t, t) //~ ERROR `(&mut Item, Int)` carries a borrow and cannot be passed twice to one call
+   |              ^
+   = help: two `&mut` borrows of one owner cannot be live at once; pass it once
+

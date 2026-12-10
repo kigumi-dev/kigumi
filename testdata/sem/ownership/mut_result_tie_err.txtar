@@ -241,7 +241,7 @@ fn inPayload(h: &mut Hold) -> Bool {
 }
 
 fn inlineInPayload(h: &mut Hold) -> Bool {
-    let w = Some(&mut h.sh) //~ ERROR a borrow cannot go in payload 0, a payload of `Option`
+    let w = Some(&mut h.sh)
     if w is Some(x) { isBoxy(x) } else { false }
 }
 
@@ -580,12 +580,6 @@ note: `h` is borrowed here
     |
 235 |     let w = Some(shMut(h))
     |                  ^^^^^^^
-
-error[E1582]: a borrow cannot go in payload 0, a payload of `Option`: a payload declared that way is released with the variant, and this borrow has no count to give; nest it in a type that takes a `['a]` and routes the borrow through its own field, or store a value it can own
-   --> main.kg:241:13
-    |
-241 |     let w = Some(&mut h.sh) //~ ERROR a borrow cannot go in payload 0, a payload of `Option`
-    |             ^^^^^^^^^^^^^^
 
 error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
    --> main.kg:246:13

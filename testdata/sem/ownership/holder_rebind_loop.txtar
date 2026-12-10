@@ -97,11 +97,11 @@ fn nestedBoth() -> Int {
 fn viaTuple() -> Int {
     let mut v = Item { count: 0 }
     let mut w = Item { count: 10 }
-    let mut t = (&mut v, 0)
+    let mut t = (&mut v, 0) //~ ERROR cannot be bound with `let mut`
     for _ in 0..2 {
         let (r, _) = t
         r.run(() => { w.update(1) }) //~ ERROR a closure argument cannot capture `w` while this call exclusively borrows it
-        t = (&mut w, 1)
+        t = (&mut w, 1) //~ ERROR cannot be assigned
     }
     w.count
 }
@@ -284,6 +284,13 @@ note: this closure captures `w`
 89 |             h.r.run(() => { w.update(1) }) //~ ERROR a closure argument cannot capture `w` while this call exclusively borrows it
    |                     ^^^^^^^^^^^^^^^^^^
 
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:99:13
+   |
+99 |     let mut t = (&mut v, 0) //~ ERROR cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
    --> main/main.kg:102:15
     |
@@ -299,6 +306,13 @@ note: this closure captures `w`
     |
 102 |         r.run(() => { w.update(1) }) //~ ERROR a closure argument cannot capture `w` while this call exclusively borrows it
     |               ^^^^^^^^^^^^^^^^^^
+
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be assigned
+   --> main/main.kg:103:13
+    |
+103 |         t = (&mut w, 1) //~ ERROR cannot be assigned
+    |             ^^^^^^^^^^
+    = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
    --> main/main.kg:148:21

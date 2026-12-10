@@ -5,19 +5,40 @@ import "kigumi/internal/compiler/syntax"
 // paramEnt is the declared parameter entity for the alias hint, or 0 when there is none.
 // async marks a call that build_call.go's placeArg never boxes an argument for.
 func (c *checker) checkArg(a syntax.NodeID, param TypeID, paramEnt EntityID, async bool, res callResult) {
-	c.checkArgAt(a, param, paramEnt, async, res, true)
+	c.checkArgAt(a, param, paramEnt, async, res, argCall)
 }
 
 // checkFieldArg checks a record literal's field value: it is stored in the new
 // aggregate, not written back through a call argument, so a scalar `&mut`
 // field/element inside it must be rejected instead of marked as an arg place.
 func (c *checker) checkFieldArg(a syntax.NodeID, param TypeID) {
-	c.checkArgAt(a, param, 0, false, callResult{}, false)
+	c.checkArgAt(a, param, 0, false, callResult{}, argField)
 }
 
-func (c *checker) checkArgAt(a syntax.NodeID, param TypeID, paramEnt EntityID, async bool, res callResult, callArg bool) {
+// checkSlotArg checks a value an Option, Result or tuple keeps: no callee could replace a `&mut` in it, so the
+// borrow it names needs no write-back cell.
+func (c *checker) checkSlotArg(a syntax.NodeID, param TypeID) {
+	c.checkArgAt(a, param, 0, false, callResult{}, argSlot)
+}
+
+type argSite uint8
+
+const (
+	argCall argSite = iota
+	argField
+	argSlot
+)
+
+func (c *checker) checkArgAt(a syntax.NodeID, param TypeID, paramEnt EntityID, async bool, res callResult, site argSite) {
+	callArg := site == argCall
 	if callArg {
 		c.rejectBorrowToGenericValue(a, paramEnt, res.call)
+	}
+	if site == argSlot && c.t.Kind(a) == syntax.BorrowExpr {
+		if c.slotPlace == nil {
+			c.slotPlace = map[syntax.NodeID]bool{}
+		}
+		c.slotPlace[a] = true
 	}
 	if callArg && c.t.Kind(a) == syntax.BorrowExpr {
 		if async {
@@ -35,9 +56,11 @@ func (c *checker) checkArgAt(a syntax.NodeID, param TypeID, paramEnt EntityID, a
 	c.noteMutArg(a, paramEnt)
 	defer c.rejectBranchFieldArg(a)
 	defer c.reserveDrainArg(a, paramEnt)
-	// After the argument is synthesized: refBinding reads info.Uses.
-	defer c.noteRefArg(a, paramEnt, async)
-	c.noteRefPlaceArg(a, paramEnt, async)
+	if site != argSlot {
+		// After the argument is synthesized: refBinding reads info.Uses.
+		defer c.noteRefArg(a, paramEnt, async)
+		c.noteRefPlaceArg(a, paramEnt, async)
+	}
 	aliasFile, aliasNode := c.r.paramAliasSite(paramEnt)
 	c.expectErasedCall(a, param, res)
 	param = c.vars.resolve(param)

@@ -22,6 +22,11 @@ func (r *Result) checkImplicitMain(id EntityID) {
 		}
 	}
 	c.closeBlock()
+	for _, d := range r.topDecls(f) {
+		if isStatementKind(t.Kind(d)) {
+			c.checkBorrowCarriers(d, false)
+		}
+	}
 	c.escapeHolderUses(t.Root)
 	c.flushThreadChecks()
 	c.flushValueIfaceChecks()

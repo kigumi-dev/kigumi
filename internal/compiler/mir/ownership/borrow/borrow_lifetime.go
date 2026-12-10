@@ -51,7 +51,7 @@ func (c *borrowCheck) recordLifetimeSource(in midir.Inst) (*borrowInfo, bool) {
 }
 
 func (c *borrowCheck) fitsDeclared(b *borrowInfo, dst midir.LocalID) bool {
-	if b.hasOwner || b.empty || c.closureLifetime(b) {
+	if b.hasOwner || b.empty || c.closureLifetime(b) || c.p.R.Types.WrapsBorrow(c.f.Locals[dst].Type) {
 		return true
 	}
 	declared := c.facts().DeclaredLifetime(c.f.Locals[dst].Type)
@@ -143,10 +143,10 @@ func (c *borrowCheck) rejectUntrackedResult(in midir.Inst) (*borrowInfo, bool) {
 	return nil, false
 }
 
-// resultMayCarryLifetime reports whether t needs a traceable owner: a bare
-// `&T` carries no tag of its own, so it always does.
+// resultMayCarryLifetime reports whether t needs a traceable owner: a borrow, bare or inside an Option, Result or
+// tuple, carries no tag of its own, so it always does.
 func (c *borrowCheck) resultMayCarryLifetime(t sem.TypeID) bool {
-	return c.p.R.Types.Kind(t) == sem.KRef || c.facts().DeclaredLifetime(t) != 0
+	return c.p.R.Types.CarriesBorrow(t) || c.facts().DeclaredLifetime(t) != 0
 }
 
 // entityLifetimeSource matches info's declared return lifetime against its receiver

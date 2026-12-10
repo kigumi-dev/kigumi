@@ -1,0 +1,160 @@
+-- src --
+// A type parameter never holds a borrow, so an Option, Result or tuple carrying one cannot instantiate it.
+import map from std/map
+
+type Item = {
+    pub key Int
+}
+
+type Bag[T] = {
+    pub items Array[T]
+}
+
+fn Bag[T].note[U](self, u: U) -> Int {
+    0
+}
+
+interface Keeper[T] {
+    fn keep(self, x: T)
+}
+
+fn keep[T](x: T) -> T {
+    x
+}
+
+fn apply[T](x: T, f: fn(T) -> Int) -> Int {
+    f(x)
+}
+
+fn hashOf[T: Hash](x: T) -> u64 {
+    x.hash()
+}
+
+fn single[K: Eq + Hash, V](k: K, v: V) -> map.Map[K, V] {
+    let mut m = map.empty[K, V]()
+    m.set(k, v)
+    m
+}
+
+fn generic(it: &Item) -> Int {
+    let a = keep(Some(it)) //~ ERROR `T` of `keep` would be `&Item?`
+    let b = keep((it, 1)) //~ ERROR `T` of `keep` would be `(&Item, Int)`
+    let c = keep(Some(Some(it))) //~ ERROR `T` of `keep` would be `&Item??`
+    0
+}
+
+fn explicit(it: &Item) -> Int {
+    let a = keep[Option[&Item]](Some(it)) //~ ERROR borrow types cannot appear in type arguments
+    0
+}
+
+fn method(it: &Item, bag: &Bag[Int]) -> Int {
+    bag.note(Some(it)) //~ ERROR `U` of `note` would be `&Item?`
+}
+
+fn array(it: &Item) -> usize {
+    Array.of(Some(it)).len() //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+}
+
+fn mapValue(it: &Item) -> usize {
+    single("a", Some(it)).len() //~ ERROR `&Item?` carries a borrow and cannot be stored in `Map`
+}
+
+fn mapNamed() -> usize {
+    let m = map.empty[String, Option[&Item]]() //~ ERROR borrow types cannot appear in type arguments
+    m.len()
+}
+
+fn closure(it: &Item) -> Int {
+    apply(Some(it), (o) => 0) //~ ERROR `T` of `apply` would be `&Item?`
+}
+
+fn bounded(n: &Int) -> u64 {
+    hashOf(Some(n)) //~ ERROR `T` of `hashOf` would be `&Int?` //~ ERROR has no `hash` to pass
+}
+
+fn iface(k: Keeper[Option[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+-- expect --
+error[E220]: borrow types cannot appear in type arguments: `T` of `keep` would be `&Item?`
+  --> main/main.kg:39:13
+   |
+39 |     let a = keep(Some(it)) //~ ERROR `T` of `keep` would be `&Item?`
+   |             ^^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `T` cannot be `&Item?`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E220]: borrow types cannot appear in type arguments: `T` of `keep` would be `(&Item, Int)`
+  --> main/main.kg:40:13
+   |
+40 |     let b = keep((it, 1)) //~ ERROR `T` of `keep` would be `(&Item, Int)`
+   |             ^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `T` cannot be `(&Item, Int)`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E220]: borrow types cannot appear in type arguments: `T` of `keep` would be `&Item??`
+  --> main/main.kg:41:13
+   |
+41 |     let c = keep(Some(Some(it))) //~ ERROR `T` of `keep` would be `&Item??`
+   |             ^^^^^^^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `T` cannot be `&Item??`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:46:25
+   |
+46 |     let a = keep[Option[&Item]](Some(it)) //~ ERROR borrow types cannot appear in type arguments
+   |                         ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in type arguments: `U` of `note` would be `&Item?`
+  --> main/main.kg:51:5
+   |
+51 |     bag.note(Some(it)) //~ ERROR `U` of `note` would be `&Item?`
+   |     ^^^^^^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `U` cannot be `&Item?`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E1020]: `&Item?` carries a borrow and cannot be stored in `Array`
+  --> main/main.kg:55:5
+   |
+55 |     Array.of(Some(it)).len() //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+   |     ^^^^^^^^^^^^^^^^
+   = help: `Array` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+
+error[E1020]: `&Item?` carries a borrow and cannot be stored in `Map`
+  --> main/main.kg:59:5
+   |
+59 |     single("a", Some(it)).len() //~ ERROR `&Item?` carries a borrow and cannot be stored in `Map`
+   |     ^^^^^^^^^^^^^^^^^^^
+   = help: `Map` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:63:38
+   |
+63 |     let m = map.empty[String, Option[&Item]]() //~ ERROR borrow types cannot appear in type arguments
+   |                                      ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in type arguments: `T` of `apply` would be `&Item?`
+  --> main/main.kg:68:5
+   |
+68 |     apply(Some(it), (o) => 0) //~ ERROR `T` of `apply` would be `&Item?`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `T` cannot be `&Item?`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E964]: `&Int` has no `hash` to pass for `Hash` and none could be generated
+  --> main/main.kg:72:5
+   |
+72 |     hashOf(Some(n)) //~ ERROR `T` of `hashOf` would be `&Int?` //~ ERROR has no `hash` to pass
+   |     ^^^^^^^^^^^^^
+
+error[E220]: borrow types cannot appear in type arguments: `T` of `hashOf` would be `&Int?`
+  --> main/main.kg:72:5
+   |
+72 |     hashOf(Some(n)) //~ ERROR `T` of `hashOf` would be `&Int?` //~ ERROR has no `hash` to pass
+   |     ^^^^^^^^^^^^^
+   = help: a type parameter never holds a borrow, so `T` cannot be `&Int?`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:75:27
+   |
+75 | fn iface(k: Keeper[Option[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
+   |                           ^^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+

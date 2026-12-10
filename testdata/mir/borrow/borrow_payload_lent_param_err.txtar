@@ -1,5 +1,5 @@
 -- lib/payload.kg --
-// A lent parameter has no count to give a variant that does not hold borrows.
+// A lent parameter put in an Option payload takes a count there, so the Option may hold it.
 type Box = { pub v Int }
 
 fn wrap(r: &Box) -> Void {
@@ -38,9 +38,3 @@ fn lib.wrap(%r: &Box) -> Void {
     %t13 = unit
     return %t13
 }
-error[E1580]: a borrow cannot go in payload 0, a payload of `Option`: a payload is released with the variant and this borrow has no count to give; nest it in a type that takes a `['a]` and routes the borrow through its own field, or store a value it can own
- --> lib/payload.kg:5:13
-  |
-5 |     let o = Some(r)
-  |             ^^^^^^
-

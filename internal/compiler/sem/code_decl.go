@@ -22,7 +22,7 @@ var (
 	cTypeArgCount            = defineCode("E217", "type-arg-count", "`{name}` takes {n} type argument{s}, {m} given")
 	cTypeArgsMissing         = defineCode("E218", "type-args-missing", "`{name}` is generic; write `{name}[...]`")
 	cTypeNotGeneric          = defineCode("E219", "type-not-generic", "`{name}` takes no type arguments")
-	cBorrowPosition          = defineCode("E220", "borrow-position", "borrow types cannot appear in {position}")
+	cBorrowPosition          = defineCode("E220", "borrow-position", "borrow types cannot appear in {position}; a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple")
 	cRecursiveType           = defineCode("E221", "recursive-type", "`{type}` contains itself without indirection")
 	cDuplicateField          = defineCode("E222", "duplicate-field", "duplicate field `{name}`")
 	cDuplicateVariant        = defineCode("E223", "duplicate-variant", "duplicate variant `{name}`")

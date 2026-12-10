@@ -22,14 +22,14 @@ const (
 // local: a value is consumed (moved, handed to an owning callee, or
 // dropped) exactly once on every path, nothing is read after it is
 // consumed, no live value is overwritten, and nothing is still owned when
-// the function returns. Cells, borrows, lent receivers and a destructor's
-// own `self` are outside the rule; temporaries follow the runtime plan.
+// the function returns. Cells, borrows (bare or inside an Option, Result or tuple), lent receivers and a
+// destructor's own `self` are outside the rule; temporaries follow the runtime plan.
 func (p *verifier) verifyOwnership(f *midir.Func) *Error {
 	tracked := make([]bool, len(f.Locals))
 	any := false
 	dtorSelf, isDtor := p.destructorSelf(f)
 	for i, l := range f.Locals {
-		if l.Ent != 0 && !l.Cell && !l.Borrowed && !(isDtor && midir.LocalID(i) == dtorSelf) && !p.R.IsCopy(l.Type) && p.R.Types.Kind(l.Type) != sem.KRef {
+		if l.Ent != 0 && !l.Cell && !l.Borrowed && !(isDtor && midir.LocalID(i) == dtorSelf) && !p.R.IsCopy(l.Type) && !p.R.Types.CarriesBorrow(l.Type) {
 			tracked[i], any = true, true
 		}
 	}

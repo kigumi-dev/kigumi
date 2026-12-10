@@ -12,13 +12,19 @@ func (r *Result) resolveRefType(f FileID, scope ScopeID, n syntax.NodeID, ref sy
 	if ref.Op().Kind() == token.Lifetime {
 		lt = r.resolveLifetimeName(f, scope, n, ref.Op().Text())
 	}
-	switch {
-	case pos == posParam || pos == posLocal:
+	switch base := pos.base(); {
+	case base == posParam || base == posLocal:
+	case pos == posReturn.wrap() && r.retRefs != nil:
+		r.retRefs.note(n, lt)
+	case pos != base && base != posReturn:
+		r.wrappedArgs.borrowErrs++
+		r.errAt(f, n, cBorrowPosition, typePosNames[base])
 	case pos == posField && lt == 0:
 		r.errAt(f, n, cLifetimeFieldAnnot)
-	case pos == posReturn && lt == 0:
+	case base == posReturn && lt == 0:
 		r.errAt(f, n, cLifetimeReturnAnnot)
-	case pos != posField && pos != posReturn:
+	case pos != posField && base != posReturn:
+		r.wrappedArgs.borrowErrs++
 		r.errAt(f, n, cBorrowPosition, typePosNames[pos])
 	}
 	elem := r.resolveType(f, scope, ref.Pointee().ID(), posTypeArg)
@@ -54,10 +60,15 @@ func (r *Result) explicitLifetimeOf(f FileID, scope ScopeID, n syntax.NodeID) En
 			return 0
 		}
 		return r.lookupLifetimeName(scope, ref.Op().Text())
+	case syntax.TypeOptional, syntax.TypeResult, syntax.TypeTuple:
+		return r.wrappedLifetimeOf(f, scope, n)
 	case syntax.TypePath:
 		args := t.View(n).AsTypePath().Args()
 		if !args.Valid() {
 			return 0
+		}
+		if r.Types.BorrowWrapper(r.Files[f].Uses[n]) {
+			return r.wrappedLifetimeOf(f, scope, n)
 		}
 		var lt EntityID
 		for a := range args.IDs() {

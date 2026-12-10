@@ -63,6 +63,9 @@ func (c *borrowCheck) checkHolderPayloads(in midir.Inst) {
 		return
 	}
 	owner := c.p.R.Entity(in.Ent).Parent
+	if c.p.R.Types.BorrowWrapper(owner) {
+		return
+	}
 	for i, a := range in.Args {
 		if !c.unownedRef(a) || c.declaredAsBorrow(vi.Payload[i]) {
 			continue

@@ -117,7 +117,7 @@ fn tupleMatch(b: &mut B) {
 fn tupleAlias(b: &mut B) {
     let B { n, m } = b
     let t = (n, 0)
-    let u = t
+    let u = t //~ ERROR cannot be bound by `let` to anything but a call
     let r = u._0
     *r = 5 //~ ERROR assignment to `r` is lost
 }
@@ -126,14 +126,14 @@ fn id[T](x: T) -> T { x }
 
 fn tupleThroughCall(b: &mut B) {
     let B { n, m } = b
-    let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+    let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
     let (r, _) = t
 }
 
 fn tupleCaptured(b: &mut B) {
     let B { n, m } = b
     let t = (n, 0)
-    let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+    let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
     g()
 }
 -- expect --
@@ -207,6 +207,13 @@ error[E2170]: `r` holds a copy of the scalar from a `&mut` match, so a callee's 
     |                        ^
     = help: pass `&mut b.n` instead
 
+error[E1583]: `(&mut Int, Int)` carries a borrow and cannot be bound by `let` to anything but a call or an `Option`, `Result` or tuple literal
+   --> main/main.kg:119:13
+    |
+119 |     let u = t //~ ERROR cannot be bound by `let` to anything but a call
+    |             ^
+    = help: an immutable `let` takes a call or a literal whose borrow owner is visible; initialise it with `Some(&x)` or a call, or consume the value with `match` or `if let` where it is produced
+
 error[E2169]: assignment to `r` is lost: a binding from a `&mut` match holds a copy of the scalar
    --> main/main.kg:121:6
     |
@@ -214,17 +221,30 @@ error[E2169]: assignment to `r` is lost: a binding from a `&mut` match holds a c
     |      ^
     = help: assign to `b.n` instead
 
+error[E220]: borrow types cannot appear in type arguments: `T` of `id` would be `(&mut Int, Int)`
+   --> main/main.kg:128:13
+    |
+128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
+    |             ^^^^^^^^
+    = help: a type parameter never holds a borrow, so `T` cannot be `(&mut Int, Int)`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
    --> main/main.kg:128:16
     |
-128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
     |                ^^^^^
     = help: pass `&mut b.n` instead
+
+error[E412]: closure cannot capture the borrow `t`
+   --> main/main.kg:135:24
+    |
+135 |     let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
+    |                        ^
 
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
    --> main/main.kg:135:24
     |
-135 |     let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+135 |     let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
     |                        ^^^^
     = help: pass `&mut b.n` instead
 

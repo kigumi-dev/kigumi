@@ -158,6 +158,8 @@ var (
 	// for build_call_fixup.go to write back to once it reaches a call.
 	cMutPlaceEscape = defineCode("E1121", "mut-place-escape", "a mutable borrow of an array element or struct field cannot be stored in a variable; pass `&mut ...` directly as the call argument instead")
 
+	cMutPlaceInWrapper = defineCode("E1124", "mut-place-in-wrapper", "a mutable borrow of an array element or struct field cannot go in an `Option`, `Result` or tuple; pass `&mut ...` directly as a `&mut T` argument instead")
+
 	// An async call's box write-back would run before the callee's body
 	// actually does (it runs later, at await), so build_call_fixup.go skips it.
 	cMutPlaceAsyncArg = defineCode("E1122", "mut-place-async-arg", "a mutable borrow of an array element or struct field cannot be passed to an async call; copy the value to a local first, call with `&mut` on that local, and write it back after the call")

@@ -1,0 +1,40 @@
+-- src --
+// A `?.` chain over a payload that carries a borrow reads its field through that borrow, as `r.tags` does.
+type Item = {
+    pub key Int
+    pub mut tags Array[Int]
+}
+
+fn find(xs: &Array[Item], key: Int) -> Option[&Item] {
+    if xs.len() > 0 {
+        return Some(&xs[0])
+    }
+    None
+}
+
+fn pairOpt(xs: &Array[Item]) -> Option[(&Item, Int)] {
+    Some((&xs[0], 1))
+}
+
+fn leaf(xs: &Array[Item]) -> Int {
+    let t = find(xs, 1)?.tags //~ ERROR reading `find(xs, 1)?.tags` by value would copy
+    let u = pairOpt(xs)?._0.tags //~ ERROR reading `pairOpt(xs)?._0.tags` by value would copy
+    let n = find(xs, 1)?.tags.len()
+    let k = find(xs, 1)?.key
+    0
+}
+-- expect --
+error[E2153]: reading `find(xs, 1)?.tags` by value would copy a `Array[Int]`, which is not `Copy`
+  --> main/main.kg:19:13
+   |
+19 |     let t = find(xs, 1)?.tags //~ ERROR reading `find(xs, 1)?.tags` by value would copy
+   |             ^^^^^^^^^^^^^^^^^
+   = help: match on the option and borrow the field with `&`, or clone it
+
+error[E2153]: reading `pairOpt(xs)?._0.tags` by value would copy a `Array[Int]`, which is not `Copy`
+  --> main/main.kg:20:13
+   |
+20 |     let u = pairOpt(xs)?._0.tags //~ ERROR reading `pairOpt(xs)?._0.tags` by value would copy
+   |             ^^^^^^^^^^^^^^^^^^^^
+   = help: match on the option and borrow the field with `&`, or clone it
+

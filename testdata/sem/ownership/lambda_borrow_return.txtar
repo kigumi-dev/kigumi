@@ -8,7 +8,7 @@ fn Res.drop(move self) {
 }
 
 fn leak(xs: Array[Res]) -> Int {
-    let r = xs.with(0, (r) => r) //~ ERROR borrow types cannot appear in return types
+    let r = xs.with(0, (r) => r) //~ ERROR borrow types cannot appear in closure return types
     _ = r
     0
 }
@@ -17,9 +17,10 @@ fn fine(xs: Array[Res]) -> Int {
     xs.with(0, (r) => r.id) || 0
 }
 -- expect --
-error[E220]: borrow types cannot appear in return types
+error[E220]: borrow types cannot appear in closure return types
   --> app/t/t.kg:10:31
    |
-10 |     let r = xs.with(0, (r) => r) //~ ERROR borrow types cannot appear in return types
+10 |     let r = xs.with(0, (r) => r) //~ ERROR borrow types cannot appear in closure return types
    |                               ^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 

@@ -120,6 +120,7 @@ error[E220]: borrow types cannot appear in type arguments
    |
 60 |     let _ = f.conv[&Int] //~ ERROR borrow types cannot appear
    |                    ^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 
 error[E400]: expected `String`, found `Int`
   --> main/main.kg:62:15
@@ -132,4 +133,5 @@ error[E220]: borrow types cannot appear in type arguments
    |
 66 |     f.conv[&Int](1) //~ ERROR borrow types cannot appear
    |            ^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 

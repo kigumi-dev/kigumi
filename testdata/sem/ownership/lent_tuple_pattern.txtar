@@ -95,7 +95,7 @@ fn copyElement() -> Int {
 
 fn viaMutTuple() -> Int {
     let mut v = Item { count: 0 }
-    let mut t = (&mut v, 0)
+    let mut t = (&mut v, 0) //~ ERROR cannot be bound with `let mut`
     let (r, _) = t
     r.run(() => { v.update(1) }) //~ ERROR a closure argument cannot capture `v` while this call exclusively borrows it
     v.count
@@ -112,8 +112,8 @@ fn viaMutRecord() -> Int {
 fn viaRebound() -> Int {
     let mut v = Item { count: 0 }
     let mut w = Item { count: 0 }
-    let mut t = (&mut w, 0)
-    t = (&mut v, 1)
+    let mut t = (&mut w, 0) //~ ERROR cannot be bound with `let mut`
+    t = (&mut v, 1) //~ ERROR cannot be assigned
     let (r, _) = t
     r.run(() => { v.update(1) }) //~ ERROR a closure argument cannot capture `v` while this call exclusively borrows it
     v.count
@@ -122,7 +122,7 @@ fn viaRebound() -> Int {
 fn otherMutTuple() -> Int {
     let mut v = Item { count: 0 }
     let mut w = Item { count: 0 }
-    let mut t = (&mut w, 0)
+    let mut t = (&mut w, 0) //~ ERROR cannot be bound with `let mut`
     let (r, _) = t
     r.run(() => { v.update(1) })
     v.count
@@ -224,6 +224,13 @@ note: this closure captures `v`
 64 |         r.run(() => { v.update(1) }) //~ ERROR a closure argument cannot capture `v` while this call exclusively borrows it
    |               ^^^^^^^^^^^^^^^^^^
 
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be bound with `let mut`
+  --> main/main.kg:97:13
+   |
+97 |     let mut t = (&mut v, 0) //~ ERROR cannot be bound with `let mut`
+   |             ^
+   = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
   --> main/main.kg:99:11
    |
@@ -256,6 +263,20 @@ note: this closure captures `v`
 107 |     r.run(() => { v.update(z) }) //~ ERROR a closure argument cannot capture `v` while this call exclusively borrows it
     |           ^^^^^^^^^^^^^^^^^^
 
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be bound with `let mut`
+   --> main/main.kg:114:13
+    |
+114 |     let mut t = (&mut w, 0) //~ ERROR cannot be bound with `let mut`
+    |             ^
+    = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
+
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be assigned
+   --> main/main.kg:115:9
+    |
+115 |     t = (&mut v, 1) //~ ERROR cannot be assigned
+    |         ^^^^^^^^^^
+    = help: an assignment would swap the borrow it holds; make a new immutable `let` with the new value, or consume the value where it is produced
+
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
    --> main/main.kg:117:11
     |
@@ -271,4 +292,11 @@ note: this closure captures `v`
     |
 117 |     r.run(() => { v.update(1) }) //~ ERROR a closure argument cannot capture `v` while this call exclusively borrows it
     |           ^^^^^^^^^^^^^^^^^^
+
+error[E1583]: `(&mut Item, Int)` carries a borrow and cannot be bound with `let mut`
+   --> main/main.kg:124:13
+    |
+124 |     let mut t = (&mut w, 0) //~ ERROR cannot be bound with `let mut`
+    |             ^
+    = help: a mutable binding could later hold a borrow the checker no longer sees; bind it with an immutable `let`, or take the `Option` from a call that already returns it
 

@@ -1,0 +1,170 @@
+-- module --
+mir: planned
+-- src --
+// The borrow checker follows a borrow through the Option, Result or tuple holding it, as it follows a bare `&T`.
+type Item = {
+    pub mut key Int
+    pub tags Array[Int]
+}
+
+fn local() -> Item {
+    Item { key: 1, tags: Array.of(1) }
+}
+
+fn returnsLocal(x: &Item) -> Option[&Item] {
+    let y = local() //~ ERROR `y` is still borrowed when its scope ends here
+    Some(&y) //~ ERROR a borrow cannot be returned
+}
+
+fn returnsLocalPair(x: &Item) -> (&Item, Int) {
+    let y = local() //~ ERROR `y` is still borrowed when its scope ends here
+    (&y, y.key) //~ ERROR a borrow cannot be returned
+}
+
+fn twoMut() -> Int {
+    let mut y = local()
+    let a = Some(&mut y)
+    let b = Some(&mut y) //~ ERROR `y` is exclusively borrowed and cannot be used here
+    if a is Some(p) {
+        p.key = 2
+    }
+    if b is Some(q) {
+        q.key = 3
+    }
+    y.key
+}
+
+fn writeWhileShared() -> Int {
+    let mut y = local()
+    let o = Some(&y)
+    y.key = 5 //~ ERROR `y` is borrowed and cannot be mutated here
+    match o {
+        Some(p) -> p.key
+        None -> 0
+    }
+}
+
+fn moveWhileShared() -> Int {
+    let y = local()
+    let t = (&y, 0)
+    let moved = y //~ ERROR `y` is borrowed and cannot be moved or dropped here
+    t._0.key + moved.key
+}
+
+fn take(a: Option[&mut Item], b: &Item) -> Int {
+    b.key
+}
+
+fn aliasInCall() -> Int {
+    let mut y = local()
+    take(Some(&mut y), &y) //~ ERROR `y` is exclusively borrowed and cannot be used here
+}
+
+async fn tick() -> Int {
+    0
+}
+
+async fn acrossAwait() -> Int {
+    let y = local()
+    let o = Some(&y)
+    let n = await tick() //~ ERROR a borrow of `y` is still live across this `await`
+    match o {
+        Some(p) -> p.key + n
+        None -> n
+    }
+}
+fn wrapParam(b: &mut Item) -> Option[&mut Item] {
+    Some(b) //~ ERROR `b` is borrowed by this method and cannot be moved out
+}
+
+fn wrapBinding() -> Int {
+    let mut y = local()
+    let r = &mut y
+    let t = (r, 1) //~ ERROR `r` is borrowed by this method and cannot be moved out
+    y.key
+}
+-- expect --
+error[borrow-escape]: a borrow cannot be returned
+  --> main.kg:13:10
+   |
+13 |     Some(&y) //~ ERROR a borrow cannot be returned
+   |          ^^
+
+error[move-while-borrowed]: `y` is still borrowed when its scope ends here
+  --> main.kg:12:9
+   |
+12 |     let y = local() //~ ERROR `y` is still borrowed when its scope ends here
+   |         ^
+
+error[borrow-escape]: a borrow cannot be returned
+  --> main.kg:18:6
+   |
+18 |     (&y, y.key) //~ ERROR a borrow cannot be returned
+   |      ^^
+
+error[move-while-borrowed]: `y` is still borrowed when its scope ends here
+  --> main.kg:17:9
+   |
+17 |     let y = local() //~ ERROR `y` is still borrowed when its scope ends here
+   |         ^
+
+error[E2198]: `y` is exclusively borrowed and cannot be used here
+  --> main.kg:24:18
+   |
+24 |     let b = Some(&mut y) //~ ERROR `y` is exclusively borrowed and cannot be used here
+   |                  ^^^^^^
+   = help: end the borrow first or use a copy
+note: `y` is borrowed here
+  --> main.kg:23:18
+   |
+23 |     let a = Some(&mut y)
+   |                  ^^^^^^
+
+error[E2198]: `y` is borrowed and cannot be mutated here
+  --> main.kg:37:5
+   |
+37 |     y.key = 5 //~ ERROR `y` is borrowed and cannot be mutated here
+   |     ^^^^^
+   = help: end the borrow first or use a copy
+note: `y` is borrowed here
+  --> main.kg:36:18
+   |
+36 |     let o = Some(&y)
+   |                  ^^
+
+error[move-while-borrowed]: `y` is borrowed and cannot be moved or dropped here
+  --> main.kg:47:17
+   |
+47 |     let moved = y //~ ERROR `y` is borrowed and cannot be moved or dropped here
+   |                 ^
+
+error[E2198]: `y` is exclusively borrowed and cannot be used here
+  --> main.kg:57:24
+   |
+57 |     take(Some(&mut y), &y) //~ ERROR `y` is exclusively borrowed and cannot be used here
+   |                        ^^
+   = help: end the borrow first or use a copy
+note: `y` is borrowed here
+  --> main.kg:57:15
+   |
+57 |     take(Some(&mut y), &y) //~ ERROR `y` is exclusively borrowed and cannot be used here
+   |               ^^^^^^
+
+error[E1290]: a borrow of `y` is still live across this `await`
+  --> main.kg:67:13
+   |
+67 |     let n = await tick() //~ ERROR a borrow of `y` is still live across this `await`
+   |             ^^^^^^^^^^^
+
+error[move-from-borrow]: `b` is borrowed by this method and cannot be moved out; clone it or take `move self`
+  --> main.kg:74:5
+   |
+74 |     Some(b) //~ ERROR `b` is borrowed by this method and cannot be moved out
+   |     ^^^^^^
+
+error[move-from-borrow]: `r` is borrowed by this method and cannot be moved out; clone it or take `move self`
+  --> main.kg:80:14
+   |
+80 |     let t = (r, 1) //~ ERROR `r` is borrowed by this method and cannot be moved out
+   |              ^
+

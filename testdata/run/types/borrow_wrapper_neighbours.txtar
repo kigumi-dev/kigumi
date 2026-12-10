@@ -1,0 +1,98 @@
+-- src --
+// Accepted neighbours of the rejected forms: a nested pattern whose borrow ends before the owner changes, `?.`
+// copying nothing owned, two `&mut` to distinct values, a reborrow handed on, and `?` on a local `Result[&T, E]`.
+type Item = {
+    pub key Int
+    pub mut n Int
+    pub name String
+    pub tags Array[Int]
+}
+
+fn item(k: Int, name: String) -> Item {
+    Item { key: k, n: 0, name: name, tags: Array.of(k, k) }
+}
+
+fn one(xs: &Array[Item]) -> Option[(&Item, Int)] {
+    Some((&xs[0], 5))
+}
+
+fn nested(xs: &Array[Item]) -> Option[Option[&Item]] {
+    Some(Some(&xs[1]))
+}
+
+fn find(xs: &Array[Item], key: Int) -> Option[&Item] {
+    let mut i: usize = 0
+    for i < xs.len() {
+        if xs[i].key == key {
+            return Some(&xs[i])
+        }
+        i = i + 1
+    }
+    None
+}
+
+fn need(xs: &Array[Item], key: Int) -> Result[&Item, String] {
+    match find(xs, key) {
+        Some(x) -> Ok(x)
+        None -> Err("no ${key}")
+    }
+}
+
+fn viaTry(xs: &Array[Item]) -> Result[&Item, String] {
+    let local = Array.of(item(1, "local"))
+    let e = need(&local, 1)?
+    if e.key == 1 {
+        return Ok(&xs[0])
+    }
+    Err("x")
+}
+
+fn pass(o: Option[&mut Item]) -> Option[&mut Item] {
+    o
+}
+
+fn two(a: Option[&mut Item], b: Option[&mut Item]) -> Int {
+    if a is Some(x) {
+        if b is Some(y) {
+            x.n = 1
+            y.n = 2
+            return x.n + y.n
+        }
+    }
+    0
+}
+
+let mut xs = Array.of(item(1, "one"), item(2, "two"))
+let k = match one(&xs) {
+    Some((a, k)) -> a.key + k
+    None -> 0
+}
+xs[0].n = 9
+print "pair ${k} ${xs[0].n}"
+let d = match nested(&xs) {
+    Some(Some(a)) -> a.key
+    _ -> 0
+}
+xs[1].n = 3
+print "nested ${d} ${xs[1].n}"
+print "chain ${find(&xs, 2)?.tags.len() || 0} ${find(&xs, 2)?.name || "-"} ${find(&xs, 9)?.key || 0}"
+let mut p = item(3, "p")
+let mut q = item(4, "q")
+print "two ${two(Some(&mut p), Some(&mut q))} ${p.n} ${q.n}"
+let o1 = Some(&mut p)
+let o2 = pass(o1)
+if o2 is Some(y) {
+    y.n = 7
+}
+print "pass ${p.n}"
+match viaTry(&xs) {
+    Ok(i) -> print "try ${i.name}"
+    Err(e) -> print e
+}
+-- stdout --
+pair 6 9
+nested 2 3
+chain 2 two 0
+two 3 1 2
+pass 7
+try one

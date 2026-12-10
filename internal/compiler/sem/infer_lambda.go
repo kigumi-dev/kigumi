@@ -160,8 +160,8 @@ func (c *checker) lambdaBody(body syntax.NodeID, ret TypeID) TypeID {
 	c.vars.first = savedFirst
 	c.facts = entryFacts
 	out := c.vars.resolve(ret)
-	if tt.Kind(out) == KRef && !c.lambdas[len(c.lambdas)-1].refCapture {
-		c.errAt(body, cBorrowPosition, "return types")
+	if tt.CarriesBorrow(out) && !c.lambdas[len(c.lambdas)-1].refCapture {
+		c.errAt(body, cBorrowPosition, "closure return types")
 		return TyPoison
 	}
 	return out

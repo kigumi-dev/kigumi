@@ -48,11 +48,15 @@ func definesDst(in midir.Inst) bool {
 // plainRefRelease reports whether dropping l only releases a count on a Copy referent,
 // which runs no drop code and so does not need the borrowed place.
 func (c *borrowCheck) plainRefRelease(l midir.LocalID) bool {
+	if t := c.f.Locals[l].Type; c.p.R.Types.WrapsBorrow(t) {
+		return c.wrappedRelease(t) && c.copyReferents(t)
+	}
 	return c.refRelease(l) && c.p.R.IsCopy(c.p.R.Types.Node(c.f.Locals[l].Type).Elem)
 }
 
 func (c *borrowCheck) refRelease(l midir.LocalID) bool {
-	return c.p.R.Types.Kind(c.f.Locals[l].Type) == sem.KRef || c.releaseOnly(l) || c.inertDrop(l)
+	t := c.f.Locals[l].Type
+	return c.p.R.Types.Kind(t) == sem.KRef || c.p.R.Types.WrapsBorrow(t) && c.wrappedRelease(t) || c.releaseOnly(l) || c.inertDrop(l)
 }
 
 // mayDrop reports whether in may end or replace a counted value, which a pending release could outlive.

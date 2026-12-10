@@ -384,8 +384,8 @@ fn payload(h: &mut RHold) -> Int {
 }
 
 fn payloadNested(h: &mut RHold) -> Int {
-    let x = Wrap { v: Some(rsMut(h)) }
-    if x.v is Some(s) { idOf(s) } else { 0 }
+    let x = (Some(rsMut(h)), 0)
+    if x._0 is Some(s) { idOf(s) } else { 0 }
 }
 
 fn payloadLocal() -> Int {

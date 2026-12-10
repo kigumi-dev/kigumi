@@ -84,7 +84,7 @@ func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 	if t == TyPoison {
 		return TyPoison
 	}
-	if byRef && c.rejectChainFieldLeaf(n, baseNode, body, t) {
+	if byRef && c.rejectChainFieldLeaf(n, baseNode, body, t) || !byRef && c.r.Types.CarriesBorrow(elem) && c.rejectBorrowedChainLeaf(n, body, t) {
 		return TyPoison
 	}
 	if c.info.OptChains == nil {

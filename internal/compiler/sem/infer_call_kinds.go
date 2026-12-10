@@ -45,7 +45,11 @@ func (c *checker) callVariant(n syntax.NodeID, head headRef, args []syntax.NodeI
 			continue
 		}
 		payload := c.r.Types.Subst(vi.Payload[i], subst)
-		c.checkArg(a, payload, 0, false, callResult{})
+		if c.r.Types.BorrowWrapper(adt) {
+			c.checkSlotArg(a, payload)
+		} else {
+			c.checkArg(a, payload, 0, false, callResult{})
+		}
 		c.slotContracts(a, vi.Payload[i], subst, erasePos{pos: true, provable: true})
 		c.rejectScalarCopyStore(a, payload)
 		if c.t.Kind(c.t.Unparen(a)) == syntax.MemberExpr {
