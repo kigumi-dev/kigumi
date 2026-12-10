@@ -96,7 +96,7 @@ var textBenchBodies = []struct{ name, body string }{
 	{"bytesConcat", `let t = line.toBytes().concat(line.toBytes())`},
 	{"fill", `let t = Bytes.fill(65, 64)`},
 	{"sortedBy", `let t = array.sortedBy(&words, (a, b) => a.compareTo(b))`},
-	{"builder", "let mut sb = text.StringBuilder.new()\n    sb.push(line)\n    sb.pushByte(33)\n    let t = sb.freeze()"},
+	{"builder", "let mut sb = text.StringBuilder.new()\n    sb.push(line)\n    sb.pushByte(33)\n    let _ = sb.freeze()"},
 }
 
 func textBenchSrc(body string) string {

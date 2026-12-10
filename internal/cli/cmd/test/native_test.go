@@ -2,12 +2,14 @@ package test_test
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/devkit/hosttool"
 )
 
 // A host.exit is attributed to the line it aborts at on the VM and to the test declaration natively.
@@ -27,6 +29,9 @@ test "beta" {
 `
 
 func TestTestNativeMatchesTheVM(t *testing.T) {
+	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+		t.Skip("no C toolchain (zig or clang) on PATH")
+	}
 	std, _ := filepath.Abs("../../../../std")
 	for _, tc := range []struct {
 		name, src string

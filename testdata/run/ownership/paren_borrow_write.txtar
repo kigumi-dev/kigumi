@@ -50,7 +50,7 @@ print "array ${arr[0]} ${arr[1]} ${arr[2]}"
 
 let mut k = 1
 let z = &mut (k)
-z += 1
+*z += 1
 print "let ${k}"
 -- stdout --
 item 4 7
