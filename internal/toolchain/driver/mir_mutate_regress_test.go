@@ -32,7 +32,7 @@ func TestFixedMutants(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s: rejected: %v", what, err)
 			}
-			if f := emitMutant(p); f != "" {
+			if f := emitMutant(p, nil, false); f != "" {
 				t.Fatalf("%s: %s", what, f)
 			}
 			if _, f := runMutant(p); f != "" {

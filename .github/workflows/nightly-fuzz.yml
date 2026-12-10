@@ -16,11 +16,21 @@ jobs:
         include:
           - pkg: ./internal/compiler/syntax/
             func: FuzzParse
+            parallel: 4
           - pkg: ./internal/toolchain/driver/
             func: FuzzMutatedMIR
+            # each worker holds the 15 analysed bases, about 3.5 GB
+            parallel: 2
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
-      - run: go test -run '^$' -fuzz "^${{ matrix.func }}$" -fuzztime 10m ${{ matrix.pkg }}
+      - run: go test -run '^$' -fuzz "^${{ matrix.func }}$" -fuzztime 10m -parallel ${{ matrix.parallel }} ${{ matrix.pkg }}
+      - name: Keep the failing inputs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-corpus-${{ matrix.func }}
+          path: ${{ matrix.pkg }}testdata/fuzz/${{ matrix.func }}/
+          if-no-files-found: ignore

@@ -41,6 +41,7 @@ type parser struct {
 	depth       uint32
 	// closer[i] is the matching close-bracket index for an open bracket at i, precomputed once so lambda-vs-paren disambiguation is O(1).
 	closer []uint32
+	open   openBrackets
 	// interp caches interpolation-range discovery for string literals, keyed
 	// by opening-quote offset (see interpolationRanges).
 	interp map[int]interpInfo

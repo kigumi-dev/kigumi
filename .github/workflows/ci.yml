@@ -12,7 +12,7 @@ jobs:
     outputs:
       version: ${{ steps.read.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: read
         run: echo "version=$(cat ZIG_VERSION)" >> "$GITHUB_OUTPUT"
 
@@ -36,8 +36,8 @@ jobs:
       # TestRunCorpusEngines also reruns each fixture of the shard under --secret-san.
       KIGUMI_SECRET_SAN_CORPUS: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: test -z "$(gofmt -l .)"
@@ -150,8 +150,8 @@ jobs:
     env:
       KIGUMI_TEST_SHARD: ${{ matrix.index }}/${{ matrix.count }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       # Native driver tests compile the Zig float runtime, but they still pick
@@ -191,8 +191,8 @@ jobs:
       KIGUMI_TEST_SHARD: ${{ matrix.index }}/8
       KIGUMI_TEST_NO_CC: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: go test -timeout 50m -run '^TestLazyStd(Check|Build)MatchesEager$' ./internal/toolchain/driver/
@@ -213,8 +213,8 @@ jobs:
       KIGUMI_TEST_SHARD: ${{ matrix.index }}/8
       KIGUMI_TEST_NO_CC: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: go test -timeout 50m -run '^TestMutatedMIR$' ./internal/toolchain/driver/
@@ -224,8 +224,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: test -z "$(gofmt -l .)"
@@ -264,8 +264,8 @@ jobs:
       GOOS: ${{ matrix.goos }}
       GOARCH: ${{ matrix.goarch }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: go build ./...
@@ -282,8 +282,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - run: go run ./cmd/testaudit -out test-audit.json
@@ -387,8 +387,8 @@ jobs:
             zig: "yes"
             cmd: go test -timeout 10m ./internal/cli/... ./internal/devkit/... ./internal/toolchain/native/...
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - uses: actions/cache@v4
@@ -438,8 +438,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - uses: actions/cache@v4
@@ -469,8 +469,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
       - uses: actions/cache@v4
@@ -494,7 +494,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

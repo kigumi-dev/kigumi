@@ -14,25 +14,39 @@ func openerOf(closer token.Kind) (token.Kind, bool) {
 	return 0, false
 }
 
+// openBrackets is a persistent stack (up[i] links opener i to the entry below, all stored plus one) so a snapshot is cheap and an interpolation can restore it.
+type openBrackets struct {
+	up      []uint32
+	top     uint32
+	scanned uint32
+}
+
 func (p *parser) unclosedOpener(closer token.Kind) (uint32, bool) {
 	want, ok := openerOf(closer)
 	if !ok {
 		return 0, false
 	}
-	var stack []uint32
-	for i := uint32(0); i < p.pos && int(i) < len(p.toks); i++ {
-		switch p.toks[i].Kind {
+	o := &p.open
+	if p.pos < o.scanned {
+		*o = openBrackets{}
+	}
+	if len(o.up) < len(p.toks) {
+		o.up = append(o.up, make([]uint32, len(p.toks)-len(o.up))...)
+	}
+	for ; o.scanned < p.pos && int(o.scanned) < len(p.toks); o.scanned++ {
+		switch p.toks[o.scanned].Kind {
 		case token.LParen, token.LBracket, token.LBrace:
-			stack = append(stack, i)
+			o.up[o.scanned] = o.top
+			o.top = o.scanned + 1
 		case token.RParen, token.RBracket, token.RBrace:
-			if len(stack) > 0 {
-				stack = stack[:len(stack)-1]
+			if o.top > 0 {
+				o.top = o.up[o.top-1]
 			}
 		}
 	}
-	for j := len(stack) - 1; j >= 0; j-- {
-		if p.toks[stack[j]].Kind == want {
-			return stack[j], true
+	for j := o.top; j > 0; j = o.up[j-1] {
+		if p.toks[j-1].Kind == want {
+			return j - 1, true
 		}
 	}
 	return 0, false

@@ -2,12 +2,12 @@ package driver_test
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
 	"kigumi/internal/compiler/mir"
 	midir "kigumi/internal/compiler/mir/ir"
-	"kigumi/internal/compiler/sem"
 )
 
 func cloneFunc(f *midir.Func) *midir.Func {
@@ -17,9 +17,11 @@ func cloneFunc(f *midir.Func) *midir.Func {
 	nf.Direct = slices.Clone(f.Direct)
 	nf.Slot = slices.Clone(f.Slot)
 	nf.PanicDrop = slices.Clone(f.PanicDrop)
-	nf.Cleanup = make([][]midir.LocalID, len(f.Cleanup))
-	for i, c := range f.Cleanup {
-		nf.Cleanup[i] = slices.Clone(c)
+	if f.Cleanup != nil {
+		nf.Cleanup = make([][]midir.LocalID, len(f.Cleanup))
+		for i, c := range f.Cleanup {
+			nf.Cleanup[i] = slices.Clone(c)
+		}
 	}
 	if f.DSig != nil {
 		s := *f.DSig
@@ -42,30 +44,39 @@ func cloneFunc(f *midir.Func) *midir.Func {
 }
 
 func cloneProgram(p *mir.Program) *mir.Program {
-	c := &mir.Program{R: p.R, ByEnt: map[sem.EntityID]*midir.Func{}, Resources: p.Resources}
-	mapped := map[*midir.Func]*midir.Func{}
-	for _, f := range p.Funcs {
-		nf := cloneFunc(f)
-		mapped[f] = nf
-		c.Funcs = append(c.Funcs, nf)
-	}
-	for ent, f := range p.ByEnt {
-		if nf, ok := mapped[f]; ok {
-			c.ByEnt[ent] = nf
-		} else {
-			c.ByEnt[ent] = f
-		}
-	}
-	c.Entry = mapped[p.Entry]
+	c := &mir.Program{R: p.R, Entry: p.Entry, Funcs: slices.Clone(p.Funcs), ByEnt: maps.Clone(p.ByEnt), Resources: p.Resources}
 	for _, cf := range p.Comptime {
 		ncf := *cf
-		ncf.Func = cloneFunc(cf.Func)
-		if o, ok := mapped[cf.Owner]; ok {
-			ncf.Owner = o
-		}
 		c.Comptime = append(c.Comptime, &ncf)
 	}
 	return c
+}
+
+func (m *mutator) ownFunc(p *mir.Program, idx int) *midir.Func {
+	f := allFuncs(p)[idx]
+	if !m.shared[f] {
+		return f
+	}
+	nf := cloneFunc(f)
+	if idx < len(p.Funcs) {
+		p.Funcs[idx] = nf
+	} else {
+		p.Comptime[idx-len(p.Funcs)].Func = nf
+	}
+	for ent, g := range p.ByEnt {
+		if g == f {
+			p.ByEnt[ent] = nf
+		}
+	}
+	if p.Entry == f {
+		p.Entry = nf
+	}
+	for _, cf := range p.Comptime {
+		if cf.Owner == f {
+			cf.Owner = nf
+		}
+	}
+	return nf
 }
 
 func dumpByFunc(p *mir.Program) map[string]string {

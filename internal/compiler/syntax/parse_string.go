@@ -174,7 +174,7 @@ func (p *parser) subExpr(start, end int) NodeID {
 		}
 	}
 	p.closer = append(p.closer, subCloser...)
-	savedPos, savedNR := p.pos, p.noRecordLit
+	savedPos, savedNR, savedOpen := p.pos, p.noRecordLit, p.open
 	p.pos, p.noRecordLit = base, false
 	p.skipNewlines()
 	e := p.expr()
@@ -182,6 +182,6 @@ func (p *parser) subExpr(start, end int) NodeID {
 	if !p.at(token.EOF) {
 		p.errorf("unexpected %s in interpolation", p.describe())
 	}
-	p.pos, p.noRecordLit = savedPos, savedNR
+	p.pos, p.noRecordLit, p.open = savedPos, savedNR, savedOpen
 	return e
 }

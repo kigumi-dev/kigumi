@@ -1,6 +1,7 @@
 package driver_test
 
 import (
+	"flag"
 	"fmt"
 	"math/rand"
 	"os"
@@ -56,12 +57,13 @@ func envInt(name string, def int) int {
 type sweepStats struct {
 	mutants, accepted int
 	rejected          map[string]int
+	focusEmit         bool
 	vm                map[vmOutcome]int
 }
 
 func checkMutant(base *mir.Program, mu *mutator, seed int64, st *sweepStats, verbose func(string, ...any)) (what, finding, pin string) {
 	p, what, rec := mutantOf(base, mu, seed)
-	finding = checkProgram(p, st, verbose)
+	finding = checkProgram(p, mu, st, verbose)
 	if finding != "" {
 		pin = rec.format(p)
 	}
@@ -75,10 +77,10 @@ func mutantOf(base *mir.Program, mu *mutator, seed int64) (*mir.Program, string,
 	return p, what, rec
 }
 
-func checkProgram(p *mir.Program, st *sweepStats, verbose func(string, ...any)) (finding string) {
+func checkProgram(p *mir.Program, mu *mutator, st *sweepStats, verbose func(string, ...any)) (finding string) {
 	st.mutants++
 	var err error
-	if f := guard("verifier", func() { err = mirverify.Program(p) }); f != "" {
+	if f := guard("verifier", func() { err = mu.session.Run(p) }); f != "" {
 		return f
 	}
 	if err != nil {
@@ -91,7 +93,7 @@ func checkProgram(p *mir.Program, st *sweepStats, verbose func(string, ...any)) 
 		return ""
 	}
 	st.accepted++
-	if f := emitMutant(p); f != "" {
+	if f := emitMutant(p, mu, st.focusEmit); f != "" {
 		return f
 	}
 	out, f := runMutant(p)
@@ -158,7 +160,8 @@ func replayMutant(t *testing.T, spec string) {
 	debug.SetTraceback("all")
 	base := analyzeFixture(t, fixtureFile(name))
 	st := &sweepStats{rejected: map[string]int{}, vm: map[vmOutcome]int{}}
-	p, what, rec := mutantOf(base, newMutator(base), seed)
+	mu := newMutator(base)
+	p, what, rec := mutantOf(base, mu, seed)
 	t.Logf("mutant: %s\nrecipe:\n%s", what, rec.format(p))
 	for _, d := range changedFuncs(base, p) {
 		t.Logf("%s", d)
@@ -166,26 +169,49 @@ func replayMutant(t *testing.T, spec string) {
 	for _, d := range changedLocals(base, p) {
 		t.Logf("%s", d)
 	}
-	finding := checkProgram(p, st, func(f string, a ...any) { t.Logf(f, a...) })
+	finding := checkProgram(p, mu, st, func(f string, a ...any) { t.Logf(f, a...) })
 	if finding != "" {
 		t.Errorf("%s", finding)
 	}
 }
 
+type baseSet struct {
+	progs []*mir.Program
+	muts  []*mutator
+}
+
+func (b *baseSet) get(t testing.TB, i int) (*mir.Program, *mutator) {
+	if b.progs[i] == nil {
+		b.progs[i] = analyzeFixture(t, fixtureFile(mutantBases[i]))
+		b.muts[i] = newMutator(b.progs[i])
+		if err := b.muts[i].session.Run(b.progs[i]); err != nil {
+			t.Fatalf("base %s does not verify: %v", mutantBases[i], err)
+		}
+	}
+	return b.progs[i], b.muts[i]
+}
+
+func isFuzzWorker() bool {
+	fl := flag.Lookup("test.fuzzworker")
+	return fl != nil && fl.Value.String() == "true"
+}
+
+// A worker is killed when one execution passes 10 seconds, so it analyzes every base before its first.
 func FuzzMutatedMIR(f *testing.F) {
-	bases := make([]*mir.Program, len(mutantBases))
-	muts := make([]*mutator, len(mutantBases))
-	for i, name := range mutantBases {
-		bases[i] = analyzeFixture(f, fixtureFile(name))
-		muts[i] = newMutator(bases[i])
+	bases := &baseSet{make([]*mir.Program, len(mutantBases)), make([]*mutator, len(mutantBases))}
+	if isFuzzWorker() {
+		for i := range mutantBases {
+			bases.get(f, i)
+		}
 	}
 	for seed := int64(0); seed < 8; seed++ {
 		f.Add(uint8(seed), seed)
 	}
 	f.Fuzz(func(t *testing.T, which uint8, seed int64) {
 		i := int(which) % len(mutantBases)
-		st := &sweepStats{rejected: map[string]int{}, vm: map[vmOutcome]int{}}
-		if what, finding, pin := checkMutant(bases[i], muts[i], seed, st, func(string, ...any) {}); finding != "" {
+		base, mu := bases.get(t, i)
+		st := &sweepStats{rejected: map[string]int{}, vm: map[vmOutcome]int{}, focusEmit: true}
+		if what, finding, pin := checkMutant(base, mu, seed, st, func(string, ...any) {}); finding != "" {
 			t.Fatalf("%s seed %d (%s): %s\nrecipe:\n%s", mutantBases[i], seed, what, finding, pin)
 		}
 	})

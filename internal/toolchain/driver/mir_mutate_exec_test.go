@@ -21,7 +21,7 @@ const (
 	mutantStepLimit  = 400_000
 	mutantDepthLimit = 150
 	mutantMemory     = 64 << 20
-	mutantTimeout    = 20 * time.Second
+	mutantTimeout    = 5 * time.Second
 )
 
 func crashSite(stack []byte) string {
@@ -52,12 +52,17 @@ func guard(what string, run func()) (finding string) {
 	return ""
 }
 
-func emitMutant(p *mir.Program) string {
+func emitMutant(p *mir.Program, mu *mutator, focus bool) string {
+	compile := os.Getenv("KIGUMI_MIR_FUZZ_IR") != ""
+	opts := llgen.EmitOptions{}
+	if focus && !compile {
+		opts.Reachable = mu.focusOf(p)
+	}
 	var ir string
-	if f := guard("llgen", func() { ir = llgen.EmitProgram(p, llgen.EmitOptions{}).IR }); f != "" {
+	if f := guard("llgen", func() { ir = llgen.EmitProgram(p, opts).IR }); f != "" {
 		return f
 	}
-	if os.Getenv("KIGUMI_MIR_FUZZ_IR") == "" {
+	if !compile {
 		return ""
 	}
 	return compileIR(ir)

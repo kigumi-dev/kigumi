@@ -1,6 +1,7 @@
 package syntax_test
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -19,17 +20,10 @@ func FuzzParse(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, src string) {
-		file := token.NewFile("fuzz", []byte(src))
-		var tree *syntax.Tree
-		done := make(chan struct{})
-		go func() {
-			tree = syntax.Parse(file)
-			close(done)
-		}()
-		select {
-		case <-done:
-		case <-time.After(2 * time.Second):
-			t.Fatalf("parser did not terminate on %q", src)
+		start := time.Now()
+		tree := syntax.Parse(token.NewFile("fuzz", []byte(src)))
+		if d := time.Since(start); d > 2*time.Second {
+			t.Fatalf("parser took %s on %q", d, src)
 		}
 		for n := range tree.All() {
 			sp := n.Span()
@@ -38,4 +32,36 @@ func FuzzParse(f *testing.F) {
 			}
 		}
 	})
+}
+
+func TestParseUnclosedNestingIsLinear(t *testing.T) {
+	for name, src := range map[string]string{
+		"parens":   "!" + strings.Repeat("(", 9000),
+		"brackets": strings.Repeat("[", 9000),
+		"mixed":    strings.Repeat("([{", 3000),
+	} {
+		start := time.Now()
+		syntax.Parse(token.NewFile(name, []byte(src)))
+		if d := time.Since(start); d > time.Second {
+			t.Errorf("%s: parse took %s", name, d)
+		}
+	}
+}
+
+func TestUnclosedNoteSurvivesInterpolation(t *testing.T) {
+	tree := syntax.Parse(token.NewFile("x", []byte(`foo("${(}")(`)))
+	found := false
+	for _, d := range tree.Diags {
+		for _, n := range d.Notes {
+			if strings.Contains(n.Msg, "is opened here") {
+				found = true
+				if n.Loc.Span.Start != 11 || n.Loc.Span.End != 12 {
+					t.Errorf("note points at %v, want the `(` at 11..12", n.Loc.Span)
+				}
+			}
+		}
+	}
+	if !found {
+		t.Error("no unclosed-bracket note")
+	}
 }

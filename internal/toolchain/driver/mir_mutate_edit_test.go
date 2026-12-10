@@ -7,20 +7,26 @@ import (
 	midir "kigumi/internal/compiler/mir/ir"
 	opdef "kigumi/internal/compiler/mir/ops"
 	ownquery "kigumi/internal/compiler/mir/ownership"
+	mirverify "kigumi/internal/compiler/mir/verify"
 	"kigumi/internal/compiler/sem"
 )
 
 type mutator struct {
-	user  []int
-	types []sem.TypeID
-	ents  map[sem.EntityKind][]sem.EntityID
-	strs  []string
-	prims []opdef.PrimitiveId
-	provs []opdef.ProviderOpId
+	user    []int
+	types   []sem.TypeID
+	ents    map[sem.EntityKind][]sem.EntityID
+	strs    []string
+	prims   []opdef.PrimitiveId
+	provs   []opdef.ProviderOpId
+	session mirverify.Session
+	shared  map[*midir.Func]bool
 }
 
 func newMutator(p *mir.Program) *mutator {
-	m := &mutator{ents: map[sem.EntityKind][]sem.EntityID{}}
+	m := &mutator{ents: map[sem.EntityKind][]sem.EntityID{}, shared: map[*midir.Func]bool{}}
+	for _, f := range allFuncs(p) {
+		m.shared[f] = true
+	}
 	seenType := map[sem.TypeID]bool{}
 	seenStr := map[string]bool{}
 	seenPrim := map[opdef.PrimitiveId]bool{}
@@ -109,7 +115,7 @@ func (m *mutator) pickFunc(p *mir.Program, r *chooser) int {
 
 func (m *mutator) pickSite(p *mir.Program, r *chooser) *site {
 	idx := m.pickFunc(p, r)
-	f := allFuncs(p)[idx]
+	f := m.ownFunc(p, idx)
 	s := &site{m: m, p: p, r: r, f: f, fnIdx: idx, ii: -1}
 	s.bi = r.draw(len(f.Blocks))
 	if n := len(s.blk().Insts); n > 0 {

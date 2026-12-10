@@ -114,7 +114,7 @@ func (m *mutator) replay(p *mir.Program, rec recipe) (what string, err error) {
 		if idx < 0 {
 			return "", staleRecipe(fmt.Sprintf("step %d: no function %q#%d", i, st.fnName, st.fnNth))
 		}
-		f := fs[idx]
+		f := m.ownFunc(p, idx)
 		if st.blk >= len(f.Blocks) || st.inst >= len(f.Blocks[st.blk].Insts) {
 			return "", staleRecipe(fmt.Sprintf("step %d: %s has no b%d/%d", i, f.Name, st.blk, st.inst))
 		}
