@@ -1,0 +1,16 @@
+import sync from std/sync
+
+fn run() {
+    let n = 41
+    eprint "go"
+    let r = sync.Mutex.tryNew(n)
+    if r is Err(_) {
+        if n == 41 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    }
+}
+
+run()

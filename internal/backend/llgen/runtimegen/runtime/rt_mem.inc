@@ -1,6 +1,6 @@
 // A constructor keeps its argument as is: an interface value must stay a witness-carrying box inside the cell.
 static int op_stores_a0(int op) {
-    return op == OP_BOX_TRY_NEW || op == OP_SHARED_TRY_NEW || op == OP_UCELL_NEW;
+    return op == OP_BOX_TRY_NEW || op == OP_SHARED_TRY_NEW || op == OP_MUTEX_TRY_NEW || op == OP_UCELL_NEW;
 }
 #ifdef KIGUMI_THREADS
 static pthread_mutex_t g_ucell_atomic = PTHREAD_MUTEX_INITIALIZER;

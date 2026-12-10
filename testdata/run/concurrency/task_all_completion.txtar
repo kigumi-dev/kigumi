@@ -1,0 +1,100 @@
+-- src --
+import task from std/task
+
+type Guard = resource {
+    name String
+}
+
+fn Guard.drop(move self) {
+    if self.name != "" {
+        print "dropped ${self.name}"
+    }
+}
+
+type StepError = | Broken(Int)
+
+fn StepError.message(self) -> String {
+    match self {
+        Broken(n) -> "step ${n} failed"
+    }
+}
+
+fn label(name: String, quiet: Bool) -> String {
+    if quiet {
+        return ""
+    }
+    name
+}
+
+async fn forever(name: String) -> Int! {
+    let guard = Guard { name: name }
+    for {
+        await task.yieldNow()
+    }
+}
+
+async fn step(n: Int, rounds: Int, failing: Bool, quiet: Bool) -> Int! {
+    let guard = Guard { name: label("step${n}", quiet) }
+    for i in 0..rounds {
+        await task.yieldNow()
+    }
+    if failing {
+        fail StepError.Broken(n)
+    }
+    n * 10
+}
+
+// The never-ending task comes first; the failure of the third is seen as it happens and stops the first.
+// On a thread pool the drop order depends on the workers, so only the result is printed there.
+async fn hung(quiet: Bool) -> Int! {
+    let tasks = Array.of(task.spawn(forever(label("forever", quiet))), task.spawn(step(1, 1, false, quiet)), task.spawn(step(2, 3, true, quiet)))
+    let values = (await task.allOk(tasks))?
+    values.len().toInt() || 0
+}
+
+// Results keep the input order although the tasks finish in another.
+async fn ordered() -> Int! {
+    let tasks = Array.of(task.spawn(step(1, 5, false, false)), task.spawn(step(2, 0, false, false)), task.spawn(step(3, 2, false, false)))
+    let values = (await task.allOk(tasks))?
+    print "ordered ${values.get(0) || 0} ${values.get(1) || 0} ${values.get(2) || 0}"
+    0
+}
+
+async fn rounds(n: Int, count: Int) -> Int {
+    let guard = Guard { name: "racer${n}" }
+    for i in 0..count {
+        await task.yieldNow()
+    }
+    n
+}
+
+async fn racing() -> Int {
+    await task.race(Array.of(task.spawn(rounds(1, 50)), task.spawn(rounds(2, 3)), task.spawn(rounds(3, 20))))
+}
+
+let ex = task.currentThreadExecutor()
+match ex.runToCompletion(hung(false)) {
+    Ok(n) -> print "hung ok ${n}"
+    Err(e) -> print "hung err ${e.message()}"
+}
+_ = ex.runToCompletion(ordered())
+print "race ${ex.runToCompletion(racing())}"
+let pool = task.threadPoolExecutor(3)
+match pool.runToCompletion(hung(true)) {
+    Ok(n) -> print "pool hung ok ${n}"
+    Err(e) -> print "pool hung err ${e.message()}"
+}
+-- stdout --
+dropped step1
+dropped step2
+dropped forever
+hung err step 2 failed
+dropped step2
+dropped step3
+dropped step1
+ordered 10 20 30
+dropped racer2
+dropped racer3
+dropped racer1
+race 2
+pool hung err step 2 failed

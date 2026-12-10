@@ -1,0 +1,19 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn root() -> Int {
+    let m = sync.Mutex.new(1)
+    m.withLock((v: &mut Int) => {
+        print "outer holds ${*v}"
+        m.withLock((w: &mut Int) => *w)
+    })
+}
+
+print "unreachable ${task.currentThreadExecutor().runToCompletion(root())}"
+-- stdout --
+outer holds 1
+-- stderr --
+panic: sync.Mutex is not reentrant: this thread already holds the lock
+-- exit --
+2

@@ -1,7 +1,9 @@
 package sem
 
+import "kigumi/internal/compiler/syntax"
+
 // Send/Sync: raw pointers, erased fn values, existential boxes and executor handles
-// never qualify; a resource or opaque type needs an explicit @unsafeGuarantee.
+// never qualify, except that an Error box is Send; a resource or opaque type needs an explicit @unsafeGuarantee.
 
 func (r *Result) isSend(t TypeID) bool { return r.threadProp(t, false) }
 func (r *Result) isSync(t TypeID) bool { return r.threadProp(t, true) }
@@ -26,6 +28,15 @@ type threadState struct {
 	uses      map[FileID]map[EntityID][]closureUse
 	once      map[producer]bool
 	checks    []pendingThread
+	errorArgs []errorArg
+}
+
+// errorArg is a resolved type argument that met an `E: Error` bound at node.
+type errorArg struct {
+	file  FileID
+	node  syntax.NodeID
+	arg   TypeID
+	bound TypeID
 }
 
 // a type under computation counts as qualifying, so recursion resolves via the other parts;
@@ -97,11 +108,13 @@ func (r *Result) computeThread(t TypeID, sync bool) bool {
 			want = CSync
 		}
 		for _, c := range r.typeParam(n.Ent).Constraints {
-			if c.Kind == want {
+			if c.Kind == want || !sync && c.Kind == CIface && r.isErrorIface(c.Type) {
 				return true
 			}
 		}
 		return false
+	case KIface:
+		return !sync && r.isErrorIface(t)
 	case KClosure:
 		r.thread.closure = true
 		info := r.closure(n.Ent)
@@ -125,6 +138,10 @@ func (r *Result) computeThread(t TypeID, sync bool) bool {
 	// A Task handle is a control block the scheduler already shares safely
 	// across lanes, so it carries only its result's thread property.
 	if n.Ent == r.taskEntity() && len(n.Args) == 1 {
+		return r.threadProp(n.Args[0], sync)
+	}
+	// `[T; N]` is opaque in source, so no field walk reaches T.
+	if n.Ent == r.langItem(0, 0, arrayTypeKey) && len(n.Args) > 0 {
 		return r.threadProp(n.Args[0], sync)
 	}
 	// A predeclared opaque type (e.File == 0) has no declaration to attach

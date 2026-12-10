@@ -14,11 +14,22 @@ type conformResult struct {
 	// generic marks a missing failure that came from an undetermined
 	// generic method, for the richer coercion diagnostic (E308).
 	generic bool
+	// notSend marks a type that has the Error methods but is not Send.
+	notSend bool
 }
 
-// conforms decides structural conformance of t to an interface instance, as
-// seen from package from.
+// conforms decides conformance of t to an interface instance, as seen from
+// package from; an implementation of Error must also be Send, which checkErrorSend settles once captures are final.
 func (r *Result) conforms(t, iface TypeID, from PackageID) conformResult {
+	res := r.conformsShape(t, iface, from)
+	if res.ok && r.isErrorIface(iface) && !r.Types.ContainsVar(t) && !r.isSend(t) {
+		return conformResult{missing: r.noteText(cErrorNotSend.Template, r.TypeString(t)), notSend: true}
+	}
+	return res
+}
+
+// conformsShape is conforms without the Send rule for Error, which a type test opening a box already met.
+func (r *Result) conformsShape(t, iface TypeID, from PackageID) conformResult {
 	key := conformKey{t, iface, from}
 	if res, ok := r.conformMemo[key]; ok {
 		return res
@@ -57,6 +68,12 @@ func (r *Result) computeConforms(t, iface TypeID, from PackageID) conformResult 
 		return conformResult{missing: strings.Join(missing, "; "), generic: generic}
 	}
 	return conformResult{ok: true, witnesses: witnesses}
+}
+
+// isErrorIface reports the prelude's Error interface, whose implementations must all be Send.
+func (r *Result) isErrorIface(t TypeID) bool {
+	n := r.Types.Node(t)
+	return n.Kind == KIface && n.Ent == r.Types.errorEnt
 }
 
 // escapeMismatch rejects a witness that may keep a callback the requirement promises callers it

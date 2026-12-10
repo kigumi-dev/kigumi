@@ -8,7 +8,7 @@ type Fault[T: Copy] = { pub value T }
 
 fn Fault[T].message(self) -> String { "fault" }
 
-type Holder[T: Copy] = { pub v T }
+type Holder[T: Copy + Send] = { pub v T }
 
 fn Holder[T].make(self) -> Error { Fault { value: self.v } }
 
@@ -22,9 +22,9 @@ fn Holder[T].pick(self, e: &Error) -> T {
     }
 }
 
-fn mk[T: Copy](v: T) -> Error { Fault { value: v } }
+fn mk[T: Copy + Send](v: T) -> Error { Fault { value: v } }
 
-fn mkd[T: Copy + Eq](v: T) -> Error { Fault { value: v } }
+fn mkd[T: Copy + Eq + Send](v: T) -> Error { Fault { value: v } }
 
 let h = Holder { v: 5 }
 let m = h.make

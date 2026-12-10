@@ -18,7 +18,7 @@ func (c *checker) errorAsCheck(n syntax.NodeID, fn EntityID, inst []TypeID) {
 		return
 	}
 	if tt.Kind(t) == KNamed {
-		if _, ok := c.r.Implements(t, tt.Iface(tt.errorEnt, nil), c.pkg); ok {
+		if c.r.conformsShape(t, tt.Iface(tt.errorEnt, nil), c.pkg).ok {
 			if !c.r.isCopy(t) {
 				c.errAt(n, cMoveOutOfBorrow, t)
 			}

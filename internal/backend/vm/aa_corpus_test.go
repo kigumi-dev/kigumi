@@ -53,7 +53,16 @@ func (g *liveGate) run(t *testing.T, prog *mir.Program) (string, int, error) {
 		g.mu.RLock()
 		defer g.mu.RUnlock()
 	}
-	return runUncounted(t, prog)
+	type outcome struct {
+		out  string
+		code int
+		err  error
+	}
+	r := runWithin(t, func() outcome {
+		out, code, err := runUncounted(t, prog)
+		return outcome{out, code, err}
+	})
+	return r.out, r.code, r.err
 }
 
 // runUncounted is runCounted without the live accounting, safe to call from parallel subtests.

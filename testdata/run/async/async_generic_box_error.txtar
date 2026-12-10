@@ -8,14 +8,14 @@ type Fault[T: Copy] = { pub value T }
 
 fn Fault[T].message(self) -> String { "fault" }
 
-async fn check[T: Copy](v: T, ok: Bool) -> Int! {
+async fn check[T: Copy + Send](v: T, ok: Bool) -> Int! {
     if !ok {
         fail Fault { value: v }
     }
     1
 }
 
-async fn produce[T: Copy](v: T) -> Error { Fault { value: v } }
+async fn produce[T: Copy + Send](v: T) -> Error { Fault { value: v } }
 
 async fn root() -> Int {
     let a = await check(5, true) || 0

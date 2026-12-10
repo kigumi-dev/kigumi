@@ -1,0 +1,17 @@
+import sync from std/sync
+
+fn run() {
+    let n = 1
+    eprint "go"
+    let r1 = sync.Mutex.tryNew(7)
+    let r = sync.Mutex.tryNew(7)
+    if r is Err(_) || r1 is Err(_) {
+        if n == 1 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    }
+}
+
+run()

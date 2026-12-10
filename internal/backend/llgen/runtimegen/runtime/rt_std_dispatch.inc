@@ -711,8 +711,11 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_TASK_YIELD_NOW)
     case OP_TASK_YIELD_NOW: return rt_task_yield_now();
 #endif
+#if defined(KIGUMI_OP_TASK_WAIT_ANY)
+    case OP_TASK_WAIT_ANY: return rt_task_wait_any(a0);
+#endif
 #else
-#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW)
+#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW) || defined(KIGUMI_OP_TASK_WAIT_ANY)
     case OP_TASK_CURRENT_EXECUTOR:
     case OP_EXECUTOR_RUN_TO_COMPLETION:
     case OP_TASK_SPAWN:
@@ -721,6 +724,7 @@ val rt_std_id(int op, int n, val* a) {
     case OP_TASK_THREAD_POOL_EXECUTOR:
     case OP_TASK_HANDOFF:
     case OP_TASK_YIELD_NOW:
+    case OP_TASK_WAIT_ANY:
         rt_panic("this build has no task.executor capability");
         return NULL;
 #endif
@@ -955,6 +959,19 @@ val rt_std_id(int op, int n, val* a) {
     case OP_BUILD_ONLY:
         rt_panic("std/build only runs inside `kigumi build`");
         return NULL;
+#endif
+    // sync
+#if defined(KIGUMI_OP_MUTEX_TRY_NEW)
+    case OP_MUTEX_TRY_NEW: return sync_mutex_try_new(a0);
+#endif
+#if defined(KIGUMI_OP_MUTEX_WITH_LOCK_IF_AVAILABLE)
+    case OP_MUTEX_WITH_LOCK_IF_AVAILABLE: return sync_mutex_with_lock_if_available(a0, a1);
+#endif
+#if defined(KIGUMI_OP_MUTEX_WITH_LOCK)
+    case OP_MUTEX_WITH_LOCK: return sync_mutex_with_lock(a0, a1);
+#endif
+#if defined(KIGUMI_OP_MUTEX_HELD_HERE)
+    case OP_MUTEX_HELD_HERE: return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
 #endif
     // math / misc
 #ifdef KIGUMI_CAP_HOST_ARGS

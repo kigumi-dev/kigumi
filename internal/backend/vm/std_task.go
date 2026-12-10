@@ -64,6 +64,10 @@ func (m *Machine) registerTask() {
 		m.allocHeader()
 		return mkOpaque("Future", &future{yield: 1})
 	}
+	h["task.waitAny"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.allocHeader()
+		return mkOpaque("Future", &future{anyOf: &anyWait{tasks: retain(deref(a[0]))}})
+	}
 	h["task.cancelRequested"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		return mkBool(m.cur != nil && m.cur.cancelReq.Load())
 	}

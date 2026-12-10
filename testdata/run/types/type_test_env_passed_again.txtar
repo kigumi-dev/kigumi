@@ -49,8 +49,8 @@ async fn root() -> Int { await asyncTwice[Int]() * 100000 + await asyncTwice[Str
 
 type Fault[T] = { pub value T }
 fn Fault[T].message(self) -> String { "fault" }
-fn mk[T: Copy](v: T) -> Error { Fault { value: v } }
-fn downcast[T: Copy](seed: T) -> Int {
+fn mk[T: Copy + Send](v: T) -> Error { Fault { value: v } }
+fn downcast[T: Copy + Send](seed: T) -> Int {
     let e = mk(seed)
     let f = mk(seed)
     (if error.as[Fault[T]](&e) is Some(_) { 1 } else { 0 }) + (if error.as[Fault[T]](&f) is Some(_) { 10 } else { 0 })

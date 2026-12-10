@@ -1,0 +1,27 @@
+-- app/t/t.kg --
+import ffi from std/ffi
+
+type Boxed[T] = { mut payload T }
+
+fn Boxed[T].message(self) -> String {
+    "boxed"
+}
+
+type Cell = { mut n Int }
+
+fn fine() -> Error {
+    Boxed { payload: [Cell { n: 1 }; 1] }
+}
+
+fn raw() -> Error {
+    Boxed { payload: [ffi.null[u8](); 1] } //~ ERROR cannot be an `Error` because it is not `Send`
+}
+
+-- expect --
+error[E427]: `Boxed[[*const u8; 1]]` cannot be an `Error` because it is not `Send`
+  --> app/t/t.kg:16:5
+   |
+16 |     Boxed { payload: [ffi.null[u8](); 1] } //~ ERROR cannot be an `Error` because it is not `Send`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+

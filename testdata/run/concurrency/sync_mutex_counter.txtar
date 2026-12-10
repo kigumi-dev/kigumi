@@ -1,0 +1,70 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+fn bumpLocked(counter: sync.Mutex[Int], n: Int) -> Int {
+    for i in 0..n {
+        counter.withLock((v: &mut Int) => {
+            *v = *v + 1
+        })
+    }
+    n
+}
+
+async fn bumpAsync(counter: sync.Mutex[Int], n: Int) -> Int {
+    for i in 0..n {
+        counter.withLock((v: &mut Int) => {
+            *v = *v + 1
+        })
+        if i % 1000 == 0 {
+            await task.yieldNow()
+        }
+    }
+    n
+}
+
+async fn bumpTry(counter: sync.Mutex[Int], n: Int) -> Int {
+    let mut done = 0
+    for done < n {
+        let took = counter.withLockIfAvailable((v: &mut Int) => {
+            *v = *v + 1
+        })
+        if took is Some(_) {
+            done = done + 1
+        } else {
+            await task.yieldNow()
+        }
+    }
+    n
+}
+
+async fn tasks() -> Int {
+    let counter = sync.Mutex.new(0)
+    let a = task.spawn(bumpAsync(counter, 10000))
+    let b = task.spawn(bumpTry(counter, 10000))
+    _ = await a
+    _ = await b
+    counter.withLock((v: &mut Int) => *v)
+}
+
+async fn pool() -> Int! {
+    let counter = sync.Mutex.new(0)
+    let jobs = task.BlockingPool.new(2)
+    let a = jobs.run(() => bumpLocked(counter, 10000))?
+    let b = jobs.run(() => bumpLocked(counter, 10000))?
+    _ = await a
+    _ = await b
+    counter.withLock((v: &mut Int) => *v)
+}
+
+let workers = task.threadPoolExecutor(2)
+print "tasks ${workers.runToCompletion(tasks())}"
+print "pool ${workers.runToCompletion(pool())?}"
+let single = task.currentThreadExecutor()
+print "single ${single.runToCompletion(tasks())}"
+print "single pool ${single.runToCompletion(pool())?}"
+-- stdout --
+tasks 20000
+pool 20000
+single 20000
+single pool 20000

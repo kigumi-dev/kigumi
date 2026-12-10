@@ -48,7 +48,16 @@ func TestRunCorpusEngines(t *testing.T) {
 			}
 			args := []string{"main/main.kg", "one", "two"}
 			var out, errOut bytes.Buffer
-			code, err := driver.RunWith(m, driver.RunOptions{Cwd: t.TempDir()}, &out, &errOut, args)
+			cwd := t.TempDir()
+			type outcome struct {
+				code int
+				err  error
+			}
+			r := runWithin(t, func() outcome {
+				code, err := driver.RunWith(m, driver.RunOptions{Cwd: cwd}, &out, &errOut, args)
+				return outcome{code, err}
+			})
+			code, err := r.code, r.err
 			if err != nil {
 				t.Fatalf("manifest says vm runs %s, but it refused: %v", id, err)
 			}

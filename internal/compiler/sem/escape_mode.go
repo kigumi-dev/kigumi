@@ -69,6 +69,9 @@ var nonEscapingIntrinsics = map[string]bool{
 	// calls f once with a borrow of the box's content.
 	"std/alloc:Box.with":    true,
 	"std/alloc:Box.withMut": true,
+	// calls f once with an exclusive borrow of the mutex's value, under its lock.
+	"std/sync:Mutex.withLock":            true,
+	"std/sync:Mutex.withLockIfAvailable": true,
 	// calls f once with a borrow over the pinned pointer.
 	"std/ffi:Pin.with": true,
 	// calls f once with a borrow of the handle's slot value.

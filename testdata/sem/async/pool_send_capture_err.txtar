@@ -97,7 +97,7 @@ async fn directSharedResult(pool: task.BlockingPool) -> Int {
 }
 
 async fn directErrorResult(pool: task.BlockingPool) -> Int! {
-    (await pool.run(() => parsed()).unwrap())? //~ ERROR `Int!` does not satisfy `Send`: it cannot move to another thread
+    (await pool.run(() => parsed()).unwrap())?
 }
 
 async fn valueShared(pool: task.BlockingPool) -> Int {
@@ -409,12 +409,6 @@ error[E300]: `Shared[Int]` does not satisfy `Send`: it cannot move to another th
    |
 94 |     let s = await pool.run(() => Shared.new(5)).unwrap() //~ ERROR `Shared[Int]` does not satisfy `Send`: it cannot move to another thread
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E300]: `Int!` does not satisfy `Send`: it cannot move to another thread
-  --> main/main.kg:99:12
-   |
-99 |     (await pool.run(() => parsed()).unwrap())? //~ ERROR `Int!` does not satisfy `Send`: it cannot move to another thread
-   |            ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E300]: `closure fn() -> Int` does not satisfy `Send`: it captures `c2`, a `Shared[Int]`, which cannot move to another thread
    --> main/main.kg:105:15

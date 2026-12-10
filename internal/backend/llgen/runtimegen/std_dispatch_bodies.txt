@@ -508,7 +508,9 @@
  return rt_task_handoff(a0, rt_retain(a1));
 @arm TASK_YIELD_NOW
  return rt_task_yield_now();
-@stub TASK_CURRENT_EXECUTOR EXECUTOR_RUN_TO_COMPLETION TASK_SPAWN TASK_CANCEL TASK_CANCEL_REQUESTED TASK_THREAD_POOL_EXECUTOR TASK_HANDOFF TASK_YIELD_NOW
+@arm TASK_WAIT_ANY
+ return rt_task_wait_any(a0);
+@stub TASK_CURRENT_EXECUTOR EXECUTOR_RUN_TO_COMPLETION TASK_SPAWN TASK_CANCEL TASK_CANCEL_REQUESTED TASK_THREAD_POOL_EXECUTOR TASK_HANDOFF TASK_YIELD_NOW TASK_WAIT_ANY
 @endcap
 @op ARENA_CREATE
  {
@@ -707,6 +709,15 @@
 
         rt_panic("std/build only runs inside `kigumi build`");
         return NULL;
+@section sync
+@op MUTEX_TRY_NEW
+ return sync_mutex_try_new(a0);
+@op MUTEX_WITH_LOCK_IF_AVAILABLE
+ return sync_mutex_with_lock_if_available(a0, a1);
+@op MUTEX_WITH_LOCK
+ return sync_mutex_with_lock(a0, a1);
+@op MUTEX_HELD_HERE
+ return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
 @section math / misc
 @cap KIGUMI_CAP_HOST_ARGS host.args
 @arm ARGS_LEN

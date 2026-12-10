@@ -1,0 +1,39 @@
+-- module --
+mir: planned
+-- src --
+// withLock is not async, so a task taking the lock keeps no closure in its frame and may still move between workers;
+// an async fn holding a closure across an await is pinned to one executor.
+import sync from std/sync
+import task from std/task
+
+async fn bump(counter: sync.Mutex[Int], n: Int) -> Int {
+    for i in 0..n {
+        counter.withLock((v: &mut Int) => {
+            *v = *v + 1
+        })
+        await task.yieldNow()
+    }
+    n
+}
+
+async fn holdsClosure(counter: sync.Mutex[Int], f: fn(&mut Int) -> Int) -> Int {
+    await task.yieldNow()
+    counter.withLock(f)
+}
+
+async fn root() -> Int {
+    let other = task.threadPoolExecutor(1)
+    let counter = sync.Mutex.new(0)
+    let a = other.handoff(bump(counter, 3))
+    let b = other.handoff(holdsClosure(counter, (v: &mut Int) => *v)) //~ ERROR bound to one executor
+    await a + await b
+}
+
+fn main() {}
+-- expect --
+error[E1462]: this future is bound to one executor by `escaping fn(&mut Int) -> Int` and cannot be handed to another; start it on the running task's own executor with `task.spawn`
+  --> main.kg:25:13
+   |
+25 |     let b = other.handoff(holdsClosure(counter, (v: &mut Int) => *v)) //~ ERROR bound to one executor
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

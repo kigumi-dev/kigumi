@@ -18,7 +18,7 @@ func (r *Result) settleBoxConformances() {
 				if from == TyPoison || to == TyPoison || r.Types.ContainsVar(from) {
 					continue
 				}
-				if res := r.conforms(from, to, fi.Pkg); res.ok {
+				if res := r.conformsShape(from, to, fi.Pkg); res.ok {
 					if _, had := fi.CoerceWitness[n]; had {
 						fi.CoerceWitness[n] = res.witnesses
 					}

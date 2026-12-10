@@ -16,7 +16,7 @@ type Dummy = { pub x Int }
 
 fn Dummy.message(self) -> String { "dummy" }
 
-fn step[T: Copy](v: T, prev: &Error, show: fn(T) -> String) -> Error {
+fn step[T: Copy + Send](v: T, prev: &Error, show: fn(T) -> String) -> Error {
     let c = () => v
     let mine = Fault { value: c }
     let got = mine.pick(prev)

@@ -7,7 +7,7 @@ type Fault[T: Copy] = { pub value T? }
 
 fn Fault[T].message(self) -> String { "fault" }
 
-fn mk[T: Copy](n: Int) -> Error { Fault[T] { value: None } }
+fn mk[T: Copy + Send](n: Int) -> Error { Fault[T] { value: None } }
 
 fn f[T: Copy](e: &Error) -> Bool { err.as[Fault[T]](e) is Some(_) }
 

@@ -199,6 +199,8 @@ func (m *Machine) opaqueOwned(v *obj) *obj {
 	case "AllocatorScope", "UnsafeCell", "Box":
 		h, _ := v.opaqueData().(*obj)
 		return h
+	case "Mutex":
+		return v.opaqueData().(*mutexState).cell
 	case "AllocGuard":
 		// The guard marks the dynamic extent of one allocator block; its
 		// final release is where that extent ends.
@@ -211,7 +213,7 @@ func (m *Machine) opaqueOwned(v *obj) *obj {
 
 func (m *Machine) freeOpaqueAt(v *obj, d int) {
 	switch v.opaqueOp() {
-	case "Shared", "AllocatorScope", "UnsafeCell", "Box", "AllocGuard":
+	case "Shared", "AllocatorScope", "UnsafeCell", "Box", "AllocGuard", "Mutex":
 		m.releaseAt(m.opaqueOwned(v), d)
 	case "Block":
 		b := v.opaqueData().(*blockState)

@@ -189,8 +189,9 @@ func (r *Result) containsFuture(t TypeID, iface bool, depth int, ents map[Entity
 			delete(ents, n.Ent)
 		}
 	}
+	// Every Error implementation is Send and a Future never is, so an Error box cannot hide one.
 	if n.Kind == KIface {
-		return iface
+		return iface && n.Ent != r.Types.errorEnt
 	}
 	if r.containsFuture(n.Elem, iface, depth+1, ents, seen) {
 		return true

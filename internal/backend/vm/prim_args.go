@@ -42,6 +42,8 @@ var primArgTable = map[string][]primArg{
 	"alloc.Box.withMut":                 {yieldArg(1)},
 	"alloc.Shared.with":                 {yieldArg(1)},
 	"alloc.Shared.withMut":              {yieldArg(1)},
+	"sync.Mutex.withLock":               {yieldArg(1)},
+	"sync.Mutex.withLockIfAvailable":    {yieldArg(1)},
 	"alloc.Block.tryNew":                {sizeArg(0)},
 	"alloc.Block.get":                   {atIndex(1, 0)},
 	"alloc.Block.set":                   {atIndex(1, 0), valueArg(2)},

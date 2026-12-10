@@ -50,6 +50,7 @@ func (r *Result) phases() []func() {
 		// ClosureInfo.Captures, which computeDrop/computeDropOp read.
 		r.checkContextRequirements,
 		r.checkThreadBounds,
+		r.checkErrorSend,
 		r.checkEffects,
 		r.checkInterruptHandlers,
 		r.checkAsyncDirectBlocking,

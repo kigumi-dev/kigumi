@@ -95,10 +95,17 @@ func (c *checker) tryPropagate(n syntax.NodeID, got, val, e TypeID, rebuilt bool
 	if tt.Kind(e) == KVar && c.vars.unify(e, want) {
 		return val
 	}
-	if want == tt.errorType() && c.r.conforms(e, want, c.pkg).ok {
-		c.info.Calls[n] = CallInfo{Kind: CallTry, Inst: []TypeID{e}}
-		c.edge(EffectEdge{Kind: EdgeAlloc, Type: want, From: e, Node: n})
-		return val
+	if want == tt.errorType() {
+		res := c.r.conforms(e, want, c.pkg)
+		if res.notSend {
+			c.errTry(n, cErrorNotSend, e)
+			return val
+		}
+		if res.ok {
+			c.info.Calls[n] = CallInfo{Kind: CallTry, Inst: []TypeID{e}}
+			c.edge(EffectEdge{Kind: EdgeAlloc, Type: want, From: e, Node: n})
+			return val
+		}
 	}
 	c.errTry(n, cTryErrorMismatch, e, want)
 	return val

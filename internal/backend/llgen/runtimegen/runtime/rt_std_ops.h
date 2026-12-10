@@ -208,6 +208,11 @@ enum std_op {
     OP_ALLOCATOR_RESET = 200,
     OP_ALLOCATOR_CLOSE = 201,
     OP_SECRET_UNITS_OF = 202,
+    OP_MUTEX_TRY_NEW = 203,
+    OP_MUTEX_WITH_LOCK_IF_AVAILABLE = 204,
+    OP_MUTEX_WITH_LOCK = 205,
+    OP_TASK_WAIT_ANY = 206,
+    OP_MUTEX_HELD_HERE = 207,
 };
 #define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_SECURE_ERASE_TRY: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
 #ifndef KIGUMI_OP_SELECT
@@ -378,6 +383,11 @@ enum std_op {
 #define KIGUMI_OP_ALLOCATOR_RESET
 #define KIGUMI_OP_ALLOCATOR_CLOSE
 #define KIGUMI_OP_SECRET_UNITS_OF
+#define KIGUMI_OP_MUTEX_TRY_NEW
+#define KIGUMI_OP_MUTEX_WITH_LOCK_IF_AVAILABLE
+#define KIGUMI_OP_MUTEX_WITH_LOCK
+#define KIGUMI_OP_TASK_WAIT_ANY
+#define KIGUMI_OP_MUTEX_HELD_HERE
 #define KIGUMI_STD_DYNAMIC
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
@@ -540,6 +550,11 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.AllocatorHandle.reset")) return OP_ALLOCATOR_RESET;
     if (!strcmp(k, "alloc.AllocatorHandle.close")) return OP_ALLOCATOR_CLOSE;
     if (!strcmp(k, "secret.unitsOf") || !strcmp(k, "secret.unitsOfString") || !strcmp(k, "secret.copyUnits")) return OP_SECRET_UNITS_OF;
+    if (!strcmp(k, "sync.Mutex.tryNew")) return OP_MUTEX_TRY_NEW;
+    if (!strcmp(k, "sync.Mutex.withLockIfAvailable")) return OP_MUTEX_WITH_LOCK_IF_AVAILABLE;
+    if (!strcmp(k, "sync.Mutex.withLock")) return OP_MUTEX_WITH_LOCK;
+    if (!strcmp(k, "task.waitAny")) return OP_TASK_WAIT_ANY;
+    if (!strcmp(k, "sync.Mutex.isHeldByCurrentThread")) return OP_MUTEX_HELD_HERE;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

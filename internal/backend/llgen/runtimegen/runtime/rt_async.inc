@@ -16,6 +16,7 @@ struct obj kg_cancel_marker = {.kind = K_UNIT, .rc = -1};
 
 enum { T_CREATED, T_RUNNABLE, T_RUNNING, T_SUSPENDED, T_COMPLETED, T_CANCELLED, T_FAULTED };
 typedef struct kgtask kgtask;
+typedef struct kg_any kg_any;
 typedef struct kgexec kgexec;
 struct kgtask {
     val fut, result;
@@ -23,6 +24,8 @@ struct kgtask {
     // waiter is the task to wake on completion; awaiting is the task this one
     // registered as its waiter, so a cancellation can drop the link early.
     kgtask *parent, *waiter, *awaiting;
+    // awaiting_any is the task.waitAny Future this one is suspended on; every task of it has this one as waiter.
+    kg_any* awaiting_any;
     kgtask** kids;
     char* fault;
     int nkids, capkids;
@@ -174,9 +177,18 @@ static char* dup_msg(const char* m) {
 // A frame giving up its awaited Task unlinks itself: the task it stopped
 // waiting on keeps running, and the dropped waiter would be freed before it
 // could be woken.
+#ifdef KIGUMI_CAP_TASK_EXECUTOR
+static void any_unlink(kg_any* a);
+#endif
 static void task_unawait(val awaited) {
     if (!awaited || !g_cur_task) return;
     val d = rt_deref(awaited);
+#ifdef KIGUMI_CAP_TASK_EXECUTOR
+    if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "AnyOf")) {
+        any_unlink((kg_any*)d->u.op.data);
+        return;
+    }
+#endif
     if (!d || d->kind != K_OPAQUE || strcmp(d->u.op.kind, "Task")) return;
     kgtask* t = (kgtask*)d->u.op.data;
     SCHED_LOCK();
@@ -378,6 +390,7 @@ static val poll_value(val v) {
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Task")) return poll_task((kgtask*)d->u.op.data);
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Yield")) return poll_yield((int*)d->u.op.data);
+    if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "AnyOf")) return poll_any((kg_any*)d->u.op.data);
 #endif
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "BlockingFuture")) return blocking_future_join((blocking_future*)d->u.op.data);
@@ -408,7 +421,8 @@ static void unwind_lend_back(kg_unwind* u) {
     rt_release(u->v);
 }
 #endif
-// Opaque values that own runtime state; Box, UnsafeCell, AllocatorScope, AllocGuard and Shared hand their content to the drain as a child slot.
+#include "rt_sync.inc"
+// Opaque values that own runtime state; Box, UnsafeCell, AllocatorScope, AllocGuard, Shared and Mutex hand their content to the drain as a child slot.
 static void free_opaque(val v) {
     const char* kind = v->u.op.kind;
     void* d = v->u.op.data;
@@ -434,6 +448,7 @@ static void free_opaque(val v) {
         task_detach((kgtask*)d);
         sched_flush();
     } else if (!strcmp(kind, "Yield")) free(d);
+    else if (!strcmp(kind, "AnyOf")) any_free((kg_any*)d);
     else if (!strcmp(kind, "Executor")) exec_drop((kgexec*)d);
 #endif
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
@@ -441,10 +456,11 @@ static void free_opaque(val v) {
     else if (!strcmp(kind, "BlockingPool")) free(d);
 #endif
 }
-enum { OPAQUE_PLAIN, OPAQUE_SLOT, OPAQUE_SHARED };
+enum { OPAQUE_PLAIN, OPAQUE_SLOT, OPAQUE_SHARED, OPAQUE_MUTEX };
 static int opaque_class(val v) {
     const char* kind = v->u.op.kind;
     if (!strcmp(kind, "Shared")) return OPAQUE_SHARED;
+    if (!strcmp(kind, "Mutex")) return OPAQUE_MUTEX;
     if (!strcmp(kind, "AllocatorScope") || !strcmp(kind, "UnsafeCell") || !strcmp(kind, "Box") || !strcmp(kind, "AllocGuard")) return OPAQUE_SLOT;
     return OPAQUE_PLAIN;
 }
@@ -535,7 +551,11 @@ static val* child_slot(dframe* d, int advance) {
     case K_BOX: slot = &v->u.box.v; break;
     case K_CLOSURE: slot = &v->u.clo.env; break;
     case K_CELL: slot = &v->u.cell.v; break;
-    case K_OPAQUE: slot = d->opaque == OPAQUE_SHARED ? &((sctrl*)v->u.op.data)->cell : (val*)&v->u.op.data; break;
+    case K_OPAQUE:
+        if (d->opaque == OPAQUE_SHARED) slot = &((sctrl*)v->u.op.data)->cell;
+        else if (d->opaque == OPAQUE_MUTEX) slot = &((kg_mutex*)v->u.op.data)->cell;
+        else slot = (val*)&v->u.op.data;
+        break;
     default: return NULL;
     }
     if (d->i) return NULL;
@@ -593,6 +613,7 @@ static int drain_close(dframe* fr) {
         c->draining = 0;
         if (c->weak == 0) free(c);
     }
+    if (fr->opaque == OPAQUE_MUTEX) sync_mutex_close(fr->v->u.op.data);
     free_storage(fr->v);
     DEPTH_SUB(fr->guarded + fr->pend);
 #ifdef KG_CATCH
@@ -655,7 +676,7 @@ static void drain_open(dstack* st, val v, int64_t pend, int skip_hook) {
             ((sctrl*)v->u.op.data)->draining = 1;
         } else if (fr.opaque == OPAQUE_SLOT) {
             if (!strcmp(v->u.op.kind, "AllocGuard")) g_alloc_sp--;
-        } else {
+        } else if (fr.opaque != OPAQUE_MUTEX) {
 #ifdef KG_CATCH
             if (g_drop_depth > st->base) contained(free_opaque_cb, v);
             else

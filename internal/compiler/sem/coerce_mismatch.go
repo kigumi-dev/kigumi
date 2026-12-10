@@ -54,6 +54,10 @@ func (c *checker) mismatch(n syntax.NodeID, want, got TypeID) {
 			c.errAt(n, cErrorParamBox, got)
 			return
 		}
+		if c.r.conforms(got, want, c.pkg).notSend {
+			c.errAt(n, cErrorNotSend, got)
+			return
+		}
 		c.errAt(n, cErrorNotConform, got)
 		return
 	}

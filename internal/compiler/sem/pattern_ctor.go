@@ -175,7 +175,7 @@ func (c *checker) typeTest(p syntax.NodeID, ent EntityID, scrutinee TypeID, subs
 	} else {
 		target = c.r.aliasType(ent)
 	}
-	if scrutinee != TyPoison && tt.Kind(scrutinee) == KIface && target != TyPoison && !c.r.conforms(target, scrutinee, c.pkg).ok {
+	if scrutinee != TyPoison && tt.Kind(scrutinee) == KIface && target != TyPoison && !c.r.conformsShape(target, scrutinee, c.pkg).ok {
 		c.errAt(p, cTypeTestNever, target, scrutinee)
 	}
 	if c.r.Entities[ent].Kind == EntType && target != TyPoison {

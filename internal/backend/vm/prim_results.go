@@ -61,6 +61,7 @@ var primResultTable = map[string]resultRule{
 	"alloc.Shared.tryDowngrade":       resultShapes,
 	"alloc.Box.tryNew":                resultShapes,
 	"alloc.Block.tryNew":              resultShapes,
+	"sync.Mutex.tryNew":               resultShapes,
 	"alloc.AllocatorHandle.reset":     resultShapes,
 	"alloc.AllocatorHandle.close":     resultShapes,
 	"alloc.Arena.tryCreate":           resultShapes,

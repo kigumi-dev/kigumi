@@ -9,7 +9,7 @@ fn Fault[T].message(self) -> String { "fault" }
 
 type Pair[T] = { pub a T, pub b T }
 
-fn wrap[T](v: T) -> Error { Fault { value: v } }
+fn wrap[T: Send](v: T) -> Error { Fault { value: v } }
 
 let s: Error = Fault { value: "text" }
 let i: Error = wrap(41)

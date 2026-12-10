@@ -30552,8 +30552,58 @@
     "status": "ok"
   },
   {
+    "key": "sync.Mutex.isHeldByCurrentThread",
+    "signature": "fn() -\u003e Bool",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Mutex.new",
+    "signature": "fn(T) -\u003e Mutex[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Mutex.tryNew",
+    "signature": "fn(T) -\u003e Result[Mutex[T], AllocError]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Mutex.withLock",
+    "signature": "fn(fn(\u0026mut T) -\u003e R) -\u003e R",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Mutex.withLockIfAvailable",
+    "signature": "fn(fn(\u0026mut T) -\u003e R) -\u003e R?",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "sync.Once.call",
-    "signature": "fn(escaping fn() -\u003e Void!) -\u003e Void!",
+    "signature": "fn(fn() -\u003e Void!) -\u003e Void!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30582,38 +30632,8 @@
     "status": "ok"
   },
   {
-    "key": "sync.WaitGroup.add",
-    "signature": "fn(u64) -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "sync.WaitGroup.done",
-    "signature": "fn() -\u003e Void",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "sync.WaitGroup.new",
-    "signature": "fn() -\u003e WaitGroup",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "sync.WaitGroup.wait",
-    "signature": "fn() -\u003e Void",
+    "key": "sync.OnceError.message",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30832,6 +30852,26 @@
     "status": "ok"
   },
   {
+    "key": "task.all",
+    "signature": "fn(Array[Task[T]]) -\u003e Array[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.allOk",
+    "signature": "fn(Array[Task[T!]]) -\u003e Array[T]!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "task.cancelRequested",
     "signature": "fn() -\u003e Bool",
     "has_body": false,
@@ -30852,6 +30892,36 @@
     "status": "ok"
   },
   {
+    "key": "task.indices",
+    "signature": "fn(usize) -\u003e Array[usize]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.insertionPoint",
+    "signature": "fn(\u0026Array[usize], usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.race",
+    "signature": "fn(Array[Task[T]]) -\u003e T",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "task.spawn",
     "signature": "fn(Future[T]) -\u003e Task[T]",
     "has_body": false,
@@ -30864,6 +30934,16 @@
   {
     "key": "task.threadPoolExecutor",
     "signature": "fn(usize) -\u003e Executor",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.waitAny",
+    "signature": "fn(\u0026Array[Task[T]]) -\u003e Future[usize]",
     "has_body": false,
     "kind": "provider",
     "vm": "implemented",

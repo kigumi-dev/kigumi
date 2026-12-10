@@ -51,6 +51,9 @@ func (c *checker) checkConstraints() {
 					}
 				}
 			}
+			if con.Kind == CIface && c.r.isErrorIface(con.Type) {
+				c.r.thread.errorArgs = append(c.r.thread.errorArgs, errorArg{c.f, cc.node, arg, con.Type})
+			}
 			if isFnKind(con.Kind) && c.rejectFnValueBound(cc.node, arg, con) {
 				continue
 			}

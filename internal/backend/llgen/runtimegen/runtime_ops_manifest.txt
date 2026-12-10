@@ -211,3 +211,8 @@ op 199 BLOCK_SET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm
 op 200 ALLOCATOR_RESET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.AllocatorHandle.reset
 op 201 ALLOCATOR_CLOSE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.AllocatorHandle.close
 op 202 SECRET_UNITS_OF primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=secret.unitsOf,secret.unitsOfString,secret.copyUnits
+op 203 MUTEX_TRY_NEW primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.tryNew
+op 204 MUTEX_WITH_LOCK_IF_AVAILABLE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.withLockIfAvailable
+op 205 MUTEX_WITH_LOCK primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.withLock
+op 206 TASK_WAIT_ANY provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.waitAny
+op 207 MUTEX_HELD_HERE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.isHeldByCurrentThread

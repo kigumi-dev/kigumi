@@ -1,0 +1,15 @@
+-- src --
+import sync from std/sync
+
+let once = sync.Once.new()
+_ = once.call(() => {
+    print "outer"
+    _ = once.call(() => print "inner")
+})
+print "unreachable"
+-- stdout --
+outer
+-- stderr --
+panic: sync.Once.call ran inside the closure of the same once
+-- exit --
+2

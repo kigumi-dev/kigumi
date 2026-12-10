@@ -1,0 +1,37 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn suspends(m: sync.Mutex[Int]) -> Int {
+    m.withLock((v: &mut Int) => {
+        await task.yieldNow() //~ ERROR `await` is only allowed inside an `async fn`
+        *v
+    })
+}
+
+fn escapes(m: sync.Mutex[Int]) -> Int {
+    let r = m.withLock((v: &mut Int) => v) //~ ERROR borrow types cannot appear in return types
+    0
+}
+
+fn reads(m: sync.Mutex[Int]) -> Int {
+    let step = 2
+    m.withLock((v: &mut Int) => {
+        *v = *v + step
+        *v
+    })
+}
+-- expect --
+error[E925]: `await` is only allowed inside an `async fn`
+ --> main/main.kg:6:9
+  |
+6 |         await task.yieldNow() //~ ERROR `await` is only allowed inside an `async fn`
+  |         ^^^^^^^^^^^^^^^^^^^^
+  = help: a closure is not async even inside an `async fn`; await before building the closure and capture the result
+
+error[E220]: borrow types cannot appear in return types
+  --> main/main.kg:12:41
+   |
+12 |     let r = m.withLock((v: &mut Int) => v) //~ ERROR borrow types cannot appear in return types
+   |                                         ^
+

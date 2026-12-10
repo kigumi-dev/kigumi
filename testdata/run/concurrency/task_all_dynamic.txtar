@@ -1,0 +1,53 @@
+-- src --
+import task from std/task
+
+async fn square(n: Int) -> Int {
+    for i in 0..n {
+        await task.yieldNow()
+    }
+    n * n
+}
+
+async fn checked(n: Int) -> Int! {
+    await task.yieldNow()
+    n + 1
+}
+
+async fn sum(count: Int) -> Int {
+    let mut tasks: Array[task.Task[Int]] = Array.empty()
+    for i in 0..count {
+        tasks.push(task.spawn(square(count - i)))
+    }
+    let values = await task.all(tasks)
+    print "${values.len()} values, first ${values.get(0) || 0}"
+    let mut total = 0
+    for v in values {
+        total = total + v
+    }
+    total
+}
+
+async fn literal() -> Int! {
+    let values = (await task.allOk(Array.of(task.spawn(checked(1)), task.spawn(checked(2)))))?
+    (values.get(0) || 0) * 10 + (values.get(1) || 0)
+}
+
+let ex = task.currentThreadExecutor()
+for count in Array.of(0, 1, 7) {
+    print "sum ${ex.runToCompletion(sum(count))}"
+}
+print "literal ${ex.runToCompletion(literal())?}"
+let pool = task.threadPoolExecutor(3)
+print "pool sum ${pool.runToCompletion(sum(20))}"
+print "pool literal ${pool.runToCompletion(literal())?}"
+-- stdout --
+0 values, first 0
+sum 0
+1 values, first 1
+sum 1
+7 values, first 49
+sum 140
+literal 23
+20 values, first 400
+pool sum 2870
+pool literal 23

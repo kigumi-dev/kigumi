@@ -50,6 +50,9 @@ type task struct {
 
 	// kidAt is t's slot in parent.kids; openKids counts the non-terminal kids and goneKids the nil holes.
 	kidAt, openKids, goneKids int
+
+	// awaitingAny is the task.waitAny Future this one is suspended on; every task of it has this one as waiter.
+	awaitingAny *anyWait
 }
 
 type taskQueue struct{ q []*task }

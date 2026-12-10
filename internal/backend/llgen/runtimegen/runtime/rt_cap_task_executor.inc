@@ -58,7 +58,9 @@ static void task_wake(kgtask* t) {
 }
 // A cancelled waiter never consumes its awaited result, so its link goes now:
 // the awaited task's panic then reaches the parent as an unawaited one.
+static void any_unlink_locked(kg_any* a);
 static void task_drop_wait(kgtask* t) {
+    if (t->awaiting_any) any_unlink_locked(t->awaiting_any);
     kgtask* a = t->awaiting;
     if (!a) return;
     t->awaiting = NULL;
@@ -331,6 +333,68 @@ static val poll_task(kgtask* t) {
     if (st == T_CANCELLED) return KG_CANCELLED;
     if (st == T_FAULTED) rt_panic(fault ? fault : "the awaited task did not finish");
     return r;
+}
+// kg_any is a task.waitAny Future: waiter is the task linked as waiter on every one of tasks while it is suspended.
+struct kg_any {
+    val tasks;
+    kgtask* waiter;
+};
+static kgtask* any_task(val tasks, int64_t i) {
+    val d = rt_deref(tasks->u.arr.items[i]);
+    return d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Task") ? (kgtask*)d->u.op.data : NULL;
+}
+static void any_link_locked(kg_any* a, kgtask* w) {
+    for (int64_t i = 0; i < a->tasks->u.arr.len; i++) {
+        kgtask* t = any_task(a->tasks, i);
+        if (t) t->waiter = w;
+    }
+    a->waiter = w;
+    w->awaiting_any = a;
+}
+// Undoes any_link_locked on every task, including those a completion already unlinked.
+static void any_unlink_locked(kg_any* a) {
+    kgtask* w = a->waiter;
+    if (!w) return;
+    for (int64_t i = 0; i < a->tasks->u.arr.len; i++) {
+        kgtask* t = any_task(a->tasks, i);
+        if (t && t->waiter == w) t->waiter = NULL;
+    }
+    if (w->awaiting_any == a) w->awaiting_any = NULL;
+    a->waiter = NULL;
+}
+static void any_unlink(kg_any* a) {
+    SCHED_LOCK();
+    any_unlink_locked(a);
+    SCHED_UNLOCK();
+}
+static void any_free(kg_any* a) {
+    any_unlink(a);
+    rt_release(a->tasks);
+    free(a);
+}
+// Links the waiter before reading the states, so a racing completion is still seen; among finished tasks the lowest index wins.
+static val poll_any(kg_any* a) {
+    if (!g_cur_task) rt_panic("task.waitAny needs a running task");
+    if (a->tasks->u.arr.len == 0) rt_panic("task.waitAny needs at least one task");
+    SCHED_LOCK();
+    any_unlink_locked(a);
+    any_link_locked(a, g_cur_task);
+    for (int64_t i = 0; i < a->tasks->u.arr.len; i++) {
+        kgtask* t = any_task(a->tasks, i);
+        if (t && task_terminal(t)) {
+            any_unlink_locked(a);
+            SCHED_UNLOCK();
+            return rt_int(i, 64);
+        }
+    }
+    SCHED_UNLOCK();
+    return NULL;
+}
+val rt_task_wait_any(val tasks) {
+    kg_any* a = calloc(1, sizeof *a);
+    if (!a) rt_panic("out of memory");
+    a->tasks = rt_retain(tasks);
+    return rt_opaque("AnyOf", a);
 }
 #ifdef KIGUMI_THREADS
 typedef struct kgworker {

@@ -1,0 +1,33 @@
+-- src --
+import sync from std/sync
+import task from std/task
+import time from std/time
+
+// The waiter spins without suspending until its sibling sets the flag, so it can only finish when the two
+// `Int!` tasks run on different workers at the same time; pinned to one lane it would give up after 20 s.
+async fn waiter(flag: sync.Mutex[Bool]) -> Int! {
+    let start = time.monotonic()
+    for !flag.withLock((f: &mut Bool) => *f) {
+        if start.elapsedMillis() > 20000 {
+            return 0
+        }
+    }
+    1
+}
+
+async fn setter(flag: sync.Mutex[Bool]) -> Int! {
+    flag.withLock((f: &mut Bool) => {
+        *f = true
+    })
+    1
+}
+
+async fn root() -> Int! {
+    let flag = sync.Mutex.new(false)
+    let values = (await task.allOk(Array.of(task.spawn(waiter(flag)), task.spawn(setter(flag)))))?
+    (values.get(0) || 0) + (values.get(1) || 0)
+}
+
+print "both ran ${task.threadPoolExecutor(2).runToCompletion(root())?}"
+-- stdout --
+both ran 2

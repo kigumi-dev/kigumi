@@ -1,0 +1,52 @@
+-- src --
+import alloc from std/alloc
+import sync from std/sync
+import task from std/task
+
+fn needsSend[T: Send](x: T) -> Int {
+    1
+}
+
+fn needsSync[T: Sync](x: T) -> Int {
+    1
+}
+
+fn handles(m: sync.Mutex[Int], once: sync.Once) -> Int {
+    needsSend(m) + needsSync(m) + needsSend(once) + needsSync(once)
+}
+
+fn shared() -> Int {
+    let m = sync.Mutex.new(alloc.Shared.new(1)) //~ ERROR `Shared[Int]` does not satisfy `Send`
+    1
+}
+
+fn generic[T](value: T) -> sync.Mutex[T] {
+    sync.Mutex.new(value) //~ ERROR `T` does not satisfy `Send`
+}
+
+async fn bump(m: sync.Mutex[Int]) -> Int {
+    m.withLock((v: &mut Int) => {
+        *v = *v + 1
+        *v
+    })
+}
+
+async fn copies() -> Int {
+    let m = sync.Mutex.new(0)
+    let a = task.spawn(bump(m))
+    let b = task.spawn(bump(m))
+    await a + await b
+}
+-- expect --
+error[E300]: `Shared[Int]` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:18:13
+   |
+18 |     let m = sync.Mutex.new(alloc.Shared.new(1)) //~ ERROR `Shared[Int]` does not satisfy `Send`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E300]: `T` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:23:5
+   |
+23 |     sync.Mutex.new(value) //~ ERROR `T` does not satisfy `Send`
+   |     ^^^^^^^^^^^^^^^^^^^^
+

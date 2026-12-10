@@ -1,0 +1,56 @@
+-- src --
+import task from std/task
+
+type Guard = resource {
+    name String
+}
+
+fn Guard.drop(move self) {
+    print "dropped ${self.name}"
+}
+
+type StepError = | Broken(Int)
+
+fn StepError.message(self) -> String {
+    match self {
+        Broken(n) -> "step ${n} failed"
+    }
+}
+
+async fn step(n: Int, failAt: Int) -> Int! {
+    let guard = Guard { name: "step${n}" }
+    for i in 0..n {
+        await task.yieldNow()
+    }
+    if n == failAt {
+        fail StepError.Broken(n)
+    }
+    print "step${n} finished"
+    n
+}
+
+async fn run(count: Int, failAt: Int) -> Int! {
+    let mut tasks: Array[task.Task[Int!]] = Array.empty()
+    for i in 0..count {
+        tasks.push(task.spawn(step(i, failAt)))
+    }
+    let mut total = 0
+    for v in (await task.allOk(tasks))? {
+        total = total + v
+    }
+    total
+}
+
+match task.currentThreadExecutor().runToCompletion(run(5, 2)) {
+    Ok(n) -> print "ok ${n}"
+    Err(e) -> print "err ${e.message()}"
+}
+-- stdout --
+step0 finished
+dropped step0
+step1 finished
+dropped step1
+dropped step2
+dropped step3
+dropped step4
+err step 2 failed

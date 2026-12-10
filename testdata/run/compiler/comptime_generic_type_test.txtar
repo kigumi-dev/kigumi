@@ -9,7 +9,7 @@ fn Fault[T].message(self) -> String { "fault" }
 
 fn Fault[T].same(self, e: &Error) -> Bool { e is Fault(_) }
 
-fn probe[T: Copy](v: T) -> Bool {
+fn probe[T: Copy + Send](v: T) -> Bool {
     let e: Error = Fault { value: v }
     err.as[Fault[T]](&e) is Some(_) && !(err.as[Fault[Bool]](&e) is Some(_))
 }

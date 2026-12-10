@@ -80,7 +80,7 @@ fn main() {
 func TestBoxOfAParameterComposesItsRuntimeType(t *testing.T) {
 	p := specialized(t, `type Fault[T] = { pub value T }
 fn Fault[T].message(self) -> String { "fault" }
-fn mk[T](v: T) -> Error { Fault { value: v } }
+fn mk[T: Send](v: T) -> Error { Fault { value: v } }
 fn main() {
     let a = mk(1)
     let b = mk("s")

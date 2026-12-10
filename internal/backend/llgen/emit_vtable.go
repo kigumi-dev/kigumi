@@ -17,7 +17,11 @@ func (e *emitter) vtable(t, iface sem.TypeID, from sem.PackageID) string {
 	}
 	e.cio[name] = true
 	var entries []string
-	for _, w := range e.r.Witnesses(t, iface, from) {
+	ws := e.r.Witnesses(t, iface, from)
+	if len(ws) != len(e.r.Iface(e.r.Types.Node(iface).Ent).Reqs) {
+		panic(fmt.Sprintf("llgen: %s has no witness for every requirement of %s", e.r.TypeString(t), e.r.TypeString(iface)))
+	}
+	for _, w := range ws {
 		switch {
 		case e.p.ByEnt[w] != nil:
 			entries = append(entries, "ptr "+e.useDescAdapter(w, t))

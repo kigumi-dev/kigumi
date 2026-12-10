@@ -1,0 +1,26 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn worker(once: sync.Once, n: Int) -> Int! {
+    once.call(() => print "first")?
+    n
+}
+
+async fn check() -> Void! {
+    let once = sync.Once.new()
+    once.call(() => print "first")?
+    once.call(() => print "second")?
+    print "once done ${once.done()}"
+
+    let a = task.spawn(worker(once, 1))
+    let b = task.spawn(worker(once, 2))
+    let total = (await a)? + (await b)?
+    print "tasks done ${total}"
+}
+
+task.currentThreadExecutor().runToCompletion(check())?
+-- stdout --
+first
+once done true
+tasks done 3

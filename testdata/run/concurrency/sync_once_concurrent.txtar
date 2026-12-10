@@ -1,0 +1,48 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+fn work(rounds: Int) -> Int {
+    let mut total = 0
+    for i in 0..rounds {
+        total = (total + i * 7) % 1000003
+    }
+    total
+}
+
+async fn caller(once: sync.Once, runs: sync.Mutex[Int], name: String) -> String! {
+    once.call(() => {
+        _ = work(200000)
+        runs.withLock((n: &mut Int) => {
+            *n = *n + 1
+        })
+    })?
+    "${name} done=${once.done()}"
+}
+
+async fn root() -> Int! {
+    let once = sync.Once.new()
+    let runs = sync.Mutex.new(0)
+    let mut tasks: Array[task.Task[String!]] = Array.empty()
+    for i in 0..4 {
+        tasks.push(task.spawn(caller(once, runs, "caller${i}")))
+    }
+    for line in (await task.allOk(tasks))? {
+        print line
+    }
+    runs.withLock((n: &mut Int) => *n)
+}
+
+print "runs ${task.threadPoolExecutor(3).runToCompletion(root())?}"
+print "runs ${task.currentThreadExecutor().runToCompletion(root())?}"
+-- stdout --
+caller0 done=true
+caller1 done=true
+caller2 done=true
+caller3 done=true
+runs 1
+caller0 done=true
+caller1 done=true
+caller2 done=true
+caller3 done=true
+runs 1

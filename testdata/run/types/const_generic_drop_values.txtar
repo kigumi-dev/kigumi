@@ -26,7 +26,7 @@ type Probe[T: Copy] = resource { pub e Error, pub v T }
 
 fn Probe[T].drop(move self) { print "probe as=${err.as[Fault[T]](&self.e) is Some(_)}" }
 
-type Maker[T: Copy] = { pub v T }
+type Maker[T: Copy + Send] = { pub v T }
 
 fn Maker[T].make(self) -> Int {
     let g = Probe { e: Fault { value: self.v }, v: self.v }

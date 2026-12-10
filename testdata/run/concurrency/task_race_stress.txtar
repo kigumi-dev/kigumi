@@ -1,0 +1,59 @@
+-- src --
+import task from std/task
+
+async fn slow(n: Int) -> Int {
+    for i in 0..n {
+        await task.yieldNow()
+    }
+    1
+}
+
+fn spin(rounds: Int) -> Int {
+    let mut total = 0
+    for i in 0..rounds {
+        total = (total + i * 7) % 1000003
+    }
+    total
+}
+
+async fn busy(rounds: Int) -> Int {
+    _ = spin(rounds)
+    await task.yieldNow()
+    1
+}
+
+async fn racer(tasks: Array[task.Task[Int]]) -> Int {
+    await task.race(tasks)
+}
+
+// The race runs in a child of the task that spawned the racers, and the losers end after that child is gone.
+async fn round(i: Int) -> Int {
+    let tasks = Array.of(task.spawn(slow(40)), task.spawn(slow(1)), task.spawn(busy(20000)), task.spawn(slow(3)))
+    let won = await task.spawn(racer(tasks))
+    let mut words: Array[String] = Array.empty()
+    for n in 0..30 {
+        words.push("round ${i} word ${n} ${spin(n)}")
+        await task.yieldNow()
+    }
+    let mut intact = 0
+    for n in 0..30 {
+        if words.get(n.toUsize() || 0) == Some("round ${i} word ${n} ${spin(n)}") {
+            intact = intact + 1
+        }
+    }
+    won * 100 + intact
+}
+
+async fn root() -> Int {
+    let mut total = 0
+    for i in 0..50 {
+        total = total + await round(i)
+    }
+    total
+}
+
+print "${task.threadPoolExecutor(3).runToCompletion(root())}"
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- stdout --
+6500
+6500

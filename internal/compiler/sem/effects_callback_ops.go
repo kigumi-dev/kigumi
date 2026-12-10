@@ -14,6 +14,9 @@ var callbackOpSummaries = map[string]OpSummary{
 	"ffi.HandleTable.with":       ownFacts(FactAlloc, FactPanic),
 	"ffi.withAddress":            ownFacts(FactAlloc),
 	"ffi.withAddressConst":       ownFacts(FactAlloc),
+
+	"sync.Mutex.withLock":            ownFacts(FactAlloc, FactPanic, FactSync),
+	"sync.Mutex.withLockIfAvailable": ownFacts(FactAlloc, FactPanic, FactSync),
 }
 
 func ownFacts(facts ...OpFact) OpSummary {

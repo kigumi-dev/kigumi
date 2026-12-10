@@ -93,13 +93,16 @@ func runAot(t *testing.T, path string, fx *fixture.Fixture, reportLive bool) {
 	for attempt := 0; ; attempt++ {
 		out.Reset()
 		errOut.Reset()
-		cmd := exec.Command(exe, "one", "two")
+		ctx, cancel := fixtureContext()
+		defer cancel()
+		cmd := exec.CommandContext(ctx, exe, "one", "two")
 		cmd.Dir = t.TempDir()
 		if reportLive {
 			cmd.Env = append(os.Environ(), "KIGUMI_LIVE_REPORT=1")
 		}
 		cmd.Stdout, cmd.Stderr = &out, &errOut
 		err := cmd.Run()
+		failPastDeadline(t, ctx)
 		if err == nil {
 			break
 		}

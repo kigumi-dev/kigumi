@@ -1,0 +1,40 @@
+-- src --
+import array from std/array
+import sync from std/sync
+import task from std/task
+
+async fn record(log: sync.Mutex[Array[String]], name: String) -> Int {
+    for i in 0..3 {
+        log.withLock((items: &mut Array[String]) => {
+            items.push("${name}${i}")
+        })
+        await task.yieldNow()
+    }
+    3
+}
+
+async fn root() -> Array[String] {
+    let log: sync.Mutex[Array[String]] = sync.Mutex.new(Array.empty())
+    let mut tasks: Array[task.Task[Int]] = Array.empty()
+    for name in Array.of("a", "b", "c") {
+        tasks.push(task.spawn(record(log, name)))
+    }
+    for t in tasks {
+        _ = await t
+    }
+    log.withLock((items: &mut Array[String]) => {
+        let mut out: Array[String] = Array.empty()
+        for item in items {
+            out.push(*item)
+        }
+        out
+    })
+}
+
+let single = task.currentThreadExecutor().runToCompletion(root())
+print "${single.len()}: ${array.join(&single, " ")}"
+let parallel = task.threadPoolExecutor(3).runToCompletion(root())
+print "${parallel.len()} entries"
+-- stdout --
+9: a0 b0 c0 a1 b1 c1 a2 b2 c2
+9 entries

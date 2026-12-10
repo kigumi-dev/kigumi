@@ -155,9 +155,9 @@ async fn tally() -> Int {
     })
     print "atomic: ${workers} workers, counter ${total}, swap saw ${seen}"
 
-    let mut once = sync.Once.new()
-    _ = await once.call(() => print "once: first caller ran it")
-    _ = await once.call(() => print "once: second caller skipped it")
+    let once = sync.Once.new()
+    _ = once.call(() => print "once: first caller ran it")
+    _ = once.call(() => print "once: second caller skipped it")
     print "once: done=${once.done()}"
     total.toInt() || 0
 }

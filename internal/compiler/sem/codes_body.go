@@ -28,6 +28,7 @@ var (
 	cFnItemContract      = defineCode("E423", "fn-item-contract", "`{name}` is not `{mod}` ({why})")
 	cVariantCtorValue    = defineCode("E424", "variant-ctor-value", "`{name}` needs a payload; write `(x) => {name}(x)`")
 	cErrorNotConform     = defineCode("E425", "error-not-conform", "`{type}` does not conform to `Error` (no `fn message(self) -> String`)")
+	cErrorNotSend        = defineCode("E427", "error-not-send", "`{type}` cannot be an `Error` because it is not `Send`; an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values")
 	cOpenedEscape        = defineCode("E426", "opened-type-escape", "`{type}` names a type an `is` test opened, so it cannot leave that test's branch")
 
 	cNotCallable         = defineCode("E500", "not-callable", "`{type}` is not callable")

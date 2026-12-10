@@ -1,6 +1,8 @@
 -- app/t/t.kg --
 import error from std/error
 
+/// Safety: it holds only an Int.
+@unsafeGuarantee(Send)
 type ResError = resource {
     pub id Int
 }
@@ -18,8 +20,8 @@ fn useIt(e: &Error) {
 
 -- expect --
 error[E517]: cannot move `ResError` out of a borrow
-  --> app/t/t.kg:15:13
+  --> app/t/t.kg:17:13
    |
-15 |     let _ = error.as[ResError](e) //~ ERROR cannot move `ResError` out of a borrow
+17 |     let _ = error.as[ResError](e) //~ ERROR cannot move `ResError` out of a borrow
    |             ^^^^^^^^^^^^^^^^^^^^
 

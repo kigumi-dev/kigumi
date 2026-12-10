@@ -28,6 +28,8 @@ type future struct {
 	job         *blockJob
 	// yield is 1 for a fresh `task.yieldNow` Future and 2 once it has requeued its task.
 	yield uint8
+	// anyOf is set on a `task.waitAny` Future.
+	anyOf *anyWait
 }
 
 type coro struct {
@@ -91,6 +93,9 @@ func (m *Machine) pollFuture(fu *future) (*obj, polled) {
 	}
 	if fu.job != nil {
 		return m.pollJob(fu)
+	}
+	if fu.anyOf != nil {
+		return m.pollAny(fu)
 	}
 	if fu.fn == nil && fu.co == nil {
 		return m.takeReady(fu), ready

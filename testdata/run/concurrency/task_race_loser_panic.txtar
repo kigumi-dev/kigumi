@@ -1,0 +1,48 @@
+-- src --
+import task from std/task
+
+type Armed = resource {
+    n Int
+}
+
+fn Armed.drop(move self) {
+    let none: Int? = None
+    _ = none.expect("armed loser panicked while stopping")
+}
+
+async fn slow() -> Int {
+    for {
+        await task.yieldNow()
+    }
+}
+
+async fn quick() -> Int {
+    2
+}
+
+async fn armed() -> Int {
+    let a = Armed { n: 1 }
+    for {
+        await task.yieldNow()
+    }
+}
+
+// The third task loses the race and panics as it stops; the caller fails at its next suspension point instead of running on.
+async fn root() -> Int {
+    let v = await task.race(Array.of(task.spawn(slow()), task.spawn(quick()), task.spawn(armed())))
+    print "race ${v}"
+    for i in 0..5 {
+        print "after ${i}"
+        await task.yieldNow()
+    }
+    v
+}
+
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- stdout --
+race 2
+after 0
+-- stderr --
+panic: armed loser panicked while stopping
+-- exit --
+2

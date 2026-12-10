@@ -14,14 +14,6 @@ fn View['a].at(self) -> Int {
     self.data[self.off]
 }
 
-type BadErr['a] = {
-    pub data &'a Array[Int]
-}
-
-fn BadErr['a].message(self) -> String {
-    "bad"
-}
-
 fn toReader() -> Int {
     let o: Reader = {
         let b = Array.of(9, 9, 9)
@@ -39,33 +31,22 @@ fn inScope() -> Int {
 fn fromParam['a](v: View['a]) -> Reader {
     v
 }
-
-fn toError() -> Void! {
-    let b = Array.of(9, 9, 9)
-    fail BadErr { data: &b }
-}
 -- expect --
 error[E2192]: a value carrying a borrow cannot become `Reader`: an interface value does not carry the borrow's lifetime; keep the concrete type, or a generic `T` constrained by the interface, while the borrow is live, or convert a value it can own
-  --> main.kg:25:9
+  --> main.kg:17:9
    |
-25 |         View { data: &b, off: 1 }
+17 |         View { data: &b, off: 1 }
    |         ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2192]: a value carrying a borrow cannot become `Reader`: an interface value does not carry the borrow's lifetime; keep the concrete type, or a generic `T` constrained by the interface, while the borrow is live, or convert a value it can own
-  --> main.kg:32:21
+  --> main.kg:24:21
    |
-32 |     let o: Reader = View { data: &b, off: 1 }
+24 |     let o: Reader = View { data: &b, off: 1 }
    |                     ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2192]: a value carrying a borrow cannot become `Reader`: an interface value does not carry the borrow's lifetime; keep the concrete type, or a generic `T` constrained by the interface, while the borrow is live, or convert a value it can own
-  --> main.kg:37:5
+  --> main.kg:29:5
    |
-37 |     v
+29 |     v
    |     ^
-
-error[E2192]: a value carrying a borrow cannot become `Error`: an interface value does not carry the borrow's lifetime; keep the concrete type, or a generic `T` constrained by the interface, while the borrow is live, or convert a value it can own
-  --> main.kg:42:10
-   |
-42 |     fail BadErr { data: &b }
-   |          ^^^^^^^^^^^^^^^^^
 

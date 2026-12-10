@@ -44,9 +44,9 @@ func (r *Result) Iface(id EntityID) *InterfaceInfo         { return r.iface(id) 
 
 // Witnesses lists the methods of t that implement iface's requirements,
 // in requirement order, as seen from package from; nil when t does not
-// conform.
+// conform. It looks at the methods only: whether the box was legal is sem's verdict.
 func (r *Result) Witnesses(t, iface TypeID, from PackageID) []EntityID {
-	res := r.conforms(t, iface, from)
+	res := r.conformsShape(t, iface, from)
 	if !res.ok {
 		return nil
 	}

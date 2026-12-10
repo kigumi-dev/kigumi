@@ -1,0 +1,109 @@
+-- src --
+// A closure that reaches a non-Send provider only through a context key, and an error type fixed only after `?`,
+// are judged once inference and captures are final.
+import alloc from std/alloc
+
+context cell: alloc.Shared[Array[Int]]
+
+@provides(cell)
+type Env = {
+    pub cell alloc.Shared[Array[Int]]
+}
+
+type CloErr[F] = {
+    f F
+}
+
+fn CloErr[F: Fn[fn() -> Int]].message(self) -> String {
+    "${(self.f)()}"
+}
+
+fn pushCell() -> Int {
+    cell.withMut((xs: &mut Array[Int]) => {
+        xs.push(1)
+        xs.len().toInt() || 0
+    })
+}
+
+fn viaContext(s: alloc.Shared[Array[Int]]) -> Error {
+    let e: Error = context (Env { cell: s.clone() }) {
+        CloErr { f: () => pushCell() } //~ ERROR `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+    }
+    e
+}
+
+type Wrap[T] = {
+    v Array[T]
+}
+
+fn Wrap[T].message(self) -> String {
+    "wrap ${self.v.len()}"
+}
+
+fn mk[T]() -> Result[Array[T], Wrap[T]] {
+    Err(Wrap { v: Array.empty() })
+}
+
+fn consume[T](a: Array[T], b: T) -> Int {
+    0
+}
+
+fn lateTry() -> Int! {
+    consume(mk()?, alloc.Shared.new(1)) //~ ERROR `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+}
+
+fn concrete() -> Result[Int, Wrap[alloc.Shared[Int]]] {
+    Ok(1)
+}
+
+fn concreteTry() -> Int! {
+    let x = concrete()? //~ ERROR `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+    x
+}
+type Pair[A: Error, B: Error] = {
+    a A
+    b B
+}
+
+fn Pair[A: Error, B: Error].run(self) -> Int {
+    0
+}
+
+fn viaPair(s: alloc.Shared[Array[Int]]) -> Int {
+    let a = context (Env { cell: s.clone() }) {
+        CloErr { f: () => pushCell() }
+    }
+    let b = context (Env { cell: s.clone() }) {
+        CloErr { f: () => pushCell() }
+    }
+    Pair { a: a, b: b }.run() //~ ERROR `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+}
+-- expect --
+error[E427]: `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:29:9
+   |
+29 |         CloErr { f: () => pushCell() } //~ ERROR `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+
+error[E427]: `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:51:13
+   |
+51 |     consume(mk()?, alloc.Shared.new(1)) //~ ERROR `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+   |             ^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+
+error[E427]: `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:59:13
+   |
+59 |     let x = concrete()? //~ ERROR `Wrap[Shared[Int]]` cannot be an `Error` because it is not `Send`
+   |             ^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+
+error[E427]: `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:78:5
+   |
+78 |     Pair { a: a, b: b }.run() //~ ERROR `CloErr[closure fn() -> Int]` cannot be an `Error` because it is not `Send`
+   |     ^^^^^^^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+

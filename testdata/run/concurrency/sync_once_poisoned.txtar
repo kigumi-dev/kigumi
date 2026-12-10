@@ -1,0 +1,39 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+fn explode() -> Void! {
+    let none: Int? = None
+    _ = none.expect("the once closure panicked")
+}
+
+async fn first(once: sync.Once) -> Int {
+    _ = once.call(() => explode())
+    0
+}
+
+// The second task runs after the first one panicked inside the once; it gets the poison as an error instead of running the closure again.
+async fn second(once: sync.Once) -> Int {
+    match once.call(() => print "ran again") {
+        Ok(_) -> print "second: ran"
+        Err(e) -> print "second: ${e.message()}"
+    }
+    print "second: done=${once.done()}"
+    1
+}
+
+async fn root() -> Int {
+    let once = sync.Once.new()
+    let a = task.spawn(first(once))
+    let b = task.spawn(second(once))
+    await b + await a
+}
+
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- stdout --
+second: a sync.Once closure panicked, so the once can never run
+second: done=false
+-- stderr --
+panic: the once closure panicked
+-- exit --
+2

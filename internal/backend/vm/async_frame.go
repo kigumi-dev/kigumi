@@ -177,4 +177,11 @@ func (m *Machine) freeFuture(fu *future) {
 	m.dropAdmission(fu)
 	m.release(fu.result)
 	fu.result = nil
+	if fu.anyOf != nil {
+		m.sh.sched.Lock()
+		fu.anyOf.unlink()
+		m.sh.sched.Unlock()
+		m.release(fu.anyOf.tasks)
+		fu.anyOf = nil
+	}
 }

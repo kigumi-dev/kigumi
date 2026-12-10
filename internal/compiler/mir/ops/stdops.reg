@@ -648,3 +648,17 @@ op 202 SECRET_UNITS_OF primitive (string|bytes|named) -> named
 key secret.unitsOf
 key secret.unitsOfString
 key secret.copyUnits
+op 203 MUTEX_TRY_NEW primitive (any) -> result
+direct TryRef
+key sync.Mutex.tryNew
+op 204 MUTEX_WITH_LOCK_IF_AVAILABLE primitive (named, fn) -> option
+callback 1
+key sync.Mutex.withLockIfAvailable
+op 205 MUTEX_WITH_LOCK primitive (named, fn) -> any
+callback 1
+key sync.Mutex.withLock
+op 206 TASK_WAIT_ANY provider (array) -> named
+cap task.executor
+key task.waitAny
+op 207 MUTEX_HELD_HERE primitive (named) -> bool
+key sync.Mutex.isHeldByCurrentThread

@@ -1,0 +1,37 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: it holds only an Array[Int].
+@unsafeGuarantee(Send)
+type Ledger = resource {
+    mut entries Array[Int]
+}
+
+fn Ledger.drop(move self) {
+    print "ledger freed with ${self.entries.len()} entries"
+}
+
+async fn add(ledger: sync.Mutex[Ledger], n: Int) -> Int {
+    ledger.withLock((l: &mut Ledger) => {
+        l.entries.push(n)
+    })
+    n
+}
+
+async fn root() -> Int {
+    let ledger = sync.Mutex.new(Ledger { entries: Array.empty() })
+    let a = task.spawn(add(ledger, 1))
+    let b = task.spawn(add(ledger, 2))
+    let c = task.spawn(add(ledger, 3))
+    let total = await a + await b + await c
+    print "tasks returned ${total}"
+    total
+}
+
+let n = task.threadPoolExecutor(2).runToCompletion(root())
+print "root returned ${n}"
+-- stdout --
+tasks returned 6
+ledger freed with 3 entries
+root returned 6

@@ -96,6 +96,12 @@ func (m *Machine) unawait(v *obj) {
 		return
 	}
 	d := deref(v)
+	if fu, ok := d.opaqueData().(*future); d.k == kOpaque && ok && fu.anyOf != nil {
+		m.sh.sched.Lock()
+		fu.anyOf.unlink()
+		m.sh.sched.Unlock()
+		return
+	}
 	if d.k != kOpaque || d.opaqueOp() != "Task" {
 		return
 	}
@@ -134,6 +140,9 @@ func (m *Machine) cancelLocked(t *task) {
 // link now: the awaited task's panic then reaches the parent as an unawaited
 // one. Runs under sched.
 func (m *Machine) dropWait(t *task) {
+	if t.awaitingAny != nil {
+		t.awaitingAny.unlink()
+	}
 	a := t.awaiting
 	if a == nil {
 		return

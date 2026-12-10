@@ -1,0 +1,80 @@
+-- src --
+import alloc from std/alloc
+
+type Leaky = {
+    cell alloc.Shared[Int]
+}
+
+fn Leaky.message(self) -> String {
+    "leaky"
+}
+
+type Plain = {
+    code Int
+}
+
+fn Plain.message(self) -> String {
+    "plain"
+}
+
+fn needsSend[T: Send](x: T) -> Int {
+    1
+}
+
+fn wantsError[E: Error](e: E) -> Int {
+    needsSend(e)
+}
+
+fn boxed(e: Error) -> Int {
+    needsSend(e)
+}
+
+fn plain() -> Int! {
+    fail Plain { code: 1 }
+}
+
+fn leaky() -> Int! {
+    fail Leaky { cell: alloc.Shared.new(1) } //~ ERROR `Leaky` cannot be an `Error` because it is not `Send`
+}
+
+fn viaBound() -> Int {
+    wantsError(Leaky { cell: alloc.Shared.new(1) }) //~ ERROR does not satisfy `Error`
+}
+
+fn result(r: Int!) -> Int {
+    needsSend(r)
+}
+
+type Borrowed['a] = {
+    data &'a Array[Int]
+}
+
+fn Borrowed['a].message(self) -> String {
+    "borrowed"
+}
+
+fn borrowed() -> Void! {
+    let b = Array.of(9)
+    fail Borrowed { data: &b } //~ ERROR cannot be an `Error` because it is not `Send`
+}
+-- expect --
+error[E427]: `Leaky` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:36:10
+   |
+36 |     fail Leaky { cell: alloc.Shared.new(1) } //~ ERROR `Leaky` cannot be an `Error` because it is not `Send`
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+
+error[E300]: `Leaky` does not satisfy `Error`: `Leaky` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:40:5
+   |
+40 |     wantsError(Leaky { cell: alloc.Shared.new(1) }) //~ ERROR does not satisfy `Error`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E427]: `Borrowed['a]` cannot be an `Error` because it is not `Send`
+  --> main/main.kg:57:10
+   |
+57 |     fail Borrowed { data: &b } //~ ERROR cannot be an `Error` because it is not `Send`
+   |          ^^^^^^^^^^^^^^^^^^^
+   = help: an `Error` travels with its `T!` to whichever thread awaits it, so it may hold only Send values
+

@@ -2885,6 +2885,53 @@
       "pair": "oom/map_values"
     },
     {
+      "id": "oom/mutex_new",
+      "kind": "oom",
+      "group": "sync",
+      "stage": "fault",
+      "path": "testdata/oom/sync/mutex_new.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/mutex_new_twice"
+    },
+    {
+      "id": "oom/mutex_new_twice",
+      "kind": "oom",
+      "group": "sync",
+      "stage": "fault",
+      "path": "testdata/oom/sync/mutex_new_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/mutex_new"
+    },
+    {
+      "id": "oom/mutex_try_new",
+      "kind": "oom",
+      "group": "sync",
+      "stage": "fault",
+      "path": "testdata/oom/sync/mutex_try_new.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/mutex_try_new_twice",
+      "covers": [
+        "sync.Mutex.tryNew"
+      ]
+    },
+    {
+      "id": "oom/mutex_try_new_twice",
+      "kind": "oom",
+      "group": "sync",
+      "stage": "fault",
+      "path": "testdata/oom/sync/mutex_try_new_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/mutex_try_new"
+    },
+    {
       "id": "oom/os_string_try_clone",
       "kind": "oom",
       "group": "os",
@@ -16854,15 +16901,149 @@
       ]
     },
     {
-      "id": "run/sync_once_waitgroup",
+      "id": "run/sync_mutex_array",
       "kind": "run",
       "group": "concurrency",
       "stage": "run",
-      "path": "testdata/run/concurrency/sync_once_waitgroup.txtar",
+      "path": "testdata/run/concurrency/sync_mutex_array.txtar",
       "mode": [
         "vm",
         "native"
       ]
+    },
+    {
+      "id": "run/sync_mutex_chain_drop",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_mutex_chain_drop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_mutex_counter",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_mutex_counter.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_mutex_handle_drop",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_mutex_handle_drop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_mutex_reentrant",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_mutex_reentrant.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_once_concurrent",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_once_concurrent.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_once_poisoned",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_once_poisoned.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_once_reentrant",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_once_reentrant.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/sync_once_tasks",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/sync_once_tasks.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_all_completion",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_all_completion.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_all_dynamic",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_all_dynamic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_all_failure",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_all_failure.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_error_spread",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_error_spread.txtar",
+      "mode": [
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/task_handle_generic_join",
@@ -16903,6 +17084,28 @@
       "group": "async",
       "stage": "run",
       "path": "testdata/run/async/task_panic_sync_drop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_race_loser_panic",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_race_loser_panic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/task_race_stress",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/task_race_stress.txtar",
       "mode": [
         "vm",
         "native"
@@ -21603,11 +21806,41 @@
       ]
     },
     {
+      "id": "sem/error_not_send",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/error_not_send.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/error_param_box",
       "kind": "sem",
       "group": "diagnostics",
       "stage": "check",
       "path": "testdata/sem/diagnostics/error_param_box.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/error_send_handoff",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/error_send_handoff.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/error_send_late",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/error_send_late.txtar",
       "mode": [
         "check"
       ]
@@ -22248,6 +22481,16 @@
       "group": "runtime",
       "stage": "check",
       "path": "testdata/sem/runtime/fix_lead_main_signature.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/fixed_array_error_send_err",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/fixed_array_error_send_err.txtar",
       "mode": [
         "check"
       ]
@@ -25668,6 +25911,36 @@
       "group": "diagnostics",
       "stage": "check",
       "path": "testdata/sem/diagnostics/stray_bang_interface.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/sync_mutex_closure",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/sync_mutex_closure.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/sync_mutex_handoff",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/sync_mutex_handoff.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/sync_mutex_send",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/sync_mutex_send.txtar",
       "mode": [
         "check"
       ]

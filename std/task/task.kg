@@ -25,6 +25,86 @@ pub fn spawn[T](future: Future[T]) -> Task[T]
 /// Asks the task to stop at its next suspension point.
 pub fn Task[T].cancel(self)
 
+/// A Future of the index of a task in tasks that has finished (returned, failed or panicked), suspending until one has; among tasks already finished when it runs, the lowest index wins.
+/// Internal SPI: `all`, `allOk` and `race` build on it and await it where they build it; it panics on an empty array.
+pub fn waitAny[T](tasks: &Array[Task[T]]) -> Future[usize]
+
+/// Awaits every task and returns their values in the order of tasks, taking each as it finishes; a panic in one is raised here as soon as that task ends, and the calling task's scope then cancels the others.
+pub async fn all[T](tasks: Array[Task[T]]) -> Array[T] {
+    let mut pending = tasks
+    let mut slots = indices(pending.len())
+    let mut taken: Array[usize] = Array.empty()
+    let mut values: Array[T] = Array.empty()
+    for pending.len() > 0 {
+        let at = await waitAny(&pending)
+        let t = pending.takeAt(at) || panic("task.all lost a task")
+        let slot = slots.takeAt(at) || panic("task.all lost a task")
+        let v = await t
+        let pos = insertionPoint(&taken, slot)
+        _ = taken.insertAt(pos, slot)
+        _ = values.insertAt(pos, v)
+    }
+    values
+}
+
+/// Like `all` for tasks that can fail: the first failure it sees asks every task still running to stop and is returned at once.
+/// Tasks that finished together are seen lowest index first, and a panic in any task is raised as soon as that task ends.
+pub async fn allOk[T](tasks: Array[Task[T!]]) -> Array[T]! {
+    let mut pending = tasks
+    let mut slots = indices(pending.len())
+    let mut taken: Array[usize] = Array.empty()
+    let mut values: Array[T] = Array.empty()
+    for pending.len() > 0 {
+        let at = await waitAny(&pending)
+        let t = pending.takeAt(at) || panic("task.allOk lost a task")
+        let slot = slots.takeAt(at) || panic("task.allOk lost a task")
+        match await t {
+            Ok(v) -> {
+                let pos = insertionPoint(&taken, slot)
+                _ = taken.insertAt(pos, slot)
+                _ = values.insertAt(pos, v)
+            }
+            Err(e) -> {
+                for rest in pending {
+                    rest.cancel()
+                }
+                fail e
+            }
+        }
+    }
+    values
+}
+
+/// The value of the first task to finish (the lowest index among tasks that finished together); the others are asked to stop.
+/// It panics on an empty array; a loser that panics while stopping fails the calling task, as any unawaited child does.
+pub async fn race[T](tasks: Array[Task[T]]) -> T {
+    let mut pending = tasks
+    let at = await waitAny(&pending)
+    let winner = pending.takeAt(at) || panic("task.race lost a task")
+    for rest in pending {
+        rest.cancel()
+    }
+    await winner
+}
+
+fn indices(n: usize) -> Array[usize] {
+    let mut out: Array[usize] = Array.empty()
+    let mut i: usize = 0
+    for i < n {
+        out.push(i)
+        i = i + 1
+    }
+    out
+}
+
+fn insertionPoint(sorted: &Array[usize], slot: usize) -> usize {
+    let mut pos: usize = 0
+    for pos < sorted.len() && (sorted.get(pos) || 0) < slot {
+        pos = pos + 1
+    }
+    pos
+}
+
 /// A Future whose first poll puts the running task behind the other runnable tasks of its executor.
 pub fn yieldNow() -> Future[Void]
 
@@ -52,5 +132,5 @@ pub fn BlockingError.message(self) -> String {
 /// Creates a pool that admits at most capacity closures at once; a closure holds its slot from `run` until its result Future is awaited or dropped, not merely until the closure returns.
 pub fn BlockingPool.new(capacity: usize) -> BlockingPool
 
-/// Runs work through the pool's boundary instead of a bare direct call; work may capture move-only values such as a File or Conn, and is consumed. Work and its result must be Send under every executor: work may capture copies of Send values and Send values moved into it, but not a Shared or a borrow, not a variable written inside or outside it, and not a move-only value it only reads unless it is a `move` closure; an `Error` box cannot be its failure. Under a `threadPoolExecutor` it runs on a thread of its own, so awaiting the result suspends the task and the workers keep running other tasks; under `currentThreadExecutor`, or outside a running task, it runs on the caller before `run` returns. Dropping a result that is still pending waits for the closure, since blocking work cannot be interrupted.
+/// Runs work through the pool's boundary instead of a bare direct call; work may capture move-only values such as a File or Conn, and is consumed. Work and its result must be Send under every executor: work may capture copies of Send values and Send values moved into it, but not a Shared or a borrow, not a variable written inside or outside it, and not a move-only value it only reads unless it is a `move` closure. Under a `threadPoolExecutor` it runs on a thread of its own, so awaiting the result suspends the task and the workers keep running other tasks; under `currentThreadExecutor`, or outside a running task, it runs on the caller before `run` returns. Dropping a result that is still pending waits for the closure, since blocking work cannot be interrupted.
 pub fn BlockingPool.run[T: Send, F: FnOnce[fn() -> T] + Send](self, work: F) -> Result[Future[T], BlockingError]
