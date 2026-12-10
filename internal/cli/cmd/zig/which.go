@@ -28,5 +28,8 @@ func runWhich(io session.IO, opts options) error {
 	default:
 		fmt.Fprintf(io.Out, "%s (%s, satisfies pin %s)\n", r.Path, r.Source, want)
 	}
+	if hint := zigtool.UnpinnedStoreHint(root); want == "" && hint != "" {
+		fmt.Fprintln(io.Out, hint)
+	}
 	return nil
 }

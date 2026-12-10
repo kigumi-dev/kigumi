@@ -28,12 +28,11 @@ fn Handle.retag(self, tag: Int) -> Handle {
 -- expect --
 fn lib.Point.withX(%self: Point, %x: Int) -> Point {
   b0:
-    %t2 = field 0(%self)
-    %t3 = field 1(%self)
-    %t4 = copy(%x)
-    %t5 = record lib.Point(%t4, %t3)
+    %t2 = field 1(%self)
+    %t3 = copy(%x)
+    %t4 = record lib.Point(%t3, %t2)
     drop(%x)
-    return %t5
+    return %t4
 }
 fn lib.Res.drop(%self: Res) -> Void {
   b0:
@@ -44,14 +43,11 @@ fn lib.Res.drop(%self: Res) -> Void {
 }
 fn lib.Handle.retag(%self: Handle, %tag: Int) -> Handle {
   b0:
-    %t2 = field 0(%self)
-    %t3 = field 1(%self)
-    %t4 = move(%self)
-    drop(%t4)
-    %t5 = copy(%tag)
-    %t6 = record lib.Handle(%t5, %t3)
+    %t2 = field 1(%self)
+    %t3 = copy(%tag)
+    %t4 = record lib.Handle(%t3, %t2)
     drop(%tag)
-    return %t6
+    return %t4
 }
 error[move-from-borrow]: `self` is borrowed by this method and cannot be moved out; take `move self`
   --> lib/rec.kg:24:14

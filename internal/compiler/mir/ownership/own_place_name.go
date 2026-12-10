@@ -18,7 +18,7 @@ func (pl *places) placeName(p *Input, f *midir.Func, t *syntax.Tree, in midir.In
 	}
 	sp := t.Span(in.Node)
 	text := string(t.File.Src[sp.Start:sp.End])
-	if !t.Kind(in.Node).IsPattern() {
+	if k := t.Kind(in.Node); !k.IsPattern() && k != syntax.Spread {
 		return text
 	}
 	ent := p.R.Types.Node(f.Locals[in.Args[0]].Type).Ent

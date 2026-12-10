@@ -1,0 +1,90 @@
+-- src --
+type Holder = {
+    pub cells Array[String]
+    pub at Int
+    pub tag Int
+}
+
+pure fn bump(n: Int) -> Int { n + 1 }
+pure fn grow(a: Array[String]) -> Array[String] { a }
+
+pure fn atFromTag(h: Holder) -> Holder {
+    Holder { ..h, at: bump(h.tag) }
+}
+
+pure fn replaceCells(h: Holder) -> Holder {
+    let next = grow(h.cells)
+    Holder { ..h, cells: next }
+}
+
+pure fn growInPlace(h: Holder) -> Holder {
+    Holder { ..h, cells: grow(h.cells) }
+}
+
+pure fn growBeforeSpread(h: Holder) -> Holder {
+    Holder { cells: grow(h.cells), ..h }
+}
+
+pure fn dupAfter(h: Holder) -> Holder {
+    Holder { ..h, at: 1, at: 2 } //~ ERROR field `at` is given twice
+}
+
+pure fn dupBefore(h: Holder) -> Holder {
+    Holder { at: 1, ..h, at: 2 } //~ ERROR field `at` is given twice
+}
+
+pure fn spreadBorrowed(h: &Holder) -> Holder {
+    Holder { ..h, at: 1 } //~ ERROR cannot spread a value of type `&Holder`
+}
+
+pure fn spreadTwiceNothing(a: Holder, b: Holder) -> Holder {
+    Holder { ..a, ..b } //~ ERROR this spread supplies no field of `Holder`
+}
+
+pure fn spreadAfterExplicit(a: Holder, b: Holder) -> Holder {
+    Holder { ..a, at: 5, ..b } //~ ERROR this spread supplies no field of `Holder`
+}
+
+pure fn spreadAllNamed(h: Holder) -> Holder {
+    Holder { ..h, cells: Array.of("z"), at: 0, tag: 1 } //~ ERROR this spread supplies no field of `Holder`
+}
+-- expect --
+error[E819]: field `at` is given twice
+  --> main/main.kg:28:26
+   |
+28 |     Holder { ..h, at: 1, at: 2 } //~ ERROR field `at` is given twice
+   |                          ^^^^^
+
+error[E819]: field `at` is given twice
+  --> main/main.kg:32:26
+   |
+32 |     Holder { at: 1, ..h, at: 2 } //~ ERROR field `at` is given twice
+   |                          ^^^^^
+
+error[E822]: cannot spread a value of type `&Holder`
+  --> main/main.kg:36:16
+   |
+36 |     Holder { ..h, at: 1 } //~ ERROR cannot spread a value of type `&Holder`
+   |                ^
+
+error[E826]: this spread supplies no field of `Holder`
+  --> main/main.kg:40:21
+   |
+40 |     Holder { ..a, ..b } //~ ERROR this spread supplies no field of `Holder`
+   |                     ^
+   = help: remove it
+
+error[E826]: this spread supplies no field of `Holder`
+  --> main/main.kg:44:28
+   |
+44 |     Holder { ..a, at: 5, ..b } //~ ERROR this spread supplies no field of `Holder`
+   |                            ^
+   = help: remove it
+
+error[E826]: this spread supplies no field of `Holder`
+  --> main/main.kg:48:16
+   |
+48 |     Holder { ..h, cells: Array.of("z"), at: 0, tag: 1 } //~ ERROR this spread supplies no field of `Holder`
+   |                ^
+   = help: remove it
+

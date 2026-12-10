@@ -144,14 +144,15 @@ type Arm struct {
 	Body  *Expr
 }
 
-// RecordEntry sets field Index from Value; a Spread copies the listed
-// fields out of Value, then consumes it.
+// RecordEntry sets field Index from Value; a Spread takes the listed fields out of Value,
+// and consumes the rest of it unless Partial (the literal names a field of Value).
 type RecordEntry struct {
-	Node   syntax.NodeID
-	Index  int
-	Value  *Expr
-	Spread bool
-	Fields []SpreadField
+	Node    syntax.NodeID
+	Index   int
+	Value   *Expr
+	Spread  bool
+	Partial bool
+	Fields  []SpreadField
 }
 
 type SpreadField struct {

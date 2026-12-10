@@ -53,13 +53,14 @@ func (c *checker) synthRecord(n syntax.NodeID, want TypeID) TypeID {
 	}
 	given := map[EntityID]bool{}
 	explicit := map[EntityID]bool{}
+	named := c.namedFields(ent, entries)
 	spreadOK := true
 	bad := false
 	for _, entry := range entries {
 		en := c.t.View(entry)
 		value := en.ArgValue().ID()
 		if en.Kind() == syntax.Spread {
-			spreadOK = c.spreadEntry(ent, subst, value, given) && spreadOK
+			spreadOK = c.spreadEntry(ent, subst, value, given, named) && spreadOK
 			continue
 		}
 		name := en.Tok().Text()
@@ -114,9 +115,22 @@ func (c *checker) synthEntries(entries []syntax.NodeID) {
 	}
 }
 
-// spreadEntry projects the same-named, same-typed, Copy, visible fields of
-// the spread value onto the target.
-func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src syntax.NodeID, given map[EntityID]bool) bool {
+// namedFields collects the fields the literal sets explicitly, wherever the spread sits.
+func (c *checker) namedFields(ent EntityID, entries []syntax.NodeID) map[EntityID]bool {
+	named := map[EntityID]bool{}
+	for _, entry := range entries {
+		if en := c.t.View(entry); en.Kind() != syntax.Spread {
+			if fld := c.r.findField(ent, en.Tok().Text()); fld != 0 {
+				named[fld] = true
+			}
+		}
+	}
+	return named
+}
+
+// spreadEntry projects the same-named, same-typed, visible fields of the spread
+// value that the literal does not name onto the target.
+func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src syntax.NodeID, given, named map[EntityID]bool) bool {
 	st := c.vars.resolve(c.synth(src))
 	tt := c.r.Types
 	if st == TyPoison {
@@ -137,10 +151,11 @@ func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src sy
 		return false
 	}
 	srcEnt := tt.Node(st).Ent
+	supplied := 0
 	for _, fld := range c.r.typeDecl(target).Fields {
 		name := c.r.Entities[fld].Name
 		sf := c.r.findField(srcEnt, name)
-		if sf == 0 {
+		if sf == 0 || named[fld] || given[fld] {
 			continue
 		}
 		want := tt.Subst(c.r.Entities[fld].Type, subst)
@@ -155,6 +170,10 @@ func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src sy
 			c.slotContracts(src, c.r.Entities[fld].Type, subst, erasePos{pos: true, provable: true, path: part})
 		}
 		given[fld] = true
+		supplied++
+	}
+	if supplied == 0 {
+		c.errAt(src, cSpreadSuppliesNothing, c.r.Entities[target].Name)
 	}
 	return true
 }

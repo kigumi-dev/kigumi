@@ -25,6 +25,7 @@ var (
 	cSpreadFieldType         = defineCode("E820", "spread-field-type", "spread field `{name}`: `{a}` is not `{b}`")
 	cSpreadNotCopy           = defineCode("E821", "spread-not-copy", "spread field `{name}` of type `{type}` is not `Copy`")
 	cSpreadNotRecord         = defineCode("E822", "spread-not-record", "cannot spread a value of type `{type}`")
+	cSpreadSuppliesNothing   = defineCode("E826", "spread-supplies-nothing", "this spread supplies no field of `{type}`; remove it")
 	cRangePatternType        = defineCode("E823", "range-pattern-type", "a range pattern needs an integer scrutinee, found `{type}`")
 	cRangeBoundNotConst      = defineCode("E824", "range-bound-not-const", "range pattern bounds must be integer literals or named constants")
 	cRangePatternOrder       = defineCode("E825", "range-pattern-order", "range pattern's low bound is greater than its high bound")

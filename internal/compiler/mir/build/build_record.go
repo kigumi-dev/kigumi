@@ -56,9 +56,9 @@ func (b *builder) recordLit(e *hir.Expr) midir.LocalID {
 		if node := b.r.Types.Node(srcType); node.Kind == sem.KRef {
 			srcType = node.Elem
 		}
-		if b.r.IsCopy(srcType) {
-			// A Copy source (owned or borrowed) is unaffected: its fields
-			// were read, not taken, so it stays usable.
+		if b.r.IsCopy(srcType) || entry.Partial {
+			// A Copy source is unaffected, and a partial one keeps the fields
+			// the literal names; the rest were taken one by one.
 			continue
 		}
 		// The spread source is consumed: its fields now belong to the new

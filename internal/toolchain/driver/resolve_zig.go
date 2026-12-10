@@ -1,6 +1,7 @@
 package driver
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -84,4 +85,17 @@ func CCompilerFor(m *Module) ([]string, error) {
 		return []string{path, "cc"}, nil
 	}
 	return m.compiler.CCompiler(), nil
+}
+
+// noCCompilerError adds the unpinned-store hint when the module has no zig pin to read the store with.
+func noCCompilerError(m *Module) error {
+	const msg = "no C compiler found (need zig or clang)"
+	if m.Manifest.Zig != "" {
+		return errors.New(msg)
+	}
+	storeRoot, _ := m.compiler.ZigStoreRoot(m.zigHome)
+	if hint := zig.UnpinnedStoreHint(storeRoot); hint != "" {
+		return fmt.Errorf("%s\n%s", msg, hint)
+	}
+	return errors.New(msg)
 }

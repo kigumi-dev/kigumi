@@ -1,0 +1,95 @@
+-- src --
+type Holder = {
+    pub cells Array[String]
+    pub at Int
+    pub tag Int
+}
+
+type Pair = {
+    pub left Array[String]
+    pub right Array[String]
+    pub n Int
+}
+
+pure fn bump(n: Int) -> Int { n + 1 }
+pure fn grow(mut a: Array[String]) -> Array[String] {
+    a.push("g")
+    a
+}
+pure fn show(h: Holder) -> String { "${h.cells.len()}/${h.at}/${h.tag}" }
+
+pure fn atFromTag(h: Holder) -> Holder {
+    Holder { ..h, at: bump(h.tag) }
+}
+
+pure fn replaceCells(h: Holder) -> Holder {
+    let next = grow(h.cells)
+    Holder { ..h, cells: next }
+}
+
+pure fn spreadFirst(h: Holder) -> Holder {
+    Holder { ..h, cells: grow(h.cells) }
+}
+
+pure fn spreadLast(h: Holder) -> Holder {
+    Holder { cells: grow(h.cells), ..h }
+}
+
+pure fn overrideBoth(p: Pair) -> Pair {
+    Pair { n: p.n + 1, left: Array.of("l", "m"), ..p }
+}
+
+pure fn overrideMost(h: Holder) -> Holder {
+    Holder { ..h, cells: Array.of("z"), at: 0 }
+}
+
+type Left = {
+    pub p Array[String]
+    pub q Array[String]
+}
+
+type Right = {
+    pub q Array[String]
+    pub n Int
+}
+
+type Both = {
+    pub p Array[String]
+    pub q Array[String]
+    pub n Int
+}
+
+fn twoSpreads(l: Left, r: Right) -> String {
+    let both = Both { ..l, ..r }
+    "${both.p.len()}/${both.q.len()}/${both.n}/${r.q.len()}"
+}
+
+fn viaTemp() -> Holder {
+    Holder { ..mk(), at: 7 }
+}
+
+fn mk() -> Holder {
+    Holder { cells: Array.of("a", "b"), at: 1, tag: 2 }
+}
+
+let h = mk()
+print show(atFromTag(mk()))
+print show(replaceCells(mk()))
+print show(spreadFirst(mk()))
+print show(spreadLast(mk()))
+print show(overrideMost(mk()))
+print twoSpreads(Left { p: Array.of("a"), q: Array.of("b", "c") }, Right { q: Array.of("d", "e", "f"), n: 4 })
+print show(viaTemp())
+let p = overrideBoth(Pair { left: Array.of("x"), right: Array.of("y", "z"), n: 5 })
+print "${p.left.len()}/${p.right.len()}/${p.n}"
+print show(h)
+-- stdout --
+2/3/2
+3/1/2
+3/1/2
+3/1/2
+1/0/2
+1/2/4/3
+2/7/2
+2/2/6
+2/1/2

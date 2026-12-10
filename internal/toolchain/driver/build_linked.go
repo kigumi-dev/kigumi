@@ -1,7 +1,6 @@
 package driver
 
 import (
-	"fmt"
 	"io"
 
 	buildconfig "kigumi/internal/toolchain/config"
@@ -51,7 +50,7 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 		return l, false, err
 	}
 	if l.cc == nil {
-		return l, false, fmt.Errorf("no C compiler found (need zig or clang)")
+		return l, false, noCCompilerError(m)
 	}
 	if l.t, l.link, err = resolveLinkage(m, t, opts.Link, link.IsZig(l.cc), l.code, l.cflags, l.lflags); err != nil {
 		return l, false, err

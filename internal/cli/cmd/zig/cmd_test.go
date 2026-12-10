@@ -96,6 +96,27 @@ func TestZigWhichReportsManagedStore(t *testing.T) {
 	}
 }
 
+func TestZigWhichUnpinnedNamesStoreVersions(t *testing.T) {
+	home := t.TempDir()
+	seedZigStore(t, home, "9.4.2")
+	seedZigStore(t, home, "10.1.0")
+	mod := t.TempDir()
+	if err := os.WriteFile(filepath.Join(mod, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(mod)
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("KIGUMI_ZIG", "")
+
+	code, out, errOut := clitest.Execute(t, "zig", "which", "--zig-home", home)
+	if code != 0 {
+		t.Fatalf("which: %s%s", out, errOut)
+	}
+	if !strings.Contains(out, "9.4.2, 10.1.0") || !strings.Contains(out, `zig: "10.1.0"`) {
+		t.Fatalf("which output = %q", out)
+	}
+}
+
 func TestZigListNeedsMarksModulePin(t *testing.T) {
 	home := t.TempDir()
 	mod := t.TempDir()

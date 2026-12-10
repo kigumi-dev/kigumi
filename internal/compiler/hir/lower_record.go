@@ -7,8 +7,8 @@ import (
 	"kigumi/internal/compiler/syntax"
 )
 
-// A spread lists the fields it fills, in declaration order, skipping the
-// ones already set before it.
+// A spread lists the fields it fills, in declaration order, skipping every
+// field the literal names explicitly or an earlier spread filled.
 func (l *lowerer) record(n syntax.NodeID) *Expr {
 	call := l.info.Calls[n]
 	info := l.r.TypeDecl(call.Callee)
@@ -22,12 +22,17 @@ func (l *lowerer) record(n syntax.NodeID) *Expr {
 		}
 	}
 	for en := range l.t.View(n).AsRecordLit().Fields().Views() {
+		if en.Kind() != syntax.Spread {
+			idx := l.r.Field(l.info.Uses[en.ID()]).Index
+			set[idx] = true
+		}
+	}
+	for en := range l.t.View(n).AsRecordLit().Fields().Views() {
 		entry := en.ID()
 		value := l.entryValue(en)
 		re := &RecordEntry{Node: entry, Value: l.expr(value)}
 		if en.Kind() != syntax.Spread {
 			re.Index = l.r.Field(l.info.Uses[entry]).Index
-			set[re.Index] = true
 			out.Entries = append(out.Entries, re)
 			continue
 		}
@@ -38,11 +43,12 @@ func (l *lowerer) record(n syntax.NodeID) *Expr {
 		}
 		srcEnt := l.r.Types.Node(srcType).Ent
 		for i, fld := range info.Fields {
-			if set[i] {
-				continue
-			}
 			sf := l.r.FindField(srcEnt, l.r.Entity(fld).Name)
 			if sf == 0 {
+				continue
+			}
+			if set[i] {
+				re.Partial = true
 				continue
 			}
 			re.Fields = append(re.Fields, SpreadField{Index: i, SrcIndex: l.r.Field(sf).Index, Type: l.r.Types.Subst(l.r.Entity(fld).Type, subst)})

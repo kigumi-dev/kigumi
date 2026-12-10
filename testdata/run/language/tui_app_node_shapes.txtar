@@ -1,0 +1,112 @@
+-- src --
+import alloc from std/alloc
+
+pub type Key = | Ch(c: Int) | Enter
+
+pub type Node[M] =
+    | Text(s: String)
+    | Column(kids: Array[Node[M]])
+    | Styled(bold: Bool, kid: alloc.Box[Node[M]])
+    | OnKey(h: pure fn(Key) -> M?, kid: alloc.Box[Node[M]])
+    | Focus(on: Bool, kid: alloc.Box[Node[M]])
+
+pub type Sub[M] =
+    | Tick(ms: Int, tag: pure fn() -> M)
+    | Keys(tag: pure fn(Key) -> M?)
+
+pub type Model = {
+    pub name String
+    pub items Array[String]
+    pub count Int
+}
+
+pub type Msg = | Inc | Name(s: String)
+
+pub type Step[Model, M] = { pub model Model, pub cmds Array[M] }
+
+pure fn view(m: &Model) -> Node[Msg] {
+    let mut kids = Array.empty[Node[Msg]]()
+    kids.push(Node.Text(m.name))
+    for i in 0..m.items.len() {
+        kids.push(Node.Text("item"))
+    }
+    Node.Column(kids)
+}
+
+pure fn subs(m: &Model) -> Sub[Msg] {
+    Sub.Tick(100, () => Msg.Inc)
+}
+
+pure fn dispatch[M](n: &Node[M], k: Key) -> M? {
+    match n {
+        Text(s) -> None
+        Column(kids) -> None
+        Styled(b, kid) -> None
+        OnKey(h, kid) -> h(k)
+        Focus(on, kid) -> None
+    }
+}
+
+pure fn focusCount[M](n: &Node[M]) -> Int {
+    match n {
+        Text(s) -> 0
+        Column(kids) -> kids.len().toInt() || 0
+        Styled(b, kid) -> 0
+        OnKey(h, kid) -> 0
+        Focus(on, kid) -> 1
+    }
+}
+
+pure fn render[M](n: &Node[M]) -> String {
+    match n {
+        Text(s) -> s
+        Column(kids) -> "col"
+        Styled(b, kid) -> "sty"
+        OnKey(h, kid) -> "key"
+        Focus(on, kid) -> "foc"
+    }
+}
+
+pure fn update(m: Model, msg: Msg) -> Model {
+    let c = m.count + 1
+    Model { ..m, count: c }
+}
+
+pub type App[Model, M] = {
+    pub init pure fn() -> Step[Model, M]
+    pub update pure fn(Model, M) -> Step[Model, M]
+    pub view pure fn(&Model) -> Node[M]
+    pub subs pure fn(&Model) -> Sub[M]
+}
+
+pub pure fn app() -> App[Model, Msg] {
+    App { init: initial, update: step, view: view, subs: subs }
+}
+
+pure fn initial() -> Step[Model, Msg] {
+    Step { model: Model { name: "x", items: Array.empty[String](), count: 0 }, cmds: Array.empty[Msg]() }
+}
+
+pure fn step(m: Model, msg: Msg) -> Step[Model, Msg] {
+    Step { model: update(m, msg), cmds: Array.empty[Msg]() }
+}
+
+fn main() {
+    let mut m = Model { name: "x", items: Array.of("a", "b"), count: 0 }
+    let n = view(&m)
+    let s = subs(&m)
+    let c = focusCount(&n)
+    let r = render(&n)
+    let d = dispatch(&n, Key.Enter)
+    m = update(m, Msg.Inc)
+    let c2 = focusCount(&n)
+    let r2 = render(&n)
+    let picked = if d is Some(x) { "some" } else { "none" }
+    let a = app()
+    let st = a.init()
+    let sub = a.subs(&m)
+    let tick = if sub is Tick(ms, tag) { ms } else { 0 }
+    print "${c} ${r} ${m.count} ${focusCount(&n)} ${c2} ${r2} ${picked} ${st.model.count} ${tick}"
+}
+-- stdout --
+3 col 1 3 3 col none 0 100

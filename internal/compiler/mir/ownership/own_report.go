@@ -17,6 +17,7 @@ type owner struct {
 	in       []*dstate
 	reported map[syntax.NodeID]bool
 	defNode  map[midir.LocalID]syntax.NodeID
+	spreadAt map[midir.LocalID]syntax.NodeID
 	cur      *dstate
 	capSrc   map[midir.LocalID]midir.LocalID
 	pos      MovePosition
@@ -52,6 +53,11 @@ func (a *owner) check(in *midir.Inst, l midir.LocalID, s ownState, report bool) 
 	name := a.f.Locals[l].Name
 	if n, ok := a.pl.name[l]; ok {
 		name = n
+	}
+	if dn := a.spreadAt[l]; in.Op == midir.OpRecord && dn != 0 {
+		spread := *in
+		spread.Node = dn
+		in = &spread
 	}
 	if (s == ownMoved || s == ownConflict) && a.reportCleanupRead(in.Node, l, name) {
 		return

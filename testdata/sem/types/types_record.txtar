@@ -27,8 +27,8 @@ fn spread(u: User, b: Big) -> Summary {
     let badUse = x.nope
     let y = Summary { id: 1, name: "a", nme: "b" } //~ ERROR `Summary` has no field `nme`
     let z = Summary { id: 1, id: 2, name: "a" } //~ ERROR field `id` is given twice
-    let dupAfter = Summary { ..u, id: 1, name: "x", id: 2 } //~ ERROR field `id` is given twice
-    let dupBefore = Summary { id: 1, ..u, id: 2, name: "x" } //~ ERROR field `id` is given twice
+    let dupAfter = Summary { ..u, id: 1, id: 2 } //~ ERROR field `id` is given twice
+    let dupBefore = Summary { id: 1, ..u, id: 2 } //~ ERROR field `id` is given twice
     let w = Summary { id: "s", name: "a" } //~ ERROR expected `Int`, found `String`
     let v = Summary { .."s" } //~ ERROR cannot spread a value of type `String`
     let q = u.id //~ TYPE q : Int
@@ -71,15 +71,15 @@ error[E819]: field `id` is given twice
    |                              ^^^^^
 
 error[E819]: field `id` is given twice
-  --> lib/rec.kg:29:53
+  --> lib/rec.kg:29:42
    |
-29 |     let dupAfter = Summary { ..u, id: 1, name: "x", id: 2 } //~ ERROR field `id` is given twice
-   |                                                     ^^^^^
+29 |     let dupAfter = Summary { ..u, id: 1, id: 2 } //~ ERROR field `id` is given twice
+   |                                          ^^^^^
 
 error[E819]: field `id` is given twice
   --> lib/rec.kg:30:43
    |
-30 |     let dupBefore = Summary { id: 1, ..u, id: 2, name: "x" } //~ ERROR field `id` is given twice
+30 |     let dupBefore = Summary { id: 1, ..u, id: 2 } //~ ERROR field `id` is given twice
    |                                           ^^^^^
 
 error[E400]: expected `Int`, found `String`

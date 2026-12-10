@@ -15123,6 +15123,17 @@
       ]
     },
     {
+      "id": "run/record_spread_overrides",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/record_spread_overrides.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/recursive_adt",
       "kind": "run",
       "group": "types",
@@ -17700,6 +17711,17 @@
       "group": "errors",
       "stage": "run",
       "path": "testdata/run/errors/try_forward_err.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tui_app_node_shapes",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/tui_app_node_shapes.txtar",
       "mode": [
         "vm",
         "native"
@@ -25437,6 +25459,16 @@
       ]
     },
     {
+      "id": "sem/pure_withmut_closure_write",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_withmut_closure_write.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/range_literal_element",
       "kind": "sem",
       "group": "types",
@@ -25472,6 +25504,26 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/record_lit_type_arg_count_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/record_spread_moves_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/record_spread_moves_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/record_spread_overrides_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/record_spread_overrides_err.txtar",
       "mode": [
         "check"
       ]

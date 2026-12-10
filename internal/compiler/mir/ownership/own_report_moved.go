@@ -18,7 +18,11 @@ func (a *owner) reportMoved(n syntax.NodeID, l midir.LocalID, name string) {
 	if at := a.cur.at.get(l); at != 0 && at != n {
 		d = d.WithNote(diag.At(t.File, t.Span(at)), "`"+name+"` is moved here")
 	}
-	a.f.Diags = append(a.f.Diags, d.WithHelp(a.moveHelp(l)))
+	help := a.moveHelp(l)
+	if t.Kind(n) == syntax.Spread {
+		help = "`" + name + "` is also supplied by the spread; name that field in the literal to leave it out of the spread, or clone it"
+	}
+	a.f.Diags = append(a.f.Diags, d.WithHelp(help))
 }
 
 func (a *owner) moveHelp(l midir.LocalID) string {

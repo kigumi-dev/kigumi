@@ -1,0 +1,100 @@
+-- module --
+mir: planned
+-- src --
+type Holder = {
+    pub cells Array[String]
+    pub at Int
+    pub tag Int
+}
+
+pure fn bump(n: Int) -> Int { n + 1 }
+pure fn count(a: Array[String]) -> Int { 0 }
+pure fn grow(a: Array[String]) -> Array[String] { a }
+
+pure fn atFromTag(h: Holder) -> Holder {
+    Holder { ..h, at: bump(h.tag) }
+}
+
+pure fn replaceCells(h: Holder) -> Holder {
+    let next = grow(h.cells)
+    Holder { ..h, cells: next }
+}
+
+pure fn growInPlace(h: Holder) -> Holder {
+    Holder { ..h, cells: grow(h.cells) }
+}
+
+pure fn growBeforeSpread(h: Holder) -> Holder {
+    Holder { cells: grow(h.cells), ..h }
+}
+
+pure fn twice(h: Holder) -> Holder {
+    let first = Holder { ..h, at: 1 }
+    Holder { ..h, at: 2 } //~ ERROR `h.cells` was moved
+}
+
+type Own = resource {
+    pub cells Array[String]
+    pub n Int
+}
+
+fn Own.drop(move self) {}
+
+fn Own.forCopy(move self) -> Own {
+    Own { cells: Array.of("x"), ..self }
+}
+
+fn takeOwn(o: Own) -> Own {
+    Own { ..o, n: 1 } //~ ERROR cannot move `o.cells` out of `Own`
+}
+
+pure fn spreadFirst(h: Holder) -> Holder {
+    Holder { ..h, tag: count(h.cells) } //~ ERROR `h.cells` was moved
+}
+
+pure fn spreadLast(h: Holder) -> Holder {
+    Holder { tag: count(h.cells), ..h } //~ ERROR `h.cells` was moved
+}
+-- expect --
+error[E2197]: `h.cells` was moved; it cannot be used again
+  --> main.kg:30:14
+   |
+30 |     Holder { ..h, at: 2 } //~ ERROR `h.cells` was moved
+   |              ^^^
+   = help: `h.cells` is also supplied by the spread; name that field in the literal to leave it out of the spread, or clone it
+note: `h.cells` is moved here
+  --> main.kg:29:17
+   |
+29 |     let first = Holder { ..h, at: 1 }
+   |                 ^^^^^^^^^^^^^^^^^^^
+
+error[E1021]: cannot move `o.cells` out of `Own`, which defines a custom `drop`; add a `take`-style method that returns `o.cells` instead
+  --> main.kg:45:5
+   |
+45 |     Own { ..o, n: 1 } //~ ERROR cannot move `o.cells` out of `Own`
+   |     ^^^^^^^^^^^^^^^
+
+error[E2197]: `h.cells` was moved; it cannot be used again
+  --> main.kg:49:14
+   |
+49 |     Holder { ..h, tag: count(h.cells) } //~ ERROR `h.cells` was moved
+   |              ^^^
+   = help: `h.cells` is also supplied by the spread; name that field in the literal to leave it out of the spread, or clone it
+note: `h.cells` is moved here
+  --> main.kg:49:24
+   |
+49 |     Holder { ..h, tag: count(h.cells) } //~ ERROR `h.cells` was moved
+   |                        ^^^^^^^^^^^^^
+
+error[E2197]: `h.cells` was moved; it cannot be used again
+  --> main.kg:53:35
+   |
+53 |     Holder { tag: count(h.cells), ..h } //~ ERROR `h.cells` was moved
+   |                                   ^^^
+   = help: `h.cells` is also supplied by the spread; name that field in the literal to leave it out of the spread, or clone it
+note: `h.cells` is moved here
+  --> main.kg:53:19
+   |
+53 |     Holder { tag: count(h.cells), ..h } //~ ERROR `h.cells` was moved
+   |                   ^^^^^^^^^^^^^
+

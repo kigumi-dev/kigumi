@@ -35,6 +35,7 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 		}
 	}
 	fieldRead := make([]syntax.NodeID, len(f.Locals))
+	spreadBase := map[midir.LocalID]midir.LocalID{}
 	cellOf := map[midir.LocalID]midir.LocalID{}
 	copyOf := tempCopies(f)
 	// origin is where a borrowed value was read, for a join temporary whose own copies carry no node.
@@ -45,6 +46,9 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 				defNode[in.Dst] = in.Node
 				if in.Op == midir.OpField {
 					fieldRead[in.Dst] = in.Node
+					if in.Node != 0 && p.R.Tree(f.File).Kind(in.Node) == syntax.Spread {
+						spreadBase[in.Dst] = in.Args[0]
+					}
 				}
 			}
 			propagates := len(in.Args) > 0 && borrowed[in.Args[0]] && !in.Share && f.Locals[in.Dst].Ent == 0
@@ -153,7 +157,10 @@ func checkBorrowedMoves(state *Analyzer, f *midir.Func) {
 				checkAliasedMutArgs(in.Node, in.Args)
 			case midir.OpRecord, midir.OpVariant:
 				for _, a := range in.Args {
-					// A spread's projections were already reported at the spread itself.
+					if base, ok := spreadBase[a]; ok && moveOnly(a) {
+						report(defNode[a], base)
+						continue
+					}
 					if moveOnly(a) && !reported[defNode[a]] {
 						report(in.Node, a)
 					}

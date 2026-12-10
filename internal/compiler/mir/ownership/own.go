@@ -32,7 +32,7 @@ func Analyze(p *Input, f *midir.Func, ghosts []GhostRun) ([]MoveEvent, bool) {
 		return nil, false
 	}
 	a := &owner{p: p, f: f, ghosts: ghosts, pl: pl, tracked: tracked, in: make([]*dstate, len(f.Blocks)),
-		reported: map[syntax.NodeID]bool{}, defNode: map[midir.LocalID]syntax.NodeID{}, thread: mirflow.NewFlagThread(f)}
+		reported: map[syntax.NodeID]bool{}, defNode: map[midir.LocalID]syntax.NodeID{}, spreadAt: map[midir.LocalID]syntax.NodeID{}, thread: mirflow.NewFlagThread(f)}
 	entry := newDstate()
 	for field := range pl.parent {
 		entry.field.set(field, ownValid)
@@ -84,6 +84,9 @@ func (a *owner) transfer(bid midir.BlockID, st *dstate, report bool) *dstate {
 		a.pos = MovePosition{Bid: bid, Idx: i}
 		if in.Op.Yields() {
 			a.defNode[in.Dst] = in.Node
+			if in.Op == midir.OpField && in.Node != 0 && a.p.R.Tree(a.f.File).Kind(in.Node) == syntax.Spread {
+				a.spreadAt[a.pl.canon(in.Dst)] = in.Node
+			}
 		}
 		switch in.Op {
 		case midir.OpDrop:
