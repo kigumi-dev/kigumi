@@ -84,6 +84,7 @@ error[E700]: unused `Int!`
 7 |     let r = bad() //~ ERROR unused `Int!`
   |         ^
   = help: use `?`, `||`, or `_ =`
+  = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E700]: unused `Int!`
   --> lib/unused.kg:33:10
@@ -91,6 +92,7 @@ error[E700]: unused `Int!`
 33 |     let (a, n) = (bad(), 1) //~ ERROR unused `Int!`
    |          ^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E700]: unused `Int!`
   --> lib/unused.kg:37:9
@@ -98,6 +100,7 @@ error[E700]: unused `Int!`
 37 |     let r = bad() //~ ERROR unused `Int!`
    |         ^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E700]: unused `Int!`
   --> lib/unused.kg:46:13
@@ -105,6 +108,7 @@ error[E700]: unused `Int!`
 46 |         let r = bad() //~ ERROR unused `Int!`
    |             ^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E700]: unused `Int!`
   --> lib/unused.kg:63:13
@@ -112,6 +116,7 @@ error[E700]: unused `Int!`
 63 |     let mut r = bad() //~ ERROR unused `Int!`
    |             ^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E700]: unused `Int!`
   --> lib/unused.kg:68:9
@@ -119,4 +124,5 @@ error[E700]: unused `Int!`
 68 |     let _r = bad() //~ ERROR unused `Int!`
    |         ^^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 

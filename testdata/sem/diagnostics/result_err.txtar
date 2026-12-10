@@ -108,6 +108,7 @@ error[E700]: unused `Result[Int, ParseError]`
 46 |     let r = parse("z") //~ ERROR unused `Result[Int, ParseError]`
    |         ^
    = help: use `?`, `||`, or `_ =`
+   = help: a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result
 
 error[E704]: `return` needs a value of type `Error`
   --> lib/res.kg:50:5

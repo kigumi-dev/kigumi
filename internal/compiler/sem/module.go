@@ -80,6 +80,8 @@ type Module struct {
 	ParseFailed bool
 	// Cancel is polled between phases and before each body; true stops the check.
 	Cancel func() bool
+	// SessionCell names the REPL cell functions; a `let` at the top of such a body is a session binding that later cells read.
+	SessionCell func(fn string) bool
 	// LazyBodies names the packages whose bodies are checked only when an eagerly checked body names them.
 	LazyBodies func(path string) bool
 	// OS names the target operating system ("" means a SysV host) for verifying a handler's asm.

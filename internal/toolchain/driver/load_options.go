@@ -78,6 +78,8 @@ type LoadOptions struct {
 	// has one; KIGUMI_PKG_UNITS=off sets it with UnitCheck=false so the whole
 	// module is parsed and checked again.
 	NoSettled bool
+	// SessionCell names the REPL cell functions of the generated entry; their top-level `let` bindings outlive the cell.
+	SessionCell func(fn string) bool
 	// LazyStd checks a std body only when the module names it; Check does so under UnitCheck too.
 	LazyStd bool
 	// PackageCache is the directory holding the index memo, package API artifacts and settled check results; "" turns persistence off.

@@ -30,7 +30,7 @@ func (r *Result) reportUnusedLets() {
 	}
 	for _, id := range r.letBindings {
 		e := &r.Entities[id]
-		if e.Flags&(EfUsed|EfPoison) != 0 || r.unresolvedNames[unresolvedKey{e.File, e.Name}] {
+		if e.Flags&(EfUsed|EfPoison) != 0 || r.unresolvedNames[unresolvedKey{e.File, e.Name}] || r.sessionBinding(id) {
 			continue
 		}
 		if _, _, ok := r.Types.IsResult(e.Type); !ok {
@@ -38,6 +38,10 @@ func (r *Result) reportUnusedLets() {
 		}
 		span := r.Files[e.File].span(e.Node)
 		fix := diag.Fix{Title: "Discard with `_`", Loc: r.loc(e.File, span), NewText: "_"}
-		r.errFix(e.File, e.Node, fix, cUnusedResult, e.Type)
+		if d, ok := r.diagAt(e.File, e.Node, cUnusedResult, e.Type); ok {
+			d.Help = append(d.Help, "a `let` is discarded only by `let _ = ...`; a name such as `_r` still holds the result")
+			d.Fixes = append(d.Fixes, fix)
+			r.emitDiag(e.File, d)
+		}
 	}
 }

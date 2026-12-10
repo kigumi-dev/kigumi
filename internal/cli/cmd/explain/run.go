@@ -2,6 +2,7 @@ package explain
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"kigumi/internal/base/errors"
@@ -9,6 +10,8 @@ import (
 	"kigumi/internal/cli/session"
 	"kigumi/internal/compiler/sem"
 )
+
+var holeText = regexp.MustCompile(`\{([a-z]+)\}`)
 
 func run(io session.IO, opts options) error {
 	switch {
@@ -28,7 +31,7 @@ func run(io session.IO, opts options) error {
 		if c.Num != want && c.Name != name {
 			continue
 		}
-		fmt.Fprintf(io.Out, "%s (%s)\n\n  %s\n", c.Num, c.Name, c.Template)
+		fmt.Fprintf(io.Out, "%s (%s)\n\n  %s\n", c.Num, c.Name, holeText.ReplaceAllString(c.Template, "<$1>"))
 		if c.Help != "" {
 			fmt.Fprintf(io.Out, "\n  help: %s\n", c.Help)
 		}

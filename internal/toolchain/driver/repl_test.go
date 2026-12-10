@@ -230,3 +230,21 @@ func TestReplFallibleLetReadByLaterCell(t *testing.T) {
 		t.Fatalf("a let inside a function body must stay rejected: %+v %v", res, err)
 	}
 }
+
+func TestReplFallibleLetInOneCell(t *testing.T) {
+	r, out, errOut := newTestRepl(t)
+	src := "fn bad() -> Int! {\n    1\n}\nlet r = bad()\nprint \"${r || 0}\"\n"
+	if res, err := r.Eval(src, false); err != nil || res.Status != 0 || out.String() != "1\n" {
+		t.Fatalf("one cell: %+v %v %q\n%s", res, err, out.String(), errOut.String())
+	}
+	res, err := r.Eval("let unread = bad()\n", false)
+	if err != nil || res.Status != 0 {
+		t.Fatalf("a top-level let is a session binding: %+v %v", res, err)
+	}
+	for _, src := range []string{"{\n    let q = bad()\n}\n", "let f = () => {\n    let q = bad()\n}\n"} {
+		res, err := r.Eval(src, false)
+		if err != nil || res.Status == 0 || !strings.Contains(res.Message, "E700") {
+			t.Fatalf("a nested let must stay rejected: %q %+v %v", src, res, err)
+		}
+	}
+}

@@ -126,6 +126,12 @@ func replPatternNames(p syntax.PatternView) []string {
 	return out
 }
 
+const replCellPrefix = "__repl_cell_"
+
+func replCellName(seq int) string { return fmt.Sprintf("%s%d", replCellPrefix, seq) }
+
+func isReplCell(fn string) bool { return strings.HasPrefix(fn, replCellPrefix) }
+
 // replWrapper builds one cell wrapper. out is empty for the first pass; with
 // out set, the wrapper returns the output record and every field in order.
 func replWrapper(decls, cellName string, bindings []ReplBinding, outName string, out []replOutField, body []string, last string, lastResult bool, lastVar string) string {

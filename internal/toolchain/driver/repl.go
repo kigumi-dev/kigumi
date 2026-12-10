@@ -234,14 +234,14 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 		return EvalResult{}, nil
 	}
 
-	cellName := fmt.Sprintf("__repl_cell_%d", r.seq)
+	cellName := replCellName(r.seq)
 	first := replWrapper(declsTry, cellName, r.bindings, "", nil, cell.body, cell.last, false, "__repl_probe")
 	m, res, tree, _, err := r.check(first)
 	if err != nil {
 		return EvalResult{}, err
 	}
 	letEnts, _, _ := generatedCellLocals(m, res, tree, cellName)
-	if res.HasErrors() && !onlySessionLetsUnused(res, tree, letEnts) {
+	if res.HasErrors() {
 		r.setLastStatus(1)
 		return EvalResult{Message: r.renderDiags(res, tree, cell, chunksTry), Status: 1}, nil
 	}
@@ -533,7 +533,7 @@ func (r *Repl) check(src string) (*Module, *sem.Result, *syntax.Tree, *Package, 
 }
 
 func (r *Repl) validate(decls string, cell *replCell, chunks []replDeclChunk) error {
-	probe := fmt.Sprintf("__repl_cell_%d", r.seq)
+	probe := replCellName(r.seq)
 	m, err := r.loadModule(replWrapper(decls, probe, nil, "", nil, nil, "", false, ""))
 	if err != nil {
 		return err
@@ -588,6 +588,7 @@ func (r *Repl) finalize(src, cellName string) (*Module, *sem.Result, *syntax.Tre
 func (r *Repl) loadModule(src string) (*Module, error) {
 	opts := r.load
 	opts.Entry = r.entry
+	opts.SessionCell = isReplCell
 	opts.Compiler.Cwd = r.root
 	opts.Overlay = map[string][]byte{filepath.Join(r.root, r.entry): []byte(src)}
 	return LoadModule(r.root, opts)

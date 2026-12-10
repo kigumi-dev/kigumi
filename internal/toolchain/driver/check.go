@@ -154,6 +154,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	if m.target.Freestanding() {
 		mod.Target = sem.Freestanding
 	}
+	mod.SessionCell = m.opts.SessionCell
 	mod.Arch = m.target.Arch
 	mod.PtrBits = m.target.Layout().PtrBits
 	mod.Align64 = m.target.Layout().ScalarAlign(false, 64)
