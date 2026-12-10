@@ -1,0 +1,149 @@
+-- src --
+import {Shared} from std/alloc
+
+interface Runner {
+    fn run(mut self)
+    fn go(mut self, a: &Int) -> Int
+}
+
+@impl(Runner)
+type H[F: FnMut[fn() -> Void]] = {
+    pub mut k F
+}
+
+fn H[F: FnMut[fn() -> Void]].run(mut self) {
+    self.k()
+}
+
+fn H[F: FnMut[fn() -> Void]].go(mut self, a: &Int) -> Int {
+    let b = *a
+    self.k()
+    b * 100 + *a
+}
+
+type Hold = {
+    pub mut r Runner
+}
+
+fn f(a: &Int, r: &mut Runner) -> Int {
+    let b = *a
+    r.run()
+    b * 100 + *a
+}
+
+fn fh(a: &Int, h: &mut Hold) -> Int {
+    let b = *a
+    h.r.run()
+    b * 100 + *a
+}
+
+fn poke(r: &mut Runner) -> Int {
+    r.run()
+    0
+}
+
+fn add(a: &Int, b: Int) -> Int {
+    *a * 100 + b
+}
+
+fn viaRef() {
+    let mut x = 1
+    let mut h = H { k: () => { x = x + 5 } }
+    let rr: &mut Runner = &mut h
+    print "${f(x, rr)} ${x}"
+}
+
+fn viaGo() {
+    let mut x = 1
+    let mut h = H { k: () => { x = x + 5 } }
+    let rr: &mut Runner = &mut h
+    print "${rr.go(x)} ${x}"
+}
+
+fn viaPoke() {
+    let mut x = 1
+    let mut h = H { k: () => { x = x + 5 } }
+    let rr: &mut Runner = &mut h
+    print "${add(x, poke(rr))} ${x}"
+}
+
+fn viaOwned() {
+    let mut x = 1
+    let mut rr: Runner = H { k: () => { x = x + 5 } }
+    print "${f(x, &mut rr)} ${x}"
+}
+
+fn viaField() {
+    let mut x = 1
+    let mut hold = Hold { r: H { k: () => { x = x + 5 } } }
+    print "${fh(x, &mut hold)} ${x}"
+}
+
+fn viaString() {
+    let mut s = "abcd"
+    let mut h = H { k: () => { s = "${s}efgh" } }
+    let rr: &mut Runner = &mut h
+    print "${fs(s, rr)} ${s}"
+}
+
+fn fsh(a: &Int, sh: &Shared[Runner]) -> Int {
+    let b = *a
+    sh.withMut((r: &mut Runner) => { r.run() })
+    b * 100 + *a
+}
+
+fn viaShared() {
+    let mut x = 1
+    let sh = Shared.new[Runner](H { k: () => { x = x + 5 } })
+    print "${fsh(x, &sh)} ${x}"
+}
+
+fn fs(a: &String, r: &mut Runner) -> Int {
+    let b = a.len().toInt() || 0
+    r.run()
+    b * 100 + (a.len().toInt() || 0)
+}
+
+context hook: Runner
+
+@provides(hook)
+type Env = {
+    pub mut hook Runner
+}
+
+fn poked() {
+    hook.run()
+}
+
+fn fc(a: &Int) -> Int {
+    let b = *a
+    poked()
+    b * 100 + *a
+}
+
+fn viaContext() {
+    let mut x = 1
+    context (Env { hook: H { k: () => { x = x + 5 } } }) {
+        print "${fc(x)} ${x}"
+    }
+}
+
+fn main() {
+    viaRef()
+    viaGo()
+    viaPoke()
+    viaOwned()
+    viaField()
+    viaString()
+    viaShared()
+    viaContext()
+}
+-- stdout --
+101 6
+101 6
+100 6
+101 6
+101 6
+404 abcdefgh
+101 6
+101 6

@@ -107,3 +107,26 @@ func TestInlayHintAndTypeDefinitionCapabilities(t *testing.T) {
 		t.Fatalf("TypeDefinitionProvider = %#v", res.Capabilities.TypeDefinitionProvider)
 	}
 }
+
+// A Copy argument lent to a `&T` parameter without `&` gets the inserted `&`
+// as a hint; an explicit borrow and a by-value argument get none.
+func TestInlayHintInsertedBorrow(t *testing.T) {
+	src := "fn f(a: &Int, b: &Int, c: Int) -> Int {\n    *a + *b + c\n}\n\nfn g(x: Int) -> Int {\n    f(x, &x, x) + f(x + 1, &x, x)\n}\n"
+	s, ctx, doc, _ := openModule(t, src)
+	hints, err := s.InlayHint(ctx, &protocol.InlayHintParams{
+		TextDocument: protocol.TextDocumentIdentifier{URI: doc},
+		Range:        protocol.Range{Start: protocol.Position{}, End: protocol.Position{Line: 99}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []protocol.Position{{Line: 5, Character: 6}, {Line: 5, Character: 20}}
+	if len(hints) != len(want) {
+		t.Fatalf("hints = %+v, want `&` before the first `x` and before `x + 1`", hints)
+	}
+	for i, h := range hints {
+		if label, _ := h.Label.(protocol.String); h.Position != want[i] || string(label) != "&" {
+			t.Fatalf("hint %d = %+v, want `&` at %+v", i, h, want[i])
+		}
+	}
+}

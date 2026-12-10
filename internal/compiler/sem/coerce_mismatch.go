@@ -72,13 +72,17 @@ func (c *checker) mismatch(n syntax.NodeID, want, got TypeID) {
 	if c.closureMismatch(n, cTypeMismatch, want, got) {
 		return
 	}
+	if c.reportMoveOut(n, got, want) {
+		c.vars.poison(want)
+		return
+	}
 	ws, gs := c.mismatchText(want, got)
 	if n == c.wantAliasTarget {
 		if alias, ok := c.r.aliasNameAt(c.wantAliasFile, c.wantAliasNode, want); ok {
 			ws = alias
 		}
 	}
-	c.errAtHelp(n, cmp.Or(usizeHelp(want, got), c.fallThroughHelp(n, want, got)), cTypeMismatch, ws, gs)
+	c.errAtHelp(n, cmp.Or(usizeHelp(want, got), c.fallThroughHelp(n, want, got), c.lendHelp(want, got)), cTypeMismatch, ws, gs)
 	c.vars.poison(got)
 	c.vars.poison(want)
 }

@@ -13,31 +13,33 @@ type Holder = {
 
 fn steal(h: &Holder) -> Res? {
     match h.slot {
-        Some(r) -> Some(r) //~ ERROR expected `Res`, found `&Res`
+        Some(r) -> Some(r) //~ ERROR cannot move `Res` out of a borrow
         None -> None
     }
 }
 
 fn take(h: &Holder) -> Res? {
     let x = h.slot
-    x //~ ERROR expected `Res?`, found `&Res?`
+    x //~ ERROR cannot move `Res?` out of a borrow
 }
 
 fn escape(key: &String) -> fn(String) -> Bool {
     (s: String) => s == key //~ ERROR closure cannot capture the borrow `key`
 }
 -- expect --
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> lib/borrow.kg:15:25
    |
-15 |         Some(r) -> Some(r) //~ ERROR expected `Res`, found `&Res`
+15 |         Some(r) -> Some(r) //~ ERROR cannot move `Res` out of a borrow
    |                         ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 
-error[E400]: expected `Res?`, found `&Res?`
+error[E517]: cannot move `Res?` out of a borrow
   --> lib/borrow.kg:22:5
    |
-22 |     x //~ ERROR expected `Res?`, found `&Res?`
+22 |     x //~ ERROR cannot move `Res?` out of a borrow
    |     ^
+   = help: `Res?` is move-only, so a borrow of it is not copied out; match on the borrow to use its payload through `&`
 
 error[E412]: closure cannot capture the borrow `key`
   --> lib/borrow.kg:26:25

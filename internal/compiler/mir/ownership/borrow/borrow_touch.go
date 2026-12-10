@@ -110,6 +110,7 @@ func (c *borrowCheck) reportHelped(n syntax.NodeID, local midir.LocalID, code, m
 	if n == 0 {
 		return
 	}
+	note, noteMsg = c.lentForCall(n, note, noteMsg)
 	key := reportKey{n, code, local}
 	t := c.p.R.Tree(c.f.File)
 	if at, seen := c.reported[key]; seen {

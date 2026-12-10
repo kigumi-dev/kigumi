@@ -1,0 +1,61 @@
+-- src --
+type Flags = {
+    pub on Bool
+    pub mark Char
+}
+
+fn flag(b: &Bool) -> Bool {
+    b
+}
+
+fn flagStar(b: &Bool) -> Bool {
+    *b
+}
+
+fn flagLet(b: &Bool) -> Bool {
+    let y: Bool = b
+    y
+}
+
+fn negate(b: &mut Bool) -> Bool {
+    let was: Bool = b
+    *b = !was
+    was
+}
+
+fn mark(c: &Char) -> Char {
+    c
+}
+
+fn half(x: &f32) -> f32 {
+    let v: f32 = x
+    v / 2.0
+}
+
+fn wide(x: &i128) -> i128 {
+    x
+}
+
+fn flags(on: &Bool, c: &Char) -> Flags {
+    Flags { on: on, mark: c }
+}
+
+let t = true
+let mut m = false
+let c = 'k'
+let f: f32 = 3.0
+let big: i128 = 170141183460469231731687303715884105727
+let fl = flags(t, c)
+print "${flag(t)} ${flagStar(&t)} ${flagLet(t)} ${negate(&mut m)} ${m}"
+print "${mark(c)} ${half(f)} ${wide(big)} ${fl.on} ${fl.mark}"
+for i in 0..3 {
+    let b: Bool = flag(i > 0)
+    if flag(b) {
+        print "loop ${i}"
+    }
+}
+-- stdout --
+true true true false true
+k 1.5 170141183460469231731687303715884105727 true k
+loop 1
+loop 2

@@ -1,0 +1,107 @@
+-- module --
+mir: planned
+-- src --
+interface Runner {
+    fn run(mut self)
+    fn go(mut self, a: &Int) -> Int
+}
+
+@impl(Runner)
+type H[F: FnMut[fn() -> Void]] = {
+    pub mut k F
+}
+
+fn H[F: FnMut[fn() -> Void]].run(mut self) {
+    self.k()
+}
+
+fn H[F: FnMut[fn() -> Void]].go(mut self, a: &Int) -> Int {
+    let b = *a
+    self.k()
+    b * 100 + *a
+}
+
+type Hold = {
+    pub mut r Runner
+}
+
+fn f(a: &Int, r: &mut Runner) -> Int {
+    let b = *a
+    r.run()
+    b * 100 + *a
+}
+
+fn poke(r: &mut Runner) -> Int {
+    r.run()
+    0
+}
+
+fn add(a: &Int, b: Int) -> Int {
+    *a * 100 + b
+}
+
+fn throughInterface() -> Int {
+    let mut x = 1
+    let mut h = H { k: () => { x = x + 5 } }
+    let rr: &mut Runner = &mut h
+    f(x, rr) + rr.go(x) + add(x, poke(rr)) + x
+}
+
+fn throughField() -> Int {
+    let mut x = 1
+    let mut hold = Hold { r: H { k: () => { x = x + 5 } } }
+    f(x, &mut hold.r) + x
+}
+
+context hook: Runner
+
+@provides(hook)
+type Env = {
+    pub mut hook Runner
+}
+
+fn poked() {
+    hook.run()
+}
+
+fn fc(a: &Int) -> Int {
+    let b = *a
+    poked()
+    b * 100 + *a
+}
+
+fn throughContext() -> Int {
+    let mut x = 1
+    context (Env { hook: H { k: () => { x = x + 5 } } }) {
+        fc(x) + x
+    }
+}
+
+fn lentInPlace() -> Int {
+    let y = 2
+    add(y, 1) + fc2(y)
+}
+
+fn fc2(a: &Int) -> Int {
+    *a
+}
+
+fn explicitStays() -> Int {
+    let mut x = 1
+    let mut h = H { k: () => { x = x + 5 } }
+    let rr: &mut Runner = &mut h
+    f(&x, rr) //~ ERROR `x` is borrowed and cannot be mutated here
+}
+-- expect --
+error[E2198]: `x` is borrowed and cannot be mutated here
+  --> main.kg:90:5
+   |
+90 |     f(&x, rr) //~ ERROR `x` is borrowed and cannot be mutated here
+   |     ^^^^^^^^
+   = help: this call runs a closure that writes `x`; end the borrow before the call
+note: `x` is borrowed here
+  --> main.kg:90:7
+   |
+90 |     f(&x, rr) //~ ERROR `x` is borrowed and cannot be mutated here
+   |       ^^
+

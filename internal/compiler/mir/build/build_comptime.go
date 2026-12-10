@@ -13,6 +13,10 @@ import (
 // placeholder in the enclosing body; the driver evaluates the function in
 // the VM's sandbox and folds the result in with Program.Fold.
 func (b *builder) comptime(e *hir.Expr) midir.LocalID {
+	if cf := b.loweredComptime(e); cf != nil {
+		cf.Owner, cf.Block = b.fn, b.cur
+		return b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "comptime", Index: cf.Slot, Node: e.Node})
+	}
 	inner := e.Args[0]
 	ret := inner.Type
 	if b.r.Types.Kind(ret) == sem.KUntyped {
@@ -64,4 +68,17 @@ func (b *builder) comptime(e *hir.Expr) midir.LocalID {
 		Consts: consts,
 	})
 	return dst
+}
+
+// loweredComptime is the function a body lowered again already lowered this block to; it must not run twice.
+func (b *builder) loweredComptime(e *hir.Expr) *mir.ComptimeFunc {
+	if !b.p.relowering {
+		return nil
+	}
+	for _, cf := range b.p.Comptime {
+		if cf.Site.File == b.fn.File && cf.Site.Node == e.Node && cf.Site.Fn == b.fn.Ent {
+			return cf
+		}
+	}
+	return nil
 }

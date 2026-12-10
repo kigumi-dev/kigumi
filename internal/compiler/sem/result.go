@@ -227,6 +227,7 @@ type Result struct {
 	boxedParams               map[EntityID]bool
 	boxedForwards             []boxedForward
 	lendSites                 map[lendSite]lendSite
+	insertedBorrows           map[lendSite]lentCall
 	boxedLends                map[lendSite]bool
 	recoverable               recoverableProfile
 	pendingLends              []lendSite

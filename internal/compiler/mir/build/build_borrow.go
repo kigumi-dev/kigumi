@@ -20,6 +20,9 @@ func baseLocal(e *hir.Expr) (*hir.Expr, bool) {
 }
 
 func (b *builder) borrowExpr(e *hir.Expr, n syntax.NodeID, t sem.TypeID) midir.LocalID {
+	if _, inserted := b.r.CopiedArg(b.fn.File, e.Node); inserted && !e.Mut {
+		b.p.noteLent(b.fn, e.Node)
+	}
 	if ref, ok := b.derefBorrow(e, n, t); ok {
 		return ref
 	}

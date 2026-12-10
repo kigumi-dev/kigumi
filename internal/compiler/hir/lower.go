@@ -11,16 +11,21 @@ type lowerer struct {
 	f    sem.FileID
 	t    *syntax.Tree
 	info *sem.FileInfo
+	// copied lists the arguments lent in place that keep the temporary copy instead; closures collects closure bodies.
+	copied   map[syntax.NodeID]bool
+	closures map[sem.EntityID]*Func
 }
 
 // Lower turns a checked function, implicit main or test into HIR, or nil
 // when the function has no body.
-func Lower(r *sem.Result, ent sem.EntityID) *Func {
+func Lower(r *sem.Result, ent sem.EntityID) *Func { return lower(r, ent, nil, nil) }
+
+func lower(r *sem.Result, ent sem.EntityID, copied map[syntax.NodeID]bool, closures map[sem.EntityID]*Func) *Func {
 	if !Lowerable(r, ent) {
 		return nil
 	}
 	e := r.Entity(ent)
-	l := &lowerer{r: r, f: e.File, t: r.Tree(e.File)}
+	l := &lowerer{r: r, f: e.File, t: r.Tree(e.File), copied: copied, closures: closures}
 	l.info = r.File(l.t)
 	out := &Func{Ent: ent, File: e.File, Name: r.Packages[e.Pkg].Path + "." + e.Name}
 	failing := r.Types.Result(sem.TyUnit, r.Types.Iface(r.Types.ErrorEnt(), nil))
@@ -102,6 +107,9 @@ func (l *lowerer) closure(ent sem.EntityID, body syntax.NodeID) *Func {
 		out.Params = append(out.Params, l.decl(p))
 	}
 	out.Body = l.expr(body)
+	if l.closures != nil {
+		l.closures[ent] = out
+	}
 	return out
 }
 

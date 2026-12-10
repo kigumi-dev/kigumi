@@ -20,23 +20,23 @@ fn me(c: &Cell) -> &Cell {
 }
 
 fn refFieldIfLet['a](h: H['a], y: Res) -> Res {
-    if let Some(r) = h.r.o { r } else { y } //~ ERROR expected `Res`, found `&Res`
+    if let Some(r) = h.r.o { r } else { y } //~ ERROR cannot move `Res` out of a borrow
 }
 
 fn refCallMatch(c: &Cell, y: Res) -> Res {
     match me(c).o {
-        Some(r) -> r //~ ERROR expected `Res`, found `&Res`
+        Some(r) -> r //~ ERROR cannot move `Res` out of a borrow
         None -> y
     }
 }
 
 fn refFieldIs['a](h: H['a], y: Res) -> Res {
-    if h.r.o is Some(r) { r } else { y } //~ ERROR expected `Res`, found `&Res`
+    if h.r.o is Some(r) { r } else { y } //~ ERROR cannot move `Res` out of a borrow
 }
 
 fn ctxKeyMatch(y: Res) -> Res {
     match k.o {
-        Some(r) -> r //~ ERROR expected `Res`, found `&Res`
+        Some(r) -> r //~ ERROR cannot move `Res` out of a borrow
         None -> y
     }
 }
@@ -52,27 +52,31 @@ fn refCallRead(c: &Cell) -> Int {
     }
 }
 -- expect --
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> main/main.kg:22:30
    |
-22 |     if let Some(r) = h.r.o { r } else { y } //~ ERROR expected `Res`, found `&Res`
+22 |     if let Some(r) = h.r.o { r } else { y } //~ ERROR cannot move `Res` out of a borrow
    |                              ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> main/main.kg:27:20
    |
-27 |         Some(r) -> r //~ ERROR expected `Res`, found `&Res`
+27 |         Some(r) -> r //~ ERROR cannot move `Res` out of a borrow
    |                    ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> main/main.kg:33:27
    |
-33 |     if h.r.o is Some(r) { r } else { y } //~ ERROR expected `Res`, found `&Res`
+33 |     if h.r.o is Some(r) { r } else { y } //~ ERROR cannot move `Res` out of a borrow
    |                           ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> main/main.kg:38:20
    |
-38 |         Some(r) -> r //~ ERROR expected `Res`, found `&Res`
+38 |         Some(r) -> r //~ ERROR cannot move `Res` out of a borrow
    |                    ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 

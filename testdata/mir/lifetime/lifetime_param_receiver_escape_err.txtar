@@ -34,4 +34,5 @@ error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an elem
   |
 9 |     let xs = Array.of(r)
   |              ^^^^^^^^^^
+  = help: the element is a borrow of the Copy `Bytes`; an element type of `Bytes` (as in `Array.of[Bytes](..)`) copies the value in instead
 

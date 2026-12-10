@@ -1,0 +1,99 @@
+-- src --
+type P = {
+    pub n Int
+    pub name String
+}
+
+type Row = {
+    pub p P
+    pub tag String
+    pub count Int
+}
+
+type Shape = Circle(Int) | Square(Int)
+
+fn plus(v: Int) -> Int {
+    v + 1
+}
+
+fn shout(s: String) -> String {
+    "${s}!"
+}
+
+fn int(r: &Int) -> Int {
+    r
+}
+
+fn text(r: &String) -> String {
+    r
+}
+
+fn record(r: &P) -> P {
+    r
+}
+
+fn maybe(r: &Int) -> Int? {
+    r
+}
+
+fn row(p: &P, tag: &String, count: &Int) -> Row {
+    Row { p: p, tag: tag, count: count }
+}
+
+fn names(a: &String, b: &String) -> Array[String] {
+    Array.of[String](a, b, "c")
+}
+
+fn area(s: &Shape) -> Int {
+    match s {
+        Circle(r) -> r * 3
+        Square(w) -> w * w
+    }
+}
+
+fn kind(n: &Int) -> String {
+    match n {
+        0 -> "zero"
+        _ -> "some"
+    }
+}
+
+fn reads(r: &Int, s: &String, flag: &Bool, m: &mut Int) -> String {
+    let a: Int = r
+    let b: String = s
+    let mut c = 0
+    c = r
+    let d: Int = m
+    if flag {
+        c += 10
+    }
+    "${a} ${b} ${c} ${d} ${plus(r)} ${shout(s)} ${r} ${s}"
+}
+
+let p = P { n: 2, name: "two" }
+let s = "str"
+let mut total = 0
+for i in 0..3 {
+    let q = record(p)
+    let t = text(&s)
+    let r = row(q, t, i)
+    total += int(r.count) + r.p.n
+    print "${r.tag} ${r.p.name}"
+}
+print "total ${total}"
+print "${names(s, &p.name).len()} ${names(s, p.name)[1]}"
+print "${maybe(total) || 0} ${area(Circle(2))} ${area(&Square(3))} ${kind(total)}"
+let flag = true
+let mut m = 4
+print reads(total, s, flag, &mut m)
+let explicitCopy = *(&p.n)
+print "${explicitCopy}"
+-- stdout --
+str two
+str two
+str two
+total 9
+3 two
+9 6 9 some
+9 str 19 4 10 str! 9 str
+2

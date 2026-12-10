@@ -1,0 +1,44 @@
+-- src --
+fn sum(x: Int) -> Int {
+    x
+}
+
+fn compound(r: &Int) -> Int {
+    let mut y = 10
+    y += r
+    y -= r
+    y += r
+    y *= r
+    y
+}
+
+fn floats(d: &f64) -> f64 {
+    let mut w = 1.5
+    w += d
+    w -= d
+    w *= d
+    w
+}
+
+fn compare(r: &Int, b: &Bool, c: &Char, d: &f64) -> Bool {
+    r < 5 && r == 3 && 4 > r && c == 'q' && d > 1.0 && !b && y(r) == 3
+}
+
+fn y(r: &Int) -> Int {
+    sum(r) * r / r
+}
+
+fn viaMut(r: &mut Int) -> Int {
+    let mut t = 1
+    t += r
+    t
+}
+
+let x = 3
+let t = true
+let q = 'q'
+let d = 2.5
+let mut m = 4
+print "${compound(&x)} ${floats(&d)} ${compare(&x, &t, &q, &d)} ${viaMut(&mut m)} ${y(&x)}"
+-- stdout --
+39 3.75 false 5 3

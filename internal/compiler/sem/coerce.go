@@ -86,7 +86,7 @@ func (c *checker) coerceSteps(n syntax.NodeID, got, want TypeID) ([]CoStep, bool
 		}
 		return steps, ok
 	}
-	if w := tt.Node(want); w.Kind == KRef && w.Flags&flagMut == 0 && tt.Kind(got) != KRef && c.r.isCopy(got) && c.vars.unifiable(got, w.Elem) {
+	if w := tt.Node(want); w.Kind == KRef && w.Flags&flagMut == 0 && tt.Kind(got) != KRef && c.copyNow(got) && c.vars.unifiable(got, w.Elem) {
 		c.vars.unify(got, w.Elem)
 		return []CoStep{{CoBorrow, want}}, true
 	}
@@ -107,6 +107,9 @@ func (c *checker) coerceSteps(n syntax.NodeID, got, want TypeID) ([]CoStep, bool
 			c.edge(EffectEdge{Kind: EdgeAlloc, Type: want, From: got, Node: n})
 			return []CoStep{{CoExistential, want}}, true
 		}
+	}
+	if steps, ok := c.copyOutSteps(n, got, want); ok {
+		return steps, true
 	}
 	if tt.Kind(want) == KFn {
 		return c.coerceToFn(n, got, want)

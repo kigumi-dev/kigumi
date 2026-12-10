@@ -38,6 +38,8 @@ func (b *builder) coerce(co hir.Coercion, n syntax.NodeID, v midir.LocalID) midi
 			v = b.emit(midir.Inst{Op: midir.OpLendBox, Dst: b.temp(s.To), Type: b.r.Types.Node(co.CoFrom).Elem, Args: []midir.LocalID{v}, Node: n})
 		case sem.CoCFnPtr:
 			v = b.emit(midir.Inst{Op: midir.OpCFnPtr, Dst: b.temp(s.To), Ent: co.CoEnt, Type: s.To, Node: n})
+		case sem.CoLendPlace, sem.CoCopyOut:
+			panic(fmt.Sprintf("mir: %s: coercion %d reached MIR; HIR lowers it to a Borrow or Deref", b.fn.Name, s.Kind))
 		}
 	}
 	return v

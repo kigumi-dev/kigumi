@@ -8,6 +8,17 @@ import (
 )
 
 func (p *lowering) build(hf *hir.Func) *midir.Func {
+	b := p.lowerBody(hf)
+	f := b.fn
+	p.Funcs = append(p.Funcs, f)
+	p.ByEnt[hf.Ent] = f
+	p.top[f] = p.cur
+	b.finishBody()
+	p.checkBorrowsOf(f)
+	return f
+}
+
+func (p *lowering) lowerBody(hf *hir.Func) *builder {
 	f := &midir.Func{Name: p.FuncName(hf.Ent), Ent: hf.Ent, File: hf.File, Ret: hf.Ret, Async: ownquery.IsAsyncBody(p.R, hf.Ent)}
 	b := &builder{p: p, r: p.R, fn: f, locals: map[sem.EntityID]midir.LocalID{}, shared: map[midir.LocalID]bool{}, unowned: map[midir.LocalID]bool{}, ret: hf.Ret}
 	b.newBlock()
@@ -83,13 +94,12 @@ func (p *lowering) build(hf *hir.Func) *midir.Func {
 		b.exitScope()
 		b.returnValue(v)
 	}
-	p.Funcs = append(p.Funcs, f)
-	p.ByEnt[hf.Ent] = f
-	p.top[f] = p.cur
+	return b
+}
+
+func (b *builder) finishBody() {
 	b.lowerGhosts()
-	b.ghostRuns.hoistRefReleases(p.input, f)
-	analyzeOwnership(p.input, f, &b.ghostRuns, p.noteMoves)
-	b.ghostRuns.drop(f)
-	p.checkBorrowsOf(f)
-	return f
+	b.ghostRuns.hoistRefReleases(b.p.input, b.fn)
+	analyzeOwnership(b.p.input, b.fn, &b.ghostRuns, b.p.noteMoves)
+	b.ghostRuns.drop(b.fn)
 }

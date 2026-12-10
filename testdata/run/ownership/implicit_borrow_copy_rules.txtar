@@ -1,0 +1,93 @@
+-- src --
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+type LP = Pt
+
+type Outer = {
+    pub mut inner Pt
+}
+
+type LO = Outer
+
+type In = {
+    pub mut v Int
+}
+
+type R7 = {
+    pub mut i In
+    pub mut s String
+}
+
+fn R7.m(mut self, o: &R7) -> Int {
+    self.i.v = 9
+    o.i.v
+}
+
+fn addP(a: &Pt, b: Int) -> Int {
+    a.x + b
+}
+
+fn addO(a: &Outer, b: Int) -> Int {
+    a.inner.x + b
+}
+
+fn incP(r: &mut LP) -> Int {
+    r.value.x = r.value.x + 10
+    r.value.x
+}
+
+fn pokeLO(r: &mut LO) -> Int {
+    r.value.inner.x = r.value.inner.x + 10
+    r.value.inner.x
+}
+
+fn throughMutP(r: &mut LP) -> Int {
+    addP(r.value, incP(r))
+}
+
+fn throughMutO(r: &mut LO) -> Int {
+    addO(r.value, pokeLO(r))
+}
+
+fn add(a: &Int, b: Int) -> Int {
+    *a + b
+}
+
+fn inc(r: &mut Int) -> Int {
+    *r = *r + 10
+    *r
+}
+
+const D: Int = comptime {
+    let mut y = 2
+    add(y, inc(&mut y))
+}
+
+fn forty() -> Int {
+    let c = comptime { 40 }
+    let mut y = 1
+    add(y, inc(&mut y)) + c
+}
+
+fn main() {
+    let mut lp = LP(Pt { x: 1, y: 2 })
+    let mut lo = LO(Outer { inner: Pt { x: 1, y: 2 } })
+    print "through &mut ${throughMutP(&mut lp)} ${lp.value.x} ${throughMutO(&mut lo)} ${lo.value.inner.x}"
+    let mut a = R7 { i: In { v: 1 }, s: "x" }
+    let t = a
+    let named = a.m(&t)
+    let mut b = R7 { i: In { v: 1 }, s: "x" }
+    print "receiver named ${named} implicit ${b.m(b)}"
+    let c = comptime {
+        let mut x = 1
+        add(x, inc(&mut x))
+    }
+    print "comptime ${c} const ${D} relowered ${forty()}"
+}
+-- stdout --
+through &mut 12 11 12 11
+receiver named 1 implicit 9
+comptime 12 const 14 relowered 52

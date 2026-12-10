@@ -1,0 +1,265 @@
+-- module --
+mir: planned
+-- src --
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {}
+
+type P = { pub x Int, pub y Int }
+
+fn both(a: &Int, b: &mut Int) {
+    *b = *a
+}
+
+fn bothText(a: &String, b: &mut String) {
+    *b = "q"
+}
+
+fn mutFirst(b: &mut Int, a: &Int) {
+    *b = *a
+}
+
+fn take(r: Res) -> Int {
+    r.id
+}
+
+fn yOf(p: &P) -> &Int {
+    &p.y
+}
+
+async fn textLen(s: &String) -> usize {
+    s.len()
+}
+
+fn asyncValueKeepsCopy() -> Int {
+    let mut s = "a"
+    let f = textLen
+    let fut = f(s)
+    s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+    1
+}
+
+fn copiedNotLent() {
+    let mut x = 1
+    both(x, &mut x)
+    let mut s = "a"
+    bothText(s, &mut s) //~ ERROR `s` is borrowed and cannot be mutated here
+}
+
+fn idRef(a: &Int) -> &Int {
+    a
+}
+
+fn keptPastCall() -> Int {
+    let mut x = 5
+    let r = idRef(x)
+    x = 6 //~ ERROR `x` is borrowed and cannot be mutated here //~ ERROR `x` is borrowed and cannot be moved or dropped here
+    *r
+}
+
+fn wait[F: FnMut[fn() -> Void]](a: &Int, mut k: F) -> Int {
+    k()
+    *a
+}
+
+type W = {
+    pub mut n Int
+}
+
+fn fieldWrittenByClosure() -> Int {
+    let mut w = W { n: 1 }
+    wait(w.n, () => { w.n = 9 }) //~ ERROR `w` is borrowed and cannot be mutated here
+}
+
+type Gauge = {
+    pub n Int
+}
+
+fn Gauge.copyInto(self, a: &Int, b: &mut Int) {
+    *b = *a + self.n
+}
+
+fn callForms() {
+    let g = Gauge { n: 1 }
+    let mut x = 1
+    g.copyInto(x, &mut x)
+    let f = both
+    f(x, &mut x)
+    x |> both(&mut x)
+}
+
+fn explicitConflict() {
+    let mut x = 1
+    both(&x, &mut x) //~ ERROR `x` is borrowed and cannot be mutated here
+}
+
+fn exclusiveFirst() {
+    let mut x = 1
+    mutFirst(&mut x, x) //~ ERROR `x` is exclusively borrowed and cannot be used here
+}
+
+fn moveThenUse() -> Int {
+    let r = Res { id: 1 }
+    let n = take(r)
+    n + r.id //~ ERROR `r` was moved
+}
+
+fn keptTemporary() -> Int {
+    let y = yOf(P { x: 1, y: 2 }) //~ ERROR `y` keeps a borrow of a temporary
+    y + 0
+}
+
+fn keptPlace() -> Int {
+    let p = P { x: 1, y: 2 }
+    let y = yOf(p)
+    y + 0
+}
+
+fn asyncKeepsCopy() -> Int {
+    let mut s = "a"
+    let f = textLen(s)
+    s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+    1
+}
+
+fn arrayOfBorrows(r: &Int) -> Int {
+    let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
+    a[0] + a[1]
+}
+-- expect --
+error[E2198]: `s` is borrowed and cannot be mutated here
+  --> main.kg:37:5
+   |
+37 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+   |     ^
+   = help: `fut` keeps this borrow until its scope ends, since dropping it may run code; move `fut` into a block or pass it to a consuming call
+note: `s` is borrowed here: the call to `f` takes it by `&`
+  --> main.kg:36:17
+   |
+36 |     let fut = f(s)
+   |                 ^
+
+error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+  --> main.kg:37:5
+   |
+37 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+   |     ^
+
+error[E2198]: `s` is borrowed and cannot be mutated here
+  --> main.kg:45:17
+   |
+45 |     bothText(s, &mut s) //~ ERROR `s` is borrowed and cannot be mutated here
+   |                 ^^^^^^
+   = help: end the borrow first or use a copy
+note: `s` is borrowed for the call to `bothText`
+  --> main.kg:45:5
+   |
+45 |     bothText(s, &mut s) //~ ERROR `s` is borrowed and cannot be mutated here
+   |     ^^^^^^^^^^^^^^^^^^
+
+error[E2198]: `x` is borrowed and cannot be mutated here
+  --> main.kg:55:5
+   |
+55 |     x = 6 //~ ERROR `x` is borrowed and cannot be mutated here //~ ERROR `x` is borrowed and cannot be moved or dropped here
+   |     ^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here: the call to `idRef` takes it by `&`
+  --> main.kg:54:19
+   |
+54 |     let r = idRef(x)
+   |                   ^
+
+error[move-while-borrowed]: `x` is borrowed and cannot be moved or dropped here
+  --> main.kg:55:5
+   |
+55 |     x = 6 //~ ERROR `x` is borrowed and cannot be mutated here //~ ERROR `x` is borrowed and cannot be moved or dropped here
+   |     ^
+
+error[E2198]: `w` is borrowed and cannot be mutated here
+  --> main.kg:70:5
+   |
+70 |     wait(w.n, () => { w.n = 9 }) //~ ERROR `w` is borrowed and cannot be mutated here
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: this call runs a closure that writes `w`; end the borrow before the call
+note: `w` is borrowed here: the call to `wait` takes it by `&`
+  --> main.kg:70:10
+   |
+70 |     wait(w.n, () => { w.n = 9 }) //~ ERROR `w` is borrowed and cannot be mutated here
+   |          ^^^
+
+error[E2198]: `x` is borrowed and cannot be mutated here
+  --> main.kg:92:14
+   |
+92 |     both(&x, &mut x) //~ ERROR `x` is borrowed and cannot be mutated here
+   |              ^^^^^^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here
+  --> main.kg:92:10
+   |
+92 |     both(&x, &mut x) //~ ERROR `x` is borrowed and cannot be mutated here
+   |          ^^
+
+error[E2198]: `x` is exclusively borrowed and cannot be used here
+  --> main.kg:97:22
+   |
+97 |     mutFirst(&mut x, x) //~ ERROR `x` is exclusively borrowed and cannot be used here
+   |                      ^
+   = help: end the borrow first or use a copy
+note: `x` is borrowed here
+  --> main.kg:97:14
+   |
+97 |     mutFirst(&mut x, x) //~ ERROR `x` is exclusively borrowed and cannot be used here
+   |              ^^^^^^
+
+error[E2197]: `r` was moved; it cannot be used again
+   --> main.kg:103:9
+    |
+103 |     n + r.id //~ ERROR `r` was moved
+    |         ^^^^
+    = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `r` is moved here
+   --> main.kg:102:18
+    |
+102 |     let n = take(r)
+    |                  ^
+
+error[E2235]: `y` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
+   --> main.kg:107:9
+    |
+107 |     let y = yOf(P { x: 1, y: 2 }) //~ ERROR `y` keeps a borrow of a temporary
+    |         ^
+
+error[E2198]: `s` is borrowed and cannot be mutated here
+   --> main.kg:120:5
+    |
+120 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+    |     ^
+    = help: `f` keeps this borrow until its scope ends, since dropping it may run code; move `f` into a block or pass it to a consuming call
+note: `s` is borrowed here: the call to `textLen` takes it by `&`
+   --> main.kg:119:21
+    |
+119 |     let f = textLen(s)
+    |                     ^
+
+error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+   --> main.kg:120:5
+    |
+120 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
+    |     ^
+
+error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+   --> main.kg:125:13
+    |
+125 |     let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
+    |             ^^^^^^^^^^^^^
+    = help: the element is a borrow of the Copy `Int`; an element type of `Int` (as in `Array.of[Int](..)`) copies the value in instead
+
+error[E1581]: a borrow cannot go in element 1, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+   --> main.kg:125:13
+    |
+125 |     let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
+    |             ^^^^^^^^^^^^^
+    = help: the element is a borrow of the Copy `Int`; an element type of `Int` (as in `Array.of[Int](..)`) copies the value in instead
+

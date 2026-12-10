@@ -142,4 +142,5 @@ error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an elem
    |
 35 |     let xs = Array.of(r)
    |              ^^^^^^^^^^
+   = help: the element is a borrow of the Copy `Buf`; an element type of `Buf` (as in `Array.of[Buf](..)`) copies the value in instead
 

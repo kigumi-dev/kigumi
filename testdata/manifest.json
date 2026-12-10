@@ -12116,6 +12116,83 @@
       ]
     },
     {
+      "id": "run/implicit_borrow_calls",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_borrow_calls.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_borrow_copy_fallback",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_borrow_copy_fallback.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_borrow_copy_rules",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_borrow_copy_rules.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_borrow_soft_lend",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_borrow_soft_lend.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_copy_out",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_copy_out.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_copy_out_operators",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_copy_out_operators.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/implicit_copy_out_scalars",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/implicit_copy_out_scalars.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/import_rename",
       "kind": "run",
       "group": "modules",
@@ -23441,6 +23518,76 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/impl_derive_declaration_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_conflict_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_borrow_conflict_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_copy_fallback",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_borrow_copy_fallback.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_copy_rules",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_borrow_copy_rules.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/implicit_borrow_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_ok",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_borrow_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_borrow_soft_lend",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_borrow_soft_lend.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/implicit_copy_out_operators",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/implicit_copy_out_operators.txtar",
       "mode": [
         "check"
       ]

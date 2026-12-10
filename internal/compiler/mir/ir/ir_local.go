@@ -20,3 +20,7 @@ type Local struct {
 	// one holding a resource is released at that expression's end.
 	FullExpr int32
 }
+
+// Immortal reports Void and Bool, the runtime's immortal singletons: a value of either owns no count, so it is never
+// a reference anyone still owns.
+func Immortal(t sem.TypeID) bool { return t == sem.TyUnit || t == sem.TyBool }

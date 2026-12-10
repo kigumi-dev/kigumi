@@ -82,6 +82,9 @@ func (c *checker) condLeaf(n syntax.NodeID) TypeID {
 	if t == TyBool || t == TyPoison {
 		return t
 	}
+	if c.r.Types.Kind(t) == KRef && c.vars.resolve(c.r.Types.Node(t).Elem) == TyBool {
+		return c.coerce(n, t, TyBool)
+	}
 	if c.isMethodValue(n) {
 		c.mismatch(n, TyBool, t)
 		return TyPoison

@@ -69,4 +69,5 @@ error[E400]: expected `&mut _`, found `Int`
    |
 24 |     p.flag("n", n)
    |                 ^
+   = help: a `&mut` borrow is never inserted, since the write must be visible; lend it with `&mut`
 

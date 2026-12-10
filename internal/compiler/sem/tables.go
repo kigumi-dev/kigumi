@@ -86,6 +86,10 @@ const (
 	CoCFnPtr
 	// CoLendExistential views a `&T` as a `&Interface` without copying or owning the value.
 	CoLendExistential
+	// CoLendPlace lends a Copy argument's own place to a `&T` parameter, as `&place` would.
+	CoLendPlace
+	// CoCopyOut copies a Copy referent out of a `&T` or `&mut T` where `T` is wanted, as `*r` would.
+	CoCopyOut
 )
 
 type CoStep struct {

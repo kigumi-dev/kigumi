@@ -34,6 +34,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 		kind = CallAssoc
 	}
 	c.deflt.recv = recv
+	c.callRecv = callRecv{recvBase, info.Recv}
 	c.markAtomicPlace(fn, args)
 	ret, plan := c.checkArgs(n, name, sig, args, inst, want, info.Params, info.Body != 0, async)
 	c.deflt.recv = 0
@@ -97,6 +98,8 @@ func protoSubject(recv TypeID, inst []TypeID) TypeID {
 func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syntax.NodeID, inst []TypeID, want TypeID, declParams []EntityID, selfVerified, async bool) (TypeID, *CallPlan) {
 	tt := c.r.Types
 	sn := tt.Node(sig)
+	recv := c.callRecv
+	c.callRecv = callRecv{}
 	params := sn.Args
 	cVariadic := sn.Flags&fnCVariadic != 0
 	variadic := sn.Flags&fnVariadic != 0
@@ -184,6 +187,7 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 			}
 		}
 	}
+	c.lendArgPlaces(n, args, async || tt.isFuture(c.vars.resolve(sn.Elem)), recv)
 	c.checkMutAliasArgs(args)
 	c.rejectTwiceLent(args)
 	c.noteMutBorrowSites(args, declParams)

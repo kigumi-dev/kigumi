@@ -1,0 +1,113 @@
+-- src --
+type P = {
+    pub mut a Int
+    pub mut b Int
+}
+
+fn P.setA(mut self, v: &Int) {
+    self.a = 0
+    self.b = *v
+}
+
+fn P.merge(mut self, o: &P) {
+    self.a = self.a + o.b
+    self.b = 0
+}
+
+type Bag = {
+    pub mut n Int
+    pub mut xs Array[Int]
+}
+
+fn Bag.put(mut self, v: &Int) {
+    self.n = self.n + *v
+    self.xs.push(*v)
+}
+
+fn both(a: &Int, b: &mut Int) {
+    *b = *a + 10
+}
+
+fn g[F: FnMut[fn() -> Int]](a: &Int, mut k: F) -> Int {
+    *a + k()
+}
+
+fn f[F: FnMut[fn() -> Void]](a: &Int, mut k: F) -> Int {
+    let b = *a
+    k()
+    b * 100 + *a
+}
+
+type W = {
+    pub mut n Int
+}
+
+
+let mut p = P { a: 1, b: 2 }
+p.setA(p.a)
+print "setA ${p.a} ${p.b}"
+let mut q = P { a: 1, b: 2 }
+q.merge(q)
+print "merge ${q.a} ${q.b}"
+let mut bag = Bag { n: 1, xs: Array.of(5) }
+bag.put(bag.n)
+bag.put(bag.xs[0])
+print "put ${bag.n} ${bag.xs.len()}"
+let mut x = 1
+both(x, &mut x)
+print "both ${x}"
+let mut y = 3
+print "g ${g(y, () => { y += 1; y })}"
+let mut z = 1
+print "f ${f(z, () => { z = 5 })} ${z}"
+let mut v = 4
+let c = () => { f(v, () => { v = 7 }) }
+print "c ${c()} ${v}"
+let mut u = 6
+let r = &u
+print "deref ${f(*r, () => { u = 5 })} ${u}"
+fn pick() -> fn(&Int, &mut Int) -> Void {
+    both
+}
+
+fn inc(r: &mut Int) -> Int {
+    *r += 1
+    *r
+}
+
+fn add(a: &Int, b: Int) -> Int {
+    *a * 10 + b
+}
+
+type Gauge = {
+    pub n Int
+}
+
+fn Gauge.copyInto(self, a: &Int, b: &mut Int) {
+    *b = *a + self.n
+}
+
+let mut k1 = 1
+pick()(k1, &mut k1)
+let fv = both
+fv(k1, &mut k1)
+k1 |> both(&mut k1)
+Gauge { n: 100 }.copyInto(k1, &mut k1)
+print "forms ${k1}"
+let mut k2 = 2
+print "inc ${add(k2, inc(&mut k2))} ${k2}"
+let mut k3 = 3
+let bump = () => { k3 = 30 }
+print "value ${f(k3, bump)} ${k3}"
+-- stdout --
+setA 0 1
+merge 3 0
+put 7 3
+both 11
+g 7
+f 101 5
+c 404 7
+deref 606 5
+forms 131
+inc 23 3
+value 303 30

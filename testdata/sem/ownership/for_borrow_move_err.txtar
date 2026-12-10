@@ -15,13 +15,14 @@ fn consume(x: Res) -> Int {
 // testdata/mir/for_borrow_move_err.txtar.
 fn drain(xs: &Array[Res]) {
     for x in xs {
-        _ = consume(x) //~ ERROR expected `Res`, found `&Res`
+        _ = consume(x) //~ ERROR cannot move `Res` out of a borrow
     }
 }
 -- expect --
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> lib/fb.kg:17:21
    |
-17 |         _ = consume(x) //~ ERROR expected `Res`, found `&Res`
+17 |         _ = consume(x) //~ ERROR cannot move `Res` out of a borrow
    |                     ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 

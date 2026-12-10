@@ -1,0 +1,76 @@
+-- module --
+mir: planned
+-- src --
+type P = {
+    pub mut a Int
+    pub mut b Int
+}
+
+fn P.setA(mut self, v: &Int) {
+    self.a = 0
+    self.b = *v
+}
+
+fn P.merge(mut self, o: &P) {
+    self.a = self.a + o.b
+    self.b = 0
+}
+
+fn both(a: &Int, b: &mut Int) {
+    *b = *a + 10
+}
+
+fn inc(r: &mut Int) -> Int {
+    *r += 1
+    *r
+}
+
+fn add(a: &Int, b: Int) -> Int {
+    *a * 10 + b
+}
+
+fn g[F: FnMut[fn() -> Int]](a: &Int, mut k: F) -> Int {
+    *a + k()
+}
+
+fn f[F: FnMut[fn() -> Void]](a: &Int, mut k: F) -> Int {
+    let b = *a
+    k()
+    b * 100 + *a
+}
+
+fn pick() -> fn(&Int, &mut Int) -> Void {
+    both
+}
+
+fn receiver() -> Int {
+    let mut p = P { a: 1, b: 2 }
+    p.setA(p.a)
+    p.merge(p)
+    p.a + p.b
+}
+
+fn mutArgument() -> Int {
+    let mut x = 1
+    both(x, &mut x)
+    pick()(x, &mut x)
+    x |> both(&mut x)
+    add(x, inc(&mut x))
+}
+
+fn closures() -> Int {
+    let mut y = 3
+    let a = g(y, () => {
+        y += 1
+        y
+    })
+    let mut z = 1
+    let bump = () => { z = 30 }
+    let b = f(z, bump)
+    let mut v = 4
+    let c = () => { f(v, () => { v = 7 }) }
+    let mut u = 6
+    let r = &u
+    a + b + c() + f(*r, () => { u = 5 })
+}
+-- expect --

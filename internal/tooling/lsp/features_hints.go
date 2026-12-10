@@ -10,7 +10,7 @@ import (
 )
 
 // InlayHint renders inferred types for `let` bindings that carry no
-// annotation, so the editor shows what the checker deduced.
+// annotation, and the `&` the checker lends a Copy argument through.
 func (s *Server) InlayHint(ctx context.Context, p *protocol.InlayHintParams) ([]protocol.InlayHint, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -22,6 +22,10 @@ func (s *Server) InlayHint(ctx context.Context, p *protocol.InlayHintParams) ([]
 	if t == nil {
 		return nil, nil
 	}
+	return append(letTypeHints(snap, t, p.Range), insertedBorrowHints(t, snap.res.File(t), p.Range)...), nil
+}
+
+func letTypeHints(snap *snapshot, t *syntax.Tree, r protocol.Range) []protocol.InlayHint {
 	info := snap.res.File(t)
 	var out []protocol.InlayHint
 	for v := range t.All() {
@@ -52,12 +56,12 @@ func (s *Server) InlayHint(ctx context.Context, p *protocol.InlayHintParams) ([]
 			continue
 		}
 		pos := position(t.File, t.Toks[e.Tok].Span.End)
-		if !rangeContains(p.Range, pos) {
+		if !rangeContains(r, pos) {
 			continue
 		}
 		out = append(out, protocol.InlayHint{Position: pos, Label: protocol.String(": " + label), Kind: protocol.InlayHintKindType})
 	}
-	return out, nil
+	return out
 }
 
 // TypeDefinition jumps from a value to the declaration of its named type,

@@ -4,7 +4,6 @@ import (
 	"kigumi/internal/compiler/mir"
 	midir "kigumi/internal/compiler/mir/ir"
 	ownquery "kigumi/internal/compiler/mir/ownership"
-	"kigumi/internal/compiler/sem"
 )
 
 // ElideRC drops counts RC left that no observer can tell from their absence.
@@ -20,10 +19,7 @@ func (p *planner) elideRC() error {
 }
 
 // Void and Bool are the runtime's immortal singletons, so a count on one changes nothing.
-func immortalLocal(f *midir.Func, l midir.LocalID) bool {
-	t := f.Locals[l].Type
-	return t == sem.TyUnit || t == sem.TyBool
-}
+func immortalLocal(f *midir.Func, l midir.LocalID) bool { return midir.Immortal(f.Locals[l].Type) }
 
 func (p *planner) elideBlock(f *midir.Func, in []midir.Inst) []midir.Inst {
 	out := make([]midir.Inst, 0, len(in))

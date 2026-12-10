@@ -1,0 +1,108 @@
+-- src --
+type P = {
+    pub n Int
+    pub name String
+}
+
+type Pair = {
+    pub left P
+    pub tags Array[String]
+}
+
+interface Measure {
+    fn weigh(self, p: &P) -> Int
+}
+
+type Scale = {
+    pub base Int
+}
+
+fn Scale.weigh(self, p: &P) -> Int {
+    self.base + p.n
+}
+
+fn Scale.tally(self, s: &String, n: &Int) -> Int {
+    self.base + (s.len().toInt() || 0) + *n
+}
+
+fn label(p: &P) -> String {
+    "${p.name}:${p.n}"
+}
+
+fn size(s: &String) -> usize {
+    s.len()
+}
+
+fn add(a: &Int, b: &Int) -> Int {
+    *a + *b
+}
+
+fn named(first: &String, second: &String) -> String {
+    "${first}/${second}"
+}
+
+fn withDefault(p: &P, extra: Int = 5) -> Int {
+    p.n + extra
+}
+
+fn same[T: Copy](a: &T, b: &T) -> T {
+    *b
+}
+
+fn viaMeasure[M: Measure](m: &M, p: &P) -> Int {
+    m.weigh(p)
+}
+
+fn dyn(m: &Measure, p: &P) -> Int {
+    m.weigh(p)
+}
+
+fn lengths(xs: &Array[String]) -> usize {
+    let mut total: usize = 0
+    for i in 0..xs.len() {
+        total += size(xs[i])
+    }
+    total
+}
+
+let p = P { n: 3, name: "p" }
+let pair = Pair { left: P { n: 4, name: "left" }, tags: Array.of("a", "bb", "ccc") }
+let s = "hello"
+let n = 7
+let mut acc = 0
+for i in 0..3 {
+    acc += add(n, i)
+    acc += size(s).toInt() || 0
+    print label(p)
+    print label(pair.left)
+}
+for j in 0..pair.tags.len() {
+    acc += size(pair.tags[j]).toInt() || 0
+}
+print "acc ${acc}"
+print "${lengths(&pair.tags)} ${size(&s)} ${add(&n, n)}"
+print named(second: s, first: pair.left.name)
+print "${withDefault(p)} ${withDefault(pair.left, extra: 1)}"
+print "${same(n, n)} ${same(s, pair.left.name)}"
+let scale = Scale { base: 100 }
+print "${scale.weigh(p)} ${scale.tally(s, n)} ${viaMeasure(scale, p)} ${dyn(&scale, pair.left)}"
+let f: fn(&P) -> String = label
+print f(p)
+print (p |> label())
+print "${s |> size()}"
+-- stdout --
+p:3
+left:4
+p:3
+left:4
+p:3
+left:4
+acc 45
+6 5 14
+left/hello
+8 5
+7 left
+103 112 103 104
+p:3
+p:3
+5

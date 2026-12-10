@@ -73,7 +73,7 @@ func (r *Result) LendSite(file FileID, node syntax.NodeID) bool {
 
 func (c *checker) borrowCoerced(a syntax.NodeID) bool {
 	for _, s := range c.info.Coerce[a].Steps {
-		if s.Kind == CoBorrow && !c.r.Types.RefMut(c.vars.resolve(s.To)) {
+		if (s.Kind == CoBorrow || s.Kind == CoLendPlace) && !c.r.Types.RefMut(c.vars.resolve(s.To)) {
 			return true
 		}
 	}

@@ -21,10 +21,12 @@ error[E400]: expected `&Res`, found `Res`
    |
 10 |     self.v //~ ERROR expected `&Res`, found `Res`
    |     ^^^^^^
+   = help: `Res` is move-only, so a borrow of it is never inserted; lend it with `&`
 
 error[E400]: expected `&Res`, found `Res`
   --> main/main.kg:14:19
    |
 14 |     let r: &Res = self.v //~ ERROR expected `&Res`, found `Res`
    |                   ^^^^^^
+   = help: `Res` is move-only, so a borrow of it is never inserted; lend it with `&`
 

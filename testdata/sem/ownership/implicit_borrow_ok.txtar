@@ -1,0 +1,98 @@
+-- module --
+mir: planned
+-- src --
+type P = {
+    pub n Int
+    pub name String
+}
+
+type Pair = {
+    pub left P
+    pub tags Array[String]
+}
+
+interface Measure {
+    fn weigh(self, p: &P) -> Int
+}
+
+type Scale = {
+    pub base Int
+}
+
+fn Scale.weigh(self, p: &P) -> Int {
+    self.base + p.n
+}
+
+fn label(p: &P) -> String {
+    "${p.name}:${p.n}"
+}
+
+fn size(s: &String) -> usize {
+    s.len()
+}
+
+fn add(a: &Int, b: &Int) -> Int {
+    *a + *b
+}
+
+fn named(first: &String, second: &String) -> String {
+    "${first}/${second}"
+}
+
+fn withDefault(p: &P, extra: Int = 5) -> Int {
+    p.n + extra
+}
+
+fn same[T: Copy](a: &T, b: &T) -> T {
+    b
+}
+
+fn viaMeasure[M: Measure](m: &M, p: &P) -> Int {
+    m.weigh(p)
+}
+
+fn nameOf(p: &P) -> &String {
+    &p.name
+}
+
+fn mk() -> P {
+    P { n: 1, name: "made" }
+}
+
+fn calls(pair: &Pair, n: Int) -> Int {
+    let p = P { n: n, name: "p" }
+    let s = "text"
+    let kept = nameOf(p) //~ TYPE kept : &String
+    let f: fn(&P) -> String = label
+    let scale = Scale { base: 1 }
+    let ints = add(n, p.n) + add(&n, n) + withDefault(p) + withDefault(pair.left, extra: 1) + viaMeasure(scale, p) + scale.weigh(pair.left) + same(n, p.n)
+    let sizes = label(p).len() + f(pair.left).len() + size(pair.tags[0]) + size(kept) + named(second: s, first: p.name).len() + (p |> label()).len() + label(mk()).len()
+    ints + (sizes.toInt() || 0)
+}
+
+fn copyOut(r: &Int, s: &String, p: &P, flag: &Bool, m: &mut Int) -> String {
+    let a: Int = r
+    let b: String = s
+    let kept = r //~ TYPE kept : &Int
+    let mut c = 0
+    c = r
+    let d: Int? = m
+    if flag {
+        c += a
+    }
+    let names = Array.of[String](s, p.name, b)
+    let q = P { n: r, name: s }
+    let whole: P = p
+    "${a} ${b} ${c} ${d || 0} ${kept} ${names.len()} ${q.n} ${whole.n}"
+}
+
+fn copyGeneric[T: Copy](r: &T) -> T {
+    r
+}
+
+fn explicitAndImplicit(r: &Int) -> Int {
+    let a: Int = *r
+    let b: Int = r
+    a + b
+}
+-- expect --

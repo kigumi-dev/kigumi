@@ -1,0 +1,176 @@
+-- src --
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {}
+
+type Bag = {
+    pub mut xs Array[Int]
+}
+
+fn Bag.put(mut self, v: &Int) {
+    self.xs.push(*v)
+}
+
+fn peek(r: &Res) -> Int {
+    r.id
+}
+
+fn bump(r: &mut Int) {
+    *r += 1
+}
+
+fn count(xs: &Array[Int]) -> usize {
+    xs.len()
+}
+
+fn mutParam() {
+    let mut x = 1
+    bump(x) //~ ERROR expected `&mut Int`, found `Int`
+}
+
+fn moveOnlyArg() -> Int {
+    let r = Res { id: 1 }
+    peek(r) //~ ERROR expected `&Res`, found `Res`
+}
+
+fn arrayArg() -> usize {
+    let xs = Array.of(1, 2)
+    count(xs) //~ ERROR expected `&Array[Int]`, found `Array[Int]`
+}
+
+type R7 = {
+    pub mut v Int
+    pub mut s String
+}
+
+fn R7.m(mut self, o: &R7) -> Int {
+    self.v = 9
+    o.v
+}
+
+fn receiverWhole() -> Int {
+    let mut b = R7 { v: 1, s: "x" }
+    let copied = b.m(b)
+    copied + b.m(&b) //~ ERROR this argument may target storage this call's receiver already mutates
+}
+
+fn receiverOverlap() {
+    let mut b = Bag { xs: Array.of(1, 2) }
+    b.put(b.xs[0])
+    b.put(&b.xs[0]) //~ ERROR this argument may target storage this call's receiver already mutates
+}
+
+fn copyOutMoveOnly(r: &Res) -> Res {
+    r //~ ERROR cannot move `Res` out of a borrow
+}
+
+fn letMoveOnly(r: &Res) -> Int {
+    let v: Res = r //~ ERROR cannot move `Res` out of a borrow
+    0
+}
+
+fn consume(r: Res) -> Int {
+    r.id
+}
+
+fn argMoveOnly(r: &Res) -> Int {
+    consume(r) //~ ERROR cannot move `Res` out of a borrow
+}
+
+interface Shape {
+    fn area(self) -> Int
+}
+
+type Sq = {
+    pub n Int
+}
+
+fn Sq.area(self) -> Int {
+    self.n * self.n
+}
+
+fn show(s: &Shape) -> Int {
+    s.area()
+}
+
+fn interfaceArg() -> Int {
+    let q = Sq { n: 3 }
+    show(q) //~ ERROR expected `&Shape`, found `Sq`
+}
+
+fn copyOutGeneric[T](r: &T) -> T {
+    r //~ ERROR cannot move `T` out of a borrow
+}
+-- expect --
+error[E400]: expected `&mut Int`, found `Int`
+  --> main/main.kg:29:10
+   |
+29 |     bump(x) //~ ERROR expected `&mut Int`, found `Int`
+   |          ^
+   = help: a `&mut` borrow is never inserted, since the write must be visible; lend it with `&mut`
+
+error[E400]: expected `&Res`, found `Res`
+  --> main/main.kg:34:10
+   |
+34 |     peek(r) //~ ERROR expected `&Res`, found `Res`
+   |          ^
+   = help: `Res` is move-only, so a borrow of it is never inserted; lend it with `&`
+
+error[E400]: expected `&Array[Int]`, found `Array[Int]`
+  --> main/main.kg:39:11
+   |
+39 |     count(xs) //~ ERROR expected `&Array[Int]`, found `Array[Int]`
+   |           ^^
+   = help: `Array[Int]` is move-only, so a borrow of it is never inserted; lend it with `&`
+
+error[E1123]: this argument may target storage this call's receiver already mutates
+  --> main/main.kg:55:18
+   |
+55 |     copied + b.m(&b) //~ ERROR this argument may target storage this call's receiver already mutates
+   |                  ^^
+   = help: compute it before the call, or restructure so the receiver and the argument do not overlap
+
+error[E1123]: this argument may target storage this call's receiver already mutates
+  --> main/main.kg:61:11
+   |
+61 |     b.put(&b.xs[0]) //~ ERROR this argument may target storage this call's receiver already mutates
+   |           ^^^^^^^
+   = help: compute it before the call, or restructure so the receiver and the argument do not overlap
+
+error[E517]: cannot move `Res` out of a borrow
+  --> main/main.kg:65:5
+   |
+65 |     r //~ ERROR cannot move `Res` out of a borrow
+   |     ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
+
+error[E517]: cannot move `Res` out of a borrow
+  --> main/main.kg:69:18
+   |
+69 |     let v: Res = r //~ ERROR cannot move `Res` out of a borrow
+   |                  ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
+
+error[E517]: cannot move `Res` out of a borrow
+  --> main/main.kg:78:13
+   |
+78 |     consume(r) //~ ERROR cannot move `Res` out of a borrow
+   |             ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
+
+error[E400]: expected `&Shape`, found `Sq`
+  --> main/main.kg:99:10
+   |
+99 |     show(q) //~ ERROR expected `&Shape`, found `Sq`
+   |          ^
+   = help: a borrow viewed as an interface is never inserted; lend it with `&`
+
+error[E517]: cannot move `T` out of a borrow
+   --> main/main.kg:103:5
+    |
+103 |     r //~ ERROR cannot move `T` out of a borrow
+    |     ^
+    = help: `T` may be move-only, so a borrow of it is not copied out; bound it with `Copy` or use the value through `&`
+

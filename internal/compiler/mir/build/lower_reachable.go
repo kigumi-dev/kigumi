@@ -11,6 +11,7 @@ import (
 	borrowpass "kigumi/internal/compiler/mir/ownership/borrow"
 	mirreach "kigumi/internal/compiler/mir/reach"
 	"kigumi/internal/compiler/sem"
+	"kigumi/internal/compiler/syntax"
 )
 
 // lowering is Build's state: which top-level body is being lowered, and which body each Func came from.
@@ -21,8 +22,11 @@ type lowering struct {
 	top      map[*midir.Func]sem.EntityID
 	tried    map[sem.EntityID]bool
 	checks   []pendingCheck
-	borrow   *borrowpass.Analyzer
-	input    *ownquery.Input
+	lent     map[*midir.Func]map[syntax.NodeID]bool
+	// relowering marks a body lowered again, whose comptime blocks keep the functions they were lowered to first.
+	relowering bool
+	borrow     *borrowpass.Analyzer
+	input      *ownquery.Input
 }
 
 func (p *lowering) lowerable(id sem.EntityID) bool {

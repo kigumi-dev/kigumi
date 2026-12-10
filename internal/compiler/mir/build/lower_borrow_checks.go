@@ -36,9 +36,14 @@ func (p *lowering) checkBorrowsOf(f *midir.Func) {
 // Each check sees the bodies available at its original lowering position.
 func (p *lowering) runPendingChecks() {
 	saved := p.cur
+	var rejected []pendingCheck
 	for i := 0; i < len(p.checks); i++ {
 		p.cur = p.checks[i].cur
-		p.borrow.Check(p.checks[i].f)
+		if p.checkLent(p.checks[i].f) {
+			rejected = append(rejected, p.checks[i])
+		}
 	}
-	p.checks, p.cur = nil, saved
+	p.cur = saved
+	p.relowerCopying(rejected)
+	p.checks = nil
 }

@@ -11,7 +11,40 @@ func (l *lowerer) expr(n syntax.NodeID) *Expr {
 	if e.Kind != BlockExpr {
 		e.Coercion = l.coercion(n)
 	}
-	return e
+	return l.inserted(n, e)
+}
+
+// inserted lowers a borrow or copy the checker put in front of e's other coercions to the Borrow or Deref that `&e` or `*e` gets.
+func (l *lowerer) inserted(n syntax.NodeID, e *Expr) *Expr {
+	co := &e.Coercion
+	if e.Kind == BlockExpr {
+		co = &e.Block.Coercion
+	}
+	if len(co.Coerce) == 0 {
+		return e
+	}
+	s := co.Coerce[0]
+	kind := Borrow
+	switch s.Kind {
+	case sem.CoLendPlace:
+		if step, ok := l.r.CopiedArg(l.f, n); ok && l.copied[n] {
+			co.Coerce = append([]sem.CoStep{step}, co.Coerce[1:]...)
+			return e
+		}
+	case sem.CoCopyOut:
+		kind = Deref
+	default:
+		return e
+	}
+	if kind == Borrow && l.t.Kind(n) == syntax.DerefExpr {
+		e = l.derefOperand(n)
+	}
+	out := &Expr{Kind: kind, Type: s.To, Loc: e.Loc, Node: n, Args: []*Expr{e}}
+	if rest := co.Coerce[1:]; len(rest) > 0 {
+		out.Coercion = Coercion{Coerce: rest, CoFrom: s.To, CoEnt: co.CoEnt}
+	}
+	*co = Coercion{}
+	return out
 }
 
 func (l *lowerer) node(n syntax.NodeID, k ExprKind) *Expr {
@@ -51,4 +84,12 @@ func (l *lowerer) derefPlace(n syntax.NodeID) (syntax.NodeID, bool) {
 		}
 	}
 	return 0, false
+}
+
+// derefOperand lowers the `*r` of an inserted `&*r` as the place it is under an explicit `&`: r itself, as a borrow.
+func (l *lowerer) derefOperand(n syntax.NodeID) *Expr {
+	op := l.t.View(n).AsDeref().Operand().ID()
+	out := l.node(n, Wrap)
+	out.Type, out.Args = l.typeOf(op), []*Expr{l.expr(op)}
+	return out
 }

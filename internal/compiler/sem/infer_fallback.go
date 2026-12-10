@@ -1,6 +1,10 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"slices"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // synthFallback implements `a || b`.
 func (c *checker) synthFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
@@ -29,7 +33,7 @@ func (c *checker) synthFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
 	result := v
 	if want != 0 {
 		steps, ok := c.coerceSteps(lhs, v, want)
-		if !ok {
+		if !ok || slices.ContainsFunc(steps, func(s CoStep) bool { return s.Kind == CoCopyOut }) {
 			c.mismatch(n, want, v)
 			return TyPoison
 		}

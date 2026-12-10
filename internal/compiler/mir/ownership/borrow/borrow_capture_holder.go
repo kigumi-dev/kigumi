@@ -30,8 +30,29 @@ func (c *borrowCheck) checkElementBorrows(in midir.Inst) {
 		if _, ok := c.holders[a]; !ok {
 			continue
 		}
-		c.reportCode(in.Node, a, "borrow-in-element", fmt.Sprintf("element %d", i), t)
+		help := c.copiedElementHelp(a)
+		if help == "" {
+			c.reportCode(in.Node, a, "borrow-in-element", fmt.Sprintf("element %d", i), t)
+			continue
+		}
+		code, _ := sem.CodeByName("borrow-in-element")
+		c.reportHelped(in.Node, a, code.Num, sem.FillTemplate(code.Template, fmt.Sprintf("element %d", i), t)+"; "+code.Help, 0, "", help)
 	}
+}
+
+// copiedElementHelp points a borrow binding of a Copy value put in an array at the copy a named element type takes;
+// a borrow written as `&x` right there was meant to be one.
+func (c *borrowCheck) copiedElementHelp(a midir.LocalID) string {
+	tt := c.p.R.Types
+	ref := c.f.Locals[a].Type
+	if tt.Kind(ref) != sem.KRef || tt.RefMut(ref) || !c.p.R.IsCopy(tt.Node(ref).Elem) {
+		return ""
+	}
+	if d := c.definition(a); d != nil && d.Op == midir.OpBorrow {
+		return ""
+	}
+	elem := c.p.R.TypeString(tt.Node(ref).Elem)
+	return "the element is a borrow of the Copy `" + elem + "`; an element type of `" + elem + "` (as in `Array.of[" + elem + "](..)`) copies the value in instead"
 }
 
 // checkHolderPayloads is checkHolderFields for a variant: only a payload

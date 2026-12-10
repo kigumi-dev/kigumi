@@ -156,7 +156,7 @@ func (c *checker) compoundAssign(n, lhs, rhs syntax.NodeID, target TypeID) {
 	opTok := c.t.View(n).Tok()
 	op := opTok.Kind().BinaryOf()
 	opText := strings.TrimSuffix(opTok.Text(), "=")
-	r := c.vars.resolve(c.synth(rhs))
+	r := c.readThrough(c.vars.resolve(c.synth(rhs)))
 	target = c.vars.resolve(target)
 	tt := c.r.Types
 	if (op == token.Shl || op == token.Shr) && tt.Kind(r) == KUntyped {

@@ -24,7 +24,7 @@ func (p *verifier) verifyDropOwned(f *midir.Func) *Error {
 			if in.Op == midir.OpRelease && f.Async && slices.Contains(f.Params, in.Args[0]) {
 				continue
 			}
-			if len(in.Args) == 1 && (lent[in.Args[0]] || f.Locals[in.Args[0]].Borrowed || (origin != nil && origin[in.Args[0]])) {
+			if len(in.Args) == 1 && !midir.Immortal(f.Locals[in.Args[0]].Type) && (lent[in.Args[0]] || f.Locals[in.Args[0]].Borrowed || (origin != nil && origin[in.Args[0]])) {
 				return fail("droplent", midir.BlockID(bid), i, "releases %%%s, a reference this frame does not own", f.Locals[in.Args[0]].Name)
 			}
 		}
@@ -47,16 +47,18 @@ func (p *verifier) verifyReturnOwned(f *midir.Func) *Error {
 	return nil
 }
 
+// lentOrigins follows a borrowed reference through aliases and moves; elide-rc turns the share of an immortal into an
+// alias, which still yields a value of its own.
 func (p *verifier) lentOrigins(f *midir.Func, lent []bool) []bool {
 	out := make([]bool, len(f.Locals))
 	for l := range out {
-		out[l] = f.Locals[l].Borrowed || lent[l]
+		out[l] = (f.Locals[l].Borrowed || lent[l]) && !midir.Immortal(f.Locals[l].Type)
 	}
 	for changed := true; changed; {
 		changed = false
 		for _, blk := range f.Blocks {
 			for _, in := range blk.Insts {
-				if (in.Op == midir.OpAlias || in.Op == midir.OpMove) && !out[in.Dst] && out[in.Args[0]] {
+				if (in.Op == midir.OpAlias || in.Op == midir.OpMove) && !out[in.Dst] && out[in.Args[0]] && !midir.Immortal(f.Locals[in.Dst].Type) {
 					out[in.Dst], changed = true, true
 				}
 			}

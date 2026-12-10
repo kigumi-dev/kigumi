@@ -39,7 +39,7 @@ fn arityMismatch() {
 fn steal(t: &(Res, Int)) -> Res {
     let (r, n) = t
     _ = n
-    r //~ ERROR expected `Res`, found `&Res`
+    r //~ ERROR cannot move `Res` out of a borrow
 }
 
 -- expect --
@@ -70,9 +70,10 @@ error[E810]: this pattern cannot match `(Int, Int)`
 29 |     let (a, b, c) = two() //~ ERROR this pattern cannot match `(Int, Int)`
    |         ^^^^^^^^
 
-error[E400]: expected `Res`, found `&Res`
+error[E517]: cannot move `Res` out of a borrow
   --> app/t/t.kg:41:5
    |
-41 |     r //~ ERROR expected `Res`, found `&Res`
+41 |     r //~ ERROR cannot move `Res` out of a borrow
    |     ^
+   = help: `Res` is move-only, so a borrow of it is not copied out; borrow a field or use the value through `&`
 
