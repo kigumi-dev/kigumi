@@ -81,6 +81,7 @@ var coreFragments = []RuntimeFile{
 	{"rt_sync.inc", runtimeSync},
 	{"rt_alloc.inc", runtimeAlloc},
 	{"rt_rc.inc", runtimeRC},
+	{"rt_foreign.inc", runtimeForeign},
 	{"rt_unwind.inc", runtimeUnwind},
 	{"rt_adt.inc", runtimeADT},
 }
@@ -135,6 +136,9 @@ var runtimeAlloc string
 
 //go:embed runtime/rt_rc.inc
 var runtimeRC string
+
+//go:embed runtime/rt_foreign.inc
+var runtimeForeign string
 
 //go:embed runtime/rt_unwind.inc
 var runtimeUnwind string

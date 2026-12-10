@@ -5,6 +5,7 @@
 // name.
 #include <errno.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <time.h>
 
 // The record std/platform/clock.kg models. FreeBSD, NetBSD and OpenBSD on x86
@@ -23,9 +24,21 @@ int rt_time_clock(int which, struct timespec* out) {
     return 0;
 }
 
+// rt_once_begin's wait.
+int64_t rt_sys_yield(void) {
+    struct timespec req = {0, 20000};
+    nanosleep(&req, NULL);
+    return 20000;
+}
+
 // Returns 0, or the errno that stopped the call.
 int rt_time_sleep(const struct timespec* req, struct timespec* rem) {
     if (!rt_time_layout_ok()) return EINVAL;
     if (nanosleep(req, rem) != 0) return errno;
     return 0;
 }
+
+#if defined(__unix__) || defined(__APPLE__)
+#include <pthread.h>
+int64_t rt_sys_thread_id(void) { return (int64_t)(uintptr_t)pthread_self(); }
+#endif

@@ -158,8 +158,11 @@ static val error_message_adapter(val env, val args) {
 }
 static void* T_Error_vt[1] = {(void*)error_message_adapter};
 
+static int foreign_live(void);
+static void foreign_abort(const char* msg);
 #include "rt_alloc.inc"
 #include "rt_rc.inc"
+#include "rt_foreign.inc"
 #include "rt_unwind.inc"
 #include "rt_value.inc"
 #include "rt_display.inc"

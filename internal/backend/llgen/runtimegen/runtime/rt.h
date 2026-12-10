@@ -156,17 +156,35 @@ typedef struct {
     size_t len, cap;
 } buf;
 
+#define KG_DEFAULT __attribute__((visibility("default")))
 // ---- system layer (rt_sys_weak.c; hosted std overrides the weak symbols) ----
-void rt_sys_write(int fd, const char* p, size_t n);
-void rt_sys_exit(int code);
-int rt_sys_close(int fd);
+KG_DEFAULT void rt_sys_write(int fd, const char* p, size_t n);
+KG_DEFAULT void rt_sys_exit(int code);
+// Ends the process abnormally (SIGABRT where there is one) without running atexit handlers.
+KG_DEFAULT void rt_sys_abort(void);
+// Waits a little for another thread and returns the nanoseconds it waited, 0 for a plain spin.
+KG_DEFAULT int64_t rt_sys_yield(void);
+// An id of the calling thread, or 0 when the platform has none.
+KG_DEFAULT int64_t rt_sys_thread_id(void);
+KG_DEFAULT int rt_sys_close(int fd);
 // A random word for keyed hashing, or 0 when the platform has none.
-int64_t rt_sys_seed(void);
+KG_DEFAULT int64_t rt_sys_seed(void);
 // Called once per OS thread that runs Kigumi code; a hosted POSIX target installs its stack-overflow guard here.
-void rt_sys_stack_guard(void);
-void rt_sys_stack_force(void);
+KG_DEFAULT void rt_sys_stack_guard(void);
+KG_DEFAULT void rt_sys_stack_force(void);
 // Runs in the fatal signal handler and must be async-signal-safe.
-void rt_sys_fault_cleanup(void);
+KG_DEFAULT void rt_sys_fault_cleanup(void);
+
+// ---- export(C) termination frame and once-only init (rt_foreign.inc) ----
+#define KG_HIDDEN __attribute__((visibility("hidden")))
+KG_HIDDEN int rt_foreign_enter(void);
+KG_HIDDEN void rt_foreign_leave(int base);
+typedef struct {
+    int state;
+    uintptr_t owner;
+} kg_once;
+KG_HIDDEN int rt_once_begin(kg_once* once);
+KG_HIDDEN void rt_once_end(kg_once* once);
 
 // ---- core helpers ----
 void rt_panic(const char* msg);

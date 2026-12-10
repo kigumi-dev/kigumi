@@ -17,6 +17,7 @@ import (
 // prepareEmitter is the emitter EmitProgram lowers with, its scalar ABI planned.
 func prepareEmitter(p *mir.Program, opts EmitOptions) *emitter {
 	e := &emitter{p: p, r: p.R, strs: map[string]string{}, descs: map[sem.EntityID]string{}, vdescs: map[sem.EntityID]string{}, foreign: map[string]string{}, stdDrops: map[sem.EntityID]bool{}, cio: map[string]bool{}, fnItems: map[string]fnItem{}, stdBindOf: map[string]string{}, constVals: map[string]constVal{}, constShape: map[string]constVal{}, immortalStatics: map[sem.EntityID]bool{}, constIndex: map[string]int{}, aggs: map[sem.TypeID]*aggInfo{}, aggDone: map[sem.TypeID]bool{}, refDone: map[string]bool{}, sigs: map[*midir.Func]*aggSig{}, wrapNeed: map[wrapperKey]bool{}, wrapDone: map[wrapperKey]bool{}, freestanding: opts.Freestanding, entrySymbol: opts.EntrySymbol, symPrefix: opts.SymbolPrefix, reachable: opts.Reachable, shim: newCshim()}
+	e.threads = opts.Reachable != nil && slices.Contains(opdef.CapabilityMacros(opts.Reachable.Ops), opdef.CapTaskThreads.Macro())
 	e.catch = e.wantsCatch(opts)
 	e.layout = opts.Layout
 	if e.layout.Arch == "" {
@@ -94,7 +95,7 @@ func EmitProgram(p *mir.Program, opts EmitOptions) Output {
 	}
 	ir := e.out.String()
 	if e.freestanding {
-		ir = markNoUnwind(ir)
+		ir = markNoUnwind(e.hideInternals(ir))
 	}
 	return Output{IR: ir, CShim: e.shim.text(), Capabilities: caps, Unwind: e.catch, Int128: int128, StdOps: e.std.macros(), Foreign: slices.Sorted(maps.Keys(e.foreign))}
 }

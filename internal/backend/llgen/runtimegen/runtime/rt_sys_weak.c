@@ -27,6 +27,11 @@ __attribute__((weak)) void rt_sys_exit(int code) {
     (void)code;
     for (;;) __builtin_trap();
 }
+__attribute__((weak)) void rt_sys_abort(void) {
+    for (;;) __builtin_trap();
+}
+__attribute__((weak)) int64_t rt_sys_yield(void) { return 0; }
+__attribute__((weak)) int64_t rt_sys_thread_id(void) { return 0; }
 __attribute__((weak)) int rt_sys_close(int fd) {
     (void)fd;
     return -1;

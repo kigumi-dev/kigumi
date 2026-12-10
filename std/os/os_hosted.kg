@@ -23,6 +23,7 @@ extern(C) {
     fn poll(fds: *mut u8, n: usize, timeout: i32) -> i32
     fn close(fd: i32) -> i32
     fn exit(code: i32) -> Never
+    fn abort() -> Never
     fn getenv(name: *const u8) -> *const u8
     fn strlen(s: *const u8) -> usize
     fn malloc(n: usize) -> *mut u8
@@ -62,6 +63,12 @@ export(C) {
     pub fn rt_sys_exit(code: i32) -> Never {
         unsafe {
             exit(code)
+        }
+    }
+
+    pub fn rt_sys_abort() -> Never {
+        unsafe {
+            abort()
         }
     }
 

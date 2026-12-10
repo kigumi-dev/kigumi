@@ -60,8 +60,17 @@ func (e *emitter) callDirectMain(sb *strings.Builder, main string) {
 	fmt.Fprintf(sb, "  %%r = phi ptr [ null, %%exit.ok ], [ %s, %%exit.err ]\n", box)
 }
 
-// An artifact with no entry still initializes here: an embedder calls its
-// exported functions with no other chance to set the runtime up.
+// initRuntime brings the runtime and every constant up before any Kigumi code runs.
+func (e *emitter) initRuntime(sb *strings.Builder, argc, argv string) {
+	if e.abiSym != "" {
+		e.irb(sb).Call(rtAbiCheck, vptr(e.abiSym))
+	}
+	sb.WriteString("  call void @kg_init_immortals()\n")
+	e.irb(sb).Call(rtInit, vi32text(argc), vptr(argv), vi32(e.typeCount()), vptr("@rt_types"))
+	e.initTn(sb)
+	sb.WriteString("  call void @kg_init_statics()\n")
+}
+
 func (e *emitter) mainWrapper(main string) string {
 	name := "main"
 	switch {
@@ -72,17 +81,11 @@ func (e *emitter) mainWrapper(main string) string {
 	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "define i32 @%s(i32 %%argc, ptr %%argv) {\n", name)
-	if e.abiSym != "" {
-		e.irb(&sb).Call(rtAbiCheck, vptr(e.abiSym))
-	}
-	sb.WriteString("  call void @kg_init_immortals()\n")
-	e.irb(&sb).Call(rtInit, vi32text("%argc"), vptr("%argv"), vi32(e.typeCount()), vptr("@rt_types"))
-	e.initTn(&sb)
-	sb.WriteString("  call void @kg_init_statics()\n")
 	if e.p.Entry == nil {
-		sb.WriteString("  ret i32 0\n}\n")
-		return sb.String() + e.tnGlobals()
+		sb.WriteString("  call void @kg_init_once(i32 %argc, ptr %argv)\n  ret i32 0\n}\n")
+		return sb.String() + e.initOnce() + e.tnGlobals()
 	}
+	e.initRuntime(&sb, "%argc", "%argv")
 	if e.directMain() {
 		e.callDirectMain(&sb, main)
 	} else {

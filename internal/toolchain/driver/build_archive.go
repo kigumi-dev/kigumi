@@ -47,6 +47,9 @@ func buildArchive(o buildconfig.CompilerOptions, cc, args, inputs []string, dir,
 		}
 		obj := fmt.Sprintf("obj%d.o", i)
 		cargs := append(append([]string{}, args...), "-ffreestanding", "-fno-stack-protector", "-ffunction-sections", "-fdata-sections", "-fdebug-compilation-dir=.")
+		if hidesRuntimeSymbols(in) {
+			cargs = append(cargs, "-fvisibility=hidden")
+		}
 		cargs = append(append(cargs, link.PrefixMapFlag(o)...), "-c", "-o", obj, rel)
 		cmd := exec.Command(cc[0], cargs...)
 		cmd.Dir = dir
@@ -88,4 +91,11 @@ func buildArchive(o buildconfig.CompilerOptions, cc, args, inputs []string, dir,
 		}
 		return nil
 	})
+}
+
+// hidesRuntimeSymbols: the C runtime inside an archive keeps its symbols private to the library, so
+// two libraries in one symbol scope do not share one runtime; rt_sys_weak.c holds the override points.
+func hidesRuntimeSymbols(in string) bool {
+	base := filepath.Base(in)
+	return strings.HasPrefix(base, "rt_") && filepath.Ext(base) == ".c" && base != "rt_sys_weak.c"
 }

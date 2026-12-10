@@ -69,6 +69,7 @@ static void write_line(int fd, const char* pre, size_t pn, const char* p, size_t
     OUT_UNLOCK();
 }
 static void rt_fatal(const char* msg) {
+    if (foreign_live()) foreign_abort(msg);
     write_line(2, "panic: ", 7, msg, strlen(msg));
 #ifdef KIGUMI_LEAK_CHECK
     report_live();
@@ -76,6 +77,7 @@ static void rt_fatal(const char* msg) {
     rt_sys_exit(2);
 }
 void rt_panic(const char* msg) {
+    if (foreign_live()) foreign_abort(msg);
 #ifdef KG_CATCH
     if (g_task_catch) task_fault(msg);
 #endif

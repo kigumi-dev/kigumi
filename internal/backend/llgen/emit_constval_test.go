@@ -140,19 +140,64 @@ func TestAllocErrorBuiltInRtInit(t *testing.T) {
 	}
 }
 
-// An artifact with no entry is started by an embedder calling kigumi_main
-// once; without rt_init there, the variant table stays empty.
+// An artifact with no entry is started once, by an embedder's call to main or by its first export(C) call;
+// without rt_init there, the variant table stays empty.
 func TestEntrylessArtifactInitializesRuntime(t *testing.T) {
 	ir := emitIR(t, `
 export(C) {
     pub fn poke(n: Int) -> Int { n + 1 }
 }
 `)
-	body := bodyOf(t, ir, "define i32 @main(")
-	for _, want := range []string{"@kg_init_immortals()", "@rt_init(", "@kg_init_statics()"} {
+	if body := bodyOf(t, ir, "define i32 @main("); !strings.Contains(body, "@kg_init_once(") {
+		t.Errorf("main must start the runtime through the once guard:\n%s", body)
+	}
+	body := bodyOf(t, ir, "define internal void @kg_init_once(")
+	for _, want := range []string{"@kg_init_immortals()", "@rt_init(", "@kg_init_statics()", "@rt_once_end("} {
 		if !strings.Contains(body, want) {
 			t.Errorf("an entry-less artifact must still call %s:\n%s", want, body)
 		}
+	}
+}
+
+// Every export(C) wrapper of an entry-less artifact checks the once state before its body, and opens and closes the termination frame.
+func TestEntrylessExportGuardsInitAndFrames(t *testing.T) {
+	ir := emitIR(t, `
+export(C) {
+    pub fn poke(n: Int) -> Int { n + 1 }
+}
+`)
+	if !strings.Contains(ir, "@kg.once = internal global { i32, ptr }") {
+		t.Errorf("the once state is not private to the module:\n%s", ir)
+	}
+	body := bodyOf(t, ir, "define i64 @poke(")
+	order := []string{"load atomic i32, ptr @kg.once acquire", "@kg_init_once(i32 0, ptr null)", "@rt_foreign_enter()", "call ", "@rt_foreign_leave(i32 %kg.base)", "ret i64"}
+	at := 0
+	for _, want := range order {
+		i := strings.Index(body[at:], want)
+		if i < 0 {
+			t.Fatalf("export wrapper lacks %q after offset %d:\n%s", want, at, body)
+		}
+		at += i + len(want)
+	}
+}
+
+// An executable's entry runs the init, so its exports carry the frame but no guard.
+func TestEntryExportHasNoInitGuard(t *testing.T) {
+	ir := emitIR(t, `
+export(C) {
+    pub fn poke(n: Int) -> Int { n + 1 }
+}
+print "x"
+`)
+	body := bodyOf(t, ir, "define i64 @poke(")
+	if strings.Contains(body, "kg.once") || strings.Contains(ir, "kg_init_once") {
+		t.Errorf("an executable needs no once guard:\n%s", body)
+	}
+	if !strings.Contains(ir, "@rt_foreign = external hidden ") {
+		t.Errorf("an executable's frame state is not declared inline:\n%s", body)
+	}
+	if !strings.Contains(body, "store i32 %kg.base, ptr @rt_foreign") || strings.Contains(body, "@rt_foreign_enter") {
+		t.Errorf("export wrapper is not an inline termination frame:\n%s", body)
 	}
 }
 

@@ -7,6 +7,10 @@ var (
 	rtAbiCheck            = RuntimeFn{Name: "rt_abi_check", Params: []Type{TPtr}, Ret: TVoid}
 	rtExitCode            = RuntimeFn{Name: "rt_exit_code", Params: []Type{TPtr, TPtr, TPtr, TI64, TI64}, Ret: TI32}
 	rtUnit                = RuntimeFn{Name: "rt_unit", Params: nil, Ret: TPtr}
+	rtForeignEnter        = RuntimeFn{Name: "rt_foreign_enter", Params: nil, Ret: TI32}
+	rtForeignLeave        = RuntimeFn{Name: "rt_foreign_leave", Params: []Type{TI32}, Ret: TVoid}
+	rtOnceBegin           = RuntimeFn{Name: "rt_once_begin", Params: []Type{TPtr}, Ret: TI32}
+	rtOnceEnd             = RuntimeFn{Name: "rt_once_end", Params: []Type{TPtr}, Ret: TVoid}
 	rtInt                 = RuntimeFn{Name: "rt_int", Params: []Type{TI64, TI32}, Ret: TPtr}
 	rtFloat               = RuntimeFn{Name: "rt_float", Params: []Type{TDouble, TI32}, Ret: TPtr}
 	rtBool                = RuntimeFn{Name: "rt_bool", Params: []Type{TI32}, Ret: TPtr}
@@ -137,7 +141,7 @@ var (
 // runtimeFns lists every RuntimeFn above in `declare` order: the single
 // source ir.RenderExterns and runtime_fns_test.go both read.
 var runtimeFns = []RuntimeFn{
-	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtInt, rtFloat, rtBool, rtChar, rtStr, rtCopy, rtCopyMut,
+	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtForeignEnter, rtForeignLeave, rtOnceBegin, rtOnceEnd, rtInt, rtFloat, rtBool, rtChar, rtStr, rtCopy, rtCopyMut,
 	rtTruth, rtAt, rtCallv, rtCallvI64, rtIterCount, rtIterAt, rtIterAtInt, rtBuiltin, rtStd, rtStdId, rtStdClosure, rtStdBind, rtCallSlot,
 	rtBinop, rtUnop, rtCast,
 	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray,

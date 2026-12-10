@@ -21052,6 +21052,16 @@
     "status": "ok"
   },
   {
+    "key": "os.rt_sys_abort",
+    "signature": "fn() -\u003e Never",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "os.rt_sys_close",
     "signature": "fn(i32) -\u003e i32",
     "has_body": true,
