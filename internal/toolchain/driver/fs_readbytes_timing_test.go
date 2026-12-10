@@ -34,9 +34,10 @@ func TestReadBytesNativeTiming(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := fmt.Sprintf(`import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let p = fs.Path.fromString(%q)?
+let p = Path.fromString(%q)?
 let data = files.readBytes(p)?
 let mid = data.len() / 2
 print "len=${data.len()} first=${data.get(0) || 0} mid=${data.get(mid) || 0} last=${data.get(data.len() - 1) || 0}"

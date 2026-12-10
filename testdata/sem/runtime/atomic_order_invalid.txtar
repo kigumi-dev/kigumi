@@ -18,22 +18,26 @@ error[E510]: `LoadOrder` has no field or method `Release`
   |
 5 |         _ = a.load(atomic.LoadOrder.Release) //~ ERROR
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: `LoadOrder` has the variants Relaxed, Acquire, SeqCst
 
 error[E510]: `LoadOrder` has no field or method `AcqRel`
  --> main/main.kg:6:20
   |
 6 |         _ = a.load(atomic.LoadOrder.AcqRel) //~ ERROR
   |                    ^^^^^^^^^^^^^^^^^^^^^^^
+  = help: `LoadOrder` has the variants Relaxed, Acquire, SeqCst
 
 error[E510]: `StoreOrder` has no field or method `Acquire`
  --> main/main.kg:7:20
   |
 7 |         a.store(1, atomic.StoreOrder.Acquire) //~ ERROR
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: `StoreOrder` has the variants Relaxed, Release, SeqCst
 
 error[E510]: `StoreOrder` has no field or method `AcqRel`
  --> main/main.kg:8:20
   |
 8 |         a.store(1, atomic.StoreOrder.AcqRel) //~ ERROR
   |                    ^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: `StoreOrder` has the variants Relaxed, Release, SeqCst
 

@@ -21,6 +21,7 @@ process.exitCode = wasi.start(inst);
 
 const wasiHostedProgram = `import task from std/task
 import fs from std/fs
+import {Path} from std/path
 import ffi from std/ffi
 
 async fn leaf(n: Int) -> Int {
@@ -36,7 +37,7 @@ async fn root() -> Int {
 let args = host.args()
 print "args ${args.len()} ${args.get(1) || "?"}"
 let files = host.files()
-let path = fs.Path.fromString("note.txt")?
+let path = Path.fromString("note.txt")?
 files.writeText(path, "wasi\n")?
 let body = files.read(path)?
 print "read ${body.len()}"

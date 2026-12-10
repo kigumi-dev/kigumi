@@ -1,0 +1,102 @@
+/// The bytes before the last separator, keeping the root itself, like `std/path.dir`.
+pure fn rawDir(raw: Bytes) -> Bytes {
+    let trimmed = rawDropTrailing(raw)
+    match trimmed.lastIndexOf(b"/") {
+        Some(0) -> b"/"
+        Some(at) -> trimmed.slice(0, at) || b"."
+        None -> if trimmed.len() == 0 && (raw.get(0) || 0) == 47 {
+            b"/"
+        } else {
+            b"."
+        }
+    }
+}
+
+/// The last element without a trailing separator, like `std/path.base`.
+pure fn rawBase(raw: Bytes) -> Bytes {
+    if raw.len() == 0 {
+        return b""
+    }
+    let trimmed = rawDropTrailing(raw)
+    if trimmed.equals(&b"/") {
+        return b"/"
+    }
+    match trimmed.lastIndexOf(b"/") {
+        Some(at) -> trimmed.slice(at + 1, trimmed.len()) || trimmed
+        None -> trimmed
+    }
+}
+
+/// The extension of the last element, dot included, like `std/path.ext`.
+fn rawExt(base: Bytes) -> Bytes {
+    match base.lastIndexOf(b".") {
+        Some(0) -> b""
+        Some(at) -> base.slice(at, base.len()) || b""
+        None -> b""
+    }
+}
+
+/// Drops the trailing separators of a path, keeping the root itself.
+fn rawDropTrailing(raw: Bytes) -> Bytes {
+    let mut end = raw.len()
+    for end > 1 && (raw.get(end - 1) || 0) == 47 {
+        end = end - 1
+    }
+    raw.slice(0, end) || raw
+}
+
+/// The path split on separators, with the empty strings that leading, trailing and repeated
+/// separators produce left in, like `std/path.elements`.
+fn rawElements(raw: Bytes) -> Array[Bytes] {
+    let mut out = Array.empty[Bytes]()
+    let mut start: usize = 0
+    for i in 0..raw.len() {
+        if (raw.get(i) || 0) == 47 {
+            out.push(raw.slice(start, i) || b"")
+            start = i + 1
+        }
+    }
+    out.push(raw.slice(start, raw.len()) || b"")
+    out
+}
+
+/// The cleaned form of raw bytes, like `std/path.clean`.
+fn rawClean(raw: Bytes) -> Bytes {
+    let abs = (raw.get(0) || 0) == 47
+    let mut kept = Array.empty[Bytes]()
+    for part in rawElements(raw) {
+        if part.len() == 0 || part.equals(&b".") {
+            continue
+        }
+        if part.equals(&b"..") {
+            if kept.len() > 0 && !(kept.last() || b"..").equals(&b"..") {
+                _ = kept.takeAt(kept.len() - 1)
+                continue
+            }
+            if abs {
+                continue
+            }
+        }
+        kept.push(part)
+    }
+    let body = rawJoinKept(&kept)
+    if abs {
+        return b"/".concat(body)
+    }
+    if body.len() == 0 {
+        return b"."
+    }
+    body
+}
+
+pure fn rawJoinKept(kept: &Array[Bytes]) -> Bytes {
+    let mut out = b""
+    for part in kept {
+        if out.len() == 0 {
+            out = part
+        } else {
+            out = out.concat(b"/").concat(part)
+        }
+    }
+    out
+}

@@ -58,7 +58,7 @@ func TestUnitCrossPackageBlockingWarningFlips(t *testing.T) {
 	t.Parallel()
 	app := "import lib from xmod/lib\n\nasync fn readIt() -> String! {\n    lib.load(host.files())?\n}\n"
 	quiet := "import fs from std/fs\n\npub fn load(files: fs.Files) -> String! {\n    \"x\"\n}\n"
-	blocking := "import fs from std/fs\n\npub fn load(files: fs.Files) -> String! {\n    files.read(fs.Path.fromString(\"x\")?)?\n}\n"
+	blocking := "import fs from std/fs\nimport {Path} from std/path\n\npub fn load(files: fs.Files) -> String! {\n    files.read(Path.fromString(\"x\")?)?\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: quiet},
 		{lib: blocking, want: "warning[W1320]"},

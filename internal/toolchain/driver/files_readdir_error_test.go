@@ -12,9 +12,10 @@ import (
 )
 
 const filesListSrc = `import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let dirPath = fs.Path.fromString("sub")?
+let dirPath = Path.fromString("sub")?
 match files.list(dirPath) {
     Ok(names) -> print "count=${names.len()}"
     Err(e) -> print "err: ${e.message()}"

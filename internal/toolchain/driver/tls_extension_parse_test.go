@@ -39,9 +39,9 @@ fn duplicateBlock() -> Bytes {
 }
 
 fn main() -> Void {
-    let start = time.monotonic()
+    let start = time.now()
     match tls.parseExtensions(extensions(16300)) {
-        Ok(exts) -> print "parsed=${exts.len()} first=${exts[0].typ} last=${exts[exts.len() - 1].typ} ms=${start.elapsedMillis()}"
+        Ok(exts) -> print "parsed=${exts.len()} first=${exts[0].typ} last=${exts[exts.len() - 1].typ} ms=${start.elapsed().asMillis()}"
         Err(e) -> print "error=${e.message()}"
     }
     match tls.parseExtensions(duplicateBlock()) {

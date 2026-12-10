@@ -16,32 +16,28 @@ fn readClock(clock: i32) -> platform.Timespec {
     cv.get()
 }
 
-/// The current time.
+/// The current monotonic reading.
 pub fn now() -> Instant {
+    let ts = readClock(platform.clockMonotonic())
+    Instant { ns: ts.sec.saturatingMul(1000000000).saturatingAdd(ts.nsec.toInt()) }
+}
+
+/// The current wall-clock time.
+pub fn systemTime() -> SystemTime {
     let ts = readClock(platform.clockRealtime())
-    Instant { ms: ts.sec * 1000 + ts.nsec.toInt() / 1000000 }
+    SystemTime { ms: ts.sec * 1000 + ts.nsec.toInt() / 1000000 }
 }
 
-/// The current reading of the monotonic clock.
-pub fn monotonic() -> Monotonic {
-    let ts = readClock(platform.clockMonotonic())
-    Monotonic { ticks: ts.sec * 1000 + ts.nsec.toInt() / 1000000 }
-}
-
-fn monotonicNanos() -> i64 {
-    let ts = readClock(platform.clockMonotonic())
-    ts.sec * 1000000000 + ts.nsec.toInt()
-}
-
-/// Pauses the current thread for millis milliseconds; a signal handler running meanwhile does not shorten the pause.
-pub fn sleep(millis: i64) {
-    if millis <= 0 {
+/// Pauses the current thread for d; a signal handler running meanwhile does not shorten the pause.
+pub fn sleep(d: Duration) {
+    let total = d.asNanos()
+    if total <= 0 {
         return
     }
-    let start = monotonicNanos()
+    let start = now()
     let req = ffi.CValue.new(platform.Timespec {
-        sec: millis / 1000
-        nsec: (millis % 1000 * 1000000).toI32() || 0
+        sec: total / 1000000000
+        nsec: (total % 1000000000).toI32() || 0
         pad: 0
     })
     let mut waiting = true
@@ -55,13 +51,13 @@ pub fn sleep(millis: i64) {
         } else if err != platform.eintr() {
             panic("nanosleep failed with a valid interval")
         } else {
-            let left = millis - (monotonicNanos() - start) / 1000000
+            let left = total.saturatingSub(start.elapsed().asNanos())
             if left <= 0 {
                 waiting = false
             } else {
                 req.set(&platform.Timespec {
-                    sec: left / 1000
-                    nsec: (left % 1000 * 1000000).toI32() || 0
+                    sec: left / 1000000000
+                    nsec: (left % 1000000000).toI32() || 0
                     pad: 0
                 })
             }
@@ -69,22 +65,22 @@ pub fn sleep(millis: i64) {
     }
 }
 
-/// Milliseconds elapsed since this instant was taken.
-pub fn Instant.elapsedMillis(self) -> i64 {
-    saturatingSubMillis(now().unixMillis(), self.unixMillis())
+/// The time elapsed since this reading was taken.
+pub fn Instant.elapsed(self) -> Duration {
+    now().since(self)
 }
 
-/// Milliseconds elapsed since this reading was taken.
-pub fn Monotonic.elapsedMillis(self) -> i64 {
-    monotonic().diffMillis(self)
+/// The time elapsed since this reading was taken; negative when the wall clock moved back.
+pub fn SystemTime.elapsed(self) -> Duration {
+    systemTime().since(self)
 }
 
-/// The current time, like `now`.
+/// The current monotonic reading, like `now`.
 pub fn SystemClock.now(self) -> Instant {
     now()
 }
 
-/// The current monotonic reading, like `monotonic`.
-pub fn SystemClock.monotonic(self) -> Monotonic {
-    monotonic()
+/// The current wall-clock time, like `systemTime`.
+pub fn SystemClock.systemTime(self) -> SystemTime {
+    systemTime()
 }

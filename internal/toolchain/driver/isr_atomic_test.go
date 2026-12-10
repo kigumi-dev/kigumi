@@ -8,7 +8,8 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-const isrAtomicSrc = `import {atomicAdd, atomicLoad, atomicCompareExchange, AtomicOrder} from std/mem
+const isrAtomicSrc = `import {atomicAdd, atomicLoad, atomicCompareExchange} from std/mem
+import {LoadOrder, RmwOrder} from std/atomic
 
 static mut ticks: u32 = 0
 static mut armed: Bool = false
@@ -16,16 +17,16 @@ static mut total: u64 = 0
 
 noalloc fn bump() {
     unsafe {
-        _ = atomicAdd(&mut ticks, 1, AtomicOrder.SeqCst)
+        _ = atomicAdd(&mut ticks, 1, RmwOrder.SeqCst)
     }
 }
 
 export(interrupt) {
     pub fn tick() {
         unsafe {
-            _ = atomicAdd(&mut ticks, 2, AtomicOrder.Relaxed)
-            _ = atomicCompareExchange(&mut armed, false, true, AtomicOrder.AcqRel)
-            _ = atomicLoad(&ticks, AtomicOrder.Acquire)
+            _ = atomicAdd(&mut ticks, 2, RmwOrder.Relaxed)
+            _ = atomicCompareExchange(&mut armed, false, true, RmwOrder.AcqRel)
+            _ = atomicLoad(&ticks, LoadOrder.Acquire)
         }
         bump()
     }
@@ -34,7 +35,7 @@ export(interrupt) {
 fn main() -> Void! {
     tick()
     unsafe {
-        _ = atomicAdd(&mut total, 1, AtomicOrder.SeqCst)
+        _ = atomicAdd(&mut total, 1, RmwOrder.SeqCst)
     }
 }
 `

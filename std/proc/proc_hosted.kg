@@ -127,28 +127,28 @@ pub fn Process.tryWait(mut self) -> Int?! {
     }
 }
 
-/// Waits at most millis milliseconds. Some is the exit status when the child
+/// Waits at most limit. Some is the exit status when the child
 /// exits in time. None means the deadline passed or the calling task was
 /// cancelled: the child was sent `Signal.Kill` and reaped before None was
 /// returned, so it is never left running or as a zombie; `exitStatus` then
 /// holds the killed status.
-pub fn Process.waitTimeout(mut self, millis: i64) -> Int?! {
+pub fn Process.waitTimeout(mut self, limit: time.Duration) -> Int?! {
     if self.waited {
         return Some(self.status)
     }
-    let start = time.monotonic()
+    let start = time.now()
     for true {
         match self.tryWait()? {
             Some(code) -> return Some(code)
             None -> {}
         }
-        if task.cancelRequested() || millis <= 0 || start.elapsedMillis() >= millis {
+        if task.cancelRequested() || limit.asNanos() <= 0 || start.elapsed().asNanos() >= limit.asNanos() {
             self.killAndReap()
             return None
         }
         // Poll at 1 ms: a timeout is approximate by that much, and a
         // cancellation or a fast exit is noticed in the same window.
-        time.sleep(1)
+        time.sleep(time.Duration.millis(1))
     }
     None
 }

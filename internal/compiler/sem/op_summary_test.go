@@ -145,23 +145,25 @@ let n = 1
 func TestOpSummaryBlockCauseOrderIndependent(t *testing.T) {
 	offloadedFirst := checkOp(t, `
 import fs from std/fs
+import {Path} from std/path
 import task from std/task
 
 async fn mixed() -> String! {
     let pool = task.BlockingPool.new(4)
     let fut = pool.run(() => 1).unwrap()
     _ = await fut
-    host.files().read(fs.Path.fromString("x")?)?
+    host.files().read(Path.fromString("x")?)?
 }
 
 let n = 1
 `)
 	directFirst := checkOp(t, `
 import fs from std/fs
+import {Path} from std/path
 import task from std/task
 
 async fn mixed() -> String! {
-    _ = host.files().read(fs.Path.fromString("x")?)?
+    _ = host.files().read(Path.fromString("x")?)?
     let pool = task.BlockingPool.new(4)
     let fut = pool.run(() => 1).unwrap()
     _ = await fut
@@ -181,12 +183,13 @@ let n = 1
 func TestOpSummaryBlockOffloadedThroughPoolClosure(t *testing.T) {
 	r := checkOp(t, `
 import fs from std/fs
+import {Path} from std/path
 import task from std/task
 
 async fn useProvider() -> Result[String, task.BlockingError] {
     let pool = task.BlockingPool.new(4)
     let fut = pool.run(() => {
-        host.files().read(fs.Path.fromString("x").unwrap()).unwrap()
+        host.files().read(Path.fromString("x").unwrap()).unwrap()
     })?
     await fut
 }

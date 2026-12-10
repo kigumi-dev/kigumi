@@ -7,6 +7,7 @@ import net from std/net
 import p256 from std/crypto/p256
 import sha256 from std/crypto/sha256
 import task from std/task
+import time from std/time
 import tls from std/net/tls
 import sec from std/secret
 import x509 from std/crypto/x509
@@ -829,7 +830,7 @@ async fn runCase(n: net.Net, c: Case) -> String! {
     let mut conn = await poolConnect.run(() => n.connect("127.0.0.1", port).unwrap()).unwrap()
     let root = (x509.parse(dec(ROOT)))?
     let mut config = tls.Config.new(c.serverName, Array.of(root), (k) => deterministicRandom(k))
-    config.nowMillis = c.now
+    config.now = time.fromUnixMillis(c.now)
     let connected = await (tls.Client.connect(conn, config))
     let mut summary = ""
     let session = match connected {

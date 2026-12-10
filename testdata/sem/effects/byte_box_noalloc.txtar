@@ -2,34 +2,35 @@
 stage: driver
 profile: recoverable-only
 -- src --
+import atomic from std/atomic
 import mem from std/mem
 import {Arena} from std/alloc
 
 fn signed(cell: &mem.UnsafeCell[i8]) {
     unsafe {
-        _ = cell.atomicLoad(mem.AtomicOrder.Relaxed)
-        cell.atomicStore(127, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicExchange(-128, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicCompareExchange(-128, 0, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicAdd(1, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicSub(1, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicAnd(7, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicOr(8, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicXor(1, mem.AtomicOrder.Relaxed)
+        _ = cell.atomicLoad(atomic.LoadOrder.Relaxed)
+        cell.atomicStore(127, atomic.StoreOrder.Relaxed)
+        _ = cell.atomicExchange(-128, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicCompareExchange(-128, 0, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicAdd(1, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicSub(1, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicAnd(7, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicOr(8, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicXor(1, atomic.RmwOrder.Relaxed)
     }
 }
 
 fn unsigned(cell: &mem.UnsafeCell[u8]) {
     unsafe {
-        _ = cell.atomicLoad(mem.AtomicOrder.Relaxed)
-        cell.atomicStore(255, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicExchange(0, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicCompareExchange(0, 0, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicAdd(1, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicSub(1, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicAnd(7, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicOr(8, mem.AtomicOrder.Relaxed)
-        _ = cell.atomicXor(1, mem.AtomicOrder.Relaxed)
+        _ = cell.atomicLoad(atomic.LoadOrder.Relaxed)
+        cell.atomicStore(255, atomic.StoreOrder.Relaxed)
+        _ = cell.atomicExchange(0, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicCompareExchange(0, 0, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicAdd(1, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicSub(1, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicAnd(7, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicOr(8, atomic.RmwOrder.Relaxed)
+        _ = cell.atomicXor(1, atomic.RmwOrder.Relaxed)
     }
 }
 

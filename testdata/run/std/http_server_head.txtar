@@ -3,6 +3,7 @@ import hex from std/encoding/hex
 import http from std/net/http
 import net from std/net
 import task from std/task
+import time from std/time
 
 fn echo(req: http.Request) -> http.Response! {
     let x = hex.encode((req.headers.get("X") || "none").toBytes())
@@ -63,8 +64,8 @@ async fn root(n: net.Net, listener: net.Listener) -> Void! {
     let port = listener.port()
     let router = http.Router.new().get("/", echo).post("/", echo).get("/reset", noContent).get("/trailer", trailer)
     let mut server = http.Server.new(router.handler(), (line) => print "log: ${line}")
-    server.limits.readTimeoutMillis = 600000
-    server.limits.idleTimeoutMillis = 600000
+    server.limits.readTimeout = time.Duration.millis(600000)
+    server.limits.idleTimeout = time.Duration.millis(600000)
     server.limits.maxHeaders = 5000
     server.limits.maxHeaderBytes = 65536
     let stop = http.Shutdown.new()

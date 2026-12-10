@@ -11,9 +11,10 @@ func TestCErrorDowncastMatchesNative(t *testing.T) {
 	const src = `import error from std/error
 import ffi from std/ffi
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-match files.open(fs.Path.fromString("/no/such/kigumi-cerror")?) {
+match files.open(Path.fromString("/no/such/kigumi-cerror")?) {
     Ok(_) -> print "opened"
     Err(e) -> match error.as[ffi.CError](&e) {
         Some(c) -> print "CError code=${c.code}"

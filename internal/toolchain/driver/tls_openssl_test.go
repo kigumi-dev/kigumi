@@ -19,6 +19,7 @@ import (
 // against a root supplied through TLS_ROOT, sends one HTTP/1.1 request and
 // prints the ALPN protocol, status line and whether the page body arrived.
 const tlsInteropSrc = `import fs from std/fs
+import {Path} from std/path
 import net from std/net
 import task from std/task
 import text from std/text
@@ -41,7 +42,7 @@ async fn run() -> Void! {
     let port = text.parseInt(portText).expect("TLS_PORT is a number")
     let files = host.files()
     let io = task.BlockingPool.new(1)
-    let rootFilePath = fs.Path.fromString(rootPath)?
+    let rootFilePath = Path.fromString(rootPath)?
     let rootText = (await io.run(() => match files.read(rootFilePath) {
         Ok(text) -> Ok(text)
         Err(e) -> Err(Failure { text: e.message() })

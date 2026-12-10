@@ -1,13 +1,13 @@
 import fmt from std/fmt
 
 /// The instant in UTC as RFC 3339 text with seconds, e.g. `2026-09-06T01:02:03Z`.
-pub pure fn Instant.utc(self) -> String {
+pub pure fn SystemTime.utc(self) -> String {
     let parts = self.parts()
     "${fmt.int(parts.year, 4)}-${fmt.int(parts.month, 2)}-${fmt.int(parts.day, 2)}T${fmt.int(parts.hour, 2)}:${fmt.int(parts.minute, 2)}:${fmt.int(parts.second, 2)}Z"
 }
 
 /// The instant as an RFC 9110 IMF-fixdate, e.g. `Sun, 06 Nov 1994 08:49:37 GMT`.
-pub pure fn Instant.httpDate(self) -> String {
+pub pure fn SystemTime.httpDate(self) -> String {
     let parts = self.parts()
     "${weekdayName(parts.weekday)}, ${fmt.int(parts.day, 2)} ${monthName(parts.month)} ${fmt.int(parts.year, 4)} ${fmt.int(parts.hour, 2)}:${fmt.int(parts.minute, 2)}:${fmt.int(parts.second, 2)} GMT"
 }
@@ -23,7 +23,7 @@ type Parts = {
     weekday i64
 }
 
-pure noalloc fn Instant.parts(self) -> Parts {
+pure noalloc fn SystemTime.parts(self) -> Parts {
     let secs = floorDiv(self.ms, 1000)
     let days = floorDiv(secs, 86400)
     let rem = floorMod(secs, 86400)

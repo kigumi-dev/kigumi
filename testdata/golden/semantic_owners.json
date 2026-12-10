@@ -13491,126 +13491,6 @@
     "status": "ok"
   },
   {
-    "key": "fs.Path.extension",
-    "signature": "pure fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.fileName",
-    "signature": "pure fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.fromOsString",
-    "signature": "fn(\u0026OsString) -\u003e Path!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.fromRawBytes",
-    "signature": "fn(Bytes) -\u003e Path!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.fromString",
-    "signature": "pure fn(String) -\u003e Path!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.isAbsolute",
-    "signature": "pure noalloc fn() -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.join",
-    "signature": "fn(Path) -\u003e Path",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.normalize",
-    "signature": "pure fn() -\u003e Path",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.parent",
-    "signature": "pure fn() -\u003e Path",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.stem",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.toOsString",
-    "signature": "pure fn() -\u003e OsString",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.Path.toString",
-    "signature": "pure noalloc fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "fs.PathCString.ptr",
     "signature": "fn() -\u003e *const u8",
     "has_body": true,
@@ -13663,86 +13543,6 @@
   {
     "key": "fs.pathCString",
     "signature": "fn(\u0026Path) -\u003e PathCString",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawBase",
-    "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawClean",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawDir",
-    "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawDropTrailing",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawElements",
-    "signature": "fn(Bytes) -\u003e Array[Bytes]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawExt",
-    "signature": "fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawJoinKept",
-    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "fs.rawPath",
-    "signature": "fn(Bytes) -\u003e Path",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17192,7 +16992,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicAdd",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17202,7 +17002,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicAnd",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17212,7 +17012,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicCompareExchange",
-    "signature": "unsafe fn(T, T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17222,7 +17022,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicExchange",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17232,7 +17032,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicLoad",
-    "signature": "unsafe fn(AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(LoadOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17242,7 +17042,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicOr",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17252,7 +17052,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicStore",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e Void",
+    "signature": "unsafe fn(T, StoreOrder) -\u003e Void",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17262,7 +17062,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicSub",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17272,7 +17072,7 @@
   },
   {
     "key": "mem.UnsafeCell.atomicXor",
-    "signature": "unsafe fn(T, AtomicOrder) -\u003e T",
+    "signature": "unsafe fn(T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17312,7 +17112,7 @@
   },
   {
     "key": "mem.atomicAdd",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17322,7 +17122,7 @@
   },
   {
     "key": "mem.atomicAnd",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17332,7 +17132,7 @@
   },
   {
     "key": "mem.atomicCompareExchange",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17342,7 +17142,7 @@
   },
   {
     "key": "mem.atomicExchange",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17352,7 +17152,7 @@
   },
   {
     "key": "mem.atomicLoad",
-    "signature": "noalloc unsafe fn(\u0026T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026T, LoadOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17362,7 +17162,7 @@
   },
   {
     "key": "mem.atomicOr",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17372,7 +17172,7 @@
   },
   {
     "key": "mem.atomicStore",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e Void",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, StoreOrder) -\u003e Void",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17382,7 +17182,7 @@
   },
   {
     "key": "mem.atomicSub",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17392,7 +17192,7 @@
   },
   {
     "key": "mem.atomicXor",
-    "signature": "noalloc unsafe fn(\u0026mut T, T, AtomicOrder) -\u003e T",
+    "signature": "noalloc unsafe fn(\u0026mut T, T, RmwOrder) -\u003e T",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -17971,8 +17771,8 @@
     "status": "ok"
   },
   {
-    "key": "net/http.Deadline.remainingMillis",
-    "signature": "fn() -\u003e Int",
+    "key": "net/http.Deadline.remaining",
+    "signature": "fn() -\u003e Duration",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18552,7 +18352,7 @@
   },
   {
     "key": "net/http.Wire.readResponse",
-    "signature": "fn(Bool, Int, usize, usize) -\u003e Received!",
+    "signature": "fn(Bool, Duration, usize, usize) -\u003e Received!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -18672,7 +18472,7 @@
   },
   {
     "key": "net/http.deadlineIn",
-    "signature": "fn(Int) -\u003e Deadline",
+    "signature": "fn(Duration) -\u003e Deadline",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19612,7 +19412,7 @@
   },
   {
     "key": "net/tls.Session.setReadTimeout",
-    "signature": "fn(Int) -\u003e Void",
+    "signature": "fn(Duration) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19622,7 +19422,7 @@
   },
   {
     "key": "net/tls.Session.setWriteTimeout",
-    "signature": "fn(Int) -\u003e Void",
+    "signature": "fn(Duration) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20522,7 +20322,7 @@
   },
   {
     "key": "net/tls.timeoutIn",
-    "signature": "fn(Int) -\u003e Timeout",
+    "signature": "fn(Duration) -\u003e Timeout",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20942,6 +20742,16 @@
     "status": "ok"
   },
   {
+    "key": "os.OsString.fromPath",
+    "signature": "fn(\u0026Path) -\u003e OsString",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "os.OsString.fromString",
     "signature": "pure fn(String) -\u003e OsString",
     "has_body": true,
@@ -21012,8 +20822,8 @@
     "status": "ok"
   },
   {
-    "key": "os.OsString.sequenceAt",
-    "signature": "pure noalloc fn(usize) -\u003e usize",
+    "key": "os.OsString.toPath",
+    "signature": "fn() -\u003e Path!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -21133,6 +20943,16 @@
   },
   {
     "key": "os.Stdin.readSome",
+    "signature": "fn(Duration) -\u003e Bytes!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "os.Stdin.readSomeMillis",
     "signature": "fn(Int) -\u003e Bytes!",
     "has_body": true,
     "kind": "",
@@ -21194,6 +21014,126 @@
   {
     "key": "os.rt_sys_write",
     "signature": "fn(i32, *const u8, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.components",
+    "signature": "fn() -\u003e Array[Bytes]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.extension",
+    "signature": "pure fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.fileName",
+    "signature": "pure fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.fromBytes",
+    "signature": "fn(Bytes) -\u003e Path!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.fromString",
+    "signature": "pure fn(String) -\u003e Path!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.isAbsolute",
+    "signature": "pure noalloc fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.join",
+    "signature": "fn(Path) -\u003e Path",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.normalize",
+    "signature": "pure fn() -\u003e Path",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.parent",
+    "signature": "pure fn() -\u003e Path",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.stem",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.toBytes",
+    "signature": "pure noalloc fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.Path.toString",
+    "signature": "pure noalloc fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -21304,6 +21244,86 @@
   {
     "key": "path.parts",
     "signature": "pure fn(String) -\u003e Array[String]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawBase",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawClean",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawDir",
+    "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawDropTrailing",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawElements",
+    "signature": "fn(Bytes) -\u003e Array[Bytes]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawExt",
+    "signature": "fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawJoinKept",
+    "signature": "pure fn(\u0026Array[Bytes]) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "path.rawPath",
+    "signature": "fn(Bytes) -\u003e Path",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -26883,7 +26903,7 @@
   },
   {
     "key": "proc.Process.waitTimeout",
-    "signature": "fn(Int) -\u003e Int?!",
+    "signature": "fn(Duration) -\u003e Int?!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35172,6 +35192,16 @@
     "status": "ok"
   },
   {
+    "key": "text.fromBytesLossy",
+    "signature": "pure fn(\u0026Bytes) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "text.fromChar",
     "signature": "pure fn(Char) -\u003e String",
     "has_body": false,
@@ -35264,6 +35294,16 @@
   {
     "key": "text.isSpace",
     "signature": "fn(u8) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "text.isUtf8",
+    "signature": "pure noalloc fn(\u0026Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35442,6 +35482,16 @@
     "status": "ok"
   },
   {
+    "key": "text.tryFromBytesLossy",
+    "signature": "pure fn(\u0026Bytes) -\u003e Result[String, AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "text.tryGraphemes",
     "signature": "pure fn(String) -\u003e Result[Array[String], AllocError]",
     "has_body": true,
@@ -35512,6 +35562,16 @@
     "status": "ok"
   },
   {
+    "key": "text.utf8SequenceAt",
+    "signature": "pure noalloc fn(\u0026Bytes, usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "text.utf8Width",
     "signature": "pure noalloc fn(u8) -\u003e usize",
     "has_body": true,
@@ -35552,6 +35612,46 @@
     "status": "ok"
   },
   {
+    "key": "time.Duration.asMicros",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.Duration.asMillis",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.Duration.asNanos",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.Duration.asSeconds",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "time.Duration.compareTo",
     "signature": "pure noalloc fn(\u0026Duration) -\u003e Ordering",
     "has_body": true,
@@ -35562,17 +35662,7 @@
     "status": "ok"
   },
   {
-    "key": "time.Duration.fromMillis",
-    "signature": "pure noalloc fn(Int) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.fromSeconds",
+    "key": "time.Duration.micros",
     "signature": "pure fn(Int) -\u003e Duration",
     "has_body": true,
     "kind": "",
@@ -35583,7 +35673,17 @@
   },
   {
     "key": "time.Duration.millis",
-    "signature": "pure noalloc fn() -\u003e Int",
+    "signature": "pure fn(Int) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.Duration.nanos",
+    "signature": "pure noalloc fn(Int) -\u003e Duration",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35593,7 +35693,7 @@
   },
   {
     "key": "time.Duration.seconds",
-    "signature": "pure noalloc fn() -\u003e Int",
+    "signature": "pure fn(Int) -\u003e Duration",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35622,8 +35722,18 @@
     "status": "ok"
   },
   {
-    "key": "time.Instant.elapsedMillis",
-    "signature": "fn() -\u003e Int",
+    "key": "time.Instant.compareTo",
+    "signature": "pure noalloc fn(\u0026Instant) -\u003e Ordering",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "time.Instant.elapsed",
+    "signature": "fn() -\u003e Duration",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35632,18 +35742,8 @@
     "status": "ok"
   },
   {
-    "key": "time.Instant.httpDate",
-    "signature": "pure fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.parts",
-    "signature": "pure noalloc fn() -\u003e Parts",
+    "key": "time.Instant.since",
+    "signature": "pure noalloc fn(Instant) -\u003e Duration",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35654,56 +35754,6 @@
   {
     "key": "time.Instant.sub",
     "signature": "pure fn(Duration) -\u003e Instant",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.unixMillis",
-    "signature": "pure noalloc fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.utc",
-    "signature": "pure fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Monotonic.diffMillis",
-    "signature": "pure noalloc fn(Monotonic) -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Monotonic.elapsedMillis",
-    "signature": "fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.SystemClock.monotonic",
-    "signature": "fn() -\u003e Monotonic",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35732,8 +35782,108 @@
     "status": "ok"
   },
   {
-    "key": "time.buildInstant",
-    "signature": "pure noalloc fn(Int, Int, Int, Int, Int, Int) -\u003e Instant?",
+    "key": "time.SystemClock.systemTime",
+    "signature": "fn() -\u003e SystemTime",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.add",
+    "signature": "pure fn(Duration) -\u003e SystemTime",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.compareTo",
+    "signature": "pure noalloc fn(\u0026SystemTime) -\u003e Ordering",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.elapsed",
+    "signature": "fn() -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.httpDate",
+    "signature": "pure fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.parts",
+    "signature": "pure noalloc fn() -\u003e Parts",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.since",
+    "signature": "pure fn(SystemTime) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.sub",
+    "signature": "pure fn(Duration) -\u003e SystemTime",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.unixMillis",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.SystemTime.utc",
+    "signature": "pure fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.buildSystemTime",
+    "signature": "pure noalloc fn(Int, Int, Int, Int, Int, Int) -\u003e SystemTime?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35823,7 +35973,7 @@
   },
   {
     "key": "time.fromUnixMillis",
-    "signature": "pure noalloc fn(Int) -\u003e Instant",
+    "signature": "pure noalloc fn(Int) -\u003e SystemTime",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35844,26 +35994,6 @@
   {
     "key": "time.leapYear",
     "signature": "pure noalloc fn(Int) -\u003e Bool",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.monotonic",
-    "signature": "fn() -\u003e Monotonic",
-    "has_body": true,
-    "kind": "",
-    "vm": "implemented",
-    "native": "gap",
-    "accelerated": true,
-    "status": "ok"
-  },
-  {
-    "key": "time.monotonicNanos",
-    "signature": "fn() -\u003e Int",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35903,7 +36033,7 @@
   },
   {
     "key": "time.parseAsctime",
-    "signature": "pure fn(String) -\u003e Instant?",
+    "signature": "pure fn(String) -\u003e SystemTime?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35913,7 +36043,7 @@
   },
   {
     "key": "time.parseDate",
-    "signature": "pure fn(String) -\u003e Instant?",
+    "signature": "pure fn(String) -\u003e SystemTime?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35923,7 +36053,7 @@
   },
   {
     "key": "time.parseImf",
-    "signature": "pure fn(String) -\u003e Instant?",
+    "signature": "pure fn(String) -\u003e SystemTime?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35933,7 +36063,7 @@
   },
   {
     "key": "time.parseRfc850",
-    "signature": "pure fn(String) -\u003e Instant?",
+    "signature": "pure fn(String) -\u003e SystemTime?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35952,8 +36082,18 @@
     "status": "ok"
   },
   {
-    "key": "time.saturatingSubMillis",
-    "signature": "fn(Int, Int) -\u003e Int",
+    "key": "time.roundedMillis",
+    "signature": "pure fn(Duration) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time.saturatingSub",
+    "signature": "pure noalloc fn(Int, Int) -\u003e Int",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -35963,7 +36103,17 @@
   },
   {
     "key": "time.sleep",
-    "signature": "fn(Int) -\u003e Void",
+    "signature": "fn(Duration) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "time.systemTime",
+    "signature": "fn() -\u003e SystemTime",
     "has_body": true,
     "kind": "",
     "vm": "implemented",

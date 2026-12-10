@@ -1,5 +1,6 @@
 -- lib/poly_mut.kg --
 import fs from std/fs
+import {Path} from std/path
 
 type App = {
     pub view pure? fn(Int) -> Int
@@ -13,7 +14,7 @@ fn plainView(x: Int) -> Int {
     x * 2
 }
 
-fn impureView(files: fs.Files, p: fs.Path, x: Int) -> Int {
+fn impureView(files: fs.Files, p: Path, x: Int) -> Int {
     _ = files.remove(p)
     x
 }
@@ -25,7 +26,7 @@ pure fn withPureClosure() -> Int {
     app.view(1)
 }
 
-pure fn withImpureClosure(files: fs.Files, p: fs.Path) -> Int {
+pure fn withImpureClosure(files: fs.Files, p: Path) -> Int {
     let app = App { view: (n) => { _ = files.remove(p); n + 1 } }
     app.view(1) //~ ERROR closure is not `pure` (calls `remove`)
 }
@@ -41,7 +42,7 @@ pure fn callWithCallbackFieldOk() -> Int {
     withCallbackField(pureView)
 }
 
-pure fn callWithCallbackFieldBad(files: fs.Files, p: fs.Path) -> Int {
+pure fn callWithCallbackFieldBad(files: fs.Files, p: Path) -> Int {
     withCallbackField((n) => impureView(files, p, n)) //~ ERROR closure is not `pure` (calls `impureView`)
 }
 
@@ -86,34 +87,34 @@ pure fn withMutParam(mut app: App) -> Int {
 }
 -- expect --
 error[E422]: closure is not `pure` (calls `remove`)
-  --> lib/poly_mut.kg:29:5
+  --> lib/poly_mut.kg:30:5
    |
-29 |     app.view(1) //~ ERROR closure is not `pure` (calls `remove`)
+30 |     app.view(1) //~ ERROR closure is not `pure` (calls `remove`)
    |     ^^^^^^^^^^
 
 error[E422]: closure is not `pure` (calls `impureView`)
-  --> lib/poly_mut.kg:44:23
+  --> lib/poly_mut.kg:45:23
    |
-44 |     withCallbackField((n) => impureView(files, p, n)) //~ ERROR closure is not `pure` (calls `impureView`)
+45 |     withCallbackField((n) => impureView(files, p, n)) //~ ERROR closure is not `pure` (calls `impureView`)
    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E900]: `f` is not `pure`
-  --> lib/poly_mut.kg:51:5
+  --> lib/poly_mut.kg:52:5
    |
-51 |     f() //~ ERROR `f` is not `pure`
+52 |     f() //~ ERROR `f` is not `pure`
    |     ^^
 
 error[E901]: `app.view` may be impure
-  --> lib/poly_mut.kg:69:5
+  --> lib/poly_mut.kg:70:5
    |
-69 |     app.view(1) //~ ERROR `app.view` may be impure
+70 |     app.view(1) //~ ERROR `app.view` may be impure
    |     ^^^^^^^^^^
    = help: declare it `pure fn(...)`
 
 error[E901]: `app.view` may be impure
-  --> lib/poly_mut.kg:84:5
+  --> lib/poly_mut.kg:85:5
    |
-84 |     app.view(1) //~ ERROR `app.view` may be impure
+85 |     app.view(1) //~ ERROR `app.view` may be impure
    |     ^^^^^^^^^^
    = help: declare it `pure fn(...)`
 

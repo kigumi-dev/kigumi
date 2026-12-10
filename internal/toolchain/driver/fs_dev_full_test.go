@@ -14,10 +14,11 @@ import (
 // fsDevFullSrc is AUD-17's reproduction: stdio buffers the short write and
 // the device's ENOSPC surfaces at close.
 const fsDevFullSrc = `import fs from std/fs
+import {Path} from std/path
 
 fn main() {
     let files = host.files()
-    let p = match fs.Path.fromString("/dev/full") { Ok(v) -> v, Err(_) -> return }
+    let p = match Path.fromString("/dev/full") { Ok(v) -> v, Err(_) -> return }
     match files.create(p) {
         Ok(f) -> {
             let mut f = f

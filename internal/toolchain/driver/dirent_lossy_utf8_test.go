@@ -13,9 +13,10 @@ import (
 )
 
 const direntLossyUtf8Src = `import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let dirPath = fs.Path.fromString("sub")?
+let dirPath = Path.fromString("sub")?
 match files.list(dirPath) {
     Ok(names) -> {
         if names.get(0) is Some(p) {
@@ -91,16 +92,17 @@ func TestDirentLossyUtf8(t *testing.T) {
 }
 
 const direntBytesIdentitySrc = `import fs from std/fs
+import {Path} from std/path
 import os from std/os
 
 let files = host.files()
-let dirPath = fs.Path.fromString("sub")?
+let dirPath = Path.fromString("sub")?
 let names = files.list(dirPath)?
 print "count=${names.len()}"
 for i in 0..names.len() {
     match names.get(i) {
         Some(p) -> {
-            let osPath = p.toOsString()
+            let osPath = os.OsString.fromPath(&p)
             let st = files.stat(p)?
             print "entry bytes=${osPath.len()} unicode=${osPath.isUnicode()} text=${p.toString()} size=${st.size} content=${files.read(p)?}"
         }
@@ -111,11 +113,11 @@ files.remove(names.get(1).unwrap())?
 let left = files.list(dirPath)?
 print "left=${left.len()} content=${files.read(left.get(0).unwrap())?}"
 
-let rootPath = fs.Path.fromString(".")?
+let rootPath = Path.fromString(".")?
 let rawDir = os.OsString.fromUnixBytes(b"./d-\xff")
 let mut found = false
 for entry in files.list(rootPath)? {
-    if entry.toOsString().equals(&rawDir) {
+    if os.OsString.fromPath(&entry).equals(&rawDir) {
         found = true
         print "dir=${files.isDir(entry)?} name=${entry.toString()}"
         let kids = files.list(entry)?
@@ -213,20 +215,21 @@ func TestDirentBytesIdentity(t *testing.T) {
 }
 
 const pathNulRejectionSrc = `import fs from std/fs
+import {Path} from std/path
 import os from std/os
 
 let nul = os.OsString.fromUnixBytes(b"a\x00b")
-match fs.Path.fromOsString(&nul) {
+match nul.toPath() {
     Ok(p) -> print "os accepted ${p.toString()}"
     Err(e) -> print "os ${e.message()}"
 }
 let text = String.fromBytes(b"a\x00b").unwrap()
-match fs.Path.fromString(text) {
+match Path.fromString(text) {
     Ok(p) -> print "text accepted ${p.toString()}"
     Err(e) -> print "text ${e.message()}"
 }
 let files = host.files()
-let prefix = fs.Path.fromString("prefix")?
+let prefix = Path.fromString("prefix")?
 print "prefix ${files.read(prefix)?}"
 `
 

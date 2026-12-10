@@ -2,6 +2,7 @@
 import shell from std/shell
 import coreutil from std/shell/coreutil
 import fs from std/fs
+import {Path} from std/path
 
 let sh = host.shell()
 
@@ -91,7 +92,7 @@ show("trs", sh, $"printf 'aaab'" |> coreutil.tr(coreutil.TrOptions {
 }))
 
 let files = host.files()
-let teePath = fs.Path.fromString("coreutil-tee.txt")?
+let teePath = Path.fromString("coreutil-tee.txt")?
 defer(fail) _ = files.remove(teePath)
 show("tee", sh, $"printf 'x\ny\n'" |> coreutil.tee("coreutil-tee.txt"))
 print "tee-file=[${files.read(teePath)?}]"

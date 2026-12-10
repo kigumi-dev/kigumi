@@ -10,4 +10,5 @@ error[E510]: `Status` has no field or method `Revoked`
   |
 4 |     policy.acceptedStatuses = Array.of(sgx.Status.Good, sgx.Status.Revoked) //~ ERROR `Status` has no field or method `Revoked`
   |                                                         ^^^^^^^^^^^^^^^^^^
+  = help: `Status` has the variants Good, SwHardeningNeeded, ConfigurationNeeded, ConfigurationAndSwHardeningNeeded, OutOfDate, OutOfDateConfigurationNeeded
 

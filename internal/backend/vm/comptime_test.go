@@ -228,7 +228,7 @@ func TestComptimeMemoryLimitCatchesSliceGrowth(t *testing.T) {
 // The sandbox refuses the clock: time.sleep is not fs/os/net but
 // still reaches the host.
 func TestComptimeSandboxBlocksClock(t *testing.T) {
-	_, err := evalOneComptime(t, "import time from std/time\nlet leaked = comptime {\n    let epoch = time.fromUnixMillis(0)\n    time.sleep(1)\n    epoch.elapsedMillis()\n}\nprint \"${leaked}\"\n")
+	_, err := evalOneComptime(t, "import time from std/time\nlet leaked = comptime {\n    let epoch = time.fromUnixMillis(0)\n    time.sleep(time.Duration.millis(1))\n    epoch.elapsed().asMillis()\n}\nprint \"${leaked}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "time.sleep") || !strings.Contains(err.Error(), "not available at compile time") {
 		t.Fatalf("err = %v, want a `time.sleep is not available at compile time` error", err)
 	}

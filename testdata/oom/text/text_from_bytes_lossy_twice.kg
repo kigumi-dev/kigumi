@@ -1,0 +1,17 @@
+import text from std/text
+
+fn run() {
+    let b = Bytes.tryZeros(4).unwrap()
+    eprint "go"
+    let r1 = text.tryFromBytesLossy(&b)
+    let r = text.tryFromBytesLossy(&b)
+    if r is Err(_) || r1 is Err(_) {
+        if b.len() == 4 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    }
+}
+
+run()

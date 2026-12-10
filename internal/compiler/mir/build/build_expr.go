@@ -233,7 +233,7 @@ func (b *builder) shellArgTextMethod(t sem.TypeID) sem.EntityID {
 	pkg := b.r.Packages[e.Pkg].Path
 	name := ""
 	switch {
-	case pkg == "std/fs" && e.Name == "Path":
+	case pkg == "std/path" && e.Name == "Path":
 		name = "toString"
 	case pkg == "std/os" && e.Name == "OsString":
 		name = "toUnixBytes"

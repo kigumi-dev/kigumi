@@ -1,8 +1,9 @@
 -- src --
-import {atomicLoad, AtomicOrder} from std/mem
+import {atomicLoad} from std/mem
+import {LoadOrder} from std/atomic
 static mut x: u64 = 5
 unsafe {
-    print "place ${atomicLoad(&(x), AtomicOrder.SeqCst)}"
+    print "place ${atomicLoad(&(x), LoadOrder.SeqCst)}"
 }
 -- stdout --
 place 5

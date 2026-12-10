@@ -1,9 +1,10 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import io from std/io
 
 let files = host.files()
-let path = fs.Path.fromString("lines.txt")?
+let path = Path.fromString("lines.txt")?
 files.writeText(path, "alpha\nbeta\r\n\ngamma")?
 
 let f = files.open(path)?
@@ -20,7 +21,7 @@ for true {
 }
 print "lines ${n}"
 
-let big = fs.Path.fromString("big.txt")?
+let big = Path.fromString("big.txt")?
 let mut out = files.create(big)?
 let mut i = 0
 for i < 12000 {
@@ -58,11 +59,11 @@ print "five ${f2.read(&mut chunk, 5)?} ${chunk.len()}"
 print "rest ${f2.read(&mut chunk, 100)?} ${chunk.len()}"
 print "eof ${f2.read(&mut chunk, 100)?} ${chunk.len()}"
 
-print "missing ${files.open(fs.Path.fromString("nope.txt")?) is Err(_)}"
-let mut w = files.create(fs.Path.fromString("w.txt")?)?
+print "missing ${files.open(Path.fromString("nope.txt")?) is Err(_)}"
+let mut w = files.create(Path.fromString("w.txt")?)?
 let mut sink = Array.empty[u8]()
 print "write-only ${w.read(&mut sink, 4) is Err(_)}"
-let mut dir = files.open(fs.Path.fromString(".")?)?
+let mut dir = files.open(Path.fromString(".")?)?
 print "dir ${dir.read(&mut sink, 4) is Err(_)}"
 -- stdout --
 1: [alpha]

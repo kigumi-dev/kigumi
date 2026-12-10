@@ -3,6 +3,7 @@ import ffi from std/ffi
 import dl from std/ffi/dl
 import platform from std/platform
 import proc from std/proc
+import time from std/time
 
 /// The dynamic loader.
 pub fn Host.dl(self) -> dl.Loader
@@ -204,10 +205,14 @@ pub fn Stdin.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
     n
 }
 
-/// Waits up to timeoutMs milliseconds for stdin to have data and returns
+/// Waits up to timeout for stdin to have data and returns
 /// whatever is there (up to a fixed buffer); empty `Bytes` on timeout,
 /// fails when stdin is closed.
-pub fn Stdin.readSome(self, timeoutMs: Int) -> Bytes! {
+pub fn Stdin.readSome(self, timeout: time.Duration) -> Bytes! {
+    self.readSomeMillis(timeout.asMillis())
+}
+
+fn Stdin.readSomeMillis(self, timeoutMs: Int) -> Bytes! {
     // poll(2) treats any negative timeout as "wait forever", so clamp to
     // its i32 range ourselves instead of letting toI32() fall back to -1.
     let clampedMs = if timeoutMs < 0 {

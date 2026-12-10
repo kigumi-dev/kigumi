@@ -6,8 +6,8 @@ import task from std/task
 import time from std/time
 
 fn slow(req: http.Request) -> http.Response! {
-    let start = time.monotonic()
-    for start.elapsedMillis() < 600 {}
+    let start = time.now()
+    for start.elapsed().asMillis() < 600 {}
     http.Response.ofText(200, "ONE")
 }
 
@@ -23,16 +23,16 @@ fn big(req: http.Request) -> http.Response! {
 async fn stalled(n: net.Net, listener: net.Listener) -> Void! {
     let port = listener.port()
     let mut server = http.Server.new(http.Router.new().get("/big", big).handler(), (line) => print "log: ${line}")
-    server.limits.readTimeoutMillis = 600000
-    server.limits.idleTimeoutMillis = 600000
-    server.limits.writeTimeoutMillis = 200
+    server.limits.readTimeout = time.Duration.millis(600000)
+    server.limits.idleTimeout = time.Duration.millis(600000)
+    server.limits.writeTimeout = time.Duration.millis(200)
     let stop = http.Shutdown.new()
     let running = task.spawn(server.serve(listener, stop.clone()))
     let pool = task.BlockingPool.new(1)
     let mut conn = await pool.run(() => n.connect("127.0.0.1", port).unwrap()).unwrap()
     _ = (await writeAll(&mut conn, "GET /big HTTP/1.1\r\nHost: t\r\n\r\n".toBytes()))?
-    let start = time.monotonic()
-    for start.elapsedMillis() < 800 {
+    let start = time.now()
+    for start.elapsed().asMillis() < 800 {
         await task.yieldNow()
     }
     let mut got = Array.empty[u8]()
@@ -71,9 +71,9 @@ async fn capped(n: net.Net, listener: net.Listener) -> Void! {
     let port = listener.port()
     let mut server = http.Server.new(http.Router.new().get("/two", target).handler(), (line) => print "log: ${line}")
     server.limits.maxConnections = 1
-    server.limits.readTimeoutMillis = 600000
-    server.limits.idleTimeoutMillis = 600000
-    server.limits.writeTimeoutMillis = 600000
+    server.limits.readTimeout = time.Duration.millis(600000)
+    server.limits.idleTimeout = time.Duration.millis(600000)
+    server.limits.writeTimeout = time.Duration.millis(600000)
     let stop = http.Shutdown.new()
     let running = task.spawn(server.serve(listener, stop.clone()))
     let base = "http://127.0.0.1:${port}"
@@ -81,8 +81,8 @@ async fn capped(n: net.Net, listener: net.Listener) -> Void! {
     let holder = task.spawn(holdSession(client(n, 600000, 65536), base, release.clone()))
     let done = alloc.Shared.new(false)
     let second = task.spawn(getInto(client(n, 600000, 65536), "${base}/two", done.clone()))
-    let start = time.monotonic()
-    for start.elapsedMillis() < 300 {
+    let start = time.now()
+    for start.elapsed().asMillis() < 300 {
         await task.yieldNow()
     }
     print "capped second while first open: ${done.get()}"
@@ -133,8 +133,8 @@ async fn canned(listener: net.Listener, reply: String, junk: Bool, stop: http.Sh
         if !(await writeAll(&mut conn, line))? {
             return
         }
-        let start = time.monotonic()
-        for start.elapsedMillis() < 5 && !stop.requested() {
+        let start = time.now()
+        for start.elapsed().asMillis() < 5 && !stop.requested() {
             await task.yieldNow()
         }
     }
@@ -169,7 +169,7 @@ async fn unframed(listener: net.Listener, n: net.Net) -> Void! {
 
 fn client(n: net.Net, timeout: i64, maxHead: usize) -> http.Client {
     let mut c = http.Client.new(n, task.BlockingPool.new(1))
-    c.timeoutMillis = timeout
+    c.timeout = time.Duration.millis(timeout)
     c.maxHeaderBytes = maxHead
     c
 }
@@ -178,9 +178,9 @@ async fn root(n: net.Net, listener: net.Listener, peers: Array[net.Listener]) ->
     let mut listeners = peers
     let port = listener.port()
     let mut server = http.Server.new(http.Router.new().get("/one", slow).get("/two", target).get("/", target).handler(), (line) => print "log: ${line}")
-    server.limits.readTimeoutMillis = 600000
-    server.limits.idleTimeoutMillis = 600000
-    server.limits.writeTimeoutMillis = 600000
+    server.limits.readTimeout = time.Duration.millis(600000)
+    server.limits.idleTimeout = time.Duration.millis(600000)
+    server.limits.writeTimeout = time.Duration.millis(600000)
     let stop = http.Shutdown.new()
     let running = task.spawn(server.serve(listener, stop.clone()))
     let base = "http://127.0.0.1:${port}"

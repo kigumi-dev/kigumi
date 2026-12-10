@@ -127,7 +127,8 @@ func (m *Machine) registerFileReads() {
 		// The hosted runtime truncates st_mtime to seconds and multiplies it;
 		// report the same value so a program sees one precision on both engines.
 		mtime := info.ModTime().Unix() * 1000
-		return m.ok(mkRecord(stat, []*obj{k, mkInt(size, m.numKind(sem.TyI64)), mkInt(mode, 32), mkInt(mtime, 64)}))
+		when := mkRecord(m.lookup("std/time", "SystemTime"), []*obj{mkInt(mtime, 64)})
+		return m.ok(mkRecord(stat, []*obj{k, mkInt(size, m.numKind(sem.TyI64)), mkInt(mode, 32), when}))
 	}
 	h["fs.Files.rename"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Rename(m.resolvePath(pathText(a[1])), m.resolvePath(pathText(a[2]))); err != nil {

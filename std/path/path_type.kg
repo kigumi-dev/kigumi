@@ -1,0 +1,110 @@
+import ffi from std/ffi
+import text from std/text
+
+/// File system path with no NUL byte: `raw` is the exact OS name every file operation uses, `text` its
+/// display form (U+FFFD for invalid UTF-8); Windows entry points fail on a name that is not valid UTF-8.
+pub type Path = {
+    text String
+    raw Bytes
+}
+
+/// Parses s as a path; fails when it contains a NUL byte.
+pub pure fn Path.fromString(s: String) -> Path! {
+    let b = s.bytes()
+    for i in 0..b.len() {
+        if (b.get(i) || 1) == 0 {
+            fail ffi.CError {
+                code: 0
+                text: "path contains NUL"
+            }
+        }
+    }
+    Path {
+        text: s
+        raw: b
+    }
+}
+
+/// Parses raw OS name bytes as a path, keeping every byte (`toBytes` returns them unchanged); fails on a NUL byte.
+/// Platform name rules are applied by `OsString.toPath` and the `std/fs` operations, not here.
+pub fn Path.fromBytes(raw: Bytes) -> Path! {
+    for i in 0..raw.len() {
+        if (raw.get(i) || 1) == 0 {
+            fail ffi.CError {
+                code: 0
+                text: "path contains NUL"
+            }
+        }
+    }
+    rawPath(raw)
+}
+
+/// The exact OS name bytes split on separators, with the empty parts that leading, trailing and
+/// repeated separators produce left in.
+pub fn Path.components(self) -> Array[Bytes] {
+    rawElements(self.raw)
+}
+
+/// The exact OS name bytes.
+pub pure noalloc fn Path.toBytes(self) -> Bytes {
+    self.raw
+}
+
+/// The display text, with U+FFFD for every byte that is not valid UTF-8.
+pub pure noalloc fn Path.toString(self) -> String {
+    self.text
+}
+
+/// Whether the path starts at the root.
+pub pure noalloc fn Path.isAbsolute(self) -> Bool {
+    (self.raw.get(0) || 0) == 47
+}
+
+/// The last element, without a trailing separator, as display text.
+pub pure fn Path.fileName(self) -> String {
+    rawPath(rawBase(self.raw)).toString()
+}
+
+/// The parent directory.
+pub pure fn Path.parent(self) -> Path {
+    rawPath(rawDir(self.raw))
+}
+
+/// The last element without its extension, as display text.
+pub fn Path.stem(self) -> String {
+    let b = rawBase(self.raw)
+    let e = rawExt(b)
+    if e.len() == 0 {
+        return rawPath(b).toString()
+    }
+    rawPath(b.slice(0, b.len() - e.len()) || b).toString()
+}
+
+/// The extension of the last element, dot included, as display text.
+pub pure fn Path.extension(self) -> String {
+    rawPath(rawExt(rawBase(self.raw))).toString()
+}
+
+/// other appended below this path, with redundant separators and `.`/`..` cleaned.
+pub fn Path.join(self, other: Path) -> Path {
+    if self.raw.len() == 0 {
+        return rawPath(rawClean(other.raw))
+    }
+    if other.raw.len() == 0 {
+        return rawPath(rawClean(self.raw))
+    }
+    rawPath(rawClean(self.raw.concat(b"/").concat(other.raw)))
+}
+
+/// The lexical form with redundant separators and `.`/`..` removed.
+pub pure fn Path.normalize(self) -> Path {
+    rawPath(rawClean(self.raw))
+}
+
+/// A path for bytes already checked for NUL: the display form is their lossy UTF-8 reading.
+fn rawPath(raw: Bytes) -> Path {
+    Path {
+        text: text.fromBytesLossy(&raw)
+        raw: raw
+    }
+}

@@ -21,6 +21,7 @@ import (
 const httpRawServerSrc = `import http from std/net/http
 import net from std/net
 import task from std/task
+import time from std/time
 
 fn echo(req: http.Request) -> http.Response! {
     http.Response.ofText(200, "echo ${req.method} ${req.path} ${req.body.len()}")
@@ -43,9 +44,9 @@ async fn root(listener: net.Listener, control: net.Listener) -> Void! {
         maxHeaderBytes: 1024
         maxHeaders: 4
         maxBodyBytes: 64
-        readTimeoutMillis: 400
-        idleTimeoutMillis: 400
-        writeTimeoutMillis: 5000
+        readTimeout: time.Duration.millis(400)
+        idleTimeout: time.Duration.millis(400)
+        writeTimeout: time.Duration.millis(5000)
         maxConnections: 8
     }
     let stop = http.Shutdown.new()

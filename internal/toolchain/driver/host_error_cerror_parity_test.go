@@ -23,6 +23,7 @@ func TestHostErrorTypesMatchNative(t *testing.T) {
 	src := fmt.Sprintf(`import error from std/error
 import ffi from std/ffi
 import fs from std/fs
+import {Path} from std/path
 
 fn report(e: Error) {
     match error.as[ffi.CError](&e) {
@@ -39,7 +40,7 @@ match host.setEnv("", "x") {
     Err(e) -> report(e)
     Ok(_) -> print "setEnv unexpectedly succeeded"
 }
-match host.files().read(fs.Path.fromString(%q).unwrap()) {
+match host.files().read(Path.fromString(%q).unwrap()) {
     Err(e) -> report(e)
     Ok(_) -> print "read unexpectedly succeeded"
 }
@@ -66,6 +67,7 @@ match host.files().read(fs.Path.fromString(%q).unwrap()) {
 func stdinFailureSrc(call string) string {
 	return fmt.Sprintf(`import error from std/error
 import ffi from std/ffi
+import time from std/time
 
 match host.stdin().%s {
     Err(e) -> match error.as[ffi.CError](&e) {
@@ -119,7 +121,7 @@ func TestStdinErrorTypesMatchNative(t *testing.T) {
 		want string
 	}{
 		{"readAll_eisdir", "readAll()", true, "CError code=21 text=Is a directory\n"},
-		{"readSome_closed", "readSome(-1)", false, "CError code=0 text=stdin is closed\n"},
+		{"readSome_closed", "readSome(time.Duration.millis(-1))", false, "CError code=0 text=stdin is closed\n"},
 	}
 
 	for _, tc := range cases {

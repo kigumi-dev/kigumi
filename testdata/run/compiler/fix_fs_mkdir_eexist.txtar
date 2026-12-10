@@ -1,11 +1,12 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let dir = fs.Path.fromString("a/b")?
+let dir = Path.fromString("a/b")?
 files.mkdir(dir)?
 files.mkdir(dir)?
-files.mkdir(fs.Path.fromString("a/c")?)?
+files.mkdir(Path.fromString("a/c")?)?
 print "ok"
 -- stdout --
 ok

@@ -7,22 +7,22 @@ import (
 
 func TestBlockingTerminalPrimitivesRejected(t *testing.T) {
 	cases := map[string]string{
-		"remove":     "async fn run(files: fs.Files, path: fs.Path) -> Void! { files.remove(path) }",
-		"removeDir":  "async fn run(files: fs.Files, path: fs.Path) -> Void! { files.removeDir(path) }",
-		"rename":     "async fn run(files: fs.Files, path: fs.Path) -> Void! { files.rename(path, path) }",
-		"stat":       "async fn run(files: fs.Files, path: fs.Path) -> Void! { _ = files.stat(path)? }",
-		"chmod":      "async fn run(files: fs.Files, path: fs.Path) -> Void! { files.chmod(path, 0o600) }",
-		"createWith": "async fn run(files: fs.Files, path: fs.Path) -> Void! { _ = files.createWithMode(path, 0o600)? }",
-		"sleep":      "async fn run() { time.sleep(1) }",
+		"remove":     "async fn run(files: fs.Files, path: Path) -> Void! { files.remove(path) }",
+		"removeDir":  "async fn run(files: fs.Files, path: Path) -> Void! { files.removeDir(path) }",
+		"rename":     "async fn run(files: fs.Files, path: Path) -> Void! { files.rename(path, path) }",
+		"stat":       "async fn run(files: fs.Files, path: Path) -> Void! { _ = files.stat(path)? }",
+		"chmod":      "async fn run(files: fs.Files, path: Path) -> Void! { files.chmod(path, 0o600) }",
+		"createWith": "async fn run(files: fs.Files, path: Path) -> Void! { _ = files.createWithMode(path, 0o600)? }",
+		"sleep":      "async fn run() { time.sleep(time.Duration.millis(1)) }",
 	}
 	for name, body := range cases {
-		src := "import fs from std/fs\nimport time from std/time\n" + body
+		src := "import fs from std/fs\nimport {Path} from std/path\nimport time from std/time\n" + body
 		out := checkBlocking(t, "single-thread-event-loop", src).Render()
 		if !strings.Contains(out, "E1320") {
 			t.Errorf("%s: expected E1320, got:\n%s", name, out)
 		}
 	}
-	if out := checkBlocking(t, "single-thread-event-loop", "import time from std/time\nasync fn run() -> i64 { time.monotonic().elapsedMillis() }").Render(); out != "" {
+	if out := checkBlocking(t, "single-thread-event-loop", "import time from std/time\nasync fn run() -> i64 { time.now().elapsed().asMillis() }").Render(); out != "" {
 		t.Errorf("clock read should stay quiet, got:\n%s", out)
 	}
 }
@@ -49,7 +49,7 @@ fn makeResult(f: escaping fn() -> Bool) -> Holder! { Holder { call: f } }
 		"factoryResult": "let holder = makeResult(blocking)?\n (holder.call)()",
 	}
 	for name, body := range bodies {
-		src := "import fs from std/fs\nlet marker = 0\nfn blocking() -> Bool { host.files().exists(fs.Path.fromString(\"/tmp\").unwrap()) }\n" + callers + "\nasync fn run() -> Bool! {\n" + body + "\n}"
+		src := "import fs from std/fs\nimport {Path} from std/path\nlet marker = 0\nfn blocking() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }\n" + callers + "\nasync fn run() -> Bool! {\n" + body + "\n}"
 		out := checkBlocking(t, "single-thread-event-loop", src).Render()
 		if !strings.Contains(out, "E1320") {
 			t.Errorf("%s: expected E1320, got:\n%s", name, out)
@@ -59,11 +59,11 @@ fn makeResult(f: escaping fn() -> Bool) -> Holder! { Holder { call: f } }
 
 func TestDropSummaryTracksDestructorFixpoint(t *testing.T) {
 	for _, layout := range []string{
-		"type Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = self.files.exists(fs.Path.fromString(\"/tmp\").unwrap()) }",
-		"fn helper() -> Bool { host.files().exists(fs.Path.fromString(\"/tmp\").unwrap()) }\nfn early() -> Bool { helper() }\ntype Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = early() }",
-		"type Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = late() }\nfn late() -> Bool { host.files().exists(fs.Path.fromString(\"/tmp\").unwrap()) }",
+		"type Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = self.files.exists(Path.fromString(\"/tmp\").unwrap()) }",
+		"fn helper() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }\nfn early() -> Bool { helper() }\ntype Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = early() }",
+		"type Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = late() }\nfn late() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }",
 	} {
-		src := "import fs from std/fs\n" + layout + "\nasync fn run(files: fs.Files) { let guard = Guard { files: files } }"
+		src := "import fs from std/fs\nimport {Path} from std/path\n" + layout + "\nasync fn run(files: fs.Files) { let guard = Guard { files: files } }"
 		out := checkBlocking(t, "single-thread-event-loop", src).Render()
 		if !strings.Contains(out, "E1320") {
 			t.Errorf("drop summary stale:\n%s\n%s", src, out)
@@ -139,13 +139,14 @@ fn main() -> Void { print "${f(true)}" }
 func TestHTTPHandlerCallbackReachesServe(t *testing.T) {
 	const src = `
 import fs from std/fs
+import {Path} from std/path
 import net from std/net
 import http from std/net/http
 
 let marker = 0
 
 fn handler(req: http.Request) -> http.Response! {
-    let path = fs.Path.fromString("/tmp/kigumi-blocking-probe")?
+    let path = Path.fromString("/tmp/kigumi-blocking-probe")?
     let body = host.files().read(path)?
     http.Response.ofText(200, body)
 }
@@ -205,12 +206,13 @@ fn main() -> Void {
 func TestBlockingReachesInterfaceDispatch(t *testing.T) {
 	const decls = `
 import fs from std/fs
+import {Path} from std/path
 interface Probe {
     fn probe(self) -> Bool
 }
 type Blocker = { pub n Int }
 fn Blocker.probe(self) -> Bool {
-    host.files().exists(fs.Path.fromString("/tmp").unwrap())
+    host.files().exists(Path.fromString("/tmp").unwrap())
 }
 type Safe = { pub n Int }
 fn Safe.probe(self) -> Bool { true }

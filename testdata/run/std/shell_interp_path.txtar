@@ -1,6 +1,7 @@
 -- src --
 import shell from std/shell
 import fs from std/fs
+import {Path} from std/path
 import os from std/os
 
 fn dump(label: String, plan: shell.Plan) {
@@ -13,7 +14,7 @@ fn dump(label: String, plan: shell.Plan) {
 
 // §10.7: Path and OsString are standard shell interpolation types; each word
 // stays exactly one argv element, and neither value is consumed by the use.
-let p = fs.Path.fromString("x y")?
+let p = Path.fromString("x y")?
 let o = os.OsString.fromString("x y")
 dump("path", $"echo ${p}")
 dump("path-again", $"echo ${p}")

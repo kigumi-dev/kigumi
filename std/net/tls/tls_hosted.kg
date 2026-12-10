@@ -174,14 +174,14 @@ pub type Session = resource {
     mut ticket SessionTicket?
     mut resumedSession Bool
     mut nowMillis Int
-    // Bounds on the transport waits of one read or write. A zero `millis`
+    // Bounds on the transport waits of one read or write. A zero limit
     // leaves the operation unbounded.
     mut readTimeout Timeout
     mut writeTimeout Timeout
-    // While the handshake runs, every transport wait is bounded by this many
-    // milliseconds; 0 leaves it unbounded. It is rearmed per wait so a slow
+    // While the handshake runs, every transport wait is bounded by this
+    // duration; zero leaves it unbounded. It is rearmed per wait so a slow
     // key exchange or an instrumented build does not spend the budget.
-    mut handshakeTimeoutMillis i64
+    mut handshakeTimeout time.Duration
     // 0-RTT state: client early write keys or server early read keys. The
     // sequence numbers are separate from the handshake and application
     // spaces, as RFC 8446 §5.3 requires.
@@ -209,7 +209,7 @@ pub type RawRecord = {
 /// data. Any failure closes the connection, so no plaintext path remains.
 pub async fn Client.connect(conn: net.Conn, config: Config) -> Result[Session, Error] {
     let mut session = newSession(conn, config.maxRecordBytes, config.maxHandshakeBytes, config.maxCertificateBytes)
-    session.handshakeTimeoutMillis = config.handshakeTimeoutMillis
+    session.handshakeTimeout = config.handshakeTimeout
     match (await session.runHandshake(config)) {
         Ok(_) -> {}
         Err(e) -> {
@@ -220,9 +220,9 @@ pub async fn Client.connect(conn: net.Conn, config: Config) -> Result[Session, E
             return Err(e)
         }
     }
-    session.readTimeout = timeoutIn(0)
-    session.writeTimeout = timeoutIn(0)
-    session.handshakeTimeoutMillis = 0
+    session.readTimeout = timeoutIn(time.Duration.nanos(0))
+    session.writeTimeout = timeoutIn(time.Duration.nanos(0))
+    session.handshakeTimeout = time.Duration.nanos(0)
     Ok(session)
 }
 
@@ -252,9 +252,9 @@ fn newSession(conn: net.Conn, maxRecordBytes: usize, maxHandshakeBytes: usize, m
         ticket: None
         resumedSession: false
         nowMillis: 0
-        readTimeout: timeoutIn(0)
-        writeTimeout: timeoutIn(0)
-        handshakeTimeoutMillis: 0
+        readTimeout: timeoutIn(time.Duration.nanos(0))
+        writeTimeout: timeoutIn(time.Duration.nanos(0))
+        handshakeTimeout: time.Duration.nanos(0)
         earlyReadKeys: noKeys()
         earlyWriteKeys: noKeys()
         earlyReadSeq: 0
@@ -277,19 +277,19 @@ pub fn Session.ready(self) -> Bool {
     self.established && self.open
 }
 
-/// Bounds `read` by millis milliseconds from now; buffered plaintext is
+/// Bounds `read` by limit from now; buffered plaintext is
 /// returned at once, and the bound covers every transport wait a read needs.
-/// The bound stays until it is replaced or `millis <= 0` removes it, so a
+/// The bound stays until it is replaced or a limit of zero or less removes it, so a
 /// caller spacing operations over a longer budget sets it again.
-pub fn Session.setReadTimeout(mut self, millis: i64) {
-    self.readTimeout = timeoutIn(millis)
+pub fn Session.setReadTimeout(mut self, limit: time.Duration) {
+    self.readTimeout = timeoutIn(limit)
 }
 
-/// Bounds `write` by millis milliseconds from now, covering partial sends of
-/// every record it emits. The bound stays until replaced or `millis <= 0`
+/// Bounds `write` by limit from now, covering partial sends of
+/// every record it emits. The bound stays until replaced or a limit of zero or less
 /// removes it.
-pub fn Session.setWriteTimeout(mut self, millis: i64) {
-    self.writeTimeout = timeoutIn(millis)
+pub fn Session.setWriteTimeout(mut self, limit: time.Duration) {
+    self.writeTimeout = timeoutIn(limit)
 }
 
 /// Whether this session resumed from a PSK, so no server certificate was
@@ -326,24 +326,24 @@ type Filled = More | Eof
 // One operation's transport bound. It is a fresh span per read/write, so a
 // call can never inherit a deadline from an earlier call it did not set.
 type Timeout = {
-    start time.Monotonic
-    millis i64
+    start time.Instant
+    limit time.Duration
 }
 
-fn timeoutIn(millis: i64) -> Timeout {
+fn timeoutIn(limit: time.Duration) -> Timeout {
     Timeout {
-        start: time.monotonic()
-        millis: millis
+        start: time.now()
+        limit: limit
     }
 }
 
 fn Timeout.passed(self) -> Bool {
-    self.millis > 0 && self.start.elapsedMillis() >= self.millis
+    self.limit.asNanos() > 0 && self.start.elapsed().asNanos() >= self.limit.asNanos()
 }
 
 async fn Session.fill(mut self) -> Result[Filled, Error] {
-    if !self.established && self.handshakeTimeoutMillis > 0 {
-        self.readTimeout = timeoutIn(self.handshakeTimeoutMillis)
+    if !self.established && self.handshakeTimeout.asNanos() > 0 {
+        self.readTimeout = timeoutIn(self.handshakeTimeout)
     }
     let mut chunk = Array.empty[u8]()
     for true {
@@ -377,8 +377,8 @@ async fn Session.ensure(mut self, needed: usize) -> Result[Void, Error] {
 }
 
 async fn Session.writeRaw(mut self, data: Bytes) -> Result[Void, Error] {
-    if !self.established && self.handshakeTimeoutMillis > 0 {
-        self.writeTimeout = timeoutIn(self.handshakeTimeoutMillis)
+    if !self.established && self.handshakeTimeout.asNanos() > 0 {
+        self.writeTimeout = timeoutIn(self.handshakeTimeout)
     }
     let mut off: usize = 0
     for off < data.len() {
@@ -592,14 +592,14 @@ async fn Session.runHandshake(mut self, config: Config) -> Result[Void, Error] {
     if config.alpn.len() == 0 {
         fail Error.Unsupported("no ALPN protocol was configured")
     }
-    let nowMillis = config.nowMillis
+    let nowMillis = config.now.unixMillis()
     let randomFn = config.random
     let serverName = config.serverName
     let anchors = move config.anchors
     let alpn = move config.alpn
     let sessionOffer = move config.session
     let earlyPayload = move config.earlyData
-    let earlyMaxAge = config.earlyDataMaxAgeMillis
+    let earlyMaxAge = config.earlyDataMaxAge.asMillis()
     let clientCertificates = move config.clientCertificates
     let clientKey = move config.clientKey
     if sessionOffer is None && anchors.len() == 0 {
@@ -1160,14 +1160,14 @@ pub fn Config.new(serverName: String, anchors: Array[x509.Certificate], random: 
         anchors: anchors
         random: random
         alpn: Array.of("http/1.1")
-        nowMillis: time.now().unixMillis()
+        now: time.systemTime()
         maxRecordBytes: maxCiphertext
         maxHandshakeBytes: 1048576
         maxCertificateBytes: 1048576
-        handshakeTimeoutMillis: 0
+        handshakeTimeout: time.Duration.nanos(0)
         session: None
         earlyData: sec.SecretBuffer.fromBytes(Bytes.zeros(0))
-        earlyDataMaxAgeMillis: 60000
+        earlyDataMaxAge: time.Duration.millis(60000)
         clientCertificates: Array.empty[Bytes]()
         clientKey: None
     }

@@ -13,9 +13,10 @@ import (
 
 const blockingAsyncSrc = `
 import fs from std/fs
+import {Path} from std/path
 
 async fn readIt() -> String! {
-    host.files().read(fs.Path.fromString("x")?)?
+    host.files().read(Path.fromString("x")?)?
 }
 `
 
@@ -58,13 +59,14 @@ func TestAsyncDirectBlockHostedWarns(t *testing.T) {
 func TestAsyncDirectBlockMixedOffloadedThenDirect(t *testing.T) {
 	const src = `
 import fs from std/fs
+import {Path} from std/path
 import task from std/task
 
 async fn mixed() -> String! {
     let pool = task.BlockingPool.new(4)
     let fut = pool.run(() => 1).unwrap()
     _ = await fut
-    host.files().read(fs.Path.fromString("x")?)?
+    host.files().read(Path.fromString("x")?)?
 }
 `
 	res := checkBlocking(t, "single-thread-event-loop", src)

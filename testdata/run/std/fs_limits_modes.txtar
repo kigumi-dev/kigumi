@@ -1,12 +1,13 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import shell from std/shell
 
 let files = host.files()
 let sh = host.shell()
 
-fn at(name: String) -> fs.Path! {
-    fs.Path.fromString(name)
+fn at(name: String) -> Path! {
+    Path.fromString(name)
 }
 
 fn outcome(r: Result[Bytes, Error]) -> String {

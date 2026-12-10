@@ -17,9 +17,9 @@ import (
 // correctness check, not a race against readSome's own timeout (see
 // TestStdinReadSomeTimesOut for that).
 func TestStdinReadSomeReceivesData(t *testing.T) {
-	src := "let a = host.stdin().readSome(60000)?\n" +
+	src := "import time from std/time\nlet a = host.stdin().readSome(time.Duration.millis(60000))?\n" +
 		"print \"a=${a.len()} first=${a.get(0) || 255}\"\n" +
-		"let b = host.stdin().readSome(150)?\n" +
+		"let b = host.stdin().readSome(time.Duration.millis(150))?\n" +
 		"print \"b=${b.len()}\"\n"
 	res := checkSource(t, src)
 	if res.HasErrors() {
@@ -69,7 +69,7 @@ func TestStdinReadSomeReceivesData(t *testing.T) {
 // own budget elapses, with nothing ever written to the pipe so the outcome
 // does not depend on any writer/timeout race.
 func TestStdinReadSomeTimesOut(t *testing.T) {
-	src := "let a = host.stdin().readSome(150)?\n" +
+	src := "import time from std/time\nlet a = host.stdin().readSome(time.Duration.millis(150))?\n" +
 		"print \"a=${a.len()}\"\n"
 	res := checkSource(t, src)
 	if res.HasErrors() {
@@ -113,7 +113,7 @@ func TestStdinReadSomeTimesOut(t *testing.T) {
 // TestStdinReadSomeClosed checks that a closed pipe fails readSome instead
 // of returning an empty read indistinguishable from a timeout.
 func TestStdinReadSomeClosed(t *testing.T) {
-	src := "let a = host.stdin().readSome(1000)?\n" +
+	src := "import time from std/time\nlet a = host.stdin().readSome(time.Duration.millis(1000))?\n" +
 		"print \"unreachable\"\n"
 	res := checkSource(t, src)
 	if res.HasErrors() {

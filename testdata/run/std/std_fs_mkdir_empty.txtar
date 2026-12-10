@@ -1,7 +1,8 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
-let p = fs.Path.fromString("")?
+let p = Path.fromString("")?
 match host.files().mkdir(p) {
     Ok(_) -> print "ok"
     Err(_) -> print "err"

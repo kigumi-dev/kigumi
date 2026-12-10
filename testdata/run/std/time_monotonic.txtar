@@ -1,8 +1,8 @@
 -- src --
 import time from std/time
 
-let a = time.monotonic()
-let b = time.monotonic()
-print "non-decreasing=${b.diffMillis(a) >= 0} elapsed-ok=${a.elapsedMillis() >= 0}"
+let a = time.now()
+let b = time.now()
+print "non-decreasing=${b.since(a).asMillis() >= 0} elapsed-ok=${a.elapsed().asMillis() >= 0}"
 -- stdout --
 non-decreasing=true elapsed-ok=true

@@ -3,6 +3,7 @@ mir: planned
 -- src --
 import {Box} from std/alloc
 import fs from std/fs
+import {Path} from std/path
 import {BytesWriter} from std/io
 import map from std/map
 
@@ -445,7 +446,7 @@ fn recvStdMethod() {
 }
 
 fn recvStdFileWrite(files: fs.Files) -> Void! {
-    let mut file = files.create(fs.Path.fromString("/tmp/x.txt")?)?
+    let mut file = files.create(Path.fromString("/tmp/x.txt")?)?
     defer { _ = file.close() }
     let n = file.write("hi".toBytes())?
     sink(n.toInt() || 0)
@@ -517,389 +518,389 @@ fn borrowOtherBinding() {
 }
 -- expect --
 error[E2150]: `h` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:198:11
+   --> main.kg:199:11
     |
-198 |     reset(&mut h) //~ ERROR
+199 |     reset(&mut h) //~ ERROR
     |           ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `h` is reserved by this cleanup
-   --> main.kg:197:5
+   --> main.kg:198:5
     |
-197 |     defer { h.close() }
+198 |     defer { h.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:204:15
+   --> main.kg:205:15
     |
-204 |     resetPack(&mut b) //~ ERROR
+205 |     resetPack(&mut b) //~ ERROR
     |               ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:203:5
+   --> main.kg:204:5
     |
-203 |     defer { b.inner.close() }
+204 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:210:11
+   --> main.kg:211:11
     |
-210 |     reset(&mut b.inner) //~ ERROR
+211 |     reset(&mut b.inner) //~ ERROR
     |           ^^^^^^^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:209:5
+   --> main.kg:210:5
     |
-209 |     defer { b.inner.close() }
+210 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:216:13
+   --> main.kg:217:13
     |
-216 |     let r = &mut b //~ ERROR
+217 |     let r = &mut b //~ ERROR
     |             ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:215:5
+   --> main.kg:216:5
     |
-215 |     defer { b.inner.close() }
+216 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `o.pack.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:223:13
+   --> main.kg:224:13
     |
-223 |     let r = &mut o.pack //~ ERROR
+224 |     let r = &mut o.pack //~ ERROR
     |             ^^^^^^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `o.pack.inner` is reserved by this cleanup
-   --> main.kg:222:5
+   --> main.kg:223:5
     |
-222 |     defer { o.pack.inner.close() }
+223 |     defer { o.pack.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `h` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:230:11
+   --> main.kg:231:11
     |
-230 |     reset(&mut h) //~ ERROR
+231 |     reset(&mut h) //~ ERROR
     |           ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `h` is reserved by this cleanup
-   --> main.kg:229:5
+   --> main.kg:230:5
     |
-229 |     defer(fail) { h.close() }
+230 |     defer(fail) { h.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:236:15
+   --> main.kg:237:15
     |
-236 |     resetPack(&mut b) //~ ERROR
+237 |     resetPack(&mut b) //~ ERROR
     |               ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b` is reserved by this cleanup
-   --> main.kg:235:5
+   --> main.kg:236:5
     |
-235 |     defer { take(b) }
+236 |     defer { take(b) }
     |     ^^^^^^^^^^^^^^
 
 error[E2150]: `h` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:242:19
+   --> main.kg:243:19
     |
-242 |     defer { reset(&mut h) } //~ ERROR
+243 |     defer { reset(&mut h) } //~ ERROR
     |                   ^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `h` is reserved by this cleanup
-   --> main.kg:241:5
+   --> main.kg:242:5
     |
-241 |     defer { h.close() }
+242 |     defer { h.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `xs` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:248:13
+   --> main.kg:249:13
     |
-248 |     let r = &mut xs //~ ERROR
+249 |     let r = &mut xs //~ ERROR
     |             ^^^^^^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `xs` is reserved by this cleanup
-   --> main.kg:247:5
+   --> main.kg:248:5
     |
-247 |     defer { takeAll(xs) }
+248 |     defer { takeAll(xs) }
     |     ^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:254:5
+   --> main.kg:255:5
     |
-254 |     b.reset() //~ ERROR
+255 |     b.reset() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:253:5
+   --> main.kg:254:5
     |
-253 |     defer { b.inner.close() }
+254 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `o.pack.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:260:5
+   --> main.kg:261:5
     |
-260 |     o.replace() //~ ERROR
+261 |     o.replace() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `o.pack.inner` is reserved by this cleanup
-   --> main.kg:259:5
+   --> main.kg:260:5
     |
-259 |     defer { o.pack.inner.close() }
+260 |     defer { o.pack.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `h` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:266:5
+   --> main.kg:267:5
     |
-266 |     h.rebind() //~ ERROR
+267 |     h.rebind() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `h` is reserved by this cleanup
-   --> main.kg:265:5
+   --> main.kg:266:5
     |
-265 |     defer { h.close() }
+266 |     defer { h.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:272:5
+   --> main.kg:273:5
     |
-272 |     b.resetViaHelper() //~ ERROR
+273 |     b.resetViaHelper() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:271:5
+   --> main.kg:272:5
     |
-271 |     defer { b.inner.close() }
+272 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.items` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:278:5
+   --> main.kg:279:5
     |
-278 |     b.swapFirst(mkh(4)) //~ ERROR
+279 |     b.swapFirst(mkh(4)) //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.items` is reserved by this cleanup
-   --> main.kg:277:5
+   --> main.kg:278:5
     |
-277 |     defer { closeAll(b.items) }
+278 |     defer { closeAll(b.items) }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `bx` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:284:5
+   --> main.kg:285:5
     |
-284 |     bx.set(mkh(2)) //~ ERROR
+285 |     bx.set(mkh(2)) //~ ERROR
     |     ^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `bx` is reserved by this cleanup
-   --> main.kg:283:5
+   --> main.kg:284:5
     |
-283 |     defer { bx.into().close() }
+284 |     defer { bx.into().close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `xs` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:290:13
+   --> main.kg:291:13
     |
-290 |     let r = xs.withMut(0, (h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
+291 |     let r = xs.withMut(0, (h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
     |             ^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `xs` is reserved by this cleanup
-   --> main.kg:289:5
+   --> main.kg:290:5
     |
-289 |     defer { closeAll(xs) }
+290 |     defer { closeAll(xs) }
     |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `m` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:296:5
+   --> main.kg:297:5
     |
-296 |     m.set(1, mkh(2)) //~ ERROR
+297 |     m.set(1, mkh(2)) //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `m` is reserved by this cleanup
-   --> main.kg:295:5
+   --> main.kg:296:5
     |
-295 |     defer { closeMap(m) }
+296 |     defer { closeMap(m) }
     |     ^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `m` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:302:5
+   --> main.kg:303:5
     |
-302 |     m.remove(&1) //~ ERROR
+303 |     m.remove(&1) //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `m` is reserved by this cleanup
-   --> main.kg:301:5
+   --> main.kg:302:5
     |
-301 |     defer { closeMap(m) }
+302 |     defer { closeMap(m) }
     |     ^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `bx` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:308:13
+   --> main.kg:309:13
     |
-308 |     let r = bx.withMut((h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
+309 |     let r = bx.withMut((h: &mut Handle) => { *h = mkh(2) }) //~ ERROR
     |             ^^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `bx` is reserved by this cleanup
-   --> main.kg:307:5
+   --> main.kg:308:5
     |
-307 |     defer { bx.into().close() }
+308 |     defer { bx.into().close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `w` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:314:5
+   --> main.kg:315:5
     |
-314 |     w.reset() //~ ERROR
+315 |     w.reset() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `w` is reserved by this cleanup
-   --> main.kg:313:5
+   --> main.kg:314:5
     |
-313 |     defer { w.close() }
+314 |     defer { w.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `w` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:320:5
+   --> main.kg:321:5
     |
-320 |     w.viaHelper() //~ ERROR
+321 |     w.viaHelper() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `w` is reserved by this cleanup
-   --> main.kg:319:5
+   --> main.kg:320:5
     |
-319 |     defer { w.close() }
+320 |     defer { w.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `x` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:326:5
+   --> main.kg:327:5
     |
-326 |     x.refill() //~ ERROR
+327 |     x.refill() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `x` is reserved by this cleanup
-   --> main.kg:325:5
+   --> main.kg:326:5
     |
-325 |     defer { x.close() }
+326 |     defer { x.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2150]: `n` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:332:5
+   --> main.kg:333:5
     |
-332 |     n.deep() //~ ERROR
+333 |     n.deep() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `n` is reserved by this cleanup
-   --> main.kg:331:5
+   --> main.kg:332:5
     |
-331 |     defer { n.close() }
+332 |     defer { n.close() }
     |     ^^^^^^^^^^^^^^^^
 
 error[E2100]: `xs` is reserved by a cleanup that consumes it and cannot be assigned before the scope exits
-   --> main.kg:338:5
+   --> main.kg:339:5
     |
-338 |     xs[0] = mkh(2) //~ ERROR
+339 |     xs[0] = mkh(2) //~ ERROR
     |     ^^^^
     = help: bind the new value to another name, or let the cleanup borrow the binding instead of consuming it
 note: `xs` is reserved by this cleanup
-   --> main.kg:337:5
+   --> main.kg:338:5
     |
-337 |     defer { closeAll(xs) }
+338 |     defer { closeAll(xs) }
     |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2100]: `b.items` is reserved by a cleanup that consumes it and cannot be assigned before the scope exits
-   --> main.kg:344:5
+   --> main.kg:345:5
     |
-344 |     b.items[0] = mkh(2) //~ ERROR
+345 |     b.items[0] = mkh(2) //~ ERROR
     |     ^^^^^^^^^
     = help: bind the new value to another name, or let the cleanup borrow the binding instead of consuming it
 note: `b.items` is reserved by this cleanup
-   --> main.kg:343:5
+   --> main.kg:344:5
     |
-343 |     defer { closeAll(b.items) }
+344 |     defer { closeAll(b.items) }
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2100]: `b` is reserved by a cleanup that consumes it and cannot be assigned before the scope exits
-   --> main.kg:350:5
+   --> main.kg:351:5
     |
-350 |     b.items[0] = mkh(2) //~ ERROR
+351 |     b.items[0] = mkh(2) //~ ERROR
     |     ^^^^^^^^^
     = help: bind the new value to another name, or let the cleanup borrow the binding instead of consuming it
 note: `b` is reserved by this cleanup
-   --> main.kg:349:5
+   --> main.kg:350:5
     |
-349 |     defer { closeBag(b) }
+350 |     defer { closeBag(b) }
     |     ^^^^^^^^^^^^^^^^^^
 
 error[E2100]: `xs` is reserved by a cleanup that consumes it and cannot be assigned before the scope exits
-   --> main.kg:356:5
+   --> main.kg:357:5
     |
-356 |     xs[0].inner = mkh(2) //~ ERROR
+357 |     xs[0].inner = mkh(2) //~ ERROR
     |     ^^^^^^^^^^^
     = help: bind the new value to another name, or let the cleanup borrow the binding instead of consuming it
 note: `xs` is reserved by this cleanup
-   --> main.kg:355:5
+   --> main.kg:356:5
     |
-355 |     defer { closePacks(xs) }
+356 |     defer { closePacks(xs) }
     |     ^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:363:5
+   --> main.kg:364:5
     |
-363 |     r.inner = mkh(7) //~ ERROR
+364 |     r.inner = mkh(7) //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:362:5
+   --> main.kg:363:5
     |
-362 |     defer { b.inner.close() }
+363 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 note: it was made here, before the cleanup
-   --> main.kg:361:13
+   --> main.kg:362:13
     |
-361 |     let r = &mut b
+362 |     let r = &mut b
     |             ^^^^^^
 
 error[E2150]: `h` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:370:5
+   --> main.kg:371:5
     |
-370 |     f() //~ ERROR
+371 |     f() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `h` is reserved by this cleanup
-   --> main.kg:369:5
+   --> main.kg:370:5
     |
-369 |     defer { h.close() }
+370 |     defer { h.close() }
     |     ^^^^^^^^^^^^^^^^
 note: it was made here, before the cleanup
-   --> main.kg:368:13
+   --> main.kg:369:13
     |
-368 |     let f = () => { h = mkh(2) }
+369 |     let f = () => { h = mkh(2) }
     |             ^^^^^^^^^^^^^^^^^
 
 error[E2150]: `b.inner` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:377:5
+   --> main.kg:378:5
     |
-377 |     f() //~ ERROR
+378 |     f() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `b.inner` is reserved by this cleanup
-   --> main.kg:376:5
+   --> main.kg:377:5
     |
-376 |     defer { b.inner.close() }
+377 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 note: it was made here, before the cleanup
-   --> main.kg:375:13
+   --> main.kg:376:13
     |
-375 |     let f = () => { b.inner = mkh(2) }
+376 |     let f = () => { b.inner = mkh(2) }
     |             ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2150]: `x` is reserved by a cleanup that consumes it and cannot be borrowed mutably before the scope exits
-   --> main.kg:382:5
+   --> main.kg:383:5
     |
-382 |     x.rewind() //~ ERROR
+383 |     x.rewind() //~ ERROR
     |     ^
     = help: a `&mut` borrow or a `mut self` call may replace it behind the cleanup, so borrow it shared, or bind the value to another name
 note: `x` is reserved by this cleanup
-   --> main.kg:381:5
+   --> main.kg:382:5
     |
-381 |     defer { take(x) }
+382 |     defer { take(x) }
     |     ^^^^^^^^^^^^^^
 

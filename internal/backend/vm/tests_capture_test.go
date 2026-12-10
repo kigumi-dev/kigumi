@@ -45,7 +45,7 @@ pub fn boom() -> Int {
 
 test "slow panic" {
     print "captured-before-deadline"
-    time.sleep(200)
+    time.sleep(time.Duration.millis(200))
     print "captured-before-panic"
     let v = boom()
     print "${v}"
@@ -78,14 +78,15 @@ func TestRunTestsReportingTimeoutRefusesLateSideEffects(t *testing.T) {
 	prog := buildRunnableProgram(t, `import test from std/test
 import time from std/time
 import fs from std/fs
+import {Path} from std/path
 
 pub fn touch() -> Void! {
-    let p = fs.Path.fromString("late.txt")?
+    let p = Path.fromString("late.txt")?
     host.files().writeText(p, "written after timeout")?
 }
 
 test "late writer" {
-    time.sleep(150)
+    time.sleep(time.Duration.millis(150))
     touch()?
     print "wrote"
 }

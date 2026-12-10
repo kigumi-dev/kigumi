@@ -64,7 +64,7 @@ for n < 3000 {
         got = true
         break
     }
-    time.sleep(1)
+    time.sleep(time.Duration.millis(1))
     n = n + 1
 }
 print "pending=${got}"

@@ -26,9 +26,9 @@ func TestBuildProgramRunArtifact(t *testing.T) {
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
 	write("mod.kg", "Module {\n    name: \"ra\"\n    kigumi: \"0.1\"\n}\n")
-	write("cmd/writer/main.kg", "import fs from std/fs\n\n"+
+	write("cmd/writer/main.kg", "import fs from std/fs\nimport {Path} from std/path\n\n"+
 		"let out = host.args().get(1) || \"missing\"\n"+
-		"host.files().writeText(fs.Path.fromString(out)?, \"ran\\n\")?\n")
+		"host.files().writeText(Path.fromString(out)?, \"ran\\n\")?\n")
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
 		"    let tool = b.executable(\"writer\", \"cmd/writer\", b.request().target())?\n" +
 		"    let o = b.runArtifact(tool, Array.of(\"$out:0\"), Array.empty[build.FilePath](), Array.of(\"result.txt\"))?\n" +

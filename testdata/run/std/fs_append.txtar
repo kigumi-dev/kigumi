@@ -1,9 +1,10 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import text from std/text
 
 let files = host.files()
-let p = fs.Path.fromString("log.txt")?
+let p = Path.fromString("log.txt")?
 files.writeText(p, "one\n")?
 let mut f = files.append(p)?
 _ = f.write("two\n".toBytes())?

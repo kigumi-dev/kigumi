@@ -1,20 +1,64 @@
-/// A point in time taken from the system clock.
+/// A monotonic clock reading for elapsed time and timeouts: no wall-clock meaning, and an origin that
+/// depends on the backend (process start on the VM, boot on native), so compare readings only with each other.
 pub type Instant = {
+    ns i64
+}
+
+/// A reading from the wall clock: milliseconds since 1970-01-01T00:00:00Z.
+pub type SystemTime = {
     ms i64
 }
 
-/// The instant ms milliseconds after 1970-01-01T00:00:00Z.
-pub pure noalloc fn fromUnixMillis(ms: i64) -> Instant {
-    Instant { ms: ms }
+/// The system time ms milliseconds after 1970-01-01T00:00:00Z.
+pub pure noalloc fn fromUnixMillis(ms: i64) -> SystemTime {
+    SystemTime { ms: ms }
 }
 
 /// Milliseconds since 1970-01-01T00:00:00Z.
-pub pure noalloc fn Instant.unixMillis(self) -> i64 {
+pub pure noalloc fn SystemTime.unixMillis(self) -> i64 {
     self.ms
 }
 
+/// self minus earlier, saturating at the ends of the i64 range.
+pub pure fn SystemTime.since(self, earlier: SystemTime) -> Duration {
+    Duration.millis(saturatingSub(self.ms, earlier.ms))
+}
+
+// d in whole milliseconds, rounded half away from zero.
+pure fn roundedMillis(d: Duration) -> i64 {
+    let ns = d.asNanos()
+    if ns >= 0 {
+        ns.saturatingAdd(500000) / 1000000
+    } else {
+        0 - (0 - ns).saturatingAdd(500000) / 1000000
+    }
+}
+
+/// This time moved by d, saturating at the ends of the i64 range. A system time counts
+/// milliseconds, so d is rounded half away from zero to whole milliseconds first.
+pub pure fn SystemTime.add(self, d: Duration) -> SystemTime {
+    SystemTime { ms: self.ms.saturatingAdd(roundedMillis(d)) }
+}
+
+/// This time moved back by d, saturating at the ends of the i64 range, with d rounded to whole
+/// milliseconds as in `add`.
+pub pure fn SystemTime.sub(self, d: Duration) -> SystemTime {
+    SystemTime { ms: self.ms.saturatingSub(roundedMillis(d)) }
+}
+
+/// Orders two readings by time.
+pub pure noalloc fn SystemTime.compareTo(self, other: &SystemTime) -> Ordering {
+    if self.ms < other.ms {
+        Ordering.Less
+    } else if self.ms > other.ms {
+        Ordering.Greater
+    } else {
+        Ordering.Equal
+    }
+}
+
 // Saturates instead of trapping for readings near the ends of the i64 range.
-fn saturatingSubMillis(current: i64, then: i64) -> i64 {
+pure noalloc fn saturatingSub(current: i64, then: i64) -> i64 {
     let max = 9223372036854775807
     if then < 0 && current > max + then {
         return max
@@ -25,16 +69,30 @@ fn saturatingSubMillis(current: i64, then: i64) -> i64 {
     current - then
 }
 
-/// A reading from a clock that only ever moves forward, unaffected by
-/// clock adjustments (e.g. NTP). Unlike `Instant`, it carries no wall-clock
-/// meaning; use it for ticks, timeouts and animation frame timing.
-pub type Monotonic = {
-    ticks i64
+/// The time between two readings (self minus earlier).
+pub pure noalloc fn Instant.since(self, earlier: Instant) -> Duration {
+    Duration.nanos(saturatingSub(self.ns, earlier.ns))
 }
 
-/// Milliseconds between two monotonic readings (self minus earlier).
-pub pure noalloc fn Monotonic.diffMillis(self, earlier: Monotonic) -> i64 {
-    saturatingSubMillis(self.ticks, earlier.ticks)
+/// This reading moved forward by d, saturating at the ends of the i64 range.
+pub pure fn Instant.add(self, d: Duration) -> Instant {
+    Instant { ns: self.ns.saturatingAdd(d.asNanos()) }
+}
+
+/// This reading moved back by d, saturating at the ends of the i64 range.
+pub pure fn Instant.sub(self, d: Duration) -> Instant {
+    Instant { ns: self.ns.saturatingSub(d.asNanos()) }
+}
+
+/// Orders two readings by time.
+pub pure noalloc fn Instant.compareTo(self, other: &Instant) -> Ordering {
+    if self.ns < other.ns {
+        Ordering.Less
+    } else if self.ns > other.ns {
+        Ordering.Greater
+    } else {
+        Ordering.Equal
+    }
 }
 
 /// Clock access as an explicit capability value from `host.clock()`.
@@ -47,14 +105,4 @@ pub type SystemClock = {
 /// A clock capability over the host's wall and monotonic clocks.
 pub pure noalloc fn SystemClock.new() -> SystemClock {
     SystemClock { present: true }
-}
-
-/// This instant moved by d, saturating at the ends of the i64 range.
-pub pure fn Instant.add(self, d: Duration) -> Instant {
-    Instant { ms: self.ms.saturatingAdd(d.ms) }
-}
-
-/// This instant moved back by d, saturating at the ends of the i64 range.
-pub pure fn Instant.sub(self, d: Duration) -> Instant {
-    Instant { ms: self.ms.saturatingSub(d.ms) }
 }

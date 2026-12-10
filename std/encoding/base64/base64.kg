@@ -8,10 +8,12 @@ const stdAlphabet: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxy
 
 const urlAlphabet: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
+/// Why a base64 string could not be decoded; `text` is the message.
 pub type DecodeError = {
     pub text String
 }
 
+/// The failure text.
 pub fn DecodeError.message(self) -> String {
     self.text
 }

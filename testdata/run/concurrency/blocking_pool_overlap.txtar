@@ -6,11 +6,11 @@ import time from std/time
 async fn both() -> Int! {
     let pool = task.BlockingPool.new(4)
     let a = pool.run(() => {
-        time.sleep(400)
+        time.sleep(time.Duration.millis(400))
         1
     })?
     let b = pool.run(() => {
-        time.sleep(400)
+        time.sleep(time.Duration.millis(400))
         2
     })?
     let x = await a
@@ -19,9 +19,9 @@ async fn both() -> Int! {
 }
 
 async fn root() -> Int! {
-    let start = time.monotonic()
+    let start = time.now()
     let r = await both()
-    let ms = start.elapsedMillis()
+    let ms = start.elapsed().asMillis()
     print "overlapped ${ms < 760} slept ${ms >= 400}"
     r?
 }

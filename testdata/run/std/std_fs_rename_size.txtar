@@ -1,9 +1,10 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let a = fs.Path.fromString("/tmp/kigumi-std-fs-size-a.txt").unwrap()
-let b = fs.Path.fromString("/tmp/kigumi-std-fs-size-b.txt").unwrap()
+let a = Path.fromString("/tmp/kigumi-std-fs-size-a.txt").unwrap()
+let b = Path.fromString("/tmp/kigumi-std-fs-size-b.txt").unwrap()
 if files.exists(a) { files.remove(a).unwrap() }
 if files.exists(b) { files.remove(b).unwrap() }
 files.writeText(a, "hello").unwrap()

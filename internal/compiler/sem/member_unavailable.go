@@ -1,6 +1,10 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"strings"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // DeclaredNames lists the names a file declares at the top level, and its methods as `Type.name`.
 func DeclaredNames(t *syntax.Tree) []string {
@@ -50,6 +54,9 @@ func (c *checker) errMissingMember(n syntax.NodeID, owner EntityID, name string,
 		if lookup := c.r.Packages[e.Pkg].Unavailable; lookup != nil {
 			help = lookup(e.Name + "." + name)
 		}
+		if help == "" && e.Kind == EntType {
+			help = c.variantsHelp(owner)
+		}
 	}
 	c.errSuggestHelp(n, cMemberNotFound, name, candidates, help, args...)
 }
@@ -59,4 +66,17 @@ func (m *Module) offTargetHelp(path string) string {
 		return ""
 	}
 	return m.OffTarget[path]
+}
+
+// variantsHelp lists the variants of an enum, so a mistyped variant shows the valid ones.
+func (c *checker) variantsHelp(owner EntityID) string {
+	vs := c.r.typeDecl(owner).Variants
+	if len(vs) == 0 {
+		return ""
+	}
+	names := make([]string, len(vs))
+	for i, v := range vs {
+		names[i] = c.r.Entities[v].Name
+	}
+	return "`" + c.r.Entities[owner].Name + "` has the variants " + strings.Join(names, ", ")
 }

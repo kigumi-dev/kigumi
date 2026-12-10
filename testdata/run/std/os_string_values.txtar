@@ -2,6 +2,7 @@
 import map from std/map
 import os from std/os
 import fs from std/fs
+import {Path} from std/path
 
 fn show(label: String, o: &os.OsString) {
     print "${label}: len=${o.len()} unicode=${o.isUnicode()} lossy=${o.toStringLossy().bytes().len()}"
@@ -41,15 +42,15 @@ show("nul", &nul)
 print "nul text: ${nul.checkedString().unwrap().bytes().len()}"
 print "nul clone: ${nul.clone().equals(&nul)}"
 
-match fs.Path.fromOsString(&nul) {
+match nul.toPath() {
     Ok(p) -> print "path ok ${p.toString()}"
     Err(e) -> print "path nul: ${e.message()}"
 }
-match fs.Path.fromOsString(&raw) {
-    Ok(p) -> print "path ok ${p.toString()} lossless=${p.toOsString().equals(&raw)}"
+match raw.toPath() {
+    Ok(p) -> print "path ok ${p.toString()} lossless=${os.OsString.fromPath(&p).equals(&raw)}"
     Err(e) -> print "path raw: ${e.message()}"
 }
-match fs.Path.fromOsString(&text) {
+match text.toPath() {
     Ok(p) -> print "path ok ${p.toString()}"
     Err(e) -> print "path text: ${e.message()}"
 }

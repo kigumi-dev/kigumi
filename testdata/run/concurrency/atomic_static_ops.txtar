@@ -1,5 +1,6 @@
 -- src --
-import {atomicAdd, atomicSub, atomicAnd, atomicOr, atomicXor, atomicLoad, atomicStore, atomicExchange, atomicCompareExchange, AtomicOrder} from std/mem
+import {atomicAdd, atomicSub, atomicAnd, atomicOr, atomicXor, atomicLoad, atomicStore, atomicExchange, atomicCompareExchange} from std/mem
+import {LoadOrder, RmwOrder, StoreOrder} from std/atomic
 
 static mut octet: u8 = 250
 static mut small: i8 = 120
@@ -14,35 +15,35 @@ fn show(label: String, old: Int, now: Int) {
 }
 
 unsafe {
-    let a = atomicAdd(&mut octet, 10, AtomicOrder.SeqCst)
-    show("u8 add", a.toInt(), atomicLoad(&octet, AtomicOrder.SeqCst).toInt())
-    let b = atomicSub(&mut octet, 7, AtomicOrder.AcqRel)
-    show("u8 sub", b.toInt(), atomicLoad(&octet, AtomicOrder.Acquire).toInt())
-    let c = atomicAdd(&mut small, 10, AtomicOrder.Relaxed)
-    show("i8 add", c.toInt(), atomicLoad(&small, AtomicOrder.Relaxed).toInt())
-    let d = atomicAdd(&mut half, 10, AtomicOrder.Release)
-    show("u16 add", d.toInt(), atomicLoad(&half, AtomicOrder.SeqCst).toInt())
-    let e = atomicSub(&mut word, 2147483647, AtomicOrder.SeqCst)
-    show("i32 sub", e.toInt(), atomicLoad(&word, AtomicOrder.SeqCst).toInt())
-    let f = atomicSub(&mut wide, 6, AtomicOrder.SeqCst)
-    print "u64 sub ${f} -> ${atomicLoad(&wide, AtomicOrder.SeqCst)}"
-    let g = atomicAdd(&mut signed, 100, AtomicOrder.SeqCst)
-    show("Int add", g, atomicLoad(&signed, AtomicOrder.SeqCst))
-    let h = atomicAnd(&mut word, 255, AtomicOrder.SeqCst)
-    show("i32 and", h.toInt(), atomicLoad(&word, AtomicOrder.SeqCst).toInt())
-    let i = atomicOr(&mut word, -256, AtomicOrder.SeqCst)
-    show("i32 or", i.toInt(), atomicLoad(&word, AtomicOrder.SeqCst).toInt())
-    let j = atomicXor(&mut half, 65535, AtomicOrder.SeqCst)
-    show("u16 xor", j.toInt(), atomicLoad(&half, AtomicOrder.SeqCst).toInt())
-    let k = atomicExchange(&mut octet, 77, AtomicOrder.SeqCst)
-    show("u8 xchg", k.toInt(), atomicLoad(&octet, AtomicOrder.SeqCst).toInt())
-    let hit = atomicCompareExchange(&mut octet, 77, 78, AtomicOrder.AcqRel)
-    let miss = atomicCompareExchange(&mut octet, 77, 79, AtomicOrder.Acquire)
-    print "cas ${hit} ${miss} ${atomicLoad(&octet, AtomicOrder.SeqCst)}"
-    atomicStore(&mut signed, -1, AtomicOrder.Release)
-    print "store ${atomicLoad(&signed, AtomicOrder.SeqCst)}"
-    print "flag ${atomicExchange(&mut flag, true, AtomicOrder.SeqCst)} ${atomicLoad(&flag, AtomicOrder.SeqCst)}"
-    print "flag cas ${atomicCompareExchange(&mut flag, true, false, AtomicOrder.SeqCst)} ${atomicLoad(&flag, AtomicOrder.SeqCst)}"
+    let a = atomicAdd(&mut octet, 10, RmwOrder.SeqCst)
+    show("u8 add", a.toInt(), atomicLoad(&octet, LoadOrder.SeqCst).toInt())
+    let b = atomicSub(&mut octet, 7, RmwOrder.AcqRel)
+    show("u8 sub", b.toInt(), atomicLoad(&octet, LoadOrder.Acquire).toInt())
+    let c = atomicAdd(&mut small, 10, RmwOrder.Relaxed)
+    show("i8 add", c.toInt(), atomicLoad(&small, LoadOrder.Relaxed).toInt())
+    let d = atomicAdd(&mut half, 10, RmwOrder.Release)
+    show("u16 add", d.toInt(), atomicLoad(&half, LoadOrder.SeqCst).toInt())
+    let e = atomicSub(&mut word, 2147483647, RmwOrder.SeqCst)
+    show("i32 sub", e.toInt(), atomicLoad(&word, LoadOrder.SeqCst).toInt())
+    let f = atomicSub(&mut wide, 6, RmwOrder.SeqCst)
+    print "u64 sub ${f} -> ${atomicLoad(&wide, LoadOrder.SeqCst)}"
+    let g = atomicAdd(&mut signed, 100, RmwOrder.SeqCst)
+    show("Int add", g, atomicLoad(&signed, LoadOrder.SeqCst))
+    let h = atomicAnd(&mut word, 255, RmwOrder.SeqCst)
+    show("i32 and", h.toInt(), atomicLoad(&word, LoadOrder.SeqCst).toInt())
+    let i = atomicOr(&mut word, -256, RmwOrder.SeqCst)
+    show("i32 or", i.toInt(), atomicLoad(&word, LoadOrder.SeqCst).toInt())
+    let j = atomicXor(&mut half, 65535, RmwOrder.SeqCst)
+    show("u16 xor", j.toInt(), atomicLoad(&half, LoadOrder.SeqCst).toInt())
+    let k = atomicExchange(&mut octet, 77, RmwOrder.SeqCst)
+    show("u8 xchg", k.toInt(), atomicLoad(&octet, LoadOrder.SeqCst).toInt())
+    let hit = atomicCompareExchange(&mut octet, 77, 78, RmwOrder.AcqRel)
+    let miss = atomicCompareExchange(&mut octet, 77, 79, RmwOrder.Acquire)
+    print "cas ${hit} ${miss} ${atomicLoad(&octet, LoadOrder.SeqCst)}"
+    atomicStore(&mut signed, -1, StoreOrder.Release)
+    print "store ${atomicLoad(&signed, LoadOrder.SeqCst)}"
+    print "flag ${atomicExchange(&mut flag, true, RmwOrder.SeqCst)} ${atomicLoad(&flag, LoadOrder.SeqCst)}"
+    print "flag cas ${atomicCompareExchange(&mut flag, true, false, RmwOrder.SeqCst)} ${atomicLoad(&flag, LoadOrder.SeqCst)}"
 }
 -- stdout --
 u8 add 250 -> 4

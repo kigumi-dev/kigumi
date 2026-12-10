@@ -5,6 +5,7 @@
 import cli from std/cli
 import error from std/error
 import fs from std/fs
+import {Path} from std/path
 import os from std/os
 import shell from std/shell
 import {grep} from std/shell/coreutil
@@ -63,9 +64,9 @@ fn main() -> Void! {
 
     // Paths stay relative; an OsString keeps the file name opaque once.
     let files = host.files()
-    let namePath = fs.Path.fromString("report.txt")?
-    let opaque = namePath.toOsString()
-    let path = fs.Path.fromOsString(&opaque)?
+    let namePath = Path.fromString("report.txt")?
+    let opaque = os.OsString.fromPath(&namePath)
+    let path = opaque.toPath()?
 
     print "label=${trimLine(rawLabel)} min=${minCommits}"
     print "${formatCount(rep.total, "commit")} across ${formatCount(rep.days, "day")}"

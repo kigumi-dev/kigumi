@@ -1,5 +1,6 @@
 -- src --
-import {atomicAdd, atomicLoad, AtomicOrder} from std/mem
+import {atomicAdd, atomicLoad} from std/mem
+import {LoadOrder, RmwOrder} from std/atomic
 
 type Lim = { lo Int, hi Int }
 type Cfg = { lim Lim, step Int }
@@ -9,9 +10,9 @@ static mut hits: Int = 0
 
 fn main() {
     unsafe {
-        _ = atomicAdd(&mut hits, cfg.step, AtomicOrder.SeqCst)
-        _ = atomicAdd(&mut hits, cfg.step, AtomicOrder.Relaxed)
-        print "${atomicLoad(&hits, AtomicOrder.SeqCst)}"
+        _ = atomicAdd(&mut hits, cfg.step, RmwOrder.SeqCst)
+        _ = atomicAdd(&mut hits, cfg.step, RmwOrder.Relaxed)
+        print "${atomicLoad(&hits, LoadOrder.SeqCst)}"
     }
 }
 -- stdout --

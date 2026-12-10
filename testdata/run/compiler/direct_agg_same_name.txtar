@@ -31,7 +31,7 @@ boxes.push(Up(5))
 let mut total = 0
 for s in boxes { total = total + mine(s) }
 print "signal=${mine(Up(3))} ${theirs(os.Signal.Terminate)} ${total}"
-print "instant=${later(Instant { ticks: 1 }).ticks} ${start.elapsedMillis() >= 0}"
+print "instant=${later(Instant { ticks: 1 }).ticks} ${start.elapsed().asMillis() >= 0}"
 -- stdout --
 signal=3 2 9
 instant=2 true

@@ -1,8 +1,9 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let p = fs.Path.fromString("/tmp/kigumi-std-fs-seek.txt").unwrap()
+let p = Path.fromString("/tmp/kigumi-std-fs-seek.txt").unwrap()
 if files.exists(p) { files.remove(p).unwrap() }
 files.writeText(p, "abcdef").unwrap()
 let mut f = files.open(p).unwrap()

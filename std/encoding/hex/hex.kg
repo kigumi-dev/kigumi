@@ -1,10 +1,12 @@
 /// Hexadecimal for byte strings, per RFC 4648 (lower case on output).
 const lower: String = "0123456789abcdef"
 
+/// Why a hexadecimal string could not be decoded; `text` is the message.
 pub type DecodeError = {
     pub text String
 }
 
+/// The failure text.
 pub fn DecodeError.message(self) -> String {
     self.text
 }

@@ -104,12 +104,12 @@ func TestTime32CrossBuildRuns(t *testing.T) {
 	src := `import time from std/time
 
 fn main() {
-    let a = time.monotonic()
-    let wall = time.now().unixMillis()
-    time.sleep(120)
-    let d = time.monotonic().diffMillis(a)
+    let a = time.now()
+    let wall = time.systemTime().unixMillis()
+    time.sleep(time.Duration.millis(120))
+    let d = time.now().since(a).asMillis()
     print "mono=${d >= 50} ${d < 10000}"
-    print "wall=${time.now().unixMillis() > wall}"
+    print "wall=${time.systemTime().unixMillis() > wall}"
 }
 `
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"time32\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {

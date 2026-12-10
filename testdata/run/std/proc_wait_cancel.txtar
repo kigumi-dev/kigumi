@@ -1,5 +1,6 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import proc from std/proc
 import task from std/task
 
@@ -25,7 +26,7 @@ let pid = child.id()
 let ex = task.currentThreadExecutor()
 let result = ex.runToCompletion(root(child))
 print "result ${result?}"
-let stat = fs.Path.fromString("/proc/${pid}/stat")?
+let stat = Path.fromString("/proc/${pid}/stat")?
 print "cancel-zombie ${files.exists(stat)}"
 -- stdout --
 result 0

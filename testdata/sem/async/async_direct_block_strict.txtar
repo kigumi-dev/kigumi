@@ -2,30 +2,31 @@
 blocking: single-thread-event-loop
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
-    host.files().read(fs.Path.fromString("x")?)?
+    host.files().read(Path.fromString("x")?)?
 }
 -- expect --
 error[E1320]: `readIt` reaches a direct-blocking operation from its async body, which profile single-thread-event-loop forbids
-   --> main/main.kg:3:7
+   --> main/main.kg:4:7
     |
-  3 | async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
+  4 | async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     = help: run it through a blocking execution provider or use an async-native operation instead
 note: calls `read`
-   --> main/main.kg:4:5
+   --> main/main.kg:5:5
     |
-  4 |     host.files().read(fs.Path.fromString("x")?)?
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  5 |     host.files().read(Path.fromString("x")?)?
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `readBytesUpTo`
-   --> std/fs/fs_hosted.kg:169:22
+   --> std/fs/fs_hosted.kg:171:22
     |
-169 |     String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
+171 |     String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `opendir`
-   --> std/fs/fs_hosted.kg:183:9
+   --> std/fs/fs_hosted.kg:185:9
     |
-183 |         opendir(c.ptr())
+185 |         opendir(c.ptr())
     |         ^^^^^^^^^^^^^^
 

@@ -30,6 +30,7 @@ func (r *Result) declareUniverse() {
 	r.Types.optionEnt = r.declareAdt(u, "Option", []string{"T"}, []adtVariant{{"Some", []int{0}}, {"None", nil}})
 	r.Types.resultEnt = r.declareAdt(u, "Result", []string{"T", "E"}, []adtVariant{{"Ok", []int{0}}, {"Err", []int{1}}})
 	r.declareTupleTypes(u)
+	// std stubs adopt Array and Error to supply their docs and members.
 	r.Types.arrayEnt = r.declareGenericType(u, "Array", []string{"T"}, FormOpaque)
 	r.Types.futureEnt = r.declareGenericType(u, "Future", []string{"T"}, FormOpaque)
 	r.Types.errorEnt = r.declareIface(u, "Error", nil)

@@ -1,6 +1,7 @@
 import json from std/json
 import net from std/net
 import task from std/task
+import time from std/time
 
 /// Why a client request failed before a response arrived.
 pub type ClientError =
@@ -28,7 +29,7 @@ pub type Client = {
     net net.Net
     pool task.BlockingPool
     // Bounds each send and each response; connecting is bounded only by the OS.
-    pub mut timeoutMillis i64
+    pub mut timeout time.Duration
     // Responses larger than this fail instead of being buffered.
     pub mut maxBodyBytes usize
     // A response's status line and header fields, CRLFs included.
@@ -39,7 +40,7 @@ pub fn Client.new(n: net.Net, pool: task.BlockingPool) -> Client {
     Client {
         net: n
         pool: pool
-        timeoutMillis: 10000
+        timeout: time.Duration.millis(10000)
         maxBodyBytes: 16777216
         maxHeaderBytes: 65536
     }
@@ -50,7 +51,7 @@ pub fn Client.new(n: net.Net, pool: task.BlockingPool) -> Client {
 pub type Session = resource {
     mut wire Wire
     authority String
-    timeoutMillis i64
+    timeout time.Duration
     maxBodyBytes usize
     maxHeaderBytes usize
     mut open Bool
@@ -87,7 +88,7 @@ pub async fn Client.open(self, url: String) -> Session! {
             pending: "".toBytes()
         }
         authority: t.authority
-        timeoutMillis: self.timeoutMillis
+        timeout: self.timeout
         maxBodyBytes: self.maxBodyBytes
         maxHeaderBytes: self.maxHeaderBytes
         open: true
@@ -125,8 +126,8 @@ pub async fn Session.send(mut self, req: Request) -> Response! {
     }
     let head = renderHead("${req.method} ${req.target} HTTP/1.1", &headers, len, close, false)?
     self.open = false
-    (await self.wire.writeAll(head.concat(req.body), deadlineIn(self.timeoutMillis)))?
-    let mut got = (await self.wire.readResponse(req.method == "HEAD", self.timeoutMillis, self.maxBodyBytes, self.maxHeaderBytes))?
+    (await self.wire.writeAll(head.concat(req.body), deadlineIn(self.timeout)))?
+    let mut got = (await self.wire.readResponse(req.method == "HEAD", self.timeout, self.maxBodyBytes, self.maxHeaderBytes))?
     let resp = move got.response
     // Bytes left after the framed body are an unsolicited response; keep
     // them out of this session instead of serving them to the next request.

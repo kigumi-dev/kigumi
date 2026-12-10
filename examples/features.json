@@ -102,7 +102,7 @@
     },
     {
       "tag": "io.fs",
-      "shows": "fs.Path/fs.Files and OsString"
+      "shows": "path.Path, fs.Files and OsString"
     },
     {
       "tag": "io.shell",

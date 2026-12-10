@@ -2,6 +2,7 @@ import alloc from std/alloc
 import error from std/error
 import net from std/net
 import task from std/task
+import time from std/time
 
 /// Bounds on what one connection may send and how long it may take.
 pub type Limits = {
@@ -12,11 +13,11 @@ pub type Limits = {
     // Decoded body size; past it the answer is 413 and the connection closes.
     pub mut maxBodyBytes usize
     // From a request's first byte to its last; past it the answer is 408.
-    pub mut readTimeoutMillis i64
+    pub mut readTimeout time.Duration
     // How long a kept-alive connection may wait for its next request before it is closed.
-    pub mut idleTimeoutMillis i64
+    pub mut idleTimeout time.Duration
     // How long one response may take to send.
-    pub mut writeTimeoutMillis i64
+    pub mut writeTimeout time.Duration
     // Connections served at once, at least 1; further ones wait in the listener's backlog.
     pub mut maxConnections usize
 }
@@ -27,9 +28,9 @@ pub fn Limits.defaults() -> Limits {
         maxHeaderBytes: 8192
         maxHeaders: 100
         maxBodyBytes: 1048576
-        readTimeoutMillis: 10000
-        idleTimeoutMillis: 30000
-        writeTimeoutMillis: 10000
+        readTimeout: time.Duration.millis(10000)
+        idleTimeout: time.Duration.millis(30000)
+        writeTimeout: time.Duration.millis(10000)
         maxConnections: 1024
     }
 }
@@ -108,7 +109,7 @@ async fn Server.acceptUntil(self, mut listener: net.Listener, stop: Shutdown, co
                     backoff * 2
                 }
                 (self.log)("http: accept failed: ${e.message()}; retrying in ${backoff} ms")
-                await pauseUntil(deadlineIn(backoff), stop.clone())
+                await pauseUntil(deadlineIn(time.Duration.millis(backoff)), stop.clone())
             }
         }
     }
@@ -128,8 +129,8 @@ type HeadRead =
     | Reject(Failure)
 
 async fn Wire.readHead(mut self, limits: Limits, stop: Shutdown) -> HeadRead! {
-    let idle = deadlineIn(limits.idleTimeoutMillis)
-    let mut reading = deadlineIn(limits.readTimeoutMillis)
+    let idle = deadlineIn(limits.idleTimeout)
+    let mut reading = deadlineIn(limits.readTimeout)
     let mut started = false
     let mut scanned: usize = 0
     for true {
@@ -139,7 +140,7 @@ async fn Wire.readHead(mut self, limits: Limits, stop: Shutdown) -> HeadRead! {
         }
         if self.pending.len() > 0 && !started {
             started = true
-            reading = deadlineIn(limits.readTimeoutMillis)
+            reading = deadlineIn(limits.readTimeout)
         }
         let found = headEnd(&self.pending, scanned)
         if found is Err(e) {

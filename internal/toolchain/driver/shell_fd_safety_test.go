@@ -15,10 +15,11 @@ import (
 
 const shellFdSafetyBadRedirect = `import shell from std/shell
 import fs from std/fs
+import {Path} from std/path
 
 fn countFds() -> Int! {
     let files = host.files()
-    let p = fs.Path.fromString("/proc/self/fd")?
+    let p = Path.fromString("/proc/self/fd")?
     let entries = files.list(p)?
     entries.len().toInt() || -1
 }
@@ -38,10 +39,11 @@ print "errs=${errs} before=${before} after=${after}"
 
 const shellFdSafetyLowNofile = `import shell from std/shell
 import fs from std/fs
+import {Path} from std/path
 
 fn countFds() -> Int! {
     let files = host.files()
-    let p = fs.Path.fromString("/proc/self/fd")?
+    let p = Path.fromString("/proc/self/fd")?
     let entries = files.list(p)?
     entries.len().toInt() || -1
 }
@@ -64,10 +66,11 @@ for m in msgs {
 
 const shellFdSafetyPipeSetup = `import shell from std/shell
 import fs from std/fs
+import {Path} from std/path
 
 fn countFds() -> Int! {
     let files = host.files()
-    let p = fs.Path.fromString("/proc/self/fd")?
+    let p = Path.fromString("/proc/self/fd")?
     let entries = files.list(p)?
     entries.len().toInt() || -1
 }

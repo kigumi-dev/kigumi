@@ -60,7 +60,7 @@ func (c *checker) shellInterps(n syntax.NodeID) {
 }
 
 // shellArgTextType reports a std type with a standard shell interpolation:
-// `fs.Path` and `os.OsString` each convert to their text, as §10.7 lists.
+// `path.Path` and `os.OsString` each interpolate into a shell word as their text.
 // The conversion itself is inserted by mir/build when it lowers the literal.
 func (c *checker) shellArgTextType(t TypeID) bool {
 	tt := c.r.Types
@@ -73,7 +73,7 @@ func (c *checker) shellArgTextType(t TypeID) bool {
 	}
 	e := c.r.Entity(ent)
 	pkg := c.r.Packages[e.Pkg].Path
-	return (pkg == "std/fs" && e.Name == "Path") || (pkg == "std/os" && e.Name == "OsString")
+	return (pkg == "std/path" && e.Name == "Path") || (pkg == "std/os" && e.Name == "OsString")
 }
 
 func (c *checker) synthComptime(n syntax.NodeID) TypeID {

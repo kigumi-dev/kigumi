@@ -53,16 +53,16 @@ pub type ServerConfig = {
     // Largest handshake message accepted; it bounds the ClientHello and the
     // certificate chain the server sends.
     pub mut maxHandshakeBytes usize
-    // Wall clock for ticket age checks, in milliseconds since the epoch.
-    pub mut nowMillis Int
+    // Wall clock for ticket age checks.
+    pub mut now time.SystemTime
     // Tickets issued after a successful handshake. Zero disables resumption.
     pub mut tickets usize
-    // Lifetime of an issued ticket, in milliseconds.
-    pub mut ticketLifetimeMillis Int
+    // Lifetime of an issued ticket.
+    pub mut ticketLifetime time.Duration
     // Largest 0-RTT payload accepted, and the oldest ticket age at which it
     // is accepted. Zero disables 0-RTT.
     pub mut maxEarlyData usize
-    pub mut maxEarlyDataAgeMillis Int
+    pub mut maxEarlyDataAge time.Duration
     // The table that owns resumption PSKs and replay state. Required when
     // `tickets` is non-zero.
     pub mut store TicketStore?
@@ -81,11 +81,11 @@ pub fn ServerConfig.new(certificates: Array[Bytes], key: ServerKey, random: esca
         alpn: Array.empty[String]()
         maxRecordBytes: maxCiphertext
         maxHandshakeBytes: 1048576
-        nowMillis: time.now().unixMillis()
+        now: time.systemTime()
         tickets: 0
-        ticketLifetimeMillis: 86400000
+        ticketLifetime: time.Duration.seconds(86400)
         maxEarlyData: 0
-        maxEarlyDataAgeMillis: 60000
+        maxEarlyDataAge: time.Duration.millis(60000)
         store: None
         requireClientAuth: false
         clientAnchors: Array.empty[x509.Certificate]()
@@ -217,11 +217,11 @@ async fn Session.runServerHandshake(mut self, config: ServerConfig) -> Result[Vo
     }
 
     let randomFn = config.random
-    let nowMillis = config.nowMillis
+    let nowMillis = config.now.unixMillis()
     let ticketCount = config.tickets
-    let ticketLifetimeMillis = config.ticketLifetimeMillis
+    let ticketLifetimeMillis = config.ticketLifetime.asMillis()
     let maxEarlyData = config.maxEarlyData
-    let maxEarlyAgeMillis = config.maxEarlyDataAgeMillis
+    let maxEarlyAgeMillis = config.maxEarlyDataAge.asMillis()
     let requireClientAuth = config.requireClientAuth
     let clientAnchors = move config.clientAnchors
     let offeredStore = move config.store

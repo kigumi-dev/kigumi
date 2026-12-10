@@ -14,9 +14,9 @@ fn main() {
     print "weekday=${bad("Xyz, 06 Nov 1994 08:49:37 GMT")} ${bad("sun, 06 Nov 1994 08:49:37 GMT")} ${bad("Foo, 06-Nov-94 08:49:37 GMT")} ${bad("Sun, 06-Nov-94 08:49:37 GMT")} ${bad("Xyz Nov  6 08:49:37 1994")}"
     print "valid=${bad("Sun, 06 Nov 1994 08:49:37 GMT")} ${bad("Sunday, 06-Nov-94 08:49:37 GMT")} ${bad("Sun Nov  6 08:49:37 1994")}"
     print "leap=${time.parseDate("Sat, 31 Dec 2016 23:59:60 GMT").unwrap().httpDate()} ${bad("Sat, 31 Dec 2016 12:59:60 GMT")} ${bad("Sat, 31 Dec 2016 23:59:61 GMT")}"
-    let short = time.Duration.fromMillis(500)
-    let long = time.Duration.fromSeconds(2)
-    print "ord=${short < long} ${long < short} ${short <= short} ${longest(short, long).millis()}"
+    let short = time.Duration.millis(500)
+    let long = time.Duration.seconds(2)
+    print "ord=${short < long} ${long < short} ${short <= short} ${longest(short, long).asMillis()}"
 }
 -- stdout --
 separators=true true true true

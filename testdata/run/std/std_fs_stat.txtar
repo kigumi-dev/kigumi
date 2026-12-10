@@ -1,9 +1,10 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let dir = fs.Path.fromString("/tmp/kigumi-std-fs-stat-dir").unwrap()
-let file = fs.Path.fromString("/tmp/kigumi-std-fs-stat-dir/file.txt").unwrap()
+let dir = Path.fromString("/tmp/kigumi-std-fs-stat-dir").unwrap()
+let file = Path.fromString("/tmp/kigumi-std-fs-stat-dir/file.txt").unwrap()
 files.mkdir(dir).unwrap()
 files.writeText(file, "abc").unwrap()
 let ds = files.stat(dir).unwrap()
@@ -11,11 +12,11 @@ let fstat = files.stat(file).unwrap()
 print "dir=${ds.kind is fs.Kind.Directory} ${ds.size}"
 print "file=${fstat.kind is fs.Kind.Regular} ${fstat.size}"
 print "pred=${files.isDir(dir).unwrap()} ${files.isFile(file).unwrap()}"
-let dev = files.stat(fs.Path.fromString("/dev/null").unwrap()).unwrap()
+let dev = files.stat(Path.fromString("/dev/null").unwrap()).unwrap()
 print "dev=${dev.kind is fs.Kind.Other} ${dev.size}"
-print "mtime=${files.stat(file).unwrap().mtimeMillis > 0}"
-print "mtimeRem=${files.stat(file).unwrap().mtimeMillis % 1000}"
-print "missing=${files.stat(fs.Path.fromString("/tmp/kigumi-std-fs-stat-nope").unwrap()) is Err(_)}"
+print "mtime=${files.stat(file).unwrap().mtime.unixMillis() > 0}"
+print "mtimeRem=${files.stat(file).unwrap().mtime.unixMillis() % 1000}"
+print "missing=${files.stat(Path.fromString("/tmp/kigumi-std-fs-stat-nope").unwrap()) is Err(_)}"
 files.remove(file).unwrap()
 files.removeDir(dir).unwrap()
 -- stdout --

@@ -1,12 +1,13 @@
 -- src --
 import shell from std/shell
 import fs from std/fs
+import {Path} from std/path
 
 let sh = host.shell()
 let files = host.files()
 
 fn read(files: fs.Files, name: String) -> String! {
-    let p = fs.Path.fromString(name)?
+    let p = Path.fromString(name)?
     files.read(p)
 }
 

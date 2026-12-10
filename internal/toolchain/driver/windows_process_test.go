@@ -16,13 +16,14 @@ import (
 // wait and an exit code (WaitForSingleObject, GetExitCodeProcess), a
 // non-blocking wait through waitTimeout, and a kill (TerminateProcess).
 const winProcSrc = `import proc from std/proc
+import time from std/time
 
 let ps = host.processes()
 let mut child = ps.spawn("prog.exe", Array.of("a b"))?
 let mut slow = ps.spawn("prog.exe", Array.of(""))?
 let early = child.tryWait()?
 print "${early is None}"
-let timed = slow.waitTimeout(5)?
+let timed = slow.waitTimeout(time.Duration.millis(5))?
 print "${timed is None}"
 let mut victim = ps.spawn("prog.exe", Array.of("x"))?
 victim.kill()?

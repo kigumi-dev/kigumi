@@ -13,10 +13,11 @@ import (
 )
 
 const stdinToFileCopySrc = `import fs from std/fs
+import {Path} from std/path
 import io from std/io
 
 let files = host.files()
-let path = fs.Path.fromString("copied.txt")?
+let path = Path.fromString("copied.txt")?
 let mut f = files.create(path)?
 let mut stdin = host.stdin()
 let n = io.copy(&mut stdin, &mut f)?

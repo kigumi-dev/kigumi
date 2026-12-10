@@ -2,6 +2,7 @@
 import shell from std/shell
 import coreutil from std/shell/coreutil
 import fs from std/fs
+import {Path} from std/path
 import json from std/json
 import text from std/text
 
@@ -23,7 +24,7 @@ for line in text.lines(out) {
 let status = ($"true" |> shell.run(sh))?
 shell.check(status)?
 let files = host.files()
-let path = fs.Path.fromString("out.txt")?
+let path = Path.fromString("out.txt")?
 let mut f = files.create(path)?
 defer(fail) _ = files.remove(path)
 _ = f.write("written".toBytes())?

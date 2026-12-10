@@ -1,5 +1,6 @@
 -- lib/own.kg --
 import fs from std/fs
+import {Path} from std/path
 
 fn consume(f: fs.File) -> Void! {
     f.close()?
@@ -25,7 +26,7 @@ fn diverge(f: fs.File, flag: Bool) -> Void! {
     consume(f)?
 }
 
-fn dropped(files: fs.Files, p: fs.Path) -> Void! {
+fn dropped(files: fs.Files, p: Path) -> Void! {
     let f = files.create(p)?
     let g = files.create(p)?
     consume(g)?
@@ -213,20 +214,20 @@ fn lib.dropped(%files: Files, %p: Path) -> Void! {
     return %t17
 }
 error[E2197]: `f` was moved; it cannot be used again
- --> lib/own.kg:9:13
-  |
-9 |     consume(f)?
-  |             ^
-  = help: borrow it with `&` where it is used before the move, or make the move its last use
+  --> lib/own.kg:10:13
+   |
+10 |     consume(f)?
+   |             ^
+   = help: borrow it with `&` where it is used before the move, or make the move its last use
 note: `f` is moved here
- --> lib/own.kg:8:13
-  |
-8 |     consume(f)?
-  |             ^
+  --> lib/own.kg:9:13
+   |
+ 9 |     consume(f)?
+   |             ^
 
 error[move-join-mismatch]: `f` is moved on some paths but not others
-  --> lib/own.kg:16:13
+  --> lib/own.kg:17:13
    |
-16 |     consume(f)?
+17 |     consume(f)?
    |             ^
 

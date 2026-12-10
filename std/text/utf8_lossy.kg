@@ -1,0 +1,84 @@
+/// The byte length of the UTF-8 sequence that starts at index i of b, or 0 when the bytes there are not valid UTF-8.
+pub pure noalloc fn utf8SequenceAt(b: &Bytes, i: usize) -> usize {
+    let lead = b.get(i) || 0
+    if lead < 0x80 {
+        return 1
+    }
+    let mut want: usize = 0
+    let mut lo: u8 = 0x80
+    let mut hi: u8 = 0xBF
+    if lead >= 0xC2 && lead <= 0xDF {
+        want = 2
+    } else if lead >= 0xE0 && lead <= 0xEF {
+        want = 3
+        if lead == 0xE0 {
+            lo = 0xA0
+        } else if lead == 0xED {
+            hi = 0x9F
+        }
+    } else if lead >= 0xF0 && lead <= 0xF4 {
+        want = 4
+        if lead == 0xF0 {
+            lo = 0x90
+        } else if lead == 0xF4 {
+            hi = 0x8F
+        }
+    } else {
+        return 0
+    }
+    if i + want > b.len() {
+        return 0
+    }
+    let second = b.get(i + 1) || 0
+    if second < lo || second > hi {
+        return 0
+    }
+    for k in 2..want {
+        let c = b.get(i + k) || 0
+        if c < 0x80 || c > 0xBF {
+            return 0
+        }
+    }
+    want
+}
+
+/// Whether every byte of b belongs to a valid UTF-8 sequence.
+pub pure noalloc fn isUtf8(b: &Bytes) -> Bool {
+    let mut i: usize = 0
+    for i < b.len() {
+        let n = utf8SequenceAt(b, i)
+        if n == 0 {
+            return false
+        }
+        i += n
+    }
+    true
+}
+
+/// b as text with U+FFFD in place of every byte that does not start a valid UTF-8 sequence, or AllocError when the allocator refuses.
+pub pure fn tryFromBytesLossy(b: &Bytes) -> Result[String, AllocError] {
+    let mut out = Array.tryWithCapacity[u8](b.len())?
+    let mut i: usize = 0
+    for i < b.len() {
+        let n = utf8SequenceAt(b, i)
+        if n == 0 {
+            out.tryPush(0xEF)?
+            out.tryPush(0xBF)?
+            out.tryPush(0xBD)?
+            i += 1
+        } else {
+            for k in 0..n {
+                out.tryPush(b.get(i + k) || 0)?
+            }
+            i += n
+        }
+    }
+    let bytes = Bytes.tryFromArray(&out)?
+    let text = String.tryFromBytes(bytes) || return Err(AllocError.OutOfMemory)
+    AllocError.wrap(text)
+}
+
+/// Same as tryFromBytesLossy, panicking when the allocator refuses.
+pub pure fn fromBytesLossy(b: &Bytes) -> String {
+    tryFromBytesLossy(b) || panic("out of memory")
+}

@@ -20,7 +20,7 @@ func TestReadSomeNegativeTimeoutClamped(t *testing.T) {
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
-	src := "let a = host.stdin().readSome(-5)?\n" +
+	src := "import time from std/time\nlet a = host.stdin().readSome(time.Duration.millis(-5))?\n" +
 		"print \"a=${a.len()}\"\n"
 	os.WriteFile(filepath.Join(root, "main/main.kg"), []byte(src), 0o644)
 

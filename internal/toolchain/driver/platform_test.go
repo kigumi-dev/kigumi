@@ -394,7 +394,7 @@ func TestBuildHostedUnchanged(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	src := "import time from std/time\nlet t = time.now()\nprint \"${t.unixMillis() > 0}\"\n"
+	src := "import time from std/time\nlet t = time.systemTime()\nprint \"${t.unixMillis() > 0}\"\n"
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hosted\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")

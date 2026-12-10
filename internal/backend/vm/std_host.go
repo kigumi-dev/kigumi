@@ -158,7 +158,7 @@ func (m *Machine) registerHost() {
 		}
 		return m.ok(mkInt(int64(got), m.numKind(sem.TyUsize)))
 	}
-	h["os.Stdin.readSome"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["os.Stdin.readSomeMillis"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, err := m.readSome(deref(a[1]).i)
 		if err != nil {
 			if err == io.EOF {

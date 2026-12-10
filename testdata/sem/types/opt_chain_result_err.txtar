@@ -58,12 +58,14 @@ error[E510]: `Result[P, E]` has no field or method `get`
    |
 32 |     o?.get() //~ ERROR `Result[P, E]` has no field or method `get`
    |     ^^^^^^
+   = help: `Result` has the variants Ok, Err
 
 error[E510]: `P?` has no field or method `n`
   --> main/main.kg:36:5
    |
 36 |     f()?.n //~ ERROR `P?` has no field or method `n`
    |     ^^^^^^
+   = help: `Option` has the variants Some, None
 
 error[E712]: `?` requires a `Result` return type
   --> main/main.kg:40:5

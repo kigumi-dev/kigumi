@@ -1,6 +1,8 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import proc from std/proc
+import time from std/time
 
 let processes = host.processes()
 let files = host.files()
@@ -20,14 +22,14 @@ print "killed ${victim.wait()?}"
 // /proc entry is gone instead of staying a zombie.
 let mut slow = processes.spawn("/bin/sleep", Array.of("30"))?
 let slowPid = slow.id()
-let timed = slow.waitTimeout(50)?
+let timed = slow.waitTimeout(time.Duration.millis(50))?
 print "timed-out ${timed is None}"
 print "timeout-reaped ${slow.reaped()}"
 match slow.exitStatus() {
     Some(code) -> print "timeout-status ${code}"
     None -> print "timeout-status none"
 }
-let slowPath = fs.Path.fromString("/proc/${slowPid}/stat")?
+let slowPath = Path.fromString("/proc/${slowPid}/stat")?
 print "timeout-zombie ${files.exists(slowPath)}"
 
 // Dropping a live handle kills and reaps it too, so an abandoned spawn does
@@ -35,7 +37,7 @@ print "timeout-zombie ${files.exists(slowPath)}"
 let abandoned = processes.spawn("/bin/sleep", Array.of("30"))?
 let abandonedPid = abandoned.id()
 abandoned.drop()
-let abandonedPath = fs.Path.fromString("/proc/${abandonedPid}/stat")?
+let abandonedPath = Path.fromString("/proc/${abandonedPid}/stat")?
 print "drop-zombie ${files.exists(abandonedPath)}"
 -- stdout --
 run 7

@@ -18,13 +18,13 @@ func TestShellCaptureDoesNotLeakFds(t *testing.T) {
 	}
 	src := "import shell from std/shell\n" +
 		"import coreutil from std/shell/coreutil\n" +
-		"import fs from std/fs\n" +
+		"import fs from std/fs\nimport {Path} from std/path\n" +
 		"\n" +
 		"let sh = host.shell()\n" +
 		"let files = host.files()\n" +
 		"\n" +
 		"fn nfd(files: fs.Files) -> usize {\n" +
-		"    match fs.Path.fromString(\"/proc/self/fd\") {\n" +
+		"    match Path.fromString(\"/proc/self/fd\") {\n" +
 		"        Ok(p) -> match files.list(p) {\n" +
 		"            Ok(entries) -> entries.len()\n" +
 		"            Err(_) -> 999\n" +

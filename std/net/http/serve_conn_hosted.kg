@@ -76,14 +76,14 @@ async fn Wire.reject(mut self, f: Failure, limits: Limits, headOnly: Bool) {
     let body = f.text.toBytes()
     let mut headers = Headers.new()
     headers.add("Content-Type", "text/plain; charset=utf-8")
-    headers.add("Date", time.now().httpDate())
+    headers.add("Date", time.systemTime().httpDate())
     if renderHead("HTTP/1.1 ${f.status} ${reason(f.status)}", &headers, Some(body.len()), true, false) is Ok(head) {
         let data = if headOnly {
             head
         } else {
             head.concat(body)
         }
-        _ = await self.writeAll(data, deadlineIn(limits.writeTimeoutMillis))
+        _ = await self.writeAll(data, deadlineIn(limits.writeTimeout))
     }
 }
 
@@ -92,7 +92,7 @@ async fn serveConn(mut wire: Wire, handler: fn(Request) -> Response!, log: fn(St
     for true {
         let read = await wire.readHead(limits, stop.clone())
         let mut end: usize = 0
-        let mut started = deadlineIn(limits.readTimeoutMillis)
+        let mut started = deadlineIn(limits.readTimeout)
         match read {
             Ok(Ready(n, reading)) -> {
                 end = n
@@ -139,7 +139,7 @@ async fn serveConn(mut wire: Wire, handler: fn(Request) -> Response!, log: fn(St
             }
         }
         let closeAfter = out.close
-        let sent = await wire.writeAll(out.data, deadlineIn(limits.writeTimeoutMillis))
+        let sent = await wire.writeAll(out.data, deadlineIn(limits.writeTimeout))
         if sent is Err(_) || closeAfter {
             return
         }
@@ -237,7 +237,7 @@ async fn Wire.completeRequest(mut self, head: Head, line: RequestLine, limits: L
         !(framing is NoBody)
     }
     if expects.toLower() == "100-continue" && sendsBody && line.version == "HTTP/1.1" {
-        (await self.writeAll("HTTP/1.1 100 Continue\r\n\r\n".toBytes(), deadlineIn(limits.writeTimeoutMillis)))?
+        (await self.writeAll("HTTP/1.1 100 Continue\r\n\r\n".toBytes(), deadlineIn(limits.writeTimeout)))?
     }
     let body = (await self.readBody(framing, limits, deadline))?
     let close = wantsClose(&head.headers, line.version)
@@ -263,7 +263,7 @@ type Outgoing = {
 // renderResponse encodes resp; one that cannot be sent as given fails with a Failure.
 fn renderResponse(mut resp: Response, version: String, headOnly: Bool, closeRequested: Bool) -> Outgoing! {
     if resp.headers.get("Date") is None {
-        resp.headers.add("Date", time.now().httpDate())
+        resp.headers.add("Date", time.systemTime().httpDate())
     }
     if resp.status == 101 {
         // 101 is the final status of a protocol switch, not an internal error.

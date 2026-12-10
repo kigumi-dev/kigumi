@@ -7,7 +7,8 @@ import (
 	"kigumi/internal/backend/vm"
 )
 
-const secretSanFlowSrc = `import {atomicLoad, atomicStore, atomicAdd, atomicExchange, atomicCompareExchange, AtomicOrder, UnsafeCell} from std/mem
+const secretSanFlowSrc = `import {atomicLoad, atomicStore, atomicAdd, atomicExchange, atomicCompareExchange, UnsafeCell} from std/mem
+import {LoadOrder, RmwOrder, StoreOrder} from std/atomic
 import mem from std/mem
 import {Shared} from std/alloc
 
@@ -58,29 +59,29 @@ fn record_hash(s: u64) -> u64 {
 
 fn static_store(s: u64) -> u64 {
     unsafe {
-        atomicStore(&mut g, s, AtomicOrder.SeqCst)
-        atomicLoad(&g, AtomicOrder.SeqCst)
+        atomicStore(&mut g, s, StoreOrder.SeqCst)
+        atomicLoad(&g, LoadOrder.SeqCst)
     }
 }
 
 fn static_add(s: u64) -> u64 {
     unsafe {
-        _ = atomicAdd(&mut g, s, AtomicOrder.SeqCst)
-        atomicLoad(&g, AtomicOrder.SeqCst)
+        _ = atomicAdd(&mut g, s, RmwOrder.SeqCst)
+        atomicLoad(&g, LoadOrder.SeqCst)
     }
 }
 
 fn static_exchange(s: u64) -> u64 {
     unsafe {
-        _ = atomicExchange(&mut g, s, AtomicOrder.SeqCst)
-        atomicLoad(&g, AtomicOrder.SeqCst)
+        _ = atomicExchange(&mut g, s, RmwOrder.SeqCst)
+        atomicLoad(&g, LoadOrder.SeqCst)
     }
 }
 
 fn static_cas(s: u64) -> u64 {
     unsafe {
-        _ = atomicCompareExchange(&mut g, s, 3, AtomicOrder.SeqCst)
-        atomicLoad(&g, AtomicOrder.SeqCst)
+        _ = atomicCompareExchange(&mut g, s, 3, RmwOrder.SeqCst)
+        atomicLoad(&g, LoadOrder.SeqCst)
     }
 }
 
@@ -94,16 +95,16 @@ fn mmio(s: u64) -> u64 {
 fn cell_store(s: u64) -> u64 {
     unsafe {
         let c = UnsafeCell.new[u64](0)
-        c.atomicStore(s, AtomicOrder.SeqCst)
-        c.atomicLoad(AtomicOrder.SeqCst)
+        c.atomicStore(s, StoreOrder.SeqCst)
+        c.atomicLoad(LoadOrder.SeqCst)
     }
 }
 
 fn cell_add(s: u64) -> u64 {
     unsafe {
         let c = UnsafeCell.new[u64](0)
-        _ = c.atomicAdd(s, AtomicOrder.SeqCst)
-        c.atomicLoad(AtomicOrder.SeqCst)
+        _ = c.atomicAdd(s, RmwOrder.SeqCst)
+        c.atomicLoad(LoadOrder.SeqCst)
     }
 }
 

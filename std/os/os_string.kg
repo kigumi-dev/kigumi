@@ -1,3 +1,8 @@
+import ffi from std/ffi
+import {Path} from std/path
+import platform from std/platform
+import text from std/text
+
 /// An owned OS string: on Unix any byte sequence, NUL and invalid UTF-8 included; the encoding is not a contract.
 /// Not Copy (duplicate with `clone`); reaches `String` only through `intoString`, `checkedString` or `toStringLossy`.
 pub type OsString = resource {
@@ -12,6 +17,23 @@ pub pure fn OsString.fromString(s: String) -> OsString {
 /// The OS string holding exactly these bytes; this form exists on Unix targets only.
 pub pure fn OsString.fromUnixBytes(bytes: Bytes) -> OsString {
     OsString { units: bytes }
+}
+
+/// The path holding exactly these units; fails on a NUL byte, and on Windows also on invalid UTF-8,
+/// because text-based entry points cannot carry such a name.
+pub fn OsString.toPath(self) -> Path! {
+    if !platform.exactPathNames() && !self.isUnicode() {
+        fail ffi.CError {
+            code: 0
+            text: "path is not valid UTF-8 on this platform"
+        }
+    }
+    Path.fromBytes(self.toUnixBytes())
+}
+
+/// The OS string holding exactly the bytes of p; `toPath` is its inverse.
+pub fn OsString.fromPath(p: &Path) -> OsString {
+    OsString.fromUnixBytes(p.toBytes())
 }
 
 /// The bytes of the OS string, a copy; this form exists on Unix targets only.
@@ -54,15 +76,7 @@ pub pure noalloc fn OsString.compareTo(self, other: &OsString) -> Ordering {
 
 /// Whether the units are valid UTF-8, so that `checkedString` and `intoString` succeed.
 pub pure noalloc fn OsString.isUnicode(self) -> Bool {
-    let mut i: usize = 0
-    for i < self.units.len() {
-        let n = self.sequenceAt(i)
-        if n == 0 {
-            return false
-        }
-        i += n
-    }
-    true
+    text.isUtf8(&self.units)
 }
 
 /// The text, or None when the units are not valid UTF-8; self stays usable.
@@ -88,66 +102,5 @@ pub pure fn OsString.toStringLossy(self) -> String {
 
 /// Same as toStringLossy, or AllocError when the allocator refuses (toStringLossy panics instead).
 pub pure fn OsString.tryToStringLossy(self) -> Result[String, AllocError] {
-    let mut out = Array.tryWithCapacity[u8](self.units.len())?
-    let mut i: usize = 0
-    for i < self.units.len() {
-        let n = self.sequenceAt(i)
-        if n == 0 {
-            out.tryPush(0xEF)?
-            out.tryPush(0xBF)?
-            out.tryPush(0xBD)?
-            i += 1
-        } else {
-            for k in 0..n {
-                out.tryPush(self.units.get(i + k) || 0)?
-            }
-            i += n
-        }
-    }
-    let bytes = Bytes.tryFromArray(&out)?
-    let text = String.tryFromBytes(bytes) || return Err(AllocError.OutOfMemory)
-    AllocError.wrap(text)
-}
-
-pure noalloc fn OsString.sequenceAt(self, i: usize) -> usize {
-    let lead = self.units.get(i) || 0
-    if lead < 0x80 {
-        return 1
-    }
-    let mut want: usize = 0
-    let mut lo: u8 = 0x80
-    let mut hi: u8 = 0xBF
-    if lead >= 0xC2 && lead <= 0xDF {
-        want = 2
-    } else if lead >= 0xE0 && lead <= 0xEF {
-        want = 3
-        if lead == 0xE0 {
-            lo = 0xA0
-        } else if lead == 0xED {
-            hi = 0x9F
-        }
-    } else if lead >= 0xF0 && lead <= 0xF4 {
-        want = 4
-        if lead == 0xF0 {
-            lo = 0x90
-        } else if lead == 0xF4 {
-            hi = 0x8F
-        }
-    } else {
-        return 0
-    }
-    if i + want > self.units.len() {
-        return 0
-    }
-    let second = self.units.get(i + 1) || 0
-    if second < lo || second > hi {
-        return 0
-    }
-    for k in 2..want {
-        let c = self.units.get(i + k) || 0
-        if c < 0x80 || c > 0xBF {
-            return 0
-        }
-    }
-    want
+    text.tryFromBytesLossy(&self.units)
 }

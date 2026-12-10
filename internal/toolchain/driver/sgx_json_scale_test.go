@@ -119,13 +119,13 @@ fn main() -> Void! {
     let duplicate = s(%q)
     let parsedAt = clock.now()
     print "parse\t${code(sgx.TcbInfo.parse(unsigned))}"
-    print "ms\tparse\t${parsedAt.elapsedMillis()}"
+    print "ms\tparse\t${parsedAt.elapsed().asMillis()}"
     let unsignedAt = clock.now()
     print "unsigned\t${code(sgx.TcbInfo.parseVerified(unsigned, chain, root, crl, %d))}"
-    print "ms\tunsigned\t${unsignedAt.elapsedMillis()}"
+    print "ms\tunsigned\t${unsignedAt.elapsed().asMillis()}"
     let signedAt = clock.now()
     print "signed\t${code(sgx.TcbInfo.parseVerified(signed, chain, root, crl, %d))}"
-    print "ms\tsigned\t${signedAt.elapsedMillis()}"
+    print "ms\tsigned\t${signedAt.elapsed().asMillis()}"
     print "duplicate\t${code(sgx.TcbInfo.parseVerified(duplicate, chain, root, crl, %d))}"
 }
 `

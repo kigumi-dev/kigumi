@@ -1,5 +1,6 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import shell from std/shell
 
 let files = host.files()
@@ -12,25 +13,25 @@ fn msg[T](r: T!) -> String {
     }
 }
 
-let missing = fs.Path.fromString("no_such_dir_xyz/file.txt")?
+let missing = Path.fromString("no_such_dir_xyz/file.txt")?
 print "open: ${msg(files.open(missing))}"
 print "read: ${msg(files.read(missing))}"
 print "readBytes: ${msg(files.readBytes(missing))}"
 print "remove: ${msg(files.remove(missing))}"
 print "list: ${msg(files.list(missing))}"
 print "create: ${msg(files.create(missing))}"
-let plain = fs.Path.fromString("plain_mkdir_probe.txt")?
+let plain = Path.fromString("plain_mkdir_probe.txt")?
 files.writeText(plain, "hi")?
 defer(fail) _ = files.remove(plain)
 print "mkdir over file: ${msg(files.mkdir(plain))}"
-print "mkdir under file: ${msg(files.mkdir(fs.Path.fromString("plain_mkdir_probe.txt/sub")?))}"
+print "mkdir under file: ${msg(files.mkdir(Path.fromString("plain_mkdir_probe.txt/sub")?))}"
 print "list file: ${msg(files.list(plain))}"
-let dir = fs.Path.fromString("mkdir_probe_dir/a/b")?
+let dir = Path.fromString("mkdir_probe_dir/a/b")?
 print "mkdir new: ${msg(files.mkdir(dir))}"
 print "mkdir again: ${msg(files.mkdir(dir))}"
 print "exists dir: ${files.exists(dir)}"
-print "exists empty: ${files.exists(fs.Path.fromString("")?)}"
-let blank = fs.Path.fromString("")?
+print "exists empty: ${files.exists(Path.fromString("")?)}"
+let blank = Path.fromString("")?
 print "open empty: ${msg(files.open(blank))}"
 print "read empty: ${msg(files.read(blank))}"
 print "readBytes empty: ${msg(files.readBytes(blank))}"
@@ -46,12 +47,12 @@ match $"sh -c 'ln -s no_target_xyz mk_dang; ln -s mk_loop mk_loop; : > mk_reg'" 
     Err(e) -> print "links err: ${e.message()}"
 }
 for name in Array.of("mk_dang", "mk_dang/q", "mk_loop", "mk_loop/q", "mk_reg/", "mk_reg/q") {
-    print "mkdir ${name}: ${msg(files.mkdir(fs.Path.fromString(name)?))}"
+    print "mkdir ${name}: ${msg(files.mkdir(Path.fromString(name)?))}"
 }
-print "exists dangling: ${files.exists(fs.Path.fromString("mk_dang")?)}"
-files.removeDir(fs.Path.fromString("mkdir_probe_dir/a/b")?)?
-files.removeDir(fs.Path.fromString("mkdir_probe_dir/a")?)?
-files.removeDir(fs.Path.fromString("mkdir_probe_dir")?)?
+print "exists dangling: ${files.exists(Path.fromString("mk_dang")?)}"
+files.removeDir(Path.fromString("mkdir_probe_dir/a/b")?)?
+files.removeDir(Path.fromString("mkdir_probe_dir/a")?)?
+files.removeDir(Path.fromString("mkdir_probe_dir")?)?
 files.remove(plain)?
 -- stdout --
 open: err: No such file or directory

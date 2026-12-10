@@ -20,6 +20,7 @@ func httpsClientProgram(rootHex string, port int, timeoutMillis int, handshakeTi
 	return fmt.Sprintf(`import hex from std/encoding/hex
 import http from std/net/http
 import task from std/task
+import time from std/time
 import x509 from std/crypto/x509
 
 const ROOT = "%s"
@@ -31,8 +32,8 @@ fn random(n: usize) -> Bytes! {
 async fn check() -> Void! {
     let root = (x509.parse(hex.decode(ROOT).expect("hex"))).expect("root")
     let mut c = http.TlsClient.new(host.net(), task.BlockingPool.new(1), Array.of(root), random)
-    c.timeoutMillis = %d
-    c.handshakeTimeoutMillis = %d
+    c.timeout = time.Duration.millis(%d)
+    c.handshakeTimeout = time.Duration.millis(%d)
     let r = await c.get("https://localhost:%d/")
     match r {
         Ok(x) -> print "${x.status} [${String.fromBytes(x.body) || "?"}]"

@@ -3210,6 +3210,31 @@
       "pair": "oom/string_trim"
     },
     {
+      "id": "oom/text_from_bytes_lossy",
+      "kind": "oom",
+      "group": "text",
+      "stage": "fault",
+      "path": "testdata/oom/text/text_from_bytes_lossy.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/text_from_bytes_lossy_twice",
+      "covers": [
+        "text.tryFromBytesLossy"
+      ]
+    },
+    {
+      "id": "oom/text_from_bytes_lossy_twice",
+      "kind": "oom",
+      "group": "text",
+      "stage": "fault",
+      "path": "testdata/oom/text/text_from_bytes_lossy_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/text_from_bytes_lossy"
+    },
+    {
       "id": "oom/text_graphemes",
       "kind": "oom",
       "group": "text",

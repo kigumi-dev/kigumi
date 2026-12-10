@@ -1,5 +1,6 @@
 import gzip from std/compress/gzip
 import zlib from std/compress/zlib
+import time from std/time
 
 // A response, its version and how its body was delimited.
 type Received = {
@@ -94,7 +95,7 @@ fn decodeBody(headers: &Headers, status: Int, framing: Framing, body: Bytes, max
     out
 }
 
-async fn Wire.readResponse(mut self, headOnly: Bool, timeout: i64, maxBody: usize, maxHead: usize) -> Received! {
+async fn Wire.readResponse(mut self, headOnly: Bool, timeout: time.Duration, maxBody: usize, maxHead: usize) -> Received! {
     let deadline = deadlineIn(timeout)
     let mut scanned: usize = 0
     for true {

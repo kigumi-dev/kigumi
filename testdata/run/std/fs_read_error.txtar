@@ -1,8 +1,9 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let p = fs.Path.fromString("/proc/self/mem")?
+let p = Path.fromString("/proc/self/mem")?
 match files.readBytes(p) {
     Ok(b) -> print "ok len=${b.len()}"
     Err(_) -> print "err"

@@ -6,6 +6,7 @@
 import hex from std/encoding/hex
 import net from std/net
 import task from std/task
+import time from std/time
 import tls from std/net/tls
 import sec from std/secret
 import x509 from std/crypto/x509
@@ -43,11 +44,11 @@ fn anchors() -> Array[x509.Certificate] {
 fn serverConfig(store: tls.TicketStore, now: Int, early: usize, lifetimeMillis: Int) -> tls.ServerConfig {
     let mut config = tls.ServerConfig.new(Array.of(dec(SERVER)), tls.ServerKey.EcP256(secretOf(dec(SERVER_KEY))), (k) => deterministicRandom(k))
     config.alpn = Array.of("http/1.1")
-    config.nowMillis = now
+    config.now = time.fromUnixMillis(now)
     config.tickets = 1
-    config.ticketLifetimeMillis = lifetimeMillis
+    config.ticketLifetime = time.Duration.millis(lifetimeMillis)
     config.maxEarlyData = early
-    config.maxEarlyDataAgeMillis = lifetimeMillis
+    config.maxEarlyDataAge = time.Duration.millis(lifetimeMillis)
     config.store = Some(store.clone())
     config
 }
@@ -88,7 +89,7 @@ async fn serve(mut listener: net.Listener, config: tls.ServerConfig, expect: Str
 
 async fn connect(n: net.Net, port: Int, ticket: tls.SessionTicket?, early: Bytes) -> tls.Session! {
     let mut config = tls.Config.new("localhost", anchors(), (k) => deterministicRandom(k))
-    config.nowMillis = NOW
+    config.now = time.fromUnixMillis(NOW)
     config.session = ticket
     config.earlyData = secretOf(early)
     let pool = task.BlockingPool.new(1)

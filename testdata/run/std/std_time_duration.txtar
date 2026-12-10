@@ -2,8 +2,8 @@
 import time from std/time
 
 fn main() {
-    let a = time.Duration.fromSeconds(2)
-    let b = time.Duration.fromMillis(500)
+    let a = time.Duration.seconds(2)
+    let b = time.Duration.millis(500)
     match a.compareTo(&b) {
         Ordering.Less -> print "less"
         Ordering.Equal -> print "equal"
@@ -14,12 +14,29 @@ fn main() {
         Ordering.Equal -> print "equal"
         Ordering.Greater -> print "greater"
     }
-    print "sub=${a.sub(b).millis()}"
+    print "sub=${a.sub(b).asMillis()}"
     let i = time.fromUnixMillis(1000)
     print "add=${i.add(b).unixMillis()} sub=${i.sub(a).unixMillis()}"
+    let c = time.Duration.micros(1500)
+    let d = time.Duration.nanos(2500000999)
+    print "units=${c.asNanos()} ${c.asMicros()} ${c.asMillis()} ${d.asMillis()} ${d.asSeconds()} ${a.asSeconds()} ${a.asNanos()}"
+    let huge = time.Duration.seconds(9223372036854775807)
+    print "saturate=${huge.asNanos() == 9223372036854775807} ${huge.add(a).asNanos() == 9223372036854775807} ${time.Duration.nanos(-5).sub(huge).asNanos() < 0}"
+    let t0 = time.now()
+    let t1 = t0.add(a)
+    print "instant=${t1.since(t0).asMillis()} ${t0.sub(a).since(t0).asMillis()} ${t0.since(t0).asNanos()}"
+    print "systime=${i.add(a).since(i).asMillis()} ${i.since(i.add(a)).asMillis()}"
+    print "round=${i.add(time.Duration.nanos(499999)).unixMillis()} ${i.add(time.Duration.nanos(500000)).unixMillis()} ${i.sub(time.Duration.nanos(1500000)).unixMillis()} ${i.sub(time.Duration.nanos(-500000)).unixMillis()}"
+    print "order=${t0 < t1} ${t1 < t0} ${i < i.add(a)} ${i.add(a) <= i}"
 }
 -- stdout --
 greater
 equal
 sub=1500
 add=1500 sub=-1000
+units=1500000 1500 1 2500 2 2 2000000000
+saturate=true true true
+instant=2000 -2000 0
+systime=2000 -2000
+round=1000 1001 998 1001
+order=true false true false

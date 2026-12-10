@@ -1,5 +1,6 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import task from std/task
 
 async fn writeIt(f: fs.File) -> Int! {
@@ -29,7 +30,7 @@ async fn viaQ() -> Int! {
 }
 
 let files = host.files()
-let path = fs.Path.fromString("note.txt")?
+let path = Path.fromString("note.txt")?
 let ex = task.currentThreadExecutor()
 print "n ${ex.runToCompletion(writeIt(files.create(path)?))?}"
 print "file ${files.read(path)?}"

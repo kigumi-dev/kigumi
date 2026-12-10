@@ -1,9 +1,10 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 import io from std/io
 
 let files = host.files()
-let path = fs.Path.fromString("copy_out.txt")?
+let path = Path.fromString("copy_out.txt")?
 let mut f = files.create(path)?
 let mut src = io.BytesReader.new("hello, kigumi\n".toBytes())
 let written = io.copy(&mut src, &mut f)?

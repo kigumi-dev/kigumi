@@ -11,6 +11,7 @@ const callbackWrapperSrc = `
 import {Box, Shared} from std/alloc
 import ffi from std/ffi
 import fs from std/fs
+import {Path} from std/path
 
 fn boxPure(b: &Box[Int]) -> Bool { b.with((x: &Int) => x == 1) }
 fn boxMutPure(b: &mut Box[Int]) { b.withMut((x: &mut Int) => { *x = 2 }) }
@@ -32,7 +33,7 @@ fn sharedPanic(s: &Shared[Int]) -> Int { s.with((x: &Int) => Some(1).expect("non
 fn arrayPanic(a: &Array[Int]) -> Int? { a.with(0, (x: &Int) => Some(1).expect("none") + x) }
 
 fn slurp() -> Bool! {
-    let _ = host.files().read(fs.Path.fromString("x")?)?
+    let _ = host.files().read(Path.fromString("x")?)?
     true
 }
 
@@ -106,9 +107,10 @@ func TestInterruptHandlerSharedWithBlockingCallback(t *testing.T) {
 	res := checkIsr(t, `
 import {Shared} from std/alloc
 import fs from std/fs
+import {Path} from std/path
 
 fn slurp() -> Bool! {
-    let _ = host.files().read(fs.Path.fromString("x")?)?
+    let _ = host.files().read(Path.fromString("x")?)?
     true
 }
 

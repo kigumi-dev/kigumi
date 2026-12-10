@@ -1,16 +1,17 @@
 -- src --
 import task from std/task
 import time from std/time
-import {atomicAdd, atomicLoad, AtomicOrder} from std/mem
+import {atomicAdd, atomicLoad} from std/mem
+import {LoadOrder, RmwOrder} from std/atomic
 
 static mut finished: u32 = 0
 
 // Each task offloads a short blocking closure; the closures count themselves on their own threads.
 async fn offload(pool: task.BlockingPool, n: Int) -> Int {
     let fut = pool.run(() => {
-        time.sleep(5)
+        time.sleep(time.Duration.millis(5))
         unsafe {
-            _ = atomicAdd(&mut finished, 1, AtomicOrder.SeqCst)
+            _ = atomicAdd(&mut finished, 1, RmwOrder.SeqCst)
         }
         n * n
     }).unwrap()
@@ -35,7 +36,7 @@ let ex = task.threadPoolExecutor(4)
 let r = ex.runToCompletion(root())
 print "sum ${r}"
 unsafe {
-    print "finished ${atomicLoad(&finished, AtomicOrder.SeqCst)}"
+    print "finished ${atomicLoad(&finished, LoadOrder.SeqCst)}"
 }
 -- stdout --
 sum 4324

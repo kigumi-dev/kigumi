@@ -13,8 +13,10 @@ type MemOp struct {
 	Addr   bool
 }
 
-// AtomicOrders lists the AtomicOrder variants in the order Index counts them.
+// AtomicOrders lists the variant names of the std/atomic order types in the order Index counts them.
 var AtomicOrders = []string{"Relaxed", "Acquire", "Release", "AcqRel", "SeqCst"}
+
+var atomicOrderTypes = map[string]bool{"LoadOrder": true, "StoreOrder": true, "RmwOrder": true}
 
 func (r *Result) memOpOf(fn EntityID) (MemOp, bool) {
 	e := &r.Entities[fn]
@@ -76,7 +78,7 @@ func (c *checker) memOpCheck(n syntax.NodeID, fn EntityID, inst []TypeID, args [
 		c.atomicPlaceCheck(n, name, args)
 	}
 	if len(args) > 0 {
-		c.atomicOrderCheck(args[len(args)-1], op, name)
+		c.atomicOrderCheck(args[len(args)-1], name)
 	}
 }
 
@@ -150,17 +152,14 @@ func (c *checker) stripParens(n syntax.NodeID) syntax.NodeID {
 	return n
 }
 
-func (c *checker) atomicOrderCheck(arg syntax.NodeID, op MemOp, name string) {
+func (c *checker) atomicOrderCheck(arg syntax.NodeID, name string) {
 	arg = c.stripParens(arg)
 	v := c.info.Uses[arg]
-	if v == 0 || c.r.Entities[v].Kind != EntVariant || c.r.Entities[c.r.Entities[v].Parent].Name != "AtomicOrder" || c.r.Packages[c.r.Entities[v].Pkg].Path != "std/mem" {
-		c.errAt(arg, cAtomicOrder, "the memory order of `"+name+"` is not a literal `AtomicOrder` variant")
+	if v == 0 && c.vars.resolve(c.info.Types[arg]) == TyPoison {
 		return
 	}
-	order := c.r.Entities[v].Name
-	bad := op.Op == "load" && (order == "Release" || order == "AcqRel") || op.Op == "store" && (order == "Acquire" || order == "AcqRel")
-	if bad {
-		c.errAt(arg, cAtomicOrder, "`"+order+"` is not a valid memory order for `"+name+"`")
+	if v == 0 || c.r.Entities[v].Kind != EntVariant || !atomicOrderTypes[c.r.Entities[c.r.Entities[v].Parent].Name] || c.r.Packages[c.r.Entities[v].Pkg].Path != "std/atomic" {
+		c.errAt(arg, cAtomicOrder, "the memory order of `"+name+"` is not a literal `LoadOrder`, `StoreOrder` or `RmwOrder` variant")
 	}
 }
 

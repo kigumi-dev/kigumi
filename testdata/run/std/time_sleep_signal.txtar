@@ -11,9 +11,9 @@ let sh = host.shell()
 // wait, so no SIGINT is still in flight once the guard's scope ends: after the
 // drop the process would take the signal's default action.
 _ = $"sh -c '(for i in $(seq 1 400); do kill -INT $PPID; sleep 0.002; done) >/dev/null 2>&1 & wait'" |> shell.run(sh)
-let start = time.monotonic()
-time.sleep(1000)
-let elapsed = start.elapsedMillis()
+let start = time.now()
+time.sleep(time.Duration.millis(1000))
+let elapsed = start.elapsed().asMillis()
 print "slept ${elapsed >= 1000} ${elapsed < 1500}"
 print "pending ${sigs.pending(os.Signal.Interrupt)}"
 _ = watched

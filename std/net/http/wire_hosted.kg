@@ -39,30 +39,30 @@ type Wire = resource {
 }
 
 type Deadline = {
-    start time.Monotonic
-    millis i64
+    start time.Instant
+    limit time.Duration
 }
 
-fn deadlineIn(millis: i64) -> Deadline {
+fn deadlineIn(limit: time.Duration) -> Deadline {
     Deadline {
-        start: time.monotonic()
-        millis: millis
+        start: time.now()
+        limit: limit
     }
 }
 
 fn Deadline.passed(self) -> Bool {
-    self.millis > 0 && self.start.elapsedMillis() >= self.millis
+    self.limit.asNanos() > 0 && self.start.elapsed().asNanos() >= self.limit.asNanos()
 }
 
-// remainingMillis is what a transport still has to spend, so handing it to a
+// remaining is what a transport still has to spend, so handing it to a
 // TLS session does not restart the budget on every fill.
-fn Deadline.remainingMillis(self) -> i64 {
-    if self.millis <= 0 {
-        return 0
+fn Deadline.remaining(self) -> time.Duration {
+    if self.limit.asNanos() <= 0 {
+        return time.Duration.nanos(0)
     }
-    let left = self.millis - self.start.elapsedMillis()
-    if left < 0 {
-        0
+    let left = self.limit.sub(self.start.elapsed())
+    if left.asNanos() < 0 {
+        time.Duration.nanos(0)
     } else {
         left
     }
@@ -90,7 +90,7 @@ async fn Wire.fill(mut self, deadline: Deadline, stop: Shutdown) -> Fill! {
             // The session's own transport loops must stop at the same
             // instant this fill would; otherwise a stalled peer holds the
             // task while the deadline sits unused.
-            s.setReadTimeout(deadline.remainingMillis())
+            s.setReadTimeout(deadline.remaining())
             match (await s.read(readChunk())) {
                 Ok(data) -> {
                     if data.len() == 0 {
@@ -140,7 +140,7 @@ async fn Wire.writeAll(mut self, data: Bytes, deadline: Deadline) -> Void! {
         let rest = data.slice(off, data.len()) || "".toBytes()
         if let Some(s) = &mut self.secure {
             let plain = sec.SecretBuffer.fromBytes(rest)
-            s.setWriteTimeout(deadline.remainingMillis())
+            s.setWriteTimeout(deadline.remaining())
             match (await s.write(&plain)) {
                 Ok(_) -> {
                     off = data.len()

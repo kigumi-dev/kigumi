@@ -30,23 +30,24 @@ const (
 // to differ from native: a new append file's mode, the error for a directory
 // size, and cwd after its directory is removed.
 const vmFSHostSrc = `import fs from std/fs
+import {Path} from std/path
 
 fn main() -> Void {
     let files = host.files()
-    let app = fs.Path.fromString("appmode.txt").unwrap()
+    let app = Path.fromString("appmode.txt").unwrap()
     let handle = files.append(app).unwrap()
     handle.close().unwrap()
     match files.stat(app) {
         Ok(st) -> print "append-mode:${st.mode}"
         Err(e) -> print "append-err:${e.message()}"
     }
-    match files.size(fs.Path.fromString(".").unwrap()) {
+    match files.size(Path.fromString(".").unwrap()) {
         Ok(n) -> print "dir-size:${n}"
         Err(e) -> print "dir-size-err:${e.message()}"
     }
-    let gone = fs.Path.fromString("gone").unwrap()
+    let gone = Path.fromString("gone").unwrap()
     files.mkdir(gone).unwrap()
-    let base = fs.Path.fromString(host.cwd()).unwrap()
+    let base = Path.fromString(host.cwd()).unwrap()
     host.chdir("gone").unwrap()
     print "cwd-before-empty:${host.cwd() == ""}"
     files.removeDir(base.join(gone)).unwrap()

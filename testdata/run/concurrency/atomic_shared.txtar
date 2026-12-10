@@ -1,5 +1,6 @@
 -- src --
-import {atomicAdd, atomicLoad, AtomicOrder} from std/mem
+import {atomicAdd, atomicLoad} from std/mem
+import {LoadOrder, RmwOrder} from std/atomic
 import task from std/task
 
 static mut hits: u64 = 0
@@ -8,7 +9,7 @@ fn bump(n: Int) -> Int {
     let mut i = 0
     for i < n {
         unsafe {
-            _ = atomicAdd(&mut hits, 1, AtomicOrder.SeqCst)
+            _ = atomicAdd(&mut hits, 1, RmwOrder.SeqCst)
         }
         i = i + 1
     }
@@ -23,7 +24,7 @@ async fn root() -> u64 {
     _ = await f1
     _ = await f2
     unsafe {
-        atomicLoad(&hits, AtomicOrder.SeqCst)
+        atomicLoad(&hits, LoadOrder.SeqCst)
     }
 }
 

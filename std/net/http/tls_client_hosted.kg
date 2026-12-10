@@ -2,6 +2,7 @@ import x509 from std/crypto/x509
 import net from std/net
 import tls from std/net/tls
 import task from std/task
+import time from std/time
 
 /// An HTTPS/1.1 client over a TLS 1.3 session. `open` consumes the client; keep the returned
 /// `Session` to send several requests over one connection.
@@ -18,11 +19,11 @@ pub type TlsClient = {
     anchors Array[x509.Certificate]
     random fn(usize) -> Bytes!
     // Bounds each send and each response; connecting is bounded only by the OS.
-    pub mut timeoutMillis i64
+    pub mut timeout time.Duration
     // Bounds each transport wait while the TLS handshake runs, so a peer that
     // accepts the connection and then goes silent cannot hang `open`. It is
-    // separate from timeoutMillis because local key exchange work is not a wait.
-    pub mut handshakeTimeoutMillis i64
+    // separate from timeout because local key exchange work is not a wait.
+    pub mut handshakeTimeout time.Duration
     // Responses larger than this fail instead of being buffered.
     pub mut maxBodyBytes usize
     // A response's status line and header fields, CRLFs included.
@@ -35,8 +36,8 @@ pub fn TlsClient.new(n: net.Net, pool: task.BlockingPool, anchors: Array[x509.Ce
         pool: pool
         anchors: anchors
         random: random
-        timeoutMillis: 10000
-        handshakeTimeoutMillis: 10000
+        timeout: time.Duration.millis(10000)
+        handshakeTimeout: time.Duration.millis(10000)
         maxBodyBytes: 16777216
         maxHeaderBytes: 65536
     }
@@ -49,8 +50,8 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
     let n = self.net
     let pool = move self.pool
     let anchors = move self.anchors
-    let timeoutMillis = self.timeoutMillis
-    let handshakeTimeoutMillis = self.handshakeTimeoutMillis
+    let timeout = self.timeout
+    let handshakeTimeout = self.handshakeTimeout
     let maxBodyBytes = self.maxBodyBytes
     let maxHeaderBytes = self.maxHeaderBytes
     let host = t.host
@@ -78,7 +79,7 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
         }
     }
     let mut config = tls.Config.new(host, anchors, self.random)
-    config.handshakeTimeoutMillis = handshakeTimeoutMillis
+    config.handshakeTimeout = handshakeTimeout
     let secure = match (await tls.Client.connect(conn, config)) {
         Ok(s) -> s
         Err(e) -> {
@@ -95,7 +96,7 @@ pub async fn TlsClient.open(move self, url: String) -> Session! {
             pending: "".toBytes()
         }
         authority: t.authority
-        timeoutMillis: timeoutMillis
+        timeout: timeout
         maxBodyBytes: maxBodyBytes
         maxHeaderBytes: maxHeaderBytes
         open: true

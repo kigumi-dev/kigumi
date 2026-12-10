@@ -114,16 +114,16 @@ fn main() -> Void! {
         Err(err) -> "error:${err.message()}"
     }
     print "x509\t${parsed}"
-    print "ms\tx509\t${started.elapsedMillis()}"
+    print "ms\tx509\t${started.elapsed().asMillis()}"
     let forgedAt = clock.now()
     print "forged\t${detail(sgx.TcbInfo.parseVerified("", "", rootPem, forged, %d))}"
-    print "ms\tforged\t${forgedAt.elapsedMillis()}"
+    print "ms\tforged\t${forgedAt.elapsed().asMillis()}"
     let signedAt = clock.now()
     print "signed\t${code(sgx.TcbInfo.parseVerified("", "", rootPem, signed, %d))}"
-    print "ms\tsigned\t${signedAt.elapsedMillis()}"
+    print "ms\tsigned\t${signedAt.elapsed().asMillis()}"
     let oversizeAt = clock.now()
     print "oversize\t${code(sgx.TcbInfo.parseVerified("", "", rootPem, Bytes.zeros(sgx.maxCrlBytes + 1), %d))}"
-    print "ms\toversize\t${oversizeAt.elapsedMillis()}"
+    print "ms\toversize\t${oversizeAt.elapsed().asMillis()}"
 }
 `
 

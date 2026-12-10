@@ -23,9 +23,10 @@ func TestFilesStatFifoDoesNotBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := `import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let p = fs.Path.fromString("` + fifo + `").unwrap()
+let p = Path.fromString("` + fifo + `").unwrap()
 let st = files.stat(p).unwrap()
 print "${st.kind is fs.Kind.Other} ${files.isFile(p).unwrap()}"
 `

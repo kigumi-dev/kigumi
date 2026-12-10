@@ -75,16 +75,16 @@ fn random(n: usize) -> Bytes! {
 async fn check() -> Void! {
     let root = (x509.parse(hex.decode(ROOT).expect("hex"))).expect("root")
     let mut c = http.TlsClient.new(host.net(), task.BlockingPool.new(1), Array.of(root), random)
-    c.timeoutMillis = 150
+    c.timeout = time.Duration.millis(150)
     let mut s = (await c.open("https://localhost:%d/"))?
     // Only the response read is timed: the handshake and the request already
     // finished, so the elapsed bound below covers the stall.
-    let started = time.monotonic()
+    let started = time.now()
     match await s.send(http.Request.new("GET", "/")) {
         Ok(_) -> print "stalled response: unexpected"
         Err(e) -> print "stalled response: ${e.message()}"
     }
-    if started.elapsedMillis() > 2000 {
+    if started.elapsed().asMillis() > 2000 {
         print "deadline not applied"
     }
 }

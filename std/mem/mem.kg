@@ -1,3 +1,5 @@
+import {LoadOrder, RmwOrder, StoreOrder} from std/atomic
+
 // BoundedArray lives in std/array now; std/mem is Foundation and cannot re-export an Allocation package.
 /// The only compiler-known interior-mutable primitive: holds a T inline with no extra allocation, header, or lock; every accessor needs `unsafe`.
 /// Safety: moving an UnsafeCell[T] to another thread only ever moves the T inside, so doing so is sound exactly when T itself is.
@@ -36,67 +38,59 @@ pub pure noalloc fn secureErase(region: &mut ByteBuffer) {
 /// The ByteBuffer form's runtime entry, for the same reason as eraseFixed.
 pure noalloc fn eraseBuffer(region: &mut ByteBuffer)
 
-/// The memory order of an atomic operation; the argument must be written as one of these variants.
-pub type AtomicOrder =
-    | Relaxed
-    | Acquire
-    | Release
-    | AcqRel
-    | SeqCst
-
 /// Atomically reads the `static mut` named by `place` (`&name`); an integer up to 64 bits or Bool, never Release or AcqRel.
-pub noalloc unsafe fn atomicLoad[T](place: &T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicLoad[T](place: &T, order: LoadOrder) -> T
 
 /// Atomically writes value to the `static mut` named by `place` (`&mut name`); never Acquire or AcqRel.
-pub noalloc unsafe fn atomicStore[T](place: &mut T, value: T, order: AtomicOrder)
+pub noalloc unsafe fn atomicStore[T](place: &mut T, value: T, order: StoreOrder)
 
 /// Atomically replaces the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicExchange[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicExchange[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Writes desired when the `static mut` holds expected; returns the value it held, so the exchange happened exactly when that equals expected. When it fails, the read uses the order without its release part.
-pub noalloc unsafe fn atomicCompareExchange[T](place: &mut T, expected: T, desired: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicCompareExchange[T](place: &mut T, expected: T, desired: T, order: RmwOrder) -> T
 
 /// Adds value to the `static mut`, wrapping at the type's width, and returns the value it held.
-pub noalloc unsafe fn atomicAdd[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicAdd[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Subtracts value from the `static mut`, wrapping at the type's width, and returns the value it held.
-pub noalloc unsafe fn atomicSub[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicSub[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ands value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicAnd[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicAnd[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ors value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicOr[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicOr[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-xors value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicXor[T](place: &mut T, value: T, order: AtomicOrder) -> T
+pub noalloc unsafe fn atomicXor[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Atomically reads the cell; T is an integer up to 64 bits, Bool or a raw pointer. The cell must not be read or written through `get` / `set` at the same time.
-pub unsafe fn UnsafeCell[T].atomicLoad(self, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicLoad(self, order: LoadOrder) -> T
 
 /// Atomically replaces the content of the cell.
-pub unsafe fn UnsafeCell[T].atomicStore(self, value: T, order: AtomicOrder)
+pub unsafe fn UnsafeCell[T].atomicStore(self, value: T, order: StoreOrder)
 
 /// Atomically replaces the content and returns the value it held.
-pub unsafe fn UnsafeCell[T].atomicExchange(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicExchange(self, value: T, order: RmwOrder) -> T
 
 /// Writes desired when the cell holds expected; returns the value it held, so the exchange happened exactly when that equals expected.
-pub unsafe fn UnsafeCell[T].atomicCompareExchange(self, expected: T, desired: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicCompareExchange(self, expected: T, desired: T, order: RmwOrder) -> T
 
 /// Adds value to the cell, wrapping at the type's width, and returns the value it held; T is an integer.
-pub unsafe fn UnsafeCell[T].atomicAdd(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicAdd(self, value: T, order: RmwOrder) -> T
 
 /// Subtracts value from the cell, wrapping at the type's width, and returns the value it held; T is an integer.
-pub unsafe fn UnsafeCell[T].atomicSub(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicSub(self, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ands value into the cell and returns the value it held; T is an integer.
-pub unsafe fn UnsafeCell[T].atomicAnd(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicAnd(self, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ors value into the cell and returns the value it held; T is an integer.
-pub unsafe fn UnsafeCell[T].atomicOr(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicOr(self, value: T, order: RmwOrder) -> T
 
 /// Bitwise-xors value into the cell and returns the value it held; T is an integer.
-pub unsafe fn UnsafeCell[T].atomicXor(self, value: T, order: AtomicOrder) -> T
+pub unsafe fn UnsafeCell[T].atomicXor(self, value: T, order: RmwOrder) -> T
 
 /// Reads the value at p in exactly one access that the optimizer neither drops, merges nor reorders against other volatile accesses; for memory-mapped registers. T is a fixed-width number, Bool, Char or a raw pointer. It orders nothing across threads.
 pub noalloc unsafe fn volatileRead[T](p: *const T) -> T

@@ -18,7 +18,7 @@ async fn root() -> Int! {
     {
         let g = Guard { id: 1 }
         let fut = pool.run(move () => {
-            time.sleep(200)
+            time.sleep(time.Duration.millis(200))
             print "closure done ${g.id}"
             0
         })?

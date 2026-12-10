@@ -1,19 +1,20 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
-fn writeAndDrop(files: fs.Files, path: fs.Path) -> Void! {
+fn writeAndDrop(files: fs.Files, path: Path) -> Void! {
     let mut f = files.create(path)?
     _ = f.write("hi".toBytes())?
     // f drops implicitly here; no explicit close() or drop().
 }
 
 fn fdCount(files: fs.Files) -> usize! {
-    let entries = files.list(fs.Path.fromString("/proc/self/fd")?)?
+    let entries = files.list(Path.fromString("/proc/self/fd")?)?
     entries.len()
 }
 
 let files = host.files()
-let path = fs.Path.fromString("drop_fd_test.txt")?
+let path = Path.fromString("drop_fd_test.txt")?
 let before = fdCount(files)?
 writeAndDrop(files, path)?
 let after = fdCount(files)?

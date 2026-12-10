@@ -89,7 +89,7 @@ fn card(req: http.Request) -> http.Response! {
 // show what its own timeout does. Nothing about the reply matters here.
 fn slow(req: http.Request) -> http.Response! {
     _ = req
-    time.sleep(200)
+    time.sleep(time.Duration.millis(200))
     http.Response.ofText(200, "late")
 }
 
@@ -160,8 +160,8 @@ async fn exercise(n: net.Net, listener: net.Listener) -> Void! {
     let mut server = http.Server.new(makeRouter().handler(), (line) => print "server: ${line}")
     // Explicit per-request bounds on the server side: 2 s to read a request,
     // 2 s to write its response, after which the connection is dropped.
-    server.limits.readTimeoutMillis = 2000
-    server.limits.writeTimeoutMillis = 2000
+    server.limits.readTimeout = time.Duration.millis(2000)
+    server.limits.writeTimeout = time.Duration.millis(2000)
     let stop = http.Shutdown.new()
     let serving = task.spawn(server.serve(listener, stop.clone()))
     let mut client = http.Client.new(n, task.BlockingPool.new(1))
@@ -224,7 +224,7 @@ async fn exercise(n: net.Net, listener: net.Listener) -> Void! {
     // An explicit per-request timeout on the client. The handler sleeps for
     // 200 ms on the one executor thread, so the client's 25 ms deadline has
     // passed by the time it is polled again and the send fails as TimedOut.
-    client.timeoutMillis = 25
+    client.timeout = time.Duration.millis(25)
     let late = await client.get("${base}/slow")
     let lateText = match late {
         Ok(_) -> "unexpectedly fast"

@@ -17,13 +17,13 @@ pub fn AtomicBool.new(value: Bool) -> AtomicBool {
 pub unsafe fn AtomicBool.load(self, order: LoadOrder) -> Bool {
     match order {
         LoadOrder.Relaxed -> unsafe {
-            self.cell.atomicLoad(mem.AtomicOrder.Relaxed)
+            self.cell.atomicLoad(LoadOrder.Relaxed)
         }
         LoadOrder.Acquire -> unsafe {
-            self.cell.atomicLoad(mem.AtomicOrder.Acquire)
+            self.cell.atomicLoad(LoadOrder.Acquire)
         }
         LoadOrder.SeqCst -> unsafe {
-            self.cell.atomicLoad(mem.AtomicOrder.SeqCst)
+            self.cell.atomicLoad(LoadOrder.SeqCst)
         }
     }
 }
@@ -32,13 +32,13 @@ pub unsafe fn AtomicBool.load(self, order: LoadOrder) -> Bool {
 pub unsafe fn AtomicBool.store(self, value: Bool, order: StoreOrder) {
     match order {
         StoreOrder.Relaxed -> unsafe {
-            self.cell.atomicStore(value, mem.AtomicOrder.Relaxed)
+            self.cell.atomicStore(value, StoreOrder.Relaxed)
         }
         StoreOrder.Release -> unsafe {
-            self.cell.atomicStore(value, mem.AtomicOrder.Release)
+            self.cell.atomicStore(value, StoreOrder.Release)
         }
         StoreOrder.SeqCst -> unsafe {
-            self.cell.atomicStore(value, mem.AtomicOrder.SeqCst)
+            self.cell.atomicStore(value, StoreOrder.SeqCst)
         }
     }
 }
@@ -47,19 +47,19 @@ pub unsafe fn AtomicBool.store(self, value: Bool, order: StoreOrder) {
 pub unsafe fn AtomicBool.swap(self, value: Bool, order: RmwOrder) -> Bool {
     match order {
         RmwOrder.Relaxed -> unsafe {
-            self.cell.atomicExchange(value, mem.AtomicOrder.Relaxed)
+            self.cell.atomicExchange(value, RmwOrder.Relaxed)
         }
         RmwOrder.Acquire -> unsafe {
-            self.cell.atomicExchange(value, mem.AtomicOrder.Acquire)
+            self.cell.atomicExchange(value, RmwOrder.Acquire)
         }
         RmwOrder.Release -> unsafe {
-            self.cell.atomicExchange(value, mem.AtomicOrder.Release)
+            self.cell.atomicExchange(value, RmwOrder.Release)
         }
         RmwOrder.AcqRel -> unsafe {
-            self.cell.atomicExchange(value, mem.AtomicOrder.AcqRel)
+            self.cell.atomicExchange(value, RmwOrder.AcqRel)
         }
         RmwOrder.SeqCst -> unsafe {
-            self.cell.atomicExchange(value, mem.AtomicOrder.SeqCst)
+            self.cell.atomicExchange(value, RmwOrder.SeqCst)
         }
     }
 }
@@ -68,19 +68,19 @@ pub unsafe fn AtomicBool.swap(self, value: Bool, order: RmwOrder) -> Bool {
 pub unsafe fn AtomicBool.compareExchange(self, expected: Bool, desired: Bool, order: RmwOrder) -> Bool {
     match order {
         RmwOrder.Relaxed -> unsafe {
-            self.cell.atomicCompareExchange(expected, desired, mem.AtomicOrder.Relaxed)
+            self.cell.atomicCompareExchange(expected, desired, RmwOrder.Relaxed)
         }
         RmwOrder.Acquire -> unsafe {
-            self.cell.atomicCompareExchange(expected, desired, mem.AtomicOrder.Acquire)
+            self.cell.atomicCompareExchange(expected, desired, RmwOrder.Acquire)
         }
         RmwOrder.Release -> unsafe {
-            self.cell.atomicCompareExchange(expected, desired, mem.AtomicOrder.Release)
+            self.cell.atomicCompareExchange(expected, desired, RmwOrder.Release)
         }
         RmwOrder.AcqRel -> unsafe {
-            self.cell.atomicCompareExchange(expected, desired, mem.AtomicOrder.AcqRel)
+            self.cell.atomicCompareExchange(expected, desired, RmwOrder.AcqRel)
         }
         RmwOrder.SeqCst -> unsafe {
-            self.cell.atomicCompareExchange(expected, desired, mem.AtomicOrder.SeqCst)
+            self.cell.atomicCompareExchange(expected, desired, RmwOrder.SeqCst)
         }
     }
 }

@@ -83,7 +83,7 @@ func (m *Machine) cErrorCode(code int64, text string) *obj {
 	return mkVariant(m.variantOf(m.r.Types.ResultEnt(), "Err"), []*obj{box})
 }
 
-// pathRaw is the exact OS name bytes of a fs.Path: field 1 (`raw`), not the
+// pathRaw is the exact OS name bytes of a path.Path: field 1 (`raw`), not the
 // lossy display text in field 0.
 func pathRaw(v *obj) []byte { return deref(deref(v).fields[1]).str() }
 

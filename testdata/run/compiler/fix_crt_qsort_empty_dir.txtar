@@ -1,8 +1,9 @@
 -- src --
 import fs from std/fs
+import {Path} from std/path
 
 let files = host.files()
-let dirPath = fs.Path.fromString("emptydir")?
+let dirPath = Path.fromString("emptydir")?
 files.mkdir(dirPath)?
 match files.list(dirPath) {
     Ok(names) -> print "count=${names.len()}"

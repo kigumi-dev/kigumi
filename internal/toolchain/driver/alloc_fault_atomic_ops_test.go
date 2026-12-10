@@ -15,7 +15,8 @@ import (
 )
 
 // Every atomic is followed by a marker line, so a refused allocation shows which atomic took it.
-const atomicOpsSrc = `import mem from std/mem
+const atomicOpsSrc = `import atomic from std/atomic
+import mem from std/mem
 import ffi from std/ffi
 
 fn main() {
@@ -33,22 +34,22 @@ var atomicOpBoxes = []struct {
 	op    string
 	boxes int
 }{
-	{"_ = n.atomicLoad(mem.AtomicOrder.Relaxed)", 1},
-	{"n.atomicStore(20000, mem.AtomicOrder.Relaxed)", 2},
-	{"_ = n.atomicExchange(30000, mem.AtomicOrder.Relaxed)", 2},
-	{"_ = n.atomicCompareExchange(30000, 40000, mem.AtomicOrder.Relaxed)", 2},
-	{"_ = n.atomicCompareExchange(1, 2, mem.AtomicOrder.Relaxed)", 1},
-	{"_ = n.atomicAdd(1, mem.AtomicOrder.Relaxed)", 2},
-	{"_ = n.atomicSub(40001, mem.AtomicOrder.Relaxed)", 1},
-	{"_ = n.atomicOr(5, mem.AtomicOrder.Relaxed)", 0},
-	{"_ = n.atomicXor(20000, mem.AtomicOrder.Relaxed)", 1},
-	{"_ = n.atomicAnd(255, mem.AtomicOrder.Relaxed)", 1},
-	{"n.atomicStore(7, mem.AtomicOrder.Relaxed)", 0},
-	{"_ = p.atomicLoad(mem.AtomicOrder.Relaxed)", 1},
-	{"_ = b.atomicLoad(mem.AtomicOrder.Relaxed)", 0},
-	{"_ = b.atomicExchange(false, mem.AtomicOrder.Relaxed)", 0},
-	{"b.atomicStore(true, mem.AtomicOrder.Relaxed)", 0},
-	{"_ = b.atomicCompareExchange(true, false, mem.AtomicOrder.Relaxed)", 0},
+	{"_ = n.atomicLoad(atomic.LoadOrder.Relaxed)", 1},
+	{"n.atomicStore(20000, atomic.StoreOrder.Relaxed)", 2},
+	{"_ = n.atomicExchange(30000, atomic.RmwOrder.Relaxed)", 2},
+	{"_ = n.atomicCompareExchange(30000, 40000, atomic.RmwOrder.Relaxed)", 2},
+	{"_ = n.atomicCompareExchange(1, 2, atomic.RmwOrder.Relaxed)", 1},
+	{"_ = n.atomicAdd(1, atomic.RmwOrder.Relaxed)", 2},
+	{"_ = n.atomicSub(40001, atomic.RmwOrder.Relaxed)", 1},
+	{"_ = n.atomicOr(5, atomic.RmwOrder.Relaxed)", 0},
+	{"_ = n.atomicXor(20000, atomic.RmwOrder.Relaxed)", 1},
+	{"_ = n.atomicAnd(255, atomic.RmwOrder.Relaxed)", 1},
+	{"n.atomicStore(7, atomic.StoreOrder.Relaxed)", 0},
+	{"_ = p.atomicLoad(atomic.LoadOrder.Relaxed)", 1},
+	{"_ = b.atomicLoad(atomic.LoadOrder.Relaxed)", 0},
+	{"_ = b.atomicExchange(false, atomic.RmwOrder.Relaxed)", 0},
+	{"b.atomicStore(true, atomic.StoreOrder.Relaxed)", 0},
+	{"_ = b.atomicCompareExchange(true, false, atomic.RmwOrder.Relaxed)", 0},
 }
 
 func atomicOpsModule(t *testing.T) (*driver.Module, []int) {

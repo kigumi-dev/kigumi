@@ -6,8 +6,8 @@ fn longest[T: Ord](a: T, b: T) -> T {
 }
 
 fn main() {
-    let short = time.Duration.fromMillis(500)
-    let long = time.Duration.fromSeconds(2)
+    let short = time.Duration.millis(500)
+    let long = time.Duration.seconds(2)
     let _ = short < long
     let _ = longest(short, long)
 }

@@ -1,6 +1,6 @@
 /// Parses an RFC 9110 HTTP-date in any form recipients must accept:
 /// IMF-fixdate, RFC 850 and asctime. None for an invalid date or another zone.
-pub pure fn parseDate(s: String) -> Instant? {
+pub pure fn parseDate(s: String) -> SystemTime? {
     if s.len() == 29 && byteAt(s, 3) == 44 && byteAt(s, 4) == 32 {
         return parseImf(s)
     }
@@ -11,7 +11,7 @@ pub pure fn parseDate(s: String) -> Instant? {
 }
 
 // Sun, 06 Nov 1994 08:49:37 GMT
-pure fn parseImf(s: String) -> Instant? {
+pure fn parseImf(s: String) -> SystemTime? {
     if !commaSpaced(s, 3) || weekdayFromName(s.sliceBytes(0, 3) || "") is None {
         return None
     }
@@ -29,11 +29,11 @@ pure fn parseImf(s: String) -> Instant? {
     let hour = digits(s, 17, 2) || return None
     let minute = digits(s, 20, 2) || return None
     let second = digits(s, 23, 2) || return None
-    buildInstant(year, month, day, hour, minute, second)
+    buildSystemTime(year, month, day, hour, minute, second)
 }
 
 // Sunday, 06-Nov-94 08:49:37 GMT
-pure fn parseRfc850(s: String) -> Instant? {
+pure fn parseRfc850(s: String) -> SystemTime? {
     let comma = indexOfByte(s, 44) || return None
     if !commaSpaced(s, comma) || s.len() != comma + 24 || weekdayFromLongName(s.sliceBytes(0, comma) || "") is None {
         return None
@@ -57,11 +57,11 @@ pure fn parseRfc850(s: String) -> Instant? {
     if gmt != " GMT" {
         return None
     }
-    buildInstant(year, month, day, hour, minute, second)
+    buildSystemTime(year, month, day, hour, minute, second)
 }
 
 // Sun Nov  6 08:49:37 1994
-pure fn parseAsctime(s: String) -> Instant? {
+pure fn parseAsctime(s: String) -> SystemTime? {
     if byteAt(s, 3) != 32 || byteAt(s, 7) != 32 || byteAt(s, 10) != 32 || byteAt(s, 13) != 58 || byteAt(s, 16) != 58 || byteAt(s, 19) != 32 {
         return None
     }
@@ -79,10 +79,10 @@ pure fn parseAsctime(s: String) -> Instant? {
     let minute = digits(s, 14, 2) || return None
     let second = digits(s, 17, 2) || return None
     let year = digits(s, 20, 4) || return None
-    buildInstant(year, month, day, hour, minute, second)
+    buildSystemTime(year, month, day, hour, minute, second)
 }
 
-pure noalloc fn buildInstant(year: i64, month: i64, day: i64, hour: i64, minute: i64, second: i64) -> Instant? {
+pure noalloc fn buildSystemTime(year: i64, month: i64, day: i64, hour: i64, minute: i64, second: i64) -> SystemTime? {
     if month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month) || hour > 23 || minute > 59 || second > 60 || (second == 60 && (hour != 23 || minute != 59)) {
         return None
     }

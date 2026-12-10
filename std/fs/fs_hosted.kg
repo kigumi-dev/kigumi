@@ -1,6 +1,8 @@
 import array from std/array
 import ffi from std/ffi
+import {Path} from std/path
 import platform from std/platform
+import time from std/time
 
 extern(C) {
     fn fopen(path: *const u8, mode: *const u8) -> *mut u8
@@ -35,7 +37,7 @@ fn bytesCString(raw: &Bytes) -> PathCString {
 }
 
 fn pathCString(path: &Path) -> PathCString {
-    bytesCString(&path.raw)
+    bytesCString(&path.toBytes())
 }
 
 fn PathCString.ptr(self) -> *const u8 {
@@ -48,7 +50,7 @@ fn PathCString.ptr(self) -> *const u8 {
 /// Windows entry points take text, so a name whose raw bytes are not valid UTF-8
 /// would be converted lossily; reject it instead of addressing another entry.
 fn exactPath(path: &Path) -> Bool {
-    platform.exactPathNames() || path.text.bytes().equals(&path.raw)
+    platform.exactPathNames() || path.toString().bytes().equals(&path.toBytes())
 }
 
 fn requireExactPath(path: &Path) -> Void! {
@@ -268,7 +270,7 @@ pub fn Files.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
 /// Creates the directory at path and any missing parents; an existing directory is fine, an existing file is an error.
 pub fn Files.mkdir(self, path: Path) -> Void! {
     requireExactPath(&path)?
-    if path.raw.len() == 0 {
+    if path.toBytes().len() == 0 {
         let c = pathCString(&path)
         if unsafe {
             mkdir(c.ptr(), 493)
@@ -277,7 +279,7 @@ pub fn Files.mkdir(self, path: Path) -> Void! {
         }
         return
     }
-    let parts = rawElements(path.raw)
+    let parts = path.components()
     let mut cur = b""
     for i in 0..parts.len() {
         if i > 0 {
@@ -368,10 +370,11 @@ pub fn Files.list(self, path: Path) -> Array[Path]! {
     _ = unsafe {
         closedir(d)
     }
-    let dir = if path.raw.len() == 0 || (path.raw.get(path.raw.len() - 1) || 0) == 47 {
-        path.raw
+    let raw = path.toBytes()
+    let dir = if raw.len() == 0 || (raw.get(raw.len() - 1) || 0) == 47 {
+        raw
     } else {
-        path.raw.concat(b"/")
+        raw.concat(b"/")
     }
     let mut out: Array[Path] = Array.empty()
     for name in array.sortedBy(&names, (a, b) => a.compareTo(b)) {
@@ -547,7 +550,7 @@ pub fn Files.stat(self, path: Path) -> Stat! {
             0
         }
         mode: m.mode
-        mtimeMillis: m.mtimeMillis
+        mtime: time.fromUnixMillis(m.mtimeMillis)
     }
 }
 
@@ -571,13 +574,13 @@ extern(C) {
 /// Fails for a name that is not valid UTF-8: the platform chmod entry point takes text,
 /// and using the display form would silently change a different path.
 pub fn Files.chmod(self, path: Path, mode: u32) -> Void! {
-    if !path.text.bytes().equals(&path.raw) {
+    if !path.toString().bytes().equals(&path.toBytes()) {
         fail ffi.CError {
             code: 0
             text: "chmod needs a path that is valid UTF-8"
         }
     }
-    platform.chmodFile(path.text, mode)
+    platform.chmodFile(path.toString(), mode)
 }
 
 /// Creates or truncates the file at path and writes text into it; loops
