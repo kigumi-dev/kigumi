@@ -27,7 +27,7 @@ fn store_public_over_secret(s: u64) -> u64 {
 }
 
 fn store_raw(s: u64) -> u64 {
-    let mut t = FixedArray.filled[u64, 64](0)
+    let mut t: [u64; 64] = [0; 64]
     t[1] = s
     t[2]
 }
@@ -187,7 +187,7 @@ func TestSecretSanStoreLaunders(t *testing.T) {
 	prog := secretSanProgram(t, `import secret from std/secret
 
 fn main() {
-    let mut t = FixedArray.filled[u64, 4](0)
+    let mut t: [u64; 4] = [0; 4]
     _ = t.set(2, 30)
     let i2 = secret.SecretIndex[4].from(secret.SecretU32.classify(2))
     let x = secret.ctLookupU64(&t, i2)

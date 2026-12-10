@@ -24,10 +24,12 @@ func (b *builder) fixedInline(e *hir.Expr) (midir.LocalID, bool) {
 		return b.fixedSet(e)
 	case "prelude.FixedArray.withMut":
 		return b.fixedWithMut(e)
-	case "prelude.FixedArray.filled":
+	case "prelude.FixedArray.filled", "array.filled":
 		return b.fixedFill(e, false)
-	case "prelude.FixedArray.zeroed":
+	case "array.zeroed":
 		return b.fixedFill(e, true)
+	case "prelude.FixedArray.of":
+		return b.fixedOf(e)
 	}
 	return 0, false
 }
@@ -63,6 +65,20 @@ func (b *builder) fixedFill(e *hir.Expr, zero bool) (midir.LocalID, bool) {
 		return 0, false
 	}
 	return b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "fixed.fill", Args: []midir.LocalID{v, b.usize(n, e)}, Node: e.Node}), true
+}
+
+// fixedOf builds `[a, b, c]` in the direct storage: the items in source order, a fill with the first,
+// then each later item stored at its index.
+func (b *builder) fixedOf(e *hir.Expr) (midir.LocalID, bool) {
+	if !b.r.FixedInline(e.Ent, e.Type) || len(e.Args) == 0 {
+		return 0, false
+	}
+	items := b.evalArgs(0, len(e.Args), e.EvalOrder, func(i int) midir.LocalID { return b.argValue(e.Args[i], i, e.Ent, true, true) })
+	fa := b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "fixed.fill", Args: []midir.LocalID{items[0], b.usize(int64(len(items)), e)}, Node: e.Node})
+	for i, v := range items[1:] {
+		b.emit(midir.Inst{Op: midir.OpSetIndex, Args: []midir.LocalID{fa, b.usize(int64(i+1), e), v}, Node: e.Node, NoTrap: true})
+	}
+	return fa, true
 }
 
 // A `mut self` receiver must be a plain local, which the ops write in place.

@@ -39,6 +39,10 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 		}
 		r.Files[f].Uses[n] = ent
 		return ent, nil, true
+	case syntax.CallExpr:
+		if ent, args, ok := r.exprAsArrayType(f, scope, n); ok {
+			return ent, args, true
+		}
 	case syntax.BracketExpr:
 		ent, _, ok := r.exprAsTypeRef(f, scope, node.AsBracket().Base().ID())
 		if !ok {

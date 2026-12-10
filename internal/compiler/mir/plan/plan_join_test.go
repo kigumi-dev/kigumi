@@ -42,7 +42,7 @@ fn main() -> Void! {}
 func TestPlanReleasesTheIndexOfASetIndexAfterIt(t *testing.T) {
 	p := mirfixture.Planned(t, `
 fn put() {
-    let mut a = FixedArray.filled[Int, 3](0)
+    let mut a = [0; 3]
     a[1] = 5
 }
 

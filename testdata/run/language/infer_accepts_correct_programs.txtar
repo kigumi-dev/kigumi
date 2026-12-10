@@ -75,7 +75,7 @@ let overrideBefore = G { v: 4, w: 5, ..src }
 print "spread ${copy.v} ${copy.w} ${again.w}"
 print "spread override ${overrideAfter.v} ${overrideAfter.w} ${overrideBefore.v} ${overrideBefore.w}"
 
-let empty = Array.empty[FixedArray[Int, 3]]()
+let empty = Array.empty[[Int; 3]]()
 print "empty ${empty.len()}"
 
 let never = () => host.exit(9)

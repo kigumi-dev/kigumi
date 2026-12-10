@@ -85,7 +85,7 @@ for i in 0..4 {
 let (px, py) = p
 print "tuple ${px} ${py}"
 
-let mut arr: FixedArray[u128, 4] = FixedArray.filled(big)
+let mut arr: [u128; 4] = [big; 4]
 _ = arr.set(2, 5)
 _ = arr.set(0, 18446744073709551616)
 let mut total: u128 = 0
@@ -94,7 +94,7 @@ for i in 0..4 {
 }
 print "fixed ${arr.get(0) || 0} ${arr.get(2) || 0} ${arr.get(3) || 0} ${total}"
 
-let nested: FixedArray[Acc, 2] = FixedArray.filled(Acc { lo: 7, n: -7, tag: 7 })
+let nested: [Acc; 2] = [Acc { lo: 7, n: -7, tag: 7 }; 2]
 print "fixedrec ${(nested.get(1) || Acc { lo: 0, n: 0, tag: 0 }).n}"
 
 let capture: u128 = 18446744073709551616

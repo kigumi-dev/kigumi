@@ -61,8 +61,8 @@ var boxSiteCases = []boxSiteCase{
 	},
 	{
 		name:  "fixed array",
-		decls: "fn use(a: FixedArray[Int, 5]) -> Bool { (a.get(0) || 0) > 0 }\n",
-		ty:    "FixedArray[Int, 5]", callee: "use", arg: "FixedArray.filled[Int, 5](i)",
+		decls: "fn use(a: [Int; 5]) -> Bool { (a.get(0) || 0) > 0 }\n",
+		ty:    "[Int; 5]", callee: "use", arg: "[i; 5]",
 	},
 }
 

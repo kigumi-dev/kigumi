@@ -20,6 +20,9 @@ func (v *varStore) settle(c *checker) {
 			v.setBinding(uint32(i), TyF64)
 		case v.lifetimeDefault[i] != 0:
 			v.setBinding(uint32(i), v.lifetimeDefault[i])
+		case v.emptyArrays[uint32(i)]:
+			c.errAt(v.origin[i], cArrayEmptyNoTyp)
+			v.setBinding(uint32(i), TyPoison)
 		case c.deferInference(uint32(i)):
 		default:
 			c.errAt(v.origin[i], cInferUnresolved, v.names[i], "explicit type arguments or an annotation")

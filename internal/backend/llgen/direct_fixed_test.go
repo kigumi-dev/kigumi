@@ -8,7 +8,7 @@ import (
 
 const fixedWorkSrc = `
 fn work(seed: Int) -> Int {
-    let mut fa = FixedArray.filled[Int, 4](seed)
+    let mut fa = [seed; 4]
     fa[1] = fa[0] + 10
     let _ = fa.withMut(2, (v: &mut Int) => { *v = v * 3 })
     let mut sum = 0
@@ -18,12 +18,12 @@ fn work(seed: Int) -> Int {
     sum + (fa.len().toInt() || 0) + (fa.get(9) || 0)
 }
 
-fn sum3(a: FixedArray[Int, 3]) -> Int { a[0] + a[1] + a[2] }
+fn sum3(a: [Int; 3]) -> Int { a[0] + a[1] + a[2] }
 
-fn total[T: Copy, const N: usize](a: FixedArray[T, N]) -> usize { a.len() }
+fn total[T: Copy, const N: usize](a: [T; N]) -> usize { a.len() }
 
 fn crossing() -> usize {
-    let a = FixedArray.filled[Int, 3](1)
+    let a = [1; 3]
     total(a) + (sum3(a).toUsize() || 0)
 }
 
@@ -33,7 +33,7 @@ fn main() -> Void! {}
 func TestFixedArrayRunsInPlace(t *testing.T) {
 	ir := emitIR(t, fixedWorkSrc)
 	if !strings.Contains(ir, `%"kg.arr.std/prelude.FixedArray[Int,4]" = type { [4 x i64] }`) {
-		t.Fatalf("FixedArray[Int, 4] is not an inline array:\n%s", ir)
+		t.Fatalf("[Int; 4] is not an inline array:\n%s", ir)
 	}
 	body := fnBody(t, ir, "main.work")
 	checkNoHeap(t, "main.work", body)
@@ -71,13 +71,13 @@ type Cell = {
 
 type Grid = {
     pub tag u8
-    pub cells FixedArray[Cell, 3]
+    pub cells [Cell; 3]
 }
 
 fn same(g: Grid, h: Grid) -> Bool { g == h && hash(&g) == hash(&h) }
 
 fn main() -> Void! {
-    let g = Grid { tag: 1, cells: FixedArray.filled[Cell, 3](Cell { a: 1, b: true }) }
+    let g = Grid { tag: 1, cells: [Cell { a: 1, b: true }; 3] }
     if same(g, g) {}
 }
 `

@@ -3,7 +3,7 @@
 // The recursive NTRU solver needs exact integers that reach a few thousand
 // bits before Babai reduction; 128 limbs (8192 bits) covers the reference
 // intermediates at n = 512. A `Big` is a Copy record so polynomials are
-// `FixedArray[Big, 512]`. Arithmetic is schoolbook and not constant time; it
+// `[Big; 512]`. Arithmetic is schoolbook and not constant time; it
 // processes public key-generation intermediates.
 /// Limbs per value.
 pub const bigLimbs: usize = 128
@@ -15,7 +15,7 @@ const wideLimbs: usize = 132
 pub type Big = {
     pub mut neg Bool
     pub mut n usize
-    pub mut limbs FixedArray[u64, bigLimbs]
+    pub mut limbs [u64; bigLimbs]
 }
 
 /// Zero.
@@ -23,7 +23,7 @@ pub pure fn bigZero() -> Big {
     Big {
         neg: false
         n: 0
-        limbs: FixedArray.filled[u64, bigLimbs](0)
+        limbs: [0; bigLimbs]
     }
 }
 
@@ -403,8 +403,8 @@ pub pure fn bigDivMod(a: &Big, b: &Big) -> (Big, Big) {
         return (bigZero(), bigClone(a))
     }
     let m = ua.n - n
-    let mut u = FixedArray.filled[u64, wideLimbs](0)
-    let mut v = FixedArray.filled[u64, wideLimbs](0)
+    let mut u: [u64; wideLimbs] = [0; wideLimbs]
+    let mut v: [u64; wideLimbs] = [0; wideLimbs]
     let mut i: usize = 0
     for i < ua.n {
         u[i] = ua.limbs[i]
@@ -415,7 +415,7 @@ pub pure fn bigDivMod(a: &Big, b: &Big) -> (Big, Big) {
         v[i] = vb.limbs[i]
         i = i + 1
     }
-    let mut q = FixedArray.filled[u64, wideLimbs](0)
+    let mut q: [u64; wideLimbs] = [0; wideLimbs]
     let vtop = v[n - 1].toU128()
     let vnext = v[n - 2].toU128()
     let b64: u128 = 18446744073709551616

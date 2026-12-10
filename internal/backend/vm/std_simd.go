@@ -22,7 +22,7 @@ func (m *Machine) simdFn(key string, a []*obj, a0, a1 *obj) *obj {
 	case "simd.Vec.fromArray":
 		lanes := simdLanesOf(a0)
 		if lanes == nil {
-			m.abort("simd: fromArray needs a FixedArray")
+			m.abort("simd: fromArray needs a [T; N]")
 		}
 		items := make([]*obj, len(lanes))
 		for i, v := range lanes {

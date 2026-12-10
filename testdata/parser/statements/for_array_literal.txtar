@@ -1,0 +1,127 @@
+-- src --
+fn main() {
+    for x in [10; 2] {
+        print "${x}"
+    }
+    for i < [0; 3].len() {
+        print "${i}"
+    }
+    for x in Array.empty[[u8; 2]]() {
+        print "${x[0]}"
+    }
+    for x in id([1; 2]) {
+        print "${x}"
+    }
+    for i = 0; i < [1; 2].len(); i = i + 1 {
+        print "${i}"
+    }
+}
+-- expect --
+File
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: main
+    generics: -
+    params: List
+    ret: -
+    body: Block
+      ExprStmt
+        For
+          pattern: PatBind x
+          head: Call
+            ArrayCtor
+              IntLit 2
+            List
+              IntLit 10
+          body: Block
+            ExprStmt
+              WsCall
+                Ident print
+                List
+                  StringLit "${x}"
+                    List
+                      Ident x
+      ExprStmt
+        For
+          head: Binary <
+            Ident i
+            Call
+              Member len
+                Call
+                  ArrayCtor
+                    IntLit 3
+                  List
+                    IntLit 0
+              List
+          body: Block
+            ExprStmt
+              WsCall
+                Ident print
+                List
+                  StringLit "${i}"
+                    List
+                      Ident i
+      ExprStmt
+        For
+          pattern: PatBind x
+          head: Call
+            Bracket
+              Member empty
+                Ident Array
+              List
+                Call
+                  ArrayCtor
+                    IntLit 2
+                  List
+                    Ident u8
+            List
+          body: Block
+            ExprStmt
+              WsCall
+                Ident print
+                List
+                  StringLit "${x[0]}"
+                    List
+                      Bracket
+                        Ident x
+                        List
+                          IntLit 0
+      ExprStmt
+        For
+          pattern: PatBind x
+          head: Call
+            Ident id
+            List
+              Call
+                ArrayCtor
+                  IntLit 2
+                List
+                  IntLit 1
+          body: Block
+            ExprStmt
+              WsCall
+                Ident print
+                List
+                  StringLit "${x}"
+                    List
+                      Ident x
+      ExprStmt
+        For
+          body: Block
+            ExprStmt
+              WsCall
+                Ident print
+                List
+                  StringLit "${i}"
+                    List
+                      Ident i
+-- diagnostics --
+error[E2199]: a C-style `for` does not exist
+  --> for_array_literal.txtar:14:5
+   |
+14 |     for i = 0; i < [1; 2].len(); i = i + 1 {
+   |     ^^^
+   = help: iterate a range with `for i in 0..n { ... }`, or loop on a condition with `for <condition> { ... }`
+

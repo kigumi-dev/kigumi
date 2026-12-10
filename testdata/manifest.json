@@ -67,6 +67,26 @@
       ]
     },
     {
+      "id": "fmt/array_literal",
+      "kind": "fmt",
+      "group": "expressions",
+      "stage": "format",
+      "path": "testdata/fmt/expressions/array_literal.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
+      "id": "fmt/array_type",
+      "kind": "fmt",
+      "group": "types",
+      "stage": "format",
+      "path": "testdata/fmt/types/array_type.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
       "id": "fmt/asm",
       "kind": "fmt",
       "group": "literals",
@@ -547,6 +567,26 @@
       ]
     },
     {
+      "id": "mir/array_literal_borrow_err",
+      "kind": "mir",
+      "group": "codegen",
+      "stage": "mir",
+      "path": "testdata/mir/codegen/array_literal_borrow_err.txtar",
+      "mode": [
+        "build"
+      ]
+    },
+    {
+      "id": "mir/array_literal_inline",
+      "kind": "mir",
+      "group": "codegen",
+      "stage": "mir",
+      "path": "testdata/mir/codegen/array_literal_inline.txtar",
+      "mode": [
+        "build"
+      ]
+    },
+    {
       "id": "mir/basic",
       "kind": "mir",
       "group": "codegen",
@@ -892,6 +932,16 @@
       "group": "codegen",
       "stage": "mir",
       "path": "testdata/mir/codegen/fn_value_keep_bound_err.txtar",
+      "mode": [
+        "build"
+      ]
+    },
+    {
+      "id": "mir/fn_value_keep_literal_err",
+      "kind": "mir",
+      "group": "codegen",
+      "stage": "mir",
+      "path": "testdata/mir/codegen/fn_value_keep_literal_err.txtar",
       "mode": [
         "build"
       ]
@@ -3420,6 +3470,36 @@
       ]
     },
     {
+      "id": "parser/array_errors",
+      "kind": "parser",
+      "group": "diagnostics",
+      "stage": "parse",
+      "path": "testdata/parser/diagnostics/array_errors.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/array_literal",
+      "kind": "parser",
+      "group": "expressions",
+      "stage": "parse",
+      "path": "testdata/parser/expressions/array_literal.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/array_type",
+      "kind": "parser",
+      "group": "declarations",
+      "stage": "parse",
+      "path": "testdata/parser/declarations/array_type.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
       "id": "parser/asm",
       "kind": "parser",
       "group": "literals",
@@ -3775,6 +3855,16 @@
       "group": "diagnostics",
       "stage": "parse",
       "path": "testdata/parser/diagnostics/fn_type_names_errors.txtar",
+      "mode": [
+        "parse"
+      ]
+    },
+    {
+      "id": "parser/for_array_literal",
+      "kind": "parser",
+      "group": "statements",
+      "stage": "parse",
+      "path": "testdata/parser/statements/for_array_literal.txtar",
       "mode": [
         "parse"
       ]
@@ -4304,6 +4394,17 @@
       "group": "language",
       "stage": "run",
       "path": "testdata/run/language/array_lent_holders.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/array_literal",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/array_literal.txtar",
       "mode": [
         "vm",
         "native"
@@ -14475,11 +14576,9 @@
       "stage": "run",
       "path": "testdata/run/ownership/paren_borrow_write.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/parse_float_nul",
@@ -18304,6 +18403,26 @@
       ]
     },
     {
+      "id": "sem/array_foreign_member",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/array_foreign_member.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/array_literal_typing",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/array_literal_typing.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/asm_borrow_operand_err",
       "kind": "sem",
       "group": "ffi",
@@ -20879,6 +20998,16 @@
       "group": "effects",
       "stage": "planned",
       "path": "testdata/sem/effects/effects_noalloc_array_first.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/effects_noalloc_array_literal",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/effects_noalloc_array_literal.txtar",
       "mode": [
         "check"
       ]

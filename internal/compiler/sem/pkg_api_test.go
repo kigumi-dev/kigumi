@@ -85,7 +85,7 @@ pub const Limit: Int = 10
 func TestPackageAPIEffectSummary(t *testing.T) {
 	t.Parallel()
 	pure := libAPI(t, "pub fn size(x: Int) -> Int {\n    x * 2\n}\n")
-	allocating := libAPI(t, "pub fn size(x: Int) -> Int {\n    let a = [x, x]\n    a.len()\n}\n")
+	allocating := libAPI(t, "pub fn size(x: Int) -> Int {\n    let a = Array.of(x, x)\n    a.len().toInt() || 0\n}\n")
 	if pure == allocating {
 		t.Fatal("a body that starts allocating changes the exported effect summary")
 	}

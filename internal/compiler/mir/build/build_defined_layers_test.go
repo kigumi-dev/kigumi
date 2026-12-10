@@ -16,7 +16,7 @@ const definedLayersSrc = `
 type Point = {pub mut x Int, pub mut y Int}
 type Loc = Point
 type Spot = Loc
-type Row = FixedArray[Int, 3]
+type Row = [Int; 3]
 type Pair = {pub mut p Point, pub mut r Row}
 type PairW = Pair
 
@@ -41,13 +41,13 @@ fn lend() -> Int {
 }
 
 fn lendRow() -> Int {
-    let mut r = Row(FixedArray.filled[Int, 3](1))
+    let mut r = Row([1; 3])
     incI(&mut r.value[2])
     r.value[2]
 }
 
 fn deep() -> Int {
-    let mut w = PairW(Pair { p: Point { x: 1, y: 2 }, r: Row(FixedArray.filled[Int, 3](1)) })
+    let mut w = PairW(Pair { p: Point { x: 1, y: 2 }, r: Row([1; 3]) })
     w.value.p.x = 3
     w.value.p.y += 1
     incI(&mut w.value.p.x)

@@ -1,6 +1,6 @@
 -- src --
 fn readAt(i: usize) -> Int {
-    let fa = FixedArray.filled[Int, 3](4)
+    let fa = [4; 3]
     fa[i]
 }
 

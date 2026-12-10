@@ -48,10 +48,10 @@ func (r *Result) registerMember(id EntityID) {
 		return
 	}
 	if r.findField(owner, name) != 0 {
-		r.errAt(e.File, e.Node, cFieldMethodClash, name, r.Entities[owner].Name)
+		r.errAt(e.File, e.Node, cFieldMethodClash, name, r.entityName(owner))
 	}
 	if name == "value" && tinfo.Form == FormDefined {
-		r.errAt(e.File, e.Node, cDefinedValueClash, r.Entities[owner].Name)
+		r.errAt(e.File, e.Node, cDefinedValueClash, r.entityName(owner))
 	}
 	if name == "drop" {
 		r.checkDrop(id, owner)
@@ -82,7 +82,7 @@ func (r *Result) checkDrop(id, owner EntityID) {
 	e := &r.Entities[id]
 	info := r.Fn(id)
 	tinfo := r.typeDecl(owner)
-	ownerName := r.Entities[owner].Name
+	ownerName := r.entityName(owner)
 	switch {
 	case tinfo.Form != FormResource:
 		r.errAt(e.File, e.Node, cDropOnNonResource)
@@ -106,7 +106,7 @@ func (r *Result) authorizeForeignMember(id, owner EntityID, ownerType TypeID, re
 		return
 	}
 	if !r.Packages[r.packageOf(f)].Std {
-		if d, ok := r.diagAt(f, recv, cMemberForeignType, r.Entities[owner].Name, r.homePath(owner)); ok {
+		if d, ok := r.diagAt(f, recv, cMemberForeignType, r.entityName(owner), r.homePath(owner)); ok {
 			d.Help = append(d.Help, "only std packages may declare members of a type from another package")
 			r.emitDiag(f, d)
 		}
@@ -130,7 +130,7 @@ func (r *Result) authorizeForeignMember(id, owner EntityID, ownerType TypeID, re
 			mismatch = req
 		}
 	}
-	typeName := r.Entities[owner].Name
+	typeName := r.entityName(owner)
 	if mismatch == 0 {
 		r.errAt(f, recv, cMemberForeignType, typeName, r.homePath(owner))
 	} else {

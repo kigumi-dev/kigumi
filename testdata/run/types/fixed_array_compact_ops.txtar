@@ -1,12 +1,12 @@
 -- src --
 // Long arrays of equal-kind scalars take the VM's packed storage; every operation must behave as on a plain array.
-fn bump(mut a: FixedArray[Int, 100]) -> FixedArray[Int, 100] {
+fn bump(mut a: [Int; 100]) -> [Int; 100] {
     a[3] = a[3] + 1000
     a
 }
 
 fn main() -> Void! {
-    let mut ints = FixedArray.filled[Int, 100](5)
+    let mut ints = [5; 100]
     ints[10] = 77
     let copy = ints
     ints[10] = 78
@@ -27,19 +27,19 @@ fn main() -> Void! {
     let miss = ints.withMut(100, (x: &mut Int) => { *x = 0 })
     print "withMut ${hit is Some(_)} ${ints[20]} ${miss is None}"
 
-    let mut floats = FixedArray.filled[f64, 80](1.5)
+    let mut floats: [f64; 80] = [1.5; 80]
     floats[2] = -0.25
-    let mut bools = FixedArray.filled[Bool, 70](false)
+    let mut bools = [false; 70]
     bools[69] = true
-    let mut bytes = FixedArray.filled[u8, 90](200)
+    let mut bytes: [u8; 90] = [200; 90]
     bytes[0] = 7
-    let mut chars = FixedArray.filled[Char, 66]('a')
+    let mut chars = ['a'; 66]
     chars[65] = 'z'
     print "kinds ${floats[2]} ${floats[3]} ${bools[69]} ${bools[68]} ${bytes[0]} ${bytes[89]} ${chars[65]} ${chars[0]}"
 
-    let same = FixedArray.filled[Int, 100](5)
-    let other = FixedArray.filled[Int, 100](5)
-    let mut changed = FixedArray.filled[Int, 100](5)
+    let same = [5; 100]
+    let other = [5; 100]
+    let mut changed = [5; 100]
     changed[99] = 6
     print "eq ${same.equals(&other)} ${same.equals(&changed)} ${hash(&same) == hash(&other)} ${hash(&same) == hash(&changed)}"
 
@@ -48,7 +48,7 @@ fn main() -> Void! {
     let shown = debug(&bytes)
     print "display ${shown.len() > 100} ${shown.contains("200")}"
 
-    let mut nested = FixedArray.filled[Int, 64](1)
+    let mut nested = [1; 64]
     nested[63] = 2
     let rec = Holder { cells: nested, tag: 4 }
     let again = rec
@@ -56,7 +56,7 @@ fn main() -> Void! {
 }
 
 type Holder = {
-    pub cells FixedArray[Int, 64]
+    pub cells [Int; 64]
     pub tag Int
 }
 -- stdout --

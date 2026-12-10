@@ -10,7 +10,7 @@ func (c *checker) dlCall(n syntax.NodeID, fn EntityID, sig TypeID, inst []TypeID
 		return 0, false
 	}
 	tt := c.r.Types
-	owner := c.r.Entities[info.Owner].Name
+	owner := c.r.entityName(info.Owner)
 	switch {
 	case owner == "Library" && e.Name == "get":
 		// T is usually fixed by the expected type, so check it after args/result unify.

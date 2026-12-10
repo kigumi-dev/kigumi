@@ -34,6 +34,10 @@ func (c *checker) namedDecls(n syntax.NodeID) []EntityID {
 			out = append(out, ent)
 		}
 	}
+	// An array literal is syntax: the prelude function it lowers to is not a use.
+	if _, lit := syntax.ArrayLiteralText(c.t, n); lit {
+		return out
+	}
 	if call, ok := c.info.Calls[n]; ok && call.Callee != 0 && declaredItem(c.r.Entities[call.Callee].Kind) {
 		out = append(out, call.Callee)
 	}

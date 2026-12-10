@@ -1,0 +1,53 @@
+-- src --
+fn main() {
+    let x = 1
+    let a = [&x, &x]
+    let v = 2
+    let b = [&v; 2]
+    print "${a.len()} ${b.len()}"
+}
+-- expect --
+fn main.main() -> Void {
+  b0:
+    %t0 = const 1: Int
+    %x = copy(%t0)
+    %t2 = borrow 0(%x)
+    %t3 = borrow 0(%x)
+    %t4 = array(%t2, %t3)
+    %t5 = const 2: usize
+    %t6 = call std/prelude.FixedArray.of(%t4, %t5)
+    %a = copy(%t6)
+    %t8 = const 2: Int
+    %v = copy(%t8)
+    %t10 = borrow 0(%v)
+    %t11 = const 2: usize
+    %t12 = call std/prelude.FixedArray.filled(%t10, %t11)
+    %b = copy(%t12)
+    %t15 = const 2: usize
+    %t16 = const 2: usize
+    %t14 = interp "\x00 \x00"(%t15, %t16)
+    %t17 = builtin print(%t14)
+    drop(%b)
+    drop(%v)
+    drop(%a)
+    drop(%x)
+    return %t17
+}
+error[E1581]: a borrow cannot go in the repeated value, an element of `[&v; 2]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+ --> main/main.kg:5:13
+  |
+5 |     let b = [&v; 2]
+  |             ^^^^^^
+
+error[E1581]: a borrow cannot go in element 0, an element of `[&x, &x]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+ --> main/main.kg:3:13
+  |
+3 |     let a = [&x, &x]
+  |             ^^^^^^^
+
+error[E1581]: a borrow cannot go in element 1, an element of `[&x, &x]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+ --> main/main.kg:3:13
+  |
+3 |     let a = [&x, &x]
+  |             ^^^^^^^
+

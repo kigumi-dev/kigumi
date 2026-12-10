@@ -20,8 +20,8 @@ fn fill['a](vs: &mut Array[View['a]], b: &'a Bytes) {
     vs[0] = View { data: b, off: 2 }
 }
 
-fn fixed['a](b: &'a Bytes) -> FixedArray[View['a], 2] {
-    FixedArray.filled(View { data: b, off: 3 })
+fn fixed['a](b: &'a Bytes) -> [View['a]; 2] {
+    [View { data: b, off: 3 }; 2]
 }
 
 fn find['a](b: &'a Bytes, want: u8) -> Result[View['a], String] {

@@ -11,7 +11,7 @@ func (p *printer) wsCall(id syntax.NodeID) {
 	if callee.Kind() == syntax.Ident && (args.Len() == 1 || !p.anyMultiline(args)) {
 		if p.wsArgsBreak(id, callee.ID(), ids) {
 			p.expr(callee.ID())
-			p.verticalExprList(ids, p.lastTok(id)+1)
+			p.verticalExprList(ids, p.lastTok(id)+1, "(", ")")
 			return
 		}
 		p.expr(callee.ID())

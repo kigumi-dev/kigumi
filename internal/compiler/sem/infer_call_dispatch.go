@@ -33,6 +33,9 @@ func (c *checker) synthCallWith(n, callee syntax.NodeID, args []syntax.NodeID, w
 			callee = inner
 		}
 	}
+	if c.t.Kind(callee) == syntax.ArrayCtor {
+		return c.arrayLiteral(n, callee, args, want)
+	}
 	if v := c.wantVariant(callee, want); v != 0 {
 		c.info.Uses[callee] = v
 		return c.callVariant(n, headRef{kind: headVariant, ent: v}, args, want)
@@ -64,7 +67,7 @@ func (c *checker) synthCallWith(n, callee syntax.NodeID, args []syntax.NodeID, w
 			c.errAt(callee, cAliasNotConstructible, c.r.Entities[head.ent].Name)
 			return TyPoison
 		}
-		c.errAt(callee, cTypeAsValue, c.r.Entities[head.ent].Name)
+		c.errAt(callee, cTypeAsValue, c.headTypeName(head))
 		return TyPoison
 	case headParam:
 		c.synthArgs(args)

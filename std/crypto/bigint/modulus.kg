@@ -37,11 +37,11 @@ pub fn ModulusError.message(self) -> String {
 /// Montgomery constants: `n0` is -m^-1 mod 2^64, `r` is R mod m, `r2` is
 /// R^2 mod m and `one` is 1.
 pub type Modulus[const N: usize] = {
-    m FixedArray[u64, N]
+    m [u64; N]
     n0 u64
-    r FixedArray[u64, N]
-    r2 FixedArray[u64, N]
-    one FixedArray[u64, N]
+    r [u64; N]
+    r2 [u64; N]
+    one [u64; N]
 }
 
 const mask128: u128 = 0xFFFFFFFFFFFFFFFF
@@ -78,8 +78,8 @@ pure noalloc fn inv64(a: u64) -> u64 {
 }
 
 /// a + b, returning the sum and its carry out of the top limb.
-pure fn addRaw[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -> (FixedArray[u64, N], u64) {
-    let mut sum = FixedArray.filled[u64, N](0)
+pure fn addRaw[const N: usize](a: &[u64; N], b: &[u64; N]) -> ([u64; N], u64) {
+    let mut sum: [u64; N] = [0; N]
     let mut carry: u64 = 0
     let mut i: usize = 0
     for i < N {
@@ -92,8 +92,8 @@ pure fn addRaw[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -
 }
 
 /// a - b, returning the difference and the borrow out of the top limb.
-pure fn subRaw[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -> (FixedArray[u64, N], u64) {
-    let mut diff = FixedArray.filled[u64, N](0)
+pure fn subRaw[const N: usize](a: &[u64; N], b: &[u64; N]) -> ([u64; N], u64) {
+    let mut diff: [u64; N] = [0; N]
     let mut borrow: u64 = 0
     let mut i: usize = 0
     for i < N {
@@ -108,11 +108,11 @@ pure fn subRaw[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -
 }
 
 /// (a + b) mod m, for a and b below m: one masked subtraction of m.
-pure fn addMod[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N], m: &FixedArray[u64, N]) -> FixedArray[u64, N] {
+pure fn addMod[const N: usize](a: &[u64; N], b: &[u64; N], m: &[u64; N]) -> [u64; N] {
     let (sum, carry) = addRaw(a, b)
     let (diff, borrow) = subRaw(&sum, m)
     let mask = zero64.wrappingSub(carry | (borrow ^ 1))
-    let mut out = FixedArray.filled[u64, N](0)
+    let mut out: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         out[i] = sel64(mask, sum[i], diff[i])
@@ -122,10 +122,10 @@ pure fn addMod[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N], m
 }
 
 /// (a - b) mod m, for a and b below m: add m under the borrow mask.
-pure fn subMod[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N], m: &FixedArray[u64, N]) -> FixedArray[u64, N] {
+pure fn subMod[const N: usize](a: &[u64; N], b: &[u64; N], m: &[u64; N]) -> [u64; N] {
     let (diff, borrow) = subRaw(a, b)
     let mask = zero64.wrappingSub(borrow)
-    let mut out = FixedArray.filled[u64, N](0)
+    let mut out: [u64; N] = [0; N]
     let mut carry: u64 = 0
     let mut i: usize = 0
     for i < N {
@@ -138,7 +138,7 @@ pure fn subMod[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N], m
 }
 
 /// All ones when a < b over N limbs, zero otherwise.
-pure fn ltLimbs[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -> u64 {
+pure fn ltLimbs[const N: usize](a: &[u64; N], b: &[u64; N]) -> u64 {
     let mut borrow: u64 = 0
     let mut i: usize = 0
     for i < N {
@@ -150,8 +150,8 @@ pure fn ltLimbs[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) 
 }
 
 /// `a` when mask is zero and `b` when mask is all ones.
-pure fn selectLimbs[const N: usize](mask: u64, a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -> FixedArray[u64, N] {
-    let mut out = FixedArray.filled[u64, N](0)
+pure fn selectLimbs[const N: usize](mask: u64, a: &[u64; N], b: &[u64; N]) -> [u64; N] {
+    let mut out: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         out[i] = sel64(mask, a[i], b[i])
@@ -161,7 +161,7 @@ pure fn selectLimbs[const N: usize](mask: u64, a: &FixedArray[u64, N], b: &Fixed
 }
 
 /// The 2N-limb schoolbook product of two N-limb values.
-pure fn mulLimbs[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N]) -> Array[u64] {
+pure fn mulLimbs[const N: usize](a: &[u64; N], b: &[u64; N]) -> Array[u64] {
     let mut p = Array.fill[u64](0, 2 * N + 2)
     let mut i: usize = 0
     for i < N {
@@ -188,7 +188,7 @@ pure fn mulLimbs[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N])
 }
 
 /// Montgomery reduction of a 2N-limb product with one masked final subtraction.
-pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> FixedArray[u64, N] {
+pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> [u64; N] {
     let mut t = p
     let twoN = 2 * N
     let mut i: usize = 0
@@ -212,7 +212,7 @@ pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> FixedArray
         }
         i = i + 1
     }
-    let mut diff = FixedArray.filled[u64, N](0)
+    let mut diff: [u64; N] = [0; N]
     let mut borrow: u64 = 0
     let mut j: usize = 0
     for j < N {
@@ -226,7 +226,7 @@ pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> FixedArray
     let any = t[twoN] | (borrow ^ 1)
     let cond = (any | zero64.wrappingSub(any)) >> 63
     let mask = zero64.wrappingSub(cond)
-    let mut out = FixedArray.filled[u64, N](0)
+    let mut out: [u64; N] = [0; N]
     let mut k: usize = 0
     for k < N {
         out[k] = sel64(mask, t[N + k], diff[k])
@@ -236,23 +236,23 @@ pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> FixedArray
 }
 
 /// a * b * R^-1 mod m, for a and b below m.
-pure fn montMul[const N: usize](a: &FixedArray[u64, N], b: &FixedArray[u64, N], md: &Modulus[N]) -> FixedArray[u64, N] {
+pure fn montMul[const N: usize](a: &[u64; N], b: &[u64; N], md: &Modulus[N]) -> [u64; N] {
     montReduce(mulLimbs(a, b), md)
 }
 
 /// x * R mod m.
-pure fn toMont[const N: usize](x: &FixedArray[u64, N], md: &Modulus[N]) -> FixedArray[u64, N] {
+pure fn toMont[const N: usize](x: &[u64; N], md: &Modulus[N]) -> [u64; N] {
     montMul(x, &md.r2, md)
 }
 
 /// x * R^-1 mod m.
-pure fn fromMont[const N: usize](x: &FixedArray[u64, N], md: &Modulus[N]) -> FixedArray[u64, N] {
+pure fn fromMont[const N: usize](x: &[u64; N], md: &Modulus[N]) -> [u64; N] {
     montMul(x, &md.one, md)
 }
 
 /// The limbs of a secret value, copied for the fixed-width kernel below.
-pure fn limbsOf[const N: usize](x: secret.SecretNat[N]) -> FixedArray[u64, N] {
-    let mut out = FixedArray.filled[u64, N](0)
+pure fn limbsOf[const N: usize](x: secret.SecretNat[N]) -> [u64; N] {
+    let mut out: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         out[i] = x.limb(i)
@@ -277,14 +277,14 @@ pub fn modulus[const N: usize](m: Nat) -> Result[Modulus[N], ModulusError] {
     if m.bitLen() < 2 {
         return Err(ModulusError.DegenerateModulus)
     }
-    let mut limbs = FixedArray.filled[u64, N](0)
+    let mut limbs: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         limbs[i] = m.limb(i)
         i = i + 1
     }
     let n0 = zero64.wrappingSub(inv64(limbs[0]))
-    let mut one = FixedArray.filled[u64, N](0)
+    let mut one: [u64; N] = [0; N]
     one[0] = 1
     let mut r = one
     let mut k: usize = 0
@@ -353,8 +353,8 @@ pub fn Modulus[N].pow(self, base: secret.SecretNat[N], exponent: secret.SecretNa
 }
 
 /// x / 2 for an even value.
-pure fn shr1[const N: usize](x: &FixedArray[u64, N]) -> FixedArray[u64, N] {
-    let mut out = FixedArray.filled[u64, N](0)
+pure fn shr1[const N: usize](x: &[u64; N]) -> [u64; N] {
+    let mut out: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         let next = if i + 1 < N {
@@ -370,9 +370,9 @@ pure fn shr1[const N: usize](x: &FixedArray[u64, N]) -> FixedArray[u64, N] {
 
 /// x / 2 mod m for odd m: x/2 when x is even and (x+m)/2 when it is odd, with
 /// the choice made by a mask.
-pure fn halfMod[const N: usize](x: &FixedArray[u64, N], m: &FixedArray[u64, N]) -> FixedArray[u64, N] {
+pure fn halfMod[const N: usize](x: &[u64; N], m: &[u64; N]) -> [u64; N] {
     let (sum, carry) = addRaw(x, m)
-    let mut odd = FixedArray.filled[u64, N](0)
+    let mut odd: [u64; N] = [0; N]
     let mut i: usize = 0
     for i < N {
         let next = if i + 1 < N {
@@ -389,7 +389,7 @@ pure fn halfMod[const N: usize](x: &FixedArray[u64, N], m: &FixedArray[u64, N]) 
 }
 
 /// All ones when every limb is zero except limb 0 being one, i.e. the value is 1.
-pure fn isOneMask[const N: usize](x: &FixedArray[u64, N]) -> u64 {
+pure fn isOneMask[const N: usize](x: &[u64; N]) -> u64 {
     let mut mask = eqMask64(x[0], 1)
     let mut i: usize = 1
     for i < N {
@@ -406,7 +406,7 @@ pub fn Modulus[N].inv(self, a: secret.SecretNat[N]) -> secret.SecretNat[N] {
     let mut u = limbsOf(a)
     let mut v = self.m
     let mut x1 = self.one
-    let mut x2 = FixedArray.filled[u64, N](0)
+    let mut x2: [u64; N] = [0; N]
     let total = 4 * N * 64
     let mut step: usize = 0
     for step < total {

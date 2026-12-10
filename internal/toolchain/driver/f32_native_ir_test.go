@@ -55,7 +55,7 @@ func TestF32NativeRegisters(t *testing.T) {
 		t.Error("a record of two f32 fields is not a { float, float } aggregate")
 	}
 	if !regexp.MustCompile(`%"kg\.arr\.[^"]*FixedArray\[f32,3\]" = type \{ \[3 x float\] \}`).MatchString(ir) {
-		t.Error("a FixedArray of f32 is not a [3 x float] aggregate")
+		t.Error("a [f32; 3] is not a [3 x float] aggregate")
 	}
 	if !strings.Contains(functionBody(t, ir, "main.accumulate"), "fadd float") {
 		t.Error("accumulate does not add in single precision")

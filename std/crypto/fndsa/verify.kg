@@ -33,7 +33,7 @@ pub pure fn verifySignature(publicKey: Bytes, message: Bytes, signature: Bytes) 
 }
 
 /// Lifts signed small coefficients into [0, q).
-pub pure fn toPoly(v: FixedArray[i32, n]) -> FixedArray[u16, n] {
+pub pure fn toPoly(v: [i32; n]) -> [u16; n] {
     let mut out = zeroPoly()
     let mut i: usize = 0
     for i < n {

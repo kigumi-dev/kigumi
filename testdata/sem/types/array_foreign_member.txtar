@@ -1,0 +1,48 @@
+-- app/t/t.kg --
+type [T; const N: usize] //~ ERROR only std/prelude declares the array type `[T; const N: usize]`, and only once
+
+fn [T; N].mine(self) -> Int { //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+    0
+}
+
+fn [].make[T, const N: usize]() -> Int { //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+    0
+}
+
+fn [U; M].other(self) -> Int { //~ ERROR receiver binders must be `[T; N]` as declared on `[T; N]` //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+    0
+}
+-- expect --
+error[E2323]: only std/prelude declares the array type `[T; const N: usize]`, and only once
+ --> app/t/t.kg:1:1
+  |
+1 | type [T; const N: usize] //~ ERROR only std/prelude declares the array type `[T; const N: usize]`, and only once
+  | ^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E229]: member functions of `[T; N]` must be declared in package `std/prelude`
+ --> app/t/t.kg:3:4
+  |
+3 | fn [T; N].mine(self) -> Int { //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+  |    ^^^^^
+  = help: only std packages may declare members of a type from another package
+
+error[E229]: member functions of `[T; N]` must be declared in package `std/prelude`
+ --> app/t/t.kg:7:4
+  |
+7 | fn [].make[T, const N: usize]() -> Int { //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+  |    ^
+  = help: only std packages may declare members of a type from another package
+
+error[E232]: receiver binders must be `[T; N]` as declared on `[T; N]`
+  --> app/t/t.kg:11:4
+   |
+11 | fn [U; M].other(self) -> Int { //~ ERROR receiver binders must be `[T; N]` as declared on `[T; N]` //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+   |    ^^^^^
+
+error[E229]: member functions of `[T; N]` must be declared in package `std/prelude`
+  --> app/t/t.kg:11:4
+   |
+11 | fn [U; M].other(self) -> Int { //~ ERROR receiver binders must be `[T; N]` as declared on `[T; N]` //~ ERROR member functions of `[T; N]` must be declared in package `std/prelude`
+   |    ^^^^^
+   = help: only std packages may declare members of a type from another package
+

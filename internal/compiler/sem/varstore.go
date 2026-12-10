@@ -20,9 +20,11 @@ type varStore struct {
 	// lifetimeParams is the declared lifetime parameter each lifetime var instantiates.
 	lifetimeParams map[uint32]EntityID
 	valueVars      map[uint32]bool
-	first          int // first variable created since the last boundary
-	trail          []uint32
-	resolved       map[TypeID]*varResolution
+	// emptyArrays are the element variables of `[]` literals, whose failure to settle is E2324.
+	emptyArrays map[uint32]bool
+	first       int // first variable created since the last boundary
+	trail       []uint32
+	resolved    map[TypeID]*varResolution
 }
 
 func newVarStore(r *Result) *varStore { return &varStore{r: r} }
@@ -133,4 +135,11 @@ func (v *varStore) resolve(t TypeID) TypeID {
 func (v *varStore) bind(i uint32, t TypeID) {
 	v.trail = append(v.trail, i)
 	v.setBinding(i, t)
+}
+
+func (v *varStore) markEmptyArray(i uint32) {
+	if v.emptyArrays == nil {
+		v.emptyArrays = map[uint32]bool{}
+	}
+	v.emptyArrays[i] = true
 }

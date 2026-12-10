@@ -82,7 +82,7 @@ fn otherFieldReplaced() -> Int {
 }
 
 fn elementSetInIndex() -> Int {
-    let mut fa = FixedArray.filled[Item, 2](Item { count: 0 })
+    let mut fa = [Item { count: 0 }; 2]
     let f = () => {
         fa[0].count = 1000
         let z: usize = 0
@@ -93,7 +93,7 @@ fn elementSetInIndex() -> Int {
 }
 
 fn elementMethodInIndex() -> Int {
-    let mut fa = FixedArray.filled[Item, 2](Item { count: 0 })
+    let mut fa = [Item { count: 0 }; 2]
     let f = () => {
         fa[0].add(1000)
         let z: usize = 0
@@ -114,9 +114,9 @@ fn rootReplacedBeforeCall() -> Int {
 }
 
 fn indexReplacedBeforeCall() -> Int {
-    let mut fa = FixedArray.filled[Item, 2](Item { count: 0 })
+    let mut fa = [Item { count: 0 }; 2]
     let i = index(() => {
-        fa = FixedArray.filled[Item, 2](Item { count: 1000 })
+        fa = [Item { count: 1000 }; 2]
         let z: usize = 0
         z
     })

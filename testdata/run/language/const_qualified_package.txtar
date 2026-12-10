@@ -8,7 +8,7 @@ const D: Int = a.K * y.BY
 
 fn width[const N: usize]() -> usize { N }
 
-let arr = FixedArray.filled[i32, a.KU](7)
+let arr: [i32; a.KU] = [7; a.KU]
 print "${S} ${C} ${D} ${width[a.KU]()} ${arr.len()}"
 -- lib/a/a.kg --
 pub const K: Int = 3

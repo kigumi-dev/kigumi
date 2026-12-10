@@ -12,7 +12,7 @@ type Line = {
 
 type Strip = {
     pub tag Int
-    pub cells FixedArray[Int, 4]
+    pub cells [Int; 4]
 }
 
 type Big = {
@@ -67,7 +67,7 @@ fn run(n: Int) -> Int {
         s = s + left(&moving, &p)
         let line = Line { a: p, b: moving }
         s = s + span(&line)
-        let mut cells = FixedArray.filled[Int, 4](i)
+        let mut cells = [i; 4]
         cells[3] = 9
         let strip = Strip { tag: 1, cells: cells }
         s = s + sumStrip(&strip)

@@ -1,4 +1,6 @@
 -- src --
+import array from std/array
+
 type Point = {
     pub x Int
     pub y Int
@@ -7,11 +9,11 @@ type Point = {
 type Shape = Circle(r: Int) | Rect(w: Int, h: Int) | Dot
 
 type Grid = {
-    pub mut cells FixedArray[Int, 3]
+    pub mut cells [Int; 3]
     pub tag Bool
 }
 
-fn sum3(a: FixedArray[Int, 3]) -> Int {
+fn sum3(a: [Int; 3]) -> Int {
     let mut s = 0
     for x in a {
         s = s + x
@@ -19,7 +21,7 @@ fn sum3(a: FixedArray[Int, 3]) -> Int {
     s
 }
 
-fn firstOf[T: Copy, const N: usize](a: FixedArray[T, N]) -> T? {
+fn firstOf[T: Copy, const N: usize](a: [T; N]) -> T? {
     a.get(0)
 }
 
@@ -39,7 +41,7 @@ fn bump(g: Grid) -> Grid {
 
 // Building, indexing, writing, iterating and measuring an inline array allocate nothing.
 noalloc fn quiet(seed: Int) -> Int {
-    let mut fa = FixedArray.filled[Int, 4](seed)
+    let mut fa = [seed; 4]
     fa[1] = fa[0] + 1
     let mut s = 0
     for x in fa {
@@ -49,16 +51,16 @@ noalloc fn quiet(seed: Int) -> Int {
 }
 
 fn main() -> Void! {
-    let mut ints = FixedArray.filled[Int, 3](1)
+    let mut ints = [1; 3]
     ints[0] = 5
     ints[2] = ints[0] * 2
     print "ints ${ints[0]} ${ints[1]} ${ints[2]} sum ${sum3(ints)} len ${ints.len()}"
 
-    let mut pts = FixedArray.filled[Point, 2](Point { x: 1, y: 2 })
+    let mut pts = [Point { x: 1, y: 2 }; 2]
     pts[1] = Point { x: 7, y: 8 }
     print "pts ${pts[0].x} ${pts[1].y} ${(pts.get(1) || Point { x: 0, y: 0 }).x}"
 
-    let mut shapes = FixedArray.filled[Shape, 3](Dot)
+    let mut shapes = [Dot; 3]
     shapes[0] = Circle(2)
     shapes[1] = Rect(3, 4)
     let mut total = 0
@@ -67,19 +69,19 @@ fn main() -> Void! {
     }
     print "shapes ${total}"
 
-    let g = Grid { cells: FixedArray.filled[Int, 3](4), tag: true }
+    let g = Grid { cells: [4; 3], tag: true }
     let g2 = bump(g)
     print "grid ${g.cells[1]} ${g2.cells[1]} ${g2.tag}"
 
-    let inner = FixedArray.filled[Int, 2](0)
-    let mut nested: FixedArray[FixedArray[Int, 2], 2] = FixedArray.filled(inner)
-    nested[1] = FixedArray.filled[Int, 2](9)
+    let inner = [0; 2]
+    let mut nested: [[Int; 2]; 2] = [inner; 2]
+    nested[1] = [9; 2]
     let row = nested[1]
     print "nested ${nested[0][1]} ${nested[1][0]} ${row[1]}"
 
-    let flags = FixedArray.filled[Bool, 2](true)
-    let chars = FixedArray.filled[Char, 2]('q')
-    let floats = FixedArray.filled[Float, 2](1.5)
+    let flags = [true; 2]
+    let chars = ['q'; 2]
+    let floats = [1.5; 2]
     print "mixed ${flags[1]} ${chars[0]} ${floats[1] * 2.0}"
 
     let _ = ints.withMut(1, (v: &mut Int) => { *v = v + 40 })
@@ -94,13 +96,13 @@ fn main() -> Void! {
     ints[0] = 0
     print "copy ${copy[0]} ${ints[0]}"
 
-    let a = FixedArray.filled[Int, 3](7)
-    let b = FixedArray.filled[Int, 3](7)
-    let c = FixedArray.filled[Int, 3](8)
+    let a = [7; 3]
+    let b = [7; 3]
+    let c = [8; 3]
     print "eq ${a == b} ${a == c} ${a != c} ${hash(&a) == hash(&b)} ${hash(&a) == hash(&c)}"
 
-    let pa = FixedArray.filled[Point, 2](Point { x: 1, y: 1 })
-    let pb = FixedArray.filled[Point, 2](Point { x: 1, y: 1 })
+    let pa = [Point { x: 1, y: 1 }; 2]
+    let pb = [Point { x: 1, y: 1 }; 2]
     print "eqRec ${pa == pb} ${hash(&pa) == hash(&pb)}"
 
     let k = 3
@@ -110,7 +112,7 @@ fn main() -> Void! {
     let boxed = Array.of(a, c)
     print "array ${(boxed.get(1) || a)[2]} ${firstOf(c) || 0}"
 
-    let z = FixedArray.zeroed[u8, 4]()
+    let z = array.zeroed[u8, 4]()
     let arr = z.toArray()
     print "zeroed ${z[3]} ${arr.len()} ${z.at(1, (v: &u8) => v + 1) || 0} quiet ${quiet(2)}"
 }

@@ -2,6 +2,12 @@
 
 package syntax
 
+type VariantView struct{ View }
+
+func (v View) AsVariant() VariantView  { return VariantView{v} }
+func (v VariantView) Name() TokenRef   { return v.Tok() }
+func (v VariantView) Fields() ListView { return ListView{v.at(v.lhs())} }
+
 type VariantFieldView struct{ View }
 
 func (v View) AsVariantField() VariantFieldView { return VariantFieldView{v} }
@@ -161,10 +167,3 @@ type ExprStmtView struct{ View }
 func (v View) AsExprStmt() ExprStmtView { return ExprStmtView{v} }
 func (v ExprStmtView) Head() TokenRef   { return v.Tok() }
 func (v ExprStmtView) Expr() ExprView   { return v.at(v.lhs()).AsExpr() }
-
-type AssignView struct{ View }
-
-func (v View) AsAssign() AssignView   { return AssignView{v} }
-func (v AssignView) Op() TokenRef     { return v.Tok() }
-func (v AssignView) Target() ExprView { return v.at(v.lhs()).AsExpr() }
-func (v AssignView) Value() ExprView  { return v.at(v.rhs()).AsExpr() }

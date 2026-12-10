@@ -1,7 +1,7 @@
 -- src --
 import mem from std/mem
 
-type V = Has(FixedArray[u8, 3]) | Nothing
+type V = Has([u8; 3]) | Nothing
 
 fn showV(v: &V) -> String {
     match v {
@@ -17,65 +17,65 @@ fn eraseV(v: &mut V) {
     }
 }
 
-fn showO(v: &FixedArray[u8, 3]?) -> String {
+fn showO(v: &[u8; 3]?) -> String {
     match v {
         Some(b) -> show(b)
         None -> "-"
     }
 }
 
-fn eraseO(v: &mut FixedArray[u8, 3]?) {
+fn eraseO(v: &mut [u8; 3]?) {
     match v {
         Some(b) -> mem.secureErase(b)
         None -> {}
     }
 }
 
-type Holder = { pub mut b FixedArray[u8, 2] }
+type Holder = { pub mut b [u8; 2] }
 
-fn show[const N: usize](b: &FixedArray[u8, N]) -> String {
+fn show[const N: usize](b: &[u8; N]) -> String {
     let mut out = ""
     for x in b { out = "${out}${x}," }
     out
 }
 
-fn mk(x: u8, y: u8, z: u8) -> FixedArray[u8, 3] {
-    let mut f = FixedArray.filled[u8, 3](x)
+fn mk(x: u8, y: u8, z: u8) -> [u8; 3] {
+    let mut f = [x; 3]
     _ = f.set(1, y)
     _ = f.set(2, z)
     f
 }
 
-// Each copy of a FixedArray owns its elements, so erasing one inside a container never reaches the original.
+// Each copy of a `[T; N]` owns its elements, so erasing one inside a container never reaches the original.
 let a = Array.of(mk(1, 2, 3))
 let mut c = a.clone()
-_ = c.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
+_ = c.withMut(0, (x: &mut [u8; 3]) => mem.secureErase(x))
 print "clone a=${show(&a[0])} c=${show(&c[0])}"
 let mut r = a.reverse()
-_ = r.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
+_ = r.withMut(0, (x: &mut [u8; 3]) => mem.secureErase(x))
 print "reverse a=${show(&a[0])} r=${show(&r[0])}"
 let mut t = a.take(1)
-_ = t.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
+_ = t.withMut(0, (x: &mut [u8; 3]) => mem.secureErase(x))
 print "take a=${show(&a[0])} t=${show(&t[0])}"
 let mut g = a.concat(Array.of(mk(9, 9, 9)))
-_ = g.withMut(0, (x: &mut FixedArray[u8, 3]) => mem.secureErase(x))
+_ = g.withMut(0, (x: &mut [u8; 3]) => mem.secureErase(x))
 print "concat a=${show(&a[0])} g=${show(&g[0])}"
 
-let h = Array.of(Holder { b: FixedArray.filled[u8, 2](4) })
+let h = Array.of(Holder { b: [4; 2] })
 let mut hc = h.clone()
 _ = hc.withMut(0, (x: &mut Holder) => mem.secureErase(&mut x.b))
 print "holder h=${show(&h[0].b)} hc=${show(&hc[0].b)}"
 
-let n = Array.of(FixedArray.filled[u8, 2](7))
+let n: Array[[u8; 2]] = Array.of([7; 2])
 let mut nc = n.clone()
-_ = nc.withMut(0, (x: &mut FixedArray[u8, 2]) => { let _ = x.set(0, 0) })
-fn first(a: &Array[FixedArray[u8, 2]]) -> u8 {
-    a.with(0, (f: &FixedArray[u8, 2]) => f.get(0) || 9) || 9
+_ = nc.withMut(0, (x: &mut [u8; 2]) => { let _ = x.set(0, 0) })
+fn first(a: &Array[[u8; 2]]) -> u8 {
+    a.with(0, (f: &[u8; 2]) => f.get(0) || 9) || 9
 }
 print "nested n=${first(&n)} nc=${first(&nc)}"
-let o: Array[FixedArray[u8, 3]?] = Array.of(Some(mk(1, 1, 1)), None)
+let o: Array[[u8; 3]?] = Array.of(Some(mk(1, 1, 1)), None)
 let mut orv = o.reverse()
-_ = orv.withMut(1, (x: &mut FixedArray[u8, 3]?) => eraseO(x))
+_ = orv.withMut(1, (x: &mut [u8; 3]?) => eraseO(x))
 print "option a=${showO(&o[0])} r=${showO(&orv[1])}"
 
 let vs = Array.of(Has(mk(2, 2, 2)))

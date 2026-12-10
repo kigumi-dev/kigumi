@@ -3,7 +3,7 @@ fn zeroLen[const N: usize]() -> usize {
     N
 }
 
-fn len[T, const N: usize](a: &FixedArray[T, N]) -> usize {
+fn len[T, const N: usize](a: &[T; N]) -> usize {
     N
 }
 
@@ -17,7 +17,7 @@ fn compareLen[const N: usize, const M: usize]() -> Bool {
     N == M
 }
 
-fn forward[const N: usize](a: &FixedArray[i32, N]) -> usize {
+fn forward[const N: usize](a: &[i32; N]) -> usize {
     atK[N]()
 }
 
@@ -26,7 +26,7 @@ fn asI8[const N: i8]() -> i8 {
 }
 
 let explicit = zeroLen[5]()
-let a = FixedArray.filled[i32, 4](0)
+let a: [i32; 4] = [0; 4]
 let inferred = len(&a)
 let fromConstDecl = atK[K]()
 let forwarded = forward(&a)

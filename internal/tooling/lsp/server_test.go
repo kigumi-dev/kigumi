@@ -199,7 +199,7 @@ func TestHoverDocs(t *testing.T) {
 func TestHoverConstParam(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
-	src := "fn len[T, const N: usize](a: &FixedArray[T, N]) -> usize {\n    N\n}\n\nfn main() -> Void! {\n    let a = FixedArray.filled[i32, 3](0)\n    print \"${len(&a)}\"\n}\n"
+	src := "fn len[T, const N: usize](a: &[T; N]) -> usize {\n    N\n}\n\nfn main() -> Void! {\n    let a: [i32; 3] = [0; 3]\n    print \"${len(&a)}\"\n}\n"
 	path := filepath.Join(root, "main", "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
@@ -214,6 +214,36 @@ func TestHoverConstParam(t *testing.T) {
 	}
 	if got := h.Contents.(*protocol.MarkupContent).Value; got != "```kigumi\nlocal N: usize\n```" {
 		t.Fatalf("const param hover: %q", got)
+	}
+}
+
+// `[T; N]` has no identifier, so hover spells a value and a method of it in brackets.
+func TestHoverArrayType(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "main"), 0o755)
+	src := "fn main() -> Void! {\n    let bytes: [u8; 4] = [1; 4]\n    print \"${bytes.len()}\"\n}\n"
+	path := filepath.Join(root, "main", "main.kg")
+	os.WriteFile(path, []byte(src), 0o644)
+	std, _ := filepath.Abs("../../../std")
+	ctx := protocol.WithClient(context.Background(), &recorder{})
+	s := newServer(std)
+	s.Initialize(ctx, initParams(uri.File(root)))
+	doc := uri.File(path)
+	s.DidOpen(ctx, &protocol.DidOpenTextDocumentParams{TextDocument: protocol.TextDocumentItem{URI: doc, Text: src}})
+	for _, c := range []struct {
+		line, char uint32
+		want       string
+	}{
+		{1, 9, "local bytes: [u8; 4]"},
+		{2, 20, "fn [T; N].len(self) -> usize"},
+	} {
+		h, err := s.Hover(ctx, &protocol.HoverParams{TextDocumentPositionParams: protocol.TextDocumentPositionParams{TextDocument: protocol.TextDocumentIdentifier{URI: doc}, Position: protocol.Position{Line: c.line, Character: c.char}}})
+		if err != nil || h == nil {
+			t.Fatalf("hover %d:%d: %v %+v", c.line, c.char, err, h)
+		}
+		if got := h.Contents.(*protocol.MarkupContent).Value; !strings.Contains(got, c.want) {
+			t.Errorf("hover %d:%d = %q, want it to contain %q", c.line, c.char, got, c.want)
+		}
 	}
 }
 

@@ -17,7 +17,7 @@ const bigintCTSource = `import bigint from std/crypto/bigint
 import secret from std/secret
 
 fn n(l0: u64, l1: u64) -> secret.SecretNat[2] {
-    let mut a = FixedArray.filled[u64, 2](0)
+    let mut a: [u64; 2] = [0; 2]
     a[0] = l0
     a[1] = l1
     secret.SecretNat[2].fromLimbs(a)

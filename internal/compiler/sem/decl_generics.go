@@ -47,20 +47,23 @@ func (r *Result) resolveConstraints(f FileID, scope ScopeID, list syntax.NodeID,
 	if list == 0 {
 		return
 	}
+	for i, g := range r.tree(f).List(list).EnumerateIDs() {
+		if i < len(params) {
+			r.resolveParamConstraints(f, scope, g, params[i])
+		}
+	}
+}
+
+func (r *Result) resolveParamConstraints(f FileID, scope ScopeID, g syntax.NodeID, param EntityID) {
 	t := r.tree(f)
-	for i, g := range t.List(list).EnumerateIDs() {
-		if i >= len(params) || r.typeParam(params[i]).IsConst {
-			continue
-		}
-		bounds := t.View(g).AsGenericParam().Bound().ID()
-		if bounds == 0 {
-			continue
-		}
-		info := r.typeParam(params[i])
-		for b := range t.List(bounds).IDs() {
-			if c, ok := r.resolveConstraint(f, scope, b); ok {
-				info.Constraints = append(info.Constraints, c)
-			}
+	info := r.typeParam(param)
+	bounds := t.View(g).AsGenericParam().Bound().ID()
+	if info.IsConst || bounds == 0 {
+		return
+	}
+	for b := range t.List(bounds).IDs() {
+		if c, ok := r.resolveConstraint(f, scope, b); ok {
+			info.Constraints = append(info.Constraints, c)
 		}
 	}
 }

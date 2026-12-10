@@ -30,7 +30,7 @@ followed by a field reinitialization, two disjoint `&mut` field borrows and a
 read-only slice, `Box` use/move-out, `Shared`/`Weak` upgrade and a reference
 cycle broken by `Weak`, an allocation-free function (no modifier needed) and a `pure?` field holding both
 pure and printing callbacks, nested arena scopes with reset/close, and
-`FixedArray`/`BoundedArray` stack storage.
+`[T; N]`/`BoundedArray` stack storage.
 
 `pool/pool.kg` holds the `Box`/`Shared`/`Weak` pool and the single named
 lifetime helper (`larger['a]`).

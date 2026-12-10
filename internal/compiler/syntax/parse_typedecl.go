@@ -4,10 +4,16 @@ import "kigumi/internal/lang/token"
 
 func (p *parser) typeDecl(pf prefix) NodeID {
 	tok := p.expect(token.KwType)
-	name := p.expect(token.Ident)
+	var name uint32
 	var generics, layout, body NodeID
 	if p.at(token.LBracket) {
-		generics = p.genericParams()
+		open, elem, n := p.arrayHead(false)
+		name, generics = open, p.tree.addList(List, open, []NodeID{elem, n})
+	} else {
+		name = p.expect(token.Ident)
+		if p.at(token.LBracket) {
+			generics = p.genericParams()
+		}
 	}
 	if p.atIdent("layout") && p.peek(1) == token.LParen {
 		layout = p.layoutClause()

@@ -3,17 +3,17 @@
 /// falls back to a lane loop elsewhere. N times T's width must be 128 bits,
 /// and T must be i8, i16, i32, i64, u8, u16, u32, u64, f32 or f64.
 pub type Vec[T, const N: usize] = {
-    mut lanes FixedArray[T, N]
+    mut lanes [T; N]
 }
 
 /// A vector with value in every lane.
 pub pure noalloc fn Vec.splat[T: Copy, const N: usize](value: T) -> Vec[T, N]
 
 /// The vector holding lanes, the same bits in the same order.
-pub pure noalloc fn Vec.fromArray[T: Copy, const N: usize](lanes: FixedArray[T, N]) -> Vec[T, N]
+pub pure noalloc fn Vec.fromArray[T: Copy, const N: usize](lanes: [T; N]) -> Vec[T, N]
 
-/// This vector's lanes as a FixedArray, the same bits in the same order.
-pub pure noalloc fn Vec[T, N].toArray(self) -> FixedArray[T, N]
+/// This vector's lanes as a `[T; N]`, the same bits in the same order.
+pub pure noalloc fn Vec[T, N].toArray(self) -> [T; N]
 
 /// The lane at index; traps when index is out of range.
 pub pure fn Vec[T: Copy, N].lane(self, index: usize) -> T {

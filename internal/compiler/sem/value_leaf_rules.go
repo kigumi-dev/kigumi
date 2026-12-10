@@ -50,7 +50,8 @@ var leafKinds = map[leafRule][]syntax.NodeKind{
 		syntax.ContractBlock, syntax.InstantiateDecl, syntax.LayoutClause, syntax.Attr, syntax.UnsafeGuarantee,
 		syntax.UGRule, syntax.UGRequirement, syntax.Visibility, syntax.LetStmt, syntax.ExprStmt, syntax.AssignStmt,
 		syntax.DeferStmt, syntax.DeferFailStmt, syntax.List, syntax.TypePath, syntax.TypeLifetime, syntax.TypeOptional,
-		syntax.TypeResult, syntax.TypeFn, syntax.TypePtr, syntax.TypeRef, syntax.TypeTuple, syntax.Path,
+		syntax.TypeResult, syntax.TypeFn, syntax.TypePtr, syntax.TypeRef, syntax.TypeTuple, syntax.TypeArray, syntax.Path,
+		syntax.ArrayCtor,
 	},
 }
 

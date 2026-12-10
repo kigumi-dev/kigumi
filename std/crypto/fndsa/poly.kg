@@ -7,8 +7,8 @@
 import sha3 from std/crypto/sha3
 
 /// The zero polynomial.
-pub pure fn zeroPoly() -> FixedArray[u16, n] {
-    FixedArray.filled[u16, n](0)
+pub pure fn zeroPoly() -> [u16; n] {
+    [0; n]
 }
 
 /// x mod q.
@@ -38,8 +38,8 @@ pure noalloc fn subQ(a: u16, b: u16) -> u16 {
 }
 
 /// The negacyclic product a*b in Z_q[x]/(x^n + 1).
-pub pure fn mulPoly(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16, n] {
-    let mut acc = FixedArray.filled[i64, n](0)
+pub pure fn mulPoly(a: [u16; n], b: [u16; n]) -> [u16; n] {
+    let mut acc: [i64; n] = [0; n]
     let mut i: usize = 0
     for i < n {
         let ai = a[i].toInt()
@@ -98,7 +98,7 @@ pure noalloc fn trailingZero(data: &Bytes, pos: usize) -> Bool {
 }
 
 /// Decodes the 897-byte public key (header included) into h.
-pub pure fn decodePublicKey(pk: Bytes) -> Result[FixedArray[u16, n], Error] {
+pub pure fn decodePublicKey(pk: Bytes) -> Result[[u16; n], Error] {
     if pk.len() != publicKeySize {
         return Err(Error.BadPublicKeySize)
     }
@@ -119,12 +119,12 @@ pub pure fn decodePublicKey(pk: Bytes) -> Result[FixedArray[u16, n], Error] {
 }
 
 /// The Falcon signature decompressor. `enc` is the 615-byte compressed s2.
-pub pure fn decompressSignature(enc: Bytes) -> Result[FixedArray[i32, n], Error] {
+pub pure fn decompressSignature(enc: Bytes) -> Result[[i32; n], Error] {
     if enc.len() != compressedSize {
         return Err(Error.BadSignatureSize)
     }
     let total = enc.len() * 8
-    let mut out = FixedArray.filled[i32, n](0)
+    let mut out: [i32; n] = [0; n]
     let mut pos: usize = 0
     let mut i: usize = 0
     for i < n {
@@ -171,7 +171,7 @@ pub pure fn decompressSignature(enc: Bytes) -> Result[FixedArray[i32, n], Error]
 
 /// SHAKE256(nonce || message) read two bytes at a time, rejecting values at
 /// or above 5q and reducing the accepted ones modulo q.
-pub pure fn hashToPoint(nonce: Bytes, message: Bytes) -> FixedArray[u16, n] {
+pub pure fn hashToPoint(nonce: Bytes, message: Bytes) -> [u16; n] {
     let mut xof = sha3.Xof256.new()
     xof.update(nonce)
     xof.update(message)

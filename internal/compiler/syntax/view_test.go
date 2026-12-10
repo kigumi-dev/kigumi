@@ -19,8 +19,8 @@ func parseOK(t *testing.T, src string) *syntax.Tree {
 func TestViewAccessors(t *testing.T) {
 	tree := parseOK(t, "pub fn Point.add(self, dx: Int) -> Int {\n    let y = f(1, name: 2)\n    dx + y\n}\n")
 	fn := tree.List(tree.Root).At(0).AsFnDecl()
-	if fn.Name().Text() != "add" || !fn.Vis().Valid() || fn.Recv().Path().Join(".") != "Point" {
-		t.Fatalf("FnDecl accessors: name %q vis %v recv %q", fn.Name().Text(), fn.Vis().Valid(), fn.Recv().Path().Join("."))
+	if fn.Name().Text() != "add" || !fn.Vis().Valid() || syntax.RecvOwner(fn.Recv()) != "Point" {
+		t.Fatalf("FnDecl accessors: name %q vis %v recv %q", fn.Name().Text(), fn.Vis().Valid(), syntax.RecvOwner(fn.Recv()))
 	}
 	if fn.Params().Len() != 2 || fn.Params().At(1).AsParam().Name().Text() != "dx" {
 		t.Fatalf("params: %d", fn.Params().Len())

@@ -28,7 +28,7 @@ type Inner = {
 }
 
 type W = {
-    pub mut a FixedArray[Int, 3]
+    pub mut a [Int; 3]
     pub mut p Point
     pub mut inner Inner
 }
@@ -51,7 +51,7 @@ fn setN(mut x: Named, v: Int) -> Int {
 }
 
 fn fresh() -> W {
-    W { a: FixedArray.filled(1), p: Point { x: 1, y: 2 }, inner: Inner { q: Named { name: "q", n: 1 }, k: 2 } }
+    W { a: [1; 3], p: Point { x: 1, y: 2 }, inner: Inner { q: Named { name: "q", n: 1 }, k: 2 } }
 }
 
 fn bindings() {

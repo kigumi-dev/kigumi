@@ -20,13 +20,39 @@ func (p *printer) callArgs(call, callee syntax.NodeID, args syntax.ListView) {
 	p.exprListDelimited(args.ID(), open, p.lastTok(call), false)
 }
 
+// arrayLit prints `[a, b, c]` like a call's argument list and `[v; N]` on one line.
+func (p *printer) arrayLit(c syntax.CallView) {
+	ctor := c.Callee().AsArrayCtor()
+	open := ctor.Open().Index()
+	closing := p.closing[open]
+	n := ctor.Len()
+	if !n.Valid() {
+		p.delimitedList(c.Args().ID(), open, closing, false, "[", "]")
+		return
+	}
+	value := c.Args().At(0).ID()
+	p.write("[")
+	p.inlineBlocks(open+1, p.firstTok(value), false, true)
+	p.expr(value)
+	p.write("; ")
+	p.inlineBlocks(p.lastTok(value)+1, p.firstTok(n.ID()), false, true)
+	p.expr(n.ID())
+	p.inlineBlocks(p.lastTok(n.ID())+1, closing, true, false)
+	p.write("]")
+}
+
 // exprListDelimited prints a parenthesized comma-separated expression list.
 // open and closing are the token indexes of the parens in the source.
 // loneComma keeps the comma that makes a one-element tuple a tuple.
 func (p *printer) exprListDelimited(list syntax.NodeID, open, closing uint32, loneComma bool) {
+	p.delimitedList(list, open, closing, loneComma, "(", ")")
+}
+
+// delimitedList is exprListDelimited between lp and rp.
+func (p *printer) delimitedList(list syntax.NodeID, open, closing uint32, loneComma bool, lp, rp string) {
 	ids := p.t.List(list).AppendIDs(nil)
 	if len(ids) == 0 {
-		p.write("(")
+		p.write(lp)
 		if p.noteLineBreak(open+1, closing) {
 			p.newline()
 			p.indent++
@@ -35,14 +61,14 @@ func (p *printer) exprListDelimited(list syntax.NodeID, open, closing uint32, lo
 		} else {
 			p.inlineBlocks(open+1, closing, false, false)
 		}
-		p.write(")")
+		p.write(rp)
 		return
 	}
 	if p.listLineBreak(open, closing, ids) || p.anyCommentIn(open+1, closing) && p.listBreaksLines(ids) {
-		p.verticalExprList(ids, closing)
+		p.verticalExprList(ids, closing, lp, rp)
 		return
 	}
-	p.write("(")
+	p.write(lp)
 	for i, id := range ids {
 		if i > 0 {
 			p.write(", ")
@@ -52,12 +78,12 @@ func (p *printer) exprListDelimited(list syntax.NodeID, open, closing uint32, lo
 	if loneComma {
 		p.write(",")
 	}
-	p.write(")")
+	p.write(rp)
 }
 
 // verticalExprList prints one argument per line, keeping each comment with it.
-func (p *printer) verticalExprList(ids []syntax.NodeID, closing uint32) {
-	p.write("(")
+func (p *printer) verticalExprList(ids []syntax.NodeID, closing uint32, lp, rp string) {
+	p.write(lp)
 	p.newline()
 	p.indent++
 	for i, id := range ids {
@@ -74,7 +100,7 @@ func (p *printer) verticalExprList(ids []syntax.NodeID, closing uint32) {
 	}
 	p.flushComments(closing)
 	p.indent--
-	p.write(")")
+	p.write(rp)
 }
 
 // listBreaksLines reports whether the printer lays out any element over

@@ -36,7 +36,7 @@ print "ok=${run(%[5]d)}"
 
 var resultMutCases = []struct{ name, typ, val, write, read string }{
 	{"record", "In", "In { a: i, b: 1 }", "x.a = x.a + 5", "x.a + x.b"},
-	{"fixed array", "FixedArray[Int, 3]", "FixedArray.filled[Int, 3](i)", "x[1] = x[1] + 5", "x[0] + x[1]"},
+	{"fixed array", "[Int; 3]", "[i; 3]", "x[1] = x[1] + 5", "x[0] + x[1]"},
 }
 
 func TestFaultInjectionMutableUnwrappedResultPayloadsAllocateNothingPerRound(t *testing.T) {

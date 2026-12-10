@@ -1,0 +1,194 @@
+-- src --
+fn main() {
+    let a = [1, 2, 3]
+    let b = [x; 4]
+    let c = [[0; 4]; 2]
+    let d = [v; size.Bytes]
+    let e: [Int; 0] = []
+    let f = [
+        1,
+        2,
+    ]
+    let g = [[1, 2], [3, 4]]
+    let h = [1, 2][0]
+    let i = [1, 2].len()
+    let j = [T; N].adopt(items)
+    let k = -[1][0]
+    if xs == [P { x: 1 }; 2] {
+        show [1, 2]
+    }
+    f [1, 2]
+    x
+    [1]
+    a[0]
+    a [0]
+}
+-- expect --
+File
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: main
+    generics: -
+    params: List
+    ret: -
+    body: Block
+      Let
+        pattern: PatBind a
+        init: Call
+          ArrayCtor
+          List
+            IntLit 1
+            IntLit 2
+            IntLit 3
+      Let
+        pattern: PatBind b
+        init: Call
+          ArrayCtor
+            IntLit 4
+          List
+            Ident x
+      Let
+        pattern: PatBind c
+        init: Call
+          ArrayCtor
+            IntLit 2
+          List
+            Call
+              ArrayCtor
+                IntLit 4
+              List
+                IntLit 0
+      Let
+        pattern: PatBind d
+        init: Call
+          ArrayCtor
+            Member Bytes
+              Ident size
+          List
+            Ident v
+      Let
+        pattern: PatBind e
+        type: TypeArray
+          TypePath
+            Path Int
+          IntLit 0
+        init: Call
+          ArrayCtor
+          List
+      Let
+        pattern: PatBind f
+        init: Call
+          ArrayCtor
+          List
+            IntLit 1
+            IntLit 2
+      Let
+        pattern: PatBind g
+        init: Call
+          ArrayCtor
+          List
+            Call
+              ArrayCtor
+              List
+                IntLit 1
+                IntLit 2
+            Call
+              ArrayCtor
+              List
+                IntLit 3
+                IntLit 4
+      Let
+        pattern: PatBind h
+        init: Bracket
+          Call
+            ArrayCtor
+            List
+              IntLit 1
+              IntLit 2
+          List
+            IntLit 0
+      Let
+        pattern: PatBind i
+        init: Call
+          Member len
+            Call
+              ArrayCtor
+              List
+                IntLit 1
+                IntLit 2
+          List
+      Let
+        pattern: PatBind j
+        init: Call
+          Member adopt
+            Call
+              ArrayCtor
+                Ident N
+              List
+                Ident T
+          List
+            Ident items
+      Let
+        pattern: PatBind k
+        init: Unary -
+          Bracket
+            Call
+              ArrayCtor
+              List
+                IntLit 1
+            List
+              IntLit 0
+      ExprStmt
+        If
+          cond: Binary ==
+            Ident xs
+            Call
+              ArrayCtor
+                IntLit 2
+              List
+                RecordLit
+                  Ident P
+                  List
+                    FieldInit x
+                      IntLit 1
+          then: Block
+            ExprStmt
+              WsCall
+                Ident show
+                List
+                  Call
+                    ArrayCtor
+                    List
+                      IntLit 1
+                      IntLit 2
+      ExprStmt
+        WsCall
+          Ident f
+          List
+            Call
+              ArrayCtor
+              List
+                IntLit 1
+                IntLit 2
+      ExprStmt
+        Ident x
+      ExprStmt
+        Call
+          ArrayCtor
+          List
+            IntLit 1
+      ExprStmt
+        Bracket
+          Ident a
+          List
+            IntLit 0
+      ExprStmt
+        WsCall
+          Ident a
+          List
+            Call
+              ArrayCtor
+              List
+                IntLit 0

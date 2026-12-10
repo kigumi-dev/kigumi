@@ -1,16 +1,21 @@
 /// Exactly N elements of T, stored inline with no heap buffer. `a[i]` traps
 /// when i is out of range; Copy, Eq and Hash follow T.
-pub type FixedArray[T, const N: usize]
+pub type [T; const N: usize]
 
 /// a's elements reinterpreted as N of them; the caller has checked a.len() == N.
-pure fn FixedArray.adopt[T, const N: usize](a: Array[T]) -> FixedArray[T, N]
+pub(module) pure fn [].adopt[T, const N: usize](a: Array[T]) -> [T; N]
 
-/// N copies of value.
-pub pure fn FixedArray.filled[T: Copy, const N: usize](value: T) -> FixedArray[T, N] {
-    FixedArray.adopt(Array.fill(value, N))
+/// N copies of value: what `[value; N]` builds.
+pure fn [].filled[T: Copy, const N: usize](value: T) -> [T; N] {
+    [T; N].adopt(Array.fill(value, N))
 }
 
-/// A type whose zero value is known statically, so `zeroed` can build a zero of an erased T.
+/// The items in order: what `[a, b, c]` builds, N being the item count.
+pure fn [].of[T, const N: usize](items: ...T) -> [T; N] {
+    [T; N].adopt(items)
+}
+
+/// A type whose zero value is known statically, so `array.zeroed` can build a zero of an erased T.
 pub interface Zero {
     pure fn zero() -> Self
 }
@@ -71,18 +76,13 @@ pub pure fn f64.zero() -> f64 {
     0.0
 }
 
-/// N zeros.
-pub pure fn FixedArray.zeroed[T: Copy + Zero, const N: usize]() -> FixedArray[T, N] {
-    FixedArray.filled(T.zero())
-}
-
 /// Number of elements: always N, the type's own length.
-pub pure noalloc fn FixedArray[T, N].len(self) -> usize {
+pub pure noalloc fn [T; N].len(self) -> usize {
     N
 }
 
 /// A copy of the element at index, or None when index is out of range.
-pub pure fn FixedArray[T: Copy, N].get(self, index: usize) -> T? {
+pub pure fn [T: Copy; N].get(self, index: usize) -> T? {
     if index >= N {
         return None
     }
@@ -91,7 +91,7 @@ pub pure fn FixedArray[T: Copy, N].get(self, index: usize) -> T? {
 
 /// Calls f with a borrow of the element at index; None when out of range.
 /// Borrows cannot be returned (E220), hence the callback.
-pub pure fn FixedArray[T, N].at[R](self, index: usize, f: fn(&T) -> R) -> R? {
+pub pure fn [T; N].at[R](self, index: usize, f: fn(&T) -> R) -> R? {
     if index >= N {
         return None
     }
@@ -100,11 +100,11 @@ pub pure fn FixedArray[T, N].at[R](self, index: usize, f: fn(&T) -> R) -> R? {
 
 /// Calls f with an exclusive borrow of the element at index, so f can
 /// mutate it in place; None when index is out of range.
-pub pure fn FixedArray[T, N].withMut[R](mut self, index: usize, f: fn(&mut T) -> R) -> R?
+pub pure fn [T; N].withMut[R](mut self, index: usize, f: fn(&mut T) -> R) -> R?
 
 /// Replaces the element at index with value; false when index is out of
 /// range instead of the trap `a[i] = value` has.
-pub pure fn FixedArray[T, N].set(mut self, index: usize, value: T) -> Bool {
+pub pure fn [T; N].set(mut self, index: usize, value: T) -> Bool {
     if index >= N {
         return false
     }
@@ -113,7 +113,7 @@ pub pure fn FixedArray[T, N].set(mut self, index: usize, value: T) -> Bool {
 }
 
 /// Element-wise equality; satisfies `Eq` when T does.
-pub pure fn FixedArray[T: Eq, N].equals(self, other: &FixedArray[T, N]) -> Bool {
+pub pure fn [T: Eq; N].equals(self, other: &[T; N]) -> Bool {
     let mut i: usize = 0
     for i < N {
         if !(self.at(i, (a: &T) => other.at(i, (b: &T) => a.equals(b)) is Some(true)) is Some(true)) {
@@ -125,7 +125,7 @@ pub pure fn FixedArray[T: Eq, N].equals(self, other: &FixedArray[T, N]) -> Bool 
 }
 
 /// Hash over the elements in order; satisfies `Hash` when T does.
-pub pure fn FixedArray[T: Hash, N].hash(self) -> u64 {
+pub pure fn [T: Hash; N].hash(self) -> u64 {
     let mut h: u64 = 14695981039346656037
     let mut i: usize = 0
     for i < N {
@@ -136,7 +136,7 @@ pub pure fn FixedArray[T: Hash, N].hash(self) -> u64 {
 }
 
 /// A growable copy of the elements, in order.
-pub pure fn FixedArray[T: Copy, N].toArray(self) -> Array[T] {
+pub pure fn [T: Copy; N].toArray(self) -> Array[T] {
     let mut out = Array.empty[T]()
     for x in self {
         out.push(x)
@@ -144,25 +144,9 @@ pub pure fn FixedArray[T: Copy, N].toArray(self) -> Array[T] {
     out
 }
 
-/// The elements of a, or None when its length is not N.
-pub pure fn FixedArray.fromArray[T: Copy, const N: usize](a: &Array[T]) -> FixedArray[T, N]? {
-    if a.len() != N {
-        return None
-    }
-    Some(FixedArray.adopt(a.clone()))
-}
-
-/// Moves a's elements in, or None (dropping a) when its length is not N; needs no Copy bound.
-pub pure fn FixedArray.fromArrayMove[T, const N: usize](a: Array[T]) -> FixedArray[T, N]? {
-    if a.len() != N {
-        return None
-    }
-    Some(FixedArray.adopt(a))
-}
-
 /// N bytes read out of a Bytes value, or None when its length is not N.
-/// On Bytes because a receiver binder cannot fix T to `u8` on FixedArray.
-pub pure fn Bytes.toFixed[const N: usize](self) -> FixedArray[u8, N]? {
+/// On Bytes because a receiver binder cannot fix T to `u8` on `[T; N]`.
+pub pure fn Bytes.toFixed[const N: usize](self) -> [u8; N]? {
     if self.len() != N {
         return None
     }
@@ -172,11 +156,5 @@ pub pure fn Bytes.toFixed[const N: usize](self) -> FixedArray[u8, N]? {
         items.push(self.get(i) || 0)
         i = i + 1
     }
-    Some(FixedArray.adopt(items))
-}
-
-/// The N bytes of fa, in order. A static function under FixedArray for the
-/// same reason as Bytes.toFixed: no receiver binder can fix T to `u8`.
-pub pure fn FixedArray.toBytes[const N: usize](fa: FixedArray[u8, N]) -> Bytes {
-    Bytes.fromArray(&fa.toArray())
+    Some([u8; N].adopt(items))
 }

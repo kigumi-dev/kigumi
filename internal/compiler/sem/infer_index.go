@@ -15,7 +15,7 @@ func (c *checker) synthBracket(n syntax.NodeID) TypeID {
 		}
 	case headType:
 		if len(c.r.typeDecl(head.ent).Params) > 0 {
-			c.errAt(n, cTypeAsValue, c.r.Entities[head.ent].Name)
+			c.errAt(n, cTypeAsValue, c.headTypeName(head))
 			return TyPoison
 		}
 	case headSet:

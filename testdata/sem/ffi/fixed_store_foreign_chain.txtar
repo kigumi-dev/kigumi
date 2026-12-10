@@ -10,16 +10,16 @@ type Seg = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 type Outer = {
-    pub mut segs FixedArray[Seg, 2]
+    pub mut segs [Seg; 2]
     pub mut w Wrap
 }
 
 type Grid = {
-    pub mut rows FixedArray[FixedArray[Pt, 2], 2]
+    pub mut rows [[Pt; 2]; 2]
 }
 
 noalloc fn okSlotCopy(w: &mut Wrap) { w.a[0] = w.a[1] } //~ WARNING `noalloc` is deprecated
@@ -45,7 +45,7 @@ noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ ERROR allocates a b
 noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
 
 noalloc fn localSlots() -> Int { //~ WARNING `noalloc` is deprecated
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 0, y: 0 }) }
+    let mut w = Wrap { a: [Pt { x: 0, y: 0 }; 3] }
     w.a[0] = w.a[1] //~ ERROR allocates a box
     w.a[0].x
 }
@@ -55,7 +55,7 @@ fn undeclaredByValue(mut w: Wrap) { w.a[0] = w.a[1] }
 fn undeclaredByValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b }
 
 fn undeclaredLocal(p: Pt) -> Int {
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](p) }
+    let mut w = Wrap { a: [p; 3] }
     w.a[0] = w.a[2]
     w.a[1] = w.a[0]
     w.a[1].x

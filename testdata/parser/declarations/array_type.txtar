@@ -1,0 +1,218 @@
+-- src --
+pub type [T; const N: usize]
+type Block[const N: usize] = { pub bytes [u8; N], pub rows [[u8; 4]; 2] }
+fn digest(a: &[u8; 32], b: [u8; 4]?, c: *const [u8; 4]) -> [u8; 32] { a }
+fn apply(f: fn([u8; 4]) -> [u8; 4], xs: Array[[u8; 4]]) {}
+fn open[const N: usize](a: [u8; N], b: [Bool; true]) {}
+pub pure noalloc fn [T; N].len(self) -> usize { N }
+pub pure fn [T: Copy + Eq; N].get(self, i: usize) -> T? { None }
+pub fn [T: Decode; const N: usize].fromJson(v: Value) -> [T; N]! { fail }
+pure fn [].adopt[T, const N: usize](a: Array[T]) -> [T; N]
+-- expect --
+File
+  TypeDecl
+    vis: Visibility
+    name: [
+    generics: List
+      GenericParam T
+      GenericParam N const
+        TypePath
+          Path usize
+  TypeDecl
+    name: Block
+    generics: List
+      GenericParam N const
+        TypePath
+          Path usize
+    body: RecordBody
+      Field bytes
+        vis: Visibility
+        type: TypeArray
+          TypePath
+            Path u8
+          TypePath
+            Path N
+      Field rows
+        vis: Visibility
+        type: TypeArray
+          TypeArray
+            TypePath
+              Path u8
+            IntLit 4
+          IntLit 2
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: digest
+    generics: -
+    params: List
+      Param a
+        type: TypeRef
+          TypeArray
+            TypePath
+              Path u8
+            IntLit 32
+      Param b
+        type: TypeOptional
+          TypeArray
+            TypePath
+              Path u8
+            IntLit 4
+      Param c
+        type: TypePtr
+          TypeArray
+            TypePath
+              Path u8
+            IntLit 4
+    ret: TypeArray
+      TypePath
+        Path u8
+      IntLit 32
+    body: Block
+      ExprStmt
+        Ident a
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: apply
+    generics: -
+    params: List
+      Param f
+        type: TypeFn
+          params: List
+            TypeArray
+              TypePath
+                Path u8
+              IntLit 4
+          ret: TypeArray
+            TypePath
+              Path u8
+            IntLit 4
+      Param xs
+        type: TypePath
+          Path Array
+          List
+            TypeArray
+              TypePath
+                Path u8
+              IntLit 4
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: open
+    generics: List
+      GenericParam N const
+        TypePath
+          Path usize
+    params: List
+      Param a
+        type: TypeArray
+          TypePath
+            Path u8
+          TypePath
+            Path N
+      Param b
+        type: TypeArray
+          TypePath
+            Path Bool
+          BoolLit true
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    mods: pure noalloc
+    vis: Visibility
+    recv: TypeArray
+      GenericParam T
+      GenericParam N
+    name: len
+    generics: -
+    params: List
+      Param self
+        flags: self
+    ret: TypePath
+      Path usize
+    body: Block
+      ExprStmt
+        Ident N
+  FnDecl
+    attrs: -
+    mods: pure
+    vis: Visibility
+    recv: TypeArray
+      GenericParam T
+        List
+          TypePath
+            Path Copy
+          TypePath
+            Path Eq
+      GenericParam N
+    name: get
+    generics: -
+    params: List
+      Param self
+        flags: self
+      Param i
+        type: TypePath
+          Path usize
+    ret: TypeOptional
+      TypePath
+        Path T
+    body: Block
+      ExprStmt
+        Ident None
+  FnDecl
+    attrs: -
+    vis: Visibility
+    recv: TypeArray
+      GenericParam T
+        List
+          TypePath
+            Path Decode
+      GenericParam N const
+        TypePath
+          Path usize
+    name: fromJson
+    generics: -
+    params: List
+      Param v
+        type: TypePath
+          Path Value
+    ret: TypeResult
+      TypeArray
+        TypePath
+          Path T
+        TypePath
+          Path N
+    body: Block
+      ExprStmt
+        Fail
+  FnDecl
+    attrs: -
+    mods: pure
+    vis: -
+    recv: TypeArray
+    name: adopt
+    generics: List
+      GenericParam T
+      GenericParam N const
+        TypePath
+          Path usize
+    params: List
+      Param a
+        type: TypePath
+          Path Array
+          List
+            TypePath
+              Path T
+    ret: TypeArray
+      TypePath
+        Path T
+      TypePath
+        Path N
+    body: -

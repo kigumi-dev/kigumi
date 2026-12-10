@@ -116,7 +116,7 @@ func (r *Result) reportSiteFault(f *siteFault, callee, verb string, file FileID,
 func (r *Result) implName(id EntityID) string {
 	name := r.Entities[id].Name
 	if owner := r.Fn(id).Owner; owner != 0 {
-		name = r.Entities[owner].Name + "." + name
+		name = r.entityName(owner) + "." + name
 	}
 	return name
 }

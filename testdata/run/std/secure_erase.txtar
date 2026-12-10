@@ -43,7 +43,7 @@ mem.secureErase(&mut taken)
 taken.push(5)
 print "after takeAt: ${show(&taken)}"
 
-let mut fixed = FixedArray.filled[u8, 4](6)
+let mut fixed: [u8; 4] = [6; 4]
 let copy = fixed
 mem.secureErase(&mut fixed)
 print "fixed: ${fixed[0]},${fixed[3]} copy untouched: ${copy[0]},${copy[3]}"

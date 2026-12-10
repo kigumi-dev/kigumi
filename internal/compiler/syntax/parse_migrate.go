@@ -67,14 +67,21 @@ func (p *parser) foreignTypeDecl(word, form string) NodeID {
 	return 0
 }
 
+// cStyleForAhead spots `for (a; b; c)` and `for a; b; c {`; a `;` inside brackets is `[v; N]` or `[T; N]`.
 func (p *parser) cStyleForAhead() bool {
-	depth, braces := 0, 0
+	depth, brackets, braces := 0, 0, 0
 	for i := p.pos; int(i) < len(p.toks); i++ {
 		switch p.toks[i].Kind {
-		case token.LParen, token.LBracket:
+		case token.LParen:
 			depth++
-		case token.RParen, token.RBracket:
+		case token.LBracket:
+			depth++
+			brackets++
+		case token.RParen:
 			depth--
+		case token.RBracket:
+			depth--
+			brackets--
 		case token.LBrace:
 			if depth <= 0 {
 				return false
@@ -83,7 +90,7 @@ func (p *parser) cStyleForAhead() bool {
 		case token.RBrace:
 			braces--
 		case token.Semicolon:
-			if braces <= 0 {
+			if braces <= 0 && brackets <= 0 {
 				return true
 			}
 		case token.Newline, token.EOF:

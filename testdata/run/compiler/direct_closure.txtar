@@ -65,16 +65,16 @@ fn applyPointGen[F: Fn[fn(Point) -> Point]](f: F, p: Point) -> Point {
 // Aggregates in and out of a closure travel unboxed when it is called directly.
 fn aggregates(k: Int) -> String {
     let shift = (p: Point) => Point { x: p.x + k, y: p.y - k }
-    let widen = (a: FixedArray[Int, 8]) => {
+    let widen = (a: [Int; 8]) => {
         let mut out = a
         out[7] = a[0] + k
         out
     }
     let moved = shift(Point { x: 1, y: 2 })
-    let wide = widen(FixedArray.filled[Int, 8](4))
+    let wide = widen([4; 8])
     let viaFn = applyPoint(shift, moved)
     let viaGen = applyPointGen(shift, viaFn)
-    let erased: fn(FixedArray[Int, 8]) -> FixedArray[Int, 8] = widen
+    let erased: fn([Int; 8]) -> [Int; 8] = widen
     let again = erased(wide)
     "${moved.x} ${moved.y} ${wide[7]} ${viaFn.x} ${viaGen.y} ${again[7]} ${again[0]}"
 }

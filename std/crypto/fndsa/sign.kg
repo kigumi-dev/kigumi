@@ -277,7 +277,7 @@ pure fn compressS1(s1: Array[i64]) -> Array[u8]? {
 }
 
 /// Converts a hash point to floating-point coefficients.
-pure fn pointToFloat(c: FixedArray[u16, n]) -> Array[Float] {
+pure fn pointToFloat(c: [u16; n]) -> Array[Float] {
     let mut out = Array.empty[Float]()
     let mut i: usize = 0
     for i < n {

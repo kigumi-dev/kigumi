@@ -63,7 +63,7 @@ print "${pick(Big(340282366920938463463374607431768211455))} ${pick(Small(7))} $
 print "${ord(a.compareTo(&b))} ${ord(b.compareTo(&a))} ${ord(a.compareTo(&a))}"
 let f = (x: u128) => x * 3
 print "${f(113427455640312821154458202477256070485)}"
-let arr = FixedArray.filled[u128, 3](7)
+let arr: [u128; 3] = [7; 3]
 print "${arr[0]}"
 -- stdout --
 true false 340282366920938463463374607431768211455 -170141183460469231731687303715884105728 true false true

@@ -21,11 +21,11 @@ fn mulT[T: Copy, const N: usize](a: simd.Vec[T, N], b: simd.Vec[T, N]) -> simd.V
     a.mul(b)
 }
 
-fn loadT[T: Copy, const N: usize](a: FixedArray[T, N]) -> simd.Vec[T, N] {
+fn loadT[T: Copy, const N: usize](a: [T; N]) -> simd.Vec[T, N] {
     simd.Vec.fromArray(a)
 }
 
-fn dumpT[T: Copy, const N: usize](v: simd.Vec[T, N]) -> FixedArray[T, N] {
+fn dumpT[T: Copy, const N: usize](v: simd.Vec[T, N]) -> [T; N] {
     v.toArray()
 }
 
@@ -68,7 +68,7 @@ for i in 0..16 {
 for i in 0..16 {
     print "u8 mul ${i} 255 3 ${u8_mul.lane(i)}"
 }
-let u8_rt = loadT[u8, 16](FixedArray.filled[u8, 16](200))
+let u8_rt = loadT[u8, 16]([200; 16])
 for i in 0..16 {
     print "u8 roundtrip ${i} 200 ${dumpT[u8, 16](u8_rt)[i]} ${u8_rt.lane(i)}"
 }
@@ -95,7 +95,7 @@ for i in 0..8 {
 for i in 0..8 {
     print "i16 mul ${i} -32768 -1 ${i16_mul.lane(i)}"
 }
-let i16_rt = loadT[i16, 8](FixedArray.filled[i16, 8](-7))
+let i16_rt = loadT[i16, 8]([-7; 8])
 for i in 0..8 {
     print "i16 roundtrip ${i} -7 ${dumpT[i16, 8](i16_rt)[i]} ${i16_rt.lane(i)}"
 }
@@ -122,7 +122,7 @@ for i in 0..4 {
     print "i32 mul ${i} -2147483648 -1 ${i32_mul.lane(i)}"
 }
 
-let i32_rt = loadT[i32, 4](FixedArray.filled[i32, 4](42))
+let i32_rt = loadT[i32, 4]([42; 4])
 for i in 0..4 {
     print "i32 roundtrip ${i} 42 ${dumpT[i32, 4](i32_rt)[i]} ${i32_rt.lane(i)}"
 }
@@ -149,7 +149,7 @@ for i in 0..2 {
     print "u64 mul ${i} 18446744073709551615 18446744073709551615 ${u64_mul.lane(i)}"
 }
 
-let u64_rt = loadT[u64, 2](FixedArray.filled[u64, 2](12345678901234567890))
+let u64_rt = loadT[u64, 2]([12345678901234567890; 2])
 for i in 0..2 {
     print "u64 roundtrip ${i} 12345678901234567890 ${dumpT[u64, 2](u64_rt)[i]} ${u64_rt.lane(i)}"
 }
@@ -175,7 +175,7 @@ for i in 0..4 {
 for i in 0..4 {
     print "f32 mul ${i} ${math.toBits(3.0e38.toF32().toF64())} ${math.toBits(3.0e38.toF32().toF64())} ${math.toBits(f32_mul.lane(i).toF64())}"
 }
-let f32_rt = loadT[f32, 4](FixedArray.filled[f32, 4](0.5))
+let f32_rt = loadT[f32, 4]([0.5; 4])
 for i in 0..4 {
     print "f32 roundtrip ${i} ${math.toBits(0.5.toF32().toF64())} ${math.toBits(dumpT[f32, 4](f32_rt)[i].toF64())} ${math.toBits(f32_rt.lane(i).toF64())}"
 }
@@ -201,7 +201,7 @@ let f64_sub = subT[f64, 2](splatT[f64, 2](1.5), splatT[f64, 2](2.0))
 for i in 0..2 {
     print "f64 sub ${i} ${math.toBits(1.5)} ${math.toBits(2.0)} ${math.toBits(f64_sub.lane(i))}"
 }
-let f64_rt = loadT[f64, 2](FixedArray.filled[f64, 2](0.25))
+let f64_rt = loadT[f64, 2]([0.25; 2])
 for i in 0..2 {
     print "f64 roundtrip ${i} ${math.toBits(0.25)} ${math.toBits(dumpT[f64, 2](f64_rt)[i])} ${math.toBits(f64_rt.lane(i))}"
 }

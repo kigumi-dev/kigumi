@@ -16,7 +16,7 @@ type Pt = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 noalloc fn viaField(w: &mut Wrap) {
@@ -28,7 +28,7 @@ fn Wrap.shift(mut self) {
 }
 
 fn closure() -> Int {
-    let mut cs = FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 })
+    let mut cs = [Pt { x: 1, y: 2 }; 3]
     let f = () => {
         cs[0] = cs[1]
     }
@@ -77,11 +77,11 @@ type Seg = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 type Outer = {
-    pub mut segs FixedArray[Seg, 2]
+    pub mut segs [Seg; 2]
     pub mut w Wrap
 }
 

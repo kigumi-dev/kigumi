@@ -6,6 +6,9 @@ func (r *Result) resolveTypePath(f FileID, scope ScopeID, n syntax.NodeID, pos t
 	t := r.tree(f)
 	tp := t.View(n).AsTypePath()
 	path := tp.Path().ID()
+	if r.legacyArrayType(f, scope, n) {
+		return TyPoison
+	}
 	ent := r.resolveTypeName(f, scope, path)
 	if ent == 0 {
 		return TyPoison

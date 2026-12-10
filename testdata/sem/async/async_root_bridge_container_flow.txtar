@@ -135,12 +135,12 @@ async fn resultSafe() -> Int {
 }
 
 async fn fixedRisky() -> Int {
-    let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
+    let f = [Holder { cb: syncRoot }; 2]
     f[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
 async fn fixedSafe() -> Int {
-    let f = FixedArray.filled[Holder, 2](Holder { cb: safeFn })
+    let f = [Holder { cb: safeFn }; 2]
     f[0].cb()
 }
 
@@ -189,13 +189,13 @@ async fn stdUnwrapSafe() -> Int {
 }
 
 async fn fixedIdxRisky() -> Int {
-    let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
+    let f = [Holder { cb: syncRoot }; 2]
     let g = f[0]
     g.cb() //~ ERROR cannot run inside an `async fn`
 }
 
 async fn fixedGetRisky() -> Int {
-    let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
+    let f = [Holder { cb: syncRoot }; 2]
     match f.get(0) {
         Some(h) -> h.cb() //~ ERROR cannot run inside an `async fn`
         None -> 0
@@ -203,7 +203,7 @@ async fn fixedGetRisky() -> Int {
 }
 
 async fn fixedGetSafe() -> Int {
-    let f = FixedArray.filled[Holder, 2](Holder { cb: safeFn })
+    let f = [Holder { cb: safeFn }; 2]
     match f.get(0) {
         Some(h) -> h.cb()
         None -> 0
@@ -467,10 +467,10 @@ error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor c
     |     ^^^^^^^^
     = help: `await` the future instead
 note: `syncRoot` is stored in the field here
-   --> app/t/t.kg:137:55
+   --> app/t/t.kg:137:27
     |
-137 |     let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
-    |                                                       ^^^^^^^^
+137 |     let f = [Holder { cb: syncRoot }; 2]
+    |                           ^^^^^^^^
 note: drives a new root task here
    --> app/t/t.kg:9:5
     |
@@ -535,10 +535,10 @@ error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor c
     |     ^^^^^
     = help: `await` the future instead
 note: `syncRoot` is stored in the field here
-   --> app/t/t.kg:191:55
+   --> app/t/t.kg:191:27
     |
-191 |     let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
-    |                                                       ^^^^^^^^
+191 |     let f = [Holder { cb: syncRoot }; 2]
+    |                           ^^^^^^^^
 note: drives a new root task here
    --> app/t/t.kg:9:5
     |
@@ -552,10 +552,10 @@ error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor c
     |                    ^^^^^
     = help: `await` the future instead
 note: `syncRoot` is stored in the field here
-   --> app/t/t.kg:197:55
+   --> app/t/t.kg:197:27
     |
-197 |     let f = FixedArray.filled[Holder, 2](Holder { cb: syncRoot })
-    |                                                       ^^^^^^^^
+197 |     let f = [Holder { cb: syncRoot }; 2]
+    |                           ^^^^^^^^
 note: drives a new root task here
    --> app/t/t.kg:9:5
     |

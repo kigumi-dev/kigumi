@@ -69,6 +69,10 @@ func (c *checker) resolveHead(n syntax.NodeID) headRef {
 			return base
 		}
 		return headRef{kind: headValue}
+	case syntax.CallExpr:
+		if h, ok := c.arrayTypeHead(n); ok {
+			return h
+		}
 	}
 	return headRef{kind: headValue}
 }

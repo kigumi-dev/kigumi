@@ -4,6 +4,7 @@
 // bit only feeds a mask-based swap and the doubled-and-add formulas, and the
 // field helpers in `field.kg` keep every limb branchless. Only the native
 // backend gives a timing guarantee; the VM makes no such promise.
+import array from std/array
 import secret from std/secret
 
 /// Bytes of a scalar, u-coordinate or shared secret.
@@ -25,10 +26,10 @@ pub fn Error.message(self) -> String {
     }
 }
 
-/// The clamped private scalar, read from the buffer into an inline FixedArray so it never sits in a heap object.
+/// The clamped private scalar, read from the buffer into an inline `[u8; keySize]` so it never sits in a heap object.
 /// This is the one release boundary into X25519's public-integer field and ladder; callers must pass a `SecretBuffer`.
-fn clampedScalar(scalar: &secret.SecretBuffer) -> FixedArray[u8, keySize] {
-    let mut e = FixedArray.filled[u8, keySize](0)
+fn clampedScalar(scalar: &secret.SecretBuffer) -> [u8; keySize] {
+    let mut e: [u8; keySize] = [0; keySize]
     let mut i: usize = 0
     for i < keySize {
         let b = unsafe {
@@ -83,13 +84,13 @@ pub fn sharedSecret(scalar: &secret.SecretBuffer, peerPublic: Bytes) -> Result[s
 }
 
 pure fn basePoint() -> Bytes {
-    let mut b = FixedArray.filled[u8, keySize](0)
+    let mut b: [u8; keySize] = [0; keySize]
     _ = b.set(0, 9)
-    FixedArray.toBytes(b)
+    array.toBytes(b)
 }
 
 // e is taken by value: a borrow would box it, and the ladder would load each scalar byte through a pointer.
-pure fn ladder(e: FixedArray[u8, keySize], point: Bytes) -> Bytes {
+pure fn ladder(e: [u8; keySize], point: Bytes) -> Bytes {
     let x1 = fromBytes(point)
     let mut x2 = one()
     let mut z2 = zero()

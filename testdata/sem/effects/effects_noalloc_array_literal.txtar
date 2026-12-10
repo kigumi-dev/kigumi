@@ -1,0 +1,72 @@
+-- lib/arr.kg --
+import array from std/array
+
+type Pt = { x i32, y i32 }
+
+// A literal of Copy scalars or direct records is written into the array in place.
+noalloc fn literal(seed: Int) -> Int { //~ WARNING `noalloc` is deprecated
+    let a = [seed, 2, 3]
+    let p = [Pt { x: 1, y: 2 }, Pt { x: 3, y: 4 }]
+    a[0] + p[1].x.toInt()
+}
+
+// The repeat form and the std/array constructors lower to the same fill.
+noalloc fn fills() -> u16 { //~ WARNING `noalloc` is deprecated
+    let z: [u8; 16] = [0; 16]
+    let f = array.filled[u16, 4](7)
+    let w = array.zeroed[u16, 4]()
+    z[15].toU16() + f[3] + w[1]
+}
+
+// Strings are boxed, so the literal is a call that builds its items first.
+noalloc fn boxedItems(s: String) -> usize { //~ WARNING `noalloc` is deprecated
+    let a = [s, s] //~ ERROR `[s, s]` is not `noalloc`
+    a.len()
+}
+
+// Past a page the array is boxed too.
+noalloc fn boxedLiteral(n: u8) -> usize { //~ WARNING `noalloc` is deprecated
+    let z: [u8; 8192] = [0; 8192] //~ ERROR `[0; 8192]` is not `noalloc`
+    z.len()
+}
+-- expect --
+warning[W900]: `noalloc` is deprecated
+ --> lib/arr.kg:6:1
+  |
+6 | noalloc fn literal(seed: Int) -> Int { //~ WARNING `noalloc` is deprecated
+  | ^^^^^^^
+  = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/arr.kg:13:1
+   |
+13 | noalloc fn fills() -> u16 { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/arr.kg:21:1
+   |
+21 | noalloc fn boxedItems(s: String) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+error[E907]: `[s, s]` is not `noalloc`
+  --> lib/arr.kg:22:13
+   |
+22 |     let a = [s, s] //~ ERROR `[s, s]` is not `noalloc`
+   |             ^^^^^
+
+warning[W900]: `noalloc` is deprecated
+  --> lib/arr.kg:27:1
+   |
+27 | noalloc fn boxedLiteral(n: u8) -> usize { //~ WARNING `noalloc` is deprecated
+   | ^^^^^^^
+   = help: allocation is inferred, remove the modifier
+
+error[E907]: `[0; 8192]` is not `noalloc`
+  --> lib/arr.kg:28:25
+   |
+28 |     let z: [u8; 8192] = [0; 8192] //~ ERROR `[0; 8192]` is not `noalloc`
+   |                         ^^^^^^^^
+

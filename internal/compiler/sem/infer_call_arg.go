@@ -17,7 +17,7 @@ func (c *checker) checkFieldArg(a syntax.NodeID, param TypeID) {
 
 func (c *checker) checkArgAt(a syntax.NodeID, param TypeID, paramEnt EntityID, async bool, res callResult, callArg bool) {
 	if callArg {
-		c.rejectBorrowToGenericValue(a, paramEnt)
+		c.rejectBorrowToGenericValue(a, paramEnt, res.call)
 	}
 	if callArg && c.t.Kind(a) == syntax.BorrowExpr {
 		if async {
@@ -85,7 +85,7 @@ func (c *checker) checkArgAt(a syntax.NodeID, param TypeID, paramEnt EntityID, a
 // A borrow passed for a by-value type parameter has no cell the callee can
 // write back through; the callee owns and drops the reference instead. The
 // scalar field/element form used to slip past the MIR owned-slot check.
-func (c *checker) rejectBorrowToGenericValue(a syntax.NodeID, paramEnt EntityID) {
+func (c *checker) rejectBorrowToGenericValue(a syntax.NodeID, paramEnt EntityID, call syntax.NodeID) {
 	if paramEnt == 0 || c.t.Kind(a) != syntax.BorrowExpr {
 		return
 	}
@@ -111,6 +111,10 @@ func (c *checker) rejectBorrowToGenericValue(a syntax.NodeID, paramEnt EntityID)
 		if p == c.r.Types.Node(c.vars.resolve(e.Type)).Ent {
 			return
 		}
+	}
+	if lit, ok := syntax.ArrayLiteralText(c.t, call); ok {
+		c.errAt(a, cBorrowInElement, "this element", lit)
+		return
 	}
 	callee := c.r.Entities[e.Parent].Name
 	c.errAt(a, cBorrowOwnedParam, e.Name, callee, c.r.TypeString(e.Type))

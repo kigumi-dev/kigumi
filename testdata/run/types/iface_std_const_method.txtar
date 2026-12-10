@@ -5,8 +5,8 @@ interface Sized {
     fn len(self) -> usize
 }
 
-let a: Sized = FixedArray.filled[Int, 4](7)
-let b: Sized = FixedArray.filled[Int, 9](7)
+let a: Sized = [7; 4]
+let b: Sized = [7; 9]
 print "${a.len()} ${b.len()}"
 -- stdout --
 4 9

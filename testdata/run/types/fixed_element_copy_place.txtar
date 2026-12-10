@@ -5,7 +5,7 @@ type Pt = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 type Outer = {
@@ -38,7 +38,7 @@ fn show(w: &Wrap) -> String {
 }
 
 fn closureCopy() -> String {
-    let mut cs = FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 })
+    let mut cs = [Pt { x: 1, y: 2 }; 3]
     cs[1] = Pt { x: 5, y: 6 }
     let f = () => {
         cs[0] = cs[1]
@@ -49,7 +49,7 @@ fn closureCopy() -> String {
 }
 
 fn main() -> Void! {
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 }) }
+    let mut w = Wrap { a: [Pt { x: 1, y: 2 }; 3] }
     w.a[1] = Pt { x: 3, y: 4 }
     w.a[2] = Pt { x: 5, y: 6 }
     viaField(&mut w, 0, 1)
@@ -74,7 +74,7 @@ fn main() -> Void! {
     w.a[2].x = 10
     print "${kept.x},${kept.y} ${show(&w)}"
 
-    let mut o = Outer { w: Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 0, y: 0 }) }, tag: 1 }
+    let mut o = Outer { w: Wrap { a: [Pt { x: 0, y: 0 }; 3] }, tag: 1 }
     o.w.a[0] = Pt { x: 11, y: 12 }
     viaDeep(&mut o)
     o.w.a[0].x = 13

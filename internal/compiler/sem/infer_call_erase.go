@@ -7,7 +7,11 @@ import (
 )
 
 // callResult is a call's result type and the type expected of it, 0 when nothing is expected.
-type callResult struct{ ret, want TypeID }
+// callResult is what a call returns and expects; call is its node.
+type callResult struct {
+	ret, want TypeID
+	call      syntax.NodeID
+}
 
 // erasedWant is what the call's expected result makes of param (an open variable stands for its Fn bound) when that
 // holds a fn type with a plain reference parameter, which no argument naming a lifetime can infer.

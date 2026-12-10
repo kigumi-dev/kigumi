@@ -1,4 +1,6 @@
 -- src --
+import array from std/array
+
 type Box = {
     pub mut n Int
 }
@@ -81,12 +83,12 @@ fn holder['a, F: FnMut[fn() -> Void]](h: H['a], mut f: F) {
     h.r.run(() => f())
 }
 
-fn fixed1[T](a: Array[T]) -> FixedArray[T, 1] {
-    FixedArray.fromArrayMove[T, 1](a).unwrap()
+fn fixed1[T](a: Array[T]) -> [T; 1] {
+    array.fromArrayMove[T, 1](a).unwrap()
 }
 
-fn fixedOpt[T](a: Array[T]) -> FixedArray[T, 1]? {
-    FixedArray.fromArrayMove[T, 1](a)
+fn fixedOpt[T](a: Array[T]) -> [T; 1]? {
+    array.fromArrayMove[T, 1](a)
 }
 
 fn forElement() -> Int {
@@ -789,735 +791,735 @@ fn copyReadBesideLentReceiver() -> Int {
 }
 -- expect --
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-  --> main/main.kg:95:15
+  --> main/main.kg:97:15
    |
-95 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+97 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
    |               ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-  --> main/main.kg:95:9
+  --> main/main.kg:97:9
    |
-95 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+97 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
    |         ^
 note: this closure captures `v`
-  --> main/main.kg:95:15
+  --> main/main.kg:97:15
    |
-95 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+97 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
    |               ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:103:14
+   --> main/main.kg:105:14
     |
-103 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+105 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |              ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:103:5
+   --> main/main.kg:105:5
     |
-103 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+105 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |     ^^^
 note: this closure captures `v`
-   --> main/main.kg:103:14
+   --> main/main.kg:105:14
     |
-103 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+105 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |              ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:112:15
+   --> main/main.kg:114:15
     |
-112 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+114 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |               ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:112:9
+   --> main/main.kg:114:9
     |
-112 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+114 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^
 note: this closure captures `w`
-   --> main/main.kg:112:15
+   --> main/main.kg:114:15
     |
-112 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+114 |         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |               ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:121:17
+   --> main/main.kg:123:17
     |
-121 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+123 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:121:9
+   --> main/main.kg:123:9
     |
-121 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+123 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |         ^^^
 note: this closure captures `v`
-   --> main/main.kg:121:17
+   --> main/main.kg:123:17
     |
-121 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+123 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:129:16
+   --> main/main.kg:131:16
     |
-129 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+131 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:129:5
+   --> main/main.kg:131:5
     |
-129 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+131 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |     ^^^^^^
 note: this closure captures `v`
-   --> main/main.kg:129:16
+   --> main/main.kg:131:16
     |
-129 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+131 |     a[0].r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:137:17
+   --> main/main.kg:139:17
     |
-137 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+139 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:137:9
+   --> main/main.kg:139:9
     |
-137 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+139 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |         ^^^
 note: this closure captures `v`
-   --> main/main.kg:137:17
+   --> main/main.kg:139:17
     |
-137 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+139 |         h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:146:21
+   --> main/main.kg:148:21
     |
-146 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+148 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                     ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:146:13
+   --> main/main.kg:148:13
     |
-146 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+148 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |             ^^^
 note: this closure captures `v`
-   --> main/main.kg:146:21
+   --> main/main.kg:148:21
     |
-146 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+148 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                     ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:156:25
+   --> main/main.kg:158:25
     |
-156 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
+158 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
     |                         ^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:156:18
+   --> main/main.kg:158:18
     |
-156 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
+158 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
     |                  ^
 note: this closure captures `v`
-   --> main/main.kg:156:25
+   --> main/main.kg:158:25
     |
-156 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
+158 |         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
     |                         ^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:166:13
+   --> main/main.kg:168:13
     |
-166 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+168 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |             ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:166:10
+   --> main/main.kg:168:10
     |
-166 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+168 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |          ^
 note: this closure captures `v`
-   --> main/main.kg:166:13
+   --> main/main.kg:168:13
     |
-166 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+168 |     each(a, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |             ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:172:37
+   --> main/main.kg:174:37
     |
-172 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+174 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                                     ^^^^^^^^^^^^^^^^
 note: `v` is exclusively borrowed by this call
-   --> main/main.kg:172:10
+   --> main/main.kg:174:10
     |
-172 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+174 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |          ^^^^^^^^^^^^^^^^^^^^^^
 note: this closure captures `v`
-   --> main/main.kg:172:37
+   --> main/main.kg:174:37
     |
-172 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+174 |     each(Array.of(H { r: &mut v }), () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                                     ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:179:15
+   --> main/main.kg:181:15
     |
-179 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+181 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |               ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:179:12
+   --> main/main.kg:181:12
     |
-179 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+181 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |            ^
 note: this closure captures `v`
-   --> main/main.kg:179:15
+   --> main/main.kg:181:15
     |
-179 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+181 |     holder(h, () => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |               ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:186:15
+   --> main/main.kg:188:15
     |
-186 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+188 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |               ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:186:9
+   --> main/main.kg:188:9
     |
-186 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+188 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |         ^
 note: this closure captures `v`
-   --> main/main.kg:186:15
+   --> main/main.kg:188:15
     |
-186 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+188 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |               ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:194:11
+   --> main/main.kg:196:11
     |
-194 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+196 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |           ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:194:5
+   --> main/main.kg:196:5
     |
-194 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+196 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |     ^
 note: this closure captures `v`
-   --> main/main.kg:194:11
+   --> main/main.kg:196:11
     |
-194 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+196 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |           ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:201:11
+   --> main/main.kg:203:11
     |
-201 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+203 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |           ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:201:5
+   --> main/main.kg:203:5
     |
-201 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+203 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |     ^
 note: this closure captures `v`
-   --> main/main.kg:201:11
+   --> main/main.kg:203:11
     |
-201 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+203 |     r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |           ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:210:13
+   --> main/main.kg:212:13
     |
-210 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+212 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:210:5
+   --> main/main.kg:212:5
     |
-210 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+212 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^
 note: this closure captures `w`
-   --> main/main.kg:210:13
+   --> main/main.kg:212:13
     |
-210 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+212 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:219:16
+   --> main/main.kg:221:16
     |
-219 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+221 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:219:5
+   --> main/main.kg:221:5
     |
-219 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+221 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^^^^
 note: this closure captures `w`
-   --> main/main.kg:219:16
+   --> main/main.kg:221:16
     |
-219 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+221 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:229:17
+   --> main/main.kg:231:17
     |
-229 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+231 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:229:9
+   --> main/main.kg:231:9
     |
-229 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+231 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:229:17
+   --> main/main.kg:231:17
     |
-229 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+231 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
-   --> main/main.kg:237:26
+   --> main/main.kg:239:26
     |
-237 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+239 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                          ^^^^^^^^^^^^^^^^
 note: `r` is exclusively borrowed by this call
-   --> main/main.kg:237:20
+   --> main/main.kg:239:20
     |
-237 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+239 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                    ^
 note: this closure captures `v`
-   --> main/main.kg:237:26
+   --> main/main.kg:239:26
     |
-237 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
+239 |         Some(r) -> r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                          ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:249:17
+   --> main/main.kg:251:17
     |
-249 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+251 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:249:9
+   --> main/main.kg:251:9
     |
-249 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+251 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:249:17
+   --> main/main.kg:251:17
     |
-249 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+251 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:261:17
+   --> main/main.kg:263:17
     |
-261 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+263 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:261:9
+   --> main/main.kg:263:9
     |
-261 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+263 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:261:17
+   --> main/main.kg:263:17
     |
-261 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+263 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:273:17
+   --> main/main.kg:275:17
     |
-273 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+275 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:273:9
+   --> main/main.kg:275:9
     |
-273 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+275 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:273:17
+   --> main/main.kg:275:17
     |
-273 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+275 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:285:24
+   --> main/main.kg:287:24
     |
-285 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+287 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                        ^^^^^^^^^^^^^^^^
 note: `bag` is exclusively borrowed by this call
-   --> main/main.kg:285:5
+   --> main/main.kg:287:5
     |
-285 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+287 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^^^^^^^^^^^^
 note: this closure captures `w`
-   --> main/main.kg:285:24
+   --> main/main.kg:287:24
     |
-285 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+287 |     bag.items[1].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                        ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:295:13
+   --> main/main.kg:297:13
     |
-295 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+297 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:295:5
+   --> main/main.kg:297:5
     |
-295 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+297 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^
 note: this closure captures `w`
-   --> main/main.kg:295:13
+   --> main/main.kg:297:13
     |
-295 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+297 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:304:16
+   --> main/main.kg:306:16
     |
-304 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+306 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:304:5
+   --> main/main.kg:306:5
     |
-304 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+306 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^^^^
 note: this closure captures `w`
-   --> main/main.kg:304:16
+   --> main/main.kg:306:16
     |
-304 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+306 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:313:13
+   --> main/main.kg:315:13
     |
-313 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+315 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:313:5
+   --> main/main.kg:315:5
     |
-313 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+315 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^
 note: this closure captures `w`
-   --> main/main.kg:313:13
+   --> main/main.kg:315:13
     |
-313 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+315 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:322:13
+   --> main/main.kg:324:13
     |
-322 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+324 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:322:5
+   --> main/main.kg:324:5
     |
-322 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+324 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^
 note: this closure captures `w`
-   --> main/main.kg:322:13
+   --> main/main.kg:324:13
     |
-322 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+324 |     h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |             ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:339:17
+   --> main/main.kg:341:17
     |
-339 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+341 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `h` is exclusively borrowed by this call
-   --> main/main.kg:339:9
+   --> main/main.kg:341:9
     |
-339 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+341 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:339:17
+   --> main/main.kg:341:17
     |
-339 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+341 |         h.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E2292]: `wr.a` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:396:5
+   --> main/main.kg:398:5
     |
-396 |     wr.a.push(h) //~ ERROR `wr.a` is a `&mut` reached through a shared reference
+398 |     wr.a.push(h) //~ ERROR `wr.a` is a `&mut` reached through a shared reference
     |     ^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:406:17
+   --> main/main.kg:408:17
     |
-406 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+408 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:406:9
+   --> main/main.kg:408:9
     |
-406 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+408 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:406:17
+   --> main/main.kg:408:17
     |
-406 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+408 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:418:17
+   --> main/main.kg:420:17
     |
-418 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+420 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:418:9
+   --> main/main.kg:420:9
     |
-418 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+420 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:418:17
+   --> main/main.kg:420:17
     |
-418 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+420 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:432:17
+   --> main/main.kg:434:17
     |
-432 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+434 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:432:9
+   --> main/main.kg:434:9
     |
-432 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+434 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:432:17
+   --> main/main.kg:434:17
     |
-432 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+434 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:458:17
+   --> main/main.kg:460:17
     |
-458 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+460 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:458:9
+   --> main/main.kg:460:9
     |
-458 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+460 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:458:17
+   --> main/main.kg:460:17
     |
-458 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+460 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:471:16
+   --> main/main.kg:473:16
     |
-471 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+473 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 note: `a` is exclusively borrowed by this call
-   --> main/main.kg:471:5
+   --> main/main.kg:473:5
     |
-471 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+473 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |     ^^^^^^
 note: this closure captures `w`
-   --> main/main.kg:471:16
+   --> main/main.kg:473:16
     |
-471 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+473 |     a[0].r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:484:17
+   --> main/main.kg:486:17
     |
-484 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+486 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:484:9
+   --> main/main.kg:486:9
     |
-484 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+486 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:484:17
+   --> main/main.kg:486:17
     |
-484 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+486 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:496:17
+   --> main/main.kg:498:17
     |
-496 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+498 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:496:9
+   --> main/main.kg:498:9
     |
-496 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+498 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:496:17
+   --> main/main.kg:498:17
     |
-496 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+498 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:507:17
+   --> main/main.kg:509:17
     |
-507 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+509 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:507:9
+   --> main/main.kg:509:9
     |
-507 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+509 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:507:17
+   --> main/main.kg:509:17
     |
-507 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+509 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
-   --> main/main.kg:538:17
+   --> main/main.kg:540:17
     |
-538 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+540 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 note: `x` is exclusively borrowed by this call
-   --> main/main.kg:538:9
+   --> main/main.kg:540:9
     |
-538 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+540 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |         ^^^
 note: this closure captures `w`
-   --> main/main.kg:538:17
+   --> main/main.kg:540:17
     |
-538 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
+540 |         x.r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     |                 ^^^^^^^^^^^^^^^^
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:577:13
+   --> main/main.kg:579:13
     |
-577 |     dst.r = src.r //~ ERROR `src.r` is a `&mut` reached through a shared reference
+579 |     dst.r = src.r //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |             ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:581:13
+   --> main/main.kg:583:13
     |
-581 |     takeBox(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+583 |     takeBox(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |             ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:585:16
+   --> main/main.kg:587:16
     |
-585 |     let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+587 |     let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |                ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:590:5
+   --> main/main.kg:592:5
     |
-590 |     src.r //~ ERROR `src.r` is a `&mut` reached through a shared reference
+592 |     src.r //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |     ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:594:12
+   --> main/main.kg:596:12
     |
-594 |     H { r: src.r } //~ ERROR `src.r` is a `&mut` reached through a shared reference
+596 |     H { r: src.r } //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |            ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:598:5
+   --> main/main.kg:600:5
     |
-598 |     src.r.update(1) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+600 |     src.r.update(1) //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |     ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:602:16
+   --> main/main.kg:604:16
     |
-602 |     call(() => src.r.update(1)) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+604 |     call(() => src.r.update(1)) //~ ERROR `src.r` is a `&mut` reached through a shared reference
     |                ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `h.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:607:9
+   --> main/main.kg:609:9
     |
-607 |         h.r.update(1) //~ ERROR `h.r` is a `&mut` reached through a shared reference
+609 |         h.r.update(1) //~ ERROR `h.r` is a `&mut` reached through a shared reference
     |         ^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `self.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:612:13
+   --> main/main.kg:614:13
     |
-612 |     dst.r = self.r //~ ERROR `self.r` is a `&mut` reached through a shared reference
+614 |     dst.r = self.r //~ ERROR `self.r` is a `&mut` reached through a shared reference
     |             ^^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E2292]: `self.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:616:5
+   --> main/main.kg:618:5
     |
-616 |     self.r.update(1) //~ ERROR `self.r` is a `&mut` reached through a shared reference
+618 |     self.r.update(1) //~ ERROR `self.r` is a `&mut` reached through a shared reference
     |     ^^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
 error[E701]: `b` is immutable
-   --> main/main.kg:621:9
+   --> main/main.kg:623:9
     |
-621 |         b.n = 0 //~ ERROR `b` is immutable
+623 |         b.n = 0 //~ ERROR `b` is immutable
     |         ^
     = help: declare `let mut b`
 
 error[E517]: cannot move `&mut Box` out of a borrow
-   --> main/main.kg:678:13
+   --> main/main.kg:680:13
     |
-678 |     dst.r = src.r //~ ERROR cannot move `&mut Box` out of a borrow
+680 |     dst.r = src.r //~ ERROR cannot move `&mut Box` out of a borrow
     |             ^^^^^
 
 error[E517]: cannot move `&mut Box` out of a borrow
-   --> main/main.kg:682:5
+   --> main/main.kg:684:5
     |
-682 |     h.r //~ ERROR cannot move `&mut Box` out of a borrow
+684 |     h.r //~ ERROR cannot move `&mut Box` out of a borrow
     |     ^^^
 
 error[E517]: cannot move `&mut Box` out of a borrow
-   --> main/main.kg:687:17
+   --> main/main.kg:689:17
     |
-687 |         let r = x.r //~ ERROR cannot move `&mut Box` out of a borrow
+689 |         let r = x.r //~ ERROR cannot move `&mut Box` out of a borrow
     |                 ^^^
 
 error[E2178]: cannot move `h.r` out of `h`, which this closure captured and may run again
-   --> main/main.kg:696:17
+   --> main/main.kg:698:17
     |
-696 |         let r = h.r //~ ERROR cannot move `h.r` out of `h`
+698 |         let r = h.r //~ ERROR cannot move `h.r` out of `h`
     |                 ^^^
     = help: move the field into a local before the closure, or capture that local instead
 
 error[E2293]: `h.r` is lent to this call as `&mut`, and another argument or the receiver of the same call reaches that value too
-   --> main/main.kg:704:14
+   --> main/main.kg:706:14
     |
-704 |     twoBoxes(h.r, h.r) //~ ERROR `h.r` is lent to this call as `&mut`
+706 |     twoBoxes(h.r, h.r) //~ ERROR `h.r` is lent to this call as `&mut`
     |              ^^^
     = help: the callee would hold two paths to it; pass it once, or read the other value before the call
 
 error[E2293]: `h.r` is lent to this call as `&mut`, and another argument or the receiver of the same call reaches that value too
-   --> main/main.kg:710:16
+   --> main/main.kg:712:16
     |
-710 |     boxAndHold(h.r, &mut h) //~ ERROR `h.r` is lent to this call as `&mut`
+712 |     boxAndHold(h.r, &mut h) //~ ERROR `h.r` is lent to this call as `&mut`
     |                ^^^
     = help: the callee would hold two paths to it; pass it once, or read the other value before the call
 
 error[E2293]: `h.r` is lent to this call as `&mut`, and another argument or the receiver of the same call reaches that value too
-   --> main/main.kg:716:14
+   --> main/main.kg:718:14
     |
-716 |     h.absorb(h.r) //~ ERROR `h.r` is lent to this call as `&mut`
+718 |     h.absorb(h.r) //~ ERROR `h.r` is lent to this call as `&mut`
     |              ^^^
     = help: the callee would hold two paths to it; pass it once, or read the other value before the call
 
 error[E2293]: `h.r` is lent to this call as `&mut`, and another argument or the receiver of the same call reaches that value too
-   --> main/main.kg:722:13
+   --> main/main.kg:724:13
     |
-722 |     addSeen(h.r, &h.r.n) //~ ERROR `h.r` is lent to this call as `&mut`
+724 |     addSeen(h.r, &h.r.n) //~ ERROR `h.r` is lent to this call as `&mut`
     |             ^^^
     = help: the callee would hold two paths to it; pass it once, or read the other value before the call
 
 error[E2293]: `h.r` is lent to this call as `&mut`, and another argument or the receiver of the same call reaches that value too
-   --> main/main.kg:728:18
+   --> main/main.kg:730:18
     |
-728 |     boxAndHolder(h.r, h) //~ ERROR `h.r` is lent to this call as `&mut`
+730 |     boxAndHolder(h.r, h) //~ ERROR `h.r` is lent to this call as `&mut`
     |                  ^^^
     = help: the callee would hold two paths to it; pass it once, or read the other value before the call
 
 error[E517]: cannot move `&mut Box` out of a borrow
-   --> main/main.kg:754:14
+   --> main/main.kg:756:14
     |
-754 |     self.r = other.r //~ ERROR cannot move `&mut Box` out of a borrow
+756 |     self.r = other.r //~ ERROR cannot move `&mut Box` out of a borrow
     |              ^^^^^^^
 
 error[E2292]: `h.c` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
-   --> main/main.kg:779:13
+   --> main/main.kg:781:13
     |
-779 |     let c = h.c //~ ERROR `h.c` is a `&mut` reached through a shared reference
+781 |     let c = h.c //~ ERROR `h.c` is a `&mut` reached through a shared reference
     |             ^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 

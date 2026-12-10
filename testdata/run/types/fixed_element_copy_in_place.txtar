@@ -11,28 +11,28 @@ type Cell = {
     pub mut c Char
 }
 
-noalloc fn copyPt(xs: &mut FixedArray[Pt, 3], to: usize, from: usize) {
+noalloc fn copyPt(xs: &mut [Pt; 3], to: usize, from: usize) {
     xs[to] = xs[from]
 }
 
-noalloc fn firstFromLast(xs: &mut FixedArray[Pt, 3]) {
+noalloc fn firstFromLast(xs: &mut [Pt; 3]) {
     xs[0] = xs[2]
 }
 
-noalloc fn copyCell(xs: &mut FixedArray[Cell, 2]) {
+noalloc fn copyCell(xs: &mut [Cell; 2]) {
     xs[0] = xs[1]
 }
 
-noalloc fn between(dst: &mut FixedArray[Pt, 3], src: &FixedArray[Pt, 3]) {
+noalloc fn between(dst: &mut [Pt; 3], src: &[Pt; 3]) {
     dst[1] = src[2]
 }
 
-fn show(xs: &FixedArray[Pt, 3]) -> String {
+fn show(xs: &[Pt; 3]) -> String {
     "${xs[0].x},${xs[0].y} ${xs[1].x},${xs[1].y} ${xs[2].x},${xs[2].y}"
 }
 
 fn main() -> Void! {
-    let mut a = FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 })
+    let mut a = [Pt { x: 1, y: 2 }; 3]
     a[1] = Pt { x: 3, y: 4 }
     a[2] = Pt { x: 5, y: 6 }
     copyPt(&mut a, 0, 1)
@@ -51,12 +51,12 @@ fn main() -> Void! {
     a[2].y = 8
     print "${kept.x},${kept.y} ${show(&a)}"
 
-    let mut b = FixedArray.filled[Pt, 3](Pt { x: 0, y: 0 })
+    let mut b = [Pt { x: 0, y: 0 }; 3]
     between(&mut b, &a)
     a[2].x = 100
     print "${show(&b)} ${show(&a)}"
 
-    let mut cells = FixedArray.filled[Cell, 2](Cell { at: Pt { x: 1, y: 1 }, on: false, w: 0.5, c: 'a' })
+    let mut cells = [Cell { at: Pt { x: 1, y: 1 }, on: false, w: 0.5, c: 'a' }; 2]
     cells[1] = Cell { at: Pt { x: 7, y: 8 }, on: true, w: 2.5, c: 'z' }
     copyCell(&mut cells)
     cells[1].at.x = 70

@@ -11,7 +11,7 @@ fn text(s: String) -> Text { Text { s: s } }
 fn main() {
     let value = text("hello")
     eprint "go"
-    let xs = FixedArray.filled[Text, 1](value)
+    let xs = [value; 1]
     if xs[0].s != "hello" { let none: Int? = None; none.unwrap() }
     print "ok"
 }

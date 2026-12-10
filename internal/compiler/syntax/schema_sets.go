@@ -6,14 +6,14 @@ var (
 	literalSet = set(IntLit, FloatLit, CharLit, BoolLit, StringLit, ByteStringLit)
 
 	exprSet = set(Ident, ShellLit, Paren, Unary, Binary, IsExpr, CallExpr, WsCallExpr,
-		BracketExpr, MemberExpr, OptMemberExpr, TryExpr, RecordLit, TupleLit, UnitLit,
+		BracketExpr, MemberExpr, OptMemberExpr, TryExpr, RecordLit, TupleLit, ArrayCtor, UnitLit,
 		Lambda, Block, IfExpr, IfLetExpr, MatchExpr, ForExpr, ReturnExpr, FailExpr,
 		BreakExpr, ContinueExpr, AwaitExpr, ComptimeExpr, UnsafeExpr, AllocatorExpr,
 		ContextExpr, ContractExpr, BorrowExpr, MoveExpr, DerefExpr, AsmExpr).or(literalSet)
 
 	// typeSet includes the literals a const generic argument is written with.
 	typeSet = set(TypePath, TypeLifetime, TypeOptional, TypeResult, TypeFn, TypePtr,
-		TypeRef, TypeTuple, Paren, IntLit, BoolLit)
+		TypeRef, TypeTuple, TypeArray, Paren, IntLit, BoolLit)
 
 	patSet = set(PatWildcard, PatBind, PatLit, PatCtor, PatRecord, PatOr, PatTuple, PatRange)
 

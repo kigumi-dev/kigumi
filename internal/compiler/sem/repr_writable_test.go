@@ -25,10 +25,10 @@ type Plain = {
 
 type Shape = Circle(r: Int) | Labelled(n: Named)
 
-type Tree = Leaf(n: Named) | Node(kids: FixedArray[Tree, 2])
+type Tree = Leaf(n: Named) | Node(kids: [Tree; 2])
 
 type Grid = {
-    pub cells FixedArray[Int, 4]
+    pub cells [Int; 4]
 }
 
 type Meters = Plain

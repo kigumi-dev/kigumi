@@ -44,6 +44,9 @@ func (r *Result) opHops(cause OpCause, f OpFact, visited map[EntityID]bool) []Op
 		if e.Target == 0 || visited[e.Target] {
 			return []OpHop{{e.File, e.Node, "calls a target whose own cause recurses back onto this path"}}
 		}
+		if lit, ok := r.arrayLiteralAt(e.File, e.Node); ok {
+			return []OpHop{{e.File, e.Node, "builds `" + lit + "`, which may " + f.String()}}
+		}
 		head := OpHop{e.File, e.Node, "calls `" + r.Entities[e.Target].Name + "`"}
 		visited[e.Target] = true
 		sub := r.opSummary(e.Target).Facts[f]

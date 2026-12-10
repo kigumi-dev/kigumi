@@ -6,12 +6,15 @@ import "kigumi/internal/compiler/syntax"
 func (c *checker) typeMember(n syntax.NodeID, base headRef, name string) headRef {
 	e := &c.r.Entities[base.ent]
 	if e.Kind != EntType {
-		c.errAt(n, cMemberNotFound, e.Name, name)
+		c.errAt(n, cMemberNotFound, c.r.entityName(base.ent), name)
 		return headRef{kind: headNone}
 	}
 	info := c.r.typeDecl(base.ent)
 	if set, ok := info.Members[name]; ok && len(c.visibleMembers(set)) > 0 {
 		members := c.visibleMembers(set)
+		if c.arrayInternal(n, base.ent, members) {
+			return headRef{kind: headNone}
+		}
 		for _, m := range members {
 			c.r.useEntity(c.f, n, m)
 		}
@@ -38,9 +41,9 @@ func (c *checker) typeMember(n syntax.NodeID, base headRef, name string) headRef
 	}
 	if set, ok := info.Members[name]; ok {
 		pkg := c.r.Packages[c.r.Entities[c.r.Overloads[set].Members[0]].Pkg].Path
-		c.errAtHelp(n, hiddenMemberHelp(name, pkg), cMemberNotFound, e.Name, name)
+		c.errAtHelp(n, hiddenMemberHelp(name, pkg), cMemberNotFound, c.r.entityName(base.ent), name)
 		return headRef{kind: headNone}
 	}
-	c.errMissingMember(n, base.ent, name, c.r.memberNames(base.ent), e.Name, name)
+	c.errMissingMember(n, base.ent, name, c.r.memberNames(base.ent), c.r.entityName(base.ent), name)
 	return headRef{kind: headNone}
 }

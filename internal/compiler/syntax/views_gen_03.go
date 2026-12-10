@@ -2,6 +2,17 @@
 
 package syntax
 
+type PatBindView struct{ View }
+
+func (v View) AsPatBind() PatBindView { return PatBindView{v} }
+func (v PatBindView) Name() TokenRef  { return v.Tok() }
+
+type PatLitView struct{ View }
+
+func (v View) AsPatLit() PatLitView { return PatLitView{v} }
+func (v PatLitView) Head() TokenRef { return v.Tok() }
+func (v PatLitView) Lit() ExprView  { return v.at(v.lhs()).AsExpr() }
+
 type PatCtorView struct{ View }
 
 func (v View) AsPatCtor() PatCtorView { return PatCtorView{v} }
@@ -87,7 +98,7 @@ func (v FnDeclView) Doc() TokenRef       { return v.tokRef(v.rec(0)) }
 func (v FnDeclView) Attrs() ListView     { return ListView{v.at(v.rec(1))} }
 func (v FnDeclView) Mods() uint32        { return v.rec(2) }
 func (v FnDeclView) Vis() VisibilityView { return v.at(v.rec(3)).AsVisibility() }
-func (v FnDeclView) Recv() TypePathView  { return v.at(v.rec(4)).AsTypePath() }
+func (v FnDeclView) Recv() TypeExprView  { return v.at(v.rec(4)).AsTypeExpr() }
 func (v FnDeclView) Name() TokenRef      { return v.tokRef(v.rec(5)) }
 func (v FnDeclView) Generics() ListView  { return ListView{v.at(v.rec(6))} }
 func (v FnDeclView) Params() ListView    { return ListView{v.at(v.rec(7))} }
@@ -159,9 +170,3 @@ func (v FieldView) Vis() VisibilityView    { return v.at(v.rec(1)).AsVisibility(
 func (v FieldView) Flags() uint32          { return v.rec(2) }
 func (v FieldView) Type() TypeExprView     { return v.at(v.rec(3)).AsTypeExpr() }
 func (v FieldView) Metadata() MetadataView { return v.at(v.rec(4)).AsMetadata() }
-
-type VariantView struct{ View }
-
-func (v View) AsVariant() VariantView  { return VariantView{v} }
-func (v VariantView) Name() TokenRef   { return v.Tok() }
-func (v VariantView) Fields() ListView { return ListView{v.at(v.lhs())} }

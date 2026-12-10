@@ -1,5 +1,5 @@
 -- src --
-type Hold = {pub mut c i64, pub mut f FixedArray[i64, 2], pub mut s String}
+type Hold = {pub mut c i64, pub mut f [i64; 2], pub mut s String}
 type Outer = {pub mut h Hold, pub mut n i64}
 type OW = Outer
 type OO = OW
@@ -22,7 +22,7 @@ fn viaRef(o: &mut OO) {
 }
 
 fn hold() -> Hold {
-    Hold { c: 0, f: FixedArray.filled[i64, 2](0), s: "s" }
+    Hold { c: 0, f: [0; 2], s: "s" }
 }
 
 let mut e = OW(Outer { h: hold(), n: 0 })

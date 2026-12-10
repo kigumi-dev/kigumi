@@ -1,0 +1,118 @@
+-- src --
+import array from std/array
+
+type Point = { x Int, y Int }
+
+type Money = {
+    pub cents Int
+}
+
+pure fn Money.zero() -> Money {
+    Money { cents: 0 }
+}
+
+type Handle = resource {
+    pub id usize
+}
+
+fn Handle.drop(move self) {
+    print "drop ${self.id}"
+}
+
+const Width: usize = 3
+
+fn sum[const N: usize](a: [Int; N]) -> Int {
+    let mut s = 0
+    for x in a {
+        s = s + x
+    }
+    s
+}
+
+fn fill[const N: usize](v: Int) -> [Int; N] {
+    [v; N]
+}
+
+fn show(a: [Int; 2]) {
+    print "show ${a[0]} ${a[1]}"
+}
+
+let a = [1, 2, 3]
+print "list ${a.len()} ${sum(a)} ${a[2]}"
+
+let b: [u8; 3] = [250, 251, 252]
+print "typed ${b.get(0) || 0} ${b.get(3) is None}"
+
+let mut r = [7; 4]
+r[1] = 8
+print "repeat ${r.set(2, 9)} ${r.set(4, 1)} ${sum(r)}"
+
+let mut g = [[1, 2], [3, 4]]
+g[1][0] = 5
+let z = [[0; 2]; 3]
+print "nested ${g[1][0]} ${g[0][1]} ${z.len()} ${z[2].len()}"
+
+let w = [0; Width]
+let f = fill[5](2)
+print "const ${w.len()} ${sum(f)}"
+
+let e: [Int; 0] = []
+print "empty ${e.len()}"
+
+let pts = [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]
+print "records ${pts[1].x + pts[0].y}"
+
+let words = ["kigumi", "array"]
+print "strings ${words[1]}"
+
+print "eq ${[1, 2] == [1, 2]} ${[1, 2] == [2, 1]} ${hash(&[3, 4]) == hash(&[3, 4])}"
+
+show [5, 6]
+
+let squares: [Int; 4] = array.generate((i: usize) => (i * i).toInt() || 0)
+print "generate ${sum(squares)} ${squares.toArray().len()}"
+
+let hs: [Handle; 2] = array.generate((i: usize) => Handle { id: i + 10 })
+print "handles ${hs.at(1, (h: &Handle) => h.id) || 0}"
+
+let bytes: [u8; 3] = [1, 2, 3]
+let back = array.toBytes(bytes)
+let again: [u8; 3]? = back.toFixed()
+print "bytes ${back.len()} ${again.unwrap()[2]}"
+
+let src: Array[Int] = Array.of(4, 5)
+let pair: [Int; 2]? = array.fromArray(&src)
+let short: [Int; 3]? = array.fromArray(&src)
+print "fromArray ${sum(pair.unwrap())} ${short is None}"
+
+let cash = array.zeroed[Money, 2]()
+print "zeroed ${cash[1].cents}"
+
+noalloc fn inPlace(seed: Int) -> Int {
+    let a = [seed, 2, 3]
+    let z: [u8; 16] = [0; 16]
+    let f = array.filled[u16, 4](7)
+    let w = array.zeroed[u16, 4]()
+    a[0] + a[2] + z[15].toInt() + f[3].toInt() + w[1].toInt()
+}
+
+print "noalloc ${inPlace(10)}"
+-- stdout --
+list 3 6 3
+typed 250 true
+repeat true false 31
+nested 5 2 3 2
+const 3 10
+empty 0
+records 5
+strings array
+eq true false true
+show 5 6
+generate 14 4
+handles 11
+bytes 3 3
+fromArray 9 true
+zeroed 0
+noalloc 20
+drop 11
+drop 10

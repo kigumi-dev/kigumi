@@ -5,6 +5,7 @@
 // 256-point negacyclic transform; because the reference representation only
 // needs agreement modulo q, no Montgomery scaling is involved. The inverse
 // transform includes the 1/256 factor, so pointwise multiplication is exact.
+import array from std/array
 import sha3 from std/crypto/sha3
 
 /// The inverse of 256 modulo q.
@@ -29,13 +30,13 @@ pure noalloc fn centerQ(x: i64) -> i64 {
 }
 
 /// The all-zero polynomial.
-pure fn zeroPoly() -> FixedArray[i64, n] {
-    FixedArray.filled[i64, n](0)
+pure fn zeroPoly() -> [i64; n] {
+    [0; n]
 }
 
 /// A k- or l-long vector of zero polynomials.
-pure fn zeroVector(length: usize) -> Array[FixedArray[i64, n]] {
-    Array.fill[FixedArray[i64, n]](zeroPoly(), length)
+pure fn zeroVector(length: usize) -> Array[[i64; n]] {
+    Array.fill[[i64; n]](zeroPoly(), length)
 }
 
 /// Reverses the low eight bits of i.
@@ -70,7 +71,7 @@ pure noalloc fn zetaAt(i: usize) -> i64 {
 }
 
 /// The forward NTT (FIPS 204 Algorithm 41).
-pure fn ntt(f: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn ntt(f: [i64; n]) -> [i64; n] {
     let mut a = f
     let mut k: usize = 0
     let mut len: usize = 128
@@ -95,7 +96,7 @@ pure fn ntt(f: FixedArray[i64, n]) -> FixedArray[i64, n] {
 }
 
 /// The inverse NTT (FIPS 204 Algorithm 42), normalized by 1/n.
-pure fn invNtt(f: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn invNtt(f: [i64; n]) -> [i64; n] {
     let mut a = f
     let mut k: usize = n
     let mut len: usize = 1
@@ -125,7 +126,7 @@ pure fn invNtt(f: FixedArray[i64, n]) -> FixedArray[i64, n] {
 }
 
 /// Coordinate-wise difference.
-pure fn polySub(a: FixedArray[i64, n], b: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn polySub(a: [i64; n], b: [i64; n]) -> [i64; n] {
     let mut out = zeroPoly()
     let mut i: usize = 0
     for i < n {
@@ -136,7 +137,7 @@ pure fn polySub(a: FixedArray[i64, n], b: FixedArray[i64, n]) -> FixedArray[i64,
 }
 
 /// Coordinate-wise product of NTT representations.
-pure fn polyMul(a: FixedArray[i64, n], b: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn polyMul(a: [i64; n], b: [i64; n]) -> [i64; n] {
     let mut out = zeroPoly()
     let mut i: usize = 0
     for i < n {
@@ -147,7 +148,7 @@ pure fn polyMul(a: FixedArray[i64, n], b: FixedArray[i64, n]) -> FixedArray[i64,
 }
 
 /// out += a * b, coefficient by coefficient (all three in NTT domain).
-pure fn polyMulAdd(out: FixedArray[i64, n], a: FixedArray[i64, n], b: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn polyMulAdd(out: [i64; n], a: [i64; n], b: [i64; n]) -> [i64; n] {
     let mut acc = out
     let mut i: usize = 0
     for i < n {
@@ -158,7 +159,7 @@ pure fn polyMulAdd(out: FixedArray[i64, n], a: FixedArray[i64, n], b: FixedArray
 }
 
 /// The centered representative of every coefficient.
-pure fn centerPoly(p: FixedArray[i64, n]) -> FixedArray[i64, n] {
+pure fn centerPoly(p: [i64; n]) -> [i64; n] {
     let mut out = zeroPoly()
     let mut i: usize = 0
     for i < n {
@@ -171,7 +172,7 @@ pure fn centerPoly(p: FixedArray[i64, n]) -> FixedArray[i64, n] {
 /// Whether some coefficient has absolute value at least bound. Every
 /// coefficient is inspected, so the loop itself does not leak the position
 /// of the first offender through an early exit.
-pure noalloc fn chkNorm(p: FixedArray[i64, n], bound: i64) -> Bool {
+pure noalloc fn chkNorm(p: [i64; n], bound: i64) -> Bool {
     let mut bad = false
     let mut i: usize = 0
     for i < n {
@@ -229,8 +230,8 @@ pure fn exactSlice(b: Bytes, start: usize, end: usize) -> Bytes {
 
 /// The one-byte encoding of v.
 pure fn oneByte(v: u8) -> Bytes {
-    let b = FixedArray.filled[u8, 1](v)
-    FixedArray.toBytes(b)
+    let b = [v; 1]
+    array.toBytes(b)
 }
 
 /// The two-byte little-endian encoding of a nonce.
@@ -243,7 +244,7 @@ pure fn nonceBytes(v: usize) -> Bytes {
 
 /// RejNTTPoly (FIPS 204 Algorithm 30): SHAKE128 of rho || col || row, read
 /// three bytes at a time, keeping 23-bit values below q.
-pure fn sampleA(rho: Bytes, col: u8, row: u8) -> FixedArray[i64, n] {
+pure fn sampleA(rho: Bytes, col: u8, row: u8) -> [i64; n] {
     let mut seed = Array.empty[u8]()
     for b in rho {
         seed.push(b)
@@ -276,7 +277,7 @@ pure fn sampleA(rho: Bytes, col: u8, row: u8) -> FixedArray[i64, n] {
 
 /// RejBoundedPoly for eta = 4 (FIPS 204 Algorithm 31): SHAKE256 of
 /// seed || nonce, four bits at a time, keeping values below 2*eta + 1.
-pure fn sampleEta(seed: Bytes, nonce: usize) -> FixedArray[i64, n] {
+pure fn sampleEta(seed: Bytes, nonce: usize) -> [i64; n] {
     let input = seed.concat(nonceBytes(nonce))
     let mut xof = sha3.Xof256.new()
     xof.update(input)
@@ -309,7 +310,7 @@ pure fn sampleEta(seed: Bytes, nonce: usize) -> FixedArray[i64, n] {
 
 /// ExpandMask (FIPS 204 Algorithm 34): a polynomial with coefficients in
 /// [-(gamma1 - 1), gamma1] from 20-bit packed output.
-pure fn sampleGamma1(seed: Bytes, nonce: usize) -> FixedArray[i64, n] {
+pure fn sampleGamma1(seed: Bytes, nonce: usize) -> [i64; n] {
     let input = seed.concat(nonceBytes(nonce))
     let stream = sha3.shake256(input, polyZSize)
     let raw = unpackBits(stream, 0, 20)
@@ -323,7 +324,7 @@ pure fn sampleGamma1(seed: Bytes, nonce: usize) -> FixedArray[i64, n] {
 }
 
 /// SampleInBall (FIPS 204 Algorithm 29): tau coefficients in {-1, 1}.
-pure fn sampleInBall(seed: Bytes) -> FixedArray[i64, n] {
+pure fn sampleInBall(seed: Bytes) -> [i64; n] {
     let mut xof = sha3.Xof256.new()
     xof.update(seed)
     let mut block = xof.squeeze(sha3.rate256)
@@ -362,7 +363,7 @@ pure fn sampleInBall(seed: Bytes) -> FixedArray[i64, n] {
 
 /// Bit-packs offset - vals[i] into `bits` bits per coefficient. FIPS 204
 /// encodes small signed values as the distance below a positive bound.
-pure fn packSigned(vals: FixedArray[i64, n], bits: usize, offset: i64) -> Bytes {
+pure fn packSigned(vals: [i64; n], bits: usize, offset: i64) -> Bytes {
     let mut out = Array.fill[u8](0, bits * n / 8)
     let mut acc: i64 = 0
     let mut have: usize = 0
@@ -383,7 +384,7 @@ pure fn packSigned(vals: FixedArray[i64, n], bits: usize, offset: i64) -> Bytes 
 }
 
 /// Bit-packs non-negative vals[i] into `bits` bits per coefficient.
-pure fn packUnsigned(vals: FixedArray[i64, n], bits: usize) -> Bytes {
+pure fn packUnsigned(vals: [i64; n], bits: usize) -> Bytes {
     let mut out = Array.fill[u8](0, bits * n / 8)
     let mut acc: i64 = 0
     let mut have: usize = 0
@@ -404,7 +405,7 @@ pure fn packUnsigned(vals: FixedArray[i64, n], bits: usize) -> Bytes {
 }
 
 /// Reads n little-endian `bits`-bit fields starting at `start`.
-pure fn unpackBits(data: Bytes, start: usize, bits: usize) -> FixedArray[i64, n] {
+pure fn unpackBits(data: Bytes, start: usize, bits: usize) -> [i64; n] {
     let mut out = zeroPoly()
     let mut acc: i64 = 0
     let mut have: usize = 0
@@ -426,22 +427,22 @@ pure fn unpackBits(data: Bytes, start: usize, bits: usize) -> FixedArray[i64, n]
 }
 
 /// Packs t1 (10 bits, unsigned).
-pure fn packT1(t1: FixedArray[i64, n]) -> Bytes {
+pure fn packT1(t1: [i64; n]) -> Bytes {
     packUnsigned(t1, 10)
 }
 
 /// Unpacks t1 (10 bits, unsigned).
-pure fn unpackT1(data: Bytes, start: usize) -> FixedArray[i64, n] {
+pure fn unpackT1(data: Bytes, start: usize) -> [i64; n] {
     unpackBits(data, start, 10)
 }
 
 /// Packs an eta-bounded polynomial (4 bits, offset by eta).
-pure fn packEta(p: FixedArray[i64, n]) -> Bytes {
+pure fn packEta(p: [i64; n]) -> Bytes {
     packSigned(p, 4, eta)
 }
 
 /// Unpacks an eta-bounded polynomial and rejects non-canonical nibbles.
-pure fn unpackEta(data: Bytes, start: usize) -> FixedArray[i64, n]? {
+pure fn unpackEta(data: Bytes, start: usize) -> [i64; n]? {
     let raw = unpackBits(data, start, 4)
     let mut out = zeroPoly()
     let mut i: usize = 0
@@ -456,12 +457,12 @@ pure fn unpackEta(data: Bytes, start: usize) -> FixedArray[i64, n]? {
 }
 
 /// Packs a t0 polynomial (13 bits, offset by 2^(d-1)).
-pure fn packT0(t0: FixedArray[i64, n]) -> Bytes {
+pure fn packT0(t0: [i64; n]) -> Bytes {
     packSigned(t0, 13, 1 << (droppedBits - 1))
 }
 
 /// Unpacks a t0 polynomial (13 bits, offset by 2^(d-1)).
-pure fn unpackT0(data: Bytes, start: usize) -> FixedArray[i64, n] {
+pure fn unpackT0(data: Bytes, start: usize) -> [i64; n] {
     let raw = unpackBits(data, start, 13)
     let mut out = zeroPoly()
     let mut i: usize = 0
@@ -473,12 +474,12 @@ pure fn unpackT0(data: Bytes, start: usize) -> FixedArray[i64, n] {
 }
 
 /// Packs a z polynomial (20 bits, offset by gamma1).
-pure fn packZ(z: FixedArray[i64, n]) -> Bytes {
+pure fn packZ(z: [i64; n]) -> Bytes {
     packSigned(z, 20, gamma1)
 }
 
 /// Unpacks a z polynomial (20 bits, offset by gamma1).
-pure fn unpackZ(data: Bytes, start: usize) -> FixedArray[i64, n] {
+pure fn unpackZ(data: Bytes, start: usize) -> [i64; n] {
     let raw = unpackBits(data, start, 20)
     let mut out = zeroPoly()
     let mut i: usize = 0
@@ -490,13 +491,13 @@ pure fn unpackZ(data: Bytes, start: usize) -> FixedArray[i64, n] {
 }
 
 /// Packs w1 (4 bits, values 0..15).
-pure fn packW1(w1: FixedArray[i64, n]) -> Bytes {
+pure fn packW1(w1: [i64; n]) -> Bytes {
     packUnsigned(w1, 4)
 }
 
 /// Packs a hint vector: sorted coefficient indices followed by k cumulative
 /// counts, with zero padding up to omega entries.
-pure fn packHint(hint: &Array[FixedArray[i64, n]]) -> Bytes {
+pure fn packHint(hint: &Array[[i64; n]]) -> Bytes {
     let mut out = Array.fill[u8](0, omega + k)
     let mut at: usize = 0
     let mut r: usize = 0
@@ -517,8 +518,8 @@ pure fn packHint(hint: &Array[FixedArray[i64, n]]) -> Bytes {
 
 /// Unpacks a hint vector and enforces the canonical encoding (ordered,
 /// in-range indices, zero padding), as FIPS 204 §7.2 requires.
-pure fn unpackHint(data: Bytes, start: usize) -> Array[FixedArray[i64, n]]? {
-    let mut hint = Array.fill[FixedArray[i64, n]](zeroPoly(), k)
+pure fn unpackHint(data: Bytes, start: usize) -> Array[[i64; n]]? {
+    let mut hint = Array.fill[[i64; n]](zeroPoly(), k)
     let mut at: usize = 0
     let mut r: usize = 0
     for r < k {
@@ -548,7 +549,7 @@ pure fn unpackHint(data: Bytes, start: usize) -> Array[FixedArray[i64, n]]? {
 }
 
 /// Whether every coefficient of the hint vector is 0 or 1.
-pure fn validHint(hint: &Array[FixedArray[i64, n]]) -> Bool {
+pure fn validHint(hint: &Array[[i64; n]]) -> Bool {
     let mut r: usize = 0
     for r < k {
         let mut j: usize = 0

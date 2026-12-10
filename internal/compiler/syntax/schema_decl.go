@@ -4,7 +4,7 @@ var declSchema = []kindSchema{
 	{File, "File", layList, "", []slot{items(declOrStmt)}},
 	{FnDecl, "FnDecl", layRec, "Kw", []slot{
 		otk("Doc"), olst("Attrs", set(Attr, UnsafeGuarantee)), num("Mods"), och("Vis", set(Visibility)),
-		och("Recv", set(TypePath)), tk("Name"), olst("Generics", set(GenericParam)), lst("Params", set(Param)),
+		och("Recv", set(TypePath, TypeArray)), tk("Name"), olst("Generics", set(GenericParam)), lst("Params", set(Param)),
 		och("Ret", typeSet), och("Body", blk),
 	}},
 	{Param, "Param", layRec, "Name", []slot{olst("Attrs", set(Attr, UnsafeGuarantee)), num("Flags"), och("Type", typeSet), och("Default", exprSet), num("Thunk")}},

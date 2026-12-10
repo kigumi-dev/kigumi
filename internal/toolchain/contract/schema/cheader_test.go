@@ -163,7 +163,7 @@ pub type Ctx layout(C) = {
 // whole decimal value: a usize bound at 2^63 must not become negative.
 func TestEmitCHeaderWideArrayBound(t *testing.T) {
 	m, res := loadModule(t, `
-extern(C) { fn fill(data: *mut FixedArray[u8, 9223372036854775808]) }
+extern(C) { fn fill(data: *mut [u8; 9223372036854775808]) }
 `)
 	mod, _ := schema.Build(m, res, schema.Options{})
 	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
@@ -177,10 +177,10 @@ extern(C) { fn fill(data: *mut FixedArray[u8, 9223372036854775808]) }
 
 func TestEmitCHeaderArrayPointers(t *testing.T) {
 	m, res := loadModule(t, `pub type Buffers layout(C) = {
-    pub data *mut FixedArray[u8, 16]
-    pub rows *const FixedArray[FixedArray[u8, 4], 2]
+    pub data *mut [u8; 16]
+    pub rows *const [[u8; 4]; 2]
 }
-extern(C) { fn fill(data: *mut FixedArray[u8, 16]) }
+extern(C) { fn fill(data: *mut [u8; 16]) }
 `)
 	mod, _ := schema.Build(m, res, schema.Options{})
 	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
@@ -220,8 +220,8 @@ extern(C) {
 func TestEmitCHeaderArrayPointerReturn(t *testing.T) {
 	m, res := loadModule(t, `
 extern(C) {
-    fn get_id() -> *const FixedArray[u8, 4]
-    fn get_rows() -> *mut FixedArray[FixedArray[u8, 4], 2]
+    fn get_id() -> *const [u8; 4]
+    fn get_rows() -> *mut [[u8; 4]; 2]
 }
 `)
 	mod, _ := schema.Build(m, res, schema.Options{})

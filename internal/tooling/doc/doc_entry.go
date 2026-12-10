@@ -11,6 +11,8 @@ type entry struct {
 	kind      syntax.NodeKind
 	name      string
 	recv      string
+	// scoped marks `pub(module)` or `pub(super)`: part of std's own surface, not of the API it documents.
+	scoped bool
 }
 
 // declEntries lists what a top-level node documents: a declaration or `pub import`, or each member of an `extern`/`export` block.
@@ -42,13 +44,19 @@ func declEntry(t *syntax.Tree, d syntax.NodeID, all bool, abi string) (entry, bo
 		return entry{}, false
 	}
 	e := entry{kind: kind, name: name.Text(), head: declHead(t, d, all), doc: syntax.DocText(t, d)}
+	if syntax.IsArrayHead(t, d) {
+		e.name = syntax.ArrayTypeName
+	}
+	if vis := decl.Vis(); vis.Valid() {
+		kind, _ := t.VisKind(vis.ID())
+		e.scoped = kind != "pub"
+	}
 	if abi != "" {
 		e.head = abi + " {\n    " + strings.ReplaceAll(e.head, "\n", "\n    ") + "\n}"
 	}
 	if kind == syntax.FnDecl {
 		if recv := decl.AsFnDecl().Recv(); recv.Valid() {
-			sp := recv.Span()
-			e.recv = ownerName(string(t.File.Src[sp.Start:sp.End]))
+			e.recv = syntax.RecvOwner(recv)
 		}
 	}
 	return e, true
@@ -87,12 +95,4 @@ func declHead(t *syntax.Tree, d syntax.NodeID, all bool) string {
 		return syntax.DeclHead(t, d)
 	}
 	return syntax.PublicDeclHead(t, d)
-}
-
-// ownerName strips type arguments: `Array[T]` and `Map[K, V]` -> `Array`.
-func ownerName(recv string) string {
-	if i := strings.IndexByte(recv, '['); i >= 0 {
-		return recv[:i]
-	}
-	return recv
 }

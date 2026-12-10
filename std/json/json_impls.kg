@@ -1,4 +1,5 @@
 import {Box} from std/alloc
+import array from std/array
 import base64 from std/encoding/base64
 import {Map, empty} from std/map
 import math from std/math
@@ -638,7 +639,7 @@ pub fn Tuple8[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, 
     Ok((v0, v1, v2, v3, v4, v5, v6, v7))
 }
 
-pub fn FixedArray[T: Encode, const N: usize].toJson(self) -> Value {
+pub fn [T: Encode; const N: usize].toJson(self) -> Value {
     let mut items = Array.empty[Value]()
     for i in 0..N {
         items.push(self.at(i, (x) => x.toJson()) || Value.Null)
@@ -646,7 +647,7 @@ pub fn FixedArray[T: Encode, const N: usize].toJson(self) -> Value {
     Value.List(items)
 }
 
-pub fn FixedArray[T: Decode, const N: usize].fromJson(value: Value) -> FixedArray[T, N]! {
+pub fn [T: Decode; const N: usize].fromJson(value: Value) -> [T; N]! {
     match value {
         Value.List(items) -> {
             if items.len() != N {
@@ -656,7 +657,7 @@ pub fn FixedArray[T: Decode, const N: usize].fromJson(value: Value) -> FixedArra
             for item in items {
                 out.push(T.fromJson(item)?)
             }
-            FixedArray.fromArrayMove(out) || fail Error { text: "expected an array of ${N} elements" }
+            array.fromArrayMove(out) || fail Error { text: "expected an array of ${N} elements" }
         }
         other -> mismatch("array", other)
     }

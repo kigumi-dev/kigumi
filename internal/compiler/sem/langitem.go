@@ -51,3 +51,13 @@ func (r *Result) langItem(f FileID, node syntax.NodeID, name string) EntityID {
 	}
 	return 0
 }
+
+// langItemMissingAt reports a prelude member the compiler relies on, such as the array type's
+// `filled`, as a missing lang item.
+func (r *Result) langItemMissingAt(f FileID, node syntax.NodeID, member string) {
+	name := arrayTypeKey + "." + member
+	if !r.langItemMissing[name] {
+		r.langItemMissing[name] = true
+		r.errAt(f, node, cLangItemMissing, syntax.ArrayTypeName+"."+member, "std/prelude")
+	}
+}

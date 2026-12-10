@@ -6,7 +6,10 @@ import (
 	"kigumi/internal/compiler/syntax"
 )
 
-const whyInlined = 6
+const (
+	whyVariadic = 2
+	whyInlined  = 6
+)
 
 type pendingInline struct {
 	edges    *[]EffectEdge
@@ -21,13 +24,18 @@ func (r *Result) fixedInlineOp(fn EntityID) string {
 	if fn == 0 || r.Entities[fn].Kind != EntFn || r.Entities[fn].Flags&EfStd == 0 {
 		return ""
 	}
-	owner := r.Fn(fn).Owner
-	if owner == 0 || owner != r.langItem(0, 0, "FixedArray") {
-		return ""
-	}
-	switch name := r.Entities[fn].Name; name {
-	case "len", "get", "set", "filled", "zeroed":
-		return name
+	name := r.Entities[fn].Name
+	switch owner := r.Fn(fn).Owner; {
+	case owner != 0 && owner == r.langItem(0, 0, arrayTypeKey):
+		switch name {
+		case "len", "get", "set", "filled", "of":
+			return name
+		}
+	case owner == 0 && r.Packages[r.Entities[fn].Pkg].Path == "std/array":
+		switch name {
+		case "filled", "zeroed":
+			return name
+		}
 	}
 	return ""
 }
@@ -44,6 +52,9 @@ func (r *Result) FixedInline(fn EntityID, t TypeID) bool {
 	case "zeroed":
 		elem, _, _ := r.fixedArrayShape(t)
 		return r.DirectFixed(t) && (r.Types.IsInteger(elem) || r.Types.IsFloat(elem))
+	case "of":
+		elem, n, _ := r.fixedArrayShape(t)
+		return n > 0 && r.DirectFixed(t) && r.IsCopy(elem) && !r.containsClosure(elem)
 	}
 	return false
 }
@@ -79,7 +90,7 @@ func (c *checker) settleInlineAt(bodyDone bool) {
 			continue
 		}
 		for i := p.from; i < p.to; i++ {
-			if e := &(*p.edges)[i]; inlinedEdge(e, p) {
+			if e := &(*p.edges)[i]; inlinedEdge(e, p, op) {
 				e.Why = whyInlined
 			}
 		}
@@ -87,12 +98,15 @@ func (c *checker) settleInlineAt(bodyDone bool) {
 	c.inlinePending = kept
 }
 
-func inlinedEdge(e *EffectEdge, p pendingInline) bool {
+// An inlined `[a, b, c]` builds no variadic carrier.
+func inlinedEdge(e *EffectEdge, p pendingInline, op string) bool {
 	switch {
 	case e.Kind == EdgeCall:
 		return e.Target == p.fn && e.Node == p.call
 	case e.Kind == EdgeAlloc && directCrossWhy(e.Why):
 		return e.Node == p.call || slices.Contains(p.args, e.Node)
+	case e.Kind == EdgeAlloc && e.Why == whyVariadic:
+		return op == "of" && e.Node == p.call
 	}
 	return false
 }

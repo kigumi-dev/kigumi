@@ -62,21 +62,21 @@ pub pure fn hashHMsg(r: Bytes, seed: Bytes, root: Bytes, message: Bytes, m: usiz
 }
 
 /// PRF(PK.seed, SK.seed, ADRS).
-pub pure fn hashPrf(mid: FixedArray[u32, 8], adrs: Adrs, skSeed: Bytes) -> Bytes {
+pub pure fn hashPrf(mid: [u32; 8], adrs: Adrs, skSeed: Bytes) -> Bytes {
     hashPrefixed(mid, adrs.bytes(), skSeed, n)
 }
 
 /// F(PK.seed, ADRS, M1).
-pub pure fn hashF(mid: FixedArray[u32, 8], adrs: Adrs, m1: Bytes) -> Bytes {
+pub pure fn hashF(mid: [u32; 8], adrs: Adrs, m1: Bytes) -> Bytes {
     hashPrefixed(mid, adrs.bytes(), m1, n)
 }
 
 /// H(PK.seed, ADRS, left || right).
-pub pure fn hashH(mid: FixedArray[u32, 8], adrs: Adrs, left: Bytes, right: Bytes) -> Bytes {
+pub pure fn hashH(mid: [u32; 8], adrs: Adrs, left: Bytes, right: Bytes) -> Bytes {
     hashPrefixed(mid, adrs.bytes(), left.concat(right), n)
 }
 
 /// T_len(PK.seed, ADRS, M).
-pub pure fn hashTLen(mid: FixedArray[u32, 8], adrs: Adrs, parts: Bytes) -> Bytes {
+pub pure fn hashTLen(mid: [u32; 8], adrs: Adrs, parts: Bytes) -> Bytes {
     hashPrefixed(mid, adrs.bytes(), parts, n)
 }

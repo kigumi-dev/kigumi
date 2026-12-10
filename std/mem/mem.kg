@@ -22,13 +22,13 @@ pub unsafe fn UnsafeCell[T].set(self, value: T)
 /// An Array is never shared, so no other value changes. Bytes is immutable and shared, so it has no erase: keep secrets in an owning buffer.
 pub pure noalloc fn secureErase(region: &mut Array[u8])
 
-/// Zeros every element of region like the Array form; a copy of a FixedArray owns its elements, so other copies keep theirs.
-pub pure noalloc fn secureErase[const N: usize](region: &mut FixedArray[u8, N]) {
+/// Zeros every element of region like the Array form; a copy of a `[u8; N]` owns its elements, so other copies keep theirs.
+pub pure noalloc fn secureErase[const N: usize](region: &mut [u8; N]) {
     eraseFixed(region)
 }
 
-/// The FixedArray form's runtime entry: two bodiless std overloads cannot share one dispatch key.
-pure noalloc fn eraseFixed[const N: usize](region: &mut FixedArray[u8, N])
+/// The `[u8; N]` form's runtime entry: two bodiless std overloads cannot share one dispatch key.
+pure noalloc fn eraseFixed[const N: usize](region: &mut [u8; N])
 
 /// Zeros the packed bytes of region in place like the Array form; a ByteBuffer is never shared, so no other value changes.
 pub pure noalloc fn secureErase(region: &mut ByteBuffer) {

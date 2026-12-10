@@ -30,6 +30,7 @@ var exprSchema = []kindSchema{
 	{Spread, "Spread", layL, "Dots", []slot{ch("Value", exprSet)}},
 	{NamedArg, "NamedArg", layL, "Name", []slot{ch("Value", exprSet)}},
 	{TupleLit, "TupleLit", layList, "Open", []slot{items(exprSet)}},
+	{ArrayCtor, "ArrayCtor", layL, "Open", []slot{och("Len", exprSet)}},
 	{UnitLit, "UnitLit", layLeaf, "Open", nil},
 	{Lambda, "Lambda", layLR, "Open", []slot{lst("Params", set(Param)), ch("Body", exprSet)}},
 	{Block, "Block", layList, "Open", []slot{items(stmtSet)}},

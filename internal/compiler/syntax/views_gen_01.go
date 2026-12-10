@@ -145,6 +145,12 @@ type TupleLitView struct{ ListView }
 func (v View) AsTupleLit() TupleLitView { return TupleLitView{ListView{v}} }
 func (v TupleLitView) Open() TokenRef   { return v.Tok() }
 
+type ArrayCtorView struct{ View }
+
+func (v View) AsArrayCtor() ArrayCtorView { return ArrayCtorView{v} }
+func (v ArrayCtorView) Open() TokenRef    { return v.Tok() }
+func (v ArrayCtorView) Len() ExprView     { return v.at(v.lhs()).AsExpr() }
+
 type UnitLitView struct{ View }
 
 func (v View) AsUnitLit() UnitLitView { return UnitLitView{v} }
@@ -161,11 +167,3 @@ type BlockView struct{ ListView }
 
 func (v View) AsBlock() BlockView  { return BlockView{ListView{v}} }
 func (v BlockView) Open() TokenRef { return v.Tok() }
-
-type IfView struct{ View }
-
-func (v View) AsIf() IfView      { return IfView{v} }
-func (v IfView) Kw() TokenRef    { return v.Tok() }
-func (v IfView) Cond() ExprView  { return v.at(v.rec(0)).AsExpr() }
-func (v IfView) Then() BlockView { return v.at(v.rec(1)).AsBlock() }
-func (v IfView) Else() ExprView  { return v.at(v.rec(2)).AsExpr() }

@@ -5,7 +5,7 @@ type Point = {
 }
 
 fn writeAt(i: usize) -> Int {
-    let mut fa = FixedArray.filled[Point, 2](Point { x: 1, y: 2 })
+    let mut fa = [Point { x: 1, y: 2 }; 2]
     fa[i] = Point { x: 5, y: 6 }
     fa[0].x + fa[1].y
 }

@@ -8,9 +8,18 @@ import (
 func (p *printer) typeDecl(id syntax.NodeID) {
 	p.prefix(id)
 	d := p.t.View(id).AsTypeDecl()
-	p.write("type " + d.Name().Text())
-	if g := d.Generics(); g.Valid() {
-		p.genericParams(g.ID())
+	if syntax.IsArrayHead(p.t, id) {
+		g := d.Generics()
+		p.write("type [")
+		p.typeArg(g.At(0))
+		p.write("; ")
+		p.typeArg(g.At(1))
+		p.write("]")
+	} else {
+		p.write("type " + d.Name().Text())
+		if g := d.Generics(); g.Valid() {
+			p.genericParams(g.ID())
+		}
 	}
 	if layout := d.Layout(); layout.Valid() {
 		p.write(" layout(")
@@ -66,6 +75,19 @@ func (p *printer) typ(id syntax.NodeID) {
 	p.trailingInline(id)
 }
 
+func (p *printer) typeArg(a syntax.View) {
+	switch a.Kind() {
+	case syntax.GenericParam:
+		p.genericParam(a.AsGenericParam())
+	case syntax.IntLit, syntax.BoolLit:
+		p.expr(a.ID())
+	case syntax.TypeLifetime:
+		p.write(a.Tok().Text())
+	default:
+		p.typ(a.ID())
+	}
+}
+
 func (p *printer) typNode(id syntax.NodeID) {
 	v := p.t.View(id)
 	switch v.Kind() {
@@ -78,19 +100,19 @@ func (p *printer) typNode(id syntax.NodeID) {
 				if i > 0 {
 					p.write(", ")
 				}
-				switch a.Kind() {
-				case syntax.GenericParam:
-					p.genericParam(a.AsGenericParam())
-				case syntax.IntLit, syntax.BoolLit:
-					p.expr(a.ID())
-				case syntax.TypeLifetime:
-					p.write(a.Tok().Text())
-				default:
-					p.typ(a.ID())
-				}
+				p.typeArg(a)
 			}
 			p.write("]")
 		}
+	case syntax.TypeArray:
+		a := v.AsTypeArray()
+		p.write("[")
+		if a.Elem().Valid() {
+			p.typeArg(a.Elem())
+			p.write("; ")
+			p.typeArg(a.Len())
+		}
+		p.write("]")
 	case syntax.TypeOptional:
 		p.typ(v.AsTypeOptional().Inner().ID())
 		p.write("?")

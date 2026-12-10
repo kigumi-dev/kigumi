@@ -2,6 +2,13 @@
 
 package syntax
 
+type AssignView struct{ View }
+
+func (v View) AsAssign() AssignView   { return AssignView{v} }
+func (v AssignView) Op() TokenRef     { return v.Tok() }
+func (v AssignView) Target() ExprView { return v.at(v.lhs()).AsExpr() }
+func (v AssignView) Value() ExprView  { return v.at(v.rhs()).AsExpr() }
+
 type DeferView struct{ View }
 
 func (v View) AsDefer() DeferView { return DeferView{v} }
@@ -69,5 +76,12 @@ type TypeTupleView struct{ ListView }
 
 func (v View) AsTypeTuple() TypeTupleView { return TypeTupleView{ListView{v}} }
 func (v TypeTupleView) Open() TokenRef    { return v.Tok() }
+
+type TypeArrayView struct{ View }
+
+func (v View) AsTypeArray() TypeArrayView { return TypeArrayView{v} }
+func (v TypeArrayView) Open() TokenRef    { return v.Tok() }
+func (v TypeArrayView) Elem() View        { return v.at(v.lhs()) }
+func (v TypeArrayView) Len() View         { return v.at(v.rhs()) }
 
 func (v PathView) Head() TokenRef { return v.Tok() }

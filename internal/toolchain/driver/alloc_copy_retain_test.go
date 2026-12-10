@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const retainTreeSrc = `type Tree = Leaf(v: Int) | Node(kids: FixedArray[Tree, 2])
+const retainTreeSrc = `type Tree = Leaf(v: Int) | Node(kids: [Tree; 2])
 
 fn sum(t: Tree) -> Int {
     match t {
@@ -32,7 +32,7 @@ fn build(depth: Int, base: Int) -> Tree {
     if depth == 0 {
         return Leaf(base)
     }
-    let mut kids = FixedArray.filled[Tree, 2](Leaf(0))
+    let mut kids = [Leaf(0); 2]
     kids[0] = build(depth - 1, base * 2)
     kids[1] = build(depth - 1, base * 2 + 1)
     Node(kids)

@@ -44,7 +44,7 @@ func irBody(t *testing.T, ir, sym string) string {
 
 const fixedPipelineSrc = `
 fn work(seed: Int) -> Int {
-    let mut fa = FixedArray.filled[Int, 4](seed)
+    let mut fa = [seed; 4]
     fa[1] = fa[0] + 10
     let mut sum = 0
     for x in fa {

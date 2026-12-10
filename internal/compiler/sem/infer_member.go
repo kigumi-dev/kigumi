@@ -87,7 +87,7 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 		}
 		m := members[0]
 		if c.r.Fn(m).Recv == RecvNone {
-			c.errAt(n, cMethodAsAssoc, name, c.r.Entities[node.Ent].Name, name)
+			c.errAt(n, cMethodAsAssoc, name, c.r.entityName(node.Ent), name)
 			return TyPoison
 		}
 		return c.methodValue(n, base, recv, m, viaRef)

@@ -31,7 +31,7 @@ type Pt = {
 
 type Tag = A | B(v: Int) | C(nm: Nm)
 
-type Tree = Leaf(v: Int) | Node(kids: FixedArray[Tree, 2])
+type Tree = Leaf(v: Int) | Node(kids: [Tree; 2])
 
 fn mk() -> Nm { Nm { name: "a", n: 1 } }
 noalloc fn take(n: Nm) -> Int { n.n }
@@ -110,12 +110,12 @@ type noallocProbe struct {
 var noallocProbes = []noallocProbe{
 	{"noalloc fn p0(n: Nm) -> Int { let mut m = n\n m.n = 4\n n.n }", "E1700"},
 	{"noalloc fn p1(a: &Array[Nm]) -> Int { if a.get(0) is Some(v) { v.n } else { 0 } }", "E1700"},
-	{"noalloc fn p2(xs: FixedArray[Nm, 2]) -> Int { let mut t = 0\n for x in xs { t = t + x.n }\n t }", ""},
+	{"noalloc fn p2(xs: [Nm; 2]) -> Int { let mut t = 0\n for x in xs { t = t + x.n }\n t }", ""},
 	{"noalloc fn p3(w: &mut W, q: Nm) -> Int { w.nm = q\n q.n }", "E1700"},
 	{"noalloc fn p4(n: Nm) -> Int { take(n) + take(n) }", ""},
 	{"noalloc fn p5(n: Nm) -> Int { let w = W { nm: n, k: 1 }\n w.k + n.n }", "E961"},
-	{"noalloc fn p6(n: Nm, xs: &mut FixedArray[Nm, 2]) -> Int { xs[0] = n\n xs[1] = n\n 0 }", "E1700"},
-	{"noalloc fn p7(xs: &FixedArray[Nm, 2]) -> Int { let t = xs[0]\n t.n }", ""},
+	{"noalloc fn p6(n: Nm, xs: &mut [Nm; 2]) -> Int { xs[0] = n\n xs[1] = n\n 0 }", "E1700"},
+	{"noalloc fn p7(xs: &[Nm; 2]) -> Int { let t = xs[0]\n t.n }", ""},
 	{"noalloc fn p8(w: &W) -> Int { let a = w.nm\n let b = w.nm\n a.n + b.n }", ""},
 	{"noalloc fn p9(w: &W) -> Int { take(w.nm) }", ""},
 	{"noalloc fn p10(w: W) -> Int { takeW(w) + takeW(w) }", ""},
@@ -135,7 +135,10 @@ var noallocProbes = []noallocProbe{
 	{"noalloc fn p24(xs: &Array[Nm]) -> Int { if xs.first() is Some(v) { v.n } else { 0 } }", "E1700"},
 	{"noalloc fn p25(n: Nm) -> Int { let mut t = 0\n let mut i = 0\n for i < 3 { t = t + take(n)\n i = i + 1 }\n t }", ""},
 	{"noalloc fn p26(a: Nm) -> Int { let r = if a.n > 0 { a } else { mk() }\n r.n }", "E907"},
-	{"noalloc fn s0(xs: &mut FixedArray[Pt, 2]) { let t = xs[0]\n xs[0] = xs[1]\n xs[1] = t }", "E1610"},
+	{"noalloc fn a0(n: Int) -> Int { let xs = [n, 2, 3]\n let z: [u8; 16] = [0; 16]\n xs[0] + xs[2] + takeP(Pt { x: z[15].toInt(), y: 0 }) }", ""},
+	{"noalloc fn a1(p: Pt) -> Int { let ps = [p, Pt { x: 1, y: 2 }]\n takeP(ps[1]) }", ""},
+	{"noalloc fn a2(n: Nm) -> Int { let xs = [n, n]\n take(xs[0]) }", "E907"},
+	{"noalloc fn s0(xs: &mut [Pt; 2]) { let t = xs[0]\n xs[0] = xs[1]\n xs[1] = t }", "E1610"},
 	{"noalloc fn s1(b: &Bytes, sub: Bytes) -> Bool { b.startsWith(sub) }", ""},
 	{"noalloc fn s2(b: &Bytes, sub: Bytes) -> Bool { b.endsWith(sub) }", ""},
 	{"noalloc fn s3(b: Bytes, c: Bytes) -> usize { b.len() + c.len() }", ""},

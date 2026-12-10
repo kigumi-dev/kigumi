@@ -58,6 +58,8 @@ const (
 	TypePtr
 	TypeRef
 	TypeTuple
+	// TypeArray is `[T; N]`; as a receiver or type head its parts are GenericParams, and `[]` has none.
+	TypeArray
 	Path
 
 	kindEnd
@@ -71,5 +73,5 @@ var declKindNames = [...]string{
 	"UnsafeGuarantee", "UGRule", "UGRequirement", "Visibility",
 	"Let", "ExprStmt", "Assign", "Defer", "DeferFail",
 	"List",
-	"TypePath", "TypeLifetime", "TypeOptional", "TypeResult", "TypeFn", "TypePtr", "TypeRef", "TypeTuple", "Path",
+	"TypePath", "TypeLifetime", "TypeOptional", "TypeResult", "TypeFn", "TypePtr", "TypeRef", "TypeTuple", "TypeArray", "Path",
 }

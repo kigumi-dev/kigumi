@@ -17,7 +17,7 @@ type Inner = {
 
 type Outer = {
     pub mut inner Inner
-    pub mut items FixedArray[Counter, 2]
+    pub mut items [Counter; 2]
     pub mut log Array[Counter]
 }
 
@@ -140,7 +140,7 @@ fn main() -> Void! {
     s.fill(4)
     print "${debug(s)}"
 
-    let mut o = Outer { inner: Inner { c: Counter { n: 0 }, tag: 7 }, items: FixedArray.filled(Counter { n: 1 }), log: Array.of(Counter { n: 9 }) }
+    let mut o = Outer { inner: Inner { c: Counter { n: 0 }, tag: 7 }, items: [Counter { n: 1 }; 2], log: Array.of(Counter { n: 9 }) }
     print "${bumpTwice(&mut o)} ${o.inner.c.n} ${o.items[1].n} ${o.items[0].n} ${o.log[0].n}"
     print "${viaArgs(Counter { n: 4 })} ${viaClosure()}"
 

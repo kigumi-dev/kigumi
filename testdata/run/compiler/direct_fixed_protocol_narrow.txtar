@@ -1,19 +1,19 @@
 -- src --
-// Narrow integer, Bool, Char and Float elements fold the way FixedArray's own hash and equals do, NaN and -0.0 included.
+// Narrow integer, Bool, Char and Float elements fold the way the array's own hash and equals do, NaN and -0.0 included.
 type Narrow = {
-    pub f FixedArray[Float, 2]
-    pub c FixedArray[Char, 2]
-    pub b FixedArray[Bool, 3]
-    pub u FixedArray[u8, 3]
-    pub w FixedArray[u64, 2]
+    pub f [Float; 2]
+    pub c [Char; 2]
+    pub b [Bool; 3]
+    pub u [u8; 3]
+    pub w [u64; 2]
 }
 
 fn make(x: Float, flag: Bool) -> Narrow {
-    let mut f = FixedArray.filled[Float, 2](1.5)
+    let mut f = [1.5; 2]
     f[1] = x
-    let mut b = FixedArray.filled[Bool, 3](false)
+    let mut b = [false; 3]
     b[2] = flag
-    Narrow { f: f, c: FixedArray.filled[Char, 2]('é'), b: b, u: FixedArray.filled[u8, 3](255), w: FixedArray.filled[u64, 2](18446744073709551615) }
+    Narrow { f: f, c: ['é'; 2], b: b, u: [255; 3], w: [18446744073709551615; 2] }
 }
 
 fn manual(n: &Narrow) -> u64 {

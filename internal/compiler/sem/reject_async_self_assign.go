@@ -16,7 +16,7 @@ func (c *checker) rejectAsyncSelfAssign(lhs syntax.NodeID) {
 	if owner == 0 || c.r.Entities[owner].Kind != EntFn || c.r.Fn(owner).Declared&EffAsync == 0 {
 		return
 	}
-	c.errAt(lhs, cAsyncSelfAssign, c.r.Entities[owner].Name)
+	c.errAt(lhs, cAsyncSelfAssign, c.r.entityName(owner))
 }
 
 // A call that may replace self from an async `mut self` body loses the write for the same reason.

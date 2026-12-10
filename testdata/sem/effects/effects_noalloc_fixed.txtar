@@ -1,15 +1,15 @@
 -- lib/fixed.kg --
 // An inline array's set is an index store, so it allocates nothing.
 noalloc fn setInPlace(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
-    let mut a = FixedArray.filled[Int, 8](n)
+    let mut a = [n; 8]
     let ok = a.set(3, 1)
     if ok { a[3] } else { 0 }
 }
 
 // A capture written later makes the local a cell, so set stays a call.
 noalloc fn setThroughCell(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
-    let mut a = FixedArray.filled[Int, 8](n)
-    let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+    let mut a = [n; 8]
+    let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it
     let bump = () => { a[0] = 5 } //~ ERROR constructing `closure fn() -> Void` allocates
     bump()
     a[3]
@@ -17,25 +17,25 @@ noalloc fn setThroughCell(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
 
 // Past a page the array is boxed, so building it is a call that allocates.
 noalloc fn boxedFill(n: u8) -> u8 { //~ WARNING `noalloc` is deprecated
-    let a = FixedArray.filled[u8, 8192](n) //~ ERROR `filled` is not `noalloc`
+    let a = [n; 8192] //~ ERROR `[n; 8192]` is not `noalloc`
     a[1]
 }
 
 // at and withMut lend the callback a boxed element, so they allocate even for a scalar element.
 noalloc fn atBoxes(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
-    let a = FixedArray.filled[Int, 8](n)
-    a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+    let a = [n; 8]
+    a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
 }
 
 noalloc fn withMutBoxes(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
-    let mut a = FixedArray.filled[Int, 8](n)
-    let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+    let mut a = [n; 8]
+    let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
     a[3]
 }
 
 // The ops stay fine in a function that does not claim noalloc.
 fn atBoxesFreely(n: Int) -> Int {
-    let a = FixedArray.filled[Int, 8](n)
+    let a = [n; 8]
     a.at(3, (x: &Int) => x + 1) || 0
 }
 
@@ -57,13 +57,13 @@ warning[W900]: `noalloc` is deprecated
 error[E907]: `set` is not `noalloc`
   --> lib/fixed.kg:11:14
    |
-11 |     let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+11 |     let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it
    |              ^^^^^^^^^^
 
-error[E1610]: handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+error[E1610]: handing `[Int; 8]` to a slot that holds a reference allocates a box for it
   --> lib/fixed.kg:11:14
    |
-11 |     let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+11 |     let ok = a.set(3, 1) //~ ERROR `set` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it
    |              ^^^^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
 
@@ -80,11 +80,11 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E907]: `filled` is not `noalloc`
+error[E907]: `[n; 8192]` is not `noalloc`
   --> lib/fixed.kg:19:13
    |
-19 |     let a = FixedArray.filled[u8, 8192](n) //~ ERROR `filled` is not `noalloc`
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+19 |     let a = [n; 8192] //~ ERROR `[n; 8192]` is not `noalloc`
+   |             ^^^^^^^^
 
 warning[W900]: `noalloc` is deprecated
   --> lib/fixed.kg:24:1
@@ -96,20 +96,20 @@ warning[W900]: `noalloc` is deprecated
 error[E907]: `at` is not `noalloc`
   --> lib/fixed.kg:26:5
    |
-26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[E1610]: handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+error[E1610]: handing `[Int; 8]` to a slot that holds a reference allocates a box for it
   --> lib/fixed.kg:26:5
    |
-26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
 
 error[E422]: closure is not `noalloc` (allocates)
   --> lib/fixed.kg:26:13
    |
-26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+26 |     a.at(3, (x: &Int) => x + 1) || 0 //~ ERROR `at` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |             ^^^^^^^^^^^^^^^^^^
 
 warning[W900]: `noalloc` is deprecated
@@ -122,19 +122,19 @@ warning[W900]: `noalloc` is deprecated
 error[E907]: `withMut` is not `noalloc`
   --> lib/fixed.kg:31:13
    |
-31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[E1610]: handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it
+error[E1610]: handing `[Int; 8]` to a slot that holds a reference allocates a box for it
   --> lib/fixed.kg:31:13
    |
-31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: keep it in a value of its own, or drop the declaration
 
 error[E422]: closure is not `noalloc` (allocates)
   --> lib/fixed.kg:31:26
    |
-31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `FixedArray[Int, 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
+31 |     let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 }) //~ ERROR `withMut` is not `noalloc` //~ ERROR handing `[Int; 8]` to a slot that holds a reference allocates a box for it //~ ERROR closure is not `noalloc` (allocates)
    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

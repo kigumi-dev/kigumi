@@ -1,0 +1,173 @@
+-- lib/keep.kg --
+import {Shared} from std/alloc
+
+pub type V['a] = { pub s &'a String }
+pub type Sink['a] = { pub mut items &'a mut Array[V['a]] }
+
+fn keep['a](x: &'a String, k: Sink['a]) { k.items.push(V { s: x }) }
+fn nop['a](x: &'a String, k: Sink['a]) { }
+
+pub fn inLiteral['a](k: Sink['a]) {
+    let fs = [nop, keep]
+    let loc = "local-${40 + 2}"
+    fs[0](&loc, k)
+}
+
+async fn mut1(a: &mut Array[String]) -> usize {
+    a.push("b")
+    a.len()
+}
+fn nopIn(s: Shared[Future[usize]?], f: Future[usize]) { }
+fn keepIn(s: Shared[Future[usize]?], f: Future[usize]) { s.set(Some(f)) }
+
+pub fn keepsFuture(sh: Shared[Future[usize]?]) {
+    let mut z = Array.of("a")
+    let fs = [nopIn, keepIn]
+    fs[1](sh, mut1(&mut z))
+}
+
+pub fn quietLiteral(sh: Shared[Future[usize]?]) {
+    let mut z = Array.of("a")
+    let fs = [nopIn, nopIn]
+    fs[1](sh, mut1(&mut z))
+}
+-- expect --
+fn lib.keep(%x: &String, %k: Sink['a]) -> Void {
+  b0:
+    %t2 = field 0(%k)
+    %t3 = borrow 1(%t2)
+    %t4 = share retain(%t3)
+    %t5 = newcell(%t4)
+    %t6 = copy(%x)
+    %t7 = record lib.V(%t6)
+    %t8 = call std/array.Array.push(%t5, %t7)
+    %t9 = celltake(%t5)
+    drop(%t5)
+    drop(%t9)
+    drop(%k)
+    return %t8
+}
+fn lib.nop(%x: &String, %k: Sink['a]) -> Void {
+  b0:
+    %t2 = unit
+    drop(%k)
+    return %t2
+}
+fn lib.inLiteral(%k: Sink['a]) -> Void {
+  b0:
+    %t1 = fnitem lib.nop
+    %t2 = fnitem lib.keep
+    %t3 = array(%t1, %t2)
+    %t4 = const 2: usize
+    %t5 = call std/prelude.FixedArray.of(%t3, %t4)
+    %fs = copy(%t5)
+    %t8 = const 42: Int
+    %t7 = interp "local-\x00"(%t8)
+    %loc = copy(%t7)
+    %t10 = const 0: usize
+    %t11 = index(%fs, %t10)
+    %t12 = borrow 0(%loc)
+    %t13 = move(%k)
+    %t14 = callv(%t11, %t12, %t13)
+    drop(%loc)
+    drop(%fs)
+    nop
+    return %t14
+}
+async fn lib.mut1(%a: &mut Array[String]) -> usize {
+  b0:
+    %t1 = borrow 1(%a)
+    %t2 = share retain(%t1)
+    %t3 = newcell(%t2)
+    %t4 = const "b": String
+    %t5 = call std/array.Array.push(%t3, %t4)
+    %t6 = celltake(%t3)
+    drop(%t3)
+    drop(%t6)
+    drop(%t5)
+    %t7 = call std/array.Array.len(%a)
+    %t8 = builtin task.close
+    return %t7
+}
+fn lib.nopIn(%s: Shared[Future[usize]?], %f: Future[usize]) -> Void {
+  b0:
+    %t2 = unit
+    drop(%f)
+    drop(%s)
+    return %t2
+}
+fn lib.keepIn(%s: Shared[Future[usize]?], %f: Future[usize]) -> Void {
+  b0:
+    %t2 = move(%f)
+    %t3 = variant Option.Some(%t2)
+    %t4 = call std/alloc.Shared.set(%s, %t3)
+    nop
+    drop(%s)
+    return %t4
+}
+fn lib.keepsFuture(%sh: Shared[Future[usize]?]) -> Void {
+  b0:
+    %t1 = const "a": String
+    %t2 = array(%t1)
+    %t3 = call std/array.Array.of(%t2)
+    %z = copy(%t3)
+    %t5 = fnitem lib.nopIn
+    %t6 = fnitem lib.keepIn
+    %t7 = array(%t5, %t6)
+    %t8 = const 2: usize
+    %t9 = call std/prelude.FixedArray.of(%t7, %t8)
+    %fs = copy(%t9)
+    %t11 = const 1: usize
+    %t12 = index(%fs, %t11)
+    %t13 = move(%sh)
+    %t14 = borrow 1(%z)
+    %t15 = fnitem lib.mut1 async
+    %t16 = future(%t15, %t14)
+    %t17 = callv(%t12, %t13, %t16)
+    drop(%fs)
+    drop(%z)
+    nop
+    return %t17
+}
+fn lib.quietLiteral(%sh: Shared[Future[usize]?]) -> Void {
+  b0:
+    %t1 = const "a": String
+    %t2 = array(%t1)
+    %t3 = call std/array.Array.of(%t2)
+    %z = copy(%t3)
+    %t5 = fnitem lib.nopIn
+    %t6 = fnitem lib.nopIn
+    %t7 = array(%t5, %t6)
+    %t8 = const 2: usize
+    %t9 = call std/prelude.FixedArray.of(%t7, %t8)
+    %fs = copy(%t9)
+    %t11 = const 1: usize
+    %t12 = index(%fs, %t11)
+    %t13 = move(%sh)
+    %t14 = borrow 1(%z)
+    %t15 = fnitem lib.mut1 async
+    %t16 = future(%t15, %t14)
+    %t17 = callv(%t12, %t13, %t16)
+    drop(%fs)
+    drop(%z)
+    nop
+    return %t17
+}
+error[E2159]: a borrow cannot be stored into `k` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
+  --> lib/keep.kg:12:5
+   |
+12 |     fs[0](&loc, k)
+   |     ^^^^^^^^^^^^^
+
+error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
+  --> lib/keep.kg:25:5
+   |
+25 |     fs[1](sh, mut1(&mut z))
+   |     ^^^^^^^^^^^^^^^^^^^^^
+   = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
+note: `z` is borrowed here
+  --> lib/keep.kg:25:20
+   |
+25 |     fs[1](sh, mut1(&mut z))
+   |                    ^^^^^^
+

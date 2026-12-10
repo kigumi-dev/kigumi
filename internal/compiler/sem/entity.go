@@ -158,9 +158,13 @@ func (r *Result) poisoned(id EntityID) bool {
 	return id == 0 || r.Entities[id].Flags&EfPoison != 0
 }
 
+// entityName is the name diagnostics print; the array type has no identifier, so it reads `[T; N]`.
 func (r *Result) entityName(id EntityID) string {
 	if id == 0 {
 		return "?"
+	}
+	if id == r.langItems[arrayTypeKey] {
+		return syntax.ArrayTypeName
 	}
 	return r.Entities[id].Name
 }

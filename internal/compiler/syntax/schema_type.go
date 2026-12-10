@@ -9,5 +9,6 @@ var typeSchema = []kindSchema{
 	{TypePtr, "TypePtr", layFlagR, "Op", []slot{num("Flags"), ch("Pointee", typeSet)}},
 	{TypeRef, "TypeRef", layFlagR, "Op", []slot{num("Flags"), ch("Pointee", typeSet)}},
 	{TypeTuple, "TypeTuple", layList, "Open", []slot{items(typeSet)}},
+	{TypeArray, "TypeArray", layLR, "Open", []slot{och("Elem", typeSet.or(set(GenericParam))), och("Len", typeSet.or(set(GenericParam)))}},
 	{Path, "Path", layPath, "Head", []slot{toks()}},
 }

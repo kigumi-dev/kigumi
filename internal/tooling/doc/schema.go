@@ -100,14 +100,14 @@ func declaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID) (Declaration,
 		return Declaration{}, false
 	}
 	e := res.Entity(ent)
-	decl := Declaration{Name: e.Name, Signature: syntax.DeclHead(t, d), Doc: syntax.DocText(t, d), Attributes: []Attribute{}}
+	decl := Declaration{Name: res.DisplayName(ent), Signature: syntax.DeclHead(t, d), Doc: syntax.DocText(t, d), Attributes: []Attribute{}}
 	switch e.Kind {
 	case sem.EntFn:
 		info := res.Fn(ent)
 		decl.Kind = "fn"
 		if info.Owner != 0 {
 			decl.Kind = "method"
-			decl.Name = res.Entity(info.Owner).Name + "." + e.Name
+			decl.Name = res.DisplayName(info.Owner) + "." + e.Name
 		}
 		decl.Attributes, decl.UnresolvedAttributes = attributes(t, info.Metadata)
 		for _, p := range info.Params {

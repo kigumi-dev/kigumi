@@ -1,6 +1,6 @@
 // XMSS (FIPS 205 §6) over WOTS+.
 /// xmss_xmssNode(SK.seed, i, z, PK.seed, ADRS) (FIPS 205 Algorithm 9).
-pub pure fn xmssNode(p: Params, skSeed: Bytes, i: usize, z: usize, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn xmssNode(p: Params, skSeed: Bytes, i: usize, z: usize, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     if z == 0 {
         let mut a = adrsIn.copy()
         a.setTypeAndClear(wotsHash)
@@ -17,7 +17,7 @@ pub pure fn xmssNode(p: Params, skSeed: Bytes, i: usize, z: usize, mid: FixedArr
 }
 
 /// xmss_sign(M, SK.seed, idx, PK.seed, ADRS) (FIPS 205 Algorithm 10).
-pub pure fn xmssSign(p: Params, message: Bytes, skSeed: Bytes, idx: usize, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn xmssSign(p: Params, message: Bytes, skSeed: Bytes, idx: usize, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let mut a = adrsIn.copy()
     a.setTypeAndClear(wotsHash)
     a.setKeyPairAddress(narrowU32(idx))
@@ -33,7 +33,7 @@ pub pure fn xmssSign(p: Params, message: Bytes, skSeed: Bytes, idx: usize, mid: 
 }
 
 /// xmss_xmssPkFromSig(idx, SIG_XMSS, M, PK.seed, ADRS) (FIPS 205 Algorithm 11).
-pub pure fn xmssPkFromSig(p: Params, idx: usize, sig: Bytes, message: Bytes, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn xmssPkFromSig(p: Params, idx: usize, sig: Bytes, message: Bytes, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let wotsLen = len * n
     let mut a = adrsIn.copy()
     a.setTypeAndClear(wotsHash)

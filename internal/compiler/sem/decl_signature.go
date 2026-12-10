@@ -104,9 +104,20 @@ func (r *Result) declareFn(id EntityID) {
 		r.errAt(f, r.Entities[info.SelfParam].Node, cSelfOutsideMember)
 		info.Recv = RecvNone
 	}
-	if info.Owner != 0 && info.SelfParam != 0 && !t.View(s.Recv).AsTypePath().Args().Valid() && len(r.typeDecl(info.Owner).Params) > 0 {
-		owner := r.Entities[info.Owner].Name
-		r.errAt(f, s.Recv, cRecvGenericBinder, owner, owner, r.paramNames(r.typeDecl(info.Owner).Params), e.Name)
+	if info.Owner != 0 && info.SelfParam != 0 && !recvHasBinders(t, s.Recv) && len(r.typeDecl(info.Owner).Params) > 0 {
+		owner := r.entityName(info.Owner)
+		if t.Kind(s.Recv) == syntax.TypeArray {
+			r.errAt(f, s.Recv, cRecvBinderMismatch, r.binderText(info.Owner), owner)
+		} else {
+			r.errAt(f, s.Recv, cRecvGenericBinder, owner, owner, r.paramNames(r.typeDecl(info.Owner).Params), e.Name)
+		}
 	}
 	r.declareDefaults(id)
+}
+
+func recvHasBinders(t *syntax.Tree, recv syntax.NodeID) bool {
+	if t.Kind(recv) == syntax.TypeArray {
+		return t.View(recv).AsTypeArray().Elem().Valid()
+	}
+	return t.View(recv).AsTypePath().Args().Valid()
 }

@@ -15,7 +15,7 @@ fn width[const N: usize]() -> usize { N }
 
 fn use() -> usize {
     let w = width[a.KU]()
-    let arr = FixedArray.filled[i32, a.KU](0)
+    let arr: [i32; a.KU] = [0; a.KU]
     w + arr.len()
 }
 -- expect --

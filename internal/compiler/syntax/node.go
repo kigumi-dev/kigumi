@@ -31,6 +31,8 @@ const (
 	Spread
 	NamedArg
 	TupleLit
+	// ArrayCtor is the callee of an array literal call: `[a, b]` passes the items, `[v; N]` passes v and keeps N.
+	ArrayCtor
 	UnitLit
 	Lambda
 	Block
@@ -149,7 +151,7 @@ var exprKindNames = [...]string{
 	BracketExpr: "Bracket", MemberExpr: "Member", OptMemberExpr: "OptMember",
 	TryExpr: "Try", RecordLit: "RecordLit", FieldInit: "FieldInit", Spread: "Spread",
 	NamedArg: "NamedArg",
-	TupleLit: "TupleLit", UnitLit: "UnitLit",
+	TupleLit: "TupleLit", ArrayCtor: "ArrayCtor", UnitLit: "UnitLit",
 	Lambda: "Lambda", Block: "Block", IfExpr: "If", IfLetExpr: "IfLet",
 	MatchExpr: "Match", MatchArm: "Arm", ForExpr: "For", ReturnExpr: "Return",
 	FailExpr: "Fail", BreakExpr: "Break", ContinueExpr: "Continue", AwaitExpr: "Await",
@@ -178,7 +180,7 @@ func (k NodeKind) String() string {
 
 func (k NodeKind) IsPattern() bool { return k >= PatWildcard && k <= PatRange }
 
-func (k NodeKind) IsType() bool { return (k >= TypePath && k <= TypeTuple) || k == Paren }
+func (k NodeKind) IsType() bool { return (k >= TypePath && k <= TypeArray) || k == Paren }
 
 // Valid reports whether k is a node kind the parser or checker can produce.
 func (k NodeKind) Valid() bool { return k < kindEnd }

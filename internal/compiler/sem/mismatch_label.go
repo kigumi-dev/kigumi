@@ -82,11 +82,16 @@ func (r *Result) writeTypeQualifyingLifetimes(w *typeWriter, t TypeID, qualify m
 	if n.Kind == KNamed || n.Kind == KIface {
 		if _, ok := tt.IsOption(t); !ok {
 			if _, _, ok := tt.IsResult(t); !ok && len(n.Args) > 0 {
-				w.write(r.entityName(n.Ent))
+				sep := ", "
+				if n.Ent == r.langItems[arrayTypeKey] {
+					sep = "; "
+				} else {
+					w.write(r.entityName(n.Ent))
+				}
 				w.write("[")
 				for i, a := range n.Args {
 					if i > 0 {
-						w.write(", ")
+						w.write(sep)
 					}
 					r.writeTypeQualifyingLifetimes(w, a, qualify)
 				}

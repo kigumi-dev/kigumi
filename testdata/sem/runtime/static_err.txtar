@@ -41,7 +41,7 @@ type Res = resource {
 
 static badType: Res = Res { id: 1 } //~ ERROR `Res` cannot be a static's type //~ ERROR this expression is not a compile-time constant
 
-static vectorTable: FixedArray[u32, 4] = FixedArray.filled[u32, 4](0) //~ ERROR `FixedArray[u32, 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
+static vectorTable: [u32; 4] = [0; 4] //~ ERROR `[u32; 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
 
 extern(C) {
     static importedWithInit: u32 = 1 //~ ERROR an `extern` static cannot have an initializer
@@ -130,18 +130,18 @@ error[E238]: this expression is not a compile-time constant
 41 | static badType: Res = Res { id: 1 } //~ ERROR `Res` cannot be a static's type //~ ERROR this expression is not a compile-time constant
    |                       ^^^^^^^^^^^
 
-error[E1192]: `FixedArray[u32, 4]` cannot be a static's type
+error[E1192]: `[u32; 4]` cannot be a static's type
   --> app/t/t.kg:43:21
    |
-43 | static vectorTable: FixedArray[u32, 4] = FixedArray.filled[u32, 4](0) //~ ERROR `FixedArray[u32, 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
-   |                     ^^^^^^^^^^^^^^^^^
+43 | static vectorTable: [u32; 4] = [0; 4] //~ ERROR `[u32; 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
+   |                     ^^^^^^^
    = help: a static must be an allocation-free, drop-free `Copy` value; move the resource or owning value behind an explicit accessor instead
 
 error[E238]: this expression is not a compile-time constant
-  --> app/t/t.kg:43:42
+  --> app/t/t.kg:43:32
    |
-43 | static vectorTable: FixedArray[u32, 4] = FixedArray.filled[u32, 4](0) //~ ERROR `FixedArray[u32, 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
-   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+43 | static vectorTable: [u32; 4] = [0; 4] //~ ERROR `[u32; 4]` cannot be a static's type //~ ERROR this expression is not a compile-time constant
+   |                                ^^^^^
 
 error[E1191]: an `extern` static cannot have an initializer
   --> app/t/t.kg:46:36

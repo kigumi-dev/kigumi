@@ -9,8 +9,8 @@ fn try1(i: In) -> Result[In, Int] {
     if i.a > 0 { Ok(In { a: i.a + 1, b: i.b }) } else { Err(i.b) }
 }
 
-fn trio(n: Int) -> Result[FixedArray[Int, 3], Int] {
-    if n > 0 { Ok(FixedArray.filled[Int, 3](n)) } else { Err(n) }
+fn trio(n: Int) -> Result[[Int; 3], Int] {
+    if n > 0 { Ok([n; 3]) } else { Err(n) }
 }
 
 fn chain(i: In) -> Result[Int, Int] {

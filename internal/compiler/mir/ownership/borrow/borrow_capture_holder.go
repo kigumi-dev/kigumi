@@ -5,6 +5,7 @@ import (
 
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
+	"kigumi/internal/compiler/syntax"
 )
 
 func (c *borrowCheck) checkPayloadBorrows(in midir.Inst) {
@@ -22,6 +23,9 @@ func (c *borrowCheck) checkPayloadBorrows(in midir.Inst) {
 // declared name, so it names the array's own type instead.
 func (c *borrowCheck) checkElementBorrows(in midir.Inst) {
 	t := c.p.R.TypeString(c.f.Locals[in.Dst].Type)
+	if lit, ok := c.literalText(in.Node); ok {
+		t = lit
+	}
 	for i, a := range in.Args {
 		if _, ok := c.holders[a]; !ok {
 			continue
@@ -51,4 +55,12 @@ func payloadName(vi *sem.VariantInfo, i int) string {
 		return "`" + vi.Names[i] + "`"
 	}
 	return fmt.Sprintf("payload %d", i)
+}
+
+// literalText is the source of the array literal at n, which the user wrote in place of the call MIR lowered it to.
+func (c *borrowCheck) literalText(n syntax.NodeID) (string, bool) {
+	if c.f.File == 0 || n == 0 {
+		return "", false
+	}
+	return syntax.ArrayLiteralText(c.p.R.Tree(c.f.File), n)
 }

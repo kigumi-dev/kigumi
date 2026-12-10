@@ -1,4 +1,6 @@
 -- src --
+import array from std/array
+
 type Handle = resource {
     pub id i32
 }
@@ -10,13 +12,13 @@ fn Handle.drop(move self) {
 let mut ok = Array.empty[Handle]()
 ok.push(Handle { id: 1 })
 ok.push(Handle { id: 2 })
-let fa = FixedArray.fromArrayMove[Handle, 2](ok).unwrap()
+let fa = array.fromArrayMove[Handle, 2](ok).unwrap()
 print "at0 ${fa.at(0, (h: &Handle) => h.id) || 0}"
 print "len ${fa.len()}"
 
 let mut bad = Array.empty[Handle]()
 bad.push(Handle { id: 9 })
-let none = FixedArray.fromArrayMove[Handle, 2](bad)
+let none = array.fromArrayMove[Handle, 2](bad)
 print "mismatch is none: ${none is None}"
 -- stdout --
 at0 1

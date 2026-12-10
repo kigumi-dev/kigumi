@@ -113,6 +113,8 @@ func (c *checker) unresolved(n syntax.NodeID, name string) TypeID {
 		d = d.WithNote(c.loc(n), "`"+name+"` exists only in the entry file")
 	case name == "null" || name == "NULL":
 		d = d.WithHelp("there is no null; the absent value is `None` of an `Option`, as in `let x: Int? = None`")
+	case name == legacyArrayName:
+		d = d.WithHelp(legacyArrayHelp)
 	default:
 		if hint := c.scriptLocalHint(name); hint != "" {
 			d = d.WithNote(c.loc(n), hint)

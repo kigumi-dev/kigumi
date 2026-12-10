@@ -96,7 +96,7 @@ func (f *facts) collect(t *syntax.Tree) error {
 		full := name.Text()
 		if t.Kind(d) == syntax.FnDecl {
 			if recv := t.View(d).AsFnDecl().Recv(); recv.Valid() {
-				if owner := recv.Path().Join("."); owner != "" {
+				if owner := syntax.RecvOwner(recv); owner != "" {
 					full = owner + "." + full
 				}
 			}

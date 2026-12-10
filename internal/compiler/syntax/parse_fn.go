@@ -34,10 +34,14 @@ func (p *parser) fnDecl(pf prefix) NodeID {
 	})
 }
 
-// fnName parses `name`, `Type.name`, `Type[T].name` or `Type.+^`. A `[` after
+// fnName parses `name`, `Type.name`, `Type[T].name`, `[T; N].name` or `Type.+^`. A `[` after
 // the first identifier is a receiver binder only if `.` follows the `]`,
 // disambiguating it from the method's own type parameters: `fn Array[T].map[U](...)`.
 func (p *parser) fnName() (recv NodeID, name uint32) {
+	if p.at(token.LBracket) {
+		open, elem, n := p.arrayHead(true)
+		return p.node2(TypeArray, open, elem, n), p.methodName()
+	}
 	first := p.expect(token.Ident)
 	if p.at(token.LBracket) && p.bracketFollowedByDot() {
 		// Receiver binders may carry method-level bounds: `Array[T: Eq].contains`.
@@ -47,17 +51,21 @@ func (p *parser) fnName() (recv NodeID, name uint32) {
 	} else {
 		return 0, first
 	}
+	return recv, p.methodName()
+}
+
+func (p *parser) methodName() uint32 {
 	p.expect(token.Dot)
 	if p.at(token.Ident) {
-		return recv, p.advance()
+		return p.advance()
 	}
 	if isOperatorToken(p.tok().Kind) {
 		name := p.advance()
 		p.rejectStarContinuation(name)
-		return recv, name
+		return name
 	}
 	p.errorf("expected method name or operator after `.`, found %s", p.describe())
-	return recv, p.pos
+	return p.pos
 }
 
 func (p *parser) singlePath(tok uint32) NodeID {
@@ -106,27 +114,27 @@ func (p *parser) genericParams() NodeID {
 			items = append(items, p.nodeFlag(GenericParam, p.advance(), FlagLifetime, 0))
 			return
 		}
-		if p.at(token.KwConst) {
-			p.advance()
-			name := p.expect(token.Ident)
-			p.expect(token.Colon)
-			items = append(items, p.nodeFlag(GenericParam, name, FlagConst, p.typ()))
-			return
-		}
-		name := p.expect(token.Ident)
-		var bounds NodeID
-		if p.eat(token.Colon) {
-			var types []NodeID
-			types = append(types, p.typ())
-			for p.at(token.Plus) {
-				p.advance()
-				types = append(types, p.typ())
-			}
-			bounds = p.tree.addList(List, name, types)
-		}
-		items = append(items, p.nodeFlag(GenericParam, name, 0, bounds))
+		items = append(items, p.genericParam())
 	})
 	return p.tree.addList(List, tok, items)
+}
+
+// genericParam parses `T`, `T: A + B` or `const N: usize`.
+func (p *parser) genericParam() NodeID {
+	if p.eat(token.KwConst) {
+		name := p.expect(token.Ident)
+		p.expect(token.Colon)
+		return p.nodeFlag(GenericParam, name, FlagConst, p.typ())
+	}
+	name := p.expect(token.Ident)
+	if !p.eat(token.Colon) {
+		return p.nodeFlag(GenericParam, name, 0, 0)
+	}
+	types := []NodeID{p.typ()}
+	for p.eat(token.Plus) {
+		types = append(types, p.typ())
+	}
+	return p.nodeFlag(GenericParam, name, 0, p.tree.addList(List, name, types))
 }
 
 func (p *parser) params() NodeID {

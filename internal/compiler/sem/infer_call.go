@@ -173,7 +173,7 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 			c.noteLentArg(a, entAt(declParams, pi), param, tt.escMarked(sn.Var, pi))
 			from := len(*c.edges)
 			c.markReborrowArg(a, param, entAt(declParams, pi), async)
-			c.checkArg(a, param, entAt(declParams, pi), async, callResult{sn.Elem, want})
+			c.checkArg(a, param, entAt(declParams, pi), async, callResult{sn.Elem, want, n})
 			c.rejectScalarCopyArg(a, param)
 			c.crossArg(a, entAt(declParams, pi))
 			c.boxedArg(a, entAt(declParams, pi))
@@ -189,7 +189,7 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 	c.noteMutBorrowSites(args, declParams)
 	tailSpread := len(args) > 0 && c.t.Kind(args[len(args)-1]) == syntax.Spread
 	if variadic && !tailSpread {
-		c.edge(EffectEdge{Kind: EdgeAlloc, Node: n, Why: 2})
+		c.edge(EffectEdge{Kind: EdgeAlloc, Node: n, Why: whyVariadic})
 	}
 	ret := sn.Elem
 	if want != 0 && tt.ContainsVar(c.vars.resolve(ret)) {

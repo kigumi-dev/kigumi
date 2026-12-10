@@ -2,6 +2,14 @@
 
 package syntax
 
+type IfView struct{ View }
+
+func (v View) AsIf() IfView      { return IfView{v} }
+func (v IfView) Kw() TokenRef    { return v.Tok() }
+func (v IfView) Cond() ExprView  { return v.at(v.rec(0)).AsExpr() }
+func (v IfView) Then() BlockView { return v.at(v.rec(1)).AsBlock() }
+func (v IfView) Else() ExprView  { return v.at(v.rec(2)).AsExpr() }
+
 type IfLetView struct{ View }
 
 func (v View) AsIfLet() IfLetView        { return IfLetView{v} }
@@ -159,14 +167,3 @@ type PatWildcardView struct{ View }
 
 func (v View) AsPatWildcard() PatWildcardView { return PatWildcardView{v} }
 func (v PatWildcardView) Name() TokenRef      { return v.Tok() }
-
-type PatBindView struct{ View }
-
-func (v View) AsPatBind() PatBindView { return PatBindView{v} }
-func (v PatBindView) Name() TokenRef  { return v.Tok() }
-
-type PatLitView struct{ View }
-
-func (v View) AsPatLit() PatLitView { return PatLitView{v} }
-func (v PatLitView) Head() TokenRef { return v.Tok() }
-func (v PatLitView) Lit() ExprView  { return v.at(v.lhs()).AsExpr() }

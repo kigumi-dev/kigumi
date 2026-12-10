@@ -22,8 +22,8 @@ pub type KeyPair = {
 
 /// Expands the k x l matrix A_hat from rho (FIPS 204 Algorithm 32).
 /// Entry (r, s) is SampleNTT(rho || s || r), already in NTT form.
-pure fn expandA(rho: Bytes) -> Array[FixedArray[i64, n]] {
-    let mut a = Array.fill[FixedArray[i64, n]](zeroPoly(), k * l)
+pure fn expandA(rho: Bytes) -> Array[[i64; n]] {
+    let mut a = Array.fill[[i64; n]](zeroPoly(), k * l)
     let mut r: usize = 0
     for r < k {
         let mut s: usize = 0
@@ -38,7 +38,7 @@ pure fn expandA(rho: Bytes) -> Array[FixedArray[i64, n]] {
 
 /// ExpandS (FIPS 204 Algorithm 33): s1 from nonces 0..l-1 and s2 from
 /// nonces l..l+k-1.
-pure fn expandS(seed: Bytes) -> (Array[FixedArray[i64, n]], Array[FixedArray[i64, n]]) {
+pure fn expandS(seed: Bytes) -> (Array[[i64; n]], Array[[i64; n]]) {
     let mut s1 = zeroVector(l)
     let mut s2 = zeroVector(k)
     let mut i: usize = 0
@@ -55,7 +55,7 @@ pure fn expandS(seed: Bytes) -> (Array[FixedArray[i64, n]], Array[FixedArray[i64
 }
 
 /// Applies the forward NTT to every polynomial.
-pure fn nttVector(v: Array[FixedArray[i64, n]]) -> Array[FixedArray[i64, n]] {
+pure fn nttVector(v: Array[[i64; n]]) -> Array[[i64; n]] {
     let mut out = v
     let mut i: usize = 0
     for i < out.len() {
@@ -66,7 +66,7 @@ pure fn nttVector(v: Array[FixedArray[i64, n]]) -> Array[FixedArray[i64, n]] {
 }
 
 /// A_hat o v, then the inverse NTT, for a k-long result.
-pure fn matrixVector(a: &Array[FixedArray[i64, n]], v: &Array[FixedArray[i64, n]]) -> Array[FixedArray[i64, n]] {
+pure fn matrixVector(a: &Array[[i64; n]], v: &Array[[i64; n]]) -> Array[[i64; n]] {
     let mut out = zeroVector(k)
     let mut r: usize = 0
     for r < k {
@@ -83,9 +83,9 @@ pure fn matrixVector(a: &Array[FixedArray[i64, n]], v: &Array[FixedArray[i64, n]
 }
 
 /// Splits a vector into HighBits and LowBits with Decompose.
-pure fn decomposeVector(v: &Array[FixedArray[i64, n]]) -> (Array[FixedArray[i64, n]], Array[FixedArray[i64, n]]) {
-    let mut high = Array.fill[FixedArray[i64, n]](zeroPoly(), v.len())
-    let mut low = Array.fill[FixedArray[i64, n]](zeroPoly(), v.len())
+pure fn decomposeVector(v: &Array[[i64; n]]) -> (Array[[i64; n]], Array[[i64; n]]) {
+    let mut high = Array.fill[[i64; n]](zeroPoly(), v.len())
+    let mut low = Array.fill[[i64; n]](zeroPoly(), v.len())
     let mut r: usize = 0
     for r < v.len() {
         let mut h = zeroPoly()
@@ -105,7 +105,7 @@ pure fn decomposeVector(v: &Array[FixedArray[i64, n]]) -> (Array[FixedArray[i64,
 }
 
 /// Number of one-bits in the hint vector, or omega + 1 once it overflows.
-pure fn hintWeight(hint: &Array[FixedArray[i64, n]]) -> usize {
+pure fn hintWeight(hint: &Array[[i64; n]]) -> usize {
     let mut total: usize = 0
     let mut r: usize = 0
     for r < hint.len() {
@@ -122,7 +122,7 @@ pure fn hintWeight(hint: &Array[FixedArray[i64, n]]) -> usize {
 }
 
 /// Packs the public key: rho || t1.
-pure fn packPublicKey(rho: Bytes, t1: &Array[FixedArray[i64, n]]) -> Bytes {
+pure fn packPublicKey(rho: Bytes, t1: &Array[[i64; n]]) -> Bytes {
     let mut out = rho
     let mut i: usize = 0
     for i < k {
@@ -133,7 +133,7 @@ pure fn packPublicKey(rho: Bytes, t1: &Array[FixedArray[i64, n]]) -> Bytes {
 }
 
 /// The rho and t1 of a public key; the caller checked the length.
-pure fn unpackPublicKey(pk: Bytes) -> (Bytes, Array[FixedArray[i64, n]]) {
+pure fn unpackPublicKey(pk: Bytes) -> (Bytes, Array[[i64; n]]) {
     let rho = exactSlice(pk, 0, 32)
     let mut t1 = zeroVector(k)
     let mut i: usize = 0
@@ -145,7 +145,7 @@ pure fn unpackPublicKey(pk: Bytes) -> (Bytes, Array[FixedArray[i64, n]]) {
 }
 
 /// Packs the secret key: rho || K || tr || s1 || s2 || t0.
-pure fn packSecretKey(rho: Bytes, key: Bytes, tr: Bytes, s1: &Array[FixedArray[i64, n]], s2: &Array[FixedArray[i64, n]], t0: &Array[FixedArray[i64, n]]) -> Bytes {
+pure fn packSecretKey(rho: Bytes, key: Bytes, tr: Bytes, s1: &Array[[i64; n]], s2: &Array[[i64; n]], t0: &Array[[i64; n]]) -> Bytes {
     let mut out = rho.concat(key).concat(tr)
     let mut i: usize = 0
     for i < l {
@@ -166,7 +166,7 @@ pure fn packSecretKey(rho: Bytes, key: Bytes, tr: Bytes, s1: &Array[FixedArray[i
 }
 
 /// Unpacks a secret key; None if an eta field is not canonical.
-pure fn unpackSecretKey(sk: Bytes) -> (Bytes, Bytes, Bytes, Array[FixedArray[i64, n]], Array[FixedArray[i64, n]], Array[FixedArray[i64, n]])? {
+pure fn unpackSecretKey(sk: Bytes) -> (Bytes, Bytes, Bytes, Array[[i64; n]], Array[[i64; n]], Array[[i64; n]])? {
     let rho = exactSlice(sk, 0, 32)
     let key = exactSlice(sk, 32, 64)
     let tr = exactSlice(sk, 64, 128)
@@ -196,7 +196,7 @@ pure fn unpackSecretKey(sk: Bytes) -> (Bytes, Bytes, Bytes, Array[FixedArray[i64
 }
 
 /// Packs a signature: c_tilde || z || hint.
-pure fn packSignature(challenge: Bytes, z: &Array[FixedArray[i64, n]], hint: &Array[FixedArray[i64, n]]) -> Bytes {
+pure fn packSignature(challenge: Bytes, z: &Array[[i64; n]], hint: &Array[[i64; n]]) -> Bytes {
     let mut out = challenge
     let mut i: usize = 0
     for i < l {
@@ -207,7 +207,7 @@ pure fn packSignature(challenge: Bytes, z: &Array[FixedArray[i64, n]], hint: &Ar
 }
 
 /// Unpacks a signature; None for a malformed hint encoding.
-pure fn unpackSignature(sig: Bytes) -> (Bytes, Array[FixedArray[i64, n]], Array[FixedArray[i64, n]])? {
+pure fn unpackSignature(sig: Bytes) -> (Bytes, Array[[i64; n]], Array[[i64; n]])? {
     let challenge = exactSlice(sig, 0, challengeSize)
     let mut z = zeroVector(l)
     let mut i: usize = 0
@@ -397,7 +397,7 @@ pub pure fn sign(secretKey: Bytes, message: Bytes, context: Bytes, randomness: B
             continue
         }
 
-        let mut hint = Array.fill[FixedArray[i64, n]](zeroPoly(), k)
+        let mut hint = Array.fill[[i64; n]](zeroPoly(), k)
         i = 0
         for i < k {
             let mut hb = zeroPoly()

@@ -62,6 +62,8 @@ func (p *parser) typPrimary() NodeID {
 		return p.nodeFlag(TypeRef, tok, flags, p.typ())
 	case p.at(token.LParen):
 		return p.parenOrTupleType()
+	case p.at(token.LBracket):
+		return p.arrayType()
 	case p.at(token.Ident):
 		path := p.path()
 		var args NodeID
@@ -70,7 +72,7 @@ func (p *parser) typPrimary() NodeID {
 		}
 		return p.node2(TypePath, p.tree.nodes[path].Tok, path, args)
 	case p.at(token.Int), p.at(token.KwTrue), p.at(token.KwFalse):
-		// A const generic argument: `FixedArray[u8, 32]`.
+		// A const generic argument: the `32` of `[u8; 32]`.
 		return p.literal()
 	case p.at(token.Lifetime):
 		// A lifetime argument: `View['a]`.

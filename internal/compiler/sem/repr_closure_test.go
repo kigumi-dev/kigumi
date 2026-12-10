@@ -52,7 +52,7 @@ fn run(p: Point, s: String) -> Int {
 func TestDirectFixedArrayFollowsItsElement(t *testing.T) {
 	res := checkRepr(t, `
 type Point = { x: Int, y: Int }
-let a = FixedArray.filled[Int, 4](0)
+let a = [0; 4]
 `)
 	fixed := res.LangItem("FixedArray")
 	tt := res.Types
@@ -87,18 +87,18 @@ let a = FixedArray.filled[Int, 4](0)
 		}
 	}
 	if res.Repr(mk(sem.TyString, 2)) != sem.ReprDirect {
-		t.Error("a FixedArray's elements are its own storage, whatever they hold")
+		t.Error("a [T; N]'s elements are its own storage, whatever they hold")
 	}
 }
 
 func TestRecursionThroughFixedArrayStaysBoxed(t *testing.T) {
 	res := checkRepr(t, `
-type Tree = Leaf(v: Int) | Node(kids: FixedArray[Tree, 2])
-type Rose = { tag Int, kids FixedArray[Rose, 2] }
+type Tree = Leaf(v: Int) | Node(kids: [Tree; 2])
+type Rose = { tag Int, kids [Rose; 2] }
 `)
 	for _, name := range []string{"Tree", "Rose"} {
 		if res.DirectAgg(mainType(t, res, name)) {
-			t.Errorf("%s reaches itself through a FixedArray, so it must stay boxed", name)
+			t.Errorf("%s reaches itself through a [T; N], so it must stay boxed", name)
 		}
 	}
 }

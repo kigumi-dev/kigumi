@@ -8,7 +8,7 @@ pub type CapacityFull[T] = {
 /// Up to N elements of T. A full array refuses a push and never grows, and N is part of the type.
 /// Its N slots are heap cells allocated once in `new`; dropping it drops the elements it holds and nothing else.
 pub type BoundedArray[T, const N: usize] = resource {
-    mut slots FixedArray[mem.Uninit[T], N]
+    mut slots [mem.Uninit[T]; N]
     mut used usize
 }
 
@@ -21,7 +21,7 @@ pub pure fn BoundedArray.new[T, const N: usize]() -> BoundedArray[T, N] {
         i = i + 1
     }
     BoundedArray {
-        slots: FixedArray.fromArrayMove[mem.Uninit[T], N](slots).expect("one slot per capacity")
+        slots: fromArrayMove[mem.Uninit[T], N](slots).expect("one slot per capacity")
         used: 0
     }
 }

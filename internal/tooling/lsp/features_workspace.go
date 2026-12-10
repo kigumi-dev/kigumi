@@ -36,14 +36,25 @@ func declSymbol(t *syntax.Tree, d syntax.NodeID) (name string, kind protocol.Sym
 		return "", 0, 0, false
 	}
 	name, nameTok = decl.Name().Text(), decl.Name().Index()
+	if syntax.IsArrayHead(t, d) {
+		name = syntax.ArrayTypeName
+	}
 	if t.Kind(d) == syntax.FnDecl {
 		if recv := decl.AsFnDecl().Recv(); recv.Valid() {
-			sp := recv.Span()
-			name = string(t.File.Src[sp.Start:sp.End]) + "." + name
+			name = recvSymbol(t, recv) + "." + name
 			kind = protocol.SymbolKindMethod
 		}
 	}
 	return name, kind, nameTok, true
+}
+
+// recvSymbol is the receiver as written, except that `[T; N]` is spelled whole.
+func recvSymbol(t *syntax.Tree, recv syntax.TypeExprView) string {
+	if recv.Kind() == syntax.TypeArray {
+		return syntax.ArrayTypeName
+	}
+	sp := recv.Span()
+	return string(t.File.Src[sp.Start:sp.End])
 }
 
 type memberSymbol struct {

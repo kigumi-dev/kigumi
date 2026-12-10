@@ -37,15 +37,15 @@ fn withOpaque(b: &Box[Int], f: fn(&Int) -> Void) {
     b.with(f)
 }
 
-fn fixedSet(mut a: FixedArray[Int, 4]) {
+fn fixedSet(mut a: [Int; 4]) {
     _ = a.set(1, 5)
 }
 
-fn fixedWithMut(mut a: FixedArray[Int, 4]) {
+fn fixedWithMut(mut a: [Int; 4]) {
     _ = a.withMut(1, (x: &mut Int) => {})
 }
 
-fn fixedRead(a: FixedArray[Int, 4], i: usize) {
+fn fixedRead(a: [Int; 4], i: usize) {
     _ = a[i]
 }
 

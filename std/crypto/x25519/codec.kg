@@ -1,8 +1,10 @@
 // Byte encoding of the limbs defined in `field.kg`.
+import array from std/array
+
 /// Reads a 32-byte little-endian u-coordinate. Only bits 0..254 are read, so
 /// the RFC 7748 requirement to mask the top bit holds by construction.
 pure fn fromBytes(src: Bytes) -> Fe {
-    let mut l = FixedArray.filled[Int, limbCount](0)
+    let mut l = [0; limbCount]
     let mut acc: Int = 0
     let mut have: usize = 0
     let mut at: usize = 0
@@ -145,7 +147,7 @@ pure fn toBytes(v: Fe) -> Bytes {
     s11 = s11 & topMask
     let m = 0 - take
 
-    let mut limbs = FixedArray.filled[Int, limbCount](0)
+    let mut limbs = [0; limbCount]
     _ = limbs.set(0, (r0 & ~m) | (s0 & m))
     _ = limbs.set(1, (r1 & ~m) | (s1 & m))
     _ = limbs.set(2, (r2 & ~m) | (s2 & m))
@@ -171,7 +173,7 @@ pure fn toBytes(v: Fe) -> Bytes {
     }
     _ = limbs.set(limbCount - 1, limbs[limbCount - 1] & topMask)
 
-    let mut bytes = FixedArray.filled[u8, 32](0)
+    let mut bytes: [u8; 32] = [0; 32]
     let mut acc: Int = 0
     let mut bits: usize = 0
     let mut at: usize = 0
@@ -187,5 +189,5 @@ pure fn toBytes(v: Fe) -> Bytes {
         }
         t = t + 1
     }
-    FixedArray.toBytes(bytes)
+    array.toBytes(bytes)
 }

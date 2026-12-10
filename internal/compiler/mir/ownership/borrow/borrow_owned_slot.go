@@ -50,6 +50,10 @@ func (c *borrowCheck) checkOwningArgs(in midir.Inst) {
 		if c.declaredAsBorrow(t) {
 			continue
 		}
+		if lit, ok := c.literalText(in.Node); ok {
+			c.reportCode(in.Node, a, "borrow-in-element", "the repeated value", lit)
+			continue
+		}
 		c.reportCode(in.Node, a, "borrow-owned-param", c.p.R.Entity(prm).Name, c.p.R.Entity(in.Ent).Name, c.p.R.TypeString(t))
 	}
 }

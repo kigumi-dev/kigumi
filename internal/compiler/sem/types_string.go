@@ -156,6 +156,14 @@ func (r *Result) writeTypeNode(w *typeWriter, t TypeID) {
 			w.write(")")
 			return
 		}
+		if n.Ent == r.langItems[arrayTypeKey] && len(n.Args) == 2 {
+			w.write("[")
+			r.writeType(w, n.Args[0])
+			w.write("; ")
+			r.writeType(w, n.Args[1])
+			w.write("]")
+			return
+		}
 		if w.qualify != nil {
 			w.write(w.qualify(n.Ent))
 		}

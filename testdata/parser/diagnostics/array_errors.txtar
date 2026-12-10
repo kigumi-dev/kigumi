@@ -1,0 +1,175 @@
+-- src --
+fn f(a: [u8]) {}
+fn g(a: [u8; 4) {}
+fn h() {
+    let a = [1, 2; 3]
+    let b = [1; ]
+}
+fn [T, N].len(self) -> usize { N }
+fn g[const N: usize](a: [u8; N + 1]) -> usize { N }
+fn h(a: [u8; 2 * 16]) {}
+fn [u8; 32].foo(self) -> Int { 1 }
+-- expect --
+File
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: f
+    generics: -
+    params: List
+      Param a
+        type: TypeArray
+          TypePath
+            Path u8
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: g
+    generics: -
+    params: List
+      Param a
+        type: TypeArray
+          TypePath
+            Path u8
+          IntLit 4
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: h
+    generics: -
+    params: List
+    ret: -
+    body: Block
+      Let
+        pattern: PatBind a
+        init: Call
+          ArrayCtor
+          List
+            IntLit 1
+      Let
+        pattern: PatBind b
+        init: Call
+          ArrayCtor
+          List
+            IntLit 1
+  FnDecl
+    attrs: -
+    vis: -
+    recv: TypeArray
+      GenericParam T
+    name: len
+    generics: -
+    params: List
+      Param self
+        flags: self
+    ret: TypePath
+      Path usize
+    body: Block
+      ExprStmt
+        Ident N
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: g
+    generics: List
+      GenericParam N const
+        TypePath
+          Path usize
+    params: List
+      Param a
+        type: TypeArray
+          TypePath
+            Path u8
+          TypePath
+            Path N
+    ret: TypePath
+      Path usize
+    body: Block
+      ExprStmt
+        Ident N
+  FnDecl
+    attrs: -
+    vis: -
+    recv: -
+    name: h
+    generics: -
+    params: List
+      Param a
+        type: TypeArray
+          TypePath
+            Path u8
+          IntLit 2
+    ret: -
+    body: Block
+  FnDecl
+    attrs: -
+    vis: -
+    recv: TypeArray
+      GenericParam u8
+    name: foo
+    generics: -
+    params: List
+      Param self
+        flags: self
+    ret: TypePath
+      Path Int
+    body: Block
+      ExprStmt
+        IntLit 1
+-- diagnostics --
+error[E2199]: expected `;` after the element type of `[T; N]`, found `]`
+ --> array_errors.txtar:1:12
+  |
+1 | fn f(a: [u8]) {}
+  |            ^
+
+error[E2199]: expected `]` after the length of `[T; N]`, found `)`; a length is a literal, a const name or a const parameter
+ --> array_errors.txtar:2:15
+  |
+2 | fn g(a: [u8; 4) {}
+  |               ^
+
+error[E2199]: expected `;` after the value of `[value; N]`, found `,`; a list is `[a, b, c]` with no `;`
+ --> array_errors.txtar:4:15
+  |
+4 |     let a = [1, 2; 3]
+  |               ^
+
+error[E2199]: expected expression, found `]`
+ --> array_errors.txtar:5:17
+  |
+5 |     let b = [1; ]
+  |                 ^
+
+error[E2199]: expected `;` after the element parameter of `[T; N]`, found `,`
+ --> array_errors.txtar:7:6
+  |
+7 | fn [T, N].len(self) -> usize { N }
+  |      ^
+
+error[E2199]: expected `]` after the length of `[T; N]`, found `+`; a length is a literal, a const name or a const parameter
+ --> array_errors.txtar:8:32
+  |
+8 | fn g[const N: usize](a: [u8; N + 1]) -> usize { N }
+  |                                ^
+
+error[E2199]: expected `]` after the length of `[T; N]`, found `*`; a length is a literal, a const name or a const parameter
+ --> array_errors.txtar:9:16
+  |
+9 | fn h(a: [u8; 2 * 16]) {}
+  |                ^
+
+error[E2199]: a receiver binds the parameters of `[T; N]` by name, as in `fn [T; N].name`, found `32`
+  --> array_errors.txtar:10:9
+   |
+10 | fn [u8; 32].foo(self) -> Int { 1 }
+   |         ^^
+

@@ -10,7 +10,7 @@ let h = (*r)?.a
 let i = &*r
 let j = **rr
 let k = xs[*i]
-let l: FixedArray[*const u8, 2] = v
+let l: [*const u8; 2] = v
 *r = 1
 *r += 2
 (*r).a = 3
@@ -93,13 +93,11 @@ File
           Ident i
   Let
     pattern: PatBind l
-    type: TypePath
-      Path FixedArray
-      List
-        TypePtr
-          TypePath
-            Path u8
-        IntLit 2
+    type: TypeArray
+      TypePtr
+        TypePath
+          Path u8
+      IntLit 2
     init: Ident v
   Assign =
     Deref place

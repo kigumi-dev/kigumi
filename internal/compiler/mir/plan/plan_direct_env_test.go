@@ -69,7 +69,7 @@ type Point = {
 }
 
 fn inPlace(seed: Int) -> Int {
-    let mut fa = FixedArray.filled[Int, 4](seed)
+    let mut fa = [seed; 4]
     fa[1] = fa[0] + 1
     let _ = fa.withMut(2, (v: &mut Int) => { *v = v * 3 })
     let mut s = 0
@@ -80,7 +80,7 @@ fn inPlace(seed: Int) -> Int {
 }
 
 fn viewWrite() -> Int {
-    let mut pts = FixedArray.filled[Point, 2](Point { x: 1, y: 2 })
+    let mut pts = [Point { x: 1, y: 2 }; 2]
     pts[0].x = 5
     pts[0].x
 }

@@ -47,7 +47,7 @@ func (r *Result) isrTraceDropInto(t TypeID, file FileID, node syntax.NodeID, sc 
 		return hops
 	}
 	if r.isHeapCell(n.Ent) {
-		return []isrHop{{file, node, "drops a `" + r.Entities[n.Ent].Name + "` value, which may free its contents"}}
+		return []isrHop{{file, node, "drops a `" + r.entityName(n.Ent) + "` value, which may free its contents"}}
 	}
 	subst := map[EntityID]TypeID{}
 	for i, p := range info.Params {

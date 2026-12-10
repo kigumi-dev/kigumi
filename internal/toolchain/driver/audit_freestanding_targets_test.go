@@ -29,7 +29,7 @@ const (
 
 	fixedArrayProgram = "fn id[T](x: T) -> T {\n    x\n}\n\n" +
 		"fn pass[T](x: T) -> i32 {\n    let y = id(x)\n    1\n}\n\n" +
-		"export(C) {\n    pub fn run() -> i32 {\n        let a = FixedArray.filled[Int, 64](3)\n        pass(a)\n    }\n}\n"
+		"export(C) {\n    pub fn run() -> i32 {\n        let a = [3; 64]\n        pass(a)\n    }\n}\n"
 
 	align16Program = "pub type Wide16 layout(C, align: 16) = {\n    pub tag u8\n}\n\n" +
 		"export(C) {\n    pub fn align16(w: Wide16) -> u64 {\n        w.tag.toU64()\n    }\n}\n"

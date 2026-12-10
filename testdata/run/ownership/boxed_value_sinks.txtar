@@ -75,10 +75,10 @@ fn helpers() {
     taken[0].n = 33
     let mut sorted = array.sortedBy(&src, (a, b) => b.n.compareTo(a.n))
     sorted[0].n = 70
-    let fa = FixedArray.filled[Named, 2](Named { name: "x", n: 4 })
+    let fa = [Named { name: "x", n: 4 }; 2]
     let mut got = fa.get(0) || Named { name: "none", n: 0 }
     got.n = 6
-    let mut grids = Array.fill(FixedArray.filled[Int, 2](1), 2)
+    let mut grids = Array.fill([1; 2], 2)
     grids[0][1] = 9
     print "helpers ${filled[0].n} ${filled[1].n} ${filled[2].n} ${src[0].n} ${taken[0].n} ${src[1].n} ${sorted[0].n} ${fa[0].n} ${got.n} ${grids[0][1]} ${grids[1][1]}"
 }

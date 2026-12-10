@@ -1,6 +1,6 @@
 -- src --
-// Past a page a FixedArray stays boxed, so a long one takes no frame space.
-fn fill(mut a: FixedArray[Int, 65536]) -> FixedArray[Int, 65536] {
+// Past a page a `[T; N]` stays boxed, so a long one takes no frame space.
+fn fill(mut a: [Int; 65536]) -> [Int; 65536] {
     let mut i: usize = 0
     for i < 65536 {
         a[i] = i.toInt() || 0
@@ -9,7 +9,7 @@ fn fill(mut a: FixedArray[Int, 65536]) -> FixedArray[Int, 65536] {
     a
 }
 
-fn depth(a: FixedArray[Int, 65536], n: Int) -> Int {
+fn depth(a: [Int; 65536], n: Int) -> Int {
     if n == 0 {
         return a[7]
     }
@@ -17,12 +17,12 @@ fn depth(a: FixedArray[Int, 65536], n: Int) -> Int {
 }
 
 type Big = {
-    pub mut data FixedArray[u8, 8192]
+    pub mut data [u8; 8192]
     pub tag Int
 }
 
 fn main() -> Void! {
-    let a = FixedArray.filled[Int, 65536](3)
+    let a = [3; 65536]
     let b = fill(a)
     let mut c = b
     c[5] = -1
@@ -32,16 +32,16 @@ fn main() -> Void! {
     }
     print "long ${a[1000]} ${b[1000]} ${c[5]} ${b[5]} ${sum} ${b.len()} ${depth(b, 40)}"
 
-    let mut big = Big { data: FixedArray.filled(1), tag: 2 }
+    let mut big = Big { data: [1; 8192], tag: 2 }
     big.data[8191] = 9
     let copy = big
     big.data[0] = 0
     print "record ${big.data[0]} ${copy.data[0]} ${copy.data[8191]} ${big.tag}"
 
-    let mut grid: FixedArray[FixedArray[Int, 64], 16] = FixedArray.filled(FixedArray.filled(1))
+    let mut grid: [[Int; 64]; 16] = [[1; 64]; 16]
     let row = grid[3]
     grid[3][5] = 7
-    let ok = grid.set(4, FixedArray.filled(2))
+    let ok = grid.set(4, [2; 64])
     print "grid ${grid[3][5]} ${row[5]} ${grid[4][63]} ${ok} ${grid.get(16) is None}"
 }
 -- stdout --

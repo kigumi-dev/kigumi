@@ -49,6 +49,8 @@ func (r *Result) resolveType(f FileID, scope ScopeID, n syntax.NodeID, pos typeP
 		out = r.resolveType(f, scope, node.AsParen().Inner().ID(), pos)
 	case syntax.TypeTuple:
 		out = r.resolveTupleType(f, scope, n, pos)
+	case syntax.TypeArray:
+		out = r.resolveArrayType(f, scope, n, pos)
 	default:
 		r.errAt(f, n, cNotAType, "this", "an expression")
 		out = TyPoison

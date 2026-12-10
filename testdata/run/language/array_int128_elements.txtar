@@ -1,11 +1,11 @@
 -- src --
 type Ring = {
-    pub mut slots FixedArray[u128, 4]
+    pub mut slots [u128; 4]
     pub mut head usize
 }
 
 type Pair = {
-    pub a FixedArray[i128, 2]
+    pub a [i128; 2]
     pub tag Int
 }
 
@@ -32,14 +32,14 @@ fn grow(rounds: usize) -> u128 {
     t
 }
 
-let mut r = Ring { slots: FixedArray.filled[u128, 4](0), head: 0 }
+let mut r = Ring { slots: [0; 4], head: 0 }
 for i in 0..6 {
     let k: u128 = i
     r.push(18446744073709551616 * (k + 1) + k)
 }
 print "${r.sum()} ${r.head}"
-let p = Pair { a: FixedArray.filled[i128, 2](-170141183460469231731687303715884105728), tag: 1 }
-let q = Pair { a: FixedArray.filled[i128, 2](5), tag: 2 }
+let p = Pair { a: [-170141183460469231731687303715884105728; 2], tag: 1 }
+let q = Pair { a: [5; 2], tag: 2 }
 print "${firstOf(q)} ${q.tag} ${p.a[1] + 1}"
 print "${grow(40)}"
 let ys: Array[i128] = Array.of(-1, 2, -3)

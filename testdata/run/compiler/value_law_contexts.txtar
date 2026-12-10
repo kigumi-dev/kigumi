@@ -5,7 +5,7 @@ import {Shared} from std/alloc
 // One source pattern, a field read bound to a written local, in every
 // context: each line prints the source's element and then the copy's.
 type Holder = {
-    pub a FixedArray[Int, 3]
+    pub a [Int; 3]
 }
 
 type Named = {
@@ -14,7 +14,7 @@ type Named = {
 }
 
 type Slot = {
-    pub mut a FixedArray[Int, 3]
+    pub mut a [Int; 3]
     pub mut q Named
 }
 
@@ -23,7 +23,7 @@ type Box[T] = {
 }
 
 fn fresh() -> Holder {
-    Holder { a: FixedArray.filled(1) }
+    Holder { a: [1; 3] }
 }
 
 fn inFn() -> String {
@@ -75,7 +75,7 @@ fn inCollection() -> String {
     let hs: Array[Holder] = Array.of(fresh())
     let mut b = hs[0].a
     b[1] = 5
-    let mut slots: Array[Slot] = Array.of(Slot { a: FixedArray.filled(1), q: Named { name: "q", n: 1 } })
+    let mut slots: Array[Slot] = Array.of(Slot { a: [1; 3], q: Named { name: "q", n: 1 } })
     let mut c = slots[0].q
     c.n = 5
     slots[0].a[2] = 7
@@ -83,7 +83,7 @@ fn inCollection() -> String {
 }
 
 fn intentional() -> String {
-    let s = Shared.new(Slot { a: FixedArray.filled(1), q: Named { name: "q", n: 1 } })
+    let s = Shared.new(Slot { a: [1; 3], q: Named { name: "q", n: 1 } })
     let t = s.clone()
     t.withMut((x) => {
         x.a[1] = 9

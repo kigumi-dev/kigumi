@@ -3,16 +3,16 @@ import bigint from std/crypto/bigint
 import secret from std/secret
 
 fn n1(v: u64) -> secret.SecretNat[1] {
-    secret.SecretNat[1].fromLimbs(FixedArray.filled[u64, 1](v))
+    secret.SecretNat[1].fromLimbs([v; 1])
 }
 fn n2(l0: u64, l1: u64) -> secret.SecretNat[2] {
-    let mut a = FixedArray.filled[u64, 2](0)
+    let mut a: [u64; 2] = [0; 2]
     a[0] = l0
     a[1] = l1
     secret.SecretNat[2].fromLimbs(a)
 }
 fn n4(l0: u64, l1: u64, l2: u64, l3: u64) -> secret.SecretNat[4] {
-    let mut a = FixedArray.filled[u64, 4](0)
+    let mut a: [u64; 4] = [0; 4]
     a[0] = l0
     a[1] = l1
     a[2] = l2

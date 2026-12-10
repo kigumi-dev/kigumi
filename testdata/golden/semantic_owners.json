@@ -1190,6 +1190,46 @@
     "status": "ok"
   },
   {
+    "key": "array.filled",
+    "signature": "pure fn(T) -\u003e [T; N]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.fromArray",
+    "signature": "pure fn(\u0026Array[T]) -\u003e [T; N]?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.fromArrayMove",
+    "signature": "pure fn(Array[T]) -\u003e [T; N]?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.generate",
+    "signature": "pure fn(fn(usize) -\u003e T) -\u003e [T; N]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.join",
     "signature": "pure fn(\u0026Array[String], String) -\u003e String",
     "has_body": true,
@@ -1202,6 +1242,16 @@
   {
     "key": "array.sortedBy",
     "signature": "pure fn(\u0026Array[T], fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Array[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.toBytes",
+    "signature": "pure fn([u8; N]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -1226,6 +1276,16 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.zeroed",
+    "signature": "pure fn() -\u003e [T; N]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -4221,7 +4281,7 @@
   },
   {
     "key": "crypto/bigint.addMod",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N], \u0026[u64; N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4231,7 +4291,7 @@
   },
   {
     "key": "crypto/bigint.addRaw",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e (FixedArray[u64, N], u64)",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N]) -\u003e ([u64; N], u64)",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4271,7 +4331,7 @@
   },
   {
     "key": "crypto/bigint.fromMont",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026Modulus[N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026Modulus[N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4281,7 +4341,7 @@
   },
   {
     "key": "crypto/bigint.halfMod",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4301,7 +4361,7 @@
   },
   {
     "key": "crypto/bigint.isOneMask",
-    "signature": "pure fn(\u0026FixedArray[u64, N]) -\u003e u64",
+    "signature": "pure fn(\u0026[u64; N]) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4311,7 +4371,7 @@
   },
   {
     "key": "crypto/bigint.limbsOf",
-    "signature": "pure fn(SecretNat[N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(SecretNat[N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4341,7 +4401,7 @@
   },
   {
     "key": "crypto/bigint.ltLimbs",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e u64",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N]) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4371,7 +4431,7 @@
   },
   {
     "key": "crypto/bigint.montMul",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N], \u0026Modulus[N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N], \u0026Modulus[N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4381,7 +4441,7 @@
   },
   {
     "key": "crypto/bigint.montReduce",
-    "signature": "pure fn(Array[u64], \u0026Modulus[N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(Array[u64], \u0026Modulus[N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4391,7 +4451,7 @@
   },
   {
     "key": "crypto/bigint.mulLimbs",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e Array[u64]",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N]) -\u003e Array[u64]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4411,7 +4471,7 @@
   },
   {
     "key": "crypto/bigint.selectLimbs",
-    "signature": "pure fn(u64, \u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(u64, \u0026[u64; N], \u0026[u64; N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4421,7 +4481,7 @@
   },
   {
     "key": "crypto/bigint.shr1",
-    "signature": "pure fn(\u0026FixedArray[u64, N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4431,7 +4491,7 @@
   },
   {
     "key": "crypto/bigint.subMod",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N], \u0026[u64; N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4441,7 +4501,7 @@
   },
   {
     "key": "crypto/bigint.subRaw",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026FixedArray[u64, N]) -\u003e (FixedArray[u64, N], u64)",
+    "signature": "pure fn(\u0026[u64; N], \u0026[u64; N]) -\u003e ([u64; N], u64)",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4451,7 +4511,7 @@
   },
   {
     "key": "crypto/bigint.toMont",
-    "signature": "pure fn(\u0026FixedArray[u64, N], \u0026Modulus[N]) -\u003e FixedArray[u64, N]",
+    "signature": "pure fn(\u0026[u64; N], \u0026Modulus[N]) -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5361,7 +5421,7 @@
   },
   {
     "key": "crypto/fndsa.allZero",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e Bool",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5551,7 +5611,7 @@
   },
   {
     "key": "crypto/fndsa.bigPolyFromI64",
-    "signature": "pure fn(Array[Int]) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(Array[Int]) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5561,7 +5621,7 @@
   },
   {
     "key": "crypto/fndsa.bigPolyZero",
-    "signature": "pure fn() -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn() -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5841,7 +5901,7 @@
   },
   {
     "key": "crypto/fndsa.decodePublicKey",
-    "signature": "pure fn(Bytes) -\u003e Result[FixedArray[u16, 512], Error]",
+    "signature": "pure fn(Bytes) -\u003e Result[[u16; 512], Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5871,7 +5931,7 @@
   },
   {
     "key": "crypto/fndsa.decompressSignature",
-    "signature": "pure fn(Bytes) -\u003e Result[FixedArray[i32, 512], Error]",
+    "signature": "pure fn(Bytes) -\u003e Result[[i32; 512], Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5981,7 +6041,7 @@
   },
   {
     "key": "crypto/fndsa.fieldNorm",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6001,7 +6061,7 @@
   },
   {
     "key": "crypto/fndsa.fitsSmallPoly",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e Bool",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6011,7 +6071,7 @@
   },
   {
     "key": "crypto/fndsa.galoisConj",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6051,7 +6111,7 @@
   },
   {
     "key": "crypto/fndsa.hashToPoint",
-    "signature": "pure fn(Bytes, Bytes) -\u003e FixedArray[u16, 512]",
+    "signature": "pure fn(Bytes, Bytes) -\u003e [u16; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6091,7 +6151,7 @@
   },
   {
     "key": "crypto/fndsa.karamulBig",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], usize) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6101,7 +6161,7 @@
   },
   {
     "key": "crypto/fndsa.karamulSmall",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], usize) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6131,7 +6191,7 @@
   },
   {
     "key": "crypto/fndsa.liftBig",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e FixedArray[Big, 512]",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6201,7 +6261,7 @@
   },
   {
     "key": "crypto/fndsa.mulPoly",
-    "signature": "pure fn(FixedArray[u16, 512], FixedArray[u16, 512]) -\u003e FixedArray[u16, 512]",
+    "signature": "pure fn([u16; 512], [u16; 512]) -\u003e [u16; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6251,7 +6311,7 @@
   },
   {
     "key": "crypto/fndsa.ntruSolve",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], usize) -\u003e Result[(FixedArray[Big, 512], FixedArray[Big, 512]), Error]",
+    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e Result[([Big; 512], [Big; 512]), Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6281,7 +6341,7 @@
   },
   {
     "key": "crypto/fndsa.pointToFloat",
-    "signature": "pure fn(FixedArray[u16, 512]) -\u003e Array[Float]",
+    "signature": "pure fn([u16; 512]) -\u003e Array[Float]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6311,7 +6371,7 @@
   },
   {
     "key": "crypto/fndsa.polyBitsize",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize) -\u003e usize",
+    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e usize",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6371,7 +6431,7 @@
   },
   {
     "key": "crypto/fndsa.prgBlock",
-    "signature": "pure fn(FixedArray[u32, 14], u64) -\u003e FixedArray[u32, 16]",
+    "signature": "pure fn([u32; 14], u64) -\u003e [u32; 16]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6451,7 +6511,7 @@
   },
   {
     "key": "crypto/fndsa.reduceBig",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], \u0026FixedArray[Big, 512], usize) -\u003e (FixedArray[Big, 512], FixedArray[Big, 512])",
+    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], \u0026[Big; 512], \u0026[Big; 512], usize) -\u003e ([Big; 512], [Big; 512])",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6691,7 +6751,7 @@
   },
   {
     "key": "crypto/fndsa.shiftedFft",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize, usize) -\u003e Array[C]",
+    "signature": "pure fn(\u0026[Big; 512], usize, usize) -\u003e Array[C]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6701,7 +6761,7 @@
   },
   {
     "key": "crypto/fndsa.shiftedToFloat",
-    "signature": "pure fn(\u0026FixedArray[Big, 512], usize, usize) -\u003e Array[Float]",
+    "signature": "pure fn(\u0026[Big; 512], usize, usize) -\u003e Array[Float]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6811,7 +6871,7 @@
   },
   {
     "key": "crypto/fndsa.toPoly",
-    "signature": "pure fn(FixedArray[i32, 512]) -\u003e FixedArray[u16, 512]",
+    "signature": "pure fn([i32; 512]) -\u003e [u16; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6861,7 +6921,7 @@
   },
   {
     "key": "crypto/fndsa.zeroPoly",
-    "signature": "pure fn() -\u003e FixedArray[u16, 512]",
+    "signature": "pure fn() -\u003e [u16; 512]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7031,7 +7091,7 @@
   },
   {
     "key": "crypto/mldsa.centerPoly",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7051,7 +7111,7 @@
   },
   {
     "key": "crypto/mldsa.chkNorm",
-    "signature": "pure noalloc fn(FixedArray[Int, 256], Int) -\u003e Bool",
+    "signature": "pure noalloc fn([Int; 256], Int) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7071,7 +7131,7 @@
   },
   {
     "key": "crypto/mldsa.decomposeVector",
-    "signature": "pure fn(\u0026Array[FixedArray[Int, 256]]) -\u003e (Array[FixedArray[Int, 256]], Array[FixedArray[Int, 256]])",
+    "signature": "pure fn(\u0026Array[[Int; 256]]) -\u003e (Array[[Int; 256]], Array[[Int; 256]])",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7091,7 +7151,7 @@
   },
   {
     "key": "crypto/mldsa.expandA",
-    "signature": "pure fn(Bytes) -\u003e Array[FixedArray[Int, 256]]",
+    "signature": "pure fn(Bytes) -\u003e Array[[Int; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7101,7 +7161,7 @@
   },
   {
     "key": "crypto/mldsa.expandS",
-    "signature": "pure fn(Bytes) -\u003e (Array[FixedArray[Int, 256]], Array[FixedArray[Int, 256]])",
+    "signature": "pure fn(Bytes) -\u003e (Array[[Int; 256]], Array[[Int; 256]])",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7111,7 +7171,7 @@
   },
   {
     "key": "crypto/mldsa.hintWeight",
-    "signature": "pure fn(\u0026Array[FixedArray[Int, 256]]) -\u003e usize",
+    "signature": "pure fn(\u0026Array[[Int; 256]]) -\u003e usize",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7121,7 +7181,7 @@
   },
   {
     "key": "crypto/mldsa.invNtt",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7151,7 +7211,7 @@
   },
   {
     "key": "crypto/mldsa.matrixVector",
-    "signature": "pure fn(\u0026Array[FixedArray[Int, 256]], \u0026Array[FixedArray[Int, 256]]) -\u003e Array[FixedArray[Int, 256]]",
+    "signature": "pure fn(\u0026Array[[Int; 256]], \u0026Array[[Int; 256]]) -\u003e Array[[Int; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7191,7 +7251,7 @@
   },
   {
     "key": "crypto/mldsa.ntt",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7201,7 +7261,7 @@
   },
   {
     "key": "crypto/mldsa.nttVector",
-    "signature": "pure fn(Array[FixedArray[Int, 256]]) -\u003e Array[FixedArray[Int, 256]]",
+    "signature": "pure fn(Array[[Int; 256]]) -\u003e Array[[Int; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7221,7 +7281,7 @@
   },
   {
     "key": "crypto/mldsa.packEta",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e Bytes",
+    "signature": "pure fn([Int; 256]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7231,7 +7291,7 @@
   },
   {
     "key": "crypto/mldsa.packHint",
-    "signature": "pure fn(\u0026Array[FixedArray[Int, 256]]) -\u003e Bytes",
+    "signature": "pure fn(\u0026Array[[Int; 256]]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7241,7 +7301,7 @@
   },
   {
     "key": "crypto/mldsa.packPublicKey",
-    "signature": "pure fn(Bytes, \u0026Array[FixedArray[Int, 256]]) -\u003e Bytes",
+    "signature": "pure fn(Bytes, \u0026Array[[Int; 256]]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7251,7 +7311,7 @@
   },
   {
     "key": "crypto/mldsa.packSecretKey",
-    "signature": "pure fn(Bytes, Bytes, Bytes, \u0026Array[FixedArray[Int, 256]], \u0026Array[FixedArray[Int, 256]], \u0026Array[FixedArray[Int, 256]]) -\u003e Bytes",
+    "signature": "pure fn(Bytes, Bytes, Bytes, \u0026Array[[Int; 256]], \u0026Array[[Int; 256]], \u0026Array[[Int; 256]]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7261,7 +7321,7 @@
   },
   {
     "key": "crypto/mldsa.packSignature",
-    "signature": "pure fn(Bytes, \u0026Array[FixedArray[Int, 256]], \u0026Array[FixedArray[Int, 256]]) -\u003e Bytes",
+    "signature": "pure fn(Bytes, \u0026Array[[Int; 256]], \u0026Array[[Int; 256]]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7271,7 +7331,7 @@
   },
   {
     "key": "crypto/mldsa.packSigned",
-    "signature": "pure fn(FixedArray[Int, 256], usize, Int) -\u003e Bytes",
+    "signature": "pure fn([Int; 256], usize, Int) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7281,7 +7341,7 @@
   },
   {
     "key": "crypto/mldsa.packT0",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e Bytes",
+    "signature": "pure fn([Int; 256]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7291,7 +7351,7 @@
   },
   {
     "key": "crypto/mldsa.packT1",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e Bytes",
+    "signature": "pure fn([Int; 256]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7301,7 +7361,7 @@
   },
   {
     "key": "crypto/mldsa.packUnsigned",
-    "signature": "pure fn(FixedArray[Int, 256], usize) -\u003e Bytes",
+    "signature": "pure fn([Int; 256], usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7311,7 +7371,7 @@
   },
   {
     "key": "crypto/mldsa.packW1",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e Bytes",
+    "signature": "pure fn([Int; 256]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7321,7 +7381,7 @@
   },
   {
     "key": "crypto/mldsa.packZ",
-    "signature": "pure fn(FixedArray[Int, 256]) -\u003e Bytes",
+    "signature": "pure fn([Int; 256]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7331,7 +7391,7 @@
   },
   {
     "key": "crypto/mldsa.polyMul",
-    "signature": "pure fn(FixedArray[Int, 256], FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256], [Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7341,7 +7401,7 @@
   },
   {
     "key": "crypto/mldsa.polyMulAdd",
-    "signature": "pure fn(FixedArray[Int, 256], FixedArray[Int, 256], FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256], [Int; 256], [Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7351,7 +7411,7 @@
   },
   {
     "key": "crypto/mldsa.polySub",
-    "signature": "pure fn(FixedArray[Int, 256], FixedArray[Int, 256]) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn([Int; 256], [Int; 256]) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7381,7 +7441,7 @@
   },
   {
     "key": "crypto/mldsa.sampleA",
-    "signature": "pure fn(Bytes, u8, u8) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, u8, u8) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7391,7 +7451,7 @@
   },
   {
     "key": "crypto/mldsa.sampleEta",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7401,7 +7461,7 @@
   },
   {
     "key": "crypto/mldsa.sampleGamma1",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7411,7 +7471,7 @@
   },
   {
     "key": "crypto/mldsa.sampleInBall",
-    "signature": "pure fn(Bytes) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7431,7 +7491,7 @@
   },
   {
     "key": "crypto/mldsa.unpackBits",
-    "signature": "pure fn(Bytes, usize, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7441,7 +7501,7 @@
   },
   {
     "key": "crypto/mldsa.unpackEta",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]?",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7451,7 +7511,7 @@
   },
   {
     "key": "crypto/mldsa.unpackHint",
-    "signature": "pure fn(Bytes, usize) -\u003e Array[FixedArray[Int, 256]]?",
+    "signature": "pure fn(Bytes, usize) -\u003e Array[[Int; 256]]?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7461,7 +7521,7 @@
   },
   {
     "key": "crypto/mldsa.unpackPublicKey",
-    "signature": "pure fn(Bytes) -\u003e (Bytes, Array[FixedArray[Int, 256]])",
+    "signature": "pure fn(Bytes) -\u003e (Bytes, Array[[Int; 256]])",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7471,7 +7531,7 @@
   },
   {
     "key": "crypto/mldsa.unpackSecretKey",
-    "signature": "pure fn(Bytes) -\u003e (Bytes, Bytes, Bytes, Array[FixedArray[Int, 256]], Array[FixedArray[Int, 256]], Array[FixedArray[Int, 256]])?",
+    "signature": "pure fn(Bytes) -\u003e (Bytes, Bytes, Bytes, Array[[Int; 256]], Array[[Int; 256]], Array[[Int; 256]])?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7481,7 +7541,7 @@
   },
   {
     "key": "crypto/mldsa.unpackSignature",
-    "signature": "pure fn(Bytes) -\u003e (Bytes, Array[FixedArray[Int, 256]], Array[FixedArray[Int, 256]])?",
+    "signature": "pure fn(Bytes) -\u003e (Bytes, Array[[Int; 256]], Array[[Int; 256]])?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7491,7 +7551,7 @@
   },
   {
     "key": "crypto/mldsa.unpackT0",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7501,7 +7561,7 @@
   },
   {
     "key": "crypto/mldsa.unpackT1",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7511,7 +7571,7 @@
   },
   {
     "key": "crypto/mldsa.unpackZ",
-    "signature": "pure fn(Bytes, usize) -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn(Bytes, usize) -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7531,7 +7591,7 @@
   },
   {
     "key": "crypto/mldsa.validHint",
-    "signature": "pure fn(\u0026Array[FixedArray[Int, 256]]) -\u003e Bool",
+    "signature": "pure fn(\u0026Array[[Int; 256]]) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7551,7 +7611,7 @@
   },
   {
     "key": "crypto/mldsa.zeroPoly",
-    "signature": "pure fn() -\u003e FixedArray[Int, 256]",
+    "signature": "pure fn() -\u003e [Int; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7561,7 +7621,7 @@
   },
   {
     "key": "crypto/mldsa.zeroVector",
-    "signature": "pure fn(usize) -\u003e Array[FixedArray[Int, 256]]",
+    "signature": "pure fn(usize) -\u003e Array[[Int; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7601,7 +7661,7 @@
   },
   {
     "key": "crypto/mlkem.basemul",
-    "signature": "pure fn(FixedArray[u16, 256], FixedArray[u16, 256]) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn([u16; 256], [u16; 256]) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7631,7 +7691,7 @@
   },
   {
     "key": "crypto/mlkem.byteDecodeAt",
-    "signature": "pure noalloc fn(Bytes, usize, usize) -\u003e FixedArray[u16, 256]",
+    "signature": "pure noalloc fn(Bytes, usize, usize) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7641,7 +7701,7 @@
   },
   {
     "key": "crypto/mlkem.byteEncode",
-    "signature": "pure fn(FixedArray[u16, 256], usize) -\u003e Bytes",
+    "signature": "pure fn([u16; 256], usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7671,7 +7731,7 @@
   },
   {
     "key": "crypto/mlkem.compressPoly",
-    "signature": "pure noalloc fn(FixedArray[u16, 256], usize) -\u003e FixedArray[u16, 256]",
+    "signature": "pure noalloc fn([u16; 256], usize) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7691,7 +7751,7 @@
   },
   {
     "key": "crypto/mlkem.decodeVector",
-    "signature": "pure fn(Bytes) -\u003e Array[FixedArray[u16, 256]]",
+    "signature": "pure fn(Bytes) -\u003e Array[[u16; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7701,7 +7761,7 @@
   },
   {
     "key": "crypto/mlkem.decompressPoly",
-    "signature": "pure noalloc fn(FixedArray[u16, 256], usize) -\u003e FixedArray[u16, 256]",
+    "signature": "pure noalloc fn([u16; 256], usize) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7721,7 +7781,7 @@
   },
   {
     "key": "crypto/mlkem.encodeVector",
-    "signature": "pure fn(Array[FixedArray[u16, 256]]) -\u003e Bytes",
+    "signature": "pure fn(Array[[u16; 256]]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7741,7 +7801,7 @@
   },
   {
     "key": "crypto/mlkem.expandMatrix",
-    "signature": "pure fn(Bytes) -\u003e Array[FixedArray[u16, 256]]",
+    "signature": "pure fn(Bytes) -\u003e Array[[u16; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7761,7 +7821,7 @@
   },
   {
     "key": "crypto/mlkem.invNtt",
-    "signature": "pure fn(FixedArray[u16, 256]) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn([u16; 256]) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7831,7 +7891,7 @@
   },
   {
     "key": "crypto/mlkem.ntt",
-    "signature": "pure fn(FixedArray[u16, 256]) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn([u16; 256]) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7841,7 +7901,7 @@
   },
   {
     "key": "crypto/mlkem.nttVector",
-    "signature": "pure fn(Array[FixedArray[u16, 256]]) -\u003e Array[FixedArray[u16, 256]]",
+    "signature": "pure fn(Array[[u16; 256]]) -\u003e Array[[u16; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7861,7 +7921,7 @@
   },
   {
     "key": "crypto/mlkem.polyAdd",
-    "signature": "pure fn(FixedArray[u16, 256], FixedArray[u16, 256]) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn([u16; 256], [u16; 256]) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7871,7 +7931,7 @@
   },
   {
     "key": "crypto/mlkem.polySub",
-    "signature": "pure fn(FixedArray[u16, 256], FixedArray[u16, 256]) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn([u16; 256], [u16; 256]) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7901,7 +7961,7 @@
   },
   {
     "key": "crypto/mlkem.sampleNtt",
-    "signature": "pure fn(Bytes, u8, u8) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn(Bytes, u8, u8) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7911,7 +7971,7 @@
   },
   {
     "key": "crypto/mlkem.samplePolyCbd",
-    "signature": "pure fn(Bytes, u8, usize) -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn(Bytes, u8, usize) -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7941,7 +8001,7 @@
   },
   {
     "key": "crypto/mlkem.zeroPoly",
-    "signature": "pure fn() -\u003e FixedArray[u16, 256]",
+    "signature": "pure fn() -\u003e [u16; 256]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7951,7 +8011,7 @@
   },
   {
     "key": "crypto/mlkem.zeroVector",
-    "signature": "pure fn() -\u003e Array[FixedArray[u16, 256]]",
+    "signature": "pure fn() -\u003e Array[[u16; 256]]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -7961,7 +8021,7 @@
   },
   {
     "key": "crypto/mlkem.zetas",
-    "signature": "pure fn() -\u003e FixedArray[u16, 128]",
+    "signature": "pure fn() -\u003e [u16; 128]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10281,7 +10341,7 @@
   },
   {
     "key": "crypto/slhdsa.compress",
-    "signature": "pure fn(FixedArray[u32, 8], FixedArray[u8, 64]) -\u003e FixedArray[u32, 8]",
+    "signature": "pure fn([u32; 8], [u8; 64]) -\u003e [u32; 8]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10311,7 +10371,7 @@
   },
   {
     "key": "crypto/slhdsa.finish",
-    "signature": "pure fn(FixedArray[u32, 8], usize, Bytes) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], usize, Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10321,7 +10381,7 @@
   },
   {
     "key": "crypto/slhdsa.forsNode",
-    "signature": "pure fn(Params, Bytes, usize, usize, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, usize, usize, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10331,7 +10391,7 @@
   },
   {
     "key": "crypto/slhdsa.forsPkFromSig",
-    "signature": "pure fn(Params, Bytes, Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10341,7 +10401,7 @@
   },
   {
     "key": "crypto/slhdsa.forsSign",
-    "signature": "pure fn(Params, Bytes, Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10351,7 +10411,7 @@
   },
   {
     "key": "crypto/slhdsa.forsSkGen",
-    "signature": "pure fn(Bytes, FixedArray[u32, 8], Adrs, usize) -\u003e Bytes",
+    "signature": "pure fn(Bytes, [u32; 8], Adrs, usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10361,7 +10421,7 @@
   },
   {
     "key": "crypto/slhdsa.hashF",
-    "signature": "pure fn(FixedArray[u32, 8], Adrs, Bytes) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Adrs, Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10371,7 +10431,7 @@
   },
   {
     "key": "crypto/slhdsa.hashH",
-    "signature": "pure fn(FixedArray[u32, 8], Adrs, Bytes, Bytes) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Adrs, Bytes, Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10391,7 +10451,7 @@
   },
   {
     "key": "crypto/slhdsa.hashPrefixed",
-    "signature": "pure fn(FixedArray[u32, 8], Bytes, Bytes, usize) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Bytes, Bytes, usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10401,7 +10461,7 @@
   },
   {
     "key": "crypto/slhdsa.hashPrf",
-    "signature": "pure fn(FixedArray[u32, 8], Adrs, Bytes) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Adrs, Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10421,7 +10481,7 @@
   },
   {
     "key": "crypto/slhdsa.hashTLen",
-    "signature": "pure fn(FixedArray[u32, 8], Adrs, Bytes) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Adrs, Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10441,7 +10501,7 @@
   },
   {
     "key": "crypto/slhdsa.htSign",
-    "signature": "pure fn(Params, Bytes, Bytes, u64, u64, FixedArray[u32, 8]) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, Bytes, u64, u64, [u32; 8]) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10451,7 +10511,7 @@
   },
   {
     "key": "crypto/slhdsa.htVerify",
-    "signature": "pure fn(Params, Bytes, Bytes, FixedArray[u32, 8], u64, u64, Bytes) -\u003e Bool",
+    "signature": "pure fn(Params, Bytes, Bytes, [u32; 8], u64, u64, Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10461,7 +10521,7 @@
   },
   {
     "key": "crypto/slhdsa.initialState",
-    "signature": "pure fn() -\u003e FixedArray[u32, 8]",
+    "signature": "pure fn() -\u003e [u32; 8]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10571,7 +10631,7 @@
   },
   {
     "key": "crypto/slhdsa.midState",
-    "signature": "pure fn(Bytes) -\u003e FixedArray[u32, 8]",
+    "signature": "pure fn(Bytes) -\u003e [u32; 8]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10731,7 +10791,7 @@
   },
   {
     "key": "crypto/slhdsa.stateFromBlock",
-    "signature": "pure fn(FixedArray[u8, 64]) -\u003e FixedArray[u32, 8]",
+    "signature": "pure fn([u8; 64]) -\u003e [u32; 8]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10811,7 +10871,7 @@
   },
   {
     "key": "crypto/slhdsa.wotsChain",
-    "signature": "pure fn(Bytes, usize, usize, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Bytes, usize, usize, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10821,7 +10881,7 @@
   },
   {
     "key": "crypto/slhdsa.wotsPkFromSig",
-    "signature": "pure fn(Bytes, Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Bytes, Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10831,7 +10891,7 @@
   },
   {
     "key": "crypto/slhdsa.wotsPkGen",
-    "signature": "pure fn(Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10841,7 +10901,7 @@
   },
   {
     "key": "crypto/slhdsa.wotsSign",
-    "signature": "pure fn(Bytes, Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Bytes, Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10851,7 +10911,7 @@
   },
   {
     "key": "crypto/slhdsa.wotsSkValue",
-    "signature": "pure fn(FixedArray[u32, 8], Bytes, Adrs, usize) -\u003e Bytes",
+    "signature": "pure fn([u32; 8], Bytes, Adrs, usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10861,7 +10921,7 @@
   },
   {
     "key": "crypto/slhdsa.xmssNode",
-    "signature": "pure fn(Params, Bytes, usize, usize, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, usize, usize, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10871,7 +10931,7 @@
   },
   {
     "key": "crypto/slhdsa.xmssPkFromSig",
-    "signature": "pure fn(Params, usize, Bytes, Bytes, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, usize, Bytes, Bytes, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10881,7 +10941,7 @@
   },
   {
     "key": "crypto/slhdsa.xmssSign",
-    "signature": "pure fn(Params, Bytes, Bytes, usize, FixedArray[u32, 8], Adrs) -\u003e Bytes",
+    "signature": "pure fn(Params, Bytes, Bytes, usize, [u32; 8], Adrs) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -10891,7 +10951,7 @@
   },
   {
     "key": "crypto/slhdsa.zeroState",
-    "signature": "pure fn() -\u003e FixedArray[u32, 8]",
+    "signature": "pure fn() -\u003e [u32; 8]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11011,7 +11071,7 @@
   },
   {
     "key": "crypto/x25519.clampedScalar",
-    "signature": "fn(\u0026SecretBuffer) -\u003e FixedArray[u8, 32]",
+    "signature": "fn(\u0026SecretBuffer) -\u003e [u8; 32]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -11051,7 +11111,7 @@
   },
   {
     "key": "crypto/x25519.ladder",
-    "signature": "pure fn(FixedArray[u8, 32], Bytes) -\u003e Bytes",
+    "signature": "pure fn([u8; 32], Bytes) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14212,7 +14272,7 @@
   },
   {
     "key": "json.FixedArray.fromJson",
-    "signature": "fn(Value) -\u003e FixedArray[T, N]!",
+    "signature": "fn(Value) -\u003e [T; N]!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17252,7 +17312,7 @@
   },
   {
     "key": "mem.eraseFixed",
-    "signature": "pure noalloc fn(\u0026mut FixedArray[u8, N]) -\u003e Void",
+    "signature": "pure noalloc fn(\u0026mut [u8; N]) -\u003e Void",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -17282,7 +17342,7 @@
   },
   {
     "key": "mem.secureErase",
-    "signature": "pure noalloc fn(\u0026mut FixedArray[u8, N]) -\u003e Void",
+    "signature": "pure noalloc fn(\u0026mut [u8; N]) -\u003e Void",
     "has_body": true,
     "kind": "primitive",
     "vm": "implemented",
@@ -22023,7 +22083,7 @@
   },
   {
     "key": "prelude.Bytes.toFixed",
-    "signature": "pure fn() -\u003e FixedArray[u8, N]?",
+    "signature": "pure fn() -\u003e [u8; N]?",
     "has_body": true,
     "kind": "",
     "vm": "implemented",
@@ -22153,7 +22213,7 @@
   },
   {
     "key": "prelude.FixedArray.adopt",
-    "signature": "pure fn(Array[T]) -\u003e FixedArray[T, N]",
+    "signature": "pure fn(Array[T]) -\u003e [T; N]",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -22173,7 +22233,7 @@
   },
   {
     "key": "prelude.FixedArray.equals",
-    "signature": "pure fn(\u0026FixedArray[T, N]) -\u003e Bool",
+    "signature": "pure fn(\u0026[T; N]) -\u003e Bool",
     "has_body": true,
     "kind": "primitive",
     "vm": "implemented",
@@ -22183,27 +22243,7 @@
   },
   {
     "key": "prelude.FixedArray.filled",
-    "signature": "pure fn(T) -\u003e FixedArray[T, N]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "prelude.FixedArray.fromArray",
-    "signature": "pure fn(\u0026Array[T]) -\u003e FixedArray[T, N]?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "prelude.FixedArray.fromArrayMove",
-    "signature": "pure fn(Array[T]) -\u003e FixedArray[T, N]?",
+    "signature": "pure fn(T) -\u003e [T; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -22242,6 +22282,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.FixedArray.of",
+    "signature": "pure fn(...T) -\u003e [T; N]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.FixedArray.set",
     "signature": "pure fn(usize, T) -\u003e Bool",
     "has_body": true,
@@ -22262,32 +22312,12 @@
     "status": "ok"
   },
   {
-    "key": "prelude.FixedArray.toBytes",
-    "signature": "pure fn(FixedArray[u8, N]) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": true,
-    "status": "ok"
-  },
-  {
     "key": "prelude.FixedArray.withMut",
     "signature": "pure fn(usize, fn(\u0026mut T) -\u003e R) -\u003e R?",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "prelude.FixedArray.zeroed",
-    "signature": "pure fn() -\u003e FixedArray[T, N]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -27333,7 +27363,7 @@
   },
   {
     "key": "secret.SecretNat.declassify",
-    "signature": "pure unsafe fn() -\u003e FixedArray[u64, N]",
+    "signature": "pure unsafe fn() -\u003e [u64; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -27363,7 +27393,7 @@
   },
   {
     "key": "secret.SecretNat.fromLimbs",
-    "signature": "pure fn(FixedArray[u64, N]) -\u003e SecretNat[N]",
+    "signature": "pure fn([u64; N]) -\u003e SecretNat[N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -28293,7 +28323,7 @@
   },
   {
     "key": "secret.ctLookupU64",
-    "signature": "pure fn(\u0026FixedArray[u64, N], SecretIndex[N]) -\u003e u64",
+    "signature": "pure fn(\u0026[u64; N], SecretIndex[N]) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -28303,7 +28333,7 @@
   },
   {
     "key": "secret.ctUpdateU64",
-    "signature": "pure fn(\u0026mut FixedArray[u64, N], SecretIndex[N], u64) -\u003e Void",
+    "signature": "pure fn(\u0026mut [u64; N], SecretIndex[N], u64) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -30423,7 +30453,7 @@
   },
   {
     "key": "simd.Vec.fromArray",
-    "signature": "pure noalloc fn(FixedArray[T, N]) -\u003e Vec[T, N]",
+    "signature": "pure noalloc fn([T; N]) -\u003e Vec[T, N]",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
@@ -30483,7 +30513,7 @@
   },
   {
     "key": "simd.Vec.toArray",
-    "signature": "pure noalloc fn() -\u003e FixedArray[T, N]",
+    "signature": "pure noalloc fn() -\u003e [T; N]",
     "has_body": false,
     "kind": "",
     "vm": "implemented",

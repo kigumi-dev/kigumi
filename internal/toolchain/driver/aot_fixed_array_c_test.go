@@ -14,18 +14,18 @@ const fixedArrayCSrc = `import ffi from std/ffi
 
 pub type Frame layout(C) = {
     pub tag u8
-    pub a FixedArray[u16, 3]
-    pub b FixedArray[i32, 2]
-    pub w FixedArray[f64, 2]
+    pub a [u16; 3]
+    pub b [i32; 2]
+    pub w [f64; 2]
 }
 
 pub type Small layout(C) = {
     pub tag u8
-    pub a FixedArray[u16, 3]
+    pub a [u16; 3]
 }
 
 pub type Pair layout(C) = {
-    pub w FixedArray[f32, 2]
+    pub w [f32; 2]
 }
 
 extern(C) {
@@ -44,13 +44,13 @@ fn line(f: Frame) -> String {
     "${f.tag} ${f.a[0]} ${f.a[1]} ${f.a[2]} ${f.b[0]} ${f.b[1]} ${f.w[0]} ${f.w[1]}"
 }
 
-let mut a = FixedArray.filled[u16, 3](0)
+let mut a: [u16; 3] = [0; 3]
 a[0] = 1
 a[1] = 300
 a[2] = 65535
-let mut b = FixedArray.filled[i32, 2](-7)
+let mut b: [i32; 2] = [-7; 2]
 b[1] = 2147483647
-let frame = Frame { tag: 9, a: a, b: b, w: FixedArray.filled[f64, 2](0.5) }
+let frame = Frame { tag: 9, a: a, b: b, w: [0.5; 2] }
 print "size ${ffi.sizeOf(&frame)} ${unsafe { frame_size() }}"
 let cv = ffi.CValue.new(frame)
 let mut byPtr = "ptr"
@@ -68,12 +68,12 @@ unsafe {
 }
 print "filled ${line(cv.get())}"
 print "made ${line(unsafe { frame_make(5) })}"
-let mut sa = FixedArray.filled[u16, 3](4)
+let mut sa: [u16; 3] = [4; 3]
 sa[2] = 40000
 let small = Small { tag: 3, a: sa }
 let back = unsafe { small_make(11) }
 print "small ${unsafe { small_get_val(small, 0) }} ${unsafe { small_get_val(small, 3) }} ${back.tag} ${back.a[0]} ${back.a[2]}"
-let pair = Pair { w: FixedArray.filled[f32, 2](1.5) }
+let pair = Pair { w: [1.5; 2] }
 let made = unsafe { pair_make(2.0) }
 print "pair ${unsafe { pair_sum(pair) }} ${made.w.get(0) || 0.0} ${made.w.get(1) || 0.0}"
 `

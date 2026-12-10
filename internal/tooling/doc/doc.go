@@ -79,6 +79,7 @@ func Package(p *driver.Package, opts Options) string {
 		for d := range t.List(t.Root).IDs() {
 			for _, e := range declEntries(t, d, opts.All) {
 				switch {
+				case e.scoped && p.Std && !opts.All:
 				case e.kind == syntax.FnDecl && e.recv != "":
 					if _, seen := methods[e.recv]; !seen {
 						owners = append(owners, e.recv)

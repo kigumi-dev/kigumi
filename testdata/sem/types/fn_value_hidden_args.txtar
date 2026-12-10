@@ -1,4 +1,6 @@
 -- lib/fv.kg --
+import array from std/array
+
 pub context token: String
 
 pub fn say[T](x: T) -> String {
@@ -7,7 +9,7 @@ pub fn say[T](x: T) -> String {
 
 pub fn zeroLen[const N: usize]() -> usize { N }
 
-pub fn lenOf[T, const N: usize](a: &FixedArray[T, N]) -> usize { N }
+pub fn lenOf[T, const N: usize](a: &[T; N]) -> usize { N }
 
 pub fn plain[T](x: T) -> T { x }
 
@@ -31,9 +33,9 @@ pub fn use() {
     let a = say[Int] //~ ERROR `say` requires context key `token`
     let b = zeroLen[4] //~ ERROR `zeroLen` has const generic parameters
     let c = lenOf[Int, 3] //~ ERROR `lenOf` has const generic parameters
-    let d = FixedArray.filled[Int, 3] //~ ERROR `filled` has const generic parameters
+    let d = array.filled[Int, 3] //~ ERROR `filled` has const generic parameters
     let e = plain[Int] //~ TYPE e : fn(Int) -> Int
-    let arr = FixedArray.filled[Int, 3](1)
+    let arr = [1; 3]
     let f = arr.len //~ ERROR `len` has const generic parameters
     let box = Box { v: 1 }
     let g: fn(Int, Int) -> Bool = box.eqv //~ TYPE g : fn(Int, Int) -> Bool
@@ -44,44 +46,44 @@ pub fn use() {
 }
 -- expect --
 error[E1217]: `say` requires context key `token` and can't be used as a plain function value
-  --> lib/fv.kg:30:13
+  --> lib/fv.kg:32:13
    |
-30 |     let a = say[Int] //~ ERROR `say` requires context key `token`
+32 |     let a = say[Int] //~ ERROR `say` requires context key `token`
    |             ^^^^^^^
    = help: call it directly, or wrap the use in a closure inside a bound `context (...) { }`
 
 error[E1731]: `zeroLen` has const generic parameters, which a function value cannot carry
-  --> lib/fv.kg:31:13
+  --> lib/fv.kg:33:13
    |
-31 |     let b = zeroLen[4] //~ ERROR `zeroLen` has const generic parameters
+33 |     let b = zeroLen[4] //~ ERROR `zeroLen` has const generic parameters
    |             ^^^^^^^^^
    = help: call it directly or wrap the call in a closure
 
 error[E1731]: `lenOf` has const generic parameters, which a function value cannot carry
-  --> lib/fv.kg:32:13
+  --> lib/fv.kg:34:13
    |
-32 |     let c = lenOf[Int, 3] //~ ERROR `lenOf` has const generic parameters
+34 |     let c = lenOf[Int, 3] //~ ERROR `lenOf` has const generic parameters
    |             ^^^^^^^^^^^^
    = help: call it directly or wrap the call in a closure
 
 error[E1731]: `filled` has const generic parameters, which a function value cannot carry
-  --> lib/fv.kg:33:13
+  --> lib/fv.kg:35:13
    |
-33 |     let d = FixedArray.filled[Int, 3] //~ ERROR `filled` has const generic parameters
-   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+35 |     let d = array.filled[Int, 3] //~ ERROR `filled` has const generic parameters
+   |             ^^^^^^^^^^^^^^^^^^^
    = help: call it directly or wrap the call in a closure
 
 error[E1731]: `len` has const generic parameters, which a function value cannot carry
-  --> lib/fv.kg:36:13
+  --> lib/fv.kg:38:13
    |
-36 |     let f = arr.len //~ ERROR `len` has const generic parameters
+38 |     let f = arr.len //~ ERROR `len` has const generic parameters
    |             ^^^^^^^
    = help: call it directly or wrap the call in a closure
 
 error[E413]: closure captures `t` (move-only) and cannot be a plain `fn`
-  --> lib/fv.kg:41:36
+  --> lib/fv.kg:43:36
    |
-41 |     let tv: fn(Int, Int) -> Bool = t.same //~ ERROR closure captures `t` (move-only) and cannot be a plain `fn`
+43 |     let tv: fn(Int, Int) -> Bool = t.same //~ ERROR closure captures `t` (move-only) and cannot be a plain `fn`
    |                                    ^^^^^^
    = help: a plain `fn` cannot hold a move-only value; take the callback as `F: Fn[...]`, or `F: FnOnce[...]` and pass `move` before the closure if it consumes the value
 

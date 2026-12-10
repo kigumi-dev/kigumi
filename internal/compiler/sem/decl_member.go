@@ -1,40 +1,26 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"strings"
 
-// resolveReceiver resolves `fn T[..].name` to its owning nominal type,
+	"kigumi/internal/compiler/syntax"
+)
+
+// resolveReceiver resolves `fn T[..].name` or `fn [T; N].name` to its owning nominal type,
 // returning 0 and TyPoison on failure.
 func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID) (EntityID, TypeID) {
 	e := &r.Entities[id]
 	f := e.File
 	t := r.tree(f)
-	rv := t.View(recv).AsTypePath()
-	name := rv.Path().Join(".")
-	b, _, ok := r.lookup(scope, name)
-	if !ok || b.Ent == 0 {
-		r.errAt(f, recv, cMemberNotNominal, name)
+	owner, name, binders := r.receiverHead(f, recv, scope)
+	if owner == 0 {
 		return 0, TyPoison
 	}
-	owner := r.follow(b.Ent)
 	oe := &r.Entities[owner]
-	r.Files[f].Uses[recv] = owner
-	switch oe.Kind {
-	case EntAlias:
-		r.errAt(f, recv, cAliasReceiver, name)
-		return 0, TyPoison
-	case EntTypeParam:
-		r.errAt(f, recv, cRecvTypeParam)
-		return 0, TyPoison
-	case EntType:
-	default:
-		r.errAt(f, recv, cMemberNotNominal, name)
-		return 0, TyPoison
-	}
 	info := r.typeDecl(owner)
 	// The orphan rule is authorized later, in authorizeForeignMember
 	// (called from declareFn), once Self substitution has the receiver's
 	// own type parameters resolved below.
-	binders := rv.Args().AppendIDs(nil)
 	if len(info.Params) > 0 && len(binders) == 0 {
 		// Associated functions may omit the binder; methods may not,
 		// which declareFn reports once it knows there is a `self`.
@@ -42,7 +28,7 @@ func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID)
 		return owner, TyPoison
 	}
 	if len(binders) != len(info.Params) {
-		r.errAt(f, recv, cRecvBinderMismatch, r.paramNames(info.Params), name)
+		r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
 		return owner, TyPoison
 	}
 	var args []TypeID
@@ -63,7 +49,7 @@ func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID)
 			got = t.View(bn).Tok().Text()
 		}
 		if got != want {
-			r.errAt(f, recv, cRecvBinderMismatch, r.paramNames(info.Params), name)
+			r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
 			return owner, TyPoison
 		}
 		param := info.Params[i]
@@ -81,7 +67,9 @@ func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID)
 		params = append(params, param)
 	}
 	if bounded {
-		r.resolveConstraints(f, scope, rv.Args().ID(), params)
+		for i, bn := range binders {
+			r.resolveParamConstraints(f, scope, bn, params[i])
+		}
 		r.Fn(id).RecvParams = params
 	}
 	r.Fn(id).TypeParams = append([]EntityID(nil), params...)
@@ -89,4 +77,54 @@ func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID)
 		return owner, oe.Type
 	}
 	return owner, r.Types.Named(owner, args)
+}
+
+// receiverHead finds the owner a receiver names and its binders; `[T; N]` names the array type, and the bare `[]` binds nothing.
+func (r *Result) receiverHead(f FileID, recv syntax.NodeID, scope ScopeID) (EntityID, string, []syntax.NodeID) {
+	t := r.tree(f)
+	if t.Kind(recv) == syntax.TypeArray {
+		owner := r.langItem(f, recv, "FixedArray")
+		if owner == 0 {
+			return 0, "", nil
+		}
+		r.Files[f].Uses[recv] = owner
+		var binders []syntax.NodeID
+		a := t.View(recv).AsTypeArray()
+		for _, b := range []syntax.View{a.Elem(), a.Len()} {
+			if b.Valid() {
+				binders = append(binders, b.ID())
+			}
+		}
+		return owner, syntax.ArrayTypeName, binders
+	}
+	rv := t.View(recv).AsTypePath()
+	name := rv.Path().Join(".")
+	b, _, ok := r.lookup(scope, name)
+	if !ok || b.Ent == 0 {
+		r.errAt(f, recv, cMemberNotNominal, name)
+		return 0, "", nil
+	}
+	owner := r.follow(b.Ent)
+	r.Files[f].Uses[recv] = owner
+	switch r.Entities[owner].Kind {
+	case EntAlias:
+		r.errAt(f, recv, cAliasReceiver, name)
+		return 0, "", nil
+	case EntTypeParam:
+		r.errAt(f, recv, cRecvTypeParam)
+		return 0, "", nil
+	case EntType:
+	default:
+		r.errAt(f, recv, cMemberNotNominal, name)
+		return 0, "", nil
+	}
+	return owner, name, rv.Args().AppendIDs(nil)
+}
+
+// binderText spells the binders a receiver of owner writes; the array type separates them with `;`.
+func (r *Result) binderText(owner EntityID) string {
+	if owner == r.langItems[arrayTypeKey] {
+		return strings.ReplaceAll(r.paramNames(r.typeDecl(owner).Params), ", ", "; ")
+	}
+	return r.paramNames(r.typeDecl(owner).Params)
 }

@@ -90,7 +90,7 @@
     },
     {
       "tag": "mem.fixed",
-      "shows": "FixedArray and BoundedArray"
+      "shows": "[T; N] arrays and BoundedArray"
     },
     {
       "tag": "io.cli",

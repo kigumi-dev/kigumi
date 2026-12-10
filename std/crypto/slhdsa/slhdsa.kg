@@ -77,7 +77,7 @@ pure fn messageDigest(p: Params, r: Bytes, pkSeed: Bytes, root: Bytes, message: 
 }
 
 /// ht_sign(M, SK.seed, PK.seed, idx_tree, idx_leaf) (Algorithm 12).
-pure fn htSign(p: Params, message: Bytes, skSeed: Bytes, treeIndexIn: u64, leafIndexIn: u64, mid: FixedArray[u32, 8]) -> Bytes {
+pure fn htSign(p: Params, message: Bytes, skSeed: Bytes, treeIndexIn: u64, leafIndexIn: u64, mid: [u32; 8]) -> Bytes {
     let mut treeIndex = treeIndexIn
     let mut leafIndex = leafIndexIn
     let mut a = Adrs.new()
@@ -104,7 +104,7 @@ pure fn htSign(p: Params, message: Bytes, skSeed: Bytes, treeIndexIn: u64, leafI
 }
 
 /// ht_verify(M, SIG_HT, PK.seed, idx_tree, idx_leaf, PK.root) (Algorithm 13).
-pure fn htVerify(p: Params, message: Bytes, sig: Bytes, mid: FixedArray[u32, 8], treeIndexIn: u64, leafIndexIn: u64, root: Bytes) -> Bool {
+pure fn htVerify(p: Params, message: Bytes, sig: Bytes, mid: [u32; 8], treeIndexIn: u64, leafIndexIn: u64, root: Bytes) -> Bool {
     let mut treeIndex = treeIndexIn
     let mut leafIndex = leafIndexIn
     let per = (p.hPrime + len) * n

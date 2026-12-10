@@ -14,7 +14,7 @@ import {Box, Shared} from std/alloc
 
 // sx carries the coarse label classify gives, which tracks no bits.
 fn sx(s: u64) -> u64 {
-    let t = FixedArray.filled[u64, 4](s)
+    let t = [s; 4]
     secret.ctLookupU64(&t, secret.SecretIndex[4].from(secret.SecretU32.classify(2)))
 }
 

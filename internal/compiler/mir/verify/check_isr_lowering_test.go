@@ -102,7 +102,7 @@ type Handle = resource { pub id Int }
 
 fn Handle.drop(move self) {}
 
-fn probe(pt Pt, wrap Wrap, shape Shape, grid FixedArray[Int, 100000], opt Option[Int], names FixedArray[String, 4], named Named, items Array[Int], text String, handle Handle, view &Named, edit &mut Named) {}
+fn probe(pt Pt, wrap Wrap, shape Shape, grid [Int; 100000], opt Option[Int], names [String; 4], named Named, items Array[Int], text String, handle Handle, view &Named, edit &mut Named) {}
 
 export(interrupt) {
     pub fn tick() {}

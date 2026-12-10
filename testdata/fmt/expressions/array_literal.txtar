@@ -1,0 +1,35 @@
+-- src --
+fn main() {
+    let a = [1,2,   3]
+    let b = [ x ;4 ]
+    let c = [[0;4];2]
+    let e: [Int;0] = [ ]
+    let f = [
+        1,
+        2,
+    ]
+    let g = [
+        1, // one
+        2,
+    ]
+    let h = [ /* lead */ 0; 4]
+    let i = [1,2][0]
+    let j = [T;N].adopt(items)
+    show [1,2]
+}
+-- expect --
+fn main() {
+    let a = [1, 2, 3]
+    let b = [x; 4]
+    let c = [[0; 4]; 2]
+    let e: [Int; 0] = []
+    let f = [1, 2]
+    let g = [
+        1, // one
+        2,
+    ]
+    let h = [/* lead */ 0; 4]
+    let i = [1, 2][0]
+    let j = [T; N].adopt(items)
+    show [1, 2]
+}

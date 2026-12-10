@@ -71,6 +71,10 @@ func (p *printer) exprNode(id syntax.NodeID) {
 		}
 	case syntax.CallExpr:
 		c := v.AsCall()
+		if c.Callee().Kind() == syntax.ArrayCtor {
+			p.arrayLit(c)
+			return
+		}
 		p.expr(c.Callee().ID())
 		p.callArgs(id, c.Callee().ID(), c.Args())
 	case syntax.WsCallExpr:

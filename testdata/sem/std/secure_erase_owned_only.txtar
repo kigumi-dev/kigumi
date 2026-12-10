@@ -14,7 +14,7 @@ noalloc fn wipeArray(a: &mut Array[u8]) { //~ WARNING `noalloc` is deprecated
     mem.secureErase(a)
 }
 
-noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) { //~ WARNING `noalloc` is deprecated
+noalloc fn wipeFixed(a: &mut [u8; 4]) { //~ WARNING `noalloc` is deprecated
     mem.secureErase(a)
 }
 
@@ -27,7 +27,7 @@ error[E502]: no overload of `secureErase` takes (&mut Bytes)
   |
 5 |     mem.secureErase(b) //~ ERROR no overload of `secureErase` takes (&mut Bytes)
   |     ^^^^^^^^^^^^^^^^^
-  = help: candidates: `pure noalloc fn(&mut Array[u8]) -> Void`, `pure noalloc fn(&mut FixedArray[u8, N]) -> Void`, `pure noalloc fn(&mut ByteBuffer) -> Void`
+  = help: candidates: `pure noalloc fn(&mut Array[u8]) -> Void`, `pure noalloc fn(&mut [u8; N]) -> Void`, `pure noalloc fn(&mut ByteBuffer) -> Void`
 
 error[E103]: package `std/mem` has no visible `trySecureErase`
  --> main/main.kg:9:9
@@ -45,7 +45,7 @@ warning[W900]: `noalloc` is deprecated
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:16:1
    |
-16 | noalloc fn wipeFixed(a: &mut FixedArray[u8, 4]) { //~ WARNING `noalloc` is deprecated
+16 | noalloc fn wipeFixed(a: &mut [u8; 4]) { //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 

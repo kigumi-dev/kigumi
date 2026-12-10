@@ -165,6 +165,8 @@ func (p *parser) primary() NodeID {
 		return p.shellLit()
 	case token.LParen:
 		return p.parenOrLambda()
+	case token.LBracket:
+		return p.arrayLit()
 	case token.LBrace:
 		return p.block()
 	case token.KwIf:

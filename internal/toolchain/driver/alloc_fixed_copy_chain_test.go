@@ -11,11 +11,11 @@ const chainPrelude = `type Pt = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 fn mk() -> Wrap {
-    Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 }) }
+    Wrap { a: [Pt { x: 1, y: 2 }; 3] }
 }
 `
 
@@ -123,7 +123,7 @@ const nestedCopySrc = `type Pt = {
 }
 
 type Grid = {
-    pub mut rows FixedArray[FixedArray[Pt, 2], 2]
+    pub mut rows [[Pt; 2]; 2]
 }
 
 noalloc fn op(g: &mut Grid) {
@@ -131,7 +131,7 @@ noalloc fn op(g: &mut Grid) {
 }
 
 fn run(rounds: Int) -> Int {
-    let mut g = Grid { rows: FixedArray.filled(FixedArray.filled(Pt { x: 1, y: 2 })) }
+    let mut g = Grid { rows: [[Pt { x: 1, y: 2 }; 2]; 2] }
     let mut s = 0
     for i in 0..rounds {
         op(&mut g)

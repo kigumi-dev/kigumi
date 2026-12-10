@@ -20,7 +20,7 @@ func (r *Result) escapingParamType(f FileID, node syntax.NodeID, typ TypeID) (Ty
 		if r.fnShapeOf(typ) != 0 {
 			return typ, true
 		}
-		r.errAt(f, node, cEscapingUnboundedParam, r.Entities[r.Types.Node(typ).Ent].Name)
+		r.errAt(f, node, cEscapingUnboundedParam, r.entityName(r.Types.Node(typ).Ent))
 		return typ, false
 	}
 	r.errAt(f, node, cEscapingNotCallable, r.TypeString(typ))

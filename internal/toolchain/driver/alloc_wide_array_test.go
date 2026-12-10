@@ -6,12 +6,12 @@ import (
 )
 
 const wideArraySrc = `type Ring = {
-    pub slots FixedArray[%[1]s, 4]
+    pub slots [%[1]s; 4]
     pub n %[1]s
 }
 
 fn run(rounds: usize) -> %[1]s {
-    let mut r = Ring { slots: FixedArray.filled[%[1]s, 4](1000003), n: 1 }
+    let mut r = Ring { slots: [1000003; 4], n: 1 }
     let mut xs: Array[%[1]s] = Array.of(2000003)
     for i in 0..rounds {
         let mut s = r.slots

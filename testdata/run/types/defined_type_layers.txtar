@@ -8,7 +8,7 @@ type Cell = {pub mut name String, pub mut n i64}
 type Tag = Cell
 type Label = Tag
 
-type Row = FixedArray[i64, 3]
+type Row = [i64; 3]
 type Grid = Row
 
 fn sum1(p: &Loc) -> i64 {
@@ -81,7 +81,7 @@ print "${c.value.value.name} ${c.value.value.n}"
 bumpTag(&mut c)
 print "${c.value.value.name} ${c.value.value.n}"
 
-let mut g = Grid(Row(FixedArray.filled[i64, 3](0)))
+let mut g = Grid(Row([0; 3]))
 g.value.value[1] = 4
 setCell(&mut g, 2, 6)
 print "${g.value.value[0]} ${g.value.value[1]} ${g.value.value[2]}"

@@ -9,8 +9,8 @@ import (
 
 const fixedFillSource = `const N: usize = 4000000
 
-fn fill() -> FixedArray[Int, N] {
-    let mut a = FixedArray.filled[Int, N](0)
+fn fill() -> [Int; N] {
+    let mut a = [0; N]
     let mut i: usize = 0
     for i < N {
         a[i] = i.toInt() || 0

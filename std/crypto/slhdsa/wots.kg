@@ -31,7 +31,7 @@ pub pure fn append(dst: &mut Array[u8], src: Bytes) {
 }
 
 /// wotsChain(X, i, s, PK.seed, ADRS) (FIPS 205 Algorithm 5).
-pub pure fn wotsChain(x: Bytes, start: usize, steps: usize, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn wotsChain(x: Bytes, start: usize, steps: usize, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let mut tmp = x
     let mut j = start
     for j < start + steps {
@@ -44,7 +44,7 @@ pub pure fn wotsChain(x: Bytes, start: usize, steps: usize, mid: FixedArray[u32,
 }
 
 /// The secret value of chain `i` (FIPS 205 Algorithm 6 lines 1-6).
-pure fn wotsSkValue(mid: FixedArray[u32, 8], skSeed: Bytes, adrsIn: Adrs, i: usize) -> Bytes {
+pure fn wotsSkValue(mid: [u32; 8], skSeed: Bytes, adrsIn: Adrs, i: usize) -> Bytes {
     let mut skAdrs = adrsIn.copy()
     skAdrs.setTypeAndClear(wotsPrf)
     skAdrs.setKeyPairAddress(adrsIn.getKeyPairAddress())
@@ -53,7 +53,7 @@ pure fn wotsSkValue(mid: FixedArray[u32, 8], skSeed: Bytes, adrsIn: Adrs, i: usi
 }
 
 /// wots_wotsPkGen(SK.seed, PK.seed, ADRS) (FIPS 205 Algorithm 6).
-pub pure fn wotsPkGen(skSeed: Bytes, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn wotsPkGen(skSeed: Bytes, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let mut parts = Array.empty[u8]()
     let mut i: usize = 0
     for i < len {
@@ -101,7 +101,7 @@ pure fn checksumBytes(value: usize) -> Bytes {
 }
 
 /// wots_sign(M, SK.seed, PK.seed, ADRS) (FIPS 205 Algorithm 7).
-pub pure fn wotsSign(message: Bytes, skSeed: Bytes, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn wotsSign(message: Bytes, skSeed: Bytes, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let digits = messageDigits(message)
     let mut out = Array.empty[u8]()
     let mut i: usize = 0
@@ -116,7 +116,7 @@ pub pure fn wotsSign(message: Bytes, skSeed: Bytes, mid: FixedArray[u32, 8], adr
 }
 
 /// wots_wotsPkFromSig(sig, M, PK.seed, ADRS) (FIPS 205 Algorithm 8).
-pub pure fn wotsPkFromSig(sig: Bytes, message: Bytes, mid: FixedArray[u32, 8], adrsIn: Adrs) -> Bytes {
+pub pure fn wotsPkFromSig(sig: Bytes, message: Bytes, mid: [u32; 8], adrsIn: Adrs) -> Bytes {
     let digits = messageDigits(message)
     let mut parts = Array.empty[u8]()
     let mut i: usize = 0

@@ -6,7 +6,7 @@ type Point = {
 }
 
 type Slab = {
-    pub mut cells FixedArray[Int, 3]
+    pub mut cells [Int; 3]
     pub mut tag Int
 }
 
@@ -30,7 +30,7 @@ fn aliasThenWrite() -> Int {
 }
 
 fn slabCopy() -> Int {
-    let mut s = Slab { cells: FixedArray.filled[Int, 3](1), tag: 2 }
+    let mut s = Slab { cells: [1; 3], tag: 2 }
     let mut t = same(s)
     t.cells[2] = 8
     s.tag = 5

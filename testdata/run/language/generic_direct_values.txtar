@@ -61,7 +61,7 @@ let xs = store(p)
 print "store=${xs.len()} ${xs.get(0) is Some(s) && s.x == 3}"
 print "or=${pickOr(None, p).x} ${pickOr(Some(Point { x: 1, y: 1 }), p).x}"
 print "adt=${area(identity(Rect(3, 4)))} ${area(twice(Circle(1)))} ${area(identity(Dot))}"
-let fa = FixedArray.filled[Int, 4](5)
+let fa = [5; 4]
 print "fixed=${identity(fa)[2]} ${twice(fa).len()}"
 -- stdout --
 identity=3 twice=7

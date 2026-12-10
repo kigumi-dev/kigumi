@@ -10,22 +10,22 @@ type Seg = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
     pub mut p Pt
 }
 
 type Grid = {
-    pub mut rows FixedArray[FixedArray[Pt, 2], 2]
+    pub mut rows [[Pt; 2]; 2]
 }
 
 type Outer = {
-    pub mut segs FixedArray[Seg, 2]
+    pub mut segs [Seg; 2]
     pub mut w Wrap
 }
 
 fn mk() -> Outer {
     let p = Pt { x: 0, y: 0 }
-    Outer { segs: FixedArray.filled[Seg, 2](Seg { a: p, b: p }), w: Wrap { a: FixedArray.filled[Pt, 3](p), p: p } }
+    Outer { segs: [Seg { a: p, b: p }; 2], w: Wrap { a: [p; 3], p: p } }
 }
 
 noalloc fn fieldFromField(o: &mut Outer) {
@@ -167,7 +167,7 @@ fn main() -> Void! {
     print "${w.a[0].x} ${w.a[1].x} ${w.a[2].x} ${o.w.a[0].x}"
     let s = byValueSeg(o)
     print "${s.segs[0].a.x},${s.segs[0].b.x} ${s.segs[1].a.x},${s.segs[1].b.x}"
-    let mut g = Grid { rows: FixedArray.filled(FixedArray.filled(Pt { x: 0, y: 0 })) }
+    let mut g = Grid { rows: [[Pt { x: 0, y: 0 }; 2]; 2] }
     g.rows[1][0] = Pt { x: 4, y: 3 }
     let g2 = byValueGrid(g)
     print "${g2.rows[0][1].x},${g2.rows[0][1].y} ${g.rows[0][1].x}"

@@ -60,7 +60,7 @@ func describe(res *sem.Result, ent sem.EntityID, at sem.TypeID) string {
 	case sem.EntFn:
 		name := e.Name
 		if owner := res.Fn(ent).Owner; owner != 0 {
-			name = res.Entity(owner).Name + "." + name
+			name = res.DisplayName(owner) + "." + name
 		}
 		sig := res.TypeString(res.Fn(ent).Sig)
 		i := strings.Index(sig, "fn")
@@ -71,7 +71,7 @@ func describe(res *sem.Result, ent sem.EntityID, at sem.TypeID) string {
 		}
 		return sig[:i] + "fn " + name + sig[i+2:]
 	case sem.EntType, sem.EntAlias, sem.EntInterface:
-		return e.Kind.String() + " " + e.Name
+		return e.Kind.String() + " " + res.DisplayName(ent)
 	case sem.EntPackage, sem.EntImport:
 		return "package " + e.Name
 	case sem.EntVariant:

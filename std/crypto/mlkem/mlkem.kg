@@ -9,6 +9,7 @@
 // comparison produces a mask, and the shared secret is selected bytewise with
 // that mask. No branch or memory index depends on a secret. Only the native
 // backend provides a timing guarantee; the VM makes no such promise.
+import array from std/array
 import sha3 from std/crypto/sha3
 import subtle from std/crypto/subtle
 
@@ -26,8 +27,8 @@ pub type Encapsulated = {
 
 /// One byte as a Bytes value.
 pure fn oneByte(v: u8) -> Bytes {
-    let b = FixedArray.filled[u8, 1](v)
-    FixedArray.toBytes(b)
+    let b = [v; 1]
+    array.toBytes(b)
 }
 
 /// A borrow-free copy of b[start:end]; the caller has checked the bounds.
@@ -42,19 +43,19 @@ pure fn g(a: Bytes, b: Bytes) -> (Bytes, Bytes) {
 }
 
 /// The all-zero polynomial.
-pure fn zeroPoly() -> FixedArray[u16, n] {
-    FixedArray.filled[u16, n](0)
+pure fn zeroPoly() -> [u16; n] {
+    [0; n]
 }
 
 /// A k-long vector of zero polynomials.
-pure fn zeroVector() -> Array[FixedArray[u16, n]] {
-    Array.fill[FixedArray[u16, n]](zeroPoly(), k)
+pure fn zeroVector() -> Array[[u16; n]] {
+    Array.fill[[u16; n]](zeroPoly(), k)
 }
 
 /// The k x k matrix A_hat, flattened row-major: entry (i, j) is at i*k + j.
 /// A_hat[i][j] = SampleNTT(rho || j || i) (FIPS 203 Algorithm 13 lines 3-7).
-pure fn expandMatrix(rho: Bytes) -> Array[FixedArray[u16, n]] {
-    let mut a = Array.fill[FixedArray[u16, n]](zeroPoly(), k * k)
+pure fn expandMatrix(rho: Bytes) -> Array[[u16; n]] {
+    let mut a = Array.fill[[u16; n]](zeroPoly(), k * k)
     let mut i: usize = 0
     for i < k {
         let mut j: usize = 0
@@ -68,7 +69,7 @@ pure fn expandMatrix(rho: Bytes) -> Array[FixedArray[u16, n]] {
 }
 
 /// NTT applied to every polynomial of a vector.
-pure fn nttVector(v: Array[FixedArray[u16, n]]) -> Array[FixedArray[u16, n]] {
+pure fn nttVector(v: Array[[u16; n]]) -> Array[[u16; n]] {
     let mut out = zeroVector()
     let mut i: usize = 0
     for i < k {
@@ -79,7 +80,7 @@ pure fn nttVector(v: Array[FixedArray[u16, n]]) -> Array[FixedArray[u16, n]] {
 }
 
 /// ByteDecode12 applied k times, starting at offset 0.
-pure fn decodeVector(b: Bytes) -> Array[FixedArray[u16, n]] {
+pure fn decodeVector(b: Bytes) -> Array[[u16; n]] {
     let mut out = zeroVector()
     let mut i: usize = 0
     for i < k {
@@ -90,7 +91,7 @@ pure fn decodeVector(b: Bytes) -> Array[FixedArray[u16, n]] {
 }
 
 /// ByteEncode12 applied k times and concatenated.
-pure fn encodeVector(v: Array[FixedArray[u16, n]]) -> Bytes {
+pure fn encodeVector(v: Array[[u16; n]]) -> Bytes {
     let mut out = Bytes.zeros(0)
     let mut i: usize = 0
     for i < k {

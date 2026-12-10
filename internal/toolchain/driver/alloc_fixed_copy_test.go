@@ -16,12 +16,12 @@ type Cell = {
     pub mut w Float
 }
 
-noalloc fn op(xs: &mut FixedArray[%s, 2]) {
+noalloc fn op(xs: &mut [%s; 2]) {
     %s
 }
 
 fn run(rounds: Int) -> Int {
-    let mut a = FixedArray.filled[%s, 2](%s)
+    let mut a: [%s; 2] = [%s; 2]
     let mut s = 0
     for i in 0..rounds {
         op(&mut a)

@@ -34,7 +34,7 @@ fn main() {
     let b = simd.Vec.splat[i32, 4](4)
     let c = lanes(a, b)
     let d = pairs(simd.Vec.splat[f64, 2](1.5), simd.Vec.splat[f64, 2](2.0))
-    let f = simd.Vec.fromArray(FixedArray.filled[u32, 4](5)).mul(simd.Vec.splat[u32, 4](2))
+    let f = simd.Vec.fromArray([5; 4]).mul(simd.Vec.splat[u32, 4](2))
     print "${c.lane(0)} ${d.lane(1)} ${f.toArray()[0]}"
 }
 `

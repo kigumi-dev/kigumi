@@ -40,8 +40,8 @@ h.n = 100
 print "options ${e.n} ${f.n} ${g.n} ${h.n}"
 print "original ${options.first().unwrap().unwrap().n} ${options.last().unwrap().unwrap().n} ${option.get().unwrap().n}"
 
-let arrays = Array.of(FixedArray.filled[Cell, 1](Cell { n: 11 }), FixedArray.filled[Cell, 1](Cell { n: 12 }))
-let array = Box.new(FixedArray.filled[Cell, 1](Cell { n: 13 }))
+let arrays = Array.of([Cell { n: 11 }; 1], [Cell { n: 12 }; 1])
+let array = Box.new([Cell { n: 13 }; 1])
 let mut i = arrays.get(0).unwrap()
 let mut j = arrays.first().unwrap()
 let mut k = arrays.last().unwrap()
@@ -74,7 +74,7 @@ downcast.n = 160
 print "error ${downcast.n} ${error.as[ReadError](&failure).unwrap().n}"
 
 let value = Cell { n: 17 }
-let mut filled = FixedArray.filled[Cell, 1](value)
+let mut filled = [value; 1]
 _ = filled.withMut(0, (x: &mut Cell) => { x.n = 170 })
 print "filled ${filled.get(0).unwrap().n} ${value.n}"
 -- stdout --

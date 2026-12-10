@@ -65,8 +65,8 @@ pure noalloc fn pow17(e: usize) -> u16 {
 
 /// zetas[i] = 17^BitRev7(i) mod q for i in 0..128. The NTT starts at index
 /// 1; index 0 is the zeta of the first basemul pair.
-pure fn zetas() -> FixedArray[u16, 128] {
-    let mut out = FixedArray.filled[u16, 128](0)
+pure fn zetas() -> [u16; 128] {
+    let mut out: [u16; 128] = [0; 128]
     let mut i: usize = 0
     for i < 128 {
         out[i] = pow17(bitRev7(i))
@@ -76,7 +76,7 @@ pure fn zetas() -> FixedArray[u16, 128] {
 }
 
 /// The forward NTT (FIPS 203 Algorithm 9), in place on a copy.
-pure fn ntt(f: FixedArray[u16, n]) -> FixedArray[u16, n] {
+pure fn ntt(f: [u16; n]) -> [u16; n] {
     let zeta = zetas()
     let mut out = f
     let mut i: usize = 1
@@ -102,7 +102,7 @@ pure fn ntt(f: FixedArray[u16, n]) -> FixedArray[u16, n] {
 }
 
 /// The inverse NTT (FIPS 203 Algorithm 10), in place on a copy.
-pure fn invNtt(f: FixedArray[u16, n]) -> FixedArray[u16, n] {
+pure fn invNtt(f: [u16; n]) -> [u16; n] {
     let zeta = zetas()
     let mut out = f
     let mut i: usize = 127
@@ -133,8 +133,8 @@ pure fn invNtt(f: FixedArray[u16, n]) -> FixedArray[u16, n] {
 }
 
 /// Coordinate-wise sum of two polynomials.
-pure fn polyAdd(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16, n] {
-    let mut out = FixedArray.filled[u16, n](0)
+pure fn polyAdd(a: [u16; n], b: [u16; n]) -> [u16; n] {
+    let mut out: [u16; n] = [0; n]
     let mut i: usize = 0
     for i < n {
         out[i] = addQ(a[i], b[i])
@@ -144,8 +144,8 @@ pure fn polyAdd(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16,
 }
 
 /// Coordinate-wise difference a - b.
-pure fn polySub(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16, n] {
-    let mut out = FixedArray.filled[u16, n](0)
+pure fn polySub(a: [u16; n], b: [u16; n]) -> [u16; n] {
+    let mut out: [u16; n] = [0; n]
     let mut i: usize = 0
     for i < n {
         out[i] = subQ(a[i], b[i])
@@ -155,9 +155,9 @@ pure fn polySub(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16,
 }
 
 /// The product of two NTT representations (FIPS 203 Algorithms 11 and 12).
-pure fn basemul(a: FixedArray[u16, n], b: FixedArray[u16, n]) -> FixedArray[u16, n] {
+pure fn basemul(a: [u16; n], b: [u16; n]) -> [u16; n] {
     let zeta = zetas()
-    let mut out = FixedArray.filled[u16, n](0)
+    let mut out: [u16; n] = [0; n]
     let mut i: usize = 0
     for i < 128 {
         // gamma_i = 17^(2 BitRev7(i) + 1) = 17 * (17^BitRev7(i))^2.

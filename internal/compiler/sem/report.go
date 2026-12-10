@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"slices"
 	"strconv"
-	"strings"
 
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/diag"
@@ -24,7 +23,7 @@ var codes []Code
 
 func defineCode(num, name, template string) Code {
 	c := Code{Num: num, Name: name, Template: template}
-	if i := strings.Index(template, "; "); i >= 0 {
+	if i := helpSplit(template); i >= 0 {
 		c.Template, c.Help = template[:i], template[i+2:]
 	}
 	codeByName[name] = c
@@ -128,4 +127,18 @@ func (r *Result) emit() {
 			return cmp.Or(cmp.Compare(a.Loc.Span.Start, b.Loc.Span.Start), cmp.Compare(a.Severity, b.Severity))
 		})
 	}
+}
+
+// helpSplit finds the `; ` that starts a template's help, skipping one inside backticks such as `[T; N]`.
+func helpSplit(template string) int {
+	quoted := false
+	for i := 0; i+1 < len(template); i++ {
+		switch {
+		case template[i] == '`':
+			quoted = !quoted
+		case !quoted && template[i] == ';' && template[i+1] == ' ':
+			return i
+		}
+	}
+	return -1
 }

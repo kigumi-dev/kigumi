@@ -106,13 +106,13 @@ const fixedProtocolTemplate = `type Cell = {
 
 type Grid = {
     pub tag u8
-    pub cells FixedArray[Cell, 3]
+    pub cells [Cell; 3]
 }
 
 type Seen = Hit(g: Grid) | Miss
 
 fn make(i: Int) -> Grid {
-    let mut c = FixedArray.filled[Cell, 3](Cell { a: 0, b: false })
+    let mut c = [Cell { a: 0, b: false }; 3]
     c[1] = Cell { a: i, b: true }
     Grid { tag: 9, cells: c }
 }

@@ -23,7 +23,7 @@ const bigintShapeSource = `import bigint from std/crypto/bigint
 import secret from std/secret
 
 fn n1(v: u64) -> secret.SecretNat[1] {
-    secret.SecretNat[1].fromLimbs(FixedArray.filled[u64, 1](v))
+    secret.SecretNat[1].fromLimbs([v; 1])
 }
 
 fn shape(v: u64) -> u64 {

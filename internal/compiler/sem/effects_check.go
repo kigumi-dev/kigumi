@@ -82,6 +82,9 @@ func (r *Result) violationText(target EntityID, mod Effects) string {
 		}
 		switch e.Kind {
 		case EdgeCall, EdgeWitness:
+			if lit, ok := r.arrayLiteralAt(e.File, e.Node); ok {
+				return "builds `" + lit + "`"
+			}
 			return "calls `" + r.Entities[e.Target].Name + "`"
 		case EdgeCallback:
 			return "calls `" + r.exprName(e.File, e.Node) + "`"
@@ -122,7 +125,7 @@ func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
 	switch e.Kind {
 	case EdgeCall, EdgeWitness, EdgeKnownCall:
 		name := r.Entities[e.Target].Name
-		if r.Entities[e.Target].Kind == EntClosure {
+		if _, lit := r.arrayLiteralAt(e.File, e.Node); lit || r.Entities[e.Target].Kind == EntClosure {
 			name = r.exprName(e.File, e.Node)
 		}
 		switch {
@@ -160,8 +163,10 @@ func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
 		switch {
 		case e.Why == 1:
 			r.errAt(e.File, e.Node, cAllocInterpolation)
-		case e.Why == 2:
-			r.errAt(e.File, e.Node, cAllocVariadic)
+		case e.Why == whyVariadic:
+			if _, lit := r.arrayLiteralAt(e.File, e.Node); !lit {
+				r.errAt(e.File, e.Node, cAllocVariadic)
+			}
 		case e.Why == whyBind:
 			r.errAt(e.File, e.Node, cAllocBind, r.Entities[e.Target].Name)
 		case e.Why == whyWitnessBind:
@@ -194,6 +199,9 @@ func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
 
 func (r *Result) exprName(f FileID, n syntax.NodeID) string {
 	t := r.tree(f)
+	if text, ok := syntax.ArrayLiteralText(t, n); ok {
+		return text
+	}
 	for t.Kind(n) == syntax.CallExpr || t.Kind(n) == syntax.WsCallExpr {
 		n = t.View(n).AsCallLike().Callee().ID()
 	}

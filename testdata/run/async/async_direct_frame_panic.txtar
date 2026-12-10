@@ -23,7 +23,7 @@ async fn tick() -> Int {
 async fn inner(n: Int) -> Int {
     let mut p = Point { x: n, y: n }
     let r = Res { id: n + 10 }
-    let grid = FixedArray.filled[Int, 5](n)
+    let grid = [n; 5]
     let v = await task.spawn(tick())
     p.x = p.x + v + grid[4]
     print "inner ${p.x}"

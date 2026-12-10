@@ -167,7 +167,7 @@ func (p *parser) startsWsArg() bool {
 	case token.Ident:
 		return p.text() != "_"
 	case token.Int, token.Float, token.String, token.ByteString, token.Char, token.KwTrue, token.KwFalse,
-		token.Dollar:
+		token.Dollar, token.LBracket:
 		return true
 	}
 	return false

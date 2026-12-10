@@ -1,30 +1,30 @@
 -- src --
-type Block[const N: usize] = { pub bytes FixedArray[u8, N] }
-type Fixed = { pub tag u8, pub bytes FixedArray[u8, 16] }
-fn filled[T: Copy, const N: usize](v: T) -> FixedArray[T, N] { FixedArray.filled[T, N](v) }
-fn len[T, const N: usize](a: &FixedArray[T, N]) -> usize { N }
-fn asFlag(a: &FixedArray[Bool, true]) -> usize { 0 }
-let x: FixedArray[u8, 4] = FixedArray.filled[u8, 4](0)
+type Block[const N: usize] = { pub bytes [u8; N] }
+type Fixed = { pub tag u8, pub bytes [u8; 16] }
+fn filled[T: Copy, const N: usize](v: T) -> [T; N] { [v; N] }
+fn len[T, const N: usize](a: &[T; N]) -> usize { N }
+fn asFlag(a: &[Bool; true]) -> usize { 0 }
+let x: [u8; 4] = [0; 4]
 -- expect --
 type Block[const N: usize] = {
-    pub bytes FixedArray[u8, N]
+    pub bytes [u8; N]
 }
 
 type Fixed = {
     pub tag u8
-    pub bytes FixedArray[u8, 16]
+    pub bytes [u8; 16]
 }
 
-fn filled[T: Copy, const N: usize](v: T) -> FixedArray[T, N] {
-    FixedArray.filled[T, N](v)
+fn filled[T: Copy, const N: usize](v: T) -> [T; N] {
+    [v; N]
 }
 
-fn len[T, const N: usize](a: &FixedArray[T, N]) -> usize {
+fn len[T, const N: usize](a: &[T; N]) -> usize {
     N
 }
 
-fn asFlag(a: &FixedArray[Bool, true]) -> usize {
+fn asFlag(a: &[Bool; true]) -> usize {
     0
 }
 
-let x: FixedArray[u8, 4] = FixedArray.filled[u8, 4](0)
+let x: [u8; 4] = [0; 4]

@@ -1,4 +1,6 @@
 -- src --
+import array from std/array
+
 type Box = {
     pub mut n Int
 }
@@ -49,8 +51,8 @@ fn each['a, F: FnMut[fn() -> Void]](a: Array[H['a]], mut f: F) {
     }
 }
 
-fn fixed1[T](a: Array[T]) -> FixedArray[T, 1] {
-    FixedArray.fromArrayMove[T, 1](a).unwrap()
+fn fixed1[T](a: Array[T]) -> [T; 1] {
+    array.fromArrayMove[T, 1](a).unwrap()
 }
 
 fn pushTo['a](a: &mut Array[H['a]], h: H['a]) {

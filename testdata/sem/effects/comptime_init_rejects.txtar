@@ -57,7 +57,7 @@ fn matchesConst(x: Int) -> Int {
     }
 }
 
-fn sized(a: FixedArray[Int, base]) -> Int { //~ ERROR `base` is initialized by `comptime`
+fn sized(a: [Int; base]) -> Int { //~ ERROR `base` is initialized by `comptime`
     1
 }
 -- expect --
@@ -96,9 +96,9 @@ error[E2231]: `Top` is initialized by `comptime`, so its value is not known wher
    = help: read it inside a function body instead
 
 error[E2231]: `base` is initialized by `comptime`, so its value is not known where this needs it
-  --> main/main.kg:59:29
+  --> main/main.kg:59:19
    |
-59 | fn sized(a: FixedArray[Int, base]) -> Int { //~ ERROR `base` is initialized by `comptime`
-   |                             ^^^^
+59 | fn sized(a: [Int; base]) -> Int { //~ ERROR `base` is initialized by `comptime`
+   |                   ^^^^
    = help: read it inside a function body instead
 

@@ -103,7 +103,7 @@ func (c *borrowCheck) builtItems(l midir.LocalID, path []sem.PartStep, depth int
 		case len(d.Args) == 0:
 		case d.Op == midir.OpCopy || d.Op == midir.OpMove || d.Op == midir.OpAlias:
 			ents = again(d.Args[0], depth-1)
-		case d.Op == midir.OpCall && c.p.R.Entity(d.Ent).Name == "of" && c.p.R.Fn(d.Ent).Owner == c.p.R.Types.ArrayEnt():
+		case d.Op == midir.OpCall && c.p.R.ListOf(d.Ent):
 			ents = again(d.Args[0], depth-1)
 		case d.Op == midir.OpCall:
 			ents = c.relayedFnItems(d, depth-1, again)

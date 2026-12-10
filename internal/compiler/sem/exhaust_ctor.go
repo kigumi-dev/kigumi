@@ -79,7 +79,7 @@ func (c *checker) buildCtorSet(t TypeID) ([]ctorDesc, bool) {
 		for _, f := range info.Fields {
 			args = append(args, tt.Subst(c.r.Entities[f].Type, subst))
 		}
-		return []ctorDesc{{key: recordKey(n.Ent), name: c.r.Entities[n.Ent].Name, args: args}}, true
+		return []ctorDesc{{key: recordKey(n.Ent), name: c.r.entityName(n.Ent), args: args}}, true
 	}
 	return nil, false
 }

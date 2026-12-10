@@ -15,7 +15,7 @@ type Key = {
 type Shape = Dot(v: f32) | Seg(a: f32, b: f32)
 
 type Grid = {
-    pub mut cells FixedArray[f32, 3]
+    pub mut cells [f32; 3]
     pub tag Bool
 }
 
@@ -93,7 +93,7 @@ fn main() -> Void! {
     print "${dot(v, w)} ${w.x} ${w.y} ${v.x}"
     print "${len2(Dot(0.1))} ${len2(Seg(0.3, 0.7))}"
 
-    let g = Grid { cells: FixedArray.filled[f32, 3](0.1), tag: true }
+    let g = Grid { cells: [0.1; 3], tag: true }
     print "${sumGrid(g)}"
 
     let k: f32 = 0.25

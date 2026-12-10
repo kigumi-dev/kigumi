@@ -24,7 +24,7 @@ async fn step(n: Int) -> Int {
 async fn walk(n: Int) -> Int {
     let mut p = Point { x: n, y: 0 }
     let mut s = Rect(2, 3)
-    let grid = FixedArray.filled[u8, 5](1)
+    let grid: [u8; 5] = [1; 5]
     let label = "walk"
     p.y = await step(p.x)
     s = match s {
@@ -100,7 +100,7 @@ type Wide = {
 
 type WideShape = Big(v: u128) | Dot
 
-fn use(f: Flags, m: Mixed, s: Shape, b: FixedArray[u8, 5], o: Int?, w: Wide, ws: WideShape, wa: FixedArray[i128, 3]) -> Int { 0 }
+fn use(f: Flags, m: Mixed, s: Shape, b: [u8; 5], o: Int?, w: Wide, ws: WideShape, wa: [i128; 3]) -> Int { 0 }
 
 fn main() -> Void! {}
 `)

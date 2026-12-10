@@ -21,7 +21,7 @@ noalloc fn wipe(a: &mut Array[u8]) -> usize {
     a.len()
 }
 
-noalloc fn wipeFixed(a: &mut FixedArray[u8, 3]) -> u8 {
+noalloc fn wipeFixed(a: &mut [u8; 3]) -> u8 {
     mem.secureErase(a)
     a[0] + a[1] + a[2]
 }
@@ -35,7 +35,7 @@ print "owned: ${wipe(&mut owned)} ${show(&owned)}"
 let mut empty = Array.tryWithCapacity[u8](0) || Array.empty[u8]()
 print "empty: ${wipe(&mut empty)}"
 
-let mut fixed = FixedArray.filled[u8, 3](9)
+let mut fixed: [u8; 3] = [9; 3]
 print "fixed: ${wipeFixed(&mut fixed)}"
 -- stdout --
 owned: 3 0,0,0

@@ -28,7 +28,7 @@ fn main() {
     let wrapped = simd.Vec.splat[u8, 16](255).add(simd.Vec.splat[u8, 16](1))
     print "${wrapped.lane(0)} ${wrapped.lane(15)}"
 
-    let lanes = simd.Vec.fromArray(FixedArray.filled[u32, 4](5)).mul(simd.Vec.splat[u32, 4](3))
+    let lanes = simd.Vec.fromArray([5; 4]).mul(simd.Vec.splat[u32, 4](3))
     print "${lanes.toArray()[0]} ${lanes.toArray()[3]}"
 }
 `

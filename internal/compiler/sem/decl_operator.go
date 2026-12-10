@@ -10,7 +10,7 @@ func (r *Result) checkOperatorDecl(id EntityID) {
 	info := r.Fn(id)
 	op := e.Name
 	if proto := reservedOperator[op]; proto != "" && e.Flags&EfStd == 0 {
-		r.errAt(e.File, e.Node, cUserOperatorReserved, r.Entities[info.Owner].Name, op, proto)
+		r.errAt(e.File, e.Node, cUserOperatorReserved, r.entityName(info.Owner), op, proto)
 		return
 	}
 	if info.SelfParam != 0 {
@@ -36,7 +36,7 @@ func (r *Result) checkOperatorDecl(id EntityID) {
 			return
 		}
 	}
-	r.errAt(e.File, e.Node, cOperatorForeignOperand, op, r.Entities[owner].Name)
+	r.errAt(e.File, e.Node, cOperatorForeignOperand, op, r.entityName(owner))
 }
 
 // ownerInstance is the type of `self` in members of owner.

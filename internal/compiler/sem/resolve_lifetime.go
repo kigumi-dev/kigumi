@@ -121,7 +121,7 @@ func (r *Result) resolveLifetimeArg(f FileID, scope ScopeID, n syntax.NodeID, pa
 	if t.Kind(n) != syntax.TypeLifetime {
 		name := r.Entities[param].Name
 		if owner := r.Entities[param].Parent; owner != 0 {
-			name = r.Entities[owner].Name
+			name = r.entityName(owner)
 		}
 		r.errAt(f, n, cLifetimeArgKind, name, "a lifetime", "a type")
 		return TyPoison

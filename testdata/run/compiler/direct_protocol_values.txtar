@@ -73,9 +73,9 @@ let arr1 = Array.of(p, q)
 let arr2 = Array.of(q, p)
 let arr3 = Array.of(p, r)
 print "array ${arr1 == arr2} ${arr1 == arr3} ${hash(&arr1) == hash(&arr2)} ${hash(&arr1)}"
-let fa = FixedArray.filled[Point, 2](p)
-let fb = FixedArray.filled[Point, 2](q)
-let fc = FixedArray.filled[Point, 2](r)
+let fa = [p; 2]
+let fb = [q; 2]
+let fc = [r; 2]
 print "fixed ${fa == fb} ${fa == fc} ${hash(&fa) == hash(&fb)} ${hash(&fa)}"
 let pe = p.equals
 print "value ${pe(&q)} ${pe(&r)} ${pe(&p)}"

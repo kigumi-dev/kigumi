@@ -7,10 +7,10 @@ import (
 )
 
 const copyStoreHead = `type Pt = { pub mut x Int, pub mut y Int }
-type Wrap = { pub mut a FixedArray[Pt, 3] }
+type Wrap = { pub mut a [Pt; 3] }
 
 fn mkWrap() -> Wrap {
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 }) }
+    let mut w = Wrap { a: [Pt { x: 1, y: 2 }; 3] }
     w.a[1] = Pt { x: 5, y: 6 }
     w
 }
@@ -62,7 +62,7 @@ fn main() {
 }
 `,
 	"closure_held": `fn main() {
-    let mut cs = FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 })
+    let mut cs = [Pt { x: 1, y: 2 }; 3]
     cs[1] = Pt { x: 5, y: 6 }
     let held = cs[0]
     let f = () => {

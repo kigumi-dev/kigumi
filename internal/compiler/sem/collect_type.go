@@ -4,6 +4,10 @@ import "kigumi/internal/compiler/syntax"
 
 func (r *Result) collectType(f FileID, d syntax.NodeID, foreign bool) {
 	t := r.tree(f)
+	if syntax.IsArrayHead(t, d) {
+		r.collectArrayType(f, d)
+		return
+	}
 	s := typeDecl(t, d)
 	pkg := r.packageOf(f)
 	if uni := r.lookupUniverse(t.TokText(s.Name)); uni != 0 && r.Packages[pkg].Std && r.Entities[uni].Kind == EntType && s.Body == 0 {

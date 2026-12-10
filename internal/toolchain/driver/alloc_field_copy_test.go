@@ -18,17 +18,17 @@ type Seg = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
 }
 
 type Outer = {
-    pub mut segs FixedArray[Seg, 2]
+    pub mut segs [Seg; 2]
     pub mut w Wrap
 }
 
 fn mk() -> Outer {
     let p = Pt { x: 1, y: 2 }
-    Outer { segs: FixedArray.filled[Seg, 2](Seg { a: p, b: p }), w: Wrap { a: FixedArray.filled[Pt, 3](p) } }
+    Outer { segs: [Seg { a: p, b: p }; 2], w: Wrap { a: [p; 3] } }
 }
 `
 
@@ -129,7 +129,7 @@ fn bySwap(mut w: Wrap) {
 }
 
 fn local(p: Pt) {
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](p) }
+    let mut w = Wrap { a: [p; 3] }
     w.a[0] = w.a[2]
     w.a[1] = Pt { x: 3, y: 4 }
 }

@@ -9,7 +9,7 @@ import (
 )
 
 const retainSrc = `
-type Tree = Leaf(v: Int) | Node(kids: FixedArray[Tree, 2])
+type Tree = Leaf(v: Int) | Node(kids: [Tree; 2])
 
 type Named = {
     pub name String
@@ -52,7 +52,7 @@ fn keeps(n: Named) -> Int {
     a.n + b.n
 }
 
-fn writesLoop(xs: FixedArray[Named, 2]) -> Int {
+fn writesLoop(xs: [Named; 2]) -> Int {
     let mut ys = xs
     let mut total = 0
     for y in ys {

@@ -3,7 +3,6 @@ package borrow
 import (
 	midir "kigumi/internal/compiler/mir/ir"
 	ownquery "kigumi/internal/compiler/mir/ownership"
-	"kigumi/internal/compiler/sem"
 )
 
 // An unbox step leaves a readHop inexact.
@@ -92,12 +91,9 @@ func (c *borrowCheck) tempLiteral(l midir.LocalID) *midir.Inst {
 	return nil
 }
 
-// `Array.of(..)` keeps its literal's elements in order.
+// `Array.of(..)` and `[a, b]` keep their literal's elements in order.
 func (c *borrowCheck) arrayOfLiteral(d *midir.Inst) *midir.Inst {
-	if d.Op != midir.OpCall || d.Ent == 0 || len(d.Args) != 1 {
-		return nil
-	}
-	if e := c.p.R.Entity(d.Ent); e.Kind != sem.EntFn || e.Name != "of" || c.p.R.Fn(d.Ent).Owner != c.p.R.Types.ArrayEnt() {
+	if d.Op != midir.OpCall || len(d.Args) != 1 || !c.p.R.ListOf(d.Ent) {
 		return nil
 	}
 	if a := c.definition(d.Args[0]); a != nil && a.Op == midir.OpArray && c.f.Locals[d.Args[0]].Ent == 0 {

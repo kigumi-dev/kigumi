@@ -95,7 +95,7 @@ func (r *Result) containerLitElems(file FileID, expr syntax.NodeID) ([]syntax.No
 		switch e := &r.Entities[call.Callee]; {
 		case call.Kind == CallVariant && e.Kind == EntVariant && (e.Parent == r.Types.optionEnt && e.Name == "Some" || e.Parent == r.Types.resultEnt && r.Types.resultEnt != 0 && (e.Name == "Ok" || e.Name == "Err")):
 			return call.Plan.Eval, true
-		case call.Kind == CallAssoc && e.Kind == EntFn && e.Name == "of" && r.Fn(call.Callee).Owner == r.Types.arrayEnt && r.Types.arrayEnt != 0:
+		case call.Kind == CallAssoc && r.ListOf(call.Callee):
 			return call.Plan.Eval, true
 		case call.Kind == CallAssoc && r.fixedFilled(call.Callee):
 			return call.Plan.Eval[:min(1, len(call.Plan.Eval))], true
@@ -104,9 +104,21 @@ func (r *Result) containerLitElems(file FileID, expr syntax.NodeID) ([]syntax.No
 	return nil, false
 }
 
-// The tracker reads the literal form of `FixedArray.filled` instead of its body.
-func (r *Result) fixedFilled(fn EntityID) bool {
-	return r.Entities[fn].Kind == EntFn && r.Entities[fn].Name == "filled" && r.Fn(fn).Owner == r.langItem(0, 0, "FixedArray")
+// The tracker reads `[v; N]` and `[a, b]` as literals instead of through the bodies of `filled` and `of`.
+func (r *Result) fixedFilled(fn EntityID) bool { return r.fixedMember(fn, "filled") }
+
+func (r *Result) fixedMember(fn EntityID, name string) bool {
+	return r.Entities[fn].Kind == EntFn && r.Entities[fn].Name == name && r.Fn(fn).Owner == r.langItem(0, 0, arrayTypeKey)
+}
+
+// ListOf reports `Array.of` or the `of` behind `[a, b, c]`: both build their value from the variadic
+// carrier's items in order, so an analysis can see through either to the items.
+func (r *Result) ListOf(fn EntityID) bool {
+	if fn == 0 || r.Entities[fn].Kind != EntFn || r.Entities[fn].Name != "of" {
+		return false
+	}
+	owner := r.Fn(fn).Owner
+	return owner != 0 && (owner == r.Types.arrayEnt || r.fixedMember(fn, "of"))
 }
 
 // `Err(e)` fills the second component of a Result, not the first.

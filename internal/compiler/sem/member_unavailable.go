@@ -17,7 +17,7 @@ func DeclaredNames(t *syntax.Tree) []string {
 			if s.Recv == 0 {
 				add(s.Name)
 			} else {
-				out = append(out, t.View(s.Recv).AsTypePath().Path().Join(".")+"."+t.TokText(s.Name))
+				out = append(out, syntax.RecvOwner(t.View(s.Recv).AsTypeExpr())+"."+t.TokText(s.Name))
 			}
 		case syntax.TypeDecl:
 			add(typeDecl(t, d).Name)
@@ -52,7 +52,7 @@ func (c *checker) errMissingMember(n syntax.NodeID, owner EntityID, name string,
 	if owner != 0 {
 		e := &c.r.Entities[owner]
 		if lookup := c.r.Packages[e.Pkg].Unavailable; lookup != nil {
-			help = lookup(e.Name + "." + name)
+			help = lookup(c.r.entityName(owner) + "." + name)
 		}
 		if help == "" && e.Kind == EntType {
 			help = c.variantsHelp(owner)

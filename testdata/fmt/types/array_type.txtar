@@ -1,0 +1,36 @@
+-- src --
+pub type [ T ; const N : usize ]
+type Block[const N: usize] = { pub bytes [ u8 ;N ], pub rows [[u8;4];2] }
+fn digest(a: &[u8;32], b: [u8;4]?, c: *const [u8 ; 4]) -> [u8;32] { a }
+fn apply(f: fn([u8;4]) -> [u8;4], xs: Array[[u8;4]]) {}
+pub pure noalloc fn [ T;N ].len(self) -> usize { N }
+pub pure fn [T: Copy+Eq; N].get(self, i: usize) -> T? { None }
+pub fn [T: Decode; const N: usize].fromJson(v: Value) -> [T; N]! { fail }
+pure fn [ ].adopt[T, const N: usize](a: Array[T]) -> [T; N]
+-- expect --
+pub type [T; const N: usize]
+
+type Block[const N: usize] = {
+    pub bytes [u8; N]
+    pub rows [[u8; 4]; 2]
+}
+
+fn digest(a: &[u8; 32], b: [u8; 4]?, c: *const [u8; 4]) -> [u8; 32] {
+    a
+}
+
+fn apply(f: fn([u8; 4]) -> [u8; 4], xs: Array[[u8; 4]]) {}
+
+pub pure noalloc fn [T; N].len(self) -> usize {
+    N
+}
+
+pub pure fn [T: Copy + Eq; N].get(self, i: usize) -> T? {
+    None
+}
+
+pub fn [T: Decode; const N: usize].fromJson(v: Value) -> [T; N]! {
+    fail
+}
+
+pure fn [].adopt[T, const N: usize](a: Array[T]) -> [T; N]

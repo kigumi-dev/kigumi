@@ -5,8 +5,8 @@ type Pt = {
 }
 
 type Wrap = {
-    pub mut a FixedArray[Pt, 3]
-    pub mut b FixedArray[Pt, 3]
+    pub mut a [Pt; 3]
+    pub mut b [Pt; 3]
 }
 
 fn shiftAll(w: &mut Wrap) {
@@ -28,12 +28,12 @@ noalloc fn Wrap.acrossNa(mut self, other: &Wrap) {
 }
 
 fn main() -> Void! {
-    let mut w = Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 1, y: 2 }), b: FixedArray.filled[Pt, 3](Pt { x: 3, y: 4 }) }
+    let mut w = Wrap { a: [Pt { x: 1, y: 2 }; 3], b: [Pt { x: 3, y: 4 }; 3] }
     w.a[2] = Pt { x: 9, y: 9 }
     shiftAll(&mut w)
     w.pull(0, 2)
     w.across()
-    let o = Wrap { a: FixedArray.filled[Pt, 3](Pt { x: 0, y: 0 }), b: FixedArray.filled[Pt, 3](Pt { x: 7, y: 8 }) }
+    let o = Wrap { a: [Pt { x: 0, y: 0 }; 3], b: [Pt { x: 7, y: 8 }; 3] }
     w.acrossNa(&o)
     print "${w.a[0].x} ${w.a[0].y} ${w.a[1].x} ${w.a[2].x}"
 }
