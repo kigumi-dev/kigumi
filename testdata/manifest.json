@@ -17333,11 +17333,9 @@
       "stage": "run",
       "path": "testdata/run/concurrency/task_error_spread.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/task_handle_generic_join",
