@@ -1,0 +1,95 @@
+-- src --
+import array from std/array
+
+type Rec = {
+    pub name String
+    pub mut cells [u8; 4]
+    pub k Int
+}
+
+type Cell = {
+    pub a Int
+    pub mut b Bool
+}
+
+fn getAt[T: Copy, const N: usize](xs: [T; N], i: usize) -> T? {
+    xs.get(i)
+}
+
+fn sumErased[const N: usize](xs: [Int; N]) -> Int {
+    let mut s = 0
+    for x in xs {
+        s = s + x
+    }
+    s
+}
+
+fn sumRef[const N: usize](xs: &[Int; N]) -> Int {
+    let mut s = 0
+    for x in xs {
+        s = s + x
+    }
+    s
+}
+
+fn bump[T, const N: usize](xs: &mut [T; N], i: usize, v: T) {
+    xs[i] = v
+}
+
+fn keep[T](x: T) -> T {
+    x
+}
+
+fn grow[const N: usize](mut xs: [Int; N]) -> [Int; N] {
+    let _ = xs.withMut(1, (v: &mut Int) => { *v = v + 100 })
+    xs
+}
+
+fn cells[const N: usize](xs: [Cell; N]) -> Int {
+    let mut n = 0
+    for c in xs {
+        if c.b {
+            n = n + c.a
+        }
+    }
+    n
+}
+
+let a = [1, 2, 3, 4]
+print "get ${getAt(a, 2) || 0} ${getAt(a, 9) || -1}"
+print "sum ${sumErased(a)} ${sumRef(&a)}"
+let mut b = a
+bump(&mut b, 1, 50)
+print "bump ${b[1]} ${a[1]} ${grow(a)[1]} ${a[1]}"
+let c = keep(a)
+print "keep ${c[3]} ${keep(b)[1]}"
+
+let mut arrs = Array.empty[[Int; 4]]()
+arrs.push(a)
+arrs.push(b)
+let d = arrs[1]
+print "array ${arrs.len()} ${d[1]} ${arrs[0][2]}"
+
+let mut r = Rec { name: "n", cells: [9, 8, 7, 6], k: 3 }
+r.cells[2] = 70
+let rc = r
+r.cells[0] = 1
+print "record ${rc.name} ${rc.cells[2]} ${rc.cells[0]} ${r.cells[0]} ${rc.k}"
+print "debug ${debug(&a)} ${debug(&r.cells)}"
+
+let big = Array.of([Cell { a: 1, b: true }, Cell { a: 2, b: false }], [Cell { a: 5, b: true }, Cell { a: 7, b: true }])
+print "cells ${cells(big[0])} ${cells(big[1])}"
+
+let strs = ["x", "yy"]
+let gen = array.generate[Int, 4]((i: usize) => (i * i).toInt() || 0)
+print "mixed ${getAt(strs, 1) || ""} ${sumErased(gen)} ${getAt(gen, 3) || 0}"
+-- stdout --
+get 3 -1
+sum 10 10
+bump 50 2 102 2
+keep 4 50
+array 2 50 3
+record n 70 9 1 3
+debug [1, 2, 3, 4] [1, 8, 70, 6]
+cells 1 12
+mixed yy 14 9

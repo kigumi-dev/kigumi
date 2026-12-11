@@ -69,6 +69,9 @@ func (m *Machine) displayIntoCanon(sb *strings.Builder, v *obj, canon bool) {
 	case kRecord:
 		m.displayRecord(sb, v, canon)
 	case kArray, kFixed:
+		if !canon {
+			m.inflateView(nil, nil, v)
+		}
 		sb.WriteString("[")
 		for i, e := range v.fields {
 			if i > 0 {

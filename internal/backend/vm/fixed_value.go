@@ -12,6 +12,7 @@ type fixedObj struct {
 	elem   kind
 	nk     int
 	packed atomic.Bool
+	view   atomic.Bool
 }
 
 var packMin = 64
@@ -31,17 +32,7 @@ func fixedWith(items []*obj) *obj {
 	return v
 }
 
-func mkFixed(items []*obj) *obj {
-	v := fixedWith(items)
-	v.i = literalCap(int64(len(items)))
-	return v
-}
-
-func newFixed(key string, size int64, items []*obj) *obj {
-	v := fixedWith(items)
-	v.i = max(arrayCapRules[key].born(size), int64(len(items)))
-	return v
-}
+func mkFixed(items []*obj) *obj { return fixedWith(items) }
 
 func mkArrayLike(v *obj, items []*obj) *obj {
 	if v.k == kFixed {

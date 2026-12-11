@@ -10,6 +10,9 @@ static rt_type* map_type(void) {
 int64_t rt_iter_count(val it) {
     it = rt_deref(it);
     if (it->kind == K_ARRAY) return it->u.arr.len;
+#ifdef KIGUMI_FIXED_ARRAY
+    if (it->kind == K_FIXED) return it->u.arr.len;
+#endif
     if (it->kind == K_BYTES) return it->u.s.len;
     if (it->kind == K_RECORD && it->u.rec.type == map_type()) return it->u.rec.fields[0]->u.arr.len;
 #ifdef KIGUMI_INT128
@@ -44,15 +47,18 @@ static val take_or_retain(val* slot) {
     *slot = rt_unit();
     return v;
 }
+#ifdef KIGUMI_FIXED_ARRAY
 static val fixed_fill(val v, int64_t n) {
-    val a = array_reserved(n);
-    for (int64_t i = 0; i < n; i++) rt_push(a, rt_copy(v));
+    val a = fixed_new(NULL, n);
+    for (int64_t i = 0; i < n; i++) a->u.fix.items[a->u.fix.len++] = rt_copy(v);
     return a;
 }
+#endif
 /* mode: 0 = iter.at (retains in place), 1 = iter.at_ref (borrowed, no
  * retain), 2 = iter.at_move (owned, transfers non-Copy elements). */
 val rt_iter_at(val it, int64_t i, int mode) {
     it = rt_deref(it);
+    ASSERT_NOT_FIXED(it, "rt_iter_at");
     if (it->kind == K_ARRAY) {
         if (mode == 1) return it->u.arr.items[i];
         if (mode == 2) return take_or_retain(&it->u.arr.items[i]);
@@ -82,10 +88,26 @@ val rt_iter_at(val it, int64_t i, int mode) {
 // An integer element read straight into a register takes no box of its own.
 int64_t rt_iter_at_int(val it, int64_t i) {
     it = rt_deref(it);
+    ASSERT_NOT_FIXED(it, "rt_iter_at_int");
     if (it->kind == K_ARRAY) return rt_deref(it->u.arr.items[i])->u.i;
     if (it->kind == K_BYTES) return (unsigned char)it->u.s.data[i];
     return it->u.rec.fields[0]->u.i + i;
 }
+// The element reads of a value the compiler knows is a FixedArray; the Array ones above stay free of its raw form.
+#ifdef KIGUMI_FIXED_ARRAY
+val rt_fixed_iter_at(val it, int64_t i, int mode) {
+    it = rt_deref(it);
+    arr_ready(it);
+    if (mode == 1) return it->u.arr.items[i];
+    if (mode == 2) return take_or_retain(&it->u.arr.items[i]);
+    return rt_retain(it->u.arr.items[i]);
+}
+int64_t rt_fixed_iter_at_int(val it, int64_t i) {
+    it = rt_deref(it);
+    arr_ready(it);
+    return rt_deref(it->u.arr.items[i])->u.i;
+}
+#endif
 // print takes a String, so its bytes go out as they are and nothing is allocated.
 static void print_line(int fd, val v) {
     v = rt_deref(v);

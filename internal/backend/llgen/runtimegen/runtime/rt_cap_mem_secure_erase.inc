@@ -10,6 +10,17 @@ static val cap_secure_erase(val a0) {
         if (a0->owned && a0->u.s.len > 0) rt_secure_zero((volatile unsigned char*)a0->u.s.data, a0->u.s.len);
         return rt_unit();
     }
+#ifdef KIGUMI_FIXED_ARRAY
+    if (a0->kind == K_FIXED) {
+        if (a0->u.fix.el) rt_secure_zero((volatile unsigned char*)a0->u.fix.data, a0->u.fix.len * a0->u.fix.el->size);
+        if (a0->u.fix.items) {
+            volatile val* q = a0->u.fix.items;
+            val z = rt_int(0, 8);
+            for (int64_t i = 0; i < a0->u.fix.len; i++) q[i] = z;
+        }
+        return rt_unit();
+    }
+#endif
     if (!a0->u.arr.items) return rt_unit();
     val* base = a0->u.arr.items - a0->u.arr.head;
     int64_t slots = a0->u.arr.head + a0->u.arr.cap;

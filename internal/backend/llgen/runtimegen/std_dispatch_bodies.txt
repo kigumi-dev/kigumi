@@ -297,6 +297,7 @@
  {
         int64_t i = a1->u.i;
         if (i < 0 || i >= a0->u.arr.len) return rt_none();
+        arr_ready(a0);
         // A scalar element aliases its obj on ordinary copy, so the
         // callback writes through a cell rather than the element itself;
         // the slot takes the cell's (possibly new) content back after.
@@ -337,13 +338,13 @@
     }
 @op FIXED_GENERATE
  {
-        val out = array_reserved(a1->u.i);
+        val out = fixed_new(NULL, a1->u.i);
         UNWIND_PUSH(u, unwind_release_out, NULL, out, 0);
         for (int64_t i = 0; i < a1->u.i; i++) {
             val arg[1] = {rt_int(i, 64)};
             val item = rt_callv_lent(a0, 1, arg);
             rt_release(arg[0]);
-            rt_push(out, item);
+            out->u.fix.items[out->u.fix.len++] = item;
         }
         UNWIND_POP(u);
         return out;
@@ -351,21 +352,28 @@
 @op FIXED_FROM_ARRAY
  {
         if (a0->u.arr.len != a1->u.i) return rt_none();
-        val out = rt_array(0, NULL);
-        for (int64_t i = 0; i < a0->u.arr.len; i++) rt_push(out, rt_copy(a0->u.arr.items[i]));
+        val out = fixed_new(NULL, a1->u.i);
+        for (int64_t i = 0; i < a0->u.arr.len; i++) out->u.fix.items[out->u.fix.len++] = rt_copy(a0->u.arr.items[i]);
         return rt_some(out);
     }
 @op FIXED_FROM_ARRAY_MOVE
  {
         if (a0->u.arr.len != a1->u.i) return rt_none();
-        return rt_some(rt_retain(a0));
+        val out = fixed_new(NULL, a1->u.i);
+        for (int64_t i = 0; i < a0->u.arr.len; i++) out->u.fix.items[out->u.fix.len++] = rt_retain(a0->u.arr.items[i]);
+        return rt_some(out);
     }
 @op FIXED_TO_BYTES
  {
         int64_t n2 = a0->u.arr.len;
         char* d = kg_malloc_n(n2);
         if (!d) rt_panic("out of memory");
-        for (int64_t i = 0; i < n2; i++) d[i] = (char)rt_deref(a0->u.arr.items[i])->u.i;
+        if (n2 > 0 && rt_fixed_data(a0)) {
+            memcpy(d, a0->u.fix.data, (size_t)n2);
+        } else {
+            arr_ready(a0);
+            for (int64_t i = 0; i < n2; i++) d[i] = (char)rt_deref(a0->u.arr.items[i])->u.i;
+        }
         val v = bytes_val(d, n2);
         free(d);
         return v;
@@ -373,8 +381,8 @@
 @op BYTES_TO_FIXED
  {
         if (a0->u.s.len != a1->u.i) return rt_none();
-        val out = rt_array(0, NULL);
-        for (int64_t i = 0; i < a0->u.s.len; i++) rt_push(out, rt_int((unsigned char)a0->u.s.data[i], 8));
+        val out = fixed_new(NULL, a1->u.i);
+        for (int64_t i = 0; i < a0->u.s.len; i++) out->u.fix.items[out->u.fix.len++] = rt_int((unsigned char)a0->u.s.data[i], 8);
         return rt_some(out);
     }
 @section text

@@ -106,10 +106,11 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		}
 		return
 	case midir.OpArray:
-		m.aggTicks(f, in, args, min(2, 1+len(args)))
 		if m.r.IsFixedArray(f.Locals[in.Dst].Type) {
+			m.aggTicks(f, in, args, 1)
 			res = m.pack(mkFixed(args))
 		} else {
+			m.aggTicks(f, in, args, min(2, 1+len(args)))
 			res = mkArray(args)
 		}
 		m.chargeMemory(res)
@@ -117,6 +118,7 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 			res = m.withTaint(res, m.joinTaint(args))
 		}
 	case midir.OpSetIndex:
+		m.inflateView(f, in, args[0])
 		m.storeTick(f, in, in.Args[2], args[2])
 		m.dropChecked(fr, m.setIndex(m.ownDirect(fr, in.Args[0], args[0]), args[1], args[2]))
 		return

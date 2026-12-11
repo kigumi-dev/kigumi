@@ -18,6 +18,7 @@
 typedef struct rt_type rt_type;
 typedef struct rt_vdesc rt_vdesc;
 typedef struct rt_tnode rt_tnode;
+typedef struct rt_felem rt_felem;
 enum { K_INT = 1,
        K_FLOAT,
        K_BOOL,
@@ -32,7 +33,8 @@ enum { K_INT = 1,
        K_BOX,
        K_CELL,
        K_OPAQUE,
-       K_PTR };
+       K_PTR,
+       K_FIXED };
 
 typedef struct obj* val;
 typedef val (*adapter_fn)(val env, val args);
@@ -72,6 +74,13 @@ struct obj {
             int64_t len, cap, head;
         } arr;
         struct {
+            // items is the element vals; NULL while the payload is still the raw bytes at data, described by el.
+            val* items;
+            int64_t len;
+            const rt_felem* el;
+            void* data;
+        } fix;
+        struct {
             adapter_fn fn;
             val env;
             const char* key;
@@ -97,6 +106,12 @@ struct obj {
         } op;
         void* p;
     } u;
+};
+// How a raw FixedArray payload reads and writes one element slot; box returns an owned val, store consumes one.
+struct rt_felem {
+    int32_t size;
+    val (*box)(const void* slot);
+    void (*store)(void* slot, val v);
 };
 struct rt_type {
     const char* name;
@@ -148,6 +163,7 @@ struct rt_vdesc {
 // The emitted %rt_variant global reserves RT_OBJ_SLOT bytes for nullary at
 // this offset; llgen (emit_data.go) must agree with both.
 #define RT_OBJ_SLOT 64
+_Static_assert(offsetof(struct obj, u.fix.items) == offsetof(struct obj, u.arr.items) && offsetof(struct obj, u.fix.len) == offsetof(struct obj, u.arr.len), "a FixedArray shares the array fields");
 _Static_assert(sizeof(struct obj) <= RT_OBJ_SLOT, "struct obj outgrew the emitted variant slot");
 _Static_assert(offsetof(rt_vdesc, nullary) == 2 * sizeof(void*) + 2 * sizeof(int), "rt_vdesc prefix does not match the emitted %rt_variant");
 
@@ -203,6 +219,9 @@ val bytes_val(const char* s, int64_t len);
 val rt_from_cstr(const char* s);
 val rt_ptr(void* p);
 val rt_array(int64_t n, val* items);
+val rt_fixed(int64_t n, val* items);
+val rt_fixed_raw(const rt_felem* el, int64_t n);
+void* rt_fixed_data(val v);
 void rt_push(val a, val x);
 val rt_record(rt_type* t, int64_t n, val* fields);
 val rt_nullary(rt_vdesc* d);

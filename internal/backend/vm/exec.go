@@ -83,6 +83,7 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = m.deriveTaint(retain(deref(loc[in.Args[0]]).fields[in.Index]), m.chainLabel(loc[in.Args[0]]))
 		return
 	case midir.OpIndex:
+		m.inflateView(f, in, loc[in.Args[0]])
 		loc[in.Dst] = m.index(loc[in.Args[0]], loc[in.Args[1]])
 		return
 	case midir.OpCellGet:

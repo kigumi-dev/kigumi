@@ -38,6 +38,9 @@ func runtimeDefines(t buildconfig.Target, code compiled) []string {
 	if code.Int128 {
 		defs = append(defs, "KIGUMI_INT128")
 	}
+	if code.FixedArray {
+		defs = append(defs, "KIGUMI_FIXED_ARRAY")
+	}
 	if bareJumpTarget(t) {
 		defs = append(defs, "KIGUMI_TASK_CATCH_BUILTIN")
 	}

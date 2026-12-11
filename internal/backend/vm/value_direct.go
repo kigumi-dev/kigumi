@@ -23,9 +23,11 @@ func (m *Machine) cross(fr *frame, in *midir.Inst, v *obj) *obj {
 		}
 	}
 	if m.crossShares(fr, in) {
+		m.crossView(in, v)
 		return v
 	}
 	c := m.crossCopy(in.Type, v)
+	m.crossView(in, c)
 	if fr.f.Locals[in.Dst].Cross {
 		fr.pending = append(fr.pending, crossing{dst: in.Dst, src: in.Args[0], from: v, copy: c, hands: m.p.CrossHandsOver(fr.f, in)})
 		return c
@@ -109,4 +111,12 @@ func (m *Machine) ownDirect(fr *frame, l midir.LocalID, v *obj) *obj {
 	m.release(v)
 	fr.locals[l] = c
 	return c
+}
+
+func (m *Machine) crossView(in *midir.Inst, v *obj) {
+	if in.Op == midir.OpBoxDirect {
+		m.markRawView(in.Type, v)
+	} else {
+		clearRawView(v)
+	}
 }

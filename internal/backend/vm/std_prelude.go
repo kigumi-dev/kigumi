@@ -11,7 +11,9 @@ import (
 func (m *Machine) prelude(key string, a []*obj, a0, a1 *obj) *obj {
 	switch key {
 	case "prelude.debug":
-		return mkStr([]byte(m.display(a0)))
+		out := mkStr([]byte(m.display(a0)))
+		m.tick(1)
+		return out
 	case "prelude.Bool.branch", "prelude.Option.branch", "prelude.Result.branch":
 		branch := m.lookup("std/prelude", "Branch")
 		hit, miss := m.variantOf(branch, "Hit"), m.variantOf(branch, "Miss")

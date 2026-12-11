@@ -217,8 +217,8 @@ op 205 MUTEX_WITH_LOCK primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std
 op 206 TASK_WAIT_ANY provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.waitAny
 op 207 MUTEX_HELD_HERE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.isHeldByCurrentThread
 op 208 ARRAY_PUSH_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=prelude.Bytes.pushTo
-op 209 FIXED_GENERATE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.generate
-op 210 FIXED_FROM_ARRAY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.fromArray
-op 211 FIXED_FROM_ARRAY_MOVE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.fromArrayMove
+op 209 FIXED_GENERATE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=array.generate
+op 210 FIXED_FROM_ARRAY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=array.fromArray
+op 211 FIXED_FROM_ARRAY_MOVE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=array.fromArrayMove
 op 212 FIXED_TO_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=array.toBytes
-op 213 BYTES_TO_FIXED primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=prelude.Bytes.toFixed
+op 213 BYTES_TO_FIXED primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=prelude.Bytes.toFixed

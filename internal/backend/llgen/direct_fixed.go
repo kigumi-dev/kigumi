@@ -63,31 +63,3 @@ func (e *emitter) countLoop(sb *strings.Builder, n int64, body func(j string)) {
 	body(j)
 	fmt.Fprintf(sb, "  br label %%%s\n%s:\n  %s = add i64 %s, 1\n  br label %%%s\n%s:\n", latch, latch, k, j, head, done)
 }
-
-// The boxed form is an Array of exactly N elements, grown by push so a long one needs no stack buffer.
-func (e *emitter) arrBoxFn(a *aggInfo) string {
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "define internal ptr %s(ptr %%v) {\nentry:\n", e.aggBoxSym(a))
-	sb.WriteString("  %arr = call ptr @rt_array(i64 0, ptr null)\n")
-	f := *a.Arr
-	e.countLoop(&sb, a.Len, func(j string) {
-		b := e.boxLeafAt(&sb, f, e.elemAt(&sb, a, "%v", j))
-		fmt.Fprintf(&sb, "  call void @rt_array_push(ptr %%arr, ptr %s)\n", b)
-	})
-	sb.WriteString("  ret ptr %arr\n}\n\n")
-	return sb.String()
-}
-
-func (e *emitter) arrUnboxFn(a *aggInfo) string {
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "define internal void %s(ptr %%d, ptr %%b) {\nentry:\n", e.aggUnboxSym(a))
-	if f := *a.Arr; !f.Unit {
-		e.countLoop(&sb, a.Len, func(j string) {
-			x := e.newTmp()
-			fmt.Fprintf(&sb, "  %s = call ptr @rt_at(ptr %%b, i64 %s)\n", x, j)
-			e.unboxLeafAt(&sb, f, e.elemAt(&sb, a, "%d", j), x)
-		})
-	}
-	sb.WriteString("  ret void\n}\n\n")
-	return sb.String()
-}

@@ -158,6 +158,9 @@ func (m *Machine) copy(v *obj) *obj {
 		for i := range c.fields {
 			c.fields[i] = m.copy(c.fields[i])
 		}
+		if v.isRawView() {
+			c.fixed().view.Store(true)
+		}
 		m.chargeMemory(c)
 		return m.inheritLabel(v, c)
 	case kBox:

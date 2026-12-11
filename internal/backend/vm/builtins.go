@@ -110,6 +110,7 @@ func (m *Machine) builtin(name string, args []*obj) *obj {
 		return mkInt(n, 64)
 	case "iter.at", "iter.at_ref", "iter.at_move":
 		it, i := derefRaw(args[0]), deref(args[1]).i
+		m.inflateView(m.siteFn, m.site, it)
 		switch it.k {
 		case kFixed, kArray:
 			if it.isPacked() {

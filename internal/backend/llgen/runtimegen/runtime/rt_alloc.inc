@@ -136,7 +136,7 @@ typedef struct rt_block {
 } rt_block;
 #ifdef KIGUMI_RC_CHECK
 static long g_live_objs;
-static long g_live_kinds[K_PTR + 1];
+static long g_live_kinds[K_FIXED + 1];
 // Bytes start as strings and are retagged, so they share a bucket.
 #define LIVE_OBJ(kind, d)                                                                       \
     do {                                                                                        \
@@ -209,6 +209,14 @@ static val opaque_in(rt_allocator* a, const char* kind, void* data) {
 void rt_panic(const char* msg);
 void rt_panic_index(int64_t i, int64_t len, const char* site);
 #ifdef KIGUMI_RC_CHECK
+// The plain Array accessors must never see a FixedArray; the checked build says so instead of faulting.
+#define ASSERT_NOT_FIXED(v, who)                                                       \
+    do {                                                                               \
+        if ((v) && (v)->kind == K_FIXED) {                                             \
+            rt_sys_write(2, "K_FIXED reached " who "\n", sizeof("K_FIXED reached " who "\n") - 1); \
+            rt_sys_abort();                                                            \
+        }                                                                              \
+    } while (0)
 #define CHK(v)                                           \
     do {                                                 \
         if ((v) && (v)->kind == 0) {                     \
@@ -219,6 +227,7 @@ void rt_panic_index(int64_t i, int64_t len, const char* site);
         }                                                \
     } while (0)
 #else
+#define ASSERT_NOT_FIXED(v, who) ((void)0)
 #define CHK(v) \
     do {       \
     } while (0)

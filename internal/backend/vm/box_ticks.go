@@ -11,7 +11,7 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// Native's kg.box helper allocates a header and a slot array per aggregate and a box per scalar leaf outside its static tables.
+// Native's kg.box helper allocates a header and a slot array per aggregate and a box per scalar leaf outside its static tables; a FixedArray is one object with its payload copied in.
 func boxTicks(v *obj) int {
 	v = deref(v)
 	if v == nil {
@@ -33,7 +33,9 @@ func boxTicks(v *obj) int {
 			return 2
 		}
 		return 3 + leafTicks(v.cenv().fields)
-	case kArray, kFixed:
+	case kFixed:
+		return 1
+	case kArray:
 		if len(v.fields) == 0 {
 			return 1
 		}

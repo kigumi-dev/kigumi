@@ -32,10 +32,14 @@ func (e *emitter) iterBuiltin(sb *strings.Builder, f *midir.Func, in midir.Inst)
 	}
 	it := vptr(e.load(sb, in.Args[0]))
 	idx, _ := e.scalarOperand(sb, f, in.Args[1])
+	atInt, at := rtIterAtInt, rtIterAt
+	if e.holdsFixedArray(f.Locals[in.Args[0]].Type) {
+		atInt, at = rtFixedIterAtInt, rtFixedIterAt
+	}
 	if e.isScalar(in.Dst) {
-		e.storeNative(sb, in.Dst, e.irb(sb).Call(rtIterAtInt, it, idx))
+		e.storeNative(sb, in.Dst, e.irb(sb).Call(atInt, it, idx))
 		return true
 	}
-	e.store(sb, in.Dst, e.irb(sb).Call(rtIterAt, it, idx, vi32(mode-1)).Text)
+	e.store(sb, in.Dst, e.irb(sb).Call(at, it, idx, vi32(mode-1)).Text)
 	return true
 }

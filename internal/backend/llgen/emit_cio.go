@@ -48,7 +48,7 @@ func (e *emitter) cReader(ent sem.EntityID, cap int64) string {
 		fmt.Fprintf(&sb, "  %s = getelementptr i8, ptr %%p, i64 %d\n", at, offs[i])
 		var v string
 		if elem, fixedN, ok := e.fixedArrayShape(t); ok {
-			v = e.readFixedArray(&sb, at, elem, fixedN, aligns[i])
+			v = e.readFixedArray(&sb, at, t, elem, fixedN, aligns[i])
 		} else if e.isCRecord(t) {
 			v = e.call(&sb, strings.TrimPrefix(e.cReader(e.r.Types.Node(t).Ent, aligns[i]), "@"), []string{"ptr " + at})
 		} else {
@@ -83,7 +83,7 @@ func (e *emitter) cWriter(ent sem.EntityID, cap int64) string {
 		fmt.Fprintf(&sb, "  %s = getelementptr i8, ptr %%p, i64 %d\n", at, offs[i])
 		fv := e.irb(&sb).Call(rtField, vptr("%rec"), vi64(i)).Text
 		if elem, fixedN, ok := e.fixedArrayShape(t); ok {
-			e.writeFixedArray(&sb, at, fv, elem, fixedN, aligns[i])
+			e.writeFixedArray(&sb, at, fv, t, elem, fixedN, aligns[i])
 		} else if e.isCRecord(t) {
 			fmt.Fprintf(&sb, "  call void %s(ptr %s, ptr %s)\n", e.cWriter(e.r.Types.Node(t).Ent, aligns[i]), at, fv)
 		} else {

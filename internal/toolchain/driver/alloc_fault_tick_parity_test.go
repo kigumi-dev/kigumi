@@ -60,6 +60,98 @@ fn main() {
     print "ok ${ys.len()}"
 }
 `,
+	"debug_plain_array": `fn main() {
+    let ys = Array.of(1, 2, 3)
+    eprint "go"
+    let s = debug(&ys)
+    print "ok ${s.len()}"
+}
+`,
+	"fixed_cross_array_push": `fn main() {
+    let xs = [1, 2, 3, 4]
+    let mut all = Array.empty[[Int; 4]]()
+    eprint "go"
+    all.push(xs)
+    print "ok ${all.len()}"
+}
+`,
+	"fixed_cross_record_field": `type Rec = { name String, cells [u8; 4] }
+fn main() {
+    let s = "ab"
+    eprint "go"
+    let r = Rec { name: s, cells: [1, 2, 3, 4] }
+    print "ok ${r.cells[3]}"
+}
+`,
+	"fixed_copy_boxed": `fn main() {
+    let a = ["a", "b", "c"]
+    eprint "go"
+    let mut b = a
+    b[1] = "z"
+    print "ok ${a[1]} ${b[1]}"
+}
+`,
+	"fixed_erased_index": `fn at[T: Copy, const N: usize](xs: [T; N], i: usize) -> T? {
+    xs.get(i)
+}
+fn main() {
+    let xs = [1, 2, 3, 4]
+    eprint "go"
+    print "ok ${at(xs, 2) || 0}"
+}
+`,
+	"fixed_display_generic": `fn show[X](x: X) -> Int {
+    debug(&x).len().toInt() || 0
+}
+fn main() {
+    let xs: [u8; 6] = [1, 2, 3, 4, 5, 6]
+    eprint "go"
+    print "ok ${show(xs)}"
+}
+`,
+	"fixed_display_twice": `fn show[X](x: X) -> Int {
+    debug(&x).len().toInt() || 0
+}
+fn main() {
+    let xs: [u32; 6] = [1000000, 2, 3, 4, 5, 6]
+    eprint "go"
+    print "ok ${show(xs)} ${show(xs)}"
+}
+`,
+	"fixed_nested_debug": `type Rec = {
+    pub name String
+    pub cells [u8; 4]
+    pub grid [[u16; 3]; 2]
+}
+fn main() {
+    let r = Rec { name: "n", cells: [9, 8, 7, 6], grid: [[1, 2, 3], [4, 5, 6]] }
+    eprint "go"
+    print "ok ${debug(&r).len()}"
+}
+`,
+	"fixed_array_push_dbg": `fn main() {
+    let a: [u8; 4] = [1, 2, 3, 4]
+    let b: [u8; 4] = [5, 6, 7, 8]
+    let mut arrs = Array.empty[[u8; 4]]()
+    eprint "go"
+    arrs.push(a)
+    arrs.push(b)
+    print "ok ${debug(&arrs).len()}"
+}
+`,
+	"fixed_erased_iter": `fn sum[T, const N: usize](xs: [T; N]) -> Int {
+    let mut n = 0
+    for _ in xs {
+        n = n + 1
+    }
+    n
+}
+fn main() {
+    let xs: [u16; 9] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    eprint "go"
+    print "ok ${sum(xs)} ${sum(xs)}"
+}
+`,
 	"share_copy_fill": `type Text = { s String }
 fn text(s: String) -> Text { Text { s: s } }
 fn main() {

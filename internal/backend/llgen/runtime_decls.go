@@ -50,6 +50,12 @@ var (
 	rtFieldMove           = RuntimeFn{Name: "rt_field_move", Params: []Type{TPtr, TI64}, Ret: TPtr}
 	rtSetfield            = RuntimeFn{Name: "rt_setfield", Params: []Type{TPtr, TI64, TPtr}, Ret: TVoid}
 	rtArray               = RuntimeFn{Name: "rt_array", Params: []Type{TI64, TPtr}, Ret: TPtr}
+	rtFixed               = RuntimeFn{Name: "rt_fixed", Params: []Type{TI64, TPtr}, Ret: TPtr}
+	rtFixedRaw            = RuntimeFn{Name: "rt_fixed_raw", Params: []Type{TPtr, TI64}, Ret: TPtr}
+	rtFixedData           = RuntimeFn{Name: "rt_fixed_data", Params: []Type{TPtr}, Ret: TPtr}
+	rtFixedAt             = RuntimeFn{Name: "rt_fixed_at", Params: []Type{TPtr, TI64}, Ret: TPtr}
+	rtFixedIterAt         = RuntimeFn{Name: "rt_fixed_iter_at", Params: []Type{TPtr, TI64, TI32}, Ret: TPtr}
+	rtFixedIterAtInt      = RuntimeFn{Name: "rt_fixed_iter_at_int", Params: []Type{TPtr, TI64}, Ret: TI64}
 	rtIndex               = RuntimeFn{Name: "rt_index", Params: []Type{TPtr, TPtr, TPtr}, Ret: TPtr}
 	rtSetindex            = RuntimeFn{Name: "rt_setindex", Params: []Type{TPtr, TPtr, TPtr, TPtr}, Ret: TVoid}
 	rtSetindexCopy        = RuntimeFn{Name: "rt_setindex_copy", Params: []Type{TPtr, TPtr, TPtr, TPtr}, Ret: TVoid}
@@ -145,7 +151,7 @@ var runtimeFns = []RuntimeFn{
 	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtForeignEnter, rtForeignLeave, rtOnceBegin, rtOnceEnd, rtInt, rtFloat, rtBool, rtChar, rtStr, rtCopy, rtCopyMut,
 	rtTruth, rtAt, rtCallv, rtCallvI64, rtIterCount, rtIterAt, rtIterAtInt, rtBuiltin, rtStd, rtStdId, rtStdClosure, rtStdBind, rtCallSlot,
 	rtBinop, rtUnop, rtCast,
-	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray,
+	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray, rtFixed, rtFixedRaw, rtFixedData, rtFixedAt, rtFixedIterAt, rtFixedIterAtInt,
 	rtIndex, rtSetindex, rtSetindexCopy, rtSetfieldCopy, rtPayload, rtIsvariant, rtVariantIndex, rtIstypeAny, rtUnbox, rtBox, rtBoxLent,
 	rtClosure, rtClosureAsync, rtClosureBindAsync, rtClosureEnv, rtArrayPush, rtFnItemInit, rtFnItemLent, rtClosureLent, rtCallvM, rtCallvI64M, rtStdItemInit, rtCell, rtCellInit, rtCellget, rtCellTake, rtCellset, rtInterp, rtDisplay, rtDrop,
 	rtRetain, rtRelease, rtPanic, rtPanicIndex, rtIntVal, rtPtr, rtConvert, rtPtrVal, rtBytesData,

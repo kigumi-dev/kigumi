@@ -10,6 +10,7 @@ import (
 // and the result is owned, as with rt_std.
 func (m *Machine) std(key string, a []*obj) *obj {
 	if key == "prelude.FixedArray.withMut" {
+		m.inflateView(m.siteFn, m.site, a[0])
 		if r := m.packedWithMut(a); r != nil {
 			return r
 		}

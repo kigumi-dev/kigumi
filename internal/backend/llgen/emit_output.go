@@ -23,6 +23,8 @@ type Output struct {
 	ExportFrames bool
 	// Int128 asks for the runtime built with KIGUMI_INT128: some reachable function holds a 128-bit integer.
 	Int128 bool
+	// FixedArray asks for the runtime built with KIGUMI_FIXED_ARRAY: the program can make a FixedArray val, so the runtime must handle one.
+	FixedArray bool
 	// StdOps are the -D macros that compile only the rt_std_id cases and the keyed dispatch the IR calls.
 	StdOps []string
 	// Foreign are the C symbols the IR declares, sorted.

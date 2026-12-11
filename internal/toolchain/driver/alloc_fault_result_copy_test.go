@@ -14,7 +14,8 @@ func addResultCopyOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 		{"cell", "type Cell = { mut n Int }", "Cell { n: 1 }", "Cell", 2, false},
 		{"copy_record", "type Point = { n Int }\nfn point(n: Int) -> Point { Point { n: n } }", "point(1)", "Point", 2, false},
 		{"option", "type Cell = { mut n Int }", "Some(Cell { n: 1 })", "Cell?", 4, false},
-		{"nested_array", "type Cell = { mut n Int }", "[Cell { n: 1 }; 1]", "[Cell; 1]", 4, false},
+		{"nested_array", "type Cell = { mut s String }", "[Cell { s: \"a\" }; 1]", "[Cell; 1]", 3, false},
+		{"raw_array", "type Cell = { mut n Int }", "[Cell { n: 1 }; 1]", "[Cell; 1]", 1, false},
 		{"scalar", "", "1", "Int", 0, true},
 	}
 	reads := []struct {
@@ -41,6 +42,10 @@ func addResultCopyOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 			if read.direct {
 				ticks = 0
 			}
+			// A non-direct nested array is one object plus the copy of its record, and a boxed fill copies it too.
+			if override, ok := nestedArrayTicks[read.name+"/"+payload.name]; ok {
+				ticks = override
+			}
 			ops["copy_"+read.name+"_"+payload.name] = tryWrapOp{
 				imports:   read.imports + "\n" + payload.decl,
 				setup:     source.Replace(read.setup),
@@ -53,6 +58,8 @@ func addResultCopyOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 	return addBoxedFillOps(ops)
 }
 
+var nestedArrayTicks = map[string]int{"uninit_copy/nested_array": 5, "fixed_fill/nested_array": 4}
+
 func addBoxedFillOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 	for _, record := range []struct{ name, field string }{{"copy_record", "n"}, {"cell", "mut n"}} {
 		for _, n := range []int{2, 5} {
@@ -62,7 +69,7 @@ func addBoxedFillOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 				call:      fmt.Sprintf("[xs; %d]", n),
 				check:     "    if !observe(&r[0].n) {\n        let none: Int? = None\n        none.unwrap()\n    }\n",
 				panicking: true,
-				ticks:     2*n + 4,
+				ticks:     2*n + 3,
 			}
 		}
 	}
@@ -72,7 +79,7 @@ func addBoxedFillOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 func resultCopyTickCases() []struct{ name, src string } {
 	var cases []struct{ name, src string }
 	for name, op := range addResultCopyOps(map[string]tryWrapOp{}) {
-		if op.ticks == 0 {
+		if op.ticks < 2 {
 			continue
 		}
 		cases = append(cases, struct{ name, src string }{name, op.source(false)})

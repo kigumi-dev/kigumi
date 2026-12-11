@@ -1,7 +1,6 @@
 package llgen_test
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 )
@@ -58,8 +57,41 @@ func TestFixedArrayCrossesIntoAGenericBody(t *testing.T) {
 		t.Errorf("want one box at the generic call:\n%s", body)
 	}
 	helper := bodyOf(t, ir, `define internal ptr @"kg.box.std/prelude.FixedArray[Int,3]"(`)
-	if !strings.Contains(helper, "@rt_array(i64 0") || !strings.Contains(helper, "@rt_array_push(") || !regexp.MustCompile(`icmp ult i64 %v\d+, 3\b`).MatchString(helper) {
-		t.Errorf("the boxed form must be an Array of exactly N elements:\n%s", helper)
+	for _, want := range []string{`@rt_fixed_raw(ptr @"kg.felem.std/prelude.FixedArray[Int,3]", i64 3)`, "@rt_fixed_data(", "@llvm.memcpy.p0.p0.i64("} {
+		if !strings.Contains(helper, want) {
+			t.Errorf("the val form is one raw object filled by a copy, no %s:\n%s", want, helper)
+		}
+	}
+	for _, bad := range []string{"@rt_array(", "@rt_array_push(", "@rt_int(", "icmp ult"} {
+		if strings.Contains(helper, bad) {
+			t.Errorf("boxing a direct array must not build elements one by one, found %s:\n%s", bad, helper)
+		}
+	}
+}
+
+func TestFixedArrayDescriptorBoxesAndStoresOneSlot(t *testing.T) {
+	ir := emitIR(t, fixedWorkSrc)
+	desc := `@"kg.felem.std/prelude.FixedArray[Int,3]" = internal constant { i32, ptr, ptr } { i32 8, ptr @"kg.felem.box.std/prelude.FixedArray[Int,3]", ptr @"kg.felem.store.std/prelude.FixedArray[Int,3]" }`
+	if !strings.Contains(ir, desc) {
+		t.Errorf("no element descriptor %s:\n%s", desc, ir)
+	}
+	box := bodyOf(t, ir, `define internal ptr @"kg.felem.box.std/prelude.FixedArray[Int,3]"(`)
+	if !strings.Contains(box, "@rt_int(") {
+		t.Errorf("the descriptor's box must make one Int:\n%s", box)
+	}
+	store := bodyOf(t, ir, `define internal void @"kg.felem.store.std/prelude.FixedArray[Int,3]"(`)
+	if !strings.Contains(store, "@rt_int_val(") || !strings.Contains(store, "@rt_release(") {
+		t.Errorf("the descriptor's store must read the Int and consume its box:\n%s", store)
+	}
+}
+
+func TestFixedArrayUnboxCopiesRawPayloadOrReadsElements(t *testing.T) {
+	ir := emitIR(t, fixedWorkSrc)
+	unbox := bodyOf(t, ir, `define internal void @"kg.unbox.std/prelude.FixedArray[Int,3]"(`)
+	for _, want := range []string{"@rt_fixed_data(ptr %b)", "@llvm.memcpy.p0.p0.i64(ptr %d, ptr %raw", "@rt_fixed_at(ptr %b"} {
+		if !strings.Contains(unbox, want) {
+			t.Errorf("unbox lacks %s:\n%s", want, unbox)
+		}
 	}
 }
 

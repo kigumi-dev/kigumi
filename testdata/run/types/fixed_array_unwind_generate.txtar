@@ -1,0 +1,42 @@
+-- src --
+import array from std/array
+import task from std/task
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn make(i: usize) -> Res {
+    if i == 3 {
+        let r: Res = None.expect("generate stops")
+        return r
+    }
+    Res { id: (i + 1).toInt() || 0 }
+}
+
+async fn build() -> Int {
+    let held = array.generate[Res, 5](make)
+    held.len().toInt() || 0
+}
+
+async fn root() -> Int {
+    let t = task.spawn(build())
+    await t
+}
+
+print "start"
+let ex = task.currentThreadExecutor()
+print "unreachable ${ex.runToCompletion(root())}"
+-- stdout --
+start
+drop 3
+drop 2
+drop 1
+-- stderr --
+panic: generate stops
+-- exit --
+2

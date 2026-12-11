@@ -97,7 +97,8 @@ func EmitProgram(p *mir.Program, opts EmitOptions) Output {
 	if e.freestanding {
 		ir = markNoUnwind(e.hideInternals(ir))
 	}
-	return Output{IR: ir, CShim: e.shim.text(), Capabilities: caps, Unwind: e.catch, Int128: int128, ExportFrames: e.exportFrames, StdOps: e.std.macros(), Foreign: slices.Sorted(maps.Keys(e.foreign))}
+	stdOps := e.std.macros()
+	return Output{IR: ir, CShim: e.shim.text(), Capabilities: caps, Unwind: e.catch, Int128: int128, FixedArray: makesFixedArray(ir, stdOps), ExportFrames: e.exportFrames, StdOps: stdOps, Foreign: slices.Sorted(maps.Keys(e.foreign))}
 }
 
 func (e *emitter) newTmp() string {

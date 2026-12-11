@@ -4,7 +4,7 @@ package vm
 func (m *Machine) fixedStd(key string, a0, a1 *obj) *obj {
 	switch key {
 	case "array.generate":
-		return m.generateFixed(key, a0, a1.i)
+		return m.generateFixed(a0, a1.i)
 	case "array.fromArray":
 		if int64(len(a0.fields)) != a1.i {
 			return m.none()
@@ -14,16 +14,12 @@ func (m *Machine) fixedStd(key string, a0, a1 *obj) *obj {
 		if int64(len(a0.fields)) != a1.i {
 			return m.none()
 		}
-		items := make([]*obj, len(a0.fields))
-		for i, x := range a0.fields {
-			items[i] = retain(x)
-		}
-		return m.someFixed(newFixed(key, a1.i, items))
+		return m.someFixed(m.moveFixed(a0))
 	case "prelude.Bytes.toFixed":
 		if int64(len(a0.str())) != a1.i {
 			return m.none()
 		}
-		return m.someFixed(m.bytesFixed(key, a0.str()))
+		return m.someFixed(m.bytesFixed(a0.str()))
 	case "array.toBytes":
 		m.tick(1)
 		out := make([]byte, len(a0.fields))
@@ -44,31 +40,19 @@ func (m *Machine) someFixed(out *obj) *obj {
 }
 
 type fixedBuild struct {
-	m        *Machine
-	key      string
-	out      *obj
-	base     int
-	done     bool
-	reserved bool
+	m    *Machine
+	out  *obj
+	base int
+	done bool
 }
 
-// The whole store is taken up front, so an unsatisfiable n fails before anything is filled.
-func (m *Machine) startReserved(key string, n int64) *fixedBuild {
-	if m.birthRefused(key, 0) || n < 0 || uint64(n) > maxVMAlloc/8 {
-		m.abort("out of memory")
-	}
-	if n > 0 && m.faultTick() {
+// Native takes the header and all n slots as one allocation, so an unsatisfiable n fails before anything is filled.
+func (m *Machine) startFixed(n int64) *fixedBuild {
+	if n < 0 || uint64(n) > maxVMAlloc/8 || m.faultTick() {
 		m.abort("out of memory")
 	}
 	m.reserveMemory(uint64(n) * 8)
-	return &fixedBuild{m: m, key: key, out: newFixed(key, n, nil), base: len(m.frames), reserved: true}
-}
-
-func (m *Machine) startFixed(key string) *fixedBuild {
-	if m.birthRefused(key, 0) {
-		m.abort("out of memory")
-	}
-	return &fixedBuild{m: m, key: key, out: newFixed(key, 0, nil), base: len(m.frames)}
+	return &fixedBuild{m: m, out: mkFixed(nil), base: len(m.frames)}
 }
 
 func (b *fixedBuild) release() {
@@ -76,10 +60,6 @@ func (b *fixedBuild) release() {
 }
 
 func (b *fixedBuild) add(item *obj) {
-	if !b.reserved && !b.m.growFor(b.key, b.out, nil) {
-		b.m.release(item)
-		b.m.abort("out of memory")
-	}
 	b.out.fields = append(b.out.fields, item)
 }
 
@@ -89,8 +69,8 @@ func (b *fixedBuild) finish() *obj {
 	return b.out
 }
 
-func (m *Machine) generateFixed(key string, f *obj, n int64) *obj {
-	b := m.startReserved(key, n)
+func (m *Machine) generateFixed(f *obj, n int64) *obj {
+	b := m.startFixed(n)
 	defer b.release()
 	for i := range n {
 		idx := mkInt(i, 64)
@@ -101,7 +81,7 @@ func (m *Machine) generateFixed(key string, f *obj, n int64) *obj {
 }
 
 func (m *Machine) copyFixed(key string, src *obj) *obj {
-	b := m.startFixed(key)
+	b := m.startFixed(int64(len(src.fields)))
 	defer b.release()
 	for _, x := range src.fields {
 		b.add(m.copiedResult(key, x))
@@ -109,8 +89,17 @@ func (m *Machine) copyFixed(key string, src *obj) *obj {
 	return b.finish()
 }
 
-func (m *Machine) bytesFixed(key string, src []byte) *obj {
-	b := m.startFixed(key)
+func (m *Machine) moveFixed(src *obj) *obj {
+	b := m.startFixed(int64(len(src.fields)))
+	defer b.release()
+	for _, x := range src.fields {
+		b.add(retain(x))
+	}
+	return b.finish()
+}
+
+func (m *Machine) bytesFixed(src []byte) *obj {
+	b := m.startFixed(int64(len(src)))
 	defer b.release()
 	for _, x := range src {
 		item := mkInt(int64(x), 8)

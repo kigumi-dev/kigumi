@@ -496,6 +496,11 @@ static int free_runs_user_code(val v) {
             if (child_may_run_drop(v->u.var.payload[i])) return 1;
         }
         return 0;
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+        if (!fixed_vals(v)) return 0;
+        // fallthrough
+#endif
     case K_ARRAY:
         for (int64_t i = 0; i < v->u.arr.len; i++) {
             if (child_may_run_drop(v->u.arr.items[i])) return 1;
@@ -543,6 +548,11 @@ static val* child_slot(dframe* d, int advance) {
         slot = &v->u.var.payload[d->i];
         if (advance) d->i++;
         return slot;
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+        if (!fixed_vals(v)) return NULL;
+        // fallthrough
+#endif
     case K_ARRAY:
         if (d->i < 0) return NULL;
         slot = &v->u.arr.items[d->i];
@@ -571,6 +581,11 @@ static void free_storage(val v) {
     case K_RECORD: afree(v->al, v->u.rec.fields); break;
     case K_VARIANT: afree(v->al, v->u.var.payload); break;
     case K_ARRAY: afree(v->al, v->u.arr.items ? v->u.arr.items - v->u.arr.head : NULL); break;
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+        if (v->u.fix.el) afree(v->al, v->u.fix.items);
+        break;
+#endif
     }
     LIVE_OBJ(v->kind, -1);
 #ifdef KIGUMI_RC_CHECK
@@ -662,6 +677,9 @@ static void drain_open(dstack* st, val v, int64_t pend, int skip_hook) {
         break;
     }
     case K_ARRAY:
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+#endif
         fr.i = v->u.arr.len - 1;
         break;
     case K_VARIANT:

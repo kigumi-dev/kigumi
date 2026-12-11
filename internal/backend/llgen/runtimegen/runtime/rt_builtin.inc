@@ -1,3 +1,9 @@
+static val builtin_iter_at(val it, int64_t i, int mode) {
+#ifdef KIGUMI_FIXED_ARRAY
+    if (rt_deref(it)->kind == K_FIXED) return rt_fixed_iter_at(it, i, mode);
+#endif
+    return rt_iter_at(it, i, mode);
+}
 val rt_builtin(const char* name, int n, val* args) {
     if (!strcmp(name, "print")) {
         print_line(1, args[0]);
@@ -18,11 +24,13 @@ val rt_builtin(const char* name, int n, val* args) {
         return rt_bool(fl && ((a->kind == K_FLOAT && a->u.f != a->u.f) || (b->kind == K_FLOAT && b->u.f != b->u.f)));
     }
     if (!strcmp(name, "cmp.guard")) return rt_bool(rt_truth(args[0]) && !rt_truth(args[1]));
+#ifdef KIGUMI_FIXED_ARRAY
     if (!strcmp(name, "fixed.fill")) return fixed_fill(args[0], rt_deref(args[1])->u.i);
+#endif
     if (!strcmp(name, "iter.len")) return iter_len(args[0]);
-    if (!strcmp(name, "iter.at")) return rt_iter_at(args[0], rt_deref(args[1])->u.i, 0);
-    if (!strcmp(name, "iter.at_ref")) return rt_iter_at(args[0], rt_deref(args[1])->u.i, 1);
-    if (!strcmp(name, "iter.at_move")) return rt_iter_at(args[0], rt_deref(args[1])->u.i, 2);
+    if (!strcmp(name, "iter.at")) return builtin_iter_at(args[0], rt_deref(args[1])->u.i, 0);
+    if (!strcmp(name, "iter.at_ref")) return builtin_iter_at(args[0], rt_deref(args[1])->u.i, 1);
+    if (!strcmp(name, "iter.at_move")) return builtin_iter_at(args[0], rt_deref(args[1])->u.i, 2);
     if (!strcmp(name, "alloc.push")) {
         val scope = rt_deref(args[0]);
         if (g_alloc_sp + 1 >= 64) rt_panic("allocator blocks nested too deeply");

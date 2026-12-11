@@ -176,6 +176,128 @@ val rt_array(int64_t n, val* items) {
     v->u.arr.len = n;
     return v;
 }
+#ifdef KIGUMI_FIXED_ARRAY
+// A FixedArray is one object: the header with its N slots right behind it. A slot is a val, or with el set a slot of the raw payload.
+static size_t fixed_slot(const rt_felem* el) {
+    return el ? (size_t)el->size : sizeof(val);
+}
+static val fixed_new_try(const rt_felem* el, int64_t n) {
+    size_t slot = fixed_slot(el);
+    if (n < 0 || (slot && (uint64_t)n > (SIZE_MAX - sizeof(struct obj)) / 2 / slot)) return NULL;
+    rt_allocator* a = cur_alloc();
+    val v = amalloc(a, sizeof(struct obj) + (size_t)n * slot);
+    if (!v) return NULL;
+    LIVE_OBJ(K_FIXED, 1);
+    v->kind = K_FIXED;
+    v->rc = 1;
+    v->owned = 0;
+    v->al = a;
+    char* tail = (char*)v + sizeof(struct obj);
+    v->u.fix.el = el;
+    v->u.fix.items = el ? NULL : (val*)tail;
+    v->u.fix.data = el ? tail : NULL;
+    v->u.fix.len = el ? n : 0;
+    return v;
+}
+static val fixed_new(const rt_felem* el, int64_t n) {
+    val v = fixed_new_try(el, n);
+    if (!v) rt_panic("out of memory");
+    return v;
+}
+val rt_fixed(int64_t n, val* items) {
+    val v = fixed_new_try(NULL, n);
+    if (!v) {
+        release_moved(items, n, 0);
+        rt_panic("out of memory");
+    }
+    for (int64_t i = 0; i < n; i++) v->u.fix.items[i] = items[i];
+    v->u.fix.len = n;
+    return v;
+}
+val rt_fixed_raw(const rt_felem* el, int64_t n) {
+    return fixed_new(el, n);
+}
+#ifdef KIGUMI_THREADS
+#define FIX_VALS(v) __atomic_load_n(&(v)->u.fix.items, __ATOMIC_ACQUIRE)
+// Two readers may inflate at once; the one whose buffer lands first wins.
+static int fixed_publish(val v, val* buf) {
+    val* none = NULL;
+    return __atomic_compare_exchange_n(&v->u.fix.items, &none, buf, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE);
+}
+#else
+#define FIX_VALS(v) ((v)->u.fix.items)
+static int fixed_publish(val v, val* buf) {
+    if (v->u.fix.items) return 0;
+    v->u.fix.items = buf;
+    return 1;
+}
+#endif
+static inline val* fixed_vals(val v) {
+    return FIX_VALS(v);
+}
+// The payload bytes while no one has asked for the elements as vals, else NULL.
+void* rt_fixed_data(val v) {
+    v = rt_deref(v);
+    return v->kind == K_FIXED && v->u.fix.el && !fixed_vals(v) ? v->u.fix.data : NULL;
+}
+// Code that does not know the element type reads a raw payload as vals, so it is boxed once and the bytes go stale.
+static int try_grow(val a, uint64_t extra);
+#ifdef KG_CATCH
+static void unwind_release_out(kg_unwind* u);
+#endif
+static void fixed_inflate(val v) {
+    const rt_felem* el = v->u.fix.el;
+    int64_t n = v->u.fix.len;
+    // The boxes live in an array that a refused allocation or a panic releases with them.
+    val hold = rt_array(0, NULL);
+    UNWIND_PUSH(u, unwind_release_out, NULL, hold, 0);
+    if (!try_grow(hold, (uint64_t)n)) {
+        UNWIND_POP(u);
+        rt_release(hold);
+        rt_panic("out of memory");
+    }
+    for (int64_t i = 0; i < n; i++) {
+        hold->u.arr.items[i] = el->box((char*)v->u.fix.data + (size_t)i * el->size);
+        hold->u.arr.len = i + 1;
+    }
+    UNWIND_POP(u);
+    val* buf = hold->u.arr.items;
+    rt_allocator* from = hold->al;
+    hold->u.arr.items = NULL;
+    hold->u.arr.len = 0;
+    hold->u.arr.cap = 0;
+    rt_release(hold);
+    if (from != v->al) {
+        val* moved = amalloc(v->al, (size_t)n * sizeof(val));
+        if (moved) memcpy(moved, buf, (size_t)n * sizeof(val));
+        else
+            for (int64_t i = 0; i < n; i++) rt_release(buf[i]);
+        afree(from, buf);
+        if (!moved) rt_panic("out of memory");
+        buf = moved;
+    }
+    if (!fixed_publish(v, buf)) {
+        for (int64_t i = 0; i < n; i++) rt_release(buf[i]);
+        afree(v->al, buf);
+    }
+}
+static inline __attribute__((always_inline)) int is_arr(val v) {
+    return v->kind == K_ARRAY || v->kind == K_FIXED;
+}
+// Out of line so the plain Array accessors keep one kind compare on their hot path.
+static __attribute__((noinline, cold)) void fixed_ready(val v) {
+    if (v->u.fix.len && !fixed_vals(v)) fixed_inflate(v);
+}
+// After this call an array or FixedArray has its elements in u.arr.items.
+static inline __attribute__((always_inline)) void arr_ready(val v) {
+    if (__builtin_expect(v->kind == K_FIXED && !FIX_VALS(v), 0)) fixed_ready(v);
+}
+#else
+static inline int is_arr(val v) {
+    return v->kind == K_ARRAY;
+}
+#define arr_ready(v) ((void)0)
+#endif
 // try_grow makes room for extra more items; 0 when the allocator refuses.
 static int try_grow(val a, uint64_t extra) {
     uint64_t len = (uint64_t)a->u.arr.len;
@@ -215,9 +337,17 @@ void rt_array_push(val a, val x) {
     rt_push(a, x);
 }
 val rt_at(val a, int64_t i) {
+    ASSERT_NOT_FIXED(a, "rt_at");
     if (!a || i < 0 || i >= a->u.arr.len) return rt_unit();
     return rt_retain(a->u.arr.items[i]);
 }
+#ifdef KIGUMI_FIXED_ARRAY
+val rt_fixed_at(val a, int64_t i) {
+    if (!a || i < 0 || i >= a->u.arr.len) return rt_unit();
+    arr_ready(a);
+    return rt_retain(a->u.arr.items[i]);
+}
+#endif
 // A record never owns what a borrow field holds (rt.h's borrow_fields), so
 // overwriting one releases nothing; a read still hands the frame its own count.
 static int borrow_field(val r, int64_t i) {
@@ -410,6 +540,7 @@ val rt_index(val base, val idx, const char* site) {
             r->kind = base->kind;
             return r;
         }
+        arr_ready(base);
         if (lo < 0 || hi > base->u.arr.len || lo > hi) rt_panic("slice out of range");
         {
             val out = rt_array(hi - lo, base->u.arr.items + lo);
@@ -422,13 +553,15 @@ val rt_index(val base, val idx, const char* site) {
         if (i < 0 || i >= base->u.s.len) rt_panic_index(i, base->u.s.len, site);
         return rt_int((unsigned char)base->u.s.data[i], 8);
     }
-    if (base->kind != K_ARRAY || i < 0 || i >= base->u.arr.len) rt_panic_index(i, base->kind == K_ARRAY ? base->u.arr.len : 0, site);
+    if (!is_arr(base) || i < 0 || i >= base->u.arr.len) rt_panic_index(i, is_arr(base) ? base->u.arr.len : 0, site);
+    arr_ready(base);
     return rt_retain(base->u.arr.items[i]);
 }
 val rt_setindex_swap(val base, val idx, val v, const char* site) {
     base = rt_deref(base);
     int64_t i = rt_deref(idx)->u.i;
-    if (base->kind != K_ARRAY || i < 0 || i >= base->u.arr.len) rt_panic_index(i, base->kind == K_ARRAY ? base->u.arr.len : 0, site);
+    if (!is_arr(base) || i < 0 || i >= base->u.arr.len) rt_panic_index(i, is_arr(base) ? base->u.arr.len : 0, site);
+    arr_ready(base);
     val old = base->u.arr.items[i];
     base->u.arr.items[i] = v;
     return old;
@@ -466,7 +599,8 @@ static void take_fields(val dst, val src) {
 val rt_setindex_copy_swap(val base, val idx, val src, const char* site) {
     base = rt_deref(base);
     int64_t i = rt_deref(idx)->u.i;
-    if (base->kind != K_ARRAY || i < 0 || i >= base->u.arr.len) rt_panic_index(i, base->kind == K_ARRAY ? base->u.arr.len : 0, site);
+    if (!is_arr(base) || i < 0 || i >= base->u.arr.len) rt_panic_index(i, is_arr(base) ? base->u.arr.len : 0, site);
+    arr_ready(base);
     val old = base->u.arr.items[i];
     if (old && fields_fit(old, src)) {
         take_fields(old, src);
@@ -575,6 +709,19 @@ val rt_closure_bind_async(adapter_fn fn, int n, val* caps) {
     return v;
 }
 
+#ifdef KIGUMI_FIXED_ARRAY
+static val fixed_copy(val v) {
+    int64_t n = v->u.fix.len;
+    if (!fixed_vals(v) && v->u.fix.el) {
+        val c = fixed_new(v->u.fix.el, n);
+        memcpy(c->u.fix.data, v->u.fix.data, (size_t)n * v->u.fix.el->size);
+        return c;
+    }
+    val c = fixed_new(NULL, n);
+    for (int64_t i = 0; i < n; i++) c->u.fix.items[c->u.fix.len++] = rt_copy(v->u.fix.items[i]);
+    return c;
+}
+#endif
 val rt_copy(val v) {
     if (!v) return v;
     // An immortal is never written through, so a copy of it can be itself.
@@ -600,6 +747,9 @@ val rt_copy(val v) {
         for (int64_t i = 0; i < c->u.arr.len; i++) c->u.arr.items[i] = rt_copy(c->u.arr.items[i]);
         return c;
     }
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED: return fixed_copy(v);
+#endif
     case K_BOX: {
         val c = alloc(K_BOX);
         c->u.box.dyn = v->u.box.dyn;
@@ -618,6 +768,9 @@ static int writable_inside(val v) {
     if (!v || v->rc < 0) return 0;
     switch (v->kind) {
     case K_ARRAY:
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+#endif
     case K_BOX: return 1;
     case K_RECORD: {
         const rt_type* t = v->u.rec.type;

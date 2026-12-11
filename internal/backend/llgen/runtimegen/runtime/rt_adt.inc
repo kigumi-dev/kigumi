@@ -233,6 +233,26 @@ static val copy_try(val v) {
         }
         return c;
     }
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED: {
+        int64_t n = v->u.fix.len;
+        if (!fixed_vals(v) && v->u.fix.el) {
+            val c = fixed_new_try(v->u.fix.el, n);
+            if (c) memcpy(c->u.fix.data, v->u.fix.data, (size_t)n * v->u.fix.el->size);
+            return c;
+        }
+        val c = fixed_new_try(NULL, n);
+        if (!c) return NULL;
+        for (int64_t i = 0; i < n; i++) {
+            if (!copy_slot_try(&c->u.fix.items[i], v->u.fix.items[i])) {
+                rt_release(c);
+                return NULL;
+            }
+            c->u.fix.len++;
+        }
+        return c;
+    }
+#endif
     case K_BOX: {
         val c = alloc_try(K_BOX);
         if (!c) return NULL;
@@ -336,7 +356,7 @@ static void report_live_objs(val r) {
     rt_release(r);
     put_live("kigumi-live: ", 13, g_live_objs);
     if (strcmp(want, "kinds") != 0) return;
-    for (int k = 1; k <= K_PTR; k++) {
+    for (int k = 1; k <= K_FIXED; k++) {
         if (g_live_kinds[k]) {
             put_live("kigumi-live-kind ", 17, k);
             put_live("kigumi-live-count ", 18, g_live_kinds[k]);

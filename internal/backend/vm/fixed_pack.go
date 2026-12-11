@@ -54,6 +54,7 @@ func (m *Machine) copyPacked(v *obj) *obj {
 	r, src := out.fixed(), v.fixed()
 	r.elem, r.nk, r.raw = src.elem, src.nk, slices.Clone(src.raw)
 	r.packed.Store(true)
+	r.view.Store(src.view.Load())
 	out.i = v.i
 	m.chargeMemory(out)
 	return m.inheritLabel(v, out)

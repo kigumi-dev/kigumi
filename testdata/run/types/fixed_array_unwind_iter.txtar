@@ -1,0 +1,62 @@
+-- src --
+import array from std/array
+import task from std/task
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn walk[const N: usize](xs: [Int; N]) -> Int {
+    let mut seen = 0
+    for x in xs {
+        print "walk ${x}"
+        if x == 3 {
+            let stop: Int = None.expect("walk stops")
+            return stop
+        }
+        seen = seen + 1
+    }
+    seen
+}
+
+async fn work() -> Int {
+    let rs = array.generate[Res, 3]((i: usize) => Res { id: (i + 1).toInt() || 0 })
+    let names = ["a", "b", "c"]
+    let nums = [1, 2, 3, 4]
+    let mut total = 0
+    for r in &rs {
+        total = total + r.id
+        print "visit ${r.id} ${names[(r.id - 1).toUsize() || 0]}"
+        if r.id == 2 {
+            total = total + walk(nums)
+        }
+    }
+    total
+}
+
+async fn root() -> Int {
+    let t = task.spawn(work())
+    await t
+}
+
+print "start"
+let ex = task.currentThreadExecutor()
+print "unreachable ${ex.runToCompletion(root())}"
+-- stdout --
+start
+visit 1 a
+visit 2 b
+walk 1
+walk 2
+walk 3
+drop 3
+drop 2
+drop 1
+-- stderr --
+panic: walk stops
+-- exit --
+2

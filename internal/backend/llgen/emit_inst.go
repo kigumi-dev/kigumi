@@ -89,7 +89,11 @@ func (e *emitter) instBody(sb *strings.Builder, f *midir.Func, in midir.Inst) {
 		return
 	case midir.OpArray:
 		arr := e.argArray(sb, args)
-		res = e.irb(sb).Call(rtArray, vi64(len(args)), vptr(arr)).Text
+		mk := rtArray
+		if e.holdsFixedArray(f.Locals[in.Dst].Type) {
+			mk = rtFixed
+		}
+		res = e.irb(sb).Call(mk, vi64(len(args)), vptr(arr)).Text
 	case midir.OpIndex:
 		res = e.irb(sb).Call(rtIndex, vptr(args[0]), vptr(args[1]), vptr(e.siteText(f, in))).Text
 	case midir.OpSetIndex:

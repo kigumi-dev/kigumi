@@ -234,6 +234,11 @@ void display_into(buf* b, val v, int canon) {
     case K_RECORD:
         display_record(b, v, canon);
         break;
+#ifdef KIGUMI_FIXED_ARRAY
+    case K_FIXED:
+        arr_ready(v);
+        // fallthrough
+#endif
     case K_ARRAY:
         rt_bputs(b, "[");
         for (int64_t i = 0; i < v->u.arr.len; i++) {

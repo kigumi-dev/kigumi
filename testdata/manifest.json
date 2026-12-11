@@ -10953,6 +10953,17 @@
       ]
     },
     {
+      "id": "run/fixed_array_erased_access",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_erased_access.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fixed_array_ffi",
       "kind": "run",
       "group": "types",
@@ -11017,6 +11028,28 @@
       "group": "types",
       "stage": "run",
       "path": "testdata/run/types/fixed_array_recursive.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_unwind_generate",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_unwind_generate.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_unwind_iter",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_unwind_iter.txtar",
       "mode": [
         "vm",
         "native"

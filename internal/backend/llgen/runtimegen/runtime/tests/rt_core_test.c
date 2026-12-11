@@ -4,6 +4,7 @@
 #include "rt_core.c"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int failures;
@@ -145,9 +146,114 @@ static void test_constructor_storage_failure(void) {
     }
 }
 
+
+static val int_slot_box(const void* slot) {
+    return rt_int(*(const int64_t*)slot, 64);
+}
+static void int_slot_store(void* slot, val v) {
+    *(int64_t*)slot = rt_int_val(v);
+    rt_release(v);
+}
+static const rt_felem int_elem = {.size = 8, .box = int_slot_box, .store = int_slot_store};
+
+static val raw_ints(int64_t n) {
+    val a = rt_fixed_raw(&int_elem, n);
+    for (int64_t i = 0; i < n; i++) ((int64_t*)rt_fixed_data(a))[i] = 100 + i;
+    return a;
+}
+
+// A raw payload is read as vals only when erased code asks, then the bytes go stale and the vals are the array.
+static void test_fixed_raw_and_inflate(void) {
+    int64_t live = g_general.live;
+    val a = raw_ints(3);
+    CHECK(a->kind == K_FIXED && a->u.fix.len == 3 && rt_fixed_data(a) != NULL);
+    val copy = rt_copy(a);
+    CHECK(copy != a && rt_fixed_data(copy) != NULL && ((int64_t*)rt_fixed_data(copy))[2] == 102);
+    val x = rt_index(a, rt_int(1, 64), "t");
+    CHECK(rt_int_val(x) == 101 && rt_fixed_data(a) == NULL);
+    rt_release(x);
+    rt_setindex(a, rt_int(2, 64), rt_int(7, 64), "t");
+    val moved = rt_copy(a);
+    CHECK(moved->kind == K_FIXED && rt_fixed_data(moved) == NULL && rt_int_val(moved->u.fix.items[2]) == 7);
+    CHECK(rt_int_val(copy->u.fix.el->box((int64_t*)rt_fixed_data(copy) + 2)) == 102);
+    CHECK(rt_iter_count(a) == 3 && rt_int_val(rt_fixed_iter_at(a, 0, 1)) == 100);
+    rt_release(moved);
+    rt_release(copy);
+    rt_release(a);
+    CHECK_LIVE(live);
+#ifdef KIGUMI_RC_CHECK
+    CHECK(g_live_kinds[K_FIXED] == 0);
+#endif
+}
+
+static void test_fixed_empty_raw(void) {
+    int64_t live = g_general.live;
+    val a = rt_fixed_raw(&int_elem, 0);
+    val b = rt_copy(a);
+    CHECK(rt_iter_count(b) == 0 && rt_fixed_data(b) != NULL);
+    rt_release(a);
+    rt_release(b);
+    CHECK_LIVE(live);
+}
+
+// A vals array that a panic cut short holds only the elements built so far.
+static void test_fixed_partial_release(void) {
+    int64_t live = g_general.live;
+    val a = fixed_new(NULL, 4);
+    a->u.fix.items[a->u.fix.len++] = rt_array(1, (val[]){rt_int(1LL << 40, 0)});
+    a->u.fix.items[a->u.fix.len++] = rt_int(2LL << 40, 0);
+    rt_release(a);
+    CHECK_LIVE(live);
+    val whole = rt_fixed(2, (val[]){rt_array(0, NULL), rt_array(0, NULL)});
+    val copied = rt_copy(whole);
+    CHECK(copied->u.fix.items[0] != whole->u.fix.items[0]);
+    rt_release(copied);
+    rt_release(whole);
+    CHECK_LIVE(live);
+}
+
+static void build_fixed_vals(val item) {
+    rt_release(rt_fixed(1, (val[]){item}));
+}
+
+// Fault tick on the second allocation, the one object that holds header and slots; the element it was handed is released.
+static void test_fixed_alloc_failure(void) {
+    int64_t live = g_general.live;
+    val item = rt_int(1LL << 40, 0);
+    CHECK(contained(build_fixed_vals, item) == 0);
+    CHECK_LIVE(live);
+}
+
+static void inflate_first(val a) {
+    rt_release(rt_index(a, rt_int(0, 64), "t"));
+}
+
+// Refusing the holder, its store or any one box frees what the inflate built and leaves the array raw.
+static void test_fixed_inflate_failure(int64_t n) {
+#ifdef KIGUMI_RC_CHECK
+    long objs = g_live_objs;
+#endif
+    int64_t live = g_general.live;
+    val a = rt_fixed_raw(&int_elem, n);
+    for (int64_t i = 0; i < n; i++) ((int64_t*)rt_fixed_data(a))[i] = (1LL << 40) + i;
+    CHECK(contained(inflate_first, a) == 0 || n == 0);
+    CHECK(n == 0 || rt_fixed_data(a) != NULL);
+    rt_release(a);
+#ifdef KIGUMI_RC_CHECK
+    CHECK(g_live_objs == objs);
+    CHECK(g_live_kinds[K_FIXED] == 0);
+#else
+    CHECK(g_general.live == live);
+#endif
+}
+
 int main(int argc, char** argv) {
     if (argc > 1 && strcmp(argv[1], "allocfail") == 0) {
         test_alloc_failure();
+    } else if (argc > 1 && strcmp(argv[1], "inflatefail") == 0) {
+        test_fixed_inflate_failure(argc > 2 ? atoll(argv[2]) : 3);
+    } else if (argc > 1 && strcmp(argv[1], "fixedfail") == 0) {
+        test_fixed_alloc_failure();
     } else if (argc > 1 && strcmp(argv[1], "recordfail") == 0) {
         test_constructor_storage_failure();
     } else {
@@ -155,6 +261,9 @@ int main(int argc, char** argv) {
         test_drop_hook();
         test_borrow_field_drop();
         test_unwind();
+        test_fixed_raw_and_inflate();
+        test_fixed_empty_raw();
+        test_fixed_partial_release();
     }
     if (failures) {
         fprintf(stderr, "%d failure(s)\n", failures);
