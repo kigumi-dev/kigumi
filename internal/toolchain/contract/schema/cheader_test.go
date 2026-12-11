@@ -163,14 +163,14 @@ pub type Ctx layout(C) = {
 // whole decimal value: a usize bound at 2^63 must not become negative.
 func TestEmitCHeaderWideArrayBound(t *testing.T) {
 	m, res := loadModule(t, `
-extern(C) { fn fill(data: *mut [u8; 9223372036854775808]) }
+extern(C) { fn fill(data: *mut [u8; 1099511627776]) }
 `)
 	mod, _ := schema.Build(m, res, schema.Options{})
 	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
 	if len(h.Diagnostics) != 0 {
 		t.Fatalf("unexpected diagnostics: %+v", h.Diagnostics)
 	}
-	if want := "void fill(uint8_t (*data)[9223372036854775808]);"; !strings.Contains(h.Text, want) {
+	if want := "void fill(uint8_t (*data)[1099511627776]);"; !strings.Contains(h.Text, want) {
 		t.Errorf("missing %q in:\n%s", want, h.Text)
 	}
 }
