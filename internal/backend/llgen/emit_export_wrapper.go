@@ -17,12 +17,12 @@ func (e *emitter) exportWrapper(f *midir.Func) string {
 	}
 	ret := e.cType(sig.Elem)
 	fmt.Fprintf(&sb, "define%s %s @%s(%s) {\nentry:\n", e.cExt(sig.Elem), ret, e.cName(f.Ent), strings.Join(params, ", "))
-	e.exportEnter(&sb)
+	e.exportEnter(&sb, f)
 	for i, pt := range sig.Args {
 		vals = append(vals, e.exportArg(&sb, f, i, pt, fmt.Sprintf("%%a%d", i), e.cType(pt)))
 	}
 	out := e.exportCall(&sb, f, vals, sig.Elem, ret)
-	e.exportLeave(&sb)
+	e.exportLeave(&sb, f)
 	if ret != "void" {
 		fmt.Fprintf(&sb, "  ret %s %s\n}\n\n", ret, out)
 		return sb.String()

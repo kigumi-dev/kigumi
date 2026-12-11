@@ -130,7 +130,7 @@ func (e *emitter) exportByval(f *midir.Func) string {
 		ret = e.cType(sn.Elem)
 	}
 	fmt.Fprintf(&sb, "define%s %s @kg_export_%s(%s) {\nentry:\n", e.cExt(sn.Elem), ret, name, strings.Join(params, ", "))
-	e.exportEnter(&sb)
+	e.exportEnter(&sb, f)
 	for i, pt := range sn.Args {
 		a := fmt.Sprintf("%%a%d", i)
 		if e.isCRecord(pt) && !deadParam(f, i) {
@@ -145,15 +145,15 @@ func (e *emitter) exportByval(f *midir.Func) string {
 		fmt.Fprintf(&sb, "  %s = call ptr %s(%s)\n", r, e.sym(f), strings.Join(vals, ", "))
 		fmt.Fprintf(&sb, "  call void %s(ptr %%out, ptr %s)\n", e.cWriter(e.r.Types.Node(sn.Elem).Ent, 0), r)
 		fmt.Fprintf(&sb, "  call void @rt_release(ptr %s)\n", r)
-		e.exportLeave(&sb)
+		e.exportLeave(&sb, f)
 		sb.WriteString("  ret void\n}\n\n")
 	case ret == "void":
 		e.exportCall(&sb, f, vals, sn.Elem, ret)
-		e.exportLeave(&sb)
+		e.exportLeave(&sb, f)
 		sb.WriteString("  ret void\n}\n\n")
 	default:
 		out := e.exportCall(&sb, f, vals, sn.Elem, ret)
-		e.exportLeave(&sb)
+		e.exportLeave(&sb, f)
 		fmt.Fprintf(&sb, "  ret %s %s\n}\n\n", ret, out)
 	}
 	e.exportShim(f)

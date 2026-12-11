@@ -16,6 +16,7 @@ type emitter struct {
 	cancelFlag   string
 	hoisting     bool
 	freestanding bool
+	exportFrames bool
 	// foreignDeclared is set once the module declares the runtime's thread-local frame state.
 	foreignDeclared bool
 	// threads mirrors the runtime's KIGUMI_THREADS, which makes its per-thread state really thread-local.

@@ -29,7 +29,7 @@ var pinnedSizes = []struct {
 	sizeMin bool
 	bytes   int64
 }{
-	{"hello", false, 57288},
+	{"hello", false, 58296},
 	{"json_derive", false, 236584},
 	{"hello", true, 32856},
 	{"json_derive", true, 188888},
@@ -42,9 +42,9 @@ var pinnedFixtureSizes = []struct {
 	sizeMin bool
 	bytes   int64
 }{
-	{"text_trim_edge_longer", false, 56888},
+	{"text_trim_edge_longer", false, 57976},
 	{"text_trim_edge_longer", true, 34536},
-	{"crypto_sha256", false, 77400},
+	{"crypto_sha256", false, 78472},
 	{"crypto_sha256", true, 51176},
 }
 

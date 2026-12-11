@@ -13,6 +13,8 @@ var (
 	dataStart  = map[string]bool{"global": true, "constant": true, "unnamed_addr": true, "local_unnamed_addr": true}
 )
 
+func isRuntimeHook(name string) bool { return strings.HasPrefix(name, "rt_sys_") }
+
 func (e *emitter) publicSymbols() map[string]bool {
 	keep := map[string]bool{"main": true, "kigumi_main": true}
 	if e.entrySymbol != "" {
@@ -36,7 +38,7 @@ func (e *emitter) hideInternals(ir string) string {
 	keep := e.publicSymbols()
 	public := func(quoted string) bool {
 		name := strings.Trim(quoted, `"`)
-		return keep[name] || strings.HasPrefix(name, "rt_sys_") || strings.HasPrefix(name, "llvm.")
+		return keep[name] || isRuntimeHook(name) || strings.HasPrefix(name, "llvm.")
 	}
 	lines := strings.Split(ir, "\n")
 	for i, l := range lines {

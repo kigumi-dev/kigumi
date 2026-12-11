@@ -19,6 +19,8 @@ type Output struct {
 	Capabilities []string
 	// Unwind asks for the runtime built with KIGUMI_UNWIND: the generated code registers unwind records and sweeps after a faulting drop.
 	Unwind bool
+	// ExportFrames asks for the runtime built with KIGUMI_EXPORT_FRAME: an export(C) wrapper raises the foreign frame the panic path checks.
+	ExportFrames bool
 	// Int128 asks for the runtime built with KIGUMI_INT128: some reachable function holds a 128-bit integer.
 	Int128 bool
 	// StdOps are the -D macros that compile only the rt_std_id cases and the keyed dispatch the IR calls.

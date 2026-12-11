@@ -32,6 +32,9 @@ func runtimeDefines(t buildconfig.Target, code compiled) []string {
 	if code.Unwind {
 		defs = append(defs, "KIGUMI_UNWIND")
 	}
+	if code.ExportFrames {
+		defs = append(defs, "KIGUMI_EXPORT_FRAME")
+	}
 	if code.Int128 {
 		defs = append(defs, "KIGUMI_INT128")
 	}

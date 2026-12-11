@@ -158,8 +158,13 @@ static val error_message_adapter(val env, val args) {
 }
 static void* T_Error_vt[1] = {(void*)error_message_adapter};
 
+#ifdef KIGUMI_EXPORT_FRAME
 static int foreign_live(void);
 static void foreign_abort(const char* msg);
+#else
+#define foreign_live() 0
+#define foreign_abort(msg) ((void)0)
+#endif
 #include "rt_alloc.inc"
 #include "rt_rc.inc"
 #include "rt_foreign.inc"

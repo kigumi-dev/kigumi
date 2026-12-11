@@ -1,6 +1,10 @@
 package llgen
 
-import "strings"
+import (
+	"strings"
+
+	midir "kigumi/internal/compiler/mir/ir"
+)
 
 const foreignTLS = "@rt_foreign"
 
@@ -11,13 +15,20 @@ func (e *emitter) inlineForeign() bool {
 	return e.p.Entry != nil && !e.freestanding && posixTLSOS[e.layout.OS]
 }
 
-func (e *emitter) exportEnter(sb *strings.Builder) {
+// The runtime calls its rt_sys_ overrides itself, so a panic under one has no foreign caller to protect.
+func (e *emitter) framed(f *midir.Func) bool { return !isRuntimeHook(e.cName(f.Ent)) }
+
+func (e *emitter) exportEnter(sb *strings.Builder, f *midir.Func) {
 	if e.p.Entry == nil {
 		sb.WriteString("  %kg.state = load atomic i32, ptr @kg.once acquire, align 4\n")
 		sb.WriteString("  %kg.done = icmp eq i32 %kg.state, 2\n")
 		sb.WriteString("  br i1 %kg.done, label %kg.ready, label %kg.cold\nkg.cold:\n")
 		sb.WriteString("  call void @kg_init_once(i32 0, ptr null)\n  br label %kg.ready\nkg.ready:\n")
 	}
+	if !e.framed(f) {
+		return
+	}
+	e.exportFrames = true
 	if !e.inlineForeign() {
 		e.irb(sb).CallAs("%kg.base", rtForeignEnter)
 		return
@@ -33,7 +44,10 @@ func (e *emitter) exportEnter(sb *strings.Builder) {
 	sb.WriteString("  %kg.base = load i32, ptr " + foreignTLS + ", align 4\n  %kg.next = add i32 %kg.base, 1\n  store i32 %kg.next, ptr " + foreignTLS + ", align 4\n")
 }
 
-func (e *emitter) exportLeave(sb *strings.Builder) {
+func (e *emitter) exportLeave(sb *strings.Builder, f *midir.Func) {
+	if !e.framed(f) {
+		return
+	}
 	if e.inlineForeign() {
 		sb.WriteString("  store i32 %kg.base, ptr " + foreignTLS + ", align 4\n")
 		return

@@ -1,3 +1,4 @@
+#ifdef KIGUMI_EXPORT_FRAME
 // llgen's inline wrapper touches rt_foreign as an i32; it is thread-local only when the runtime has threads.
 KG_HIDDEN KG_TLS int rt_foreign;
 static int foreign_live(void) {
@@ -16,6 +17,7 @@ static void foreign_abort(const char* msg) {
     rt_sys_abort();
     for (;;) __builtin_trap();
 }
+#endif
 // Nanoseconds when rt_sys_yield sleeps; a plain spin counts one per turn, so without a clock this is a spin count.
 #define ONCE_WAIT_NS 10000000000LL
 // The init thread's own exports (a fatal message written through a hosted rt_sys_write) must not wait for it.
