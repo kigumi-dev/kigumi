@@ -1,9 +1,12 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/token"
+)
 
 // Returns 0 after reporting on failure.
-func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax.NodeID, recv TypeID) EntityID {
+func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax.NodeID, recv, want TypeID) EntityID {
 	os := &c.r.Overloads[set]
 	named := c.hasNamedArg(args)
 	var cands []EntityID
@@ -45,6 +48,9 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 			}
 		}
 	}
+	if !named {
+		exact = c.literalChoice(exact, cands, args, recv, want, shapesFor(0))
+	}
 	switch len(exact) {
 	case 1:
 		return exact[0]
@@ -55,6 +61,11 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 			c.r.noteMemberImport(c.f, m)
 		}
 		c.errAt(n, cOverloadAmbiguous, os.Name, c.sigList(exact))
+	}
+	for _, a := range args {
+		if _, ok := c.literalTree(a); ok {
+			c.synth(a)
+		}
 	}
 	return 0
 }
@@ -139,6 +150,10 @@ func (c *checker) argShapes(args []syntax.NodeID) ([]TypeID, []TypeID) {
 		case syntax.Spread:
 			out = append(out, c.vars.resolve(c.synth(c.t.View(a).AsSpread().Value().ID())))
 		default:
+			if k, ok := c.literalTree(a); ok {
+				out = append(out, defaultOf(k))
+				continue
+			}
 			out = append(out, defaultOf(c.vars.resolve(c.synth(a))))
 		}
 	}
@@ -185,4 +200,161 @@ func (c *checker) trialSig(m EntityID, recv TypeID) TypeID {
 		subst[p] = c.vars.fresh(0, c.r.Entities[p].Name)
 	}
 	return c.r.Types.Subst(sig, subst)
+}
+
+// literalChoice lets untyped numeric literals take any numeric parameter they fit when the defaulted match fails or
+// the expected type names another float width; ties prefer the literal's default (Int, then f64), so `math.sqrt(4)` is f64.
+func (c *checker) literalChoice(exact, cands []EntityID, args []syntax.NodeID, recv, want TypeID, shapes []TypeID) []EntityID {
+	flex := map[int]litArg{}
+	for i, a := range args {
+		if a == 0 {
+			continue
+		}
+		lit := c.literalNode(a)
+		if v, ok := c.info.Literals[lit]; ok && (v.Kind == constFloat || v.Kind == constInt) {
+			flex[i] = litArg{node: lit, isInt: v.Kind == constInt}
+		} else if k, ok := c.literalTree(a); ok {
+			flex[i] = litArg{node: lit, isInt: k == TyUntypedInt, tree: true}
+		}
+	}
+	tt := c.r.Types
+	for _, m := range exact {
+		if len(c.ownGenerics(m)) > 0 {
+			return exact
+		}
+	}
+	if len(flex) == 0 || len(exact) == 1 && (want == 0 || !tt.IsFloat(want) || tt.Node(c.r.Fn(exact[0]).Sig).Elem == want) {
+		return exact
+	}
+	var alt []EntityID
+	for _, m := range cands {
+		if len(c.ownGenerics(m)) == 0 && c.trialMatchLiteral(m, recv, shapes, flex) {
+			alt = append(alt, m)
+		}
+	}
+	if want != 0 && tt.IsFloat(want) && len(alt) > 1 {
+		var typed []EntityID
+		for _, m := range alt {
+			if tt.Node(c.r.Fn(m).Sig).Elem == want {
+				typed = append(typed, m)
+			}
+		}
+		alt = typed
+	}
+	if len(alt) > 1 {
+		alt = c.closestToDefaults(alt, flex)
+	}
+	if len(alt) == 1 {
+		return alt
+	}
+	return exact
+}
+
+// closestToDefaults keeps the candidates whose parameters for the literal arguments are nearest the literals' defaults.
+func (c *checker) closestToDefaults(ms []EntityID, flex map[int]litArg) []EntityID {
+	tt := c.r.Types
+	rank := func(m EntityID) int {
+		sig := tt.Node(c.r.Fn(m).Sig)
+		total := 0
+		for i, lit := range flex {
+			p := sig.Args[i]
+			isInt := lit.isInt
+			switch {
+			case isInt && p == TyI64, !isInt && p == TyF64:
+			case isInt && p == TyF64:
+				total++
+			default:
+				total += 2
+			}
+		}
+		return total
+	}
+	best := -1
+	var out []EntityID
+	for _, m := range ms {
+		switch r := rank(m); {
+		case best < 0 || r < best:
+			best, out = r, []EntityID{m}
+		case r == best:
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
+// trialMatchLiteral is trialMatch with the literal arguments in flex matching any numeric parameter they fit.
+func (c *checker) trialMatchLiteral(m EntityID, recv TypeID, shapes []TypeID, flex map[int]litArg) bool {
+	tt := c.r.Types
+	sig := tt.Node(c.r.Fn(m).Sig)
+	if recv != 0 {
+		sig = tt.Node(c.r.memberSig(recv, m))
+	}
+	if sig.Flags&fnVariadic != 0 || len(shapes) > len(sig.Args) {
+		return false
+	}
+	mark := c.vars.mark()
+	start := c.vars.count()
+	ok := true
+	for i, s := range shapes {
+		if s == 0 {
+			continue
+		}
+		param := sig.Args[i]
+		if lit, isLit := flex[i]; isLit {
+			ok = tt.IsNumeric(param) && (lit.tree || c.fitsQuiet(lit.node, param))
+		} else {
+			ok = c.vars.unify(s, param)
+		}
+		if !ok {
+			break
+		}
+	}
+	c.vars.rollback(mark)
+	c.vars.poisonFrom(start)
+	return ok
+}
+
+// litArg is an argument that is a numeric literal, or an expression made only of them, which stays untyped until a candidate is chosen.
+type litArg struct {
+	node  syntax.NodeID
+	isInt bool
+	tree  bool
+}
+
+// literalTree reports a parenthesised or computed expression over numeric literals and its untyped kind; a plain literal is not one.
+func (c *checker) literalTree(n syntax.NodeID) (TypeID, bool) {
+	n = c.t.Unparen(n)
+	if isNumericLiteral(c.t, n) {
+		return 0, false
+	}
+	return c.literalTreeKind(n)
+}
+
+func (c *checker) literalTreeKind(n syntax.NodeID) (TypeID, bool) {
+	n = c.t.Unparen(n)
+	switch c.t.Kind(n) {
+	case syntax.IntLit:
+		return TyUntypedInt, true
+	case syntax.FloatLit:
+		return TyUntypedFloat, true
+	case syntax.Unary:
+		u := c.t.View(n).AsUnary()
+		if u.Op().Kind() == token.Minus {
+			return c.literalTreeKind(u.Operand().ID())
+		}
+	case syntax.Binary:
+		b := c.t.View(n).AsBinary()
+		switch b.Op().Kind() {
+		case token.Plus, token.Minus, token.Star, token.Slash, token.Percent:
+			l, lok := c.literalTreeKind(b.Left().ID())
+			r, rok := c.literalTreeKind(b.Right().ID())
+			if lok && rok {
+				if l == TyUntypedFloat || r == TyUntypedFloat {
+					return TyUntypedFloat, true
+				}
+				return TyUntypedInt, true
+			}
+		}
+	}
+	return 0, false
 }

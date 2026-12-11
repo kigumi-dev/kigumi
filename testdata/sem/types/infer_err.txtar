@@ -80,6 +80,7 @@ error[E217]: `identity` takes 1 type argument, 2 given
    |
 12 |     let i = identity[Int, Int](1) //~ ERROR `identity` takes 1 type argument, 2 given
    |             ^^^^^^^^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E501]: `identity` expects 1 argument, 2 given
   --> lib/inf.kg:13:13

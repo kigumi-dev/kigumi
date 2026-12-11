@@ -1,0 +1,17 @@
+-- src --
+fn gp[T](x: T) -> T {
+    x
+}
+
+fn gp(x: f32) -> f32 {
+    x + 0.5
+}
+
+let a: Float = gp(1.0)
+let b: Int = gp(1)
+let c = gp(2.0)
+let x: f32 = 4.0
+let e = gp(x)
+print "${a} ${b} ${c} ${e}"
+-- stdout --
+1 1 2 4.5

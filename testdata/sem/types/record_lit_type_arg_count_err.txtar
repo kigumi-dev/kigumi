@@ -15,10 +15,12 @@ error[E217]: `P` takes 1 type argument, 2 given
   |
 5 |     let a = P[Int, String] { x: 1 } //~ ERROR `P` takes 1 type argument, 2 given
   |             ^^^^^^^^^^^^^
+  = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E217]: `Pair` takes 2 type arguments, 1 given
  --> main/main.kg:7:13
   |
 7 |     let c = Pair[Int] { a: 1, b: 2 } //~ ERROR `Pair` takes 2 type arguments, 1 given
   |             ^^^^^^^^
+  = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 

@@ -23,7 +23,7 @@ func (c *checker) checkCArgs(n syntax.NodeID, name string, sn typeNode, args []s
 			t = c.adopt(c.literalNode(a), c.variadicLiteralType(a, t))
 		}
 		if t != TyPoison && !c.r.cScalar(t) && c.r.Types.Kind(t) != KPtr {
-			c.errAt(a, c.r.abiCode(t, cAbiType), c.r.TypeString(t))
+			c.errAtHelp(a, "a C variadic call takes numbers and raw pointers; pass a Bool as an `i32`", c.r.abiCode(t, cAbiType), c.r.TypeString(t))
 		}
 	}
 	return c.vars.resolve(sn.Elem)

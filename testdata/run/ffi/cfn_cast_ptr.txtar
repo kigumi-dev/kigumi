@@ -1,0 +1,46 @@
+-- src --
+import ffi from std/ffi
+
+extern(C) {
+    fn twice_fn() -> *const u8
+    fn null_fn() -> *const u8
+}
+
+type Twice = alias extern(C) fn(i32) -> i32
+
+let p = unsafe { twice_fn() }
+let f = unsafe { ffi.cast[Twice](p) }
+print "call ${unsafe { f(21) }}"
+
+let some = unsafe { ffi.castFnOpt[Twice](p) }
+let none = unsafe { ffi.castFnOpt[Twice](null_fn()) }
+print "opt ${some is Some(_)} ${none is Some(_)}"
+if some is Some(g) {
+    print "opt call ${unsafe { g(4) }}"
+}
+
+let back = unsafe { ffi.cast[*const u8](f) }
+print "round trip ${back == p} ${ffi.ptrToInt(back) == ffi.ptrToInt(p)}"
+
+let mutBack = unsafe { ffi.cast[*mut u8](f) }
+let again = unsafe { ffi.cast[Twice](mutBack) }
+print "mut ${unsafe { again(5) }}"
+-- mod.kg --
+Module {
+    name: "cfncast"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+static int twice(int x) { return x * 2; }
+void *twice_fn(void) { return (void *)twice; }
+void *null_fn(void) { return 0; }
+-- engines --
+native
+-- stdout --
+call 42
+opt true false
+opt call 8
+round trip true true
+mut 10

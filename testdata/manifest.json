@@ -6209,6 +6209,19 @@
       ]
     },
     {
+      "id": "run/bool_abi",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/bool_abi.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
       "id": "run/borrow_carried_future",
       "kind": "run",
       "group": "ownership",
@@ -6913,6 +6926,30 @@
       ]
     },
     {
+      "id": "run/c_int_alias_types",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/c_int_alias_types.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/c_int_aliases",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/c_int_aliases.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
       "id": "run/call_plan_order",
       "kind": "run",
       "group": "compiler",
@@ -7045,6 +7082,41 @@
         "vm",
         "native"
       ]
+    },
+    {
+      "id": "run/cfn_cast_export",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/cfn_cast_export.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cfn_cast_null",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/cfn_cast_null.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cfn_cast_ptr",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/cfn_cast_ptr.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
     },
     {
       "id": "run/cfn_extern_block_value",
@@ -13823,6 +13895,28 @@
       ]
     },
     {
+      "id": "run/math_f32_functions",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/math_f32_functions.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/math_f32_literals",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/math_f32_literals.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/math_fixed_width",
       "kind": "run",
       "group": "std",
@@ -13861,6 +13955,39 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/math_fmod_exact.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/math_int_literals",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/math_int_literals.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/math_inverse_trig_hypot",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/math_inverse_trig_hypot.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/math_literal_expressions",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/math_literal_expressions.txtar",
       "mode": [
         "vm",
         "native"
@@ -14650,6 +14777,17 @@
       ]
     },
     {
+      "id": "run/overload_generic_literal",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/overload_generic_literal.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/panic",
       "kind": "run",
       "group": "errors",
@@ -14978,6 +15116,30 @@
         "vm",
         "native"
       ]
+    },
+    {
+      "id": "run/ptr_compare",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/ptr_compare.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/ptr_ops",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/ptr_ops.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
     },
     {
       "id": "run/pure_erase_declared_param",
@@ -22449,6 +22611,16 @@
       ]
     },
     {
+      "id": "sem/export_generic_err",
+      "kind": "sem",
+      "group": "ffi",
+      "stage": "check",
+      "path": "testdata/sem/ffi/export_generic_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/expr_stmt_move_only",
       "kind": "sem",
       "group": "ownership",
@@ -22559,6 +22731,16 @@
       ]
     },
     {
+      "id": "sem/ffi_cast_err",
+      "kind": "sem",
+      "group": "ffi",
+      "stage": "check",
+      "path": "testdata/sem/ffi/ffi_cast_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/ffi_err",
       "kind": "sem",
       "group": "ffi",
@@ -22614,6 +22796,16 @@
       "group": "ffi",
       "stage": "check",
       "path": "testdata/sem/ffi/ffi_lease_escape_paths_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/ffi_ptr_ops",
+      "kind": "sem",
+      "group": "ffi",
+      "stage": "check",
+      "path": "testdata/sem/ffi/ffi_ptr_ops.txtar",
       "mode": [
         "check"
       ]
@@ -24304,6 +24496,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/match_uninhabited_payload.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/math_f32_mixing_err",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/math_f32_mixing_err.txtar",
       "mode": [
         "check"
       ]
@@ -26724,6 +26926,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/tuple.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/type_args_binding",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/type_args_binding.txtar",
       "mode": [
         "check"
       ]

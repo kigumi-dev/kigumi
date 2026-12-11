@@ -82,7 +82,7 @@ func (c *checker) mismatch(n syntax.NodeID, want, got TypeID) {
 			ws = alias
 		}
 	}
-	c.errAtHelp(n, cmp.Or(usizeHelp(want, got), c.fallThroughHelp(n, want, got), c.lendHelp(want, got)), cTypeMismatch, ws, gs)
+	c.errAtHelp(n, cmp.Or(usizeHelp(want, got), c.fallThroughHelp(n, want, got), c.lendHelp(want, got), c.explicitHelp(want, got)), cTypeMismatch, ws, gs)
 	c.vars.poison(got)
 	c.vars.poison(want)
 }

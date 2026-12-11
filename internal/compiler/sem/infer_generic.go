@@ -32,7 +32,8 @@ func (c *checker) instantiateFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID,
 		c.deferConstraints(n, info.RecvParams, recvArgs, subst)
 	}
 	bad := false
-	if len(typeArgs) > 0 && len(typeArgs) != len(own) {
+	c.explicit = nil
+	if len(typeArgs) > len(own) {
 		c.errAt(n, cTypeArgCount, c.r.Entities[fn].Name, len(own), plural(len(own)), len(typeArgs))
 		typeArgs = nil
 		bad = true
@@ -52,6 +53,11 @@ func (c *checker) instantiateFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID,
 		}
 		subst[p] = t
 		inst = append(inst, t)
+		if i < len(typeArgs) && !bad {
+			c.explicit = append(c.explicit, explicitArg{c.r.Entities[p].Name, t})
+		} else if len(typeArgs) > 0 && !bad && !c.r.typeParam(p).IsLifetime {
+			c.vars.note(t, "the remaining type arguments of `"+c.r.Entities[fn].Name+"["+c.typeArgsText(typeArgs)+"]` or an annotation")
+		}
 	}
 	if len(inst) > 0 && !bad {
 		c.r.Instances[fn] = append(c.r.Instances[fn], Instance{Args: inst, File: c.f, Node: n, In: c.fn})
@@ -127,4 +133,25 @@ func (c *checker) coerceGenericFnItem(n syntax.NodeID, item EntityID, got, want 
 	}
 	c.noteNoallocErase(n, want)
 	return true
+}
+
+func (c *checker) typeArgsText(ts []TypeID) string {
+	out := ""
+	for i, t := range ts {
+		if i > 0 {
+			out += ", "
+		}
+		out += c.r.TypeString(t)
+	}
+	return out
+}
+
+// explicitHelp names the type argument list as the source of the expected type of a mismatched argument.
+func (c *checker) explicitHelp(want, got TypeID) string {
+	for _, e := range c.active {
+		if e.typ == want && want != TyPoison {
+			return "`" + e.name + "` is `" + c.r.TypeString(want) + "` from the type argument list; the argument has type `" + c.r.TypeString(c.vars.defaulted(got)) + "`"
+		}
+	}
+	return ""
 }

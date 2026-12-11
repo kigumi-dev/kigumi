@@ -47,7 +47,7 @@ error[E924]: `String` cannot cross the C ABI
   |
 6 |     fn bad3(f: extern(C) fn(String) -> i32) -> i32 //~ ERROR `String` cannot cross the C ABI
   |                             ^^^^^^
-  = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+  = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
 error[E930]: only `extern(C)` declarations and `export(C)` functions convert to `extern(C) fn(i32) -> i32`
   --> app/t/t.kg:21:39

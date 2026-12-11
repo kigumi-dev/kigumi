@@ -1,0 +1,31 @@
+-- src --
+import ffi from std/ffi
+
+let a = ffi.CValue.new[i32](1)
+let b = ffi.CValue.new[i32](2)
+let p = ffi.toConst(a.ptr())
+let q = ffi.toConst(b.ptr())
+let none = ffi.null[i32]()
+
+print "equal ${p == p} ${p == ffi.toConst(a.ptr())} ${p == q}"
+print "not equal ${p != q} ${p != p}"
+print "mixed ${p == a.ptr()} ${q != a.ptr()} ${b.ptr() == q}"
+print "null ${none == ffi.null[i32]()} ${p == none} ${p != none}"
+
+let n = ffi.ptrToInt(p)
+print "address ${n != 0} ${n == ffi.ptrToInt(ffi.toConst(a.ptr()))} ${n != ffi.ptrToInt(q)}"
+print "null address ${ffi.ptrToInt(none)}"
+let back = unsafe { ffi.toConst(ffi.intToPtr[i32](n)) }
+print "int to ptr ${back == p} ${ffi.isNull(unsafe { ffi.toConst(ffi.intToPtr[i32](0)) })}"
+let bytes = unsafe { ffi.cast[*const u8](p) }
+let again = unsafe { ffi.cast[*const i32](bytes) }
+print "cast ${again == p} ${unsafe { ffi.cast[*const i32](ffi.null[u8]()) } == none}"
+-- stdout --
+equal true true false
+not equal true false
+mixed true true true
+null true false true
+address true true true
+null address 0
+int to ptr true true
+cast true true

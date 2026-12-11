@@ -123,11 +123,14 @@ func (c *checker) equality(n, lhs, rhs syntax.NodeID, l, r TypeID, op token.Kind
 		l = c.vars.resolve(l)
 		r = l
 	}
+	if tt := c.r.Types; l != r && tt.Kind(l) == KPtr && tt.Kind(r) == KPtr && tt.Node(l).Elem == tt.Node(r).Elem {
+		r = l
+	}
 	if l != r {
 		return c.comparisonMismatch(n, rhs, l, r)
 	}
 	l = c.vars.settleLiterals(l)
-	if !c.r.hasEq(l) {
+	if !c.r.hasEq(l) && c.r.Types.Kind(l) != KPtr {
 		if why := c.r.protocolMismatch(l, "Eq"); why != "" {
 			c.errAt(n, cProtocolMismatch, l, "equals", "Eq", why)
 		} else {
@@ -147,7 +150,7 @@ func (c *checker) equality(n, lhs, rhs syntax.NodeID, l, r TypeID, op token.Kind
 		c.errAt(n, cEqNoneLint, fix)
 	}
 	from := len(*c.edges)
-	if !c.primitiveCompare(l) && c.protoCall(n, l, "Eq", "equals", op) {
+	if !c.primitiveCompare(l) && c.r.Types.Kind(l) != KPtr && c.protoCall(n, l, "Eq", "equals", op) {
 		c.borrowOperand(rhs, r)
 		c.retagLendOperand(from, n, rhs)
 		c.noteProtoSite(from, n, l, "equals", rhs)

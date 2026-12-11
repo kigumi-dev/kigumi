@@ -6,12 +6,12 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// mathPrims are the std/math primitives, each a single machine operation on native.
+// mathPrims are the std/math primitives, each a single machine operation on native. The rounding ones keep the argument's width, since an f32 overload shares the key.
 var mathPrims = map[string]func(a *obj) *obj{
-	"math.sqrt":     func(a *obj) *obj { return mkFloat(math.Sqrt(a.fl()), 64|512) },
-	"math.floor":    func(a *obj) *obj { return mkFloat(rounded(math.Floor, a.fl()), 64|512) },
-	"math.ceil":     func(a *obj) *obj { return mkFloat(rounded(math.Ceil, a.fl()), 64|512) },
-	"math.round":    func(a *obj) *obj { return mkFloat(rounded(math.Round, a.fl()), 64|512) },
+	"math.sqrt":     func(a *obj) *obj { return mkFloat(math.Sqrt(a.fl()), a.nkind()) },
+	"math.floor":    func(a *obj) *obj { return mkFloat(rounded(math.Floor, a.fl()), a.nkind()) },
+	"math.ceil":     func(a *obj) *obj { return mkFloat(rounded(math.Ceil, a.fl()), a.nkind()) },
+	"math.round":    func(a *obj) *obj { return mkFloat(rounded(math.Round, a.fl()), a.nkind()) },
 	"math.toBits":   func(a *obj) *obj { return mkInt(int64(math.Float64bits(a.fl())), 64) },
 	"math.fromBits": func(a *obj) *obj { return mkFloat(math.Float64frombits(uint64(a.i)), 64|512) },
 }

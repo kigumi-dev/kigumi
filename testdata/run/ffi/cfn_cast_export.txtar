@@ -1,0 +1,26 @@
+-- src --
+import ffi from std/ffi
+
+type Twice = alias extern(C) fn(i32) -> i32
+
+export(C) {
+    pub fn kgTwice(x: i32) -> i32 {
+        x * 2
+    }
+
+    pub fn kgThrice(x: i32) -> i32 {
+        x * 3
+    }
+}
+
+let twice: Twice = kgTwice
+let thrice: Twice = kgThrice
+let p = unsafe { ffi.cast[*const u8](twice) }
+let q = unsafe { ffi.cast[*const u8](thrice) }
+print "pointer ${ffi.isNull(p)} ${p == ffi.null[u8]()} ${p == q} ${p == unsafe { ffi.cast[*const u8](twice) }}"
+print "optional ${unsafe { ffi.castFnOpt[Twice](p) } is Some(_)}"
+print "address ${ffi.ptrToInt(p) != 0} ${ffi.ptrToInt(p) != ffi.ptrToInt(q)}"
+-- stdout --
+pointer false false false true
+optional true
+address true true

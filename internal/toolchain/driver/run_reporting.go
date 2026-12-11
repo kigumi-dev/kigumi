@@ -58,6 +58,7 @@ func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Wri
 		SuiteTimeout:   opts.SuiteTimeout,
 		JSON:           opts.JSON,
 		Unsupported:    func(why string) string { return vmRefusalError(why).Error() },
+		NativeOnly:     nativeOnlyRefusal,
 	}
 	var failed int
 	if opts.Native != nil {

@@ -16,8 +16,8 @@ import (
 // one list.
 var vmGaps = map[string]bool{
 	"std/ffi.offset": true,
-	"std/ffi.readU8": true, "std/ffi.readI32": true, "std/ffi.readI64": true, "std/ffi.readF64": true,
-	"std/ffi.writeU8": true, "std/ffi.writeI32": true, "std/ffi.writeI64": true, "std/ffi.writeF64": true,
+	"std/ffi.readU8": true, "std/ffi.readU16": true, "std/ffi.readU32": true, "std/ffi.readF32": true, "std/ffi.readI32": true, "std/ffi.readI64": true, "std/ffi.readF64": true,
+	"std/ffi.writeU8": true, "std/ffi.writeU16": true, "std/ffi.writeU32": true, "std/ffi.writeF32": true, "std/ffi.writeI32": true, "std/ffi.writeI64": true, "std/ffi.writeF64": true,
 	"std/ffi.readPtr": true, "std/ffi.writePtr": true,
 }
 

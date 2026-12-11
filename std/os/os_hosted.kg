@@ -234,7 +234,7 @@ fn Stdin.readSomeMillis(self, timeoutMs: Int) -> Bytes! {
     }
     for true {
         unsafe {
-            ffi.writeRecord(ffi.toMut(ffi.cast[Pollfd](ffi.toConst(pfd))), &Pollfd {
+            ffi.writeRecord(ffi.toMut(ffi.cast[*const Pollfd](ffi.toConst(pfd))), &Pollfd {
                 fd: 0
                 events: 1
                 revents: 0

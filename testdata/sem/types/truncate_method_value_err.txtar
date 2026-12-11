@@ -44,4 +44,5 @@ error[E217]: `truncate` takes 1 type argument, 2 given
    |
 10 |     let h = w.truncate[u8, u8] //~ ERROR takes 1 type argument
    |             ^^^^^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 

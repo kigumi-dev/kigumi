@@ -22,7 +22,13 @@ type Chunk struct {
 	Data   []byte
 }
 
-// Result is what one test did; Outcome is "pass", "fail", "timeout", "build" (the test could not be built, counted as failed) or "skip" (Message says why).
+// OutcomeNativeOnly marks a test whose code the VM cannot run but `kigumi test --native` can; it is reported as skipped and does not fail the run.
+const OutcomeNativeOnly = "native-only"
+
+// NativeOnlyMessage is why a native-only test was skipped.
+const NativeOnlyMessage = "native-only; run with --native"
+
+// Result is what one test did; Outcome is "pass", "fail", "timeout", "build" (the test could not be built, counted as failed), "skip" (Message says why) or OutcomeNativeOnly.
 type Result struct {
 	Outcome string
 	Message string
@@ -69,7 +75,7 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 	if opts.SuiteTimeout > 0 {
 		deadline = suiteStart.Add(opts.SuiteTimeout)
 	}
-	var passed, skipped int
+	var passed, skipped, nativeOnly int
 	var failures []testFailure
 	for _, tc := range cases {
 		if !deadline.IsZero() && time.Now().After(deadline) {
@@ -83,6 +89,14 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 		res, err := run(tc)
 		if err != nil {
 			return failed, err
+		}
+		if res.Outcome == OutcomeNativeOnly {
+			nativeOnly++
+			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: NativeOnlyMessage})
+			if !opts.JSON {
+				fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, NativeOnlyMessage)
+			}
+			continue
 		}
 		if res.Outcome == "skip" {
 			skipped++
@@ -112,9 +126,9 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 		}
 	}
 	if !opts.JSON {
-		writeSummary(out, passed, failed, skipped, failures)
+		writeSummary(out, passed, failed, skipped, nativeOnly, failures)
 	}
-	w.emit(suiteEndEvent{FormatVersion: TestEventFormatVersion, Type: "suiteEnd", Total: len(cases), Passed: passed, Failed: failed, Skipped: skipped, DurationMS: time.Since(suiteStart).Milliseconds()})
+	w.emit(suiteEndEvent{FormatVersion: TestEventFormatVersion, Type: "suiteEnd", Total: len(cases), Passed: passed, Failed: failed, Skipped: skipped, NativeOnly: nativeOnly, DurationMS: time.Since(suiteStart).Milliseconds()})
 	return failed + skipped, nil
 }
 

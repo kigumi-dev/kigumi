@@ -368,3 +368,38 @@ pub type Cfg layout(C) = {
 		}
 	}
 }
+
+// A Bool crosses the C boundary as `bool`, in a signature and in a record field, and pulls in stdbool.h.
+func TestEmitCHeaderBool(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Flags layout(C) = {
+    pub ready Bool
+    pub count i32
+}
+
+extern(C) {
+    fn is_ready(f: Flags) -> Bool
+}
+
+export(C) {
+    pub fn toggle(on: Bool) -> Bool {
+        !on
+    }
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("unexpected diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{
+		"#include <stdbool.h>",
+		"struct Flags {\n    bool ready;\n    int32_t count;\n};",
+		"bool is_ready(struct Flags f);",
+		"bool toggle(bool on);",
+	} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}

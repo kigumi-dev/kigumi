@@ -2,9 +2,10 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
+// A C function pointer carries no environment, so it cannot capture a borrow and is never restricted.
 func (c *checker) restrictedEntity(ent EntityID) bool {
 	ent = c.aliasChase(ent)
-	return ent != 0 && c.r.Entities[ent].Kind == EntParam && c.ownParam(c.r.Entities[ent].Parent) && c.r.nonEscapingParam(ent)
+	return ent != 0 && c.r.Entities[ent].Kind == EntParam && c.ownParam(c.r.Entities[ent].Parent) && c.r.nonEscapingParam(ent) && !c.r.Types.IsCFn(c.r.Entities[ent].Type)
 }
 
 func (c *checker) ownParam(owner EntityID) bool {

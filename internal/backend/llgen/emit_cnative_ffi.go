@@ -26,12 +26,20 @@ var ffiPrims = map[string]ffiLowering{
 	"std/ffi.toConst":  ffiSamePtr,
 	"std/ffi.toMut":    ffiSamePtr,
 	"std/ffi.offset":   ffiOffset,
+	"std/ffi.ptrToInt": ffiPtrToInt,
+	"std/ffi.intToPtr": ffiIntToPtr,
 	"std/ffi.readU8":   ffiRead,
+	"std/ffi.readU16":  ffiRead,
+	"std/ffi.readU32":  ffiRead,
+	"std/ffi.readF32":  ffiRead,
 	"std/ffi.readI32":  ffiRead,
 	"std/ffi.readI64":  ffiRead,
 	"std/ffi.readF64":  ffiRead,
 	"std/ffi.readPtr":  ffiRead,
 	"std/ffi.writeU8":  ffiWrite,
+	"std/ffi.writeU16": ffiWrite,
+	"std/ffi.writeU32": ffiWrite,
+	"std/ffi.writeF32": ffiWrite,
 	"std/ffi.writeI32": ffiWrite,
 	"std/ffi.writeI64": ffiWrite,
 	"std/ffi.writeF64": ffiWrite,
@@ -50,6 +58,18 @@ func ffiIsNull(e *emitter, sb *strings.Builder, a ffiArgs, _ sem.TypeID) Value {
 
 func ffiSamePtr(_ *emitter, _ *strings.Builder, a ffiArgs, _ sem.TypeID) Value {
 	return Value{Type: TCPtr, Text: a.reg(0, TCPtr).Text}
+}
+
+func ffiPtrToInt(e *emitter, sb *strings.Builder, a ffiArgs, _ sem.TypeID) Value {
+	n := e.newTmp()
+	fmt.Fprintf(sb, "  %s = ptrtoint ptr %s to i64\n", n, a.reg(0, TCPtr).Text)
+	return Value{Type: TI64, Text: n}
+}
+
+func ffiIntToPtr(e *emitter, sb *strings.Builder, a ffiArgs, _ sem.TypeID) Value {
+	p := e.newTmp()
+	fmt.Fprintf(sb, "  %s = inttoptr i64 %s to ptr\n", p, a.reg(0, TI64).Text)
+	return Value{Type: TCPtr, Text: p}
 }
 
 func ffiOffset(e *emitter, sb *strings.Builder, a ffiArgs, _ sem.TypeID) Value {

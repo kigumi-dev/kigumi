@@ -5,7 +5,7 @@ import "kigumi/internal/compiler/syntax"
 // instantiateRequirement gives a requirement's own type parameters fresh variables at each call, or the explicit ones.
 func (c *checker) instantiateRequirement(n syntax.NodeID, req EntityID, sig TypeID, typeArgs []TypeID) (TypeID, map[EntityID]TypeID) {
 	own := c.r.Fn(req).TypeParams
-	if len(typeArgs) > 0 && len(typeArgs) != len(own) {
+	if len(typeArgs) > len(own) {
 		c.errAt(n, cTypeArgCount, c.r.Entities[req].Name, len(own), plural(len(own)), len(typeArgs))
 		typeArgs = nil
 	}

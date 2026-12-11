@@ -1,0 +1,24 @@
+-- src --
+import math from std/math
+
+let x: f32 = 2.0
+let a = math.pow(x, 3.0)
+let b: f32 = math.sin(1.0)
+let c = math.sin(1.0)
+let d: f32 = math.hypot(3.0, 4.0)
+let e: f32 = math.sqrt(2.0)
+let f = math.atan2(1.0, x)
+let g: Float = math.sqrt(2.0)
+print "${a} ${b} ${c}"
+print "${d} ${e} ${f} ${g}"
+let u: f32 = math.sin(1.0) + math.cos(0.5)
+let n: f32 = -math.sin(1.0)
+let t = math.sin(1.0) + math.cos(0.5)
+let m: f32 = math.pow(x, 2.0) - math.sqrt(9)
+let lt = math.sin(1.0) < x
+let eq = x == math.sqrt(4)
+print "${u} ${n} ${t} ${m} ${lt} ${eq}"
+-- stdout --
+8 0.84147096 0.8414709848078965
+5 1.4142135 0.4636476 1.4142135623730951
+1.7190535 -0.84147096 1.7190535466982693 1 true true

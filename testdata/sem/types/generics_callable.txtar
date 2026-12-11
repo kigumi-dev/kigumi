@@ -58,14 +58,14 @@ error[E420]: `h` is overloaded
    |
 36 |     let p = h //~ ERROR `h` is overloaded
    |             ^
-   = help: annotate the function type
+   = help: name the overload's type: annotate the parameter or use a typed `let`
 
 error[E420]: `h` is overloaded
   --> lib/gc.kg:37:13
    |
 37 |     let q = h[Int] //~ ERROR `h` is overloaded
    |             ^^^^^
-   = help: annotate the function type
+   = help: name the overload's type: annotate the parameter or use a typed `let`
 
 error[E1130]: `identity`'s type parameter would be inferred as a reference here
   --> lib/gc.kg:38:33

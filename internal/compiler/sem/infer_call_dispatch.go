@@ -46,7 +46,7 @@ func (c *checker) synthCallWith(n, callee syntax.NodeID, args []syntax.NodeID, w
 		c.info.Uses[callee] = head.ent
 		return c.callFn(n, head.ent, head.args, args, want, 0, 0)
 	case headSet:
-		m := c.pickOverload(n, head.set, args, 0)
+		m := c.pickOverload(n, head.set, args, 0, want)
 		if m == 0 {
 			return TyPoison
 		}

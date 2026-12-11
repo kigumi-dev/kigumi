@@ -28,8 +28,16 @@ fn too_many(f: Foo) -> Int {
     f.tag[u8, u16]() //~ ERROR takes 1 type argument
 }
 
-fn too_few(f: Foo) -> Int {
-    f.pair[Int](1, 2) //~ ERROR takes 2 type arguments
+fn prefix(f: Foo) -> Int {
+    f.pair[Int](1, 2)
+}
+
+fn Foo.two[A, B](self) -> Int {
+    self.x
+}
+
+fn cannot_infer(f: Foo) -> Int {
+    f.two[Int]() //~ ERROR cannot infer type parameter `B`
 }
 
 fn value_as_type(f: Foo) -> Int {
@@ -72,66 +80,71 @@ error[E217]: `tag` takes 1 type argument, 2 given
    |
 27 |     f.tag[u8, u16]() //~ ERROR takes 1 type argument
    |     ^^^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
-error[E217]: `pair` takes 2 type arguments, 1 given
-  --> main/main.kg:31:5
+error[E301]: cannot infer type parameter `B`
+  --> main/main.kg:39:5
    |
-31 |     f.pair[Int](1, 2) //~ ERROR takes 2 type arguments
-   |     ^^^^^^^^^^^^^^^^
+39 |     f.two[Int]() //~ ERROR cannot infer type parameter `B`
+   |     ^^^^^^^^^^^
+   = help: write the remaining type arguments of `two[Int]` or an annotation
 
 error[E126]: `3` is an expression, not a type
-  --> main/main.kg:35:11
+  --> main/main.kg:43:11
    |
-35 |     f.tag[3]() //~ ERROR is an expression, not a type
+43 |     f.tag[3]() //~ ERROR is an expression, not a type
    |           ^
 
 error[E510]: `Foo` has no field or method `nope`
-  --> main/main.kg:39:5
+  --> main/main.kg:47:5
    |
-39 |     f.nope[u8]() //~ ERROR no field or method
+47 |     f.nope[u8]() //~ ERROR no field or method
    |     ^^^^^^
 
 error[E400]: expected `Int`, found `String`
-  --> main/main.kg:43:5
+  --> main/main.kg:51:5
    |
-43 |     f.conv[String](2) //~ ERROR expected `Int`, found `String` //~ ERROR expected `String`, found `Int`
+51 |     f.conv[String](2) //~ ERROR expected `Int`, found `String` //~ ERROR expected `String`, found `Int`
    |     ^^^^^^^^^^^^^^^^
 
 error[E400]: expected `String`, found `Int`
-  --> main/main.kg:43:20
+  --> main/main.kg:51:20
    |
-43 |     f.conv[String](2) //~ ERROR expected `Int`, found `String` //~ ERROR expected `String`, found `Int`
+51 |     f.conv[String](2) //~ ERROR expected `Int`, found `String` //~ ERROR expected `String`, found `Int`
    |                    ^
+   = help: `T` is `String` from the type argument list; the argument has type `Int`
 
 error[E217]: `tag` takes 1 type argument, 2 given
-  --> main/main.kg:58:13
+  --> main/main.kg:66:13
    |
-58 |     let _ = f.tag[u8, u16] //~ ERROR takes 1 type argument
+66 |     let _ = f.tag[u8, u16] //~ ERROR takes 1 type argument
    |             ^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E217]: `plain` takes 0 type arguments, 1 given
-  --> main/main.kg:59:13
+  --> main/main.kg:67:13
    |
-59 |     let _ = f.plain[Int] //~ ERROR takes 0 type arguments
+67 |     let _ = f.plain[Int] //~ ERROR takes 0 type arguments
    |             ^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E220]: borrow types cannot appear in type arguments
-  --> main/main.kg:60:20
+  --> main/main.kg:68:20
    |
-60 |     let _ = f.conv[&Int] //~ ERROR borrow types cannot appear
+68 |     let _ = f.conv[&Int] //~ ERROR borrow types cannot appear
    |                    ^^^^
    = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 
 error[E400]: expected `String`, found `Int`
-  --> main/main.kg:62:15
+  --> main/main.kg:70:15
    |
-62 |     let _ = g(1) //~ ERROR expected `String`, found `Int`
+70 |     let _ = g(1) //~ ERROR expected `String`, found `Int`
    |               ^
 
 error[E220]: borrow types cannot appear in type arguments
-  --> main/main.kg:66:12
+  --> main/main.kg:74:12
    |
-66 |     f.conv[&Int](1) //~ ERROR borrow types cannot appear
+74 |     f.conv[&Int](1) //~ ERROR borrow types cannot appear
    |            ^^^^
    = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 

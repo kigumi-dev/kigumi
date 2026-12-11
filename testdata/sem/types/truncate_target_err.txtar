@@ -121,6 +121,7 @@ error[E217]: `truncate` takes 1 type argument, 2 given
    |
 36 |     x.truncate[u8, u16]() //~ ERROR takes 1 type argument
    |     ^^^^^^^^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E510]: `Float` has no field or method `truncate`
   --> main/main.kg:40:5

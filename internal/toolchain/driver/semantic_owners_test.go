@@ -34,7 +34,7 @@ type ownerEntry struct {
 var vmFFIGap = map[string]bool{
 	"ffi.CString.new": true, "ffi.CString.ptr": true, "ffi.CString.drop": true, "ffi.offset": true,
 	"ffi.string": true, "ffi.stringChecked": true, "ffi.stringLossy": true,
-	"ffi.readU8": true, "ffi.readI32": true, "ffi.readI64": true, "ffi.readF64": true, "ffi.writeU8": true,
+	"ffi.readU8": true, "ffi.readU16": true, "ffi.readU32": true, "ffi.readF32": true, "ffi.readI32": true, "ffi.readI64": true, "ffi.readF64": true, "ffi.writeU8": true, "ffi.writeU16": true, "ffi.writeU32": true, "ffi.writeF32": true,
 	"ffi.writeI32": true, "ffi.writeI64": true, "ffi.writeF64": true, "ffi.bytesFrom": true, "ffi.bytesPtr": true,
 	"ffi.readPtr": true, "ffi.writePtr": true, "ffi.secureEraseRaw": true,
 	"os.Host.dl": true, "ffi/dl.Symbol.call": true,
@@ -45,9 +45,9 @@ var vmFFIGap = map[string]bool{
 var nativeLowered = map[string]bool{
 	"ffi.sizeOf": true, "ffi.alignOf": true, "ffi.readRecord": true, "ffi.writeRecord": true,
 	"ffi.CValue.new": true, "ffi.CValue.ptr": true, "ffi.CValue.get": true, "ffi.CValue.set": true, "ffi.CValue.drop": true,
-	"ffi.readU8": true, "ffi.readI32": true, "ffi.readI64": true, "ffi.readF64": true, "ffi.readPtr": true,
-	"ffi.writeU8": true, "ffi.writeI32": true, "ffi.writeI64": true, "ffi.writeF64": true, "ffi.writePtr": true,
-	"ffi.null": true, "ffi.isNull": true, "ffi.cast": true, "ffi.toConst": true, "ffi.toMut": true, "ffi.offset": true,
+	"ffi.readU8": true, "ffi.readU16": true, "ffi.readU32": true, "ffi.readF32": true, "ffi.readI32": true, "ffi.readI64": true, "ffi.readF64": true, "ffi.readPtr": true,
+	"ffi.writeU8": true, "ffi.writeU16": true, "ffi.writeU32": true, "ffi.writeF32": true, "ffi.writeI32": true, "ffi.writeI64": true, "ffi.writeF64": true, "ffi.writePtr": true,
+	"ffi.null": true, "ffi.isNull": true, "ffi.ptrToInt": true, "ffi.intToPtr": true, "ffi.cast": true, "ffi.toConst": true, "ffi.toMut": true, "ffi.offset": true,
 	"error.as": true, "mem.volatileRead": true, "mem.volatileWrite": true, "mem.volatileReadAt": true, "mem.volatileWriteAt": true,
 	"mem.atomicLoad": true, "mem.atomicStore": true, "mem.atomicExchange": true, "mem.atomicCompareExchange": true, "mem.atomicAdd": true,
 	"mem.atomicSub": true, "mem.atomicAnd": true, "mem.atomicOr": true, "mem.atomicXor": true,

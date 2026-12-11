@@ -21,8 +21,31 @@ func (m *Machine) registerFFI() {
 	}
 	h["ffi.null"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Ptr", nil) }
 	h["ffi.isNull"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkBool(deref(a[0]).opaqueData() == nil) }
-	for _, k := range []string{"ffi.toConst", "ffi.toMut", "ffi.cast"} {
+	for _, k := range []string{"ffi.toConst", "ffi.toMut"} {
 		h[k] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return retain(deref(a[0])) }
+	}
+	// A function value has no address in the VM, so its pointer is a non-null handle that names the function; calling it is native-only.
+	h["ffi.cast"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		if v := deref(a[0]); v.k == kClosure && v.cfn() != nil {
+			return mkOpaque("Ptr", int64(1)<<40+int64(v.cfn().Ent))
+		}
+		return retain(deref(a[0]))
+	}
+	h["ffi.ptrToInt"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		switch d := deref(a[0]).opaqueData().(type) {
+		case nil:
+			return mkInt(0, m.numKind(sem.TyUsize))
+		case int64:
+			return mkInt(d, m.numKind(sem.TyUsize))
+		}
+		m.abort("this pointer has no address in the VM; run the program with `kigumi build`")
+		return nil
+	}
+	h["ffi.intToPtr"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		if n := deref(a[0]).i; n != 0 {
+			return mkOpaque("Ptr", n)
+		}
+		return mkOpaque("Ptr", nil)
 	}
 	h["ffi.sizeOf"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		ref := m.siteFn.Locals[m.site.Args[0]].Type

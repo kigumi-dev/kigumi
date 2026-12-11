@@ -3,6 +3,7 @@ package config_test
 import (
 	"testing"
 
+	"kigumi/internal/base/platform"
 	"kigumi/internal/lang/target"
 	buildconfig "kigumi/internal/toolchain/config"
 )
@@ -335,5 +336,17 @@ func TestTargetName(t *testing.T) {
 	host := buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "posix"}
 	if got := host.Name(); got != "linux-amd64" {
 		t.Errorf("host Name = %q, want linux-amd64", got)
+	}
+}
+
+// TestPlatformLongBitsMatchesLayout keeps the `long32` / `long64` file tags in step with the C model the header importer reads.
+func TestPlatformLongBitsMatchesLayout(t *testing.T) {
+	t.Parallel()
+	for os := range platform.OS {
+		for arch := range platform.Arch {
+			if got, want := platform.LongBits(os, arch), target.ForArch(os, arch).C.LongBits; got != want {
+				t.Errorf("%s/%s: platform.LongBits = %d, target layout long = %d", os, arch, got, want)
+			}
+		}
 	}
 }

@@ -5,8 +5,9 @@ type Fine layout(C) = {
 }
 
 type Bad layout(C) = {
-    pub name String //~ ERROR field `name` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `String`
-    pub flag Bool //~ ERROR field `flag` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Bool`
+    pub name String //~ ERROR field `name` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `String`
+    pub flag Bool
+    pub letter Char //~ ERROR field `letter` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Char`
     pub inner Fine
 }
 
@@ -15,7 +16,7 @@ type Plain = {
 }
 
 type Nested layout(C) = {
-    pub plain Plain //~ ERROR field `plain` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Plain`
+    pub plain Plain //~ ERROR field `plain` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Plain`
 }
 
 type Gen[T] layout(C) = { //~ ERROR a `layout(C)` record cannot be generic
@@ -23,27 +24,27 @@ type Gen[T] layout(C) = { //~ ERROR a `layout(C)` record cannot be generic
 }
 
 -- expect --
-error[E252]: field `name` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `String`
+error[E252]: field `name` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `String`
  --> app/t/t.kg:7:5
   |
-7 |     pub name String //~ ERROR field `name` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `String`
+7 |     pub name String //~ ERROR field `name` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `String`
   |     ^^^^^^^^^^^^^^^
 
-error[E252]: field `flag` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Bool`
- --> app/t/t.kg:8:5
+error[E252]: field `letter` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Char`
+ --> app/t/t.kg:9:5
   |
-8 |     pub flag Bool //~ ERROR field `flag` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Bool`
-  |     ^^^^^^^^^^^^^
+9 |     pub letter Char //~ ERROR field `letter` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Char`
+  |     ^^^^^^^^^^^^^^^
 
-error[E252]: field `plain` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Plain`
-  --> app/t/t.kg:17:5
+error[E252]: field `plain` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Plain`
+  --> app/t/t.kg:18:5
    |
-17 |     pub plain Plain //~ ERROR field `plain` of a `layout(C)` record must be a fixed-width number, a raw pointer or another `layout(C)` record, not `Plain`
+18 |     pub plain Plain //~ ERROR field `plain` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `Plain`
    |     ^^^^^^^^^^^^^^^
 
 error[E253]: a `layout(C)` record cannot be generic
-  --> app/t/t.kg:20:1
+  --> app/t/t.kg:21:1
    |
-20 | type Gen[T] layout(C) = { //~ ERROR a `layout(C)` record cannot be generic
+21 | type Gen[T] layout(C) = { //~ ERROR a `layout(C)` record cannot be generic
    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -60,6 +60,7 @@ error[E217]: `conv` takes 1 type argument, 2 given
    |
 38 |     x.conv[Int, Int](3) //~ ERROR `conv` takes 1 type argument, 2 given
    |     ^^^^^^^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E400]: expected `String`, found `Int`
   --> main/main.kg:42:20

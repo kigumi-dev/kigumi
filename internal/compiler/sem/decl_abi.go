@@ -31,7 +31,7 @@ func (r *Result) checkAbiTypes(f FileID, n syntax.NodeID, s fnSlots, params []Ty
 
 func (r *Result) abiSafe(t TypeID) bool {
 	tt := r.Types
-	if t == TyPoison || r.cScalar(t) || tt.Kind(t) == KPtr || tt.IsCFn(t) || r.cRecord(t) {
+	if t == TyPoison || t == TyBool || r.cScalar(t) || tt.Kind(t) == KPtr || tt.IsCFn(t) || r.cRecord(t) {
 		return true
 	}
 	if n := tt.Node(t); n.Kind == KNamed && r.typeDecl(n.Ent).Form == FormDefined {

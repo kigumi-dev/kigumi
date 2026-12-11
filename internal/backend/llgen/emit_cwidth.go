@@ -27,6 +27,10 @@ func (e *emitter) cWiden(sb *strings.Builder, raw string, t sem.TypeID, ct strin
 	tt := e.r.Types
 	t = e.r.UnderlyingRepr(t)
 	switch {
+	case t == sem.TyBool:
+		bit := e.newTmp()
+		fmt.Fprintf(sb, "  %s = icmp ne i8 %s, 0\n", bit, raw)
+		return Value{Type: TI1, Text: bit}
 	case ct == "float":
 		return Value{Type: TFloat, Text: raw}
 	case ct == "double":
@@ -49,6 +53,11 @@ func (e *emitter) cWiden(sb *strings.Builder, raw string, t sem.TypeID, ct strin
 // cNarrow is cWiden's inverse: register value v of type t as C type ct.
 func (e *emitter) cNarrow(sb *strings.Builder, v Value, t sem.TypeID, ct string) string {
 	t = e.r.UnderlyingRepr(t)
+	if t == sem.TyBool {
+		out := e.newTmp()
+		fmt.Fprintf(sb, "  %s = zext i1 %s to i8\n", out, v.Text)
+		return out
+	}
 	if v.Type != TI64 || ct == "i64" {
 		return v.Text
 	}
@@ -65,13 +74,16 @@ func (e *emitter) cNarrow(sb *strings.Builder, v Value, t sem.TypeID, ct string)
 func (e *emitter) cRegister(t sem.TypeID) bool {
 	tt := e.r.Types
 	t = e.r.UnderlyingRepr(t)
-	return tt.IsFloat(t) || tt.Kind(t) == sem.KPtr || tt.IsInteger(t)
+	return t == sem.TyBool || tt.IsFloat(t) || tt.Kind(t) == sem.KPtr || tt.IsInteger(t)
 }
 
 // cExt is the extension attribute of C integer type t on this target: RV64 makes u32 signext as well.
 func (e *emitter) cExt(t sem.TypeID) string {
 	tt := e.r.Types
 	t = e.r.UnderlyingRepr(t)
+	if t == sem.TyBool {
+		return " zeroext"
+	}
 	if !tt.IsInteger(t) {
 		return ""
 	}

@@ -42,6 +42,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	c.crossRecv(n, fn, recv, recvBase)
 	c.ffiCValueCheck(n, fn, inst, recv)
 	c.ffiAddressLeaseCheck(n, fn, inst)
+	c.ffiCastCheck(n, fn, inst)
 	c.ffiLeaseCapture(fn, args)
 	c.errorAsCheck(n, fn, inst)
 	c.truncateCheck(n, fn, typeArgs, inst)
@@ -101,6 +102,9 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 	recv := c.callRecv
 	c.callRecv = callRecv{}
 	params := sn.Args
+	saved := c.active
+	c.active, c.explicit = c.explicit, nil
+	defer func() { c.active = saved }()
 	cVariadic := sn.Flags&fnCVariadic != 0
 	variadic := sn.Flags&fnVariadic != 0
 	fixed := len(params)

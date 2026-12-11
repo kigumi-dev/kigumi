@@ -24,12 +24,15 @@ type checker struct {
 	wantAliasFile   FileID
 	wantAliasNode   syntax.NodeID
 	cleanup         int
-	cleanupNode     syntax.NodeID
-	cleanupLog      cleanupLog
-	reserved        map[EntityID][]reservation
-	held            heldMuts
-	exitCheck       exitMoveState
-	edges           *[]EffectEdge
+	// explicit holds the type arguments a call wrote, from instantiateFn to the checkArgs that follows it, and active
+	// the ones of the call being checked, so a mismatch can say where the expected type came from.
+	explicit, active []explicitArg
+	cleanupNode      syntax.NodeID
+	cleanupLog       cleanupLog
+	reserved         map[EntityID][]reservation
+	held             heldMuts
+	exitCheck        exitMoveState
+	edges            *[]EffectEdge
 	// locals is the current edge scope's EntLocal list for dropsAtScopeExit.
 	locals []EntityID
 	// letPattern is set while a `let` pattern declares its bindings.
@@ -216,4 +219,10 @@ func (c *checker) checkBodyBlock(body syntax.NodeID) {
 	c.escapeHolderUses(body)
 	c.flushThreadChecks()
 	c.flushValueIfaceChecks()
+}
+
+// explicitArg is a type parameter bound by a written type argument.
+type explicitArg struct {
+	name string
+	typ  TypeID
 }

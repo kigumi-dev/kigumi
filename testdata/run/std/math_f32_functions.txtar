@@ -1,0 +1,155 @@
+-- src --
+import math from std/math
+
+fn apart(got: f32, want: f32) -> Float {
+    if want == 0.0 {
+        if got == 0.0 {
+            return 0.0
+        }
+        return 1000000000.0
+    }
+    let spacing = math.fromBits((((math.toBits(want.toF64()) >> 52) & 0x7FF) - 23).wrappingShiftLeft(52))
+    math.abs(got.toF64() - want.toF64()) / spacing
+}
+
+let sinIn: Array[f32] = Array.of(-100.0, -3.0, -1.0, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 1.0, 2.5, 10.0, 1000.0)
+let sinWant: Array[f32] = Array.of(0.5063656568527222, -0.14112000167369843, -0.8414709568023682, -0.0998334214091301, 0.0, 0.0009999999310821295, 0.4794255495071411, 0.8414709568023682, 0.5984721183776855, -0.5440211296081543, 0.8268795609474182)
+let mut sinWorst: Float = 0.0
+for i in 0..sinIn.len() {
+    sinWorst = math.max(sinWorst, apart(math.sin(sinIn[i]), sinWant[i]))
+}
+print "sin within one ulp ${sinWorst <= 1.0}"
+let cosIn: Array[f32] = Array.of(-100.0, -3.0, -1.0, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 1.0, 2.5, 10.0, 1000.0)
+let cosWant: Array[f32] = Array.of(0.8623188734054565, -0.9899924993515015, 0.5403022766113281, 0.9950041770935059, 1.0, 0.9999995231628418, 0.8775825500488281, 0.5403022766113281, -0.8011435866355896, -0.83907151222229, 0.5623790621757507)
+let mut cosWorst: Float = 0.0
+for i in 0..cosIn.len() {
+    cosWorst = math.max(cosWorst, apart(math.cos(cosIn[i]), cosWant[i]))
+}
+print "cos within one ulp ${cosWorst <= 1.0}"
+let tanIn: Array[f32] = Array.of(-1.5, -1.0, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 1.0, 1.5, 3.0, 10.0)
+let tanWant: Array[f32] = Array.of(-14.101420402526855, -1.5574077367782593, -0.10033467411994934, 0.0, 0.0010000003967434168, 0.5463024973869324, 1.5574077367782593, 14.101420402526855, -0.14254654943943024, 0.6483608484268188)
+let mut tanWorst: Float = 0.0
+for i in 0..tanIn.len() {
+    tanWorst = math.max(tanWorst, apart(math.tan(tanIn[i]), tanWant[i]))
+}
+print "tan within one ulp ${tanWorst <= 1.0}"
+let sqrtIn: Array[f32] = Array.of(0.0, 1.0000000031710769e-30, 0.25, 0.5, 2.0, 3.0, 10.0, 12345.677734375, 1.0000000200408773e+20)
+let sqrtWant: Array[f32] = Array.of(0.0, 1.0000000036274937e-15, 0.5, 0.7071067690849304, 1.4142135381698608, 1.7320507764816284, 3.1622776985168457, 111.1111068725586, 10000000000.0)
+let mut sqrtWorst: Float = 0.0
+for i in 0..sqrtIn.len() {
+    sqrtWorst = math.max(sqrtWorst, apart(math.sqrt(sqrtIn[i]), sqrtWant[i]))
+}
+print "sqrt within one ulp ${sqrtWorst <= 1.0}"
+let expIn: Array[f32] = Array.of(-80.0, -10.0, -1.0, 0.0, 0.0010000000474974513, 0.5, 1.0, 10.0, 50.0, 88.0)
+let expWant: Array[f32] = Array.of(1.8048513285848406e-35, 4.539993096841499e-05, 0.3678794503211975, 1.0, 1.0010005235671997, 1.6487212181091309, 2.7182817459106445, 22026.46484375, 5.184705457665547e+21, 1.6516362661361307e+38)
+let mut expWorst: Float = 0.0
+for i in 0..expIn.len() {
+    expWorst = math.max(expWorst, apart(math.exp(expIn[i]), expWant[i]))
+}
+print "exp within one ulp ${expWorst <= 1.0}"
+let logIn: Array[f32] = Array.of(1.0000000031710769e-30, 0.0010000000474974513, 0.5, 1.0, 1.5, 2.0, 10.0, 12345.677734375, 1.0000000150474662e+30)
+let logWant: Array[f32] = Array.of(-69.07755279541016, -6.907755374908447, -0.6931471824645996, 0.0, 0.40546509623527527, 0.6931471824645996, 2.3025851249694824, 9.421061515808105, 69.07755279541016)
+let mut logWorst: Float = 0.0
+for i in 0..logIn.len() {
+    logWorst = math.max(logWorst, apart(math.log(logIn[i]), logWant[i]))
+}
+print "log within one ulp ${logWorst <= 1.0}"
+let floorIn: Array[f32] = Array.of(-2.5, -1.0, -0.5, 0.0, 0.5, 1.0, 2.5, 10000000.0, 123456.75)
+let floorWant: Array[f32] = Array.of(-3.0, -1.0, -1.0, 0.0, 0.0, 1.0, 2.0, 10000000.0, 123456.0)
+let mut floorWorst: Float = 0.0
+for i in 0..floorIn.len() {
+    floorWorst = math.max(floorWorst, apart(math.floor(floorIn[i]), floorWant[i]))
+}
+print "floor within one ulp ${floorWorst <= 1.0}"
+let ceilIn: Array[f32] = Array.of(-2.5, -1.0, -0.5, 0.0, 0.5, 1.0, 2.5, 10000000.0, 123456.75)
+let ceilWant: Array[f32] = Array.of(-2.0, -1.0, 0.0, 0.0, 1.0, 1.0, 3.0, 10000000.0, 123457.0)
+let mut ceilWorst: Float = 0.0
+for i in 0..ceilIn.len() {
+    ceilWorst = math.max(ceilWorst, apart(math.ceil(ceilIn[i]), ceilWant[i]))
+}
+print "ceil within one ulp ${ceilWorst <= 1.0}"
+let roundIn: Array[f32] = Array.of(-2.5, -1.5, -0.5, 0.0, 0.4000000059604645, 0.5, 1.5, 2.5, 10000000.0)
+let roundWant: Array[f32] = Array.of(-3.0, -2.0, -1.0, 0.0, 0.0, 1.0, 2.0, 3.0, 10000000.0)
+let mut roundWorst: Float = 0.0
+for i in 0..roundIn.len() {
+    roundWorst = math.max(roundWorst, apart(math.round(roundIn[i]), roundWant[i]))
+}
+print "round within one ulp ${roundWorst <= 1.0}"
+let atanIn: Array[f32] = Array.of(-10000000000.0, -3.0, -1.0, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 1.0, 2.0, 100.0)
+let atanWant: Array[f32] = Array.of(-1.5707963705062866, -1.249045729637146, -0.7853981852531433, -0.09966865181922913, 0.0, 0.0009999996982514858, 0.46364760398864746, 0.7853981852531433, 1.1071487665176392, 1.5607966184616089)
+let mut atanWorst: Float = 0.0
+for i in 0..atanIn.len() {
+    atanWorst = math.max(atanWorst, apart(math.atan(atanIn[i]), atanWant[i]))
+}
+print "atan within one ulp ${atanWorst <= 1.0}"
+let asinIn: Array[f32] = Array.of(-1.0, -0.8999999761581421, -0.5, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 0.8999999761581421, 1.0)
+let asinWant: Array[f32] = Array.of(-1.5707963705062866, -1.1197694540023804, -0.5235987901687622, -0.1001674234867096, 0.0, 0.0010000001639127731, 0.5235987901687622, 1.1197694540023804, 1.5707963705062866)
+let mut asinWorst: Float = 0.0
+for i in 0..asinIn.len() {
+    asinWorst = math.max(asinWorst, apart(math.asin(asinIn[i]), asinWant[i]))
+}
+print "asin within one ulp ${asinWorst <= 1.0}"
+let acosIn: Array[f32] = Array.of(-1.0, -0.8999999761581421, -0.5, -0.10000000149011612, 0.0, 0.0010000000474974513, 0.5, 0.8999999761581421, 1.0)
+let acosWant: Array[f32] = Array.of(3.1415927410125732, 2.690565824508667, 2.094395160675049, 1.6709637641906738, 1.5707963705062866, 1.5697963237762451, 1.0471975803375244, 0.4510268568992615, 0.0)
+let mut acosWorst: Float = 0.0
+for i in 0..acosIn.len() {
+    acosWorst = math.max(acosWorst, apart(math.acos(acosIn[i]), acosWant[i]))
+}
+print "acos within one ulp ${acosWorst <= 1.0}"
+let powX: Array[f32] = Array.of(2.0, 2.0, 10.0, 0.5, 3.0, 1.5, 100.0)
+let powY: Array[f32] = Array.of(10.0, 0.5, -3.0, 2.5, 3.0, 40.0, 0.25)
+let powWant: Array[f32] = Array.of(1024.0, 1.4142135381698608, 0.0010000000474974513, 0.1767766922712326, 27.0, 11057332.0, 3.1622776985168457)
+let mut powWorst: Float = 0.0
+for i in 0..powX.len() {
+    powWorst = math.max(powWorst, apart(math.pow(powX[i], powY[i]), powWant[i]))
+}
+print "pow within one ulp ${powWorst <= 1.0}"
+let atan2X: Array[f32] = Array.of(1.0, 1.0, -1.0, -1.0, 0.5, 3.0, 0.0)
+let atan2Y: Array[f32] = Array.of(1.0, -1.0, -1.0, 1.0, 2.0, -0.10000000149011612, 1.0)
+let atan2Want: Array[f32] = Array.of(0.7853981852531433, 2.356194496154785, -2.356194496154785, -0.7853981852531433, 0.244978666305542, 1.6041172742843628, 0.0)
+let mut atan2Worst: Float = 0.0
+for i in 0..atan2X.len() {
+    atan2Worst = math.max(atan2Worst, apart(math.atan2(atan2X[i], atan2Y[i]), atan2Want[i]))
+}
+print "atan2 within one ulp ${atan2Worst <= 1.0}"
+let hypotX: Array[f32] = Array.of(3.0, 1.0, 0.10000000149011612, 1.0000000200408773e+20, 9.999999682655225e-21, 5.0, -8.0)
+let hypotY: Array[f32] = Array.of(4.0, 1.0, 0.20000000298023224, 1.0000000200408773e+20, 9.999999682655225e-21, 12.0, 15.0)
+let hypotWant: Array[f32] = Array.of(5.0, 1.4142135381698608, 0.22360679507255554, 1.414213581995256e+20, 1.4142135680582922e-20, 13.0, 17.0)
+let mut hypotWorst: Float = 0.0
+for i in 0..hypotX.len() {
+    hypotWorst = math.max(hypotWorst, apart(math.hypot(hypotX[i], hypotY[i]), hypotWant[i]))
+}
+print "hypot within one ulp ${hypotWorst <= 1.0}"
+
+let nan: f32 = math.nan().toF32()
+let inf: f32 = math.inf().toF32()
+let zero: f32 = 0.0
+let one: f32 = 1.0
+let minusOne: f32 = -1.0
+let two: f32 = 2.0
+let big: f32 = 1000.0
+print "special ${math.sqrt(minusOne)} ${math.log(zero)} ${math.log(minusOne)} ${math.exp(big)} ${math.exp(-big)} ${math.sin(inf)}"
+print "special floor ${math.floor(nan)} ${math.ceil(inf)} ${math.round(-inf)} ${math.abs(minusOne)} ${math.pow(zero, zero)}"
+print "special trig ${math.atan(inf)} ${math.asin(two)} ${math.acos(two)} ${math.atan2(zero, minusOne)} ${math.hypot(inf, nan)}"
+let third: f32 = 1.0 / 3.0
+print "types ${math.sin(third)} ${math.sqrt(third)} ${math.hypot(third, third)}"
+-- stdout --
+sin within one ulp true
+cos within one ulp true
+tan within one ulp true
+sqrt within one ulp true
+exp within one ulp true
+log within one ulp true
+floor within one ulp true
+ceil within one ulp true
+round within one ulp true
+atan within one ulp true
+asin within one ulp true
+acos within one ulp true
+pow within one ulp true
+atan2 within one ulp true
+hypot within one ulp true
+special NaN -Inf NaN +Inf 0 NaN
+special floor NaN +Inf -Inf 1 1
+special trig 1.5707964 NaN NaN 3.1415927 +Inf
+types 0.32719472 0.57735026 0.47140452

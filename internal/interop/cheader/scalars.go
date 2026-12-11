@@ -98,10 +98,7 @@ func mapScalar(word string, abi ABI) (string, bool) {
 	case "f64":
 		return "f64", true
 	case "bool":
-		// Bool is not ABI-safe; a byte is the honest carrier for
-		// C's `_Bool` (0/1), chosen here rather than inventing ABI status
-		// for the language's Bool.
-		return "u8", true
+		return "Bool", true
 	case "void":
 		return "Void", true
 	case "noreturn":

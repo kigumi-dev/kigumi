@@ -22,7 +22,7 @@ var (
 	cConditionNotBool    = defineCode("E415", "condition-not-bool", "condition must be `Bool`, found `{type}`")
 	cMethodValueMoveOnly = defineCode("E416", "method-value-move-only", "cannot form a method value on move-only `{type}`; write a lambda")
 	cIntrinsicNotValue   = defineCode("E419", "intrinsic-not-value", "`{name}` is a compiler intrinsic, not a value")
-	cOverloadValueAmbig  = defineCode("E420", "overload-value-ambiguous", "`{name}` is overloaded; annotate the function type")
+	cOverloadValueAmbig  = defineCode("E420", "overload-value-ambiguous", "`{name}` is overloaded; name the overload's type: annotate the parameter or use a typed `let`")
 	cFnValueEffects      = defineCode("E421", "fn-value-effects", "`{actual}` cannot be used as `{expected}`: it is not declared `{mod}`")
 	cClosureContract     = defineCode("E422", "closure-contract", "closure is not `{mod}` ({why})")
 	cFnItemContract      = defineCode("E423", "fn-item-contract", "`{name}` is not `{mod}` ({why})")

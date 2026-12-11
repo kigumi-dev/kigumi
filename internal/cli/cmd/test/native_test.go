@@ -74,3 +74,48 @@ func TestTestNativeRejectsAForeignTarget(t *testing.T) {
 		t.Fatalf("exit %d, stderr %q", code, errOut)
 	}
 }
+
+const nativeOnlySrc = `import test from std/test
+
+extern(C) {
+    fn abs(x: i32) -> i32
+}
+
+test "pure" {
+    print "from pure"
+}
+
+test "libc abs" {
+    if unsafe { abs(-3) } != 3 {
+        fail test.failure("abs")
+    }
+}
+`
+
+// A test that reaches C is skipped on the VM, not failed, and a run with only such skips exits 0; --native runs it.
+func TestTestSkipsNativeOnlyOnTheVM(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "main.kg"), []byte(nativeOnlySrc), 0o644)
+	for _, tc := range []struct {
+		name  string
+		args  []string
+		wants []string
+	}{
+		{"vm", []string{"--std", std, "test", dir}, []string{`ok   "pure"`, `SKIP "libc abs" (native-only; run with --native)`, "ok: 1 passed, 0 failed, 0 skipped, 1 native-only"}},
+		{"native", []string{"--std", std, "test", "--native", dir}, []string{`ok   "pure"`, `ok   "libc abs"`, "ok: 2 passed, 0 failed, 0 skipped"}},
+		{"json", []string{"--std", std, "test", "--json", dir}, []string{`"type":"testSkip"`, `"message":"native-only; run with --native"`, `"nativeOnly":1`, `"failed":0`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errOut := clitest.Execute(t, tc.args...)
+			if code != 0 {
+				t.Fatalf("exit %d, want 0\nstdout %q\nstderr %q", code, out, errOut)
+			}
+			for _, want := range tc.wants {
+				if !strings.Contains(out, want) {
+					t.Errorf("stdout lacks %q:\n%s", want, out)
+				}
+			}
+		})
+	}
+}

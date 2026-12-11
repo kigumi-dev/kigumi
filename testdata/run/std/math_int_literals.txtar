@@ -1,0 +1,19 @@
+-- src --
+import math from std/math
+
+print "${math.sqrt(4)} ${math.floor(3)} ${math.ceil(3)} ${math.round(3)} ${math.pow(2, 10)}"
+print "${math.sin(0)} ${math.cos(0)} ${math.tan(0)} ${math.exp(0)} ${math.log(1)}"
+print "${math.atan(0)} ${math.asin(0)} ${math.acos(1)} ${math.atan2(0, 1)} ${math.hypot(3, 4)}"
+let s: f32 = math.sqrt(4)
+let p: f32 = math.pow(2, 10)
+let h: f32 = math.hypot(3, 4)
+let f: Float = math.sqrt(9)
+print "${s} ${p} ${h} ${f}"
+let one: f32 = 1.0
+print "${math.pow(one, 3)} ${math.atan2(one, 1)} ${math.max(7, 2)} ${math.abs(-5)}"
+-- stdout --
+2 3 3 3 1024
+0 1 0 1 0
+0 0 0 0 5
+2 1024 5 3
+1 0.7853982 7 5

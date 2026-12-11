@@ -119,7 +119,7 @@ pub fn waitProcess(pid: i32) -> Int! {
         fail ProcessError { text: "process wait failed: ${why}" }
     }
     let raw = unsafe {
-        ffi.readI32(ffi.cast[i32](ffi.toConst(status)))
+        ffi.readI32(ffi.cast[*const i32](ffi.toConst(status)))
     }
     unsafe {
         free(status)
@@ -162,7 +162,7 @@ pub fn tryWaitProcess(pid: i32) -> Int?! {
         fail ProcessError { text: "process wait failed: ${why}" }
     }
     let raw = unsafe {
-        ffi.readI32(ffi.cast[i32](ffi.toConst(status)))
+        ffi.readI32(ffi.cast[*const i32](ffi.toConst(status)))
     }
     unsafe {
         free(status)

@@ -55,3 +55,20 @@ func TestParseAgreesWithFile(t *testing.T) {
 		}
 	}
 }
+
+func TestFileLongWidth(t *testing.T) {
+	cases := []struct {
+		os, arch string
+		long     int
+	}{
+		{"linux", "amd64", 64}, {"darwin", "arm64", 64}, {"freestanding", "riscv64", 64},
+		{"windows", "amd64", 32}, {"uefi", "arm64", 32}, {"linux", "386", 32}, {"wasi", "wasm32", 32}, {"linux", "arm", 32},
+	}
+	for _, c := range cases {
+		_, is32 := platform.File("c_long32.kg", c.os, c.arch)
+		_, is64 := platform.File("c_long64.kg", c.os, c.arch)
+		if is32 != (c.long == 32) || is64 != (c.long == 64) {
+			t.Errorf("%s/%s: long32=%v long64=%v, want a %d-bit long", c.os, c.arch, is32, is64, c.long)
+		}
+	}
+}

@@ -116,7 +116,19 @@ func (r *Result) resolveSignature(id EntityID, scope ScopeID, selfType TypeID) {
 		info.Sig = r.refSignature(info.Sig, info.Params)
 	}
 	r.Entities[id].Type = info.Sig
-	if info.Abi != "" || info.Export != "" {
+	if info.Export != "" && r.hasTypeParam(info) {
+		r.errAt(f, s.Generics, cExportGeneric)
+	} else if info.Abi != "" || info.Export != "" {
 		r.checkAbiTypes(f, e.Node, s, params, ret, info.Abi != "")
 	}
+}
+
+// hasTypeParam reports a type parameter that is not a const one, which E1007 already covers.
+func (r *Result) hasTypeParam(info *FnInfo) bool {
+	for _, p := range info.TypeParams {
+		if !r.typeParam(p).IsConst {
+			return true
+		}
+	}
+	return false
 }

@@ -1,0 +1,13 @@
+-- src --
+import ffi from std/ffi
+
+fn widen(x: ffi.c_int) -> i32 {
+    x
+}
+
+let a: ffi.c_int = 40
+let b: ffi.c_uint = 2
+let c: ffi.c_size = 3
+print "${widen(a)} ${b + 1} ${c * 2}"
+-- stdout --
+40 3 6

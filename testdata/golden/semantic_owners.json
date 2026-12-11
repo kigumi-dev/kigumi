@@ -12856,11 +12856,21 @@
   },
   {
     "key": "ffi.cast",
-    "signature": "pure fn(*const u8) -\u003e *const T",
+    "signature": "unsafe fn(From) -\u003e To",
     "has_body": false,
     "kind": "",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "ffi.castFnOpt",
+    "signature": "unsafe fn(*const u8) -\u003e F?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -12891,6 +12901,16 @@
     "kind": "",
     "vm": "gap",
     "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "ffi.intToPtr",
+    "signature": "unsafe fn(usize) -\u003e *mut T",
+    "has_body": false,
+    "kind": "",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
@@ -12946,6 +12966,27 @@
     "status": "ok"
   },
   {
+    "key": "ffi.ptrToInt",
+    "signature": "pure fn(*const T) -\u003e usize",
+    "has_body": false,
+    "kind": "",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "ffi.readF32",
+    "signature": "unsafe fn(*const f32) -\u003e f32",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
     "key": "ffi.readF64",
     "signature": "unsafe fn(*const Float) -\u003e Float",
     "has_body": false,
@@ -12998,6 +13039,28 @@
     "native": "implemented",
     "accelerated": false,
     "status": "ok"
+  },
+  {
+    "key": "ffi.readU16",
+    "signature": "unsafe fn(*const u16) -\u003e u16",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.readU32",
+    "signature": "unsafe fn(*const u32) -\u003e u32",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
   },
   {
     "key": "ffi.readU8",
@@ -13105,6 +13168,17 @@
     "status": "ok"
   },
   {
+    "key": "ffi.writeF32",
+    "signature": "unsafe fn(*mut f32, f32) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
     "key": "ffi.writeF64",
     "signature": "unsafe fn(*mut Float, Float) -\u003e Void",
     "has_body": false,
@@ -13157,6 +13231,28 @@
     "native": "implemented",
     "accelerated": false,
     "status": "ok"
+  },
+  {
+    "key": "ffi.writeU16",
+    "signature": "unsafe fn(*mut u16, u16) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.writeU32",
+    "signature": "unsafe fn(*mut u32, u32) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
   },
   {
     "key": "ffi.writeU8",
@@ -15711,6 +15807,26 @@
     "status": "ok"
   },
   {
+    "key": "math.acos",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.acos",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "math.add64",
     "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
     "has_body": true,
@@ -15718,6 +15834,96 @@
     "vm": "gap",
     "native": "gap",
     "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.asin",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.asin",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.asinRatio",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.atan",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.atan",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.atan2",
+    "signature": "pure noalloc fn(Float, Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.atan2",
+    "signature": "pure noalloc fn(f32, f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.atanSeries",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.ceil",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
     "status": "ok"
   },
   {
@@ -15842,6 +16048,16 @@
   },
   {
     "key": "math.cos",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.cos",
     "signature": "pure noalloc fn(Float) -\u003e Float",
     "has_body": true,
     "kind": "",
@@ -15863,6 +16079,16 @@
   {
     "key": "math.exp",
     "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.exp",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16032,6 +16258,16 @@
   },
   {
     "key": "math.floor",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "math.floor",
     "signature": "pure noalloc fn(Float) -\u003e Float",
     "has_body": false,
     "kind": "primitive",
@@ -16067,6 +16303,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.hypot",
+    "signature": "pure noalloc fn(f32, f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.hypot",
+    "signature": "pure noalloc fn(Float, Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -16163,6 +16419,16 @@
   {
     "key": "math.leadingZeros",
     "signature": "pure noalloc fn(u64) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.log",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16682,6 +16948,16 @@
   },
   {
     "key": "math.pow",
+    "signature": "pure noalloc fn(f32, f32) -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.pow",
     "signature": "pure noalloc fn(Float, Float) -\u003e Float",
     "has_body": true,
     "kind": "",
@@ -16862,6 +17138,16 @@
   },
   {
     "key": "math.round",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "math.round",
     "signature": "pure noalloc fn(Float) -\u003e Float",
     "has_body": false,
     "kind": "primitive",
@@ -16873,6 +17159,16 @@
   {
     "key": "math.signed",
     "signature": "pure noalloc fn(Float, Bool) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.sin",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16902,6 +17198,16 @@
   },
   {
     "key": "math.sqrt",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "math.sqrt",
     "signature": "pure noalloc fn(Float) -\u003e Float",
     "has_body": false,
     "kind": "primitive",
@@ -16911,8 +17217,28 @@
     "status": "ok"
   },
   {
+    "key": "math.square",
+    "signature": "pure noalloc fn(Float) -\u003e HiLo",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "math.sub64",
     "signature": "pure noalloc fn(u64, u64, u64) -\u003e (u64, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "math.tan",
+    "signature": "pure noalloc fn(f32) -\u003e f32",
     "has_body": true,
     "kind": "",
     "vm": "gap",

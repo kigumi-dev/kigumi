@@ -139,7 +139,7 @@ func (c *checker) callMethodOn(n, callee, base syntax.NodeID, recv, valueType Ty
 	m := members[0]
 	if len(members) == 1 {
 		c.r.useEntity(c.f, callee, m)
-	} else if m = c.pickOverload(n, set, args, valueType); m == 0 {
+	} else if m = c.pickOverload(n, set, args, valueType, want); m == 0 {
 		return TyPoison
 	}
 	info := c.r.Fn(m)

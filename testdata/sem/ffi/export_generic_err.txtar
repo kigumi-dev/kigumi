@@ -1,0 +1,37 @@
+-- app/t/t.kg --
+export(C) {
+    pub fn gen[T](x: T) -> i32 { //~ ERROR an `export(C)` function cannot be generic
+        1
+    }
+
+    pub fn phantom[T](x: i32) -> i32 { //~ ERROR an `export(C)` function cannot be generic
+        x
+    }
+
+    pub fn plain(x: i32) -> i32 {
+        x
+    }
+}
+
+fn use() -> i32 {
+    let a: extern(C) fn(i32) -> i32 = gen[i32]
+    let b: extern(C) fn(i32) -> i32 = phantom[u8]
+    let c: extern(C) fn(i32) -> i32 = plain
+    unsafe { a(1) + b(2) + c(3) }
+}
+
+-- expect --
+error[E2326]: an `export(C)` function cannot be generic
+ --> app/t/t.kg:2:15
+  |
+2 |     pub fn gen[T](x: T) -> i32 { //~ ERROR an `export(C)` function cannot be generic
+  |               ^^
+  = help: export one function per concrete type
+
+error[E2326]: an `export(C)` function cannot be generic
+ --> app/t/t.kg:6:19
+  |
+6 |     pub fn phantom[T](x: i32) -> i32 { //~ ERROR an `export(C)` function cannot be generic
+  |                   ^^
+  = help: export one function per concrete type
+

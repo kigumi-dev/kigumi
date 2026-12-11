@@ -1,3 +1,12 @@
+/// C `int`.
+pub type c_int = alias i32
+
+/// C `unsigned int`.
+pub type c_uint = alias u32
+
+/// C `size_t`.
+pub type c_size = alias usize
+
 /// Owned NUL-terminated copy of a String for passing to C; freed on drop.
 pub type CString = resource {
     handle Int
@@ -46,6 +55,15 @@ pub unsafe fn stringLossy(p: *const u8) -> String
 pub unsafe fn readU8(p: *const u8) -> u8
 
 /// Reads the value at p.
+pub unsafe fn readU16(p: *const u16) -> u16
+
+/// Reads the value at p.
+pub unsafe fn readU32(p: *const u32) -> u32
+
+/// Reads the value at p.
+pub unsafe fn readF32(p: *const f32) -> f32
+
+/// Reads the value at p.
 pub unsafe fn readI32(p: *const i32) -> i32
 
 /// Reads the value at p.
@@ -56,6 +74,15 @@ pub unsafe fn readF64(p: *const f64) -> f64
 
 /// Stores value at p.
 pub unsafe fn writeU8(p: *mut u8, value: u8)
+
+/// Stores value at p.
+pub unsafe fn writeU16(p: *mut u16, value: u16)
+
+/// Stores value at p.
+pub unsafe fn writeU32(p: *mut u32, value: u32)
+
+/// Stores value at p.
+pub unsafe fn writeF32(p: *mut f32, value: f32)
 
 /// Stores value at p.
 pub unsafe fn writeI32(p: *mut i32, value: i32)
@@ -197,8 +224,25 @@ pub fn FfiHandle[T].raw(self) -> RawHandle
 /// without using the result.
 pub fn FfiHandle[T].drop(move self)
 
-/// Reinterprets a byte pointer as a pointer to T; reading through it is the caller's responsibility.
-pub pure fn cast[T](p: *const u8) -> *const T
+/// Reinterprets a raw pointer as another raw pointer type, or `*const u8` / `*mut u8` as a C function pointer and back; name the result type and the argument's is inferred, and a null pointer cast to a function pointer must not be called (`castFnOpt` is the checked form).
+pub unsafe fn cast[To, From](p: From) -> To
+
+/// Like `cast` from `*const u8` to the C function pointer type F, but a null p gives None.
+pub unsafe fn castFnOpt[F](p: *const u8) -> Option[F] {
+    if isNull(p) {
+        None
+    } else {
+        Some(unsafe {
+            cast[F, *const u8](p)
+        })
+    }
+}
+
+/// The address p holds; the VM has only the handle of a pointer it created.
+pub pure fn ptrToInt[T](p: *const T) -> usize
+
+/// The pointer at address n; the caller vouches that n addresses a T.
+pub unsafe fn intToPtr[T](n: usize) -> *mut T
 
 /// Copies n bytes at p into a Bytes value.
 pub unsafe fn bytesFrom(p: *const u8, n: usize) -> Bytes

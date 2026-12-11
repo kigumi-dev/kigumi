@@ -43,6 +43,7 @@ type suiteEndEvent struct {
 	Passed        int    `json:"passed"`
 	Failed        int    `json:"failed"`
 	Skipped       int    `json:"skipped"`
+	NativeOnly    int    `json:"nativeOnly,omitempty"`
 	DurationMS    int64  `json:"durationMs"`
 }
 

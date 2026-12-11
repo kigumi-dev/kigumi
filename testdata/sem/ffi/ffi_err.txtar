@@ -1,7 +1,8 @@
 -- app/t/t.kg --
 extern(C) {
     fn puts(s: String) -> i32 //~ ERROR `String` cannot cross the C ABI
-    fn ready(flag: Bool) -> i32 //~ ERROR `Bool` cannot cross the C ABI
+    fn ready(flag: Bool) -> Bool
+    fn letter(c: Char) -> i32 //~ ERROR `Char` cannot cross the C ABI
     fn getpid() -> i32
     fn bad() -> i32 { //~ ERROR `bad` is declared in an extern block and cannot have a body
         1
@@ -27,6 +28,7 @@ fn use() -> i32 {
     let pid = unsafe { getpid() }
     let n = unsafe { printf(getpid(), 1, 2.0) } //~ ERROR expected `*const u8`, found `i32`
     let bad = unsafe { printf(cstr(), "x") } //~ ERROR `String` cannot cross the C ABI
+    let flag = unsafe { printf(cstr(), true) } //~ ERROR `Bool` cannot cross the C ABI
     let ok = unsafe { printf(cstr(), 1, 2.0, cstr(), pid) }
     pid
 }
@@ -37,44 +39,51 @@ error[E924]: `String` cannot cross the C ABI
   |
 2 |     fn puts(s: String) -> i32 //~ ERROR `String` cannot cross the C ABI
   |                ^^^^^^
-  = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+  = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
-error[E924]: `Bool` cannot cross the C ABI
- --> app/t/t.kg:3:20
+error[E924]: `Char` cannot cross the C ABI
+ --> app/t/t.kg:4:18
   |
-3 |     fn ready(flag: Bool) -> i32 //~ ERROR `Bool` cannot cross the C ABI
-  |                    ^^^^
-  = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+4 |     fn letter(c: Char) -> i32 //~ ERROR `Char` cannot cross the C ABI
+  |                  ^^^^
+  = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
 error[E923]: `bad` is declared in an extern block and cannot have a body
- --> app/t/t.kg:5:5
+ --> app/t/t.kg:6:5
   |
-5 |     fn bad() -> i32 { //~ ERROR `bad` is declared in an extern block and cannot have a body
+6 |     fn bad() -> i32 { //~ ERROR `bad` is declared in an extern block and cannot have a body
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E924]: `String` cannot cross the C ABI
-  --> app/t/t.kg:16:22
+  --> app/t/t.kg:17:22
    |
-16 |     pub fn name() -> String { //~ ERROR `String` cannot cross the C ABI
+17 |     pub fn name() -> String { //~ ERROR `String` cannot cross the C ABI
    |                      ^^^^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+   = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
 error[E922]: a bare `...` parameter is C's variadic tail and belongs in an `extern(C)` block
-  --> app/t/t.kg:21:10
+  --> app/t/t.kg:22:10
    |
-21 | fn count(...) -> Int { //~ ERROR a bare `...` parameter is C's variadic tail and belongs in an `extern(C)` block
+22 | fn count(...) -> Int { //~ ERROR a bare `...` parameter is C's variadic tail and belongs in an `extern(C)` block
    |          ^^^
 
 error[E400]: expected `*const u8`, found `i32`
-  --> app/t/t.kg:27:29
+  --> app/t/t.kg:28:29
    |
-27 |     let n = unsafe { printf(getpid(), 1, 2.0) } //~ ERROR expected `*const u8`, found `i32`
+28 |     let n = unsafe { printf(getpid(), 1, 2.0) } //~ ERROR expected `*const u8`, found `i32`
    |                             ^^^^^^^
 
 error[E924]: `String` cannot cross the C ABI
-  --> app/t/t.kg:28:39
+  --> app/t/t.kg:29:39
    |
-28 |     let bad = unsafe { printf(cstr(), "x") } //~ ERROR `String` cannot cross the C ABI
+29 |     let bad = unsafe { printf(cstr(), "x") } //~ ERROR `String` cannot cross the C ABI
    |                                       ^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+   = help: a C variadic call takes numbers and raw pointers; pass a Bool as an `i32`
+
+error[E924]: `Bool` cannot cross the C ABI
+  --> app/t/t.kg:30:40
+   |
+30 |     let flag = unsafe { printf(cstr(), true) } //~ ERROR `Bool` cannot cross the C ABI
+   |                                        ^^^^
+   = help: a C variadic call takes numbers and raw pointers; pass a Bool as an `i32`
 

@@ -1,0 +1,59 @@
+// Ported from musl 1.2.5 src/math/hypot.c. Copyright (c) 2005-2020 Rich Felker, et al. SPDX-License-Identifier: MIT
+const hypotSplit: Float = 134217729.0
+const hypotBig: Float = 5.260135901548374e+210
+const hypotSmall: Float = 1.90109156629516e-211
+
+/// x * x as a pair: hi is the rounded square and lo the rounding error, by Dekker's split.
+pure noalloc fn square(x: Float) -> HiLo {
+    let xc = x * hypotSplit
+    let xh = x - xc + xc
+    let xl = x - xh
+    let hi = x * x
+    HiLo {
+        hi: hi
+        lo: xh * xh - hi + 2.0 * xh * xl + xl * xl
+    }
+}
+
+/// The length of the hypotenuse, sqrt(x * x + y * y), without overflow or underflow in the squares; an infinity argument
+/// gives +Inf even when the other is NaN.
+pub pure noalloc fn hypot(x: Float, y: Float) -> Float {
+    let bx = toBits(x) & 0x7FFFFFFFFFFFFFFF
+    let by = toBits(y) & 0x7FFFFFFFFFFFFFFF
+    let big = if bx < by {
+        fromBits(by)
+    } else {
+        fromBits(bx)
+    }
+    let small = if bx < by {
+        fromBits(bx)
+    } else {
+        fromBits(by)
+    }
+    let ex = exponentField(toBits(big))
+    let ey = exponentField(toBits(small))
+    if ey == 0x7FF {
+        return small
+    }
+    if ex == 0x7FF || toBits(small) == 0 {
+        return big
+    }
+    if ex - ey > 64 {
+        return big + small
+    }
+    let mut scale = 1.0
+    let mut a = big
+    let mut b = small
+    if ex > 0x3FF + 510 {
+        scale = hypotBig
+        a = a * hypotSmall
+        b = b * hypotSmall
+    } else if ey < 0x3FF - 450 {
+        scale = hypotSmall
+        a = a * hypotBig
+        b = b * hypotBig
+    }
+    let sa = square(a)
+    let sb = square(b)
+    scale * sqrt(sb.lo + sa.lo + sb.hi + sa.hi)
+}

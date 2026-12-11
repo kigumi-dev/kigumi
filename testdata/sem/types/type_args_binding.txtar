@@ -1,0 +1,85 @@
+-- app/t/t.kg --
+fn one[T](a: T) -> T {
+    a
+}
+
+fn two[T, U](a: T, b: U) -> U {
+    b
+}
+
+type Box = {
+    pub x Int
+}
+
+fn Box.pick[A, B](self, a: A, b: B) -> B {
+    b
+}
+
+fn explicitArgument() -> Int {
+    one[Int]("s") //~ ERROR expected `Int`, found `String`
+}
+
+fn restInferred() -> String {
+    two[Int](1, "a")
+}
+
+fn valueNeedsAll() {
+    let f = two[Int] //~ ERROR cannot infer type parameter `U`
+}
+
+fn valueAnnotated() {
+    let f: fn(Int, Bool) -> Bool = two[Int]
+}
+
+fn receiverMethod(b: Box) -> String {
+    b.pick[Int](1, "s")
+}
+
+fn receiverMethodConflict(b: Box) -> Int {
+    b.pick[Int]("a", 2) //~ ERROR expected `Int`, found `String`
+}
+
+type Holder[T] = {
+    pub v T
+}
+
+fn Holder.make[T, U](v: T, u: U) -> Holder[T] {
+    Holder { v: v }
+}
+
+fn typeQualified() {
+    let a = Holder.make[Int](1, "s")
+    let b: Holder[Int] = Holder.make[Int](1, "s")
+    let c = Holder.make[Int, String](1, "s")
+    let d = Holder.make[Int]("s", 1) //~ ERROR expected `Int`, found `String`
+}
+
+-- expect --
+error[E400]: expected `Int`, found `String`
+  --> app/t/t.kg:18:14
+   |
+18 |     one[Int]("s") //~ ERROR expected `Int`, found `String`
+   |              ^^^
+   = help: `T` is `Int` from the type argument list; the argument has type `String`
+
+error[E301]: cannot infer type parameter `U`
+  --> app/t/t.kg:26:13
+   |
+26 |     let f = two[Int] //~ ERROR cannot infer type parameter `U`
+   |             ^^^^^^^
+   = help: write the remaining type arguments of `two[Int]` or an annotation
+
+error[E400]: expected `Int`, found `String`
+  --> app/t/t.kg:38:17
+   |
+38 |     b.pick[Int]("a", 2) //~ ERROR expected `Int`, found `String`
+   |                 ^^^
+   = help: `A` is `Int` from the type argument list; the argument has type `String`
+
+error[E400]: expected `Int`, found `String`
+  --> app/t/t.kg:53:30
+   |
+53 |     let d = Holder.make[Int]("s", 1) //~ ERROR expected `Int`, found `String`
+   |                              ^^^
+   = help: `T` is `Int` from the type argument list; the argument has type `String`
+

@@ -11,7 +11,7 @@ func (c *checker) coerceToCFn(n syntax.NodeID, got, want TypeID) ([]CoStep, bool
 		return nil, false
 	}
 	item := c.info.Uses[n]
-	if g.Kind != KFn || item == 0 || c.r.Entities[item].Kind != EntFn || c.r.Fn(item).Export == "" {
+	if g.Kind != KFn || item == 0 || c.r.Entities[item].Kind != EntFn || c.r.Fn(item).Export == "" || c.r.hasTypeParam(c.r.Fn(item)) {
 		c.errAt(n, cCFnPtrSource, c.r.TypeString(want))
 		return nil, true
 	}

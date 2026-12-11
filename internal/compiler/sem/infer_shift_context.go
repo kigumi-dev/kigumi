@@ -46,7 +46,7 @@ func (c *checker) checkOperator(n syntax.NodeID, want TypeID) (TypeID, bool) {
 	switch {
 	case c.t.Kind(n) == syntax.Unary && isNumericLiteral(c.t, n), c.t.Kind(n) == syntax.Binary && c.t.View(n).Tok().Kind() == token.OrOr:
 		return c.setType(n, c.synthKind(n, want)), true
-	case c.t.Kind(n) == syntax.Binary && c.shiftChecked(n, want), c.negatedShift(n, want), c.numericUnary(n, want):
+	case c.t.Kind(n) == syntax.Binary && c.shiftChecked(n, want), c.negatedShift(n, want), c.numericUnary(n, want), c.floatArithmetic(n, want):
 		return c.coerce(n, c.setType(n, c.synthKind(n, want)), want), true
 	}
 	return 0, false
@@ -86,6 +86,9 @@ func (c *checker) synthOperands(op token.Kind, lhs, rhs syntax.NodeID, want Type
 			return read(c.synthRead(n))
 		}
 		return read(c.setType(n, c.synthKind(n, ctx)))
+	}
+	if l, r, ok := c.floatOperands(op, lhs, rhs, want); ok {
+		return l, r
 	}
 	result := TypeID(0)
 	if op != token.EqEq && op != token.NotEq && op != token.Lt && op != token.LtEq && op != token.Gt && op != token.GtEq {

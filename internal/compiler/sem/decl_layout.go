@@ -102,7 +102,7 @@ func (r *Result) cHasInt128() bool { return r.Types.PtrBits() >= 64 }
 
 func (r *Result) cRepresentable(t TypeID) bool {
 	tt := r.Types
-	if t == TyPoison || r.cScalar(t) || tt.Kind(t) == KPtr || tt.IsCFn(t) || r.cRecord(t) {
+	if t == TyPoison || t == TyBool || r.cScalar(t) || tt.Kind(t) == KPtr || tt.IsCFn(t) || r.cRecord(t) {
 		return true
 	}
 	if n := tt.Node(t); n.Kind == KNamed && r.typeDecl(n.Ent).Form == FormDefined {

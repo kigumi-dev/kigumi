@@ -68,6 +68,7 @@ error[E217]: `Result` takes 2 type arguments, 1 given
    |
 23 | fn i(x: Result[Int]) {} //~ ERROR `Result` takes 2 type arguments, 1 given
    |         ^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E219]: `Int` takes no type arguments
   --> app/t/t.kg:25:9

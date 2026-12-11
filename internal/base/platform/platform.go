@@ -1,7 +1,8 @@
 // Package platform names the operating systems and architectures a file
 // name can select with a suffix: main_linux.kg loads on Linux only,
 // util_arm64.kg on arm64 only, x_linux_arm64.kg on both. `hosted` and
-// `bare` are pseudo names for any OS and for no OS.
+// `bare` are pseudo names for any OS and for no OS; `long32` and `long64`
+// select by the width of C's `long`.
 package platform
 
 import (
@@ -21,6 +22,16 @@ var Arch = map[string]bool{
 
 // Bare reports a target without an operating system.
 func Bare(os string) bool { return os == "freestanding" || os == "uefi" }
+
+// LongBits is the width of C's `long`: 32 on Windows and UEFI (LLP64) and on
+// every 32-bit architecture, 64 elsewhere.
+func LongBits(os, arch string) int {
+	switch {
+	case os == "windows" || os == "uefi", arch == "386", arch == "arm", arch == "wasm32":
+		return 32
+	}
+	return 64
+}
 
 // Host is the running machine as a target.
 func Host() (os, arch string) {
@@ -54,7 +65,23 @@ func File(name, os, arch string) (tagged, matches bool) {
 	case last == "bare":
 		return true, Bare(os)
 	}
+	if bits, ok := LongTag(name); ok {
+		return true, LongBits(os, arch) == bits
+	}
 	return false, false
+}
+
+// LongTag reports the width a `long32` / `long64` file name asks for. A caller that swaps the OS for freestanding must
+// match these with the real OS, since the width follows the C ABI of the target.
+func LongTag(name string) (bits int, ok bool) {
+	base := strings.TrimSuffix(strings.TrimSuffix(name, filepath.Ext(name)), "_test")
+	switch {
+	case strings.HasSuffix(base, "_long32"):
+		return 32, true
+	case strings.HasSuffix(base, "_long64"):
+		return 64, true
+	}
+	return 0, false
 }
 
 // Parse reports a file's own OS/Arch tag without matching it against a
@@ -74,7 +101,7 @@ func Parse(name string) (os, arch string, tagged bool) {
 		return "", last, true
 	case OS[last]:
 		return last, "", true
-	case last == "hosted", last == "bare":
+	case last == "hosted", last == "bare", last == "long32", last == "long64":
 		return last, "", true
 	}
 	return "", "", false

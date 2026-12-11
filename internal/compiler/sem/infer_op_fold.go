@@ -156,9 +156,14 @@ func (c *checker) compoundAssign(n, lhs, rhs syntax.NodeID, target TypeID) {
 	opTok := c.t.View(n).Tok()
 	op := opTok.Kind().BinaryOf()
 	opText := strings.TrimSuffix(opTok.Text(), "=")
-	r := c.readThrough(c.vars.resolve(c.synth(rhs)))
 	target = c.vars.resolve(target)
 	tt := c.r.Types
+	var r TypeID
+	if tt.IsFloat(target) && c.callShaped(rhs) && c.info.Types[rhs] == 0 {
+		r = c.withFloat(rhs, target)
+	} else {
+		r = c.readThrough(c.vars.resolve(c.synth(rhs)))
+	}
 	if (op == token.Shl || op == token.Shr) && tt.Kind(r) == KUntyped {
 		r = c.adopt(c.literalNode(rhs), TyUsize)
 	}

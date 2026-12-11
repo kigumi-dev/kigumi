@@ -71,14 +71,14 @@ error[E924]: `Void!` cannot cross the C ABI
    |
 25 |     fn cBare() ! //~ ERROR `Void!` cannot cross the C ABI
    |     ^^^^^^^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+   = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
 error[E924]: `Void!` cannot cross the C ABI
   --> app/v/v.kg:26:21
    |
 26 |     fn cResult() -> Void! //~ ERROR `Void!` cannot cross the C ABI
    |                     ^^^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or a `layout(C)` record
+   = help: use a fixed-width number, `Bool`, a raw pointer, a C function pointer or a `layout(C)` record
 
 error[E712]: `?` requires a `Result` return type
   --> app/v/v.kg:39:5

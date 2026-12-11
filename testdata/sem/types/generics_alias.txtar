@@ -38,6 +38,7 @@ error[E217]: `Res` takes 1 type argument, 2 given
    |
 23 | fn bad2(x: Res[Int, Int]) {} //~ ERROR `Res` takes 1 type argument, 2 given
    |            ^^^^^^^^^^^^
+   = help: a call may list a prefix of a function's type arguments and the rest are inferred, but a type needs all of them
 
 error[E251]: alias parameters take no constraints
   --> app/t/t.kg:25:14

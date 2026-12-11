@@ -275,10 +275,10 @@ fn makePipe() -> Array[i32]! {
         fail Failure { text: "pipe: ${ffi.errorText(ffi.errno())}" }
     }
     let rd = unsafe {
-        ffi.readI32(ffi.cast[i32](ffi.toConst(fds)))
+        ffi.readI32(ffi.cast[*const i32](ffi.toConst(fds)))
     }
     let wr = unsafe {
-        ffi.readI32(ffi.cast[i32](ffi.offset(ffi.toConst(fds), 4)))
+        ffi.readI32(ffi.cast[*const i32](ffi.offset(ffi.toConst(fds), 4)))
     }
     unsafe {
         free(fds)
@@ -665,7 +665,7 @@ fn exitStatus(pid: i32) -> Int {
         return 128
     }
     let code = unsafe {
-        ffi.readI32(ffi.cast[i32](ffi.toConst(st)))
+        ffi.readI32(ffi.cast[*const i32](ffi.toConst(st)))
     }
     unsafe {
         free(st)
@@ -679,7 +679,7 @@ fn exitStatus(pid: i32) -> Int {
 
 fn pollfdAt(pfds: *mut u8, k: usize) -> *mut Pollfd {
     unsafe {
-        ffi.toMut(ffi.cast[Pollfd](ffi.offset(ffi.toConst(pfds), (k * 8).toInt() || 0)))
+        ffi.toMut(ffi.cast[*const Pollfd](ffi.offset(ffi.toConst(pfds), (k * 8).toInt() || 0)))
     }
 }
 

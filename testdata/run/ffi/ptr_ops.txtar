@@ -1,0 +1,72 @@
+-- src --
+import ffi from std/ffi
+
+extern(C) {
+    fn buf() -> *mut u8
+    fn get_u16() -> u16
+    fn get_u32() -> u32
+    fn get_f32() -> f32
+    fn set_f32(x: f32)
+    fn set_u16(x: u16)
+    fn set_u32(x: u32)
+}
+
+unsafe {
+    let base = buf()
+    ffi.writeU16(ffi.cast[*mut u16](base), 48879)
+    print "u16 ${get_u16()} ${ffi.readU16(ffi.cast[*const u16](base))}"
+    ffi.writeU32(ffi.cast[*mut u32](base), 3735928559)
+    print "u32 ${get_u32()} ${ffi.readU32(ffi.cast[*const u32](base))}"
+    ffi.writeF32(ffi.cast[*mut f32](base), 2.5)
+    print "f32 ${get_f32()} ${ffi.readF32(ffi.cast[*const f32](base))}"
+    set_u16(7)
+    print "after c ${ffi.readU16(ffi.cast[*const u16](base))}"
+    set_u32(123456)
+    print "after c u32 ${ffi.readU32(ffi.cast[*const u32](base))}"
+    set_f32(-0.75)
+    print "after c f32 ${ffi.readF32(ffi.cast[*const f32](base))}"
+
+    let word = ffi.cast[*const u32](base)
+    let bytes = ffi.cast[*const u8](word)
+    let mutWord = ffi.cast[*mut u32](word)
+    print "same ${ffi.cast[*const u8](base) == bytes} ${ffi.toConst(mutWord) == word}"
+    print "differs ${ffi.offset(bytes, 4) != bytes}"
+
+    let addr = ffi.ptrToInt(bytes)
+    let again = ffi.intToPtr[u8](addr)
+    print "int round trip ${ffi.toConst(again) == bytes} ${addr == ffi.ptrToInt(ffi.toConst(base))}"
+    print "null ${ffi.ptrToInt(ffi.null[u8]())} ${ffi.isNull(ffi.toConst(ffi.intToPtr[u8](0)))}"
+}
+-- mod.kg --
+Module {
+    name: "ptrops"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+#include <stdint.h>
+#include <string.h>
+
+static _Alignas(8) unsigned char storage[16];
+
+unsigned char *buf(void) { return storage; }
+uint16_t get_u16(void) { uint16_t v; memcpy(&v, storage, 2); return v; }
+uint32_t get_u32(void) { uint32_t v; memcpy(&v, storage, 4); return v; }
+float get_f32(void) { float v; memcpy(&v, storage, 4); return v; }
+void set_f32(float x) { memcpy(storage, &x, 4); }
+void set_u16(uint16_t x) { memcpy(storage, &x, 2); }
+void set_u32(uint32_t x) { memcpy(storage, &x, 4); }
+-- engines --
+native
+-- stdout --
+u16 48879 48879
+u32 3735928559 3735928559
+f32 2.5 2.5
+after c 7
+after c u32 123456
+after c f32 -0.75
+same true true
+differs true
+int round trip true true
+null 0 true

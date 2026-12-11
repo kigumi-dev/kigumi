@@ -117,6 +117,9 @@ func (c *checker) unaryOperand(n syntax.NodeID, op token.Kind, want TypeID) Type
 	if ctx := c.shiftContext(want); op == token.Minus && ctx != 0 && c.info.Types[n] == 0 && c.shiftShaped(n) {
 		return c.setType(n, c.synthKind(n, ctx))
 	}
+	if w := c.vars.resolve(want); op == token.Minus && c.r.Types.IsFloat(w) && c.callShaped(n) {
+		return c.withFloat(n, w)
+	}
 	return c.synthRead(n)
 }
 

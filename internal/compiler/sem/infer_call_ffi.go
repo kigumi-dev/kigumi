@@ -26,6 +26,7 @@ func (c *checker) runFFIValueChecks() {
 	for _, v := range pending {
 		c.ffiCValueCheck(v.node, v.fn, v.inst, v.recv)
 		c.ffiAddressLeaseCheck(v.node, v.fn, v.inst)
+		c.ffiCastCheck(v.node, v.fn, v.inst)
 		c.memValueCheck(v)
 	}
 }

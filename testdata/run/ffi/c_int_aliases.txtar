@@ -1,0 +1,47 @@
+-- src --
+import ffi from std/ffi
+
+extern(C) {
+    fn c_int_size() -> usize
+    fn c_long_size() -> usize
+    fn c_size_size() -> usize
+    fn c_long_min() -> ffi.c_long
+    fn c_ulong_max() -> ffi.c_ulong
+    fn c_add(a: ffi.c_int, b: ffi.c_int) -> ffi.c_int
+    fn c_scale(n: ffi.c_uint, k: ffi.c_size) -> ffi.c_size
+}
+
+let i: ffi.c_int = -7
+let u: ffi.c_uint = 7
+let l: ffi.c_long = 1
+let ul: ffi.c_ulong = 1
+let s: ffi.c_size = 1
+print "sizes ${ffi.sizeOf(&i) == unsafe { c_int_size() }} ${ffi.sizeOf(&u) == unsafe { c_int_size() }} ${ffi.sizeOf(&l) == unsafe { c_long_size() }} ${ffi.sizeOf(&ul) == unsafe { c_long_size() }} ${ffi.sizeOf(&s) == unsafe { c_size_size() }}"
+let low = unsafe { c_long_min() }
+let high = unsafe { c_ulong_max() }
+print "limits ${low < 0} ${high > 0} ${low == low} ${high == high}"
+print "calls ${unsafe { c_add(40, 2) }} ${unsafe { c_scale(6, 7) }}"
+-- mod.kg --
+Module {
+    name: "cints"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+#include <limits.h>
+#include <stddef.h>
+
+size_t c_int_size(void) { return sizeof(int); }
+size_t c_long_size(void) { return sizeof(long); }
+size_t c_size_size(void) { return sizeof(size_t); }
+long c_long_min(void) { return LONG_MIN; }
+unsigned long c_ulong_max(void) { return ULONG_MAX; }
+int c_add(int a, int b) { return a + b; }
+size_t c_scale(unsigned int n, size_t k) { return n * k; }
+-- engines --
+native
+-- stdout --
+sizes true true true true true
+limits true true true true
+calls 42 42

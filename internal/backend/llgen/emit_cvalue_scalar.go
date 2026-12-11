@@ -56,9 +56,7 @@ func (e *emitter) loadScalarQ(sb *strings.Builder, t sem.TypeID, ptr, q string) 
 	case sem.TyBool:
 		raw := e.newTmp()
 		fmt.Fprintf(sb, "  %s = load %si8, ptr %s\n", raw, q, ptr)
-		bit := e.newTmp()
-		fmt.Fprintf(sb, "  %s = trunc i8 %s to i1\n", bit, raw)
-		return e.boolBox(sb, bit)
+		return e.boolBox(sb, e.cWiden(sb, raw, t, "i8").Text)
 	case sem.TyChar:
 		raw := e.newTmp()
 		fmt.Fprintf(sb, "  %s = load %si32, ptr %s\n", raw, q, ptr)

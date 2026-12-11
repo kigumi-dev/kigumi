@@ -110,6 +110,10 @@ func (m *Machine) equal(a, b *obj) bool {
 		return true
 	case kStr, kBytes:
 		return string(a.str()) == string(b.str())
+	case kOpaque:
+		if a.opaqueOp() == "Ptr" && b.opaqueOp() == "Ptr" {
+			return a.opaqueData() == b.opaqueData()
+		}
 	}
 	// Records, ADTs and arrays compare through their `equals`.
 	return a == b

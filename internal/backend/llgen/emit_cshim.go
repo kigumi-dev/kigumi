@@ -66,6 +66,8 @@ func (e *emitter) cLang(t sem.TypeID) string {
 	switch {
 	case t == sem.TyUnit, t == sem.TyNever:
 		return "void"
+	case t == sem.TyBool:
+		return "_Bool"
 	case t == sem.TyUsize:
 		return "size_t"
 	case t == sem.TyIsize:

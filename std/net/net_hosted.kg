@@ -76,7 +76,7 @@ fn gaiFails(code: i32) -> Failure {
 
 fn pollFdPtr(buf: *mut u8) -> *mut Pollfd {
     unsafe {
-        ffi.toMut(ffi.cast[Pollfd](ffi.toConst(buf)))
+        ffi.toMut(ffi.cast[*const Pollfd](ffi.toConst(buf)))
     }
 }
 
@@ -204,7 +204,7 @@ fn connectTo(host: String, port: String, timeoutSeconds: i32) -> i32! {
     let mut lastErr = fails("cannot connect")
     for !ffi.isNull(cur) && fd < 0 {
         let ai = unsafe {
-            ffi.readRecord(ffi.cast[platform.AddrInfo](cur))
+            ffi.readRecord(ffi.cast[*const platform.AddrInfo](cur))
         }
         let s = unsafe {
             socket(ai.family, ai.socktype, ai.protocol)
@@ -500,7 +500,7 @@ pub fn Net.listen(self, host: String, port: Int) -> Listener! {
         fail fails("cannot resolve host")
     }
     let ai = unsafe {
-        ffi.readRecord(ffi.cast[platform.AddrInfo](head))
+        ffi.readRecord(ffi.cast[*const platform.AddrInfo](head))
     }
     let fd = unsafe {
         socket(ai.family, ai.socktype, ai.protocol)

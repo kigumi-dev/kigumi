@@ -1,0 +1,5 @@
+/// C `long` on a target where it is 64 bits wide.
+pub type c_long = alias i64
+
+/// C `unsigned long` on a target where it is 64 bits wide.
+pub type c_ulong = alias u64

@@ -83,6 +83,8 @@ type testOutcome struct {
 	chunks  []captured
 	fresh   *Machine
 	hardErr error
+	// unsupported is what the VM refused when the test reached it, "" for any other outcome.
+	unsupported string
 }
 
 // runOneTest runs one test block with m and reports what it did. A timeout is a verdict, not a stop: the interpreter may
@@ -185,7 +187,7 @@ func runOneTest(m *Machine, f *midir.Func, name string, timeout time.Duration, j
 		if !jsonMode {
 			rec.write("stderr", []byte(name+": "+text+"\n"))
 		}
-		out.outcome, out.message = "fail", text
+		out.outcome, out.message, out.unsupported = "fail", text, u.What
 	case r.cerr != nil:
 		out.hardErr = r.cerr
 	case r.ok:

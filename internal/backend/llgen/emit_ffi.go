@@ -13,6 +13,8 @@ func (e *emitter) cType(t sem.TypeID) string {
 	switch {
 	case t == sem.TyUnit, t == sem.TyNever:
 		return "void"
+	case t == sem.TyBool:
+		return "i8"
 	case tt.IsFloat(t):
 		if tt.Width(t) == 32 {
 			return "float"
@@ -66,6 +68,8 @@ func (e *emitter) unbox(sb *strings.Builder, v string, t sem.TypeID, ct string) 
 		return e.irb(sb).Call(rtPtrVal, vptr(v)).Text
 	case ct == "i128":
 		return e.unboxScalar(sb, TI128, v).Text
+	case t == sem.TyBool:
+		return e.cNarrow(sb, Value{Type: TI1, Text: e.irb(sb).Call(rtTruth, vptr(v)).Text}, t, ct)
 	case tt.IsInteger(t):
 		return e.cNarrow(sb, Value{Type: TI64, Text: e.irb(sb).Call(rtIntVal, vptr(v)).Text}, t, ct)
 	}
@@ -86,6 +90,8 @@ func (e *emitter) box(sb *strings.Builder, raw string, t sem.TypeID, ct string) 
 		return e.irb(sb).Call(rtPtr, vptr(raw)).Text
 	case ct == "i128":
 		return e.boxNative(sb, scalarInfo{Ty: TI128, Nk: e.numKind(t)}, Value{Type: TI128, Text: raw})
+	case t == sem.TyBool:
+		return e.boolBox(sb, e.cWiden(sb, raw, t, ct).Text)
 	case tt.IsInteger(t):
 		return e.irb(sb).Call(rtInt, e.cWiden(sb, raw, t, ct), vi32(e.numKind(t))).Text
 	}

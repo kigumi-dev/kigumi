@@ -12,6 +12,8 @@ type varStore struct {
 	origin  []syntax.NodeID
 	names   []string
 	hint    []TypeID
+	// notes replace the hint of an infer-unresolved error for a variable whose call wrote a prefix of the type arguments.
+	notes map[uint32]string
 	// lifetimeDefault is a lifetime var's settle() fallback,
 	// 0 for an ordinary type-parameter variable (still cInferUnresolved).
 	lifetimeDefault []TypeID
@@ -142,4 +144,14 @@ func (v *varStore) markEmptyArray(i uint32) {
 		v.emptyArrays = map[uint32]bool{}
 	}
 	v.emptyArrays[i] = true
+}
+
+// note sets the hint shown if the variable behind t is never inferred.
+func (v *varStore) note(t TypeID, text string) {
+	if i, ok := v.index(t); ok {
+		if v.notes == nil {
+			v.notes = map[uint32]string{}
+		}
+		v.notes[uint32(i)] = text
+	}
 }

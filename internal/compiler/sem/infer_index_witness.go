@@ -69,7 +69,7 @@ func (c *checker) methodRefTypeArgs(n, base syntax.NodeID, items syntax.ListView
 	}
 	inst := c.methodValueInst(m, base)
 	c.nameTruncateValue(base)
-	if len(args) != len(inst) {
+	if len(args) > len(inst) {
 		c.errAt(n, cTypeArgCount, c.r.Entities[m].Name, len(inst), plural(len(inst)), len(args))
 		for _, t := range inst {
 			c.vars.poison(t)

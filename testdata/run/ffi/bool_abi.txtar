@@ -1,0 +1,95 @@
+-- src --
+import ffi from std/ffi
+
+pub type Flags layout(C) = {
+    pub ready Bool
+    pub count i32
+    pub done Bool
+}
+
+extern(C) {
+    fn c_not(x: Bool) -> Bool
+    fn c_byte_flag() -> Bool
+    fn c_flags_sum(f: Flags) -> i32
+    fn c_make_flags(ready: Bool, done: Bool) -> Flags
+    fn c_flags_size() -> usize
+    fn c_harness() -> i32
+    fn c_read_kg_flag() -> i32
+    static mut c_flag: Bool
+}
+
+export(C) {
+    pub static kg_flag: Bool = true
+
+    pub fn kg_is_big(x: i32) -> Bool {
+        x > 100
+    }
+
+    pub fn kg_both(a: Bool, b: Bool) -> Bool {
+        a && b
+    }
+}
+
+unsafe {
+    print "not ${c_not(true)} ${c_not(false)}"
+    print "nonzero byte ${c_byte_flag()}"
+    let made = c_make_flags(true, false)
+    print "made ${made.ready} ${made.count} ${made.done}"
+    print "sum ${c_flags_sum(Flags { ready: true, count: 4, done: true })}"
+    print "harness ${c_harness()}"
+    print "static ${c_flag} ${c_read_kg_flag()}"
+    c_flag = false
+    print "static after ${c_flag}"
+}
+
+let cell = ffi.CValue.new(Flags { ready: false, count: 9, done: true })
+let back = unsafe { ffi.readRecord(ffi.toConst(cell.ptr())) }
+print "cvalue ${back.ready} ${back.count} ${back.done}"
+print "size ${ffi.sizeOf(&back) == unsafe { c_flags_size() }}"
+let viaFn: extern(C) fn(Bool, Bool) -> Bool = kg_both
+print "fn pointer ${unsafe { viaFn(true, true) }} ${unsafe { viaFn(true, false) }}"
+-- mod.kg --
+Module {
+    name: "boolabi"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+struct flags {
+    bool ready;
+    int32_t count;
+    bool done;
+};
+
+extern bool kg_flag;
+bool c_flag = true;
+bool kg_is_big(int32_t);
+bool kg_both(bool, bool);
+
+bool c_not(bool x) { return !x; }
+unsigned char c_byte_flag(void) { return 7; }
+int32_t c_flags_sum(struct flags f) { return (f.ready ? 1 : 0) + f.count + (f.done ? 10 : 0); }
+struct flags c_make_flags(bool ready, bool done) { struct flags f = {ready, 3, done}; return f; }
+size_t c_flags_size(void) { return sizeof(struct flags); }
+int32_t c_read_kg_flag(void) { return kg_flag ? 1 : 0; }
+int32_t c_harness(void) {
+    return (kg_is_big(500) ? 1 : 0) + (kg_is_big(5) ? 2 : 0) + (kg_both(true, false) ? 4 : 0) + (kg_both(true, true) ? 8 : 0);
+}
+-- engines --
+native
+-- stdout --
+not false true
+nonzero byte true
+made true 3 false
+sum 15
+harness 9
+static true 1
+static after false
+cvalue false 9 true
+size true
+fn pointer true false

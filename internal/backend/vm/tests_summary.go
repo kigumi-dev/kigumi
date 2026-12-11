@@ -16,12 +16,16 @@ type testFailure struct {
 	line int
 }
 
-func writeSummary(out io.Writer, passed, failed, skipped int, failures []testFailure) {
+func writeSummary(out io.Writer, passed, failed, skipped, nativeOnly int, failures []testFailure) {
 	head := "ok"
 	if failed > 0 || skipped > 0 {
 		head = "FAIL"
 	}
-	fmt.Fprintf(out, "%s: %d passed, %d failed, %d skipped\n", head, passed, failed, skipped)
+	extra := ""
+	if nativeOnly > 0 {
+		extra = fmt.Sprintf(", %d native-only", nativeOnly)
+	}
+	fmt.Fprintf(out, "%s: %d passed, %d failed, %d skipped%s\n", head, passed, failed, skipped, extra)
 	for _, f := range failures {
 		fmt.Fprintf(out, "  failed %s (%s:%d)\n", f.id, f.file, f.line)
 	}

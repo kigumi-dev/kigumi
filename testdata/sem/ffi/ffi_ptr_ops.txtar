@@ -1,0 +1,55 @@
+-- app/t/t.kg --
+import ffi from std/ffi
+
+fn same(p: *const u8, q: *const u8, m: *mut u32) -> Bool {
+    p == q || (p != q && ffi.ptrToInt(p) == ffi.ptrToInt(q))
+}
+
+fn mutable(m: *mut u32, n: *mut u32) -> Bool {
+    m == n
+}
+
+fn between(p: *const u8, q: *const u32) -> Bool {
+    q == q || p == p
+}
+
+fn mixed(p: *const u8, m: *mut u8) -> Bool {
+    p == m || m != p
+}
+
+fn unlike(p: *const u8, q: *const u32) -> Bool {
+    p == q //~ ERROR expected `*const u8`, found `*const u32`
+}
+
+fn ordered(p: *const u8, q: *const u8) -> Bool {
+    p < q //~ ERROR
+}
+
+fn addr(n: usize) -> *mut i32 {
+    unsafe { ffi.intToPtr[i32](n) }
+}
+
+fn safeAddr(n: usize) -> *mut i32 {
+    ffi.intToPtr[i32](n) //~ ERROR calling `intToPtr` requires an `unsafe { }` block
+}
+
+-- expect --
+error[E400]: expected `*const u8`, found `*const u32`
+  --> app/t/t.kg:20:10
+   |
+20 |     p == q //~ ERROR expected `*const u8`, found `*const u32`
+   |          ^
+
+error[E611]: `<` needs `Ord`
+  --> app/t/t.kg:24:5
+   |
+24 |     p < q //~ ERROR
+   |     ^^^^^
+   = help: `*const u8` has no `compareTo`
+
+error[E914]: calling `intToPtr` requires an `unsafe { }` block
+  --> app/t/t.kg:32:5
+   |
+32 |     ffi.intToPtr[i32](n) //~ ERROR calling `intToPtr` requires an `unsafe { }` block
+   |     ^^^^^^^^^^^^^^^^^^^
+

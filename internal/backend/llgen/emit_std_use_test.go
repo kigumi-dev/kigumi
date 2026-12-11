@@ -22,7 +22,7 @@ var stdUseCases = map[string]string{
 	"plain":   "print \"hello\"\n",
 	"text":    "let s = \"  a,b  \"\nprint \"${s.trim().split(\",\").len()}\"\n",
 	"map":     "import map from std/map\nlet mut m = map.empty[String, Int]()\nm.set(\"a\", 1)\nprint \"${m.len()}\"\n",
-	"fnvalue": "import math from std/math\nfn apply[A, R](f: fn(A) -> R, a: A) -> R { f(a) }\nprint \"${apply(math.sqrt, 4.0)}\"\n",
+	"fnvalue": "import math from std/math\nfn apply[A, R](f: fn(A) -> R, a: A) -> R { f(a) }\nlet root: fn(Float) -> Float = math.sqrt\nprint \"${apply(root, 4.0)}\"\n",
 }
 
 func TestStdOpMacrosCoverTheIR(t *testing.T) {

@@ -25,6 +25,8 @@ type TestRunOptions struct {
 	JSON bool
 	// Unsupported renders the failure text for a test the VM cannot run; nil prints the bare gap.
 	Unsupported func(why string) string
+	// NativeOnly reports a refusal only the native build can answer; such a test is skipped, not failed.
+	NativeOnly func(why string) bool
 }
 
 // RunTestsReporting is RunTests under the `kigumi test` surface (--list, filter, timeouts, JSON events); it returns the number of failed, timed-out and suite-timeout-skipped tests, since a run that could not finish is not green.
@@ -33,6 +35,9 @@ func RunTestsReporting(prog *mir.Program, opts TestRunOptions, out, errOut io.Wr
 	support := newSupportIndex(prog)
 	return ReportTests(prog, opts, func(tc Case) (Result, error) {
 		if ok, why := support.check(tc.Func); !ok {
+			if opts.NativeOnly != nil && opts.NativeOnly(why) {
+				return Result{Outcome: OutcomeNativeOnly, Message: NativeOnlyMessage}, nil
+			}
 			res := Result{Outcome: "fail", Message: unsupportedText(opts, why)}
 			if !opts.JSON {
 				res.Chunks = []Chunk{{Stream: "stderr", Data: []byte(tc.ID.Name + ": " + res.Message + "\n")}}
@@ -46,6 +51,9 @@ func RunTestsReporting(prog *mir.Program, opts TestRunOptions, out, errOut io.Wr
 		}
 		if res.fresh != nil {
 			m = res.fresh
+		}
+		if res.unsupported != "" && opts.NativeOnly != nil && opts.NativeOnly(res.unsupported) {
+			return Result{Outcome: OutcomeNativeOnly, Message: NativeOnlyMessage}, nil
 		}
 		chunks := make([]Chunk, len(res.chunks))
 		for i, c := range res.chunks {

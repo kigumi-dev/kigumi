@@ -14,6 +14,10 @@ func nativeOnlyRefusal(why string) bool {
 		return true
 	}
 	return strings.HasPrefix(why, "foreign function ") ||
+		strings.HasPrefix(why, "foreign call to ") ||
+		why == "calling a C function pointer" ||
+		strings.HasPrefix(why, "reading the extern static ") ||
+		strings.HasPrefix(why, "writing the extern static ") ||
 		strings.HasPrefix(why, "primitive ffi.") ||
 		strings.HasPrefix(why, "primitive dl.") || strings.HasPrefix(why, "primitive ffi/dl.")
 }

@@ -25,7 +25,11 @@ func (v *varStore) settle(c *checker) {
 			v.setBinding(uint32(i), TyPoison)
 		case c.deferInference(uint32(i)):
 		default:
-			c.errAt(v.origin[i], cInferUnresolved, v.names[i], "explicit type arguments or an annotation")
+			hint := "explicit type arguments or an annotation"
+			if note, ok := v.notes[uint32(i)]; ok {
+				hint = note
+			}
+			c.errAt(v.origin[i], cInferUnresolved, v.names[i], hint)
 			v.setBinding(uint32(i), TyPoison)
 		}
 	}

@@ -1,0 +1,118 @@
+-- app/t/t.kg --
+import ffi from std/ffi
+
+type Callback = alias extern(C) fn(i32) -> i32
+type Other = alias extern(C) fn(u8) -> u8
+
+extern(C) {
+    fn source() -> *const u8
+}
+
+fn pointers(p: *const u8, n: *const u32, m: *mut i64) {
+    let a = unsafe { ffi.cast[*const i64](p) }
+    let b = unsafe { ffi.cast[*mut u8](n) }
+    let c = unsafe { ffi.cast[*const u8](m) }
+    let d = ffi.cast[*const u32](p) //~ ERROR calling `cast` requires an `unsafe { }` block
+    let e = unsafe { ffi.cast[i64](p) } //~ ERROR `cast` cannot convert `*const u8` to `Int`
+    let f = unsafe { ffi.cast[*const u8](5) } //~ ERROR `cast` cannot convert `Int` to `*const u8`
+}
+
+fn functions(p: *const u8, n: *const u32, f: Callback) {
+    let a = unsafe { ffi.cast[Callback](p) }
+    let b = unsafe { ffi.cast[Callback](ffi.toMut(p)) }
+    let c = unsafe { ffi.cast[*const u8](f) }
+    let d = unsafe { ffi.cast[Callback](n) } //~ ERROR `cast` cannot convert `*const u32` to `extern(C) fn(i32) -> i32`
+    let e = unsafe { ffi.cast[Other](f) } //~ ERROR `cast` cannot convert `extern(C) fn(i32) -> i32` to `extern(C) fn(u8) -> u8`
+    let g = unsafe { ffi.cast[*const u32](f) } //~ ERROR `cast` cannot convert `extern(C) fn(i32) -> i32` to `*const u32`
+}
+
+fn optional(p: *const u8) {
+    let a = unsafe { ffi.castFnOpt[Callback](p) }
+    let b = unsafe { ffi.castFnOpt[i32](p) } //~ ERROR `castFnOpt` cannot convert `*const u8` to `i32`
+    let c = unsafe { ffi.castFnOpt[*const u8](p) } //~ ERROR `castFnOpt` cannot convert `*const u8` to `*const u8`
+    let d = ffi.castFnOpt[Callback](p) //~ ERROR calling `castFnOpt` requires an `unsafe { }` block
+}
+
+fn implicit(p: *const u8) {
+    let f: Callback = p //~ ERROR only `extern(C)` declarations and `export(C)` functions convert to `extern(C) fn(i32) -> i32`
+}
+
+fn generic[T](p: *const u8) {
+    let f = unsafe { ffi.cast[T](p) } //~ ERROR `cast` cannot convert `*const u8` to `T`
+}
+
+-- expect --
+error[E914]: calling `cast` requires an `unsafe { }` block
+  --> app/t/t.kg:14:13
+   |
+14 |     let d = ffi.cast[*const u32](p) //~ ERROR calling `cast` requires an `unsafe { }` block
+   |             ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E2327]: `cast` cannot convert `*const u8` to `Int`
+  --> app/t/t.kg:15:22
+   |
+15 |     let e = unsafe { ffi.cast[i64](p) } //~ ERROR `cast` cannot convert `*const u8` to `Int`
+   |                      ^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `cast` cannot convert `Int` to `*const u8`
+  --> app/t/t.kg:16:22
+   |
+16 |     let f = unsafe { ffi.cast[*const u8](5) } //~ ERROR `cast` cannot convert `Int` to `*const u8`
+   |                      ^^^^^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `cast` cannot convert `*const u32` to `extern(C) fn(i32) -> i32`
+  --> app/t/t.kg:23:22
+   |
+23 |     let d = unsafe { ffi.cast[Callback](n) } //~ ERROR `cast` cannot convert `*const u32` to `extern(C) fn(i32) -> i32`
+   |                      ^^^^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `cast` cannot convert `extern(C) fn(i32) -> i32` to `extern(C) fn(u8) -> u8`
+  --> app/t/t.kg:24:22
+   |
+24 |     let e = unsafe { ffi.cast[Other](f) } //~ ERROR `cast` cannot convert `extern(C) fn(i32) -> i32` to `extern(C) fn(u8) -> u8`
+   |                      ^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `cast` cannot convert `extern(C) fn(i32) -> i32` to `*const u32`
+  --> app/t/t.kg:25:22
+   |
+25 |     let g = unsafe { ffi.cast[*const u32](f) } //~ ERROR `cast` cannot convert `extern(C) fn(i32) -> i32` to `*const u32`
+   |                      ^^^^^^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `castFnOpt` cannot convert `*const u8` to `i32`
+  --> app/t/t.kg:30:22
+   |
+30 |     let b = unsafe { ffi.castFnOpt[i32](p) } //~ ERROR `castFnOpt` cannot convert `*const u8` to `i32`
+   |                      ^^^^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E2327]: `castFnOpt` cannot convert `*const u8` to `*const u8`
+  --> app/t/t.kg:31:22
+   |
+31 |     let c = unsafe { ffi.castFnOpt[*const u8](p) } //~ ERROR `castFnOpt` cannot convert `*const u8` to `*const u8`
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+
+error[E914]: calling `castFnOpt` requires an `unsafe { }` block
+  --> app/t/t.kg:32:13
+   |
+32 |     let d = ffi.castFnOpt[Callback](p) //~ ERROR calling `castFnOpt` requires an `unsafe { }` block
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E930]: only `extern(C)` declarations and `export(C)` functions convert to `extern(C) fn(i32) -> i32`
+  --> app/t/t.kg:36:23
+   |
+36 |     let f: Callback = p //~ ERROR only `extern(C)` declarations and `export(C)` functions convert to `extern(C) fn(i32) -> i32`
+   |                       ^
+
+error[E2327]: `cast` cannot convert `*const u8` to `T`
+  --> app/t/t.kg:40:22
+   |
+40 |     let f = unsafe { ffi.cast[T](p) } //~ ERROR `cast` cannot convert `*const u8` to `T`
+   |                      ^^^^^^^^^^^^^
+   = help: it converts a raw pointer to a raw pointer, or `*const u8` / `*mut u8` to and from a C function pointer; `ffi.ptrToInt` and `ffi.intToPtr` convert an integer address
+

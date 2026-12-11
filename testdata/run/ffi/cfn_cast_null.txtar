@@ -1,0 +1,14 @@
+-- src --
+import ffi from std/ffi
+
+type Callback = alias extern(C) fn(i32) -> i32
+
+let none = unsafe { ffi.castFnOpt[Callback](ffi.null[u8]()) }
+print "null is Some: ${none is Some(_)}"
+
+let f = unsafe { ffi.cast[Callback](ffi.null[u8]()) }
+let back = unsafe { ffi.cast[*const u8](f) }
+print "round trip is null: ${ffi.isNull(back)}"
+-- stdout --
+null is Some: false
+round trip is null: true

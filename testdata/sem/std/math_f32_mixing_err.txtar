@@ -1,0 +1,96 @@
+-- app/t/t.kg --
+import math from std/math
+
+fn narrow(x: f32) -> f32 {
+    math.sqrt(x) + math.sin(x)
+}
+
+fn wide(x: Float) -> Float {
+    math.hypot(x, x) + math.atan(x)
+}
+
+fn mixed(a: f32, b: Float) -> f32 {
+    let r: f32 = math.pow(a, b) //~ ERROR no overload of `pow` takes (f32, Float)
+    let s: Float = math.sin(a) //~ ERROR expected `Float`, found `f32`
+    let t: f32 = math.atan2(b, b) //~ ERROR expected `f32`, found `Float`
+    r
+}
+
+fn literals(x: f32) -> f32 {
+    let a: f32 = math.sin(1.0)
+    let b = math.pow(x, 2.0)
+    let c: Float = math.sin(1.0)
+    let d: f32 = math.atan2(1.0, 2.0)
+    let e = math.hypot(x, 3.0)
+    a + b + c.toF32() + d + e
+}
+
+fn operands(x: f32, y: Float) -> f32 {
+    let a: f32 = math.sin(1.0) + math.cos(0.5)
+    let b: f32 = -math.sin(1.0)
+    let c = math.sin(1.0) < x
+    let d = x == math.sqrt(4)
+    let e: f32 = math.pow(x, 2.0) * math.sqrt(9)
+    let f: f32 = math.sin(y) //~ ERROR expected `f32`, found `Float`
+    let g: f32 = math.sqrt(math.exp(0.1)) //~ ERROR expected `f32`, found `Float`
+    let h: f32 = 1e40 //~ ERROR
+    let i: f32 = math.sqrt(4)
+    let mut u: f32 = x
+    u += math.sin(1.0)
+    u *= -math.sin(1.0)
+    let s = x + math.sin(1.0)
+    let t = x * math.sin(1.0) + math.cos(1.0)
+    let neg = math.sqrt(-(1 + 2)) + math.sin(-(1)) + math.pow(-(2), 3)
+    let negf: f32 = math.sqrt(-(x)) + math.sqrt(-(1.5))
+    a + b + e
+}
+
+fn literalMismatch(x: f32) {
+    let a: f32 = math.pow(2.0, 3.0)
+    let b: Float = math.pow(x, 2.0) //~ ERROR expected `Float`, found `f32`
+}
+
+-- expect --
+error[E502]: no overload of `pow` takes (f32, Float)
+  --> app/t/t.kg:12:18
+   |
+12 |     let r: f32 = math.pow(a, b) //~ ERROR no overload of `pow` takes (f32, Float)
+   |                  ^^^^^^^^^^^^^
+   = help: candidates: `pure noalloc fn(f32, f32) -> f32`, `pure noalloc fn(Float, Float) -> Float`
+
+error[E400]: expected `Float`, found `f32`
+  --> app/t/t.kg:13:20
+   |
+13 |     let s: Float = math.sin(a) //~ ERROR expected `Float`, found `f32`
+   |                    ^^^^^^^^^^
+
+error[E400]: expected `f32`, found `Float`
+  --> app/t/t.kg:14:18
+   |
+14 |     let t: f32 = math.atan2(b, b) //~ ERROR expected `f32`, found `Float`
+   |                  ^^^^^^^^^^^^^^^
+
+error[E400]: expected `f32`, found `Float`
+  --> app/t/t.kg:33:18
+   |
+33 |     let f: f32 = math.sin(y) //~ ERROR expected `f32`, found `Float`
+   |                  ^^^^^^^^^^
+
+error[E400]: expected `f32`, found `Float`
+  --> app/t/t.kg:34:18
+   |
+34 |     let g: f32 = math.sqrt(math.exp(0.1)) //~ ERROR expected `f32`, found `Float`
+   |                  ^^^^^^^^^^^^^^^^^^^^^^
+
+error[E402]: `1e+40` does not fit `f32`
+  --> app/t/t.kg:35:18
+   |
+35 |     let h: f32 = 1e40 //~ ERROR
+   |                  ^^^^
+
+error[E400]: expected `Float`, found `f32`
+  --> app/t/t.kg:49:20
+   |
+49 |     let b: Float = math.pow(x, 2.0) //~ ERROR expected `Float`, found `f32`
+   |                    ^^^^^^^^^^^^^^^
+
