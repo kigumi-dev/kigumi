@@ -26,6 +26,8 @@ type LoadOptions struct {
 	// NoDeps leaves required modules out (manifest tooling that must work
 	// before `kigumi get`).
 	NoDeps bool
+	// SizeMin is the --size-min profile: a `name_small.kg` file replaces the other files of its stem.
+	SizeMin bool
 	// Target selects platform-suffixed files; the zero value is the host.
 	Target buildconfig.Target
 	// NoLocal ignores mod.local.kg, so a build sees the same versions the

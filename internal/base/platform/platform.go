@@ -2,7 +2,8 @@
 // name can select with a suffix: main_linux.kg loads on Linux only,
 // util_arm64.kg on arm64 only, x_linux_arm64.kg on both. `hosted` and
 // `bare` are pseudo names for any OS and for no OS; `long32` and `long64`
-// select by the width of C's `long`.
+// select by the width of C's `long`. A `_small` file loads in --size-min
+// builds only and replaces the other files of its stem there.
 package platform
 
 import (
@@ -82,6 +83,25 @@ func LongTag(name string) (bits int, ok bool) {
 		return 64, true
 	}
 	return 0, false
+}
+
+// Small reports a `_small` file, which only a --size-min build loads.
+func Small(name string) bool {
+	parts := strings.Split(strings.TrimSuffix(strings.TrimSuffix(name, filepath.Ext(name)), "_test"), "_")
+	return len(parts) >= 2 && parts[len(parts)-1] == "small"
+}
+
+// Stem is the file name without its platform and profile suffixes (support_hosted.kg and support_small.kg share "support").
+func Stem(name string) string {
+	parts := strings.Split(strings.TrimSuffix(strings.TrimSuffix(name, filepath.Ext(name)), "_test"), "_")
+	for len(parts) > 1 {
+		last := parts[len(parts)-1]
+		if !Arch[last] && !OS[last] && last != "hosted" && last != "bare" && last != "small" {
+			break
+		}
+		parts = parts[:len(parts)-1]
+	}
+	return strings.Join(parts, "_")
 }
 
 // Parse reports a file's own OS/Arch tag without matching it against a

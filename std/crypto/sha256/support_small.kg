@@ -1,0 +1,8 @@
+// The --size-min build leaves the SHA-NI kernel and the CPU check out, so the smallest program only carries the portable block function.
+pure fn hwSupported() -> Bool {
+    false
+}
+
+pure fn hwBlocks(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
+    panic("sha256: no instruction path in this build")
+}

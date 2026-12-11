@@ -35,8 +35,8 @@ var pinnedSizes = []struct {
 	{"json_derive", true, 188888},
 }
 
-// pinnedFixtureSizes pin the same two modes for the trim and sha256 programs
-// the restructure doc sizes.
+// pinnedFixtureSizes pin the same two modes for the trim and sha256 programs the restructure doc sizes;
+// the default sha256 pin carries the SHA-NI kernel and its CPU check, which support_small.kg drops under size-min.
 var pinnedFixtureSizes = []struct {
 	fixture string
 	sizeMin bool
@@ -44,8 +44,8 @@ var pinnedFixtureSizes = []struct {
 }{
 	{"text_trim_edge_longer", false, 57976},
 	{"text_trim_edge_longer", true, 34536},
-	{"crypto_sha256", false, 78472},
-	{"crypto_sha256", true, 51176},
+	{"crypto_sha256", false, 85144},
+	{"crypto_sha256", true, 53976},
 }
 
 // sizeMarginPercent is how much a pinned executable may grow before TestExecutableSizeRegression fails.
@@ -82,7 +82,7 @@ func TestExecutableSizeRegression(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			root, _, _, _ := loadRunFixture(t, fixturePath(t, "run/"+p.fixture))
-			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
+			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", SizeMin: p.sizeMin})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -105,7 +105,7 @@ func TestExecutableSizeRegression(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			root, _, _, _ := loadRunFixture(t, fixturePath(t, "run/"+p.fixture))
-			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
+			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", SizeMin: p.sizeMin})
 			if err != nil {
 				t.Fatal(err)
 			}

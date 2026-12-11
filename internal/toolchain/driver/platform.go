@@ -12,5 +12,8 @@ func (m *Module) platformFile(name string) (tagged, matches bool) {
 	if m.target.Sys == "none" {
 		os = "freestanding"
 	}
+	if platform.Small(name) {
+		return true, m.sizeMin
+	}
 	return platform.File(name, os, m.target.Arch)
 }

@@ -72,3 +72,16 @@ func TestFileLongWidth(t *testing.T) {
 		}
 	}
 }
+
+func TestSmallAndStem(t *testing.T) {
+	for name, want := range map[string]bool{"support_small.kg": true, "support_hosted.kg": false, "small.kg": false, "x_arm64.kg": false} {
+		if got := platform.Small(name); got != want {
+			t.Errorf("Small(%q) = %v", name, got)
+		}
+	}
+	for name, want := range map[string]string{"support_small.kg": "support", "support_linux_amd64.kg": "support", "hw_amd64.kg": "hw", "foo_bar_small.kg": "foo_bar", "plain.kg": "plain"} {
+		if got := platform.Stem(name); got != want {
+			t.Errorf("Stem(%q) = %q, want %q", name, got, want)
+		}
+	}
+}

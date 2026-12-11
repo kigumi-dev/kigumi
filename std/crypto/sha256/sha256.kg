@@ -47,7 +47,10 @@ pure fn Hasher.start(noHw: Bool) -> Hasher {
 }
 
 pure fn blockBuffer() -> ByteBuffer {
-    ByteBuffer.tryNew(blockSize).expect("sha256: no memory for a block")
+    match ByteBuffer.tryNew(blockSize) {
+        Ok(b) -> b
+        Err(_) -> panic("sha256: no memory for a block")
+    }
 }
 
 /// Whether `Hasher.new` takes the CPU's SHA-256 instructions on this target and CPU.

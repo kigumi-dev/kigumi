@@ -73,6 +73,7 @@ type Module struct {
 	depInterrupt []sem.DepInterrupt
 	local        module.Local
 	target       buildconfig.Target
+	sizeMin      bool
 	// offTargetPkgs maps a std package whose files are all filtered out for the target to the help for its import.
 	offTargetPkgs map[string]string
 	headers       headerLibc

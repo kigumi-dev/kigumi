@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"kigumi/internal/base/platform"
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
@@ -89,10 +90,21 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 	if m.fileOrder != nil {
 		m.fileOrder(sorted)
 	}
+	smallStems := map[string]bool{}
+	if m.sizeMin {
+		for _, name := range sorted {
+			if platform.Small(name) {
+				smallStems[platform.Stem(name)] = true
+			}
+		}
+	}
 	var files []*indexedFile
 	var skipped []string
 	for _, name := range sorted {
 		if strings.HasSuffix(name, "_test.kg") && !test {
+			continue
+		}
+		if !platform.Small(name) && smallStems[platform.Stem(name)] {
 			continue
 		}
 		full := filepath.Join(dir, name)

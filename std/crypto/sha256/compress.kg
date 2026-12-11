@@ -19,26 +19,44 @@ fn compressRun(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
         } else {
             windowBlocks
         }
-        let win = data.slice(off + done * blockSize, off + (done + m) * blockSize) || panic("sha256: block window out of range")
+        let win = match data.slice(off + done * blockSize, off + (done + m) * blockSize) {
+            Some(w) -> w
+            None -> panic("sha256: block window out of range")
+        }
         let mut n: usize = 0
         for n < m {
-            let at = n * blockSize
-            let mut w0 = wordAt(win, at)
-            let mut w1 = wordAt(win, at + 4)
-            let mut w2 = wordAt(win, at + 8)
-            let mut w3 = wordAt(win, at + 12)
-            let mut w4 = wordAt(win, at + 16)
-            let mut w5 = wordAt(win, at + 20)
-            let mut w6 = wordAt(win, at + 24)
-            let mut w7 = wordAt(win, at + 28)
-            let mut w8 = wordAt(win, at + 32)
-            let mut w9 = wordAt(win, at + 36)
-            let mut w10 = wordAt(win, at + 40)
-            let mut w11 = wordAt(win, at + 44)
-            let mut w12 = wordAt(win, at + 48)
-            let mut w13 = wordAt(win, at + 52)
-            let mut w14 = wordAt(win, at + 56)
-            let mut w15 = wordAt(win, at + 60)
+            let mut p = n * blockSize
+            let mut w0 = wordAt(win, p)
+            p = p + 4
+            let mut w1 = wordAt(win, p)
+            p = p + 4
+            let mut w2 = wordAt(win, p)
+            p = p + 4
+            let mut w3 = wordAt(win, p)
+            p = p + 4
+            let mut w4 = wordAt(win, p)
+            p = p + 4
+            let mut w5 = wordAt(win, p)
+            p = p + 4
+            let mut w6 = wordAt(win, p)
+            p = p + 4
+            let mut w7 = wordAt(win, p)
+            p = p + 4
+            let mut w8 = wordAt(win, p)
+            p = p + 4
+            let mut w9 = wordAt(win, p)
+            p = p + 4
+            let mut w10 = wordAt(win, p)
+            p = p + 4
+            let mut w11 = wordAt(win, p)
+            p = p + 4
+            let mut w12 = wordAt(win, p)
+            p = p + 4
+            let mut w13 = wordAt(win, p)
+            p = p + 4
+            let mut w14 = wordAt(win, p)
+            p = p + 4
+            let mut w15 = wordAt(win, p)
             let mut a = s0
             let mut b = s1
             let mut c = s2
@@ -48,75 +66,68 @@ fn compressRun(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
             let mut g = s6
             let mut hh = s7
             let mut t: usize = 0
-            for t < 4 {
-                if t > 0 {
-                    w0 = w0.wrappingAdd(smallSigma0(w1)).wrappingAdd(w9).wrappingAdd(smallSigma1(w14))
-                    w1 = w1.wrappingAdd(smallSigma0(w2)).wrappingAdd(w10).wrappingAdd(smallSigma1(w15))
-                    w2 = w2.wrappingAdd(smallSigma0(w3)).wrappingAdd(w11).wrappingAdd(smallSigma1(w0))
-                    w3 = w3.wrappingAdd(smallSigma0(w4)).wrappingAdd(w12).wrappingAdd(smallSigma1(w1))
-                    w4 = w4.wrappingAdd(smallSigma0(w5)).wrappingAdd(w13).wrappingAdd(smallSigma1(w2))
-                    w5 = w5.wrappingAdd(smallSigma0(w6)).wrappingAdd(w14).wrappingAdd(smallSigma1(w3))
-                    w6 = w6.wrappingAdd(smallSigma0(w7)).wrappingAdd(w15).wrappingAdd(smallSigma1(w4))
-                    w7 = w7.wrappingAdd(smallSigma0(w8)).wrappingAdd(w0).wrappingAdd(smallSigma1(w5))
-                    w8 = w8.wrappingAdd(smallSigma0(w9)).wrappingAdd(w1).wrappingAdd(smallSigma1(w6))
-                    w9 = w9.wrappingAdd(smallSigma0(w10)).wrappingAdd(w2).wrappingAdd(smallSigma1(w7))
-                    w10 = w10.wrappingAdd(smallSigma0(w11)).wrappingAdd(w3).wrappingAdd(smallSigma1(w8))
-                    w11 = w11.wrappingAdd(smallSigma0(w12)).wrappingAdd(w4).wrappingAdd(smallSigma1(w9))
-                    w12 = w12.wrappingAdd(smallSigma0(w13)).wrappingAdd(w5).wrappingAdd(smallSigma1(w10))
-                    w13 = w13.wrappingAdd(smallSigma0(w14)).wrappingAdd(w6).wrappingAdd(smallSigma1(w11))
-                    w14 = w14.wrappingAdd(smallSigma0(w15)).wrappingAdd(w7).wrappingAdd(smallSigma1(w12))
-                    w15 = w15.wrappingAdd(smallSigma0(w0)).wrappingAdd(w8).wrappingAdd(smallSigma1(w13))
-                }
+            let mut ki: usize = 0
+            for t < 8 {
                 // Each round names the working variables one place further round, so no value is moved.
-                let kb = t * 16
-                let t0 = hh.wrappingAdd(bigSigma1(e)).wrappingAdd(ch(e, f, g)).wrappingAdd(k[kb + 0]).wrappingAdd(w0)
+                let t0 = hh.wrappingAdd(bigSigma1(e)).wrappingAdd(ch(e, f, g)).wrappingAdd(k[ki]).wrappingAdd(w0)
+                ki = ki + 1
                 d = d.wrappingAdd(t0)
                 hh = t0.wrappingAdd(bigSigma0(a)).wrappingAdd(maj(a, b, c))
-                let t1 = g.wrappingAdd(bigSigma1(d)).wrappingAdd(ch(d, e, f)).wrappingAdd(k[kb + 1]).wrappingAdd(w1)
+                let t1 = g.wrappingAdd(bigSigma1(d)).wrappingAdd(ch(d, e, f)).wrappingAdd(k[ki]).wrappingAdd(w1)
+                ki = ki + 1
                 c = c.wrappingAdd(t1)
                 g = t1.wrappingAdd(bigSigma0(hh)).wrappingAdd(maj(hh, a, b))
-                let t2 = f.wrappingAdd(bigSigma1(c)).wrappingAdd(ch(c, d, e)).wrappingAdd(k[kb + 2]).wrappingAdd(w2)
+                let t2 = f.wrappingAdd(bigSigma1(c)).wrappingAdd(ch(c, d, e)).wrappingAdd(k[ki]).wrappingAdd(w2)
+                ki = ki + 1
                 b = b.wrappingAdd(t2)
                 f = t2.wrappingAdd(bigSigma0(g)).wrappingAdd(maj(g, hh, a))
-                let t3 = e.wrappingAdd(bigSigma1(b)).wrappingAdd(ch(b, c, d)).wrappingAdd(k[kb + 3]).wrappingAdd(w3)
+                let t3 = e.wrappingAdd(bigSigma1(b)).wrappingAdd(ch(b, c, d)).wrappingAdd(k[ki]).wrappingAdd(w3)
+                ki = ki + 1
                 a = a.wrappingAdd(t3)
                 e = t3.wrappingAdd(bigSigma0(f)).wrappingAdd(maj(f, g, hh))
-                let t4 = d.wrappingAdd(bigSigma1(a)).wrappingAdd(ch(a, b, c)).wrappingAdd(k[kb + 4]).wrappingAdd(w4)
+                let t4 = d.wrappingAdd(bigSigma1(a)).wrappingAdd(ch(a, b, c)).wrappingAdd(k[ki]).wrappingAdd(w4)
+                ki = ki + 1
                 hh = hh.wrappingAdd(t4)
                 d = t4.wrappingAdd(bigSigma0(e)).wrappingAdd(maj(e, f, g))
-                let t5 = c.wrappingAdd(bigSigma1(hh)).wrappingAdd(ch(hh, a, b)).wrappingAdd(k[kb + 5]).wrappingAdd(w5)
+                let t5 = c.wrappingAdd(bigSigma1(hh)).wrappingAdd(ch(hh, a, b)).wrappingAdd(k[ki]).wrappingAdd(w5)
+                ki = ki + 1
                 g = g.wrappingAdd(t5)
                 c = t5.wrappingAdd(bigSigma0(d)).wrappingAdd(maj(d, e, f))
-                let t6 = b.wrappingAdd(bigSigma1(g)).wrappingAdd(ch(g, hh, a)).wrappingAdd(k[kb + 6]).wrappingAdd(w6)
+                let t6 = b.wrappingAdd(bigSigma1(g)).wrappingAdd(ch(g, hh, a)).wrappingAdd(k[ki]).wrappingAdd(w6)
+                ki = ki + 1
                 f = f.wrappingAdd(t6)
                 b = t6.wrappingAdd(bigSigma0(c)).wrappingAdd(maj(c, d, e))
-                let t7 = a.wrappingAdd(bigSigma1(f)).wrappingAdd(ch(f, g, hh)).wrappingAdd(k[kb + 7]).wrappingAdd(w7)
+                let t7 = a.wrappingAdd(bigSigma1(f)).wrappingAdd(ch(f, g, hh)).wrappingAdd(k[ki]).wrappingAdd(w7)
+                ki = ki + 1
                 e = e.wrappingAdd(t7)
                 a = t7.wrappingAdd(bigSigma0(b)).wrappingAdd(maj(b, c, d))
-                let t8 = hh.wrappingAdd(bigSigma1(e)).wrappingAdd(ch(e, f, g)).wrappingAdd(k[kb + 8]).wrappingAdd(w8)
-                d = d.wrappingAdd(t8)
-                hh = t8.wrappingAdd(bigSigma0(a)).wrappingAdd(maj(a, b, c))
-                let t9 = g.wrappingAdd(bigSigma1(d)).wrappingAdd(ch(d, e, f)).wrappingAdd(k[kb + 9]).wrappingAdd(w9)
-                c = c.wrappingAdd(t9)
-                g = t9.wrappingAdd(bigSigma0(hh)).wrappingAdd(maj(hh, a, b))
-                let t10 = f.wrappingAdd(bigSigma1(c)).wrappingAdd(ch(c, d, e)).wrappingAdd(k[kb + 10]).wrappingAdd(w10)
-                b = b.wrappingAdd(t10)
-                f = t10.wrappingAdd(bigSigma0(g)).wrappingAdd(maj(g, hh, a))
-                let t11 = e.wrappingAdd(bigSigma1(b)).wrappingAdd(ch(b, c, d)).wrappingAdd(k[kb + 11]).wrappingAdd(w11)
-                a = a.wrappingAdd(t11)
-                e = t11.wrappingAdd(bigSigma0(f)).wrappingAdd(maj(f, g, hh))
-                let t12 = d.wrappingAdd(bigSigma1(a)).wrappingAdd(ch(a, b, c)).wrappingAdd(k[kb + 12]).wrappingAdd(w12)
-                hh = hh.wrappingAdd(t12)
-                d = t12.wrappingAdd(bigSigma0(e)).wrappingAdd(maj(e, f, g))
-                let t13 = c.wrappingAdd(bigSigma1(hh)).wrappingAdd(ch(hh, a, b)).wrappingAdd(k[kb + 13]).wrappingAdd(w13)
-                g = g.wrappingAdd(t13)
-                c = t13.wrappingAdd(bigSigma0(d)).wrappingAdd(maj(d, e, f))
-                let t14 = b.wrappingAdd(bigSigma1(g)).wrappingAdd(ch(g, hh, a)).wrappingAdd(k[kb + 14]).wrappingAdd(w14)
-                f = f.wrappingAdd(t14)
-                b = t14.wrappingAdd(bigSigma0(c)).wrappingAdd(maj(c, d, e))
-                let t15 = a.wrappingAdd(bigSigma1(f)).wrappingAdd(ch(f, g, hh)).wrappingAdd(k[kb + 15]).wrappingAdd(w15)
-                e = e.wrappingAdd(t15)
-                a = t15.wrappingAdd(bigSigma0(b)).wrappingAdd(maj(b, c, d))
+                // The next eight schedule words, then the window moves up by eight.
+                if t < 7 {
+                    let x0 = w0.wrappingAdd(smallSigma0(w1)).wrappingAdd(w9).wrappingAdd(smallSigma1(w14))
+                    let x1 = w1.wrappingAdd(smallSigma0(w2)).wrappingAdd(w10).wrappingAdd(smallSigma1(w15))
+                    let x2 = w2.wrappingAdd(smallSigma0(w3)).wrappingAdd(w11).wrappingAdd(smallSigma1(x0))
+                    let x3 = w3.wrappingAdd(smallSigma0(w4)).wrappingAdd(w12).wrappingAdd(smallSigma1(x1))
+                    let x4 = w4.wrappingAdd(smallSigma0(w5)).wrappingAdd(w13).wrappingAdd(smallSigma1(x2))
+                    let x5 = w5.wrappingAdd(smallSigma0(w6)).wrappingAdd(w14).wrappingAdd(smallSigma1(x3))
+                    let x6 = w6.wrappingAdd(smallSigma0(w7)).wrappingAdd(w15).wrappingAdd(smallSigma1(x4))
+                    let x7 = w7.wrappingAdd(smallSigma0(w8)).wrappingAdd(x0).wrappingAdd(smallSigma1(x5))
+                    w0 = w8
+                    w1 = w9
+                    w2 = w10
+                    w3 = w11
+                    w4 = w12
+                    w5 = w13
+                    w6 = w14
+                    w7 = w15
+                    w8 = x0
+                    w9 = x1
+                    w10 = x2
+                    w11 = x3
+                    w12 = x4
+                    w13 = x5
+                    w14 = x6
+                    w15 = x7
+                }
                 t = t + 1
             }
             s0 = s0.wrappingAdd(a)

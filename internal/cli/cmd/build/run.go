@@ -34,6 +34,7 @@ func run(io session.IO, opts options) error {
 
 func runModule(io session.IO, opts options) error {
 	s := opts.session
+	s.SizeMin = opts.shape.sizeMin
 	pol := s.Policy()
 	m, err := s.Load(opts.root, false, io.Err)
 	if err != nil {

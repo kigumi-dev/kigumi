@@ -16,7 +16,7 @@ import (
 
 const sha256Export = "import sha256 from std/crypto/sha256\n\nexport(C) {\n    pub fn digestLen() -> usize {\n        sha256.sum(b\"abc\").len()\n    }\n}\n"
 
-func sha256IR(t *testing.T, triple, sys string) string {
+func sha256IR(t *testing.T, triple, sys string, sizeMin ...bool) string {
 	t.Helper()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"shatarget\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
@@ -26,7 +26,7 @@ func sha256IR(t *testing.T, triple, sys string) string {
 		t.Fatal(err)
 	}
 	std, _ := filepath.Abs("../../../std")
-	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target, SizeMin: len(sizeMin) > 0 && sizeMin[0]})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,5 +84,18 @@ func TestSha256SelectsTheInstructionPathWhereTheCPUHasIt(t *testing.T) {
 	}
 	if got := strings.TrimSpace(string(out)); got != strconv.FormatBool(want) {
 		t.Fatalf("hardwareAccelerated printed %q, /proc/cpuinfo says %v", got, want)
+	}
+}
+
+// --size-min leaves the SHA-NI kernel and the CPU check out; the default build keeps them.
+func TestSha256SizeMinDropsTheInstructionPath(t *testing.T) {
+	t.Parallel()
+	small := sha256IR(t, "x86_64-linux-musl", "", true)
+	if strings.Contains(small, "cpuid") || strings.Contains(small, "sha256rnds2") {
+		t.Fatal("a size-min IR carries a cpuid or sha256rnds2 instruction")
+	}
+	full := sha256IR(t, "x86_64-linux-musl", "")
+	if !strings.Contains(full, "cpuid") || !strings.Contains(full, "sha256rnds2") {
+		t.Fatal("the default IR lost the instruction path")
 	}
 }

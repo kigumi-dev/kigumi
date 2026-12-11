@@ -20,6 +20,8 @@ type Session struct {
 	BlockingExecutor string
 	StackProfile     string
 	StackBudgetKiB   int
+	// SizeMin is set by `build --size-min` so the std files of the small profile are loaded.
+	SizeMin bool
 }
 
 // Read takes the session flags from cmd; a flag cmd does not define reads as its zero value.
