@@ -12,7 +12,7 @@ var arrayCapSources = map[string]string{
     let mut xs = Array.tryWithCapacity[Int](2).unwrap()
     xs.push(1)
     xs.push(2)
-    let r = xs.tryPush(3)
+    let _ = xs.tryPush(3)
     for i in 0..12 {
         xs.push(i)
     }
@@ -23,7 +23,7 @@ var arrayCapSources = map[string]string{
     let mut xs = Array.of(1, 2, 3, 4)
     let v = xs.first().unwrap()
     xs.tryInsertAt(0, v).unwrap()
-    let r = xs.tryPush(v)
+    let _ = xs.tryPush(v)
     for i in 0..12 {
         xs.push(v)
     }
@@ -40,7 +40,7 @@ fn main() {
     k.push(1)
     k.push(2)
     k.push(3)
-    let r = k.tryPush(4)
+    let _ = k.tryPush(4)
     for i in 0..12 {
         k.push(i)
     }
@@ -54,7 +54,7 @@ fn main() {
 fn main() {
     let a = Array.of(1, 2, 3)
     let mut k = a.tryMap(big).unwrap()
-    let r = k.tryPush(true)
+    let _ = k.tryPush(true)
     for i in 0..12 {
         k.push(false)
     }
@@ -63,7 +63,7 @@ fn main() {
 `,
 	"slice": `fn main() {
     let mut k = Array.of(1, 2, 3, 4).trySlice(1, 3).unwrap().unwrap()
-    let r = k.tryPush(5)
+    let _ = k.tryPush(5)
     for i in 0..12 {
         k.push(i)
     }
@@ -91,7 +91,7 @@ fn main() {
     m.set(1, 10)
     m.set(2, 20)
     let mut es = m.tryEntries().unwrap()
-    let r = es.tryReserve(1)
+    let _ = es.tryReserve(1)
     print "ok"
 }
 `,
@@ -114,7 +114,7 @@ fn main() {
 fn main() {
     let a = Array.of(Cell { n: 1 }, Cell { n: 2 })
     let mut b = a.trySlice(0, 2).unwrap().unwrap()
-    let r = b.tryPush(Cell { n: 3 })
+    let _ = b.tryPush(Cell { n: 3 })
     for i in 0..12 {
         b.push(Cell { n: 3 })
     }
@@ -128,7 +128,7 @@ fn main() {
 fn main() {
     let a = Array.of(Cell { n: 1 }, Cell { n: 2 })
     let mut b = a.tryClone().unwrap()
-    let r = b.tryPush(Cell { n: 3 })
+    let _ = b.tryPush(Cell { n: 3 })
     for i in 0..12 {
         b.push(Cell { n: 3 })
     }
@@ -146,7 +146,7 @@ fn big(c: &Cell) -> Bool {
 fn main() {
     let a = Array.of(Cell { n: 1 }, Cell { n: 2 }, Cell { n: 3 })
     let mut k = a.tryFilter(big).unwrap()
-    let r = k.tryPush(Cell { n: 4 })
+    let _ = k.tryPush(Cell { n: 4 })
     for i in 0..12 {
         k.push(Cell { n: 5 })
     }
@@ -164,14 +164,14 @@ fn main() {
     m.set(1, Cell { n: 1 })
     m.set(2, Cell { n: 2 })
     let mut es = m.tryEntries().unwrap()
-    let r = es.tryReserve(1)
+    let _ = es.tryReserve(1)
     print "ok"
 }
 `,
 	"concat_push": `fn main() {
     let a = Array.of(1, 2, 3)
     let mut k = a.tryConcat(Array.of(4)).unwrap()
-    let r = k.tryPush(1)
+    let _ = k.tryPush(1)
     for i in 0..12 {
         k.push(i)
     }
