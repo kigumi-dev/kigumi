@@ -95,12 +95,20 @@ func (c copier) value(v *obj) (*obj, bool) {
 			return m.copy(v), true
 		}
 		return c.shell(v, 2, func() *obj { return mkVariant(v.ent, v.fields) }, func(int) bool { return false })
+	case kFixed:
+		if v.isPacked() {
+			if m.ticks(2) {
+				return nil, false
+			}
+			return m.copyPacked(v), true
+		}
+		fallthrough
 	case kArray:
 		n := 1
 		if len(v.fields) > 0 {
 			n = 2
 		}
-		out, ok := c.shell(v, n, func() *obj { return mkArray(v.fields) }, func(int) bool { return false })
+		out, ok := c.shell(v, n, func() *obj { return mkArrayLike(v, v.fields) }, func(int) bool { return false })
 		if ok && c.try {
 			out.i = int64(len(out.fields))
 		}

@@ -112,3 +112,13 @@ func (c *borrowCheck) namedSharedRef(l midir.LocalID) bool {
 	t := c.f.Locals[l].Type
 	return c.f.Locals[l].Ent != 0 && c.p.R.Types.Kind(t) == sem.KRef && !c.p.R.Types.RefMut(t)
 }
+
+func (c *borrowCheck) checkFixedBuiltin(in midir.Inst) {
+	if in.Str != "fixed.fill" {
+		return
+	}
+	lit, ok := c.literalText(in.Node)
+	if a := in.Args[0]; ok && (c.unownedRef(a) || c.namedSharedRef(a)) {
+		c.reportCode(in.Node, a, "borrow-in-element", "the repeated value", lit)
+	}
+}

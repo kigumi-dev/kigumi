@@ -6,6 +6,60 @@ import (
 )
 
 var tickParitySources = map[string]string{
+	"fixed_of_boxed": `fn main() {
+    let s = "ab"
+    eprint "go"
+    let xs = [s, "cd", "ef"]
+    print "ok ${xs.len()}"
+}
+`,
+	"fixed_fill_boxed": `fn main() {
+    let s = "ab"
+    eprint "go"
+    let xs = [s; 5]
+    print "ok ${xs.len()}"
+}
+`,
+	"fixed_generate": `import array from std/array
+fn main() {
+    eprint "go"
+    let xs = array.generate[String, 4]((i: usize) => "g")
+    print "ok ${xs.len()}"
+}
+`,
+	"fixed_from_array": `import array from std/array
+fn main() {
+    let src = Array.of("a", "b", "c")
+    eprint "go"
+    let xs = array.fromArray[String, 3](&src).unwrap()
+    print "ok ${xs.len()}"
+}
+`,
+	"fixed_from_array_move": `import array from std/array
+fn main() {
+    let src = Array.of("a", "b", "c")
+    eprint "go"
+    let xs = array.fromArrayMove[String, 3](src).unwrap()
+    print "ok ${xs.len()}"
+}
+`,
+	"fixed_bytes_to_bytes": `import array from std/array
+fn main() {
+    let xs: [u8; 6] = [1, 2, 3, 4, 5, 6]
+    eprint "go"
+    let b = array.toBytes(xs)
+    print "ok ${b.len()}"
+}
+`,
+	"fixed_bytes_round_trip": `import array from std/array
+fn main() {
+    let xs: [u8; 6] = [1, 2, 3, 4, 5, 6]
+    eprint "go"
+    let raw = array.toBytes(xs)
+    let ys = raw.toFixed[6]().unwrap()
+    print "ok ${ys.len()}"
+}
+`,
 	"share_copy_fill": `type Text = { s String }
 fn text(s: String) -> Text { Text { s: s } }
 fn main() {

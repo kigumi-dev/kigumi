@@ -32,7 +32,10 @@ func approxSize(v *obj) int64 {
 	switch v.k {
 	case kStr, kBytes:
 		return int64(len(v.str())) + objOverhead
-	case kArray:
+	case kArray, kFixed:
+		if v.isPacked() {
+			return int64(len(v.fixed().raw))*8 + objOverhead
+		}
 		// An array slot always holds one pointer; a scalar element also holds
 		// the object that pointer names, charged per slot even when the VM
 		// interns it. Aggregate elements charge their own object instead.
@@ -60,8 +63,6 @@ func approxSize(v *obj) int64 {
 			}
 		}
 		return n
-	case kRawArray:
-		return int64(len(v.rawArr().raw))*8 + objOverhead
 	case kCell, kBox, kOpaque:
 		return objOverhead
 	}

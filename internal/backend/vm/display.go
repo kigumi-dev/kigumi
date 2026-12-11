@@ -68,7 +68,7 @@ func (m *Machine) displayIntoCanon(sb *strings.Builder, v *obj, canon bool) {
 		}
 	case kRecord:
 		m.displayRecord(sb, v, canon)
-	case kArray:
+	case kArray, kFixed:
 		sb.WriteString("[")
 		for i, e := range v.fields {
 			if i > 0 {

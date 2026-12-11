@@ -94,12 +94,13 @@ func (m *Machine) freeAt(v *obj, d int) {
 		for _, p := range v.fields {
 			fault = m.releaseChildAt(p, fault, d)
 		}
-	case kArray:
+	case kArray, kFixed:
 		for i := len(v.fields) - 1; i >= 0; i-- {
 			fault = m.releaseChildAt(v.fields[i], fault, d)
 		}
-	case kRawArray:
-		v.rawArr().raw = nil
+		if v.k == kFixed {
+			v.fixed().raw = nil
+		}
 	case kBox, kCell:
 		if v.k != kCell || !v.b {
 			fault = m.releaseChildAt(v.inner, fault, d)
@@ -147,15 +148,18 @@ func (m *Machine) copy(v *obj) *obj {
 		}
 		m.chargeMemory(c)
 		return m.inheritLabel(v, c)
+	case kFixed:
+		if v.isPacked() {
+			return m.copyPacked(v)
+		}
+		fallthrough
 	case kArray:
-		c := mkArray(v.fields)
+		c := mkArrayLike(v, v.fields)
 		for i := range c.fields {
 			c.fields[i] = m.copy(c.fields[i])
 		}
 		m.chargeMemory(c)
 		return m.inheritLabel(v, c)
-	case kRawArray:
-		return m.copyRaw(v)
 	case kBox:
 		c := newObj(kBox)
 		c.i, c.inner = v.i, m.copy(v.inner)
@@ -171,7 +175,7 @@ func (m *Machine) writableInside(v *obj) bool {
 		return false
 	}
 	switch v.k {
-	case kArray, kRawArray, kBox:
+	case kArray, kFixed, kBox:
 		return true
 	case kRecord:
 		if m.r.RecordWritable(v.ent) {

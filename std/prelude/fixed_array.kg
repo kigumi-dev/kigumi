@@ -2,18 +2,11 @@
 /// when i is out of range; Copy, Eq and Hash follow T.
 pub type [T; const N: usize]
 
-/// a's elements reinterpreted as N of them; the caller has checked a.len() == N.
-pub(module) pure fn [].adopt[T, const N: usize](a: Array[T]) -> [T; N]
-
 /// N copies of value: what `[value; N]` builds.
-pure fn [].filled[T: Copy, const N: usize](value: T) -> [T; N] {
-    [T; N].adopt(Array.fill(value, N))
-}
+pure fn [].filled[T: Copy, const N: usize](value: T) -> [T; N]
 
 /// The items in order: what `[a, b, c]` builds, N being the item count.
-pure fn [].of[T, const N: usize](items: ...T) -> [T; N] {
-    [T; N].adopt(items)
-}
+pure fn [].of[T, const N: usize](items: ...T) -> [T; N]
 
 /// A type whose zero value is known statically, so `array.zeroed` can build a zero of an erased T.
 pub interface Zero {
@@ -146,15 +139,4 @@ pub pure fn [T: Copy; N].toArray(self) -> Array[T] {
 
 /// N bytes read out of a Bytes value, or None when its length is not N.
 /// On Bytes because a receiver binder cannot fix T to `u8` on `[T; N]`.
-pub pure fn Bytes.toFixed[const N: usize](self) -> [u8; N]? {
-    if self.len() != N {
-        return None
-    }
-    let mut items = Array.empty[u8]()
-    let mut i: usize = 0
-    for i < N {
-        items.push(self.get(i) || 0)
-        i = i + 1
-    }
-    Some([u8; N].adopt(items))
-}
+pub pure fn Bytes.toFixed[const N: usize](self) -> [u8; N]?

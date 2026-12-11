@@ -68,7 +68,6 @@ fn rejected() {
     let d: [Int; 2] = [1, 2, 3] //~ ERROR expected `[Int; 2]`, found `[Int; 3]`
     let e = [Handle { id: 1 }; 2] //~ ERROR `Handle` does not satisfy `Copy`: it is move-only
     let f = [u8; 4].len() //~ ERROR `len` is a method
-    let g = [u8; 4].adopt(Array.of(1, 2, 3, 4)) //~ ERROR `adopt` is not visible here
     let h = [u8; 4].filled(0) //~ ERROR `filled` is not visible here
     let i: Array[Int] = [] //~ ERROR expected `Array[Int]`, but an array literal is a fixed-size `[T; N]`
     let j: Array[u8] = [1, 2] //~ ERROR expected `Array[u8]`, but an array literal is a fixed-size `[T; N]`
@@ -116,50 +115,43 @@ error[E512]: `len` is a method
    |             ^^^^^^^^^^^
    = help: call it on a value: `v.len()`
 
-error[E115]: `adopt` is not visible here (pub(module) of package `std/prelude`)
+error[E115]: `filled` is not visible here (private of package `std/prelude`)
   --> app/t/t.kg:70:13
    |
-70 |     let g = [u8; 4].adopt(Array.of(1, 2, 3, 4)) //~ ERROR `adopt` is not visible here
-   |             ^^^^^^^^^^^^^
-   = help: build the array with `[value; N]` or `[a, b, c]`, or with the functions of std/array
-
-error[E115]: `filled` is not visible here (private of package `std/prelude`)
-  --> app/t/t.kg:71:13
-   |
-71 |     let h = [u8; 4].filled(0) //~ ERROR `filled` is not visible here
+70 |     let h = [u8; 4].filled(0) //~ ERROR `filled` is not visible here
    |             ^^^^^^^^^^^^^^
    = help: build the array with `[value; N]` or `[a, b, c]`, or with the functions of std/array
 
 error[E2325]: expected `Array[Int]`, but an array literal is a fixed-size `[T; N]`, not an `Array`
-  --> app/t/t.kg:72:25
+  --> app/t/t.kg:71:25
    |
-72 |     let i: Array[Int] = [] //~ ERROR expected `Array[Int]`, but an array literal is a fixed-size `[T; N]`
+71 |     let i: Array[Int] = [] //~ ERROR expected `Array[Int]`, but an array literal is a fixed-size `[T; N]`
    |                         ^
    = help: build an `Array` with `Array.of(a, b, c)`, or `Array.empty()` for none
 
 error[E2325]: expected `Array[u8]`, but an array literal is a fixed-size `[T; N]`, not an `Array`
-  --> app/t/t.kg:73:24
+  --> app/t/t.kg:72:24
    |
-73 |     let j: Array[u8] = [1, 2] //~ ERROR expected `Array[u8]`, but an array literal is a fixed-size `[T; N]`
+72 |     let j: Array[u8] = [1, 2] //~ ERROR expected `Array[u8]`, but an array literal is a fixed-size `[T; N]`
    |                        ^^^^^
    = help: build an `Array` with `Array.of(a, b, c)`, or `Array.empty()` for none
 
 error[E123]: `[u8; 4]` is a type, not a value
-  --> app/t/t.kg:74:13
+  --> app/t/t.kg:73:13
    |
-74 |     let k = [u8; 4][0] //~ ERROR `[u8; 4]` is a type, not a value
+73 |     let k = [u8; 4][0] //~ ERROR `[u8; 4]` is a type, not a value
    |             ^^^^^^^^^
 
 error[E123]: `[u8; 4]` is a type, not a value
-  --> app/t/t.kg:75:13
+  --> app/t/t.kg:74:13
    |
-75 |     let o = [u8; 4](1) //~ ERROR `[u8; 4]` is a type, not a value
+74 |     let o = [u8; 4](1) //~ ERROR `[u8; 4]` is a type, not a value
    |             ^^^^^^
 
 error[E500]: `[Int; 2]` is not callable
-  --> app/t/t.kg:77:13
+  --> app/t/t.kg:76:13
    |
-77 |     let q = p [0] //~ ERROR `[Int; 2]` is not callable
+76 |     let q = p [0] //~ ERROR `[Int; 2]` is not callable
    |             ^^^^
    = help: an index takes no space: did you mean `p[0]`?
 

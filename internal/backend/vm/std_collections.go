@@ -10,8 +10,6 @@ func (m *Machine) collection(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		return newArray(key, 0, nil)
 	case "array.Array.of":
 		return retain(a0)
-	case "prelude.FixedArray.adopt":
-		return m.compact(a0)
 	case "array.Array.push":
 		if !m.growFor(key, a0, nil) {
 			m.abort("out of memory")

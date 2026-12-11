@@ -77,7 +77,7 @@ func (m *Machine) openFree(v *obj, partial bool) freeFrame {
 		fr.fields, fr.i, fr.step, fr.borrow = v.fields, len(v.fields)-1, -1, true
 	case kVariant:
 		fr.fields = v.fields
-	case kArray:
+	case kArray, kFixed:
 		fr.fields, fr.i, fr.step = v.fields, len(v.fields)-1, -1
 	case kBox, kCell:
 		if v.k != kCell || !v.b {

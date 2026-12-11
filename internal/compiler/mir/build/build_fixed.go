@@ -24,7 +24,12 @@ func (b *builder) fixedInline(e *hir.Expr) (midir.LocalID, bool) {
 		return b.fixedSet(e)
 	case "prelude.FixedArray.withMut":
 		return b.fixedWithMut(e)
-	case "prelude.FixedArray.filled", "array.filled":
+	case "prelude.FixedArray.filled":
+		if !b.r.FixedInline(e.Ent, e.Type) {
+			return b.fixedBoxedFill(e), true
+		}
+		return b.fixedFill(e, false)
+	case "array.filled":
 		return b.fixedFill(e, false)
 	case "array.zeroed":
 		return b.fixedFill(e, true)
@@ -67,13 +72,16 @@ func (b *builder) fixedFill(e *hir.Expr, zero bool) (midir.LocalID, bool) {
 	return b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "fixed.fill", Args: []midir.LocalID{v, b.usize(n, e)}, Node: e.Node}), true
 }
 
-// fixedOf builds `[a, b, c]` in the direct storage: the items in source order, a fill with the first,
-// then each later item stored at its index.
+func (b *builder) fixedBoxedFill(e *hir.Expr) midir.LocalID {
+	args := append(b.args(e, e.Args, e.EvalOrder, true, true, e.Ent), b.constArgs(e.ConstArgs, e.Node)...)
+	return b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "fixed.fill", Args: args, Node: e.Node})
+}
+
 func (b *builder) fixedOf(e *hir.Expr) (midir.LocalID, bool) {
-	if !b.r.FixedInline(e.Ent, e.Type) || len(e.Args) == 0 {
-		return 0, false
-	}
 	items := b.evalArgs(0, len(e.Args), e.EvalOrder, func(i int) midir.LocalID { return b.argValue(e.Args[i], i, e.Ent, true, true) })
+	if !b.r.FixedInline(e.Ent, e.Type) || len(e.Args) == 0 {
+		return b.emit(midir.Inst{Op: midir.OpArray, Dst: b.temp(e.Type), Args: items, Node: e.Node}), true
+	}
 	fa := b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(e.Type), Str: "fixed.fill", Args: []midir.LocalID{items[0], b.usize(int64(len(items)), e)}, Node: e.Node})
 	for i, v := range items[1:] {
 		b.emit(midir.Inst{Op: midir.OpSetIndex, Args: []midir.LocalID{fa, b.usize(int64(i+1), e), v}, Node: e.Node, NoTrap: true})

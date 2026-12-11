@@ -3,7 +3,7 @@ package vm
 // deref follows cells, as every runtime entry point does.
 func deref(v *obj) *obj {
 	for v != nil && v.k >= kCell {
-		if v.k == kRawArray {
+		if v.k == kFixed {
 			v.expand()
 			break
 		}

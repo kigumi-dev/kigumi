@@ -42,6 +42,7 @@ var tryPlans = map[string]tryPlan{
 	"mem.copyInitialized":          {copy: copyValue},
 	"error.as":                     {copy: copySome},
 	"fixed.fill":                   {copy: copyElements},
+	"array.fromArray":              {copy: copyValue},
 }
 
 // directTry holds the ops whose registry entry has a direct result form: a call site that takes the payload bare skips the wrap.

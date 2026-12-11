@@ -50,6 +50,8 @@ func (c *borrowCheck) checkCapture(in midir.Inst) {
 			return
 		}
 		c.checkElementBorrows(in)
+	case midir.OpBuiltin:
+		c.checkFixedBuiltin(in)
 	case midir.OpCall, midir.OpCallValue, midir.OpFutureNew:
 		c.checkCallCapture(in)
 		if in.Op != midir.OpFutureNew {

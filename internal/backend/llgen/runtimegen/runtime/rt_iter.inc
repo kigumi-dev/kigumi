@@ -45,7 +45,7 @@ static val take_or_retain(val* slot) {
     return v;
 }
 static val fixed_fill(val v, int64_t n) {
-    val a = rt_array(0, NULL);
+    val a = array_reserved(n);
     for (int64_t i = 0; i < n; i++) rt_push(a, rt_copy(v));
     return a;
 }

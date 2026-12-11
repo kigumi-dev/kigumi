@@ -202,6 +202,15 @@ void rt_push(val a, val x) {
     if (!try_grow(a, 1)) rt_panic("out of memory");
     a->u.arr.items[a->u.arr.len++] = x;
 }
+// An array whose whole store of n slots is allocated at once, so an unsatisfiable n fails before anything is filled.
+static val array_reserved(int64_t n) {
+    val a = rt_array(0, NULL);
+    if (n < 0 || !try_grow(a, (uint64_t)n)) {
+        rt_release(a);
+        rt_panic("out of memory");
+    }
+    return a;
+}
 void rt_array_push(val a, val x) {
     rt_push(a, x);
 }

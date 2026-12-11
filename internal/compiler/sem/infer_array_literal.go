@@ -26,6 +26,7 @@ func (c *checker) arrayLiteral(n, ctor syntax.NodeID, args []syntax.NodeID, want
 	name, count := "of", TypeID(0)
 	if lenNode := c.t.View(ctor).AsArrayCtor().Len(); lenNode.Valid() {
 		name, count = "filled", c.r.resolveExprGenericArg(c.f, c.scope, lenNode.ID(), entAt(params, 1))
+		c.r.checkArrayLen(c.f, lenNode.ID(), count)
 	} else {
 		count = c.r.Types.ConstVal(int64(len(args)), TyUsize)
 		if i, ok := c.vars.index(elem); ok && len(args) == 0 {
@@ -42,7 +43,7 @@ func (c *checker) arrayLiteral(n, ctor syntax.NodeID, args []syntax.NodeID, want
 }
 
 // arrayTypeHead reads `[T; N]` before `.` as the array type when T names a type, as in
-// `[T; N].adopt(items)`; with a value in T it stays the repeat literal.
+// `[T; N].len`; with a value in T it stays the repeat literal.
 func (c *checker) arrayTypeHead(n syntax.NodeID) (headRef, bool) {
 	elem, _, ok := arrayTypeParts(c.t, n)
 	if !ok || !c.namesType(elem) {

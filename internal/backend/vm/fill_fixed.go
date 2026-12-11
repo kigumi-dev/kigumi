@@ -1,22 +1,18 @@
 package vm
 
 func (m *Machine) fillFixed(key string, value *obj, n int64) *obj {
-	inline := m.inlineResultCopy(key)
-	if !inline && m.birthRefused(key, 0) {
-		m.abort("out of memory")
-	}
-	out := newArray(key, 0, nil)
-	done := false
-	defer m.releaseProducedOnPanic(len(m.frames), &done, func() []*obj { return []*obj{out} })
-	for range n {
-		item := m.copiedResult(key, value)
-		if !inline && !m.growFor(key, out, nil) {
-			m.release(item)
-			m.abort("out of memory")
+	if m.inlineResultCopy(key) {
+		out := newFixed(key, 0, nil)
+		for range n {
+			out.fields = append(out.fields, m.copiedResult(key, value))
 		}
-		out.fields = append(out.fields, item)
+		m.chargeMemory(out)
+		return out
 	}
-	m.chargeMemory(out)
-	done = true
-	return out
+	b := m.startReserved(key, n)
+	defer b.release()
+	for range n {
+		b.add(m.copiedResult(key, value))
+	}
+	return m.pack(b.finish())
 }

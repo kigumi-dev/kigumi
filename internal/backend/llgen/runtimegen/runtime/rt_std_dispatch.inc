@@ -393,6 +393,53 @@ val rt_std_id(int op, int n, val* a) {
         return rt_some(x);
     }
 #endif
+#if defined(KIGUMI_OP_FIXED_GENERATE)
+    case OP_FIXED_GENERATE: {
+        val out = array_reserved(a1->u.i);
+        UNWIND_PUSH(u, unwind_release_out, NULL, out, 0);
+        for (int64_t i = 0; i < a1->u.i; i++) {
+            val arg[1] = {rt_int(i, 64)};
+            val item = rt_callv_lent(a0, 1, arg);
+            rt_release(arg[0]);
+            rt_push(out, item);
+        }
+        UNWIND_POP(u);
+        return out;
+    }
+#endif
+#if defined(KIGUMI_OP_FIXED_FROM_ARRAY)
+    case OP_FIXED_FROM_ARRAY: {
+        if (a0->u.arr.len != a1->u.i) return rt_none();
+        val out = rt_array(0, NULL);
+        for (int64_t i = 0; i < a0->u.arr.len; i++) rt_push(out, rt_copy(a0->u.arr.items[i]));
+        return rt_some(out);
+    }
+#endif
+#if defined(KIGUMI_OP_FIXED_FROM_ARRAY_MOVE)
+    case OP_FIXED_FROM_ARRAY_MOVE: {
+        if (a0->u.arr.len != a1->u.i) return rt_none();
+        return rt_some(rt_retain(a0));
+    }
+#endif
+#if defined(KIGUMI_OP_FIXED_TO_BYTES)
+    case OP_FIXED_TO_BYTES: {
+        int64_t n2 = a0->u.arr.len;
+        char* d = kg_malloc_n(n2);
+        if (!d) rt_panic("out of memory");
+        for (int64_t i = 0; i < n2; i++) d[i] = (char)rt_deref(a0->u.arr.items[i])->u.i;
+        val v = bytes_val(d, n2);
+        free(d);
+        return v;
+    }
+#endif
+#if defined(KIGUMI_OP_BYTES_TO_FIXED)
+    case OP_BYTES_TO_FIXED: {
+        if (a0->u.s.len != a1->u.i) return rt_none();
+        val out = rt_array(0, NULL);
+        for (int64_t i = 0; i < a0->u.s.len; i++) rt_push(out, rt_int((unsigned char)a0->u.s.data[i], 8));
+        return rt_some(out);
+    }
+#endif
     // text
 #if defined(KIGUMI_OP_TEXT_PARSE_FLOAT)
     case OP_TEXT_PARSE_FLOAT: {

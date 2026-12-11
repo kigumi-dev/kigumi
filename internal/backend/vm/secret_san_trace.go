@@ -88,14 +88,17 @@ func traceSizeAt(v *obj, depth int) int64 {
 	switch v.k {
 	case kStr, kBytes:
 		return int64(len(v.str()))
+	case kFixed:
+		if v.fixed().packed.Load() {
+			return int64(len(v.fixed().raw)) * 8
+		}
+		fallthrough
 	case kArray, kRecord, kVariant, kClosure:
 		n := int64(8 * len(v.fields))
 		for _, f := range v.fields {
 			n += traceSizeAt(f, depth+1)
 		}
 		return n
-	case kRawArray:
-		return int64(len(v.rawArr().raw)) * 8
 	case kCell, kBox:
 		return 8 + traceSizeAt(v.inner, depth+1)
 	case kOpaque:
@@ -136,8 +139,8 @@ func kindName(k kind) string {
 		return "opaque"
 	case kCell:
 		return "cell"
-	case kRawArray:
-		return "raw-array"
+	case kFixed:
+		return "fixed"
 	}
 	return "value"
 }

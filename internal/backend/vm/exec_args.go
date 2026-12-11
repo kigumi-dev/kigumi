@@ -107,7 +107,11 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		return
 	case midir.OpArray:
 		m.aggTicks(f, in, args, min(2, 1+len(args)))
-		res = mkArray(args)
+		if m.r.IsFixedArray(f.Locals[in.Dst].Type) {
+			res = m.pack(mkFixed(args))
+		} else {
+			res = mkArray(args)
+		}
 		m.chargeMemory(res)
 		if m.opts.SecretSan {
 			res = m.withTaint(res, m.joinTaint(args))

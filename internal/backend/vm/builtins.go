@@ -84,9 +84,10 @@ func (m *Machine) builtin(name string, args []*obj) *obj {
 	case "iter.len":
 		it := derefRaw(args[0])
 		switch it.k {
-		case kRawArray:
-			return mkInt(int64(len(it.rawArr().raw)), 64)
-		case kArray:
+		case kFixed, kArray:
+			if it.isPacked() {
+				return mkInt(int64(len(it.fixed().raw)), 64)
+			}
 			return mkInt(int64(len(it.fields)), 64)
 		case kBytes, kStr:
 			return mkInt(int64(len(it.str())), 64)
@@ -110,12 +111,13 @@ func (m *Machine) builtin(name string, args []*obj) *obj {
 	case "iter.at", "iter.at_ref", "iter.at_move":
 		it, i := derefRaw(args[0]), deref(args[1]).i
 		switch it.k {
-		case kRawArray:
-			if name == "iter.at_ref" {
-				return it.rawArr().borrowed(i)
+		case kFixed, kArray:
+			if it.isPacked() {
+				if name == "iter.at_ref" {
+					return it.fixed().borrowed(i)
+				}
+				return it.fixed().at(i)
 			}
-			return it.rawArr().at(i)
-		case kArray:
 			switch name {
 			case "iter.at_ref":
 				// Borrowed bindings never release their elements, so retaining would leak.

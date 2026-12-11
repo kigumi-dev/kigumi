@@ -6,9 +6,9 @@ func eraseCompact(key string, a []*obj) bool {
 		return false
 	}
 	base := derefRaw(a[0])
-	if base == nil || base.k != kRawArray {
+	if base == nil || base.k != kFixed || !base.fixed().packed.Load() {
 		return false
 	}
-	clear(base.rawArr().raw)
+	clear(base.fixed().raw)
 	return true
 }

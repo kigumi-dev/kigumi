@@ -12,11 +12,11 @@ func (m *Machine) index(base, idx *obj) *obj {
 
 func (m *Machine) indexCore(base, idx *obj) *obj {
 	base, idx = derefRaw(base), deref(idx)
-	if base.k == kRawArray {
+	if base.isPacked() {
 		if idx.k == kRecord {
 			base = deref(base)
 		} else {
-			r := base.rawArr()
+			r := base.fixed()
 			if idx.i < 0 || idx.i >= int64(len(r.raw)) {
 				m.abortIndex(idx.i, int64(len(r.raw)))
 			}
@@ -57,7 +57,7 @@ func (m *Machine) indexCore(base, idx *obj) *obj {
 		}
 		return mkInt(int64(base.str()[i]), 8)
 	}
-	if base.k != kArray || i < 0 || i >= int64(len(base.fields)) {
+	if !base.isItems() || i < 0 || i >= int64(len(base.fields)) {
 		m.abortIndex(i, int64(len(base.fields)))
 	}
 	return retain(base.fields[i])
@@ -77,8 +77,8 @@ func (m *Machine) setIndex(base, idx, v *obj) *obj {
 func (m *Machine) setIndexCore(base, idx, v *obj) *obj {
 	base = derefRaw(base)
 	i := deref(idx).i
-	if base.k == kRawArray {
-		r := base.rawArr()
+	if base.isPacked() {
+		r := base.fixed()
 		if i < 0 || i >= int64(len(r.raw)) {
 			m.abortIndex(i, int64(len(r.raw)))
 		}
@@ -93,7 +93,7 @@ func (m *Machine) setIndexCore(base, idx, v *obj) *obj {
 		m.release(old)
 		return prev
 	}
-	if base.k != kArray || i < 0 || i >= int64(len(base.fields)) {
+	if !base.isItems() || i < 0 || i >= int64(len(base.fields)) {
 		m.abortIndex(i, int64(len(base.fields)))
 	}
 	old := base.fields[i]

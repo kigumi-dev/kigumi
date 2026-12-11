@@ -25,7 +25,7 @@ op 13 BYTES_TRY_FROM_ARRAY primitive cap=- c=rt_std_dispatch.inc:prelude guard=-
 op 14 BYTES_CONCAT retired
 op 15 BYTES_TRY_CONCAT primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:prelude keys=prelude.Bytes.tryConcat
 op 16 ARRAY_EMPTY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.empty
-op 17 ARRAY_OF primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.of,prelude.FixedArray.adopt
+op 17 ARRAY_OF primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.of
 op 18 ARRAY_PUSH primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.push
 op 19 ARRAY_GROW_BY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.growBy
 op 20 ARRAY_LEN primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.len
@@ -217,3 +217,8 @@ op 205 MUTEX_WITH_LOCK primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std
 op 206 TASK_WAIT_ANY provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.waitAny
 op 207 MUTEX_HELD_HERE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.isHeldByCurrentThread
 op 208 ARRAY_PUSH_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=prelude.Bytes.pushTo
+op 209 FIXED_GENERATE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.generate
+op 210 FIXED_FROM_ARRAY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.fromArray
+op 211 FIXED_FROM_ARRAY_MOVE primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=array.fromArrayMove
+op 212 FIXED_TO_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=array.toBytes
+op 213 BYTES_TO_FIXED primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:arrayCapRules keys=prelude.Bytes.toFixed

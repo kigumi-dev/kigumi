@@ -147,7 +147,7 @@ func callsPlannedCopy(node ast.Node, funcs map[string]*ast.FuncDecl, seen map[st
 		name := sel.Sel.Name
 		if name == "copiedResult" {
 			found = true
-		} else if fn := funcs[name]; (name == "tryFilterItems" || name == "fillFixed") && fn != nil && !seen[name] {
+		} else if fn := funcs[name]; (name == "tryFilterItems" || name == "fillFixed" || name == "copyFixed") && fn != nil && !seen[name] {
 			seen[name] = true
 			found = callsPlannedCopy(fn.Body, funcs, seen)
 		}

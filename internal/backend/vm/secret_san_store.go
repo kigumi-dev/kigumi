@@ -96,7 +96,7 @@ func (m *Machine) deepTaint(args []*obj) shadow {
 		seen[v] = true
 		t = t.merge(m.labelOf(v).whole())
 		switch v.k {
-		case kRecord, kVariant, kArray:
+		case kRecord, kVariant, kArray, kFixed:
 			for _, f := range v.fields {
 				walk(f, depth+1)
 			}

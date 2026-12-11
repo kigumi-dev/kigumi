@@ -1,0 +1,90 @@
+-- src --
+import array from std/array
+import task from std/task
+
+type Handle = resource {
+    pub id Int
+}
+
+fn Handle.drop(move self) {
+    print "drop ${self.id}"
+}
+
+type Tag = { name String, n Int }
+
+fn hold[T, const N: usize](xs: [T; N]) -> usize {
+    xs.len()
+}
+
+fn repeat[const N: usize](v: Int) -> [Int; N] {
+    [v; N]
+}
+
+fn sumAll[const N: usize](xs: &[Int; N]) -> Int {
+    let mut s = 0
+    let mut i: usize = 0
+    for i < N {
+        s = s + xs[i]
+        i = i + 1
+    }
+    s
+}
+
+async fn framed(n: Int) -> Int {
+    let buf = [n; 8]
+    let names = ["a", "b"]
+    await task.yieldNow()
+    buf[3] + (names[1].len().toInt() || 0)
+}
+
+async fn root() -> Int {
+    let t = task.spawn(framed(5))
+    await t
+}
+
+let big = [7; 5000]
+let wide: [u8; 4097] = [1; 4097]
+let strs = ["x", "yy", "zzz"]
+let none: [Int; 0] = []
+let tags = [Tag { name: "p", n: 1 }, Tag { name: "q", n: 2 }]
+let lit = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+print "of ${big.len()} ${big[4999]} ${wide[4096].toInt()} ${strs[2]} ${none.len()} ${tags[1].name} ${lit[9]}"
+print "generic ${hold(strs)} ${hold(lit)} ${repeat[70](3).len()} ${sumAll(&repeat[100](2))}"
+
+let g = array.generate[Int, 100]((i: usize) => (i * 2).toInt() || 0)
+let gs = array.generate[String, 3]((i: usize) => "s${i}")
+let gh = array.generate[Handle, 2]((i: usize) => Handle { id: (i + 20).toInt() || 0 })
+print "generate ${g[99]} ${gs[2]} ${gh.at(1, (h: &Handle) => h.id) || 0}"
+let base = 100
+let cap = array.generate[Int, 3]((i: usize) => base + (i.toInt() || 0))
+print "capture ${cap[2]}"
+
+let src = Array.of(1, 2, 3)
+let copy = array.fromArray[Int, 3](&src).unwrap()
+let miss = array.fromArray[Int, 4](&src)
+print "fromArray ${copy[2]} ${miss is None} ${src.len()}"
+let ms = array.fromArrayMove[String, 2](Array.of("m", "n")).unwrap()
+print "move ${ms[1]}"
+
+let raw = "0123456789".toBytes()
+let back = raw.toFixed[10]().unwrap()
+let wrong = raw.toFixed[9]()
+print "bytes ${back[9].toInt()} ${wrong is None} ${array.toBytes(back).len()}"
+let long = Bytes.zeros(200)
+let l2 = long.toFixed[200]().unwrap()
+print "long ${l2.len()} ${array.toBytes(l2).len()}"
+
+let pool = task.threadPoolExecutor(2)
+print "async ${pool.runToCompletion(root())}"
+-- stdout --
+of 5000 7 1 zzz 0 q 10
+generic 3 10 70 200
+generate 198 s2 21
+capture 102
+fromArray 3 true 3
+move n
+bytes 57 true 10
+long 200 200
+async 6
+drop 21
+drop 20

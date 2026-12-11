@@ -30,7 +30,7 @@ const (
 	kBox
 	kOpaque
 	kCell
-	kRawArray
+	kFixed
 )
 
 // reqCall is a method value on an interface requirement; env[0] is the witness when witness is set.
@@ -104,8 +104,8 @@ func newObj(k kind) *obj {
 		o := &opaqueObj{}
 		o.k, o.rc = k, 1
 		return born(&o.obj)
-	case kRawArray:
-		o := &rawArrObj{}
+	case kFixed:
+		o := &fixedObj{}
 		o.k, o.rc = k, 1
 		return born(&o.obj)
 	}

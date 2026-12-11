@@ -14,24 +14,22 @@ fn main.main() -> Void {
     %t2 = borrow 0(%x)
     %t3 = borrow 0(%x)
     %t4 = array(%t2, %t3)
-    %t5 = const 2: usize
-    %t6 = call std/prelude.FixedArray.of(%t4, %t5)
-    %a = copy(%t6)
-    %t8 = const 2: Int
-    %v = copy(%t8)
-    %t10 = borrow 0(%v)
-    %t11 = const 2: usize
-    %t12 = call std/prelude.FixedArray.filled(%t10, %t11)
-    %b = copy(%t12)
-    %t15 = const 2: usize
-    %t16 = const 2: usize
-    %t14 = interp "\x00 \x00"(%t15, %t16)
-    %t17 = builtin print(%t14)
+    %a = copy(%t4)
+    %t6 = const 2: Int
+    %v = copy(%t6)
+    %t8 = borrow 0(%v)
+    %t9 = const 2: usize
+    %t10 = builtin fixed.fill(%t8, %t9)
+    %b = copy(%t10)
+    %t13 = const 2: usize
+    %t14 = const 2: usize
+    %t12 = interp "\x00 \x00"(%t13, %t14)
+    %t15 = builtin print(%t12)
     drop(%b)
     drop(%v)
     drop(%a)
     drop(%x)
-    return %t17
+    return %t15
 }
 error[E1581]: a borrow cannot go in the repeated value, an element of `[&v; 2]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
  --> main/main.kg:5:13

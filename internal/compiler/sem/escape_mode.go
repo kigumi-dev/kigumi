@@ -82,6 +82,8 @@ var nonEscapingIntrinsics = map[string]bool{
 	// calls f once per element with a borrow of it, and keeps only f's results.
 	"std/array:Array.tryMap":    true,
 	"std/array:Array.tryFilter": true,
+	// calls f once per index and keeps only f's results.
+	"std/array:generate": true,
 	// calls f once with a borrow of the fixed array's element at index.
 	"std/prelude:FixedArray.withMut": true,
 	// calls f once with a pointer valid only for the call.

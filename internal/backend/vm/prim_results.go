@@ -47,7 +47,11 @@ var primResultTable = map[string]resultRule{
 	"array.Array.tryPush":             resultShapes,
 	"array.Array.tryReserve":          resultShapes,
 	"array.Array.tryAppendAll":        resultShapes,
-	"prelude.FixedArray.adopt":        resultShapes,
+	"array.generate":                  resultShapes,
+	"array.fromArray":                 resultShapes,
+	"array.fromArrayMove":             resultShapes,
+	"array.toBytes":                   resultShapes,
+	"prelude.Bytes.toFixed":           resultShapes,
 	"prelude.FixedArray.withMut":      resultShapes,
 	"prelude.String.toBytes":          resultShapes,
 	"prelude.String.bytes":            resultShapes,
@@ -127,7 +131,7 @@ func (m *Machine) lengthTainted(v *obj) bool {
 	switch {
 	case d == nil:
 		return false
-	case d.k == kArray || d.k == kRawArray || d.k == kBytes || d.k == kStr:
+	case d.k == kArray || d.k == kFixed || d.k == kBytes || d.k == kStr:
 		return m.shapeOf(v)
 	case d.k == kRecord && d.ent == m.r.MapEntity() && len(d.fields) > 0:
 		return m.shapeOf(v) || m.shapeOf(d.fields[0])

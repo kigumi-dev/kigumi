@@ -2,7 +2,6 @@ package driver_test
 
 import (
 	"fmt"
-	"math/bits"
 	"strings"
 )
 
@@ -63,7 +62,7 @@ func addBoxedFillOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 				call:      fmt.Sprintf("[xs; %d]", n),
 				check:     "    if !observe(&r[0].n) {\n        let none: Int? = None\n        none.unwrap()\n    }\n",
 				panicking: true,
-				ticks:     2*n + bits.Len(uint(n-1)) + 4,
+				ticks:     2*n + 4,
 			}
 		}
 	}

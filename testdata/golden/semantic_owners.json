@@ -1212,30 +1212,30 @@
   {
     "key": "array.fromArray",
     "signature": "pure fn(\u0026Array[T]) -\u003e [T; N]?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
   {
     "key": "array.fromArrayMove",
     "signature": "pure fn(Array[T]) -\u003e [T; N]?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
   {
     "key": "array.generate",
     "signature": "pure fn(fn(usize) -\u003e T) -\u003e [T; N]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
@@ -1262,10 +1262,10 @@
   {
     "key": "array.toBytes",
     "signature": "pure fn([u8; N]) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
@@ -22771,11 +22771,11 @@
   {
     "key": "prelude.Bytes.toFixed",
     "signature": "pure fn() -\u003e [u8; N]?",
-    "has_body": true,
-    "kind": "",
+    "has_body": false,
+    "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
-    "accelerated": true,
+    "accelerated": false,
     "status": "ok"
   },
   {
@@ -22909,16 +22909,6 @@
     "status": "ok"
   },
   {
-    "key": "prelude.FixedArray.adopt",
-    "signature": "pure fn(Array[T]) -\u003e [T; N]",
-    "has_body": false,
-    "kind": "primitive",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "prelude.FixedArray.at",
     "signature": "pure fn(usize, fn(\u0026T) -\u003e R) -\u003e R?",
     "has_body": true,
@@ -22941,10 +22931,10 @@
   {
     "key": "prelude.FixedArray.filled",
     "signature": "pure fn(T) -\u003e [T; N]",
-    "has_body": true,
+    "has_body": false,
     "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },
@@ -22981,10 +22971,10 @@
   {
     "key": "prelude.FixedArray.of",
     "signature": "pure fn(...T) -\u003e [T; N]",
-    "has_body": true,
+    "has_body": false,
     "kind": "",
-    "vm": "gap",
-    "native": "gap",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },

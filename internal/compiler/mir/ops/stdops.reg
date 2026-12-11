@@ -57,7 +57,6 @@ op 16 ARRAY_EMPTY primitive () -> array
 key array.Array.empty
 op 17 ARRAY_OF primitive (array) -> array
 key array.Array.of
-key prelude.FixedArray.adopt
 op 18 ARRAY_PUSH primitive (array, any) -> unit
 key array.Array.push
 op 19 ARRAY_GROW_BY primitive (array, int) -> bool
@@ -665,3 +664,14 @@ op 207 MUTEX_HELD_HERE primitive (named) -> bool
 key sync.Mutex.isHeldByCurrentThread
 op 208 ARRAY_PUSH_BYTES primitive (bytes, array) -> bool
 key prelude.Bytes.pushTo
+op 209 FIXED_GENERATE primitive (fn, int) -> array
+callback 0
+key array.generate
+op 210 FIXED_FROM_ARRAY primitive (array, int) -> option
+key array.fromArray
+op 211 FIXED_FROM_ARRAY_MOVE primitive (array, int) -> option
+key array.fromArrayMove
+op 212 FIXED_TO_BYTES primitive (array) -> bytes
+key array.toBytes
+op 213 BYTES_TO_FIXED primitive (bytes, int) -> option
+key prelude.Bytes.toFixed

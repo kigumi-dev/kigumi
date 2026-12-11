@@ -18,7 +18,7 @@ func (m *Machine) simdFn(key string, a []*obj, a0, a1 *obj) *obj {
 		for i := range items {
 			items[i] = m.simdCopyLane(a0)
 		}
-		return mkRecord(ent, []*obj{mkArray(items)})
+		return mkRecord(ent, []*obj{mkFixed(items)})
 	case "simd.Vec.fromArray":
 		lanes := simdLanesOf(a0)
 		if lanes == nil {
@@ -28,7 +28,7 @@ func (m *Machine) simdFn(key string, a []*obj, a0, a1 *obj) *obj {
 		for i, v := range lanes {
 			items[i] = m.simdCopyLane(v)
 		}
-		return mkRecord(m.simdVecEnt(), []*obj{mkArray(items)})
+		return mkRecord(m.simdVecEnt(), []*obj{mkFixed(items)})
 	case "simd.Vec.toArray":
 		lanes := simdLanesOf(a0)
 		if lanes == nil {
@@ -38,7 +38,7 @@ func (m *Machine) simdFn(key string, a []*obj, a0, a1 *obj) *obj {
 		for i, v := range lanes {
 			items[i] = m.simdCopyLane(v)
 		}
-		return mkArray(items)
+		return mkFixed(items)
 	case "simd.Vec.add", "simd.Vec.sub", "simd.Vec.mul":
 		l, r := simdLanesOf(a0), simdLanesOf(a1)
 		if l == nil || r == nil || len(l) != len(r) {
@@ -49,7 +49,7 @@ func (m *Machine) simdFn(key string, a []*obj, a0, a1 *obj) *obj {
 		for i := range items {
 			items[i] = m.simdBinLane(op, l[i], r[i])
 		}
-		return mkRecord(m.simdVecEnt(), []*obj{mkArray(items)})
+		return mkRecord(m.simdVecEnt(), []*obj{mkFixed(items)})
 	}
 	return nil
 }
@@ -86,16 +86,8 @@ func simdLanesOf(v *obj) []*obj {
 			return nil
 		}
 	}
-	switch v.k {
-	case kArray:
+	if v.isItems() {
 		return v.fields
-	case kRawArray:
-		r := v.rawArr()
-		out := make([]*obj, len(r.raw))
-		for i := range out {
-			out[i] = r.at(int64(i))
-		}
-		return out
 	}
 	return nil
 }

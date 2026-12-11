@@ -1,0 +1,20 @@
+-- src --
+import array from std/array
+
+fn repeat[const N: usize](v: Int) -> [Int; N] {
+    [v; N]
+}
+
+fn made[const N: usize]() -> [Int; N] {
+    array.generate[Int, N]((i: usize) => 1)
+}
+
+print "start"
+let big = repeat[18446744073709551615](7)
+print "unreachable ${big.len()}"
+-- stdout --
+start
+-- stderr --
+panic: out of memory
+-- exit --
+2

@@ -9,33 +9,13 @@ pub pure fn zeroed[T: Copy + Zero, const N: usize]() -> [T; N] {
 }
 
 /// f(0), f(1), ..., f(N - 1), in order. T needs no Copy, so this also fills an array of resources.
-pub pure fn generate[T, const N: usize](f: fn(usize) -> T) -> [T; N] {
-    let mut items = Array.empty[T]()
-    let mut i: usize = 0
-    for i < N {
-        items.push(f(i))
-        i = i + 1
-    }
-    [T; N].adopt(items)
-}
+pub pure fn generate[T, const N: usize](f: fn(usize) -> T) -> [T; N]
 
 /// The elements of a, or None when its length is not N.
-pub pure fn fromArray[T: Copy, const N: usize](a: &Array[T]) -> [T; N]? {
-    if a.len() != N {
-        return None
-    }
-    Some([T; N].adopt(a.clone()))
-}
+pub pure fn fromArray[T: Copy, const N: usize](a: &Array[T]) -> [T; N]?
 
 /// Moves a's elements in, or None (dropping a) when its length is not N; needs no Copy bound.
-pub pure fn fromArrayMove[T, const N: usize](a: Array[T]) -> [T; N]? {
-    if a.len() != N {
-        return None
-    }
-    Some([T; N].adopt(a))
-}
+pub pure fn fromArrayMove[T, const N: usize](a: Array[T]) -> [T; N]?
 
 /// The N bytes of fa, in order. A free function because a receiver binder cannot fix T to `u8`.
-pub pure fn toBytes[const N: usize](fa: [u8; N]) -> Bytes {
-    Bytes.fromArray(&fa.toArray())
-}
+pub pure fn toBytes[const N: usize](fa: [u8; N]) -> Bytes

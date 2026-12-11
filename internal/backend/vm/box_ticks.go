@@ -33,7 +33,7 @@ func boxTicks(v *obj) int {
 			return 2
 		}
 		return 3 + leafTicks(v.cenv().fields)
-	case kArray:
+	case kArray, kFixed:
 		if len(v.fields) == 0 {
 			return 1
 		}

@@ -1,0 +1,20 @@
+-- src --
+fn take(a: [u8; 18446744073709551615]) {} //~ ERROR above the limit
+
+fn tooLong() {
+    let b = [0; 281474976710657] //~ ERROR above the limit
+    let c: [u8; 4096] = [0; 4096]
+}
+-- expect --
+error[E2332]: the length 18446744073709551615 of a `[T; N]` is above the limit of 281474976710656 elements, which no allocation can hold
+ --> main/main.kg:1:17
+  |
+1 | fn take(a: [u8; 18446744073709551615]) {} //~ ERROR above the limit
+  |                 ^^^^^^^^^^^^^^^^^^^^
+
+error[E2332]: the length 281474976710657 of a `[T; N]` is above the limit of 281474976710656 elements, which no allocation can hold
+ --> main/main.kg:4:17
+  |
+4 |     let b = [0; 281474976710657] //~ ERROR above the limit
+  |                 ^^^^^^^^^^^^^^^
+

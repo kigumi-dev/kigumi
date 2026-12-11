@@ -19,6 +19,7 @@ var lowered = map[string]bool{
 	"mem.atomicSub": true, "mem.atomicAnd": true, "mem.atomicOr": true, "mem.atomicXor": true,
 	"simd.Vec.splat": true, "simd.Vec.fromArray": true, "simd.Vec.toArray": true,
 	"simd.Vec.add": true, "simd.Vec.sub": true, "simd.Vec.mul": true,
+	"prelude.FixedArray.filled": true, "prelude.FixedArray.of": true,
 }
 
 // conversionKey matches the numeric `toX` methods, which callEntity lowers

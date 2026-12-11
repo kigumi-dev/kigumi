@@ -10,7 +10,7 @@ import (
 // and the result is owned, as with rt_std.
 func (m *Machine) std(key string, a []*obj) *obj {
 	if key == "prelude.FixedArray.withMut" {
-		if r := m.rawWithMut(a); r != nil {
+		if r := m.packedWithMut(a); r != nil {
 			return r
 		}
 	}
@@ -24,6 +24,9 @@ func (m *Machine) std(key string, a []*obj) *obj {
 		return nil
 	}
 	a0, a1, a2 := arg(0), arg(1), arg(2)
+	if r := m.fixedStd(key, a0, a1); r != nil {
+		return r
+	}
 	if r := m.simdFn(key, a, a0, a1); r != nil {
 		return r
 	}

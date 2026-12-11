@@ -58,21 +58,19 @@ fn lib.inLiteral(%k: Sink['a]) -> Void {
     %t1 = fnitem lib.nop
     %t2 = fnitem lib.keep
     %t3 = array(%t1, %t2)
-    %t4 = const 2: usize
-    %t5 = call std/prelude.FixedArray.of(%t3, %t4)
-    %fs = copy(%t5)
-    %t8 = const 42: Int
-    %t7 = interp "local-\x00"(%t8)
-    %loc = copy(%t7)
-    %t10 = const 0: usize
-    %t11 = index(%fs, %t10)
-    %t12 = borrow 0(%loc)
-    %t13 = move(%k)
-    %t14 = callv(%t11, %t12, %t13)
+    %fs = copy(%t3)
+    %t6 = const 42: Int
+    %t5 = interp "local-\x00"(%t6)
+    %loc = copy(%t5)
+    %t8 = const 0: usize
+    %t9 = index(%fs, %t8)
+    %t10 = borrow 0(%loc)
+    %t11 = move(%k)
+    %t12 = callv(%t9, %t10, %t11)
     drop(%loc)
     drop(%fs)
     nop
-    return %t14
+    return %t12
 }
 async fn lib.mut1(%a: &mut Array[String]) -> usize {
   b0:
@@ -114,20 +112,18 @@ fn lib.keepsFuture(%sh: Shared[Future[usize]?]) -> Void {
     %t5 = fnitem lib.nopIn
     %t6 = fnitem lib.keepIn
     %t7 = array(%t5, %t6)
-    %t8 = const 2: usize
-    %t9 = call std/prelude.FixedArray.of(%t7, %t8)
-    %fs = copy(%t9)
-    %t11 = const 1: usize
-    %t12 = index(%fs, %t11)
-    %t13 = move(%sh)
-    %t14 = borrow 1(%z)
-    %t15 = fnitem lib.mut1 async
-    %t16 = future(%t15, %t14)
-    %t17 = callv(%t12, %t13, %t16)
+    %fs = copy(%t7)
+    %t9 = const 1: usize
+    %t10 = index(%fs, %t9)
+    %t11 = move(%sh)
+    %t12 = borrow 1(%z)
+    %t13 = fnitem lib.mut1 async
+    %t14 = future(%t13, %t12)
+    %t15 = callv(%t10, %t11, %t14)
     drop(%fs)
     drop(%z)
     nop
-    return %t17
+    return %t15
 }
 fn lib.quietLiteral(%sh: Shared[Future[usize]?]) -> Void {
   b0:
@@ -138,20 +134,18 @@ fn lib.quietLiteral(%sh: Shared[Future[usize]?]) -> Void {
     %t5 = fnitem lib.nopIn
     %t6 = fnitem lib.nopIn
     %t7 = array(%t5, %t6)
-    %t8 = const 2: usize
-    %t9 = call std/prelude.FixedArray.of(%t7, %t8)
-    %fs = copy(%t9)
-    %t11 = const 1: usize
-    %t12 = index(%fs, %t11)
-    %t13 = move(%sh)
-    %t14 = borrow 1(%z)
-    %t15 = fnitem lib.mut1 async
-    %t16 = future(%t15, %t14)
-    %t17 = callv(%t12, %t13, %t16)
+    %fs = copy(%t7)
+    %t9 = const 1: usize
+    %t10 = index(%fs, %t9)
+    %t11 = move(%sh)
+    %t12 = borrow 1(%z)
+    %t13 = fnitem lib.mut1 async
+    %t14 = future(%t13, %t12)
+    %t15 = callv(%t10, %t11, %t14)
     drop(%fs)
     drop(%z)
     nop
-    return %t17
+    return %t15
 }
 error[E2159]: a borrow cannot be stored into `k` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
   --> lib/keep.kg:12:5
