@@ -6,9 +6,9 @@ import time from std/time
 // The waiter spins without suspending until its sibling sets the flag, so it can only finish when the two
 // `Int!` tasks run on different workers at the same time; pinned to one lane it would give up after 20 s.
 async fn waiter(flag: sync.Mutex[Bool]) -> Int! {
-    let start = time.monotonic()
+    let start = time.now()
     for !flag.withLock((f: &mut Bool) => *f) {
-        if start.elapsedMillis() > 20000 {
+        if start.elapsed().asMillis() > 20000 {
             return 0
         }
     }
