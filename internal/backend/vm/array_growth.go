@@ -34,6 +34,7 @@ var arrayCapRules = map[string]capRule{
 	"array.Array.push":            {extra: one},
 	"array.Array.pushCopy":        {extra: one},
 	"array.Array.tryInsertAt":     {extra: one},
+	"prelude.Bytes.pushTo":        {extra: func(b *obj) uint64 { return uint64(len(b.str())) }},
 	"array.Array.growBy":          {extra: func(n *obj) uint64 { return uint64(n.i) }},
 }
 
@@ -61,7 +62,12 @@ func (m *Machine) birthRefused(key string, n int64) bool {
 // growFor makes room as key's primitive does on native: the refusable allocation is taken only when the modelled
 // capacity is exceeded, and a refusal leaves the capacity as it was.
 func (m *Machine) growFor(key string, a, arg *obj) bool {
-	need := uint64(len(a.fields)) + arrayCapRules[key].extra(arg)
+	return m.growBy(a, arrayCapRules[key].extra(arg))
+}
+
+// growBy makes room for extra more elements, with the one refusable allocation try_grow makes.
+func (m *Machine) growBy(a *obj, extra uint64) bool {
+	need := uint64(len(a.fields)) + extra
 	capacity := uint64(max(a.i, int64(len(a.fields))))
 	if need > capacity {
 		if m.faultTick() {

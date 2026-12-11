@@ -123,9 +123,10 @@ type std/ffi CString
 op 38 FFI_BYTES_FROM provider (ptr, int) -> bytes
 cap ffi.raw
 key ffi.bytesFrom
-op 39 FFI_BYTES_PTR provider (bytes) -> ptr
+op 39 FFI_BYTES_PTR provider (bytes|named) -> ptr
 cap ffi.raw
 key ffi.bytesPtr
+key ffi.byteBufferPtr
 op 40 BYTES_GET primitive (bytes|named, int) -> option
 direct BytesGet
 key prelude.Bytes.get
@@ -662,3 +663,5 @@ cap task.executor
 key task.waitAny
 op 207 MUTEX_HELD_HERE primitive (named) -> bool
 key sync.Mutex.isHeldByCurrentThread
+op 208 ARRAY_PUSH_BYTES primitive (bytes, array) -> bool
+key prelude.Bytes.pushTo

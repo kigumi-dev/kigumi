@@ -1,0 +1,98 @@
+import ffi from std/ffi
+
+/// Appends up to max bytes read from the file to into and returns how many; 0 means end of file (std/io's Reader).
+/// One call reads at most `defaultReadLimit` bytes, and may return fewer than max.
+pub fn File.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
+    let want = if max < defaultReadLimit {
+        max
+    } else {
+        defaultReadLimit
+    }
+    let mut total: usize = 0
+    let step: usize = 1048576
+    for total < want {
+        let n = if want - total < step {
+            want - total
+        } else {
+            step
+        }
+        let buf = unsafe {
+            malloc(n)
+        }
+        if ffi.isNull(ffi.toConst(buf)) {
+            if total > 0 {
+                break
+            }
+            fail ffi.CError {
+                code: 12
+                text: "out of memory"
+            }
+        }
+        let got = unsafe {
+            fread(buf, 1, n, self.f)
+        }
+        if got == 0 && unsafe {
+            ferror(self.f)
+        } != 0 {
+            let err = ffi.lastError()
+            unsafe {
+                free(buf)
+            }
+            if total > 0 {
+                break
+            }
+            fail err
+        }
+        let chunk = unsafe {
+            ffi.bytesFrom(ffi.toConst(buf), got)
+        }
+        unsafe {
+            free(buf)
+        }
+        if chunk.tryAppendTo(into) is Err(_) {
+            _ = unsafe {
+                fseek(self.f, (0 - (got.toInt() || 0)).toIsize(), 1)
+            }
+            if total > 0 {
+                break
+            }
+            fail ffi.CError {
+                code: 12
+                text: "out of memory"
+            }
+        }
+        total += got
+        if got < n {
+            break
+        }
+    }
+    total
+}
+
+/// Reads into dst from byte offset off without moving the file position, and returns how many bytes were read, 0 at end of file.
+/// It fills dst from index 0 with one read, so it may fill less than dst.len() before the end; an offset past the end reads 0.
+pub fn File.readAt(self, off: u64, dst: &mut ByteBuffer) -> usize! {
+    let want = dst.len()
+    if want == 0 {
+        return 0
+    }
+    let at = off.toInt() || fail ffi.CError {
+        code: 22
+        text: ffi.errorText(22)
+    }
+    let got = unsafe {
+        rt_fs_pread(self.f, ffi.byteBufferPtr(dst), want, at)
+    }
+    if got < 0 {
+        let code = (0 - got).toI32() || 0
+        fail ffi.CError {
+            code: code
+            text: ffi.errorText(code)
+        }
+    }
+    got.toUsize() || 0
+}
+
+extern(C) {
+    fn rt_fs_pread(f: *mut u8, buf: *mut u8, n: usize, off: i64) -> i64
+}

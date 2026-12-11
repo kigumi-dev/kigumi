@@ -57,8 +57,16 @@ func (c *checker) errMissingMember(n syntax.NodeID, owner EntityID, name string,
 		if help == "" && e.Kind == EntType {
 			help = c.variantsHelp(owner)
 		}
+		if help == "" {
+			help = narrowedViewHelp[c.r.Packages[e.Pkg].Path+"."+e.Name]
+		}
 	}
 	c.errSuggestHelp(n, cMemberNotFound, name, candidates, help, args...)
+}
+
+// narrowedViewHelp points a user of a deliberately narrowed std view at the full type that owns the missing member.
+var narrowedViewHelp = map[string]string{
+	"std/fs.ReadFiles": "a `ReadFiles` comes from `Files.readOnly()` and has only the read methods; the write methods live on `Files`",
 }
 
 func (m *Module) offTargetHelp(path string) string {

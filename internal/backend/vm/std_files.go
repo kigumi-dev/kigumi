@@ -14,9 +14,6 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// readChunk caps one File.read, like the hosted runtime.
-const readChunk = 65536
-
 // fileWriteBufSize is the 4 KiB stdio buffer the hosted runtime's File gets on
 // a device such as /dev/full: a smaller write reports success into the buffer
 // and the device error surfaces at close/flush, while a write of at least this
@@ -100,28 +97,46 @@ func (m *Machine) resultPayload(fn sem.EntityID) sem.TypeID {
 	return t
 }
 
+// File.read fills in steps from readStepMin doubling to readStepMax, so the buffer follows the data read and not max.
+const (
+	readStepMin = 64 << 10
+	readStepMax = 1 << 20
+)
+
 func readFile(m *Machine, fn sem.EntityID, a []*obj) *obj {
 	fh := fileOf(a[0])
 	if fh == nil {
 		return m.cErrorMsg("file is closed")
 	}
 	want := deref(a[2]).i
-	if want < 0 || want > readChunk {
-		want = readChunk
+	if want < 0 || want > defaultReadLimit {
+		want = defaultReadLimit
 	}
 	if want == 0 {
 		return m.ok(mkInt(0, m.numKind(sem.TyUsize)))
 	}
-	buf := make([]byte, want)
-	got, err := fh.f.Read(buf)
-	if err != nil && err != io.EOF {
-		return m.cError(err)
-	}
 	arr := deref(a[1])
-	for _, b := range buf[:got] {
-		arr.fields = append(arr.fields, mkInt(int64(b), 8))
+	total, step := int64(0), int64(readStepMin)
+	for total < want {
+		buf := make([]byte, min(want-total, step))
+		step = min(step*2, readStepMax)
+		got, err := fh.f.Read(buf)
+		if err != nil && err != io.EOF && total == 0 && got == 0 {
+			return m.cError(err)
+		}
+		if !m.growBy(arr, uint64(got)) {
+			return m.cErrorCode(int64(syscall.ENOMEM), "out of memory")
+		}
+		for _, b := range buf[:got] {
+			arr.fields = append(arr.fields, mkInt(int64(b), 8))
+		}
+		m.chargeMemory(arr)
+		total += int64(got)
+		if err != nil || got < len(buf) {
+			break
+		}
 	}
-	return m.ok(mkInt(int64(got), m.numKind(sem.TyUsize)))
+	return m.ok(mkInt(total, m.numKind(sem.TyUsize)))
 }
 
 func (m *Machine) fileRecord(fn sem.EntityID, fh *fileHandle) *obj {
@@ -131,8 +146,9 @@ func (m *Machine) fileRecord(fn sem.EntityID, fh *fileHandle) *obj {
 
 func (m *Machine) registerFiles() {
 	h := m.host
+	defer m.aliasReadFiles()
 	m.registerFileReads()
-	h["fs.Files.open"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.open"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		fh, err := os.Open(m.resolvePath(pathText(a[1])))
 		if err != nil {
 			return m.cError(err)
@@ -191,14 +207,14 @@ func (m *Machine) registerFiles() {
 		}
 		return m.ok(unitObj)
 	}
-	h["fs.Files.exists"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.exists"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if pathText(a[1]) == "" {
 			return mkBool(false)
 		}
 		_, err := os.Stat(m.resolvePath(pathText(a[1])))
 		return mkBool(err == nil)
 	}
-	h["fs.Files.list"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.list"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		dir := pathText(a[1])
 		entries, err := os.ReadDir(m.resolvePath(dir))
 		if err != nil {

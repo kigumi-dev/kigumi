@@ -1,0 +1,20 @@
+fn run() {
+    let mut a = Array.empty[u8]()
+    a.push(1)
+    let before = a.len()
+    let s1 = Bytes.fill(7, 5000)
+    let s2 = Bytes.fill(8, 3)
+    eprint "go"
+    let r1 = s1.tryAppendTo(&mut a)
+    let mid = a.len()
+    let r = s2.tryAppendTo(&mut a)
+    if r is Err(_) || r1 is Err(_) {
+        if ((r1 is Err(_) && mid == before) || (r1 is Ok(_) && mid == before + 5000)) && ((r is Err(_) && a.len() == mid) || (r is Ok(_) && a.len() == mid + 3)) && (a.first() || 0) == 1 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    }
+}
+
+run()

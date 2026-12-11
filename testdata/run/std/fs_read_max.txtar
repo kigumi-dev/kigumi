@@ -1,0 +1,38 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+let files = host.files()
+let small = Path.fromString("/tmp/kigumi-std-fs-read-max-small.txt")?
+let big = Path.fromString("/tmp/kigumi-std-fs-read-max-big.txt")?
+files.writeText(small, "hello")?
+files.writeText(big, String.fromBytes(Bytes.fill(98, 3145745))?)?
+
+let mut f = files.open(small)?
+let mut a = Array.empty[u8]()
+let n1 = f.read(&mut a, 18446744073709551615)?
+let n2 = f.read(&mut a, 18446744073709551615)?
+print "small ${n1} ${n2} ${a.len()}"
+
+let mut g = files.open(big)?
+let mut b = Array.empty[u8]()
+let m1 = g.read(&mut b, 18446744073709551615)?
+let m2 = g.read(&mut b, 18446744073709551615)?
+let mut sum = 0
+for x in b.clone() {
+    sum = sum + x.toInt()
+}
+print "big ${m1} ${m2} ${b.len()} ${sum}"
+
+let mut h = files.open(big)?
+let mut c = Array.empty[u8]()
+let p1 = h.read(&mut c, 100000)?
+let p2 = h.read(&mut c, 2000000)?
+let p3 = h.read(&mut c, 18446744073709551615)?
+print "parts ${p1} ${p2} ${p3} ${c.len()}"
+files.remove(small)?
+files.remove(big)?
+-- stdout --
+small 5 0 5
+big 3145745 0 3145745 308283010
+parts 100000 2000000 1045745 3145745

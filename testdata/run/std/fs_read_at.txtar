@@ -1,0 +1,67 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+let files = host.files()
+
+fn text(buf: ByteBuffer, got: usize) -> String {
+    String.fromBytes(buf.freeze().slice(0, got).unwrap()).unwrap()
+}
+
+fn show(f: &fs.File, off: u64, n: usize) -> Void! {
+    let mut buf = ByteBuffer.tryNew(n).unwrap()
+    let got = f.readAt(off, &mut buf)?
+    print "off=${off} want=${n} got=${got} [${text(buf, got)}]"
+}
+
+fn failure(r: Result[usize, Error]) -> String {
+    match r {
+        Ok(n) -> "ok ${n}"
+        Err(e) -> "err ${e.message()}"
+    }
+}
+
+let p = Path.fromString("/tmp/kigumi-std-fs-read-at.txt")?
+files.writeText(p, "abcdefghij")?
+let mut f = files.open(p)?
+show(&f, 0, 4)?
+show(&f, 6, 4)?
+show(&f, 8, 6)?
+show(&f, 10, 3)?
+show(&f, 4000000000, 3)?
+show(&f, 3, 0)?
+print "position=${f.seekCurrent(0)?}"
+show(&f, 2, 2)?
+print "position=${f.seekCurrent(0)?}"
+let mut tail = Array.empty[u8]()
+let n = f.read(&mut tail, 3)?
+print "read=${n} ${String.fromBytes(Bytes.fromArray(&tail)).unwrap()}"
+show(&f, 0, 3)?
+let mut huge = ByteBuffer.tryNew(4).unwrap()
+print "huge offset: ${failure(f.readAt(18446744073709551615, &mut huge))}"
+f.close()?
+
+let dir = Path.fromString("/tmp")?
+let d = files.open(dir)?
+let mut buf = ByteBuffer.tryNew(4).unwrap()
+print "directory: ${failure(d.readAt(0, &mut buf))}"
+
+let out = files.create(p)?
+print "write only: ${failure(out.readAt(0, &mut buf))}"
+out.close()?
+files.remove(p)?
+-- stdout --
+off=0 want=4 got=4 [abcd]
+off=6 want=4 got=4 [ghij]
+off=8 want=6 got=2 [ij]
+off=10 want=3 got=0 []
+off=4000000000 want=3 got=0 []
+off=3 want=0 got=0 []
+position=0
+off=2 want=2 got=2 [cd]
+position=0
+read=3 abc
+off=0 want=3 got=3 [abc]
+huge offset: err Invalid argument
+directory: err Is a directory
+write only: err Bad file descriptor

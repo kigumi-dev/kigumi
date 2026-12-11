@@ -17,14 +17,19 @@ note: calls `read`
     |
   5 |     host.files().read(Path.fromString("x")?)?
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-note: calls `readBytesUpTo`
-   --> std/fs/fs_hosted.kg:171:22
+note: calls `read`
+   --> std/fs/fs_hosted.kg:179:5
     |
-171 |     String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
+179 |     self.readOnly().read(path)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `readBytesUpTo`
+   --> std/fs/read_files_hosted.kg:9:22
+    |
+  9 |     String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `opendir`
-   --> std/fs/fs_hosted.kg:185:9
+   --> std/fs/read_files_hosted.kg:23:9
     |
-185 |         opendir(c.ptr())
+ 23 |         opendir(c.ptr())
     |         ^^^^^^^^^^^^^^
 

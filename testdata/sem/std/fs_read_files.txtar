@@ -1,0 +1,63 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+fn inspect(files: fs.ReadFiles, p: Path) -> Bool {
+    files.exists(p)
+}
+
+fn tamper(files: fs.ReadFiles, p: Path) -> Void! {
+    _ = files.create(p)? //~ ERROR `ReadFiles` has no field or method `create`
+    files.remove(p)? //~ ERROR `ReadFiles` has no field or method `remove`
+    files.writeText(p, "x")? //~ ERROR `ReadFiles` has no field or method `writeText`
+    files.mkdir(p)? //~ ERROR `ReadFiles` has no field or method `mkdir`
+}
+
+fn forge() -> fs.ReadFiles {
+    fs.ReadFiles { files: host.files() } //~ ERROR `files` is not visible here (private of package `std/fs`)
+}
+
+fn restore(files: fs.ReadFiles) -> fs.Files {
+    files.files //~ ERROR `files` is not visible here (private of package `std/fs`)
+}
+-- expect --
+error[E510]: `ReadFiles` has no field or method `create`
+ --> main/main.kg:9:9
+  |
+9 |     _ = files.create(p)? //~ ERROR `ReadFiles` has no field or method `create`
+  |         ^^^^^^^^^^^^
+  = help: a `ReadFiles` comes from `Files.readOnly()` and has only the read methods; the write methods live on `Files`
+
+error[E510]: `ReadFiles` has no field or method `remove`
+  --> main/main.kg:10:5
+   |
+10 |     files.remove(p)? //~ ERROR `ReadFiles` has no field or method `remove`
+   |     ^^^^^^^^^^^^
+   = help: a `ReadFiles` comes from `Files.readOnly()` and has only the read methods; the write methods live on `Files`
+
+error[E510]: `ReadFiles` has no field or method `writeText`
+  --> main/main.kg:11:5
+   |
+11 |     files.writeText(p, "x")? //~ ERROR `ReadFiles` has no field or method `writeText`
+   |     ^^^^^^^^^^^^^^^
+   = help: a `ReadFiles` comes from `Files.readOnly()` and has only the read methods; the write methods live on `Files`
+
+error[E510]: `ReadFiles` has no field or method `mkdir`
+  --> main/main.kg:12:5
+   |
+12 |     files.mkdir(p)? //~ ERROR `ReadFiles` has no field or method `mkdir`
+   |     ^^^^^^^^^^^
+   = help: a `ReadFiles` comes from `Files.readOnly()` and has only the read methods; the write methods live on `Files`
+
+error[E115]: `files` is not visible here (private of package `std/fs`)
+  --> main/main.kg:16:20
+   |
+16 |     fs.ReadFiles { files: host.files() } //~ ERROR `files` is not visible here (private of package `std/fs`)
+   |                    ^^^^^^^^^^^^^^^^^^
+
+error[E115]: `files` is not visible here (private of package `std/fs`)
+  --> main/main.kg:20:5
+   |
+20 |     files.files //~ ERROR `files` is not visible here (private of package `std/fs`)
+   |     ^^^^^^^^^^^
+

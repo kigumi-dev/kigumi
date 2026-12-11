@@ -35,7 +35,7 @@ var vmFFIGap = map[string]bool{
 	"ffi.CString.new": true, "ffi.CString.ptr": true, "ffi.CString.drop": true, "ffi.offset": true,
 	"ffi.string": true, "ffi.stringChecked": true, "ffi.stringLossy": true,
 	"ffi.readU8": true, "ffi.readU16": true, "ffi.readU32": true, "ffi.readF32": true, "ffi.readI32": true, "ffi.readI64": true, "ffi.readF64": true, "ffi.writeU8": true, "ffi.writeU16": true, "ffi.writeU32": true, "ffi.writeF32": true,
-	"ffi.writeI32": true, "ffi.writeI64": true, "ffi.writeF64": true, "ffi.bytesFrom": true, "ffi.bytesPtr": true,
+	"ffi.writeI32": true, "ffi.writeI64": true, "ffi.writeF64": true, "ffi.bytesFrom": true, "ffi.bytesPtr": true, "ffi.byteBufferPtr": true,
 	"ffi.readPtr": true, "ffi.writePtr": true, "ffi.secureEraseRaw": true,
 	"os.Host.dl": true, "ffi/dl.Symbol.call": true,
 }

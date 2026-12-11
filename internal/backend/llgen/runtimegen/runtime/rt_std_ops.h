@@ -213,6 +213,7 @@ enum std_op {
     OP_MUTEX_WITH_LOCK = 205,
     OP_TASK_WAIT_ANY = 206,
     OP_MUTEX_HELD_HERE = 207,
+    OP_ARRAY_PUSH_BYTES = 208,
 };
 #define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_SECURE_ERASE_TRY: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
 #ifndef KIGUMI_OP_SELECT
@@ -388,6 +389,7 @@ enum std_op {
 #define KIGUMI_OP_MUTEX_WITH_LOCK
 #define KIGUMI_OP_TASK_WAIT_ANY
 #define KIGUMI_OP_MUTEX_HELD_HERE
+#define KIGUMI_OP_ARRAY_PUSH_BYTES
 #define KIGUMI_STD_DYNAMIC
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
@@ -425,7 +427,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "ffi.CString.ptr")) return OP_CSTRING_PTR;
     if (!strcmp(k, "ffi.CString.drop")) return OP_CSTRING_DROP;
     if (!strcmp(k, "ffi.bytesFrom")) return OP_FFI_BYTES_FROM;
-    if (!strcmp(k, "ffi.bytesPtr")) return OP_FFI_BYTES_PTR;
+    if (!strcmp(k, "ffi.bytesPtr") || !strcmp(k, "ffi.byteBufferPtr")) return OP_FFI_BYTES_PTR;
     if (!strcmp(k, "prelude.Bytes.get") || !strcmp(k, "prelude.ByteBuffer.get")) return OP_BYTES_GET;
     if (!strcmp(k, "crypto/subtle.constantTimeEq")) return OP_SUBTLE_CT_EQ;
     if (!strcmp(k, "ffi/dl.Symbol.call")) return OP_DL_SYMBOL_CALL;
@@ -555,6 +557,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "sync.Mutex.withLock")) return OP_MUTEX_WITH_LOCK;
     if (!strcmp(k, "task.waitAny")) return OP_TASK_WAIT_ANY;
     if (!strcmp(k, "sync.Mutex.isHeldByCurrentThread")) return OP_MUTEX_HELD_HERE;
+    if (!strcmp(k, "prelude.Bytes.pushTo")) return OP_ARRAY_PUSH_BYTES;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

@@ -313,6 +313,13 @@ val rt_std_id(int op, int n, val* a) {
         return rt_bool(1);
     }
 #endif
+#if defined(KIGUMI_OP_ARRAY_PUSH_BYTES)
+    case OP_ARRAY_PUSH_BYTES: {
+        if (!try_grow(a1, (uint64_t)a0->u.s.len)) return rt_bool(0);
+        for (int64_t i = 0; i < a0->u.s.len; i++) a1->u.arr.items[a1->u.arr.len++] = rt_int((uint8_t)a0->u.s.data[i], 8);
+        return rt_bool(1);
+    }
+#endif
 #if defined(KIGUMI_OP_ARRAY_LEN)
     case OP_ARRAY_LEN: return rt_int(a0->u.arr.len, 64);
 #endif

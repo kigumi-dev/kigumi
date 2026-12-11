@@ -1,0 +1,74 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+import task from std/task
+
+fn at(name: String) -> Path! {
+    Path.fromString(name)
+}
+
+fn report(ro: fs.ReadFiles, dir: Path, file: Path) -> Void! {
+    print "exists=${ro.exists(file)} missing=${ro.exists(at("/tmp/kigumi-read-files/none")?)}"
+    print "read=${ro.read(file)?}"
+    print "bytes=${ro.readBytes(file)?.len()}"
+    print "upTo ok=${ro.readBytesUpTo(file, 5)?.len()}"
+    match ro.readBytesUpTo(file, 4) {
+        Ok(_) -> print "upTo small: ok"
+        Err(e) -> print "upTo small: ${e.message()}"
+    }
+    print "size=${ro.size(file)?}"
+    let st = ro.stat(file)?
+    print "stat size=${st.size} regular=${st.kind is fs.Kind.Regular}"
+    print "isDir=${ro.isDir(dir)?} isFile=${ro.isFile(file)?} dirIsFile=${ro.isFile(dir)?}"
+    let names = ro.list(dir)?
+    print "list=${names.len()}"
+    let mut f = ro.open(file)?
+    let mut into = Array.empty[u8]()
+    let n = f.read(&mut into, 100)?
+    print "open read=${n}"
+}
+
+let files = host.files()
+let dir = at("/tmp/kigumi-read-files")?
+let file = at("/tmp/kigumi-read-files/a.txt")?
+files.mkdir(dir)?
+files.writeText(file, "hello")?
+let ro = files.readOnly()
+let copy = ro
+report(ro, dir, file)?
+report(copy, dir, file)?
+let ex = task.threadPoolExecutor(2)
+print "task: ${ex.runToCompletion(readerTask(ro, file))}"
+match ro.read(at("/tmp/kigumi-read-files/none")?) {
+    Ok(_) -> print "missing: ok"
+    Err(e) -> print "missing: ${e.message()}"
+}
+files.remove(file)?
+files.removeDir(dir)?
+
+async fn readerTask(ro: fs.ReadFiles, file: Path) -> String {
+    ro.read(file) || "failed"
+}
+-- stdout --
+exists=true missing=false
+read=hello
+bytes=5
+upTo ok=5
+upTo small: file is larger than the read limit of 4 bytes
+size=5
+stat size=5 regular=true
+isDir=true isFile=true dirIsFile=false
+list=1
+open read=5
+exists=true missing=false
+read=hello
+bytes=5
+upTo ok=5
+upTo small: file is larger than the read limit of 4 bytes
+size=5
+stat size=5 regular=true
+isDir=true isFile=true dirIsFile=false
+list=1
+open read=5
+task: hello
+missing: No such file or directory

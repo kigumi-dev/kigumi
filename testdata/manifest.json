@@ -1739,6 +1739,31 @@
       "pair": "oom/array_append_all"
     },
     {
+      "id": "oom/array_append_bytes",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_append_bytes.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_append_bytes_twice",
+      "covers": [
+        "prelude.Bytes.tryAppendTo"
+      ]
+    },
+    {
+      "id": "oom/array_append_bytes_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_append_bytes_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_append_bytes"
+    },
+    {
       "id": "oom/array_clone",
       "kind": "oom",
       "group": "array",
@@ -11770,11 +11795,55 @@
       ]
     },
     {
+      "id": "run/fs_read_at",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_read_at.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fs_read_bulk",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_read_bulk.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fs_read_error",
       "kind": "run",
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/fs_read_error.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fs_read_files",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_read_files.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fs_read_max",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_read_max.txtar",
       "mode": [
         "vm",
         "native"
@@ -23694,6 +23763,16 @@
       "group": "ffi",
       "stage": "check",
       "path": "testdata/sem/ffi/foreign_wake.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/fs_read_files",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/fs_read_files.txtar",
       "mode": [
         "check"
       ]

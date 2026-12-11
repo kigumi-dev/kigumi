@@ -19,6 +19,7 @@ var directBlockingPrimitives = map[string]bool{
 	"fs.rmdir":        true,
 	"fs.rename":       true,
 	"fs.rt_fs_stat":   true,
+	"fs.rt_fs_pread":  true,
 	"fs.open":         true,
 	"fs.chmod":        true,
 	"fs.access":       true,

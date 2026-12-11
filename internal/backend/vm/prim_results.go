@@ -43,6 +43,7 @@ var primResultTable = map[string]resultRule{
 	// secret container's ordinary push branch becomes a false sink.
 	"array.Array.pushCopy":            resultNone,
 	"array.Array.growBy":              resultShapes,
+	"prelude.Bytes.pushTo":            resultShapes,
 	"array.Array.tryPush":             resultShapes,
 	"array.Array.tryReserve":          resultShapes,
 	"array.Array.tryAppendAll":        resultShapes,

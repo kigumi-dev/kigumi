@@ -1,0 +1,19 @@
+fn run() {
+    let mut a = Array.empty[u8]()
+    a.push(1)
+    let before = a.len()
+    let src = Bytes.fill(7, 5000)
+    eprint "go"
+    let r = src.tryAppendTo(&mut a)
+    if r is Err(_) {
+        if a.len() == before && (a.first() || 0) == 1 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    } else if a.len() != before + 5000 {
+        print "CHANGED"
+    }
+}
+
+run()

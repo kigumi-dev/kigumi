@@ -9,6 +9,11 @@ import time from std/time
 @unsafeGuarantee(Copy, Send, Sync)
 pub type Files
 
+/// Read-only file system access, from `Files.readOnly`: the read methods of `Files` and nothing that creates, writes, renames or removes.
+pub type ReadFiles = {
+    files Files
+}
+
 /// The most bytes `Files.read` and `Files.readBytes` load; `Files.readBytesUpTo` takes another limit.
 pub const defaultReadLimit: usize = 268435456
 

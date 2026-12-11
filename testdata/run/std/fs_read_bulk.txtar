@@ -1,0 +1,36 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+let files = host.files()
+let p = Path.fromString("/tmp/kigumi-std-fs-read-bulk.txt")?
+let body = String.fromBytes(Bytes.fill(97, 200000))?
+files.writeText(p, body)?
+
+let mut f = files.open(p)?
+let mut all = Array.empty[u8]()
+let first = f.read(&mut all, 150000)?
+print "first=${first} len=${all.len()}"
+let second = f.read(&mut all, 150000)?
+print "second=${second} len=${all.len()}"
+let third = f.read(&mut all, 150000)?
+print "third=${third} len=${all.len()}"
+print "zero=${f.read(&mut all, 0)?}"
+let mut sum = 0
+for b in all.clone() {
+    sum = sum + b.toInt()
+}
+print "sum=${sum} first=${all[0]} last=${all[all.len() - 1]}"
+f.close()?
+
+let mut g = files.open(p)?
+let mut one = Array.empty[u8]()
+print "capped=${g.read(&mut one, 7)?} len=${one.len()}"
+files.remove(p)?
+-- stdout --
+first=150000 len=150000
+second=50000 len=200000
+third=0 len=200000
+zero=0
+sum=19400000 first=97 last=97
+capped=7 len=7

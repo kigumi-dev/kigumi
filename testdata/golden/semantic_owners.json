@@ -12833,6 +12833,17 @@
     "status": "ok"
   },
   {
+    "key": "ffi.byteBufferPtr",
+    "signature": "unsafe fn(\u0026mut ByteBuffer) -\u003e *mut u8",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
     "key": "ffi.bytesFrom",
     "signature": "unsafe fn(*const u8, usize) -\u003e Bytes",
     "has_body": false,
@@ -13417,6 +13428,16 @@
     "status": "ok"
   },
   {
+    "key": "fs.File.readAt",
+    "signature": "fn(u64, \u0026mut ByteBuffer) -\u003e usize!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "fs.File.seekCurrent",
     "signature": "fn(Int) -\u003e Int!",
     "has_body": true,
@@ -13587,6 +13608,16 @@
     "status": "ok"
   },
   {
+    "key": "fs.Files.readOnly",
+    "signature": "fn() -\u003e ReadFiles",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "fs.Files.remove",
     "signature": "fn(Path) -\u003e Void!",
     "has_body": true,
@@ -13654,6 +13685,116 @@
     "vm": "gap",
     "native": "gap",
     "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.exists",
+    "signature": "fn(Path) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.isDir",
+    "signature": "fn(Path) -\u003e Bool!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.isFile",
+    "signature": "fn(Path) -\u003e Bool!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.list",
+    "signature": "fn(Path) -\u003e Array[Path]!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.open",
+    "signature": "fn(Path) -\u003e File!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.read",
+    "signature": "fn(Path) -\u003e String!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.readBytes",
+    "signature": "fn(Path) -\u003e Bytes!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.readBytesUpTo",
+    "signature": "fn(Path, usize) -\u003e Bytes!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.readOnly",
+    "signature": "fn() -\u003e ReadFiles",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.size",
+    "signature": "fn(Path) -\u003e Int!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.stat",
+    "signature": "fn(Path) -\u003e Stat!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
     "status": "ok"
   },
   {
@@ -22228,6 +22369,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.Bytes.appendTo",
+    "signature": "pure fn(\u0026mut Array[u8]) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.Bytes.at",
     "signature": "pure noalloc fn(usize, Bool) -\u003e u8",
     "has_body": true,
@@ -22398,6 +22549,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.Bytes.pushTo",
+    "signature": "pure fn(\u0026mut Array[u8]) -\u003e Bool",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.Bytes.slice",
     "signature": "pure fn(usize, usize) -\u003e Bytes?",
     "has_body": true,
@@ -22425,6 +22586,16 @@
     "vm": "implemented",
     "native": "implemented",
     "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.Bytes.tryAppendTo",
+    "signature": "pure fn(\u0026mut Array[u8]) -\u003e Result[Void, AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
     "status": "ok"
   },
   {

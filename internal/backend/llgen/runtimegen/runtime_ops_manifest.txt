@@ -47,7 +47,7 @@ op 35 CSTRING_NEW provider cap=ffi.cstring c=rt_std_dispatch.inc:ffi/crypto/dl g
 op 36 CSTRING_PTR provider cap=ffi.cstring c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_CSTRING vm=gap:- reason="std/ffi CString owns foreign memory, which the VM leaves to kigumi build" keys=ffi.CString.ptr
 op 37 CSTRING_DROP provider cap=ffi.cstring c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_CSTRING vm=gap:- reason="std/ffi CString owns foreign memory, which the VM leaves to kigumi build" keys=ffi.CString.drop
 op 38 FFI_BYTES_FROM provider cap=ffi.raw c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_RAW vm=gap:- reason="raw pointer to Bytes reads foreign memory, which the VM leaves to kigumi build" keys=ffi.bytesFrom
-op 39 FFI_BYTES_PTR provider cap=ffi.raw c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_RAW vm=gap:- reason="raw pointer to Bytes reads foreign memory, which the VM leaves to kigumi build" keys=ffi.bytesPtr
+op 39 FFI_BYTES_PTR provider cap=ffi.raw c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_RAW vm=gap:- reason="raw pointer to Bytes reads foreign memory, which the VM leaves to kigumi build" keys=ffi.bytesPtr,ffi.byteBufferPtr
 op 40 BYTES_GET primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:bytesStd keys=prelude.Bytes.get,prelude.ByteBuffer.get
 op 41 SUBTLE_CT_EQ primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/dl guard=- vm=std:std keys=crypto/subtle.constantTimeEq
 op 42 DL_SYMBOL_CALL provider cap=host.dl c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_HOST_DL vm=gap:- reason="calling a dynamically loaded symbol needs the loader of kigumi build" keys=ffi/dl.Symbol.call
@@ -216,3 +216,4 @@ op 204 MUTEX_WITH_LOCK_IF_AVAILABLE primitive cap=- c=rt_std_dispatch.inc:sync g
 op 205 MUTEX_WITH_LOCK primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.withLock
 op 206 TASK_WAIT_ANY provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.waitAny
 op 207 MUTEX_HELD_HERE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.isHeldByCurrentThread
+op 208 ARRAY_PUSH_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=prelude.Bytes.pushTo

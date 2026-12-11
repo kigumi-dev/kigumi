@@ -662,6 +662,21 @@ pub pure fn Bytes.fromArray(items: &Array[u8]) -> Bytes {
 /// refuses (fromArray panics instead).
 pub pure fn Bytes.tryFromArray(items: &Array[u8]) -> Result[Bytes, AllocError]
 
+/// Appends the bytes to into, one element each; false when the allocator refuses.
+pure fn Bytes.pushTo(self, into: &mut Array[u8]) -> Bool
+
+/// Appends the bytes to into in one step; panics when memory runs out (tryAppendTo reports it instead).
+pub pure fn Bytes.appendTo(self, into: &mut Array[u8]) {
+    self.tryAppendTo(into) || panic("out of memory")
+}
+
+/// Appends the bytes to into in one step, or AllocError when the allocator refuses.
+pub pure fn Bytes.tryAppendTo(self, into: &mut Array[u8]) -> Result[Void, AllocError] {
+    if !self.pushTo(into) {
+        return Err(AllocError.OutOfMemory)
+    }
+}
+
 /// The UTF-8 bytes of the string.
 pub pure fn String.toBytes(self) -> Bytes
 

@@ -1,8 +1,6 @@
-import array from std/array
 import ffi from std/ffi
 import {Path} from std/path
 import platform from std/platform
-import time from std/time
 
 extern(C) {
     fn fopen(path: *const u8, mode: *const u8) -> *mut u8
@@ -166,105 +164,64 @@ pub fn File.drop(move self) {
     }
 }
 
-/// Whole file as UTF-8 text; fails when the file is missing, longer than `defaultReadLimit` bytes or not valid UTF-8.
+/// A handle that can read but never write; it cannot be turned back into `Files`.
+pub fn Files.readOnly(self) -> ReadFiles {
+    ReadFiles { files: self }
+}
+
+/// The same read-only handle; there is nothing left to narrow.
+pub fn ReadFiles.readOnly(self) -> ReadFiles {
+    self
+}
+
+/// Whole file as UTF-8 text; see `ReadFiles.read`.
 pub fn Files.read(self, path: Path) -> String! {
-    String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
+    self.readOnly().read(path)
 }
 
-/// Whole file as bytes; fails when it is longer than `defaultReadLimit` bytes.
+/// Whole file as bytes; see `ReadFiles.readBytes`.
 pub fn Files.readBytes(self, path: Path) -> Bytes! {
-    self.readBytesUpTo(path, defaultReadLimit)
+    self.readOnly().readBytes(path)
 }
 
-/// Whole file as bytes; fails once it turns out to hold more than limit bytes, so a device such as /dev/zero cannot exhaust memory.
+/// Whole file as bytes up to limit; see `ReadFiles.readBytesUpTo`.
 pub fn Files.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
-    requireExactPath(&path)?
-    // fopen happily opens a directory; report it as EISDIR up front.
-    let c = pathCString(&path)
-    let d = unsafe {
-        opendir(c.ptr())
-    }
-    if !ffi.isNull(ffi.toConst(d)) {
-        _ = unsafe {
-            closedir(d)
-        }
-        fail ffi.CError {
-            code: 21
-            text: ffi.errorText(21)
-        }
-    }
-    let file = openFile(&path, "rb")?
-    let mut most = limit.wrappingAdd(1)
-    if most == 0 {
-        most = limit
-    }
-    let mut cap: usize = 65536
-    if most < cap {
-        cap = most
-    }
-    let mut len: usize = 0
-    let mut buf = unsafe {
-        malloc(cap)
-    }
-    if ffi.isNull(ffi.toConst(buf)) {
-        fail ffi.CError {
-            code: 12
-            text: "out of memory"
-        }
-    }
-    for true {
-        if len == cap {
-            cap = if cap > most / 2 {
-                most
-            } else {
-                cap * 2
-            }
-            let grown = unsafe {
-                realloc(buf, cap)
-            }
-            if ffi.isNull(ffi.toConst(grown)) {
-                unsafe {
-                    free(buf)
-                }
-                fail ffi.CError {
-                    code: 12
-                    text: "out of memory"
-                }
-            }
-            buf = grown
-        }
-        let got = unsafe {
-            fread(ffi.toMut(ffi.offset(ffi.toConst(buf), len.toInt() || 0)), 1, cap - len, file.f)
-        }
-        if got == 0 {
-            if unsafe {
-                ferror(file.f)
-            } != 0 {
-                unsafe {
-                    free(buf)
-                }
-                fail ffi.lastError()
-            }
-            break
-        }
-        len = len + got
-        if len > limit {
-            unsafe {
-                free(buf)
-            }
-            fail ffi.CError {
-                code: 27
-                text: "file is larger than the read limit of ${limit} bytes"
-            }
-        }
-    }
-    let out = unsafe {
-        ffi.bytesFrom(ffi.toConst(buf), len)
-    }
-    unsafe {
-        free(buf)
-    }
-    out
+    self.readOnly().readBytesUpTo(path, limit)
+}
+
+/// Whether something exists at path.
+pub fn Files.exists(self, path: Path) -> Bool {
+    self.readOnly().exists(path)
+}
+
+/// Paths of the entries directly inside the directory at path; see `ReadFiles.list`.
+pub fn Files.list(self, path: Path) -> Array[Path]! {
+    self.readOnly().list(path)
+}
+
+/// Opens the existing file at path for reading; see `ReadFiles.open`.
+pub fn Files.open(self, path: Path) -> File! {
+    self.readOnly().open(path)
+}
+
+/// Size of the regular file at path in bytes.
+pub fn Files.size(self, path: Path) -> i64! {
+    self.readOnly().size(path)
+}
+
+/// Metadata for path; see `ReadFiles.stat`.
+pub fn Files.stat(self, path: Path) -> Stat! {
+    self.readOnly().stat(path)
+}
+
+/// Whether path names a directory.
+pub fn Files.isDir(self, path: Path) -> Bool! {
+    self.readOnly().isDir(path)
+}
+
+/// Whether path names a regular file.
+pub fn Files.isFile(self, path: Path) -> Bool! {
+    self.readOnly().isFile(path)
 }
 
 /// Creates the directory at path and any missing parents; an existing directory is fine, an existing file is an error.
@@ -319,118 +276,6 @@ pub fn Files.mkdir(self, path: Path) -> Void! {
     }
 }
 
-/// Whether something exists at path.
-pub fn Files.exists(self, path: Path) -> Bool {
-    if !exactPath(&path) {
-        return false
-    }
-    let c = pathCString(&path)
-    unsafe {
-        access(c.ptr(), 0)
-    } == 0
-}
-
-/// Paths of the entries directly inside the directory at path, sorted by their exact OS name bytes.
-pub fn Files.list(self, path: Path) -> Array[Path]! {
-    requireExactPath(&path)?
-    let c = pathCString(&path)
-    let d = unsafe {
-        opendir(c.ptr())
-    }
-    if ffi.isNull(ffi.toConst(d)) {
-        fail ffi.lastError()
-    }
-    let mut names: Array[Bytes] = Array.empty()
-    for true {
-        ffi.clearErrno()
-        let e = unsafe {
-            readdir(d)
-        }
-        if ffi.isNull(ffi.toConst(e)) {
-            if ffi.errno() == platform.eintr() {
-                continue
-            }
-            if ffi.errno() != 0 {
-                let err = ffi.lastError()
-                _ = unsafe {
-                    closedir(d)
-                }
-                fail err
-            }
-            break
-        }
-        let name = unsafe {
-            let at = ffi.offset(ffi.toConst(e), platform.direntNameOffset())
-            ffi.bytesFrom(at, strlen(at))
-        }
-        if !name.equals(&b".") && !name.equals(&b"..") {
-            names.push(name)
-        }
-    }
-    _ = unsafe {
-        closedir(d)
-    }
-    let raw = path.toBytes()
-    let dir = if raw.len() == 0 || (raw.get(raw.len() - 1) || 0) == 47 {
-        raw
-    } else {
-        raw.concat(b"/")
-    }
-    let mut out: Array[Path] = Array.empty()
-    for name in array.sortedBy(&names, (a, b) => a.compareTo(b)) {
-        out.push(checkedRawPath(dir.concat(name))?)
-    }
-    out
-}
-
-/// Opens the existing file at path for reading; read it with `File.read`, or wrap it in an `io.BufReader` to read line by line.
-pub fn Files.open(self, path: Path) -> File! {
-    openFile(&path, "rb")
-}
-
-/// Appends up to max bytes read from the file to into and returns how many; 0 means end of file (std/io's Reader).
-pub fn File.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
-    if max == 0 {
-        return 0
-    }
-    let want = if max < 65536 {
-        max
-    } else {
-        65536
-    }
-    let buf = unsafe {
-        malloc(want)
-    }
-    if ffi.isNull(ffi.toConst(buf)) {
-        fail ffi.CError {
-            code: 12
-            text: "out of memory"
-        }
-    }
-    let got = unsafe {
-        fread(buf, 1, want, self.f)
-    }
-    if got == 0 && unsafe {
-        ferror(self.f)
-    } != 0 {
-        let err = ffi.lastError()
-        unsafe {
-            free(buf)
-        }
-        fail err
-    }
-    let chunk = unsafe {
-        ffi.bytesFrom(ffi.toConst(buf), got)
-    }
-    unsafe {
-        free(buf)
-    }
-    for i in 0..got {
-        into.push(chunk[i])
-    }
-    got
-}
-
 /// Renames or moves a file or directory. Fails when either path is missing,
 /// when the destination exists on a system that does not replace it, or when
 /// the two paths are on different file systems.
@@ -444,33 +289,6 @@ pub fn Files.rename(self, from: Path, to: Path) -> Void! {
     } != 0 {
         fail ffi.lastError()
     }
-}
-
-/// Size of the regular file at path in bytes.
-pub fn Files.size(self, path: Path) -> i64! {
-    // fopen accepts a directory on some file systems and fseek then reports
-    // EINVAL or even a size, depending on the file system; reject it up front
-    // so native always answers as the VM does.
-    let st = self.stat(path)?
-    if st.kind is Kind.Directory {
-        fail ffi.CError {
-            code: 22
-            text: ffi.errorText(22)
-        }
-    }
-    let mut file = self.open(path)?
-    if unsafe {
-        fseek(file.f, 0, 2)
-    } != 0 {
-        fail ffi.lastError()
-    }
-    let end = unsafe {
-        ftell(file.f)
-    }
-    if end < 0 {
-        fail ffi.lastError()
-    }
-    end.toInt()
 }
 
 extern(C) {
@@ -514,56 +332,6 @@ fn seekTo(f: *mut u8, offset: i64, whence: i32) -> i64! {
         fail ffi.lastError()
     }
     at.toInt()
-}
-
-/// Metadata for path: directory, regular file with its byte size, or another entry.
-pub fn Files.stat(self, path: Path) -> Stat! {
-    requireExactPath(&path)?
-    let c = pathCString(&path)
-    let cv = ffi.CValue.new(FsMeta {
-        kind: 2
-        size: 0
-        mode: 0
-        mtimeMillis: 0
-    })
-    let rc = unsafe {
-        rt_fs_stat(c.ptr(), cv.ptr())
-    }
-    if rc != 0 {
-        let code = 0 - rc
-        fail ffi.CError {
-            code: code
-            text: ffi.errorText(code)
-        }
-    }
-    let m = cv.get()
-    let kind = match m.kind {
-        0 -> Kind.Regular
-        1 -> Kind.Directory
-        _ -> Kind.Other
-    }
-    Stat {
-        kind: kind
-        size: if m.kind == 0 {
-            m.size
-        } else {
-            0
-        }
-        mode: m.mode
-        mtime: time.fromUnixMillis(m.mtimeMillis)
-    }
-}
-
-/// Whether path names a directory.
-pub fn Files.isDir(self, path: Path) -> Bool! {
-    let st = self.stat(path)?
-    st.kind is Kind.Directory
-}
-
-/// Whether path names a regular file.
-pub fn Files.isFile(self, path: Path) -> Bool! {
-    let st = self.stat(path)?
-    st.kind is Kind.Regular
 }
 
 extern(C) {

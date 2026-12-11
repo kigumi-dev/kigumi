@@ -39,21 +39,21 @@ func (m *Machine) readLimited(path string, limit int64) ([]byte, string) {
 
 func (m *Machine) registerFileReads() {
 	h := m.host
-	h["fs.Files.readBytesUpTo"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.readBytesUpTo"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, bad := m.readLimited(pathText(a[1]), deref(a[2]).i)
 		if bad != "" {
 			return m.cErrorMsg(bad)
 		}
 		return m.ok(mkBytes(b))
 	}
-	h["fs.Files.readBytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.readBytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, bad := m.readLimited(pathText(a[1]), defaultReadLimit)
 		if bad != "" {
 			return m.cErrorMsg(bad)
 		}
 		return m.ok(mkBytes(b))
 	}
-	h["fs.Files.read"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.read"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, bad := m.readLimited(pathText(a[1]), defaultReadLimit)
 		switch {
 		case bad != "":
@@ -63,6 +63,7 @@ func (m *Machine) registerFileReads() {
 		}
 		return m.ok(mkStr(b))
 	}
+	h["fs.File.readAt"] = readFileAt
 	h["fs.Files.createWithMode"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		fh, err := os.OpenFile(m.resolvePath(pathText(a[1])), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, unixMode(deref(a[2]).i))
 		if err != nil {
@@ -95,21 +96,21 @@ func (m *Machine) registerFileReads() {
 		}
 		return m.ok(unitObj)
 	}
-	h["fs.Files.isDir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.isDir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
 			return m.cErrorMsg(shell.OSErrText(err))
 		}
 		return m.ok(mkBool(info.IsDir()))
 	}
-	h["fs.Files.isFile"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.isFile"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
 			return m.cErrorMsg(shell.OSErrText(err))
 		}
 		return m.ok(mkBool(info.Mode().IsRegular()))
 	}
-	h["fs.Files.stat"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.stat"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
 			return m.cErrorMsg(shell.OSErrText(err))
@@ -136,7 +137,7 @@ func (m *Machine) registerFileReads() {
 		}
 		return m.ok(unitObj)
 	}
-	h["fs.Files.size"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	h["fs.ReadFiles.size"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		f, err := os.Open(m.resolvePath(pathText(a[1])))
 		if err != nil {
 			return m.cErrorMsg(shell.OSErrText(err))
@@ -185,4 +186,31 @@ func unixMode(bits int64) os.FileMode {
 		}
 	}
 	return mode
+}
+
+func readFileAt(m *Machine, fn sem.EntityID, a []*obj) *obj {
+	fh := fileOf(a[0])
+	if fh == nil {
+		return m.cErrorMsg("file is closed")
+	}
+	dst := deref(a[2]).str()
+	if len(dst) == 0 {
+		return m.ok(mkInt(0, m.numKind(sem.TyUsize)))
+	}
+	off := deref(a[1]).i
+	if off < 0 {
+		return m.cError(syscall.EINVAL)
+	}
+	got, err := fh.f.ReadAt(dst, off)
+	if err != nil && err != io.EOF {
+		return m.cError(err)
+	}
+	return m.ok(mkInt(int64(got), m.numKind(sem.TyUsize)))
+}
+
+// aliasReadFiles serves Files' read methods with the ReadFiles entries directly, so a call through Files costs no extra frame.
+func (m *Machine) aliasReadFiles() {
+	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readBytes", "read", "isDir", "isFile", "stat", "size"} {
+		m.host["fs.Files."+name] = m.host["fs.ReadFiles."+name]
+	}
 }

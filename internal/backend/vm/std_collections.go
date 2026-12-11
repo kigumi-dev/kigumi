@@ -23,6 +23,15 @@ func (m *Machine) collection(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		return unitObj
 	case "array.Array.growBy":
 		return mkBool(uint64(a1.i) < maxVMAlloc && m.growFor(key, a0, a1))
+	case "prelude.Bytes.pushTo":
+		if !m.growFor(key, a1, a0) {
+			return mkBool(false)
+		}
+		for _, b := range a0.str() {
+			a1.fields = append(a1.fields, mkInt(int64(b), 8))
+		}
+		m.chargeMemory(a1)
+		return mkBool(true)
 	case "array.Array.pushCopy":
 		if !m.growFor(key, a0, nil) {
 			return mkBool(false)
