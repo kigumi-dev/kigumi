@@ -351,7 +351,17 @@
   },
   {
     "key": "arch.cpuid",
-    "signature": "fn(u32, u32) -\u003e Cpuid",
+    "signature": "pure fn(u32, u32) -\u003e Cpuid",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "arch.hasShaNi",
+    "signature": "pure fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9300,8 +9310,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/sha256.Hasher.compress",
-    "signature": "fn() -\u003e Void",
+    "key": "crypto/sha256.Hasher.finish",
+    "signature": "pure fn() -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9310,8 +9320,18 @@
     "status": "ok"
   },
   {
-    "key": "crypto/sha256.Hasher.finish",
-    "signature": "pure fn() -\u003e Bytes",
+    "key": "crypto/sha256.Hasher.flush",
+    "signature": "pure fn() -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.Hasher.fold",
+    "signature": "pure fn(Bytes, usize, usize) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9330,8 +9350,28 @@
     "status": "ok"
   },
   {
+    "key": "crypto/sha256.Hasher.portable",
+    "signature": "pure fn() -\u003e Hasher",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/sha256.Hasher.size",
     "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.Hasher.start",
+    "signature": "pure fn(Bool) -\u003e Hasher",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9410,6 +9450,116 @@
     "status": "ok"
   },
   {
+    "key": "crypto/sha256.bigSigma0",
+    "signature": "pure fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.bigSigma1",
+    "signature": "pure fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.blockBuffer",
+    "signature": "pure fn() -\u003e ByteBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.ch",
+    "signature": "pure fn(u32, u32, u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.compressRun",
+    "signature": "fn(\u0026mut [u32; 8], Bytes, usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.hardwareAccelerated",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.hwBlocks",
+    "signature": "pure fn(\u0026mut [u32; 8], Bytes, usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.hwDetect",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.hwKernel",
+    "signature": "pure fn(\u0026mut [u32; 8], Bytes, usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.hwSupported",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.maj",
+    "signature": "pure fn(u32, u32, u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/sha256.pushU32BE",
     "signature": "pure fn(\u0026mut Array[SecretU8], SecretU32) -\u003e Void",
     "has_body": true,
@@ -9422,6 +9572,16 @@
   {
     "key": "crypto/sha256.roundConstants",
     "signature": "pure fn() -\u003e Array[u32]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.roundTable",
+    "signature": "pure fn() -\u003e [u32; 64]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9460,8 +9620,38 @@
     "status": "ok"
   },
   {
+    "key": "crypto/sha256.smallSigma0",
+    "signature": "pure fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.smallSigma1",
+    "signature": "pure fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/sha256.sum",
     "signature": "pure fn(Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/sha256.wordAt",
+    "signature": "pure fn(Bytes, usize) -\u003e u32",
     "has_body": true,
     "kind": "",
     "vm": "gap",

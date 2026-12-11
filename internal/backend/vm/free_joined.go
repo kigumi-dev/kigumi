@@ -21,7 +21,7 @@ func (m *Machine) runDropHook(v *obj, fault *Panic) (out *Panic) {
 	drop := m.dropFn(v.ent)
 	h, ent := m.hostDrop(v.ent)
 	switch {
-	case h != nil && m.hostWins(drop != nil):
+	case h != nil && m.hostWins("", drop != nil):
 		return m.callJoined(fault, func() { h(m, ent, []*obj{v}) })
 	case drop != nil:
 		body, args := m.descCall(drop.Ent, sem.TypeID(v.i), []*obj{v})

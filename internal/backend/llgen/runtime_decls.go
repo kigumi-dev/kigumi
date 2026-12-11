@@ -95,6 +95,7 @@ var (
 	rtPtr                 = RuntimeFn{Name: "rt_ptr", Params: []Type{TPtr}, Ret: TPtr}
 	rtConvert             = RuntimeFn{Name: "rt_convert", Params: []Type{TPtr, TI32, TI32}, Ret: TPtr}
 	rtPtrVal              = RuntimeFn{Name: "rt_ptr_val", Params: []Type{TPtr}, Ret: TPtr}
+	rtBytesData           = RuntimeFn{Name: "rt_bytes_data", Params: []Type{TPtr}, Ret: TPtr}
 	rtFloatVal            = RuntimeFn{Name: "rt_float_val", Params: []Type{TPtr}, Ret: TDouble}
 	rtCharVal             = RuntimeFn{Name: "rt_char_val", Params: []Type{TPtr}, Ret: TI32}
 	rtCstr                = RuntimeFn{Name: "rt_cstr", Params: []Type{TPtr}, Ret: TPtr}
@@ -147,7 +148,7 @@ var runtimeFns = []RuntimeFn{
 	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray,
 	rtIndex, rtSetindex, rtSetindexCopy, rtSetfieldCopy, rtPayload, rtIsvariant, rtVariantIndex, rtIstypeAny, rtUnbox, rtBox, rtBoxLent,
 	rtClosure, rtClosureAsync, rtClosureBindAsync, rtClosureEnv, rtArrayPush, rtFnItemInit, rtFnItemLent, rtClosureLent, rtCallvM, rtCallvI64M, rtStdItemInit, rtCell, rtCellInit, rtCellget, rtCellTake, rtCellset, rtInterp, rtDisplay, rtDrop,
-	rtRetain, rtRelease, rtPanic, rtPanicIndex, rtIntVal, rtPtr, rtConvert, rtPtrVal,
+	rtRetain, rtRelease, rtPanic, rtPanicIndex, rtIntVal, rtPtr, rtConvert, rtPtrVal, rtBytesData,
 	rtFloatVal, rtCstr, rtFromCstr, rtCharVal,
 	rtFutureNew, rtFutureSlots, rtFutureState, rtFutureArg, rtFutureStarted,
 	rtFutureSuspend, rtFutureResume, rtFutureComplete, rtFutureSettle, rtTaskClose, rtUnwindEnter, rtUnwindEnterSlots, rtUnwindEnterStd, rtUnwindLeave,

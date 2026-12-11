@@ -1,0 +1,28 @@
+/// Big-endian word of `data` at byte `p`.
+pure fn wordAt(data: Bytes, p: usize) -> u32 {
+    (data[p].toU32() << 24) | (data[p + 1].toU32() << 16) | (data[p + 2].toU32() << 8) | data[p + 3].toU32()
+}
+
+pure fn bigSigma0(x: u32) -> u32 {
+    x.rotateRight(2) ^ x.rotateRight(13) ^ x.rotateRight(22)
+}
+
+pure fn bigSigma1(x: u32) -> u32 {
+    x.rotateRight(6) ^ x.rotateRight(11) ^ x.rotateRight(25)
+}
+
+pure fn smallSigma0(x: u32) -> u32 {
+    x.rotateRight(7) ^ x.rotateRight(18) ^ (x >> 3)
+}
+
+pure fn smallSigma1(x: u32) -> u32 {
+    x.rotateRight(17) ^ x.rotateRight(19) ^ (x >> 10)
+}
+
+pure fn ch(e: u32, f: u32, g: u32) -> u32 {
+    (e & f) ^ (~e & g)
+}
+
+pure fn maj(a: u32, b: u32, c: u32) -> u32 {
+    (a & b) ^ (a & c) ^ (b & c)
+}

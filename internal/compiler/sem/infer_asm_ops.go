@@ -91,7 +91,11 @@ func (c *checker) asmOperandType(op *AsmOperand, arch *asmtable.Architecture) {
 	if t == TyPoison || t == 0 {
 		return
 	}
-	isPtr := tt.Kind(t) == KPtr || tt.IsCFn(t)
+	// `&Bytes` stands for its data address, which needs no raw pointer and so no ffi.raw capability.
+	if tt.Kind(t) == KRef && !tt.RefMut(t) && tt.Node(t).Elem == TyBytes {
+		op.Bytes = true
+	}
+	isPtr := tt.Kind(t) == KPtr || tt.IsCFn(t) || op.Bytes
 	isWide := tt.IsInteger(t) && tt.Width(t) > 64
 	// A 128-bit integer needs a 128-bit vector register, which the backend
 	// only legalizes on a 64-bit target; no general register holds one.

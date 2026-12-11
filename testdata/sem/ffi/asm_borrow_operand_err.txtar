@@ -13,5 +13,5 @@ error[E935]: `&Int` is not an asm operand type
   |
 4 |     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) &x } } //~ ERROR is not an asm operand type
   |                                                    ^^^^^^^^^^
-  = help: use a fixed-width number, a raw pointer or a C function pointer
+  = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
 

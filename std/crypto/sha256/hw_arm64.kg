@@ -1,0 +1,8 @@
+// No instruction path here; the Kigumi block function runs.
+pure fn hwDetect() -> Bool {
+    false
+}
+
+pure fn hwKernel(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
+    panic("sha256: no instruction path on this target")
+}

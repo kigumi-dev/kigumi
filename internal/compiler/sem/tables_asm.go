@@ -25,6 +25,9 @@ type AsmOperand struct {
 	Reg   string
 	Class bool
 	Type  TypeID
+	// Bytes marks an `&Bytes` operand: only the data address is passed, the length goes in another operand.
+	// The block must be `options readonly` or `nomem`; writing through the address is undefined.
+	Bytes bool
 	// Field indexes the result record for outputs, -1 otherwise.
 	Field int
 	// Expr is the input value of in/inout, or the const or sym expression.

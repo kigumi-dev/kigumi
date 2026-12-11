@@ -141,6 +141,11 @@ void* rt_ptr_val(val v) {
     v = rt_deref(v);
     return v->kind == K_PTR ? v->u.p : NULL;
 }
+void* rt_bytes_data(val v) {
+    v = rt_deref(v);
+    if (v->kind == K_BOX) v = v->u.box.v;
+    return (void*)v->u.s.data;
+}
 val rt_opaque(const char* kind, void* data) {
     val v = alloc(K_OPAQUE);
     v->u.op.kind = kind;

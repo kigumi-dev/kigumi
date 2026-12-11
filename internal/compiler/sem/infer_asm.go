@@ -45,6 +45,11 @@ func (c *checker) synthAsm(n syntax.NodeID, want TypeID) TypeID {
 	if info.Options["pure"] && !info.Options["nomem"] && !info.Options["readonly"] {
 		c.errAt(n, cAsmOptionConflict, "`pure` needs `nomem` or `readonly`")
 	}
+	for _, op := range info.Operands {
+		if op.Bytes && !info.Options["readonly"] && !info.Options["nomem"] {
+			c.errAt(op.Node, cAsmOptionConflict, "an `&Bytes` operand needs `options readonly`")
+		}
+	}
 	if info.Options["pure"] && len(outputs) == 0 {
 		c.errAt(n, cAsmOptionConflict, "`pure` asm needs an output")
 	}

@@ -42,7 +42,7 @@ func (m *Machine) callEntity(in *midir.Inst, args []*obj) *obj {
 		if m.opts.Sandbox && hostEffect(key) {
 			m.abort("`" + key + "` is not available at compile time")
 		}
-		if h, ok := m.hostFor(in.Prov, key); ok && m.hostWins(lowered) {
+		if h, ok := m.hostFor(in.Prov, key); ok && m.hostWins(key, lowered) {
 			r := m.callPrim(ent, key, h, args)
 			if lowered {
 				m.releaseOwned(ent, args)

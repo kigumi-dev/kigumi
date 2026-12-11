@@ -1,0 +1,25 @@
+-- engines --
+native
+-- src --
+import hex from std/encoding/hex
+import sha256 from std/crypto/sha256
+
+// One MiB in one update, in 1000-byte updates, and through the portable block function
+let mib = Bytes.fill(0x61, 1048576)
+let one = sha256.sum(mib)
+let mut piecewise = sha256.Hasher.new()
+let mut off: usize = 0
+for off < mib.len() {
+    let end = if off + 1000 < mib.len() { off + 1000 } else { mib.len() }
+    piecewise.update(mib.slice(off, end).expect("cut"))
+    off = end
+}
+let mut portable = sha256.Hasher.portable()
+portable.update(mib)
+print "mib ${hex.encode(one)}"
+print "piecewise ${piecewise.finish() == one}"
+print "portable ${portable.finish() == one}"
+-- stdout --
+mib 9bc1b2a288b26af7257a36277ae3816a7d4f16e89c1e7e77d0a5c48bad62b360
+piecewise true
+portable true

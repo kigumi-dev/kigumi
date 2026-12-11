@@ -138,7 +138,7 @@ error[E935]: `String` is not an asm operand type
    |
 34 |             in(reg) name //~ ERROR `String` is not an asm operand type
    |             ^^^^^^^^^^^^
-   = help: use a fixed-width number, a raw pointer or a C function pointer
+   = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
 
 error[E942]: `in` needs a value
   --> app/t/t.kg:35:13

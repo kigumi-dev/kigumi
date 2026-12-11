@@ -44,6 +44,7 @@ type FnInfo struct {
 	SelfParam  EntityID
 	Sig        TypeID
 	Declared   Effects
+	UnsafePure bool
 	Summary    EffectSummary
 	Ops        OpSummary
 	// Mobility and BoundBy classify an async fn's Future once the frame

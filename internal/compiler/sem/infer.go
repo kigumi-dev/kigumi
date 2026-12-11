@@ -205,6 +205,7 @@ func (c *checker) notSupported(n syntax.NodeID, what string) TypeID {
 func (c *checker) edge(e EffectEdge) {
 	e.File = c.f
 	e.Scoped = c.allocDepth > 0
+	e.InUnsafe = c.unsafe > 0
 	*c.edges = append(*c.edges, e)
 	if e.Kind == EdgeCall {
 		c.recordCtxCallEdge(e.Target, e.Node)

@@ -97,7 +97,7 @@ func (s *Session) UseProgram(prog *mir.Program) error {
 	if err != nil {
 		return err
 	}
-	if err := s.compatibleGlobals(prog.R); err != nil {
+	if err := s.compatibleGlobals(remap, prog.R); err != nil {
 		return err
 	}
 	s.entityMap = remap
@@ -106,6 +106,7 @@ func (s *Session) UseProgram(prog *mir.Program) error {
 	}
 	s.m.p = prog
 	s.m.r = prog.R
+	s.rekeyGlobals(remap)
 	// newMachine does this once for the initial program; swapping must
 	// mirror it, since the VM reads the flag during unwind planning.
 	if !s.m.opts.Sandbox {
@@ -645,24 +646,30 @@ func compatibleResults(old, new *sem.Result) (map[sem.EntityID]sem.EntityID, err
 	return remap, nil
 }
 
-// compatibleGlobals checks the statics whose ids key the surviving global
-// table: the value at an id belongs to the session and cannot be re-keyed.
-func (s *Session) compatibleGlobals(next *sem.Result) error {
+// compatibleGlobals checks that every static holding a value in the session is still in the new program under the same key,
+// so the table can follow it when lazily loaded std packages shift the entity numbering.
+func (s *Session) compatibleGlobals(remap map[sem.EntityID]sem.EntityID, next *sem.Result) error {
 	m := s.m
 	m.sh.store.Lock()
-	ids := make([]sem.EntityID, 0, len(m.sh.globals))
+	defer m.sh.store.Unlock()
 	for id := range m.sh.globals {
-		ids = append(ids, id)
-	}
-	m.sh.store.Unlock()
-	for _, id := range ids {
-		if int(id) >= len(next.Entities) {
-			return fmt.Errorf("%w: static entity %d is missing from the new program", ErrInvalidProg, id)
-		}
-		o, n := &m.r.Entities[id], &next.Entities[id]
-		if o.Kind != n.Kind || o.Name != n.Name || m.r.Packages[o.Pkg].Path != next.Packages[n.Pkg].Path {
-			return fmt.Errorf("%w: static entity %d changed from %s %q to %s %q", ErrInvalidProg, id, o.Kind, o.Name, n.Kind, n.Name)
+		nid, ok := remap[id]
+		if !ok || next.Entity(nid).Kind != sem.EntStatic {
+			return fmt.Errorf("%w: static %q is missing from the new program", ErrInvalidProg, m.r.Entity(id).Name)
 		}
 	}
 	return nil
+}
+
+// rekeyGlobals moves each held static to its entity in the new program and gives the statics the new program adds their initial value.
+func (s *Session) rekeyGlobals(remap map[sem.EntityID]sem.EntityID) {
+	m := s.m
+	m.sh.store.Lock()
+	moved := make(map[sem.EntityID]*obj, len(m.sh.globals))
+	for id, v := range m.sh.globals {
+		moved[remap[id]] = v
+	}
+	m.sh.globals = moved
+	m.sh.store.Unlock()
+	m.initGlobals(true)
 }

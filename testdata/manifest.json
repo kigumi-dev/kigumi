@@ -8389,6 +8389,28 @@
       ]
     },
     {
+      "id": "run/crypto_sha256_blocks",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_sha256_blocks.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_sha256_mib",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_sha256_mib.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_sha3_fips202",
       "kind": "run",
       "group": "std",
@@ -19008,6 +19030,16 @@
       ]
     },
     {
+      "id": "sem/asm_bytes_operand",
+      "kind": "sem",
+      "group": "ffi",
+      "stage": "planned",
+      "path": "testdata/sem/ffi/asm_bytes_operand.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/asm_err",
       "kind": "sem",
       "group": "ffi",
@@ -25733,6 +25765,16 @@
       "group": "effects",
       "stage": "check",
       "path": "testdata/sem/effects/pure_param_erase.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_unsafe_guarantee",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_unsafe_guarantee.txtar",
       "mode": [
         "check"
       ]

@@ -37,7 +37,7 @@ func (e *emitter) asm(sb *strings.Builder, f *midir.Func, in midir.Inst, args []
 			} else {
 				cons = append(cons, fmt.Sprint(index[i]))
 			}
-			vals = append(vals, ct+" "+e.unbox(sb, args[argi], op.Type, ct))
+			vals = append(vals, ct+" "+e.asmUnbox(sb, args[argi], op, ct))
 			argi++
 		case sem.AsmConst:
 			index[i] = len(outs) + len(vals)
@@ -174,7 +174,7 @@ func (e *emitter) asmDirect(sb *strings.Builder, f *midir.Func, in midir.Inst, a
 			} else {
 				cons = append(cons, fmt.Sprint(index[i]))
 			}
-			vals = append(vals, ct+" "+e.asmArg(sb, f, in, argi, op.Type, ct))
+			vals = append(vals, ct+" "+e.asmArg(sb, f, in, argi, op, ct))
 			argi++
 		case sem.AsmConst:
 			index[i] = len(outs) + len(vals)
@@ -249,14 +249,21 @@ func (e *emitter) asmDirect(sb *strings.Builder, f *midir.Func, in midir.Inst, a
 
 // asmArg reads an asm input: a register scalar is narrowed to the constraint's
 // type, a boxed one is unboxed.
-func (e *emitter) asmArg(sb *strings.Builder, f *midir.Func, in midir.Inst, i int, t sem.TypeID, ct string) string {
+func (e *emitter) asmArg(sb *strings.Builder, f *midir.Func, in midir.Inst, i int, op sem.AsmOperand, ct string) string {
 	if v, ok := e.scalarOperand(sb, f, in.Args[i]); ok {
 		if v.Type.String() == ct {
 			return v.Text
 		}
 		return e.narrowTo(sb, v, ct)
 	}
-	return e.unbox(sb, e.load(sb, in.Args[i]), t, ct)
+	return e.asmUnbox(sb, e.load(sb, in.Args[i]), op, ct)
+}
+
+func (e *emitter) asmUnbox(sb *strings.Builder, v string, op sem.AsmOperand, ct string) string {
+	if op.Bytes {
+		return e.irb(sb).Call(rtBytesData, vptr(v)).Text
+	}
+	return e.unbox(sb, v, op.Type, ct)
 }
 
 // storeAsmLeaf stores one asm output register into a direct slot.

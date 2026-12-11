@@ -59,6 +59,8 @@ var unreachableSinks = map[string]string{
 	"array.Array.tryCopyRange#1":   "std passes a constant start",
 	"prelude.FixedArray.withMut#1": "a direct call is lowered to a bounds branch, which is the sink",
 	"fixed.fill#1":                 "the length is a const generic",
+	"crypto/sha256.hwBlocks#2":     "the VM reports no instruction path, so the stand-in never runs",
+	"crypto/sha256.hwBlocks#3":     "the VM reports no instruction path, so the stand-in never runs",
 	"iter.at#1":                    "the loop counter",
 	"iter.at_ref#1":                "the loop counter",
 	"iter.at_move#1":               "the loop counter",

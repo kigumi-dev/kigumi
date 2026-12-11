@@ -30,6 +30,9 @@ func printOpSummary(out io.Writer, r *sem.Result, id sem.EntityID, name string) 
 	if !any {
 		fmt.Fprint(out, "  no operation in this closed vocabulary\n")
 	}
+	if safety, ok := r.UnsafePureOf(id); ok {
+		fmt.Fprintf(out, "  @unsafeGuarantee(pure): its unsafe blocks are vouched pure, not checked\n    %s\n", safety)
+	}
 	if perms, ok := r.InterruptPermissionsOf(id); ok {
 		printInterruptPermissions(out, perms)
 	}

@@ -26,7 +26,7 @@ func (r *Result) checkContracts(id EntityID) {
 			// A std API's `pure` contract excludes I/O and other external
 			// effects, but its `mut self`/`&mut` signature says it may alter
 			// the storage those callers pass; call sites judge the origin.
-			if mod == EffPure && r.pureIsMutationContract(id, e) {
+			if mod == EffPure && (r.pureIsMutationContract(id, e) || r.pureTrustsUnsafe(id, e)) {
 				continue
 			}
 			if !r.edgeAllows(e, mod) {
@@ -211,6 +211,11 @@ func (r *Result) exprName(f FileID, n syntax.NodeID) string {
 		return "this expression"
 	}
 	return string(src[sp.Start:sp.End])
+}
+
+// The directive is the author's word that the unsafe blocks are pure.
+func (r *Result) pureTrustsUnsafe(id EntityID, e EffectEdge) bool {
+	return r.Entities[id].Kind == EntFn && r.Fn(id).UnsafePure && (e.Kind == EdgeUnsafe || e.InUnsafe)
 }
 
 // pureIsMutationContract exempts a std body's own parameter mutation from its

@@ -121,3 +121,34 @@ print "${one()} ${two()}"
 		t.Fatalf("CSTRING_NEW sites = %+v, want one call from `one` and two from `two`", sites)
 	}
 }
+
+// A program's capability set must not depend on the target.
+func TestSha256CapabilitiesAreTheSameOnEveryTarget(t *testing.T) {
+	const src = "import sha256 from std/crypto/sha256\n\nlet d = sha256.sum(b\"abc\")\nprint \"${d.len()}\"\n"
+	var sets [][]string
+	for _, triple := range []string{"x86_64-linux-musl", "aarch64-linux-musl"} {
+		root := t.TempDir()
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"caps\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+		os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
+		target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		std, _ := filepath.Abs("../../../std")
+		m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})
+		if err != nil {
+			t.Fatal(err)
+		}
+		a, err := driver.Analyze(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if a.Prog == nil {
+			t.Fatalf("%s: module has diagnostics", triple)
+		}
+		sets = append(sets, driver.Capabilities(a))
+	}
+	if len(sets[0]) != 0 || len(sets[1]) != 0 {
+		t.Fatalf("capabilities: x86_64 %v, aarch64 %v; want none on both", sets[0], sets[1])
+	}
+}

@@ -4,7 +4,9 @@ type Tsc = {
 }
 
 /// Runs CPUID for leaf and subleaf.
-pub fn cpuid(leaf: u32, subleaf: u32) -> Cpuid {
+/// Safety: CPUID reads CPU identification and changes no state; results may differ per core for some leaves.
+@unsafeGuarantee(pure)
+pub pure fn cpuid(leaf: u32, subleaf: u32) -> Cpuid {
     // rbx is the code generator's own register, so the template parks it on the
     // stack and copies CPUID's output through r11.
     let r: Cpuid = unsafe {
@@ -20,6 +22,16 @@ pub fn cpuid(leaf: u32, subleaf: u32) -> Cpuid {
         }
     }
     r
+}
+
+/// Whether the CPU has the SHA-256 instructions and the SSSE3 / SSE4.1 ones a kernel on them needs.
+pub pure fn hasShaNi() -> Bool {
+    if cpuid(0, 0).eax < 7 {
+        return false
+    }
+    let basic = cpuid(1, 0)
+    let extended = cpuid(7, 0)
+    (basic.ecx & (1 << 9)) != 0 && (basic.ecx & (1 << 19)) != 0 && (extended.ebx & (1 << 29)) != 0
 }
 
 /// Reads the time-stamp counter.

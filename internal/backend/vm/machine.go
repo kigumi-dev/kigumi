@@ -176,7 +176,7 @@ func newMachine(prog *mir.Program, opts Options, out, errOut io.Writer) *Machine
 		prog.ContainsDropPanics()
 	}
 	m.registerAll()
-	m.initGlobals()
+	m.initGlobals(false)
 	return m
 }
 
@@ -203,6 +203,7 @@ func (m *Machine) registerAll() {
 	m.registerTextAccel()
 	m.registerArrayAccel()
 	m.registerMath()
+	m.registerSha256()
 	m.indexHostByOp()
 }
 

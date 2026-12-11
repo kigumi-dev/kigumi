@@ -5,6 +5,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
+	"strings"
 	"testing"
 
 	"golang.org/x/sys/cpu"
@@ -51,6 +53,34 @@ fn main() {
 	}
 	if got, want := string(out), "cpuid=true true true\ntsc=true\n"+rdrand; got != want {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestArchHasShaNi(t *testing.T) {
+	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
+		t.Skip("std/arch's inline assembly is asserted for x86-64 Linux only")
+	}
+	info, err := os.ReadFile("/proc/cpuinfo")
+	if err != nil {
+		t.Skipf("no /proc/cpuinfo: %v", err)
+	}
+	flags := map[string]bool{}
+	for _, line := range strings.Split(string(info), "\n") {
+		if rest, ok := strings.CutPrefix(line, "flags"); ok {
+			for _, f := range strings.Fields(rest[strings.Index(rest, ":")+1:]) {
+				flags[f] = true
+			}
+			break
+		}
+	}
+	want := flags["sha_ni"] && flags["ssse3"] && flags["sse4_1"]
+	exe := buildProgram(t, "import arch from std/arch\n\nfn main() {\n    print \"${arch.hasShaNi()}\"\n}\n")
+	out, err := exec.Command(exe).Output()
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if got := strings.TrimSpace(string(out)); got != strconv.FormatBool(want) {
+		t.Fatalf("hasShaNi printed %q, /proc/cpuinfo says %v", got, want)
 	}
 }
 

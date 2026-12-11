@@ -73,7 +73,7 @@ func (r *Result) declareAttrs() {
 			}
 			info := r.Fn(EntityID(id))
 			info.Metadata = r.metaAttrs(e.File, s.Attrs, false)
-			r.rejectGuarantee(e.File, s.Attrs)
+			r.declareFnGuarantee(EntityID(id), s.Attrs)
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Abi != "" || info.Export != "", s.Body != 0)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
 			for _, p := range info.Params {

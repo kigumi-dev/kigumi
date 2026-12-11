@@ -1,0 +1,41 @@
+-- module --
+mir: planned
+-- src --
+type R = { pub v u64 }
+fn firstByte(b: &Bytes) -> R {
+    unsafe { asm { "movzx {v:e}, byte ptr [{p}]", v: out(reg), p: in(reg) b, options readonly } }
+}
+fn noMem(b: &Bytes) -> R {
+    unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b, options nomem } }
+}
+fn written(b: &Bytes) -> R {
+    unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b } } //~ ERROR needs `options readonly`
+}
+fn mutRef(b: &mut Bytes) -> R {
+    unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) b } } //~ ERROR is not an asm operand type
+}
+fn text(s: &String) -> R {
+    unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) s } } //~ ERROR is not an asm operand type
+}
+fn main() -> Void! { print "${firstByte(&b"a").v}" }
+-- expect --
+error[E947]: an `&Bytes` operand needs `options readonly`
+ --> main.kg:9:52
+  |
+9 |     unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b } } //~ ERROR needs `options readonly`
+  |                                                    ^^^^^^^^^
+
+error[E935]: `&mut Bytes` is not an asm operand type
+  --> main.kg:12:52
+   |
+12 |     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) b } } //~ ERROR is not an asm operand type
+   |                                                    ^^^^^^^^^
+   = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
+
+error[E935]: `&String` is not an asm operand type
+  --> main.kg:15:52
+   |
+15 |     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) s } } //~ ERROR is not an asm operand type
+   |                                                    ^^^^^^^^^
+   = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
+

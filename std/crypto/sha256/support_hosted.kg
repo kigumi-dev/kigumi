@@ -1,0 +1,28 @@
+import {LoadOrder, StoreOrder} from std/atomic
+import {atomicLoad, atomicStore} from std/mem
+
+// 0 until the CPU has been asked, then 1 or 2.
+static mut shaState: u8 = 0
+
+// The CPU is asked once per process here, not by each Hasher.
+/// Safety: every thread stores the same value for the same CPU, through atomic accesses.
+@unsafeGuarantee(pure)
+pure fn hwSupported() -> Bool {
+    unsafe {
+        let seen = atomicLoad(&shaState, LoadOrder.Relaxed)
+        if seen != 0 {
+            return seen == 1
+        }
+        let found = hwDetect()
+        atomicStore(&mut shaState, if found {
+            1
+        } else {
+            2
+        }, StoreOrder.Relaxed)
+        found
+    }
+}
+
+pure fn hwBlocks(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
+    hwKernel(h, data, off, count)
+}

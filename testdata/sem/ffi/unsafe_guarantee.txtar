@@ -9,7 +9,7 @@ type DupProp = resource {
 
 /// Safety: test fixture only; not a real guarantee.
 @unsafeGuarantee(Send)
-@unsafeGuarantee(Sync) //~ ERROR at most one `@unsafeGuarantee` is allowed per type declaration
+@unsafeGuarantee(Sync) //~ ERROR at most one `@unsafeGuarantee` is allowed per declaration
 type TwoDirectives = resource {
     fd Int
 }
@@ -97,10 +97,10 @@ error[E1071]: `Send` is already guaranteed by this `@unsafeGuarantee`
 4 | @unsafeGuarantee(Send, Send) //~ ERROR `Send` is already guaranteed by this `@unsafeGuarantee`
   |                        ^^^^
 
-error[E1070]: at most one `@unsafeGuarantee` is allowed per type declaration
+error[E1070]: at most one `@unsafeGuarantee` is allowed per declaration
   --> app/t/t.kg:11:1
    |
-11 | @unsafeGuarantee(Sync) //~ ERROR at most one `@unsafeGuarantee` is allowed per type declaration
+11 | @unsafeGuarantee(Sync) //~ ERROR at most one `@unsafeGuarantee` is allowed per declaration
    | ^^^^^^^^^^^^^^^^^^^^^
 
 error[E1073]: a `resource` type cannot guarantee `Copy`
@@ -110,49 +110,49 @@ error[E1073]: a `resource` type cannot guarantee `Copy`
    |                  ^^^^
    = help: it always moves
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:21:1
    |
 21 | @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    | ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
-  --> app/t/t.kg:26:1
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+  --> app/t/t.kg:26:18
    |
 26 | @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
-   | ^^^^^^^^^^^^^^^^^^^^^
+   |                  ^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:29:1
    |
 29 | @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    | ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:32:1
    |
 32 | @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    | ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:38:5
    |
 38 |     @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    |     ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:39:16
    |
 39 |     fn g(self, @unsafeGuarantee(Sync) x: Int) -> Int //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    |                ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:42:1
    |
 42 | @unsafeGuarantee(Send) //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
    | ^^^^^^^^^^^^^^^^^^^^^
 
-error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
   --> app/t/t.kg:45:16
    |
 45 | fn paramTarget(@unsafeGuarantee(Send) x: Int) {} //~ ERROR `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration

@@ -3,6 +3,7 @@ package explain_test
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -48,6 +49,13 @@ fn quiet() {}
 		code, out, errOut = clitest.Execute(t, "--std", std, "explain", "--fn", fn, file)
 		if code != 0 || !strings.Contains(out, "may allocate") {
 			t.Fatalf("explain --fn on %s, which the module never names: exit %d\n%s%s", fn, code, out, errOut)
+		}
+	}
+
+	if runtime.GOARCH == "amd64" {
+		code, out, errOut = clitest.Execute(t, "--std", std, "explain", "--fn", "std/crypto/sha256.hwKernel", file)
+		if code != 0 || !strings.Contains(out, "@unsafeGuarantee(pure)") || !strings.Contains(out, "Safety: the range is checked") {
+			t.Fatalf("explain --fn on a function with @unsafeGuarantee(pure): exit %d\n%s%s", code, out, errOut)
 		}
 	}
 

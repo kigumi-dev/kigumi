@@ -173,9 +173,9 @@ var (
 
 	// @unsafeGuarantee: a positive Copy/Send/Sync contract on a resource or
 	// opaque type.
-	cUnsafeGuaranteeDuplicateDirective = defineCode("E1070", "unsafe-guarantee-duplicate-directive", "at most one `@unsafeGuarantee` is allowed per type declaration")
+	cUnsafeGuaranteeDuplicateDirective = defineCode("E1070", "unsafe-guarantee-duplicate-directive", "at most one `@unsafeGuarantee` is allowed per declaration")
 	cUnsafeGuaranteeDuplicateProperty  = defineCode("E1071", "unsafe-guarantee-duplicate-property", "`{prop}` is already guaranteed by this `@unsafeGuarantee`")
-	cUnsafeGuaranteeWrongTarget        = defineCode("E1072", "unsafe-guarantee-wrong-target", "`@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration")
+	cUnsafeGuaranteeWrongTarget        = defineCode("E1072", "unsafe-guarantee-wrong-target", "`@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`")
 	cUnsafeGuaranteeCopyResource       = defineCode("E1073", "unsafe-guarantee-copy-resource", "a `resource` type cannot guarantee `Copy`; it always moves")
 	cUnsafeGuaranteeUnknownProperty    = defineCode("E1074", "unsafe-guarantee-unknown-property", "`{name}` is not a guarantee property; expected `Copy`, `Send` or `Sync`")
 	cUnsafeGuaranteeUnknownParam       = defineCode("E1075", "unsafe-guarantee-unknown-param", "`{name}` is not a type parameter of `{type}`")

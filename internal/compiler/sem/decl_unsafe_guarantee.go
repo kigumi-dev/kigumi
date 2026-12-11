@@ -164,10 +164,50 @@ func (r *Result) ugConds(f FileID, info *TypeDeclInfo, typeName string, reqs syn
 // hasSafetyDoc reports whether n's doc comment has a line starting with
 // "Safety:", trimmed of leading space.
 func hasSafetyDoc(t *syntax.Tree, n syntax.NodeID) bool {
+	return safetyLine(t, n) != ""
+}
+
+func safetyLine(t *syntax.Tree, n syntax.NodeID) string {
 	for _, line := range strings.Split(syntax.DocText(t, n), "\n") {
-		if strings.HasPrefix(strings.TrimSpace(line), "Safety:") {
-			return true
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "Safety:") {
+			return line
 		}
 	}
-	return false
+	return ""
+}
+
+func (r *Result) UnsafePureOf(id EntityID) (string, bool) {
+	e := &r.Entities[id]
+	if e.Kind != EntFn || !r.Fn(id).UnsafePure {
+		return "", false
+	}
+	return safetyLine(r.tree(e.File), e.Node), true
+}
+
+func (r *Result) declareFnGuarantee(id EntityID, list syntax.NodeID) {
+	e := &r.Entities[id]
+	ug := r.extractGuarantee(e.File, list)
+	if ug == 0 {
+		return
+	}
+	t := r.tree(e.File)
+	info := r.Fn(id)
+	granted := false
+	for ruleNode := range t.List(ug).IDs() {
+		rule := t.View(ruleNode).AsUGRule()
+		switch name := rule.Property().Text(); {
+		case name != "pure" || rule.Requirements().Valid():
+			r.errAt(e.File, ruleNode, cUnsafeGuaranteeWrongTarget)
+		case granted:
+			r.errAt(e.File, ruleNode, cUnsafeGuaranteeDuplicateProperty, name)
+		case info.Declared&EffPure == 0:
+			r.errAt(e.File, ruleNode, cUnsafeGuaranteeWrongTarget)
+		default:
+			granted = true
+		}
+	}
+	info.UnsafePure = granted
+	if granted && !hasSafetyDoc(t, e.Node) {
+		r.errAt(e.File, ug, cUnsafeGuaranteeNeedsSafetyDoc)
+	}
 }

@@ -66,6 +66,7 @@ var primArgTable = map[string][]primArg{
 	"entropy.Entropy.bytes":             {sizeArg(1)},
 	"task.threadPoolExecutor":           {sizeArg(0)},
 	"prelude.Char.fromInt":              {valueArg(0)},
+	"crypto/sha256.hwBlocks":            {atIndex(2, 1), sizeArg(3)},
 	"mem.volatileReadAt":                {addressArg(0)},
 	"mem.volatileWriteAt":               {addressArg(0)},
 }

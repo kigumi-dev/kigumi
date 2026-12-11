@@ -1,0 +1,8 @@
+// No CPUID here: it faults in an SGX enclave and traps in TDX / SEV guests. hwBlocks never reaches the kernel, so no asm is built.
+pure fn hwSupported() -> Bool {
+    false
+}
+
+pure fn hwBlocks(h: &mut [u32; 8], data: Bytes, off: usize, count: usize) {
+    panic("sha256: no instruction path on this target")
+}

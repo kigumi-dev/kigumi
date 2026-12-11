@@ -1,0 +1,85 @@
+-- src --
+import hex from std/encoding/hex
+import sha256 from std/crypto/sha256
+
+fn message(n: usize) -> Bytes {
+    let mut a = Array.empty[u8]()
+    let mut i: usize = 0
+    for i < n {
+        a.push(((i * 7 + 3) % 251).truncate[u8]())
+        i = i + 1
+    }
+    Bytes.fromArray(&a)
+}
+
+fn show(b: Bytes) -> String {
+    hex.encode(b)
+}
+
+// Lengths around the block, padding and 1 KiB window boundaries, against hashlib's digests
+let lens = Array.of[usize](0, 1, 55, 56, 57, 63, 64, 65, 119, 120, 127, 128, 129, 1000, 1023, 1024, 1025, 2048, 2113)
+let mut k: usize = 0
+for k < lens.len() {
+    let m = message(lens[k])
+    let d = sha256.sum(m)
+    let mut p = sha256.Hasher.portable()
+    p.update(m)
+    print "len ${lens[k]} ${show(d)} ${d == p.finish()}"
+    k = k + 1
+}
+
+// Any way of cutting the input into updates gives the one-shot digest
+let whole = message(2113)
+let want = sha256.sum(whole)
+let cuts = Array.of[usize](1, 7, 55, 63, 64, 65, 100, 1024, 1500)
+let mut c: usize = 0
+for c < cuts.len() {
+    let mut h = sha256.Hasher.new()
+    let mut off: usize = 0
+    for off < whole.len() {
+        let end = if off + cuts[c] < whole.len() { off + cuts[c] } else { whole.len() }
+        h.update(whole.slice(off, end).expect("cut"))
+        off = end
+    }
+    print "cut ${cuts[c]} ${h.finish() == want}"
+    c = c + 1
+}
+
+// A short piece, an empty one, a partial block, whole blocks, then a tail
+let mut mixed = sha256.Hasher.new()
+mixed.update(message(10))
+mixed.update(message(100))
+mixed.update(message(0))
+mixed.update(message(300))
+mixed.update(message(1))
+print "mixed ${show(mixed.finish())}"
+-- stdout --
+len 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 true
+len 1 084fed08b978af4d7d196a7446a86b58009e636b611db16211b65a9aadff29c5 true
+len 55 1deace58c745f3ecadde68a5923f494c3703fa73f0306483ccb898a5826e8d70 true
+len 56 06dbe23685750e4d3881ded95047abaf93fa8f9c5d3501dc57c717a72ff1398e true
+len 57 011f4bced20a249afb834d24b3e4eca31ad5ea2bdd1d8a1a564c2d2410398e69 true
+len 63 47fb38b12335c9298d09280515c0666489a189d1554bb0ac1a0740806ce9d8b6 true
+len 64 dfa798724b1a8014994f363e5da7474ed26ce3757fb29e07aa47ad5a9352d37b true
+len 65 dd2eab5a5507d7717c63ce953d9ac61752c21e664425ad1227054722a0d97f69 true
+len 119 c6e0f435df5d7d265baacca31e0602c00aa22fa6d3819aed664649294c743756 true
+len 120 17eb8960823a644bde3065620bb9d45931fe8993fd8eb692a17aff0fd725db6a true
+len 127 2409a159329f4e770a7d8128130497abb1de01ffb6ad389d97d89ebbeeb7f02c true
+len 128 3a9c1e22e20578eebe442238f431befd688bd56698eb7c77d95d3f97d8f58207 true
+len 129 956f5da998f608be52587f28902b608909b661f99a1b300e3d3046b4f69f6fb5 true
+len 1000 a9425c416f534025a4e2422bd14adba4ec3d4a68d10c3329be8df612964d2b6e true
+len 1023 b3dfdc04c8e97d40228fb8223760c6ad52ea99669d45349b37e066bae97bca2c true
+len 1024 bf41757369abb5ef2cde97e5e2eb51cb67bc0b192363b8d7b6a01d8377fb00a9 true
+len 1025 139fe3a02a8c71bfcd860c338a3378d4b1efd7a477f2065bcc52cd9939f52d67 true
+len 2048 6471252a032f0a2b08552cd23f9d975d8c8337aef44388204fdda5397facae5a true
+len 2113 9ca5e6a69f1c5eea9ce3d01daa20d8ba3676c4a57ecb59e26689f83cb3354ab9 true
+cut 1 true
+cut 7 true
+cut 55 true
+cut 63 true
+cut 64 true
+cut 65 true
+cut 100 true
+cut 1024 true
+cut 1500 true
+mixed f3e5935c6af09a0e62c9735c63b659c945f78aec663eda2015093c595a75f522

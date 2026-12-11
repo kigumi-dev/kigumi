@@ -123,7 +123,7 @@ func (m *Machine) planCall(in *midir.Inst) *callPlan {
 		if m.opts.Sandbox && hostEffect(key) {
 			return nil
 		}
-		if h, ok := m.hostFor(in.Prov, key); ok && m.hostWins(lowered) {
+		if h, ok := m.hostFor(in.Prov, key); ok && m.hostWins(key, lowered) {
 			return &callPlan{kind: planHost, host: h, ent: ent, key: key, lowered: lowered}
 		}
 	}

@@ -14,7 +14,12 @@ func (p *parser) unsafeGuaranteeAttr(at uint32) NodeID {
 }
 
 func (p *parser) ugRule() NodeID {
-	prop := p.expect(token.Ident)
+	var prop uint32
+	if p.at(token.KwPure) {
+		prop = p.advance()
+	} else {
+		prop = p.expect(token.Ident)
+	}
 	var reqs NodeID
 	if p.eatIdent("when") {
 		var items []NodeID

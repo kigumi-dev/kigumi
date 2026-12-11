@@ -35,10 +35,9 @@ func (m *Machine) releaseAt(v *obj, d int) {
 	m.trace.rcOp("release", v)
 }
 
-// hostWins reports whether a std entity's host accelerator runs instead of its
-// lowered body: always with no body, otherwise unless the accelerator is off.
-func (m *Machine) hostWins(lowered bool) bool {
-	return !lowered || !m.opts.NoAccel
+// hostWins: the host entry runs instead of the lowered body, unless NoAccel is set and it is no stand-in.
+func (m *Machine) hostWins(key string, lowered bool) bool {
+	return !lowered || !m.opts.NoAccel || standIns[key]
 }
 
 func (m *Machine) free(v *obj) { m.freeAt(v, 0) }

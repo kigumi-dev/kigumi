@@ -59,7 +59,7 @@ func (m *Machine) dispatchAt(fn sem.EntityID, t sem.TypeID, all []*obj) *obj {
 		if m.opts.Sandbox && hostEffect(key) {
 			m.abort("`" + key + "` is not available at compile time")
 		}
-		if h, ok := m.hostForEnt(fn, key); ok && m.hostWins(lowered) {
+		if h, ok := m.hostForEnt(fn, key); ok && m.hostWins(key, lowered) {
 			r := m.callPrim(fn, key, h, all)
 			m.releaseArgs(fn, all)
 			return r

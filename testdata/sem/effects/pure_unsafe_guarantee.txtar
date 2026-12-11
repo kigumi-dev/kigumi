@@ -1,0 +1,77 @@
+-- app/t/t.kg --
+pure fn plain(x: Int) -> Int {
+    unsafe { x + 1 } //~ ERROR `unsafe` blocks are not `pure`
+}
+
+/// Safety: the block only adds one to its input.
+@unsafeGuarantee(pure)
+pure fn granted(x: Int) -> Int {
+    unsafe { x + 1 }
+}
+
+@unsafeGuarantee(pure) //~ WARNING needs a doc comment line starting with `Safety:`
+pure fn undocumented(x: Int) -> Int {
+    unsafe { x + 1 }
+}
+
+/// Safety: test fixture only; not a real guarantee.
+@unsafeGuarantee(pure) //~ ERROR only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+fn notPure(x: Int) -> Int {
+    unsafe { x + 1 }
+}
+
+/// Safety: test fixture only; not a real guarantee.
+@unsafeGuarantee(Send) //~ ERROR only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+pure fn wrongProperty(x: Int) -> Int {
+    x
+}
+
+/// Safety: test fixture only; not a real guarantee.
+@unsafeGuarantee(pure)
+@unsafeGuarantee(pure) //~ ERROR at most one `@unsafeGuarantee` is allowed per declaration
+pure fn twice(x: Int) -> Int {
+    x
+}
+
+/// Safety: test fixture only; not a real guarantee.
+@unsafeGuarantee(pure, pure) //~ ERROR `pure` is already guaranteed by this `@unsafeGuarantee`
+pure fn twiceInOne(x: Int) -> Int {
+    x
+}
+-- expect --
+error[E905]: `unsafe` blocks are not `pure`
+ --> app/t/t.kg:2:5
+  |
+2 |     unsafe { x + 1 } //~ ERROR `unsafe` blocks are not `pure`
+  |     ^^^^^^^^^^^^^^
+
+warning[W1076]: `@unsafeGuarantee` needs a doc comment line starting with `Safety:` explaining why the guarantee holds
+  --> app/t/t.kg:11:1
+   |
+11 | @unsafeGuarantee(pure) //~ WARNING needs a doc comment line starting with `Safety:`
+   | ^^^^^^^^^^^^^^^^^^^^^
+
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+  --> app/t/t.kg:17:18
+   |
+17 | @unsafeGuarantee(pure) //~ ERROR only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+   |                  ^^^^
+
+error[E1072]: `@unsafeGuarantee` only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+  --> app/t/t.kg:23:18
+   |
+23 | @unsafeGuarantee(Send) //~ ERROR only applies to a `resource` or bodiless `type` declaration, or as `@unsafeGuarantee(pure)` to a `pure fn`
+   |                  ^^^^
+
+error[E1070]: at most one `@unsafeGuarantee` is allowed per declaration
+  --> app/t/t.kg:30:1
+   |
+30 | @unsafeGuarantee(pure) //~ ERROR at most one `@unsafeGuarantee` is allowed per declaration
+   | ^^^^^^^^^^^^^^^^^^^^^
+
+error[E1071]: `pure` is already guaranteed by this `@unsafeGuarantee`
+  --> app/t/t.kg:36:24
+   |
+36 | @unsafeGuarantee(pure, pure) //~ ERROR `pure` is already guaranteed by this `@unsafeGuarantee`
+   |                        ^^^^
+

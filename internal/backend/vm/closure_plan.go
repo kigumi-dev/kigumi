@@ -38,7 +38,7 @@ func (m *Machine) planClosure(in *midir.Inst, ncaps int) *closurePlan {
 		if m.opts.Sandbox && hostEffect(key) {
 			p.deny = "`" + key + "` is not available at compile time"
 		}
-		if _, ok := m.hostFor(in.Prov, key); ok && m.hostWins(lowered) {
+		if _, ok := m.hostFor(in.Prov, key); ok && m.hostWins(key, lowered) {
 			p.useLowered = false
 		}
 	}

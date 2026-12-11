@@ -8,8 +8,12 @@ import (
 )
 
 // initGlobals materializes every owned/exported static as an immortal, rcShared when native shares it too; an extern static gets no VM storage.
-func (m *Machine) initGlobals() {
+// With keep, a static that already holds a value keeps it.
+func (m *Machine) initGlobals(keep bool) {
 	for _, ent := range m.r.StaticEntities() {
+		if _, held := m.sh.globals[ent]; keep && held {
+			continue
+		}
 		if owner, _ := m.r.StaticOwnerOf(ent); owner == sem.StaticExtern {
 			continue
 		}
@@ -75,5 +79,5 @@ func (m *Machine) resetStatics() {
 	m.sh.store.Lock()
 	clear(m.sh.globals)
 	m.sh.store.Unlock()
-	m.initGlobals()
+	m.initGlobals(false)
 }
