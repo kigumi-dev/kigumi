@@ -1,4 +1,5 @@
 // Exponentiation and inversion with fixed shapes: the exponent only ever feeds masks, and the loops run over public widths.
+import bigint from std/crypto/bigint
 import secret from std/secret
 
 /// base^e in Montgomery form for a base in Montgomery form and a secret exponent. Every bit of every limb is scanned, so the multiplications do not depend on its value.
@@ -14,7 +15,7 @@ fn Mont.powSecret(self, base: &secret.SecretLimbs, e: &secret.SecretLimbs) -> se
             acc = self.mul(&acc, &acc)
             let product = self.mul(&acc, base)
             let bit = bits.wrappingShiftRight(at.toU64()) & 1
-            acc = selectSecret(zero64.wrappingSub(bit), &acc, &product)
+            acc = bigint.selectWords(zero64.wrappingSub(bit), &acc, &product)
         }
     }
     acc
@@ -29,82 +30,12 @@ fn Mont.powPublic(self, base: &secret.SecretLimbs, e: u64) -> secret.SecretLimbs
         acc = self.mul(&acc, &acc)
         let bit = e.wrappingShiftRight(i.toU64()) & 1
         let product = self.mul(&acc, base)
-        acc = selectSecret(zero64.wrappingSub(bit), &acc, &product)
+        acc = bigint.selectWords(zero64.wrappingSub(bit), &acc, &product)
     }
     acc
 }
 
-/// x / 2 for an even x.
-pure fn shiftRight1(x: &secret.SecretLimbs) -> secret.SecretLimbs {
-    let n = x.len()
-    let mut out = secret.SecretLimbs.zero(n)
-    let mut i: usize = 0
-    for i < n {
-        let next = if i + 1 < n {
-            x.get(i + 1)
-        } else {
-            0
-        }
-        out.set(i, (x.get(i) >> 1) | next.wrappingShiftLeft(63))
-        i = i + 1
-    }
-    out
-}
-
-/// x / 2 mod m for odd m: x/2 when x is even and (x+m)/2 when odd, chosen by a mask.
-fn Mont.halve(self, x: &secret.SecretLimbs) -> secret.SecretLimbs {
-    let n = self.size()
-    let (sum, carry) = addRaw(x, &self.m)
-    let mut odd = secret.SecretLimbs.zero(n)
-    let mut i: usize = 0
-    for i < n {
-        let next = if i + 1 < n {
-            sum.get(i + 1)
-        } else {
-            carry
-        }
-        odd.set(i, (sum.get(i) >> 1) | next.wrappingShiftLeft(63))
-        i = i + 1
-    }
-    let even = shiftRight1(x)
-    selectSecret(zero64.wrappingSub(x.get(0) & 1), &even, &odd)
-}
-
-/// a^-1 mod m when gcd(a, m) is one, and an unspecified value otherwise. Runs 4*64*n steps whatever a is.
+/// a^-1 mod m when gcd(a, m) is one, and an unspecified value otherwise.
 fn Mont.inverse(self, a: &secret.SecretLimbs) -> secret.SecretLimbs {
-    let mut u = a.copy()
-    let mut v = self.m.copy()
-    let mut x1 = self.one.copy()
-    let mut x2 = secret.SecretLimbs.zero(self.size())
-    let total = 4 * self.size() * 64
-    let mut step: usize = 0
-    for step < total {
-        let active = ~(isOneMask(&u) | isOneMask(&v))
-        let uEven = eqMask64(u.get(0) & 1, 0) & active
-        let vEven = eqMask64(v.get(0) & 1, 0) & active & ~uEven
-        let uHalf = shiftRight1(&u)
-        let x1Half = self.halve(&x1)
-        let vHalf = shiftRight1(&v)
-        let x2Half = self.halve(&x2)
-        let u1 = selectSecret(uEven, &u, &uHalf)
-        let y1 = selectSecret(uEven, &x1, &x1Half)
-        let v1 = selectSecret(vEven, &v, &vHalf)
-        let y2 = selectSecret(vEven, &x2, &x2Half)
-        let lt = zero64.wrappingSub(ltSecret(&u1, &v1))
-        let (uSub, _) = subRaw(&u1, &v1)
-        let (vSub, _) = subRaw(&v1, &u1)
-        let u2 = selectSecret(lt, &uSub, &u1)
-        let v2 = selectSecret(lt, &v1, &vSub)
-        let x1Sub = self.subMod(&y1, &y2)
-        let x2Sub = self.subMod(&y2, &y1)
-        let x1b = selectSecret(lt, &x1Sub, &y1)
-        let x2b = selectSecret(lt, &y2, &x2Sub)
-        let subMask = ~(uEven | vEven) & active
-        u = selectSecret(subMask, &u1, &u2)
-        v = selectSecret(subMask, &v1, &v2)
-        x1 = selectSecret(subMask, &y1, &x1b)
-        x2 = selectSecret(subMask, &y2, &x2b)
-        step = step + 1
-    }
-    selectSecret(isOneMask(&v), &x1, &x2)
+    bigint.inverseLimbs(a, &self.m)
 }

@@ -677,7 +677,13 @@ op 213 BYTES_TO_FIXED primitive (bytes, int) -> option
 key prelude.Bytes.toFixed
 op 214 BYTE_BUFFER_GET_U64 primitive (named, int) -> int
 isr inert
+direct BufferGetWord
 key prelude.ByteBuffer.getU64
 op 215 BYTE_BUFFER_SET_U64 primitive (named, int, int) -> unit
 isr inert
+direct BufferSetWord
 key prelude.ByteBuffer.setU64
+op 216 U64_MUL_HIGH primitive (int, int) -> int
+isr inert
+direct MulHigh
+key prelude.u64.mulHigh

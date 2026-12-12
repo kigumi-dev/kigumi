@@ -271,6 +271,9 @@ pub pure noalloc fn u64.wrappingSub(self, other: u64) -> u64
 /// Product modulo 2^bits.
 pub pure noalloc fn u64.wrappingMul(self, other: u64) -> u64
 
+/// The high 64 bits of the 128-bit product.
+pub pure noalloc fn u64.mulHigh(self, other: u64) -> u64
+
 /// Left shift by count masked to the width.
 pub pure noalloc fn u64.wrappingShiftLeft(self, count: u64) -> u64
 

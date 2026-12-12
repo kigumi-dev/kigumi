@@ -326,6 +326,21 @@ int rt_d_bytes_get(val s, int64_t i, uint64_t* out) {
     *out = (uint8_t)s->u.s.data[i];
     return 1;
 }
+int64_t rt_d_buf_get_word(val s, int64_t i) {
+    s = direct_arg(s);
+    if (i < 0 || i > s->u.s.len / 8 - 1) rt_panic("ByteBuffer.getU64: index out of range");
+    const unsigned char* b = (const unsigned char*)s->u.s.data + i * 8;
+    uint64_t w = 0;
+    for (int k = 7; k >= 0; k--) w = (w << 8) | b[k];
+    return (int64_t)w;
+}
+void rt_d_buf_set_word(val s, int64_t i, int64_t v) {
+    s = direct_arg(s);
+    if (i < 0 || i > s->u.s.len / 8 - 1) rt_panic("ByteBuffer.setU64: index out of range");
+    unsigned char* b = (unsigned char*)s->u.s.data + i * 8;
+    uint64_t w = (uint64_t)v;
+    for (int k = 0; k < 8; k++) { b[k] = (unsigned char)(w & 0xFF); w >>= 8; }
+}
 int rt_d_array_get(val a, int64_t i, uint64_t* out) {
     a = direct_arg(a);
     *out = 0;

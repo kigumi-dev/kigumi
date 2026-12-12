@@ -1,4 +1,5 @@
 // RSADP with base blinding; loop bounds are public limb counts and every exponent bit is scanned.
+import bigint from std/crypto/bigint
 import hmac from std/crypto/hmac
 import sha256 from std/crypto/sha256
 import secret from std/secret
@@ -40,8 +41,8 @@ fn rsadpCrt(parts: &Material, c: &secret.SecretLimbs) -> Result[secret.SecretLim
     } else {
         nq
     }
-    let product = mulFull(&resizeLimbs(&h, w), &resizeLimbs(&mdQ.m, w))
-    let (sum, _) = addRaw(&product, &resizeLimbs(&m2, product.len()))
+    let product = bigint.mulLimbs(&resizeLimbs(&h, w), &resizeLimbs(&mdQ.m, w))
+    let (sum, _) = bigint.addLimbs(&product, &resizeLimbs(&m2, product.len()))
     Ok(resizeLimbs(&sum, c.len()))
 }
 
@@ -117,7 +118,7 @@ fn PrivateKey.rsadp(mut self, ciphertext: Bytes) -> Result[secret.SecretBuffer, 
     let nl = limbCount(k)
     let md = Mont.new(publicLimbs(&self.public.n, nl)?)
     let c = publicLimbs(&ciphertext, nl)?
-    if !verdict(zero64.wrappingSub(ltSecret(&c, &md.m))) {
+    if !verdict(zero64.wrappingSub(bigint.ltLimbs(&c, &md.m))) {
         fail Error.CiphertextOutOfRange
     }
     let (r, rInv) = self.nextBlinding(ciphertext, &md)?

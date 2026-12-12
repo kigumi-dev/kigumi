@@ -1,0 +1,145 @@
+// Modular inverse over erasable limbs by the binary extended gcd. The step count is fixed by the public limb count and every halving and subtraction is chosen by a mask.
+import secret from std/secret
+
+/// a^-1 mod m for odd m when gcd(a, m) is one, and an unspecified value otherwise; 4*64*n masked steps whatever `a` is.
+/// Nothing is checked: the public Modulus[N] and rsa APIs reject even moduli.
+pub pure fn inverseLimbs(a: &secret.SecretLimbs, m: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let n = m.len()
+    let mut u = a.copy()
+    let mut v = m.copy()
+    let mut x1 = secret.SecretLimbs.zero(n)
+    x1.set(0, 1)
+    let mut x2 = secret.SecretLimbs.zero(n)
+    let mut t1 = secret.SecretLimbs.zero(n)
+    let mut t2 = secret.SecretLimbs.zero(n)
+    let mut oneU = isOneLimbs(&u)
+    let mut oneV = isOneLimbs(&v)
+    let mw = m.buffer()
+    let uw = u.bufferMut()
+    let vw = v.bufferMut()
+    let x1w = x1.bufferMut()
+    let x2w = x2.bufferMut()
+    let t1w = t1.bufferMut()
+    let t2w = t2.bufferMut()
+    let total = 4 * n * 64
+    let mut step: usize = 0
+    for step < total {
+        let active = ~(oneU | oneV)
+        let uEven = eqMask64(uw.getU64(0) & 1, 0) & active
+        let vEven = eqMask64(vw.getU64(0) & 1, 0) & active & ~uEven
+        let odd1 = zero64.wrappingSub(x1w.getU64(0) & 1)
+        let odd2 = zero64.wrappingSub(x2w.getU64(0) & 1)
+        let mut carry1: u64 = 0
+        let mut carry2: u64 = 0
+        let mut old1: u64 = 0
+        let mut old2: u64 = 0
+        let mut low1: u64 = 0
+        let mut low2: u64 = 0
+        let mut i: usize = 0
+        for i < n {
+            let ui = uw.getU64(i)
+            let vi = vw.getU64(i)
+            let uNext = if i + 1 < n {
+                uw.getU64(i + 1)
+            } else {
+                0
+            }
+            let vNext = if i + 1 < n {
+                vw.getU64(i + 1)
+            } else {
+                0
+            }
+            uw.setU64(i, sel64(uEven, ui, (ui >> 1) | uNext.wrappingShiftLeft(63)))
+            vw.setU64(i, sel64(vEven, vi, (vi >> 1) | vNext.wrappingShiftLeft(63)))
+            let a1 = x1w.getU64(i)
+            let s1 = a1.wrappingAdd(mw.getU64(i) & odd1)
+            let l1 = s1.wrappingAdd(carry1)
+            carry1 = ltBit(s1, a1) | ltBit(l1, s1)
+            let a2 = x2w.getU64(i)
+            let s2 = a2.wrappingAdd(mw.getU64(i) & odd2)
+            let l2 = s2.wrappingAdd(carry2)
+            carry2 = ltBit(s2, a2) | ltBit(l2, s2)
+            if i > 0 {
+                x1w.setU64(i - 1, sel64(uEven, old1, (low1 >> 1) | l1.wrappingShiftLeft(63)))
+                x2w.setU64(i - 1, sel64(vEven, old2, (low2 >> 1) | l2.wrappingShiftLeft(63)))
+            }
+            old1 = a1
+            old2 = a2
+            low1 = l1
+            low2 = l2
+            i = i + 1
+        }
+        x1w.setU64(n - 1, sel64(uEven, old1, (low1 >> 1) | carry1.wrappingShiftLeft(63)))
+        x2w.setU64(n - 1, sel64(vEven, old2, (low2 >> 1) | carry2.wrappingShiftLeft(63)))
+        let mut lessBorrow: u64 = 0
+        i = 0
+        for i < n {
+            let x = uw.getU64(i)
+            let y = vw.getU64(i)
+            let d = x.wrappingSub(y)
+            lessBorrow = ltBit(x, y) | ltBit(d, lessBorrow)
+            i = i + 1
+        }
+        let less = zero64.wrappingSub(lessBorrow)
+        let both = ~(uEven | vEven) & active
+        let subU = both & ~less
+        let subV = both & less
+        let mut bu: u64 = 0
+        let mut bv: u64 = 0
+        let mut b1: u64 = 0
+        let mut b2: u64 = 0
+        let mut isU = zero64.wrappingSub(1)
+        let mut isV = zero64.wrappingSub(1)
+        i = 0
+        for i < n {
+            let x = uw.getU64(i)
+            let y = vw.getU64(i)
+            let xy = x.wrappingSub(y)
+            let yx = y.wrappingSub(x)
+            let nu = sel64(subU, x, xy.wrappingSub(bu))
+            let nv = sel64(subV, y, yx.wrappingSub(bv))
+            bu = ltBit(x, y) | ltBit(xy, bu)
+            bv = ltBit(y, x) | ltBit(yx, bv)
+            uw.setU64(i, nu)
+            vw.setU64(i, nv)
+            let one: u64 = if i == 0 {
+                1
+            } else {
+                0
+            }
+            isU = isU & eqMask64(nu, one)
+            isV = isV & eqMask64(nv, one)
+            let p = x1w.getU64(i)
+            let q = x2w.getU64(i)
+            let pq = p.wrappingSub(q)
+            let qp = q.wrappingSub(p)
+            t1w.setU64(i, pq.wrappingSub(b1))
+            t2w.setU64(i, qp.wrappingSub(b2))
+            b1 = ltBit(p, q) | ltBit(pq, b1)
+            b2 = ltBit(q, p) | ltBit(qp, b2)
+            i = i + 1
+        }
+        oneU = isU
+        oneV = isV
+        let wrap1 = zero64.wrappingSub(b1)
+        let wrap2 = zero64.wrappingSub(b2)
+        carry1 = 0
+        carry2 = 0
+        i = 0
+        for i < n {
+            let r1 = t1w.getU64(i)
+            let r2 = t2w.getU64(i)
+            let s1 = r1.wrappingAdd(mw.getU64(i) & wrap1)
+            let s2 = r2.wrappingAdd(mw.getU64(i) & wrap2)
+            let l1 = s1.wrappingAdd(carry1)
+            let l2 = s2.wrappingAdd(carry2)
+            carry1 = ltBit(s1, r1) | ltBit(l1, s1)
+            carry2 = ltBit(s2, r2) | ltBit(l2, s2)
+            x1w.setU64(i, sel64(subU, x1w.getU64(i), l1))
+            x2w.setU64(i, sel64(subV, x2w.getU64(i), l2))
+            i = i + 1
+        }
+        step = step + 1
+    }
+    selectWords(oneV, &x1, &x2)
+}

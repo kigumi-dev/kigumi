@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"math/bits"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -89,6 +90,9 @@ func (m *Machine) std(key string, a []*obj) *obj {
 			return m.errMsg("out of memory")
 		}
 		return m.ok(mkStr(append([]byte{}, a0.str()...)))
+	case "prelude.u64.mulHigh":
+		hi, _ := bits.Mul64(uint64(a0.i), uint64(a1.i))
+		return mkInt(int64(hi), 64)
 	case "secret.barrierU64":
 		return mkInt(a0.i, 64)
 	case "secret.maskNonZeroU64":

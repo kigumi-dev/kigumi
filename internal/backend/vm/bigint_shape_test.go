@@ -26,6 +26,25 @@ fn n1(v: u64) -> secret.SecretNat[1] {
     secret.SecretNat[1].fromLimbs([v; 1])
 }
 
+fn n3(l0: u64, l1: u64, l2: u64) -> secret.SecretNat[3] {
+    let mut a: [u64; 3] = [0; 3]
+    a[0] = l0
+    a[1] = l1
+    a[2] = l2
+    secret.SecretNat[3].fromLimbs(a)
+}
+
+fn wide(v: u64) -> u64 {
+    let m = bigint.modulus[3](bigint.Nat.fromLimbs(Array.of[u64](0xffffffffffffffc5, 0xfffffffffffffffe, 0x7fffffffffffffff))).expect("m")
+    let z = v & 1
+    let a = n3(z.wrappingMul(0x123456789abcdef1), 0, z.wrappingMul(0x0fedcba987654321))
+    let b = n3(0, z.wrappingMul(0xdeadbeefcafebabe), 0)
+    let c = m.mul(a, b)
+    let d = m.pow(c, a)
+    let e = m.mul(n3(0, 0, 0), d)
+    (unsafe { m.add(e, c).declassify() })[0]
+}
+
 fn shape(v: u64) -> u64 {
     let m = bigint.modulus[1](bigint.Nat.fromU64(97)).expect("m")
     let a = m.mul(n1(v.wrappingAdd(2)), n1(v.wrappingAdd(3)))
@@ -33,7 +52,7 @@ fn shape(v: u64) -> u64 {
     let c = m.inv(b)
     let d = m.add(c, a)
     let e = m.sub(d, b)
-    (unsafe { e.declassify() })[0]
+    (unsafe { e.declassify() })[0] ^ wide(v)
 }
 
 fn main() {

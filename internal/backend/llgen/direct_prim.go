@@ -15,6 +15,8 @@ var (
 	rtDBytesGet   = RuntimeFn{Name: "rt_d_bytes_get", Params: []Type{TPtr, TI64, TPtr}, Ret: TI32}
 	rtDArrayGet   = RuntimeFn{Name: "rt_d_array_get", Params: []Type{TPtr, TI64, TPtr}, Ret: TI32}
 	rtDParseFloat = RuntimeFn{Name: "rt_d_parse_float", Params: []Type{TPtr, TPtr}, Ret: TI32}
+	rtDBufGetWord = RuntimeFn{Name: "rt_d_buf_get_word", Params: []Type{TPtr, TI64}, Ret: TI64}
+	rtDBufSetWord = RuntimeFn{Name: "rt_d_buf_set_word", Params: []Type{TPtr, TI64, TI64}, Ret: TVoid}
 	rtDHashInt    = RuntimeFn{Name: "rt_d_hash_int", Params: []Type{TI64, TI32}, Ret: TI64}
 	rtDHashBool   = RuntimeFn{Name: "rt_d_hash_bool", Params: []Type{TI32}, Ret: TI64}
 	rtDHashChar   = RuntimeFn{Name: "rt_d_hash_char", Params: []Type{TI32}, Ret: TI64}
@@ -35,6 +37,13 @@ func (e *emitter) directPrimCall(sb *strings.Builder, f *midir.Func, in midir.In
 	}
 	b := e.irb(sb)
 	switch in.DPrim {
+	case opdef.DPBufferGetWord:
+		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDBufGetWord, args[0], args[1]).Text)
+		return
+	case opdef.DPBufferSetWord:
+		b.Call(rtDBufSetWord, args[0], args[1], args[2])
+		e.store(sb, in.Dst, b.Call(rtUnit).Text)
+		return
 	case opdef.DPLen:
 		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDLen, args[0]).Text)
 		return

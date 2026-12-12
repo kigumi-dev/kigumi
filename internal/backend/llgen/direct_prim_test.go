@@ -30,6 +30,18 @@ fn size(s: String) -> usize {
     s.len()
 }
 
+fn word(b: &ByteBuffer, i: usize) -> u64 {
+    b.getU64(i)
+}
+
+fn store(b: &mut ByteBuffer, i: usize, v: u64) {
+    b.setU64(i, v)
+}
+
+fn high(a: u64, b: u64) -> u64 {
+    a.mulHigh(b)
+}
+
 fn main() -> Void! {}
 `
 
@@ -42,6 +54,9 @@ func TestPrimitiveResultsComeBackWithoutABox(t *testing.T) {
 		{"main.pick", "@rt_d_array_get("},
 		{"main.size", "@rt_d_len("},
 		{"main.spin", "@llvm.fshl.i32("},
+		{"main.word", "@rt_d_buf_get_word("},
+		{"main.store", "@rt_d_buf_set_word("},
+		{"main.high", "mul i128"},
 	}
 	for _, c := range cases {
 		body := bodyOf(t, ir, `@"`+c.fn+`"(`)

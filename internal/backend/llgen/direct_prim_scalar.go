@@ -36,6 +36,10 @@ func (e *emitter) scalarPrimCall(sb *strings.Builder, f *midir.Func, in midir.In
 		}
 		return true
 	}
+	if in.DPrim == opdef.DPMulHigh {
+		e.storeScalarResult(sb, f, in.Dst, vi64text(e.mulHigh(sb, args[0].Text, args[1].Text)))
+		return true
+	}
 	if in.DPrim == opdef.DPToBits || in.DPrim == opdef.DPFromBits {
 		e.storeScalarResult(sb, f, in.Dst, e.floatBitcast(sb, in.DPrim, args[0].Text))
 		return true
@@ -141,4 +145,11 @@ func (e *emitter) secretSelect(sb *strings.Builder, m, a, b string) string {
 	r := e.newTmp()
 	fmt.Fprintf(sb, "  %s = or i64 %s, %s\n", r, t, u)
 	return e.secretBarrier(sb, r)
+}
+
+func (e *emitter) mulHigh(sb *strings.Builder, x, y string) string {
+	a, b, p, h, t := e.newTmp(), e.newTmp(), e.newTmp(), e.newTmp(), e.newTmp()
+	fmt.Fprintf(sb, "  %s = zext i64 %s to i128\n  %s = zext i64 %s to i128\n  %s = mul i128 %s, %s\n", a, x, b, y, p, a, b)
+	fmt.Fprintf(sb, "  %s = lshr i128 %s, 64\n  %s = trunc i128 %s to i64\n", h, p, t, h)
+	return t
 }

@@ -224,3 +224,4 @@ op 212 FIXED_TO_BYTES primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std
 op 213 BYTES_TO_FIXED primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:fixedStd keys=prelude.Bytes.toFixed
 op 214 BYTE_BUFFER_GET_U64 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:byteBuffer keys=prelude.ByteBuffer.getU64
 op 215 BYTE_BUFFER_SET_U64 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:byteBuffer keys=prelude.ByteBuffer.setU64
+op 216 U64_MUL_HIGH primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.u64.mulHigh

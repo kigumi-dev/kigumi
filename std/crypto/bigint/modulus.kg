@@ -44,14 +44,7 @@ pub type Modulus[const N: usize] = {
     one [u64; N]
 }
 
-const mask128: u128 = 0xFFFFFFFFFFFFFFFF
-
 const zero64: u64 = 0
-
-/// The low 64 bits of a 128-bit value.
-pure noalloc fn low64(x: u128) -> u64 {
-    (x & mask128).truncate[u64]()
-}
 
 /// All ones when a == b, zero otherwise; branchless.
 pure noalloc fn eqMask64(a: u64, b: u64) -> u64 {
@@ -77,190 +70,6 @@ pure noalloc fn inv64(a: u64) -> u64 {
     x
 }
 
-/// a + b, returning the sum and its carry out of the top limb.
-pure fn addRaw[const N: usize](a: &[u64; N], b: &[u64; N]) -> ([u64; N], u64) {
-    let mut sum: [u64; N] = [0; N]
-    let mut carry: u64 = 0
-    let mut i: usize = 0
-    for i < N {
-        let s = a[i].toU128() + b[i].toU128() + carry.toU128()
-        sum[i] = low64(s)
-        carry = (s >> 64).truncate[u64]()
-        i = i + 1
-    }
-    (sum, carry)
-}
-
-/// a - b, returning the difference and the borrow out of the top limb.
-pure fn subRaw[const N: usize](a: &[u64; N], b: &[u64; N]) -> ([u64; N], u64) {
-    let mut diff: [u64; N] = [0; N]
-    let mut borrow: u64 = 0
-    let mut i: usize = 0
-    for i < N {
-        let x = a[i]
-        let y = b[i]
-        let t = x.wrappingSub(y)
-        diff[i] = t.wrappingSub(borrow)
-        borrow = lt64(x, y) | lt64(t, borrow)
-        i = i + 1
-    }
-    (diff, borrow)
-}
-
-/// (a + b) mod m, for a and b below m: one masked subtraction of m.
-pure fn addMod[const N: usize](a: &[u64; N], b: &[u64; N], m: &[u64; N]) -> [u64; N] {
-    let (sum, carry) = addRaw(a, b)
-    let (diff, borrow) = subRaw(&sum, m)
-    let mask = zero64.wrappingSub(carry | (borrow ^ 1))
-    let mut out: [u64; N] = [0; N]
-    let mut i: usize = 0
-    for i < N {
-        out[i] = sel64(mask, sum[i], diff[i])
-        i = i + 1
-    }
-    out
-}
-
-/// (a - b) mod m, for a and b below m: add m under the borrow mask.
-pure fn subMod[const N: usize](a: &[u64; N], b: &[u64; N], m: &[u64; N]) -> [u64; N] {
-    let (diff, borrow) = subRaw(a, b)
-    let mask = zero64.wrappingSub(borrow)
-    let mut out: [u64; N] = [0; N]
-    let mut carry: u64 = 0
-    let mut i: usize = 0
-    for i < N {
-        let s = diff[i].toU128() + (m[i] & mask).toU128() + carry.toU128()
-        out[i] = low64(s)
-        carry = (s >> 64).truncate[u64]()
-        i = i + 1
-    }
-    out
-}
-
-/// All ones when a < b over N limbs, zero otherwise.
-pure fn ltLimbs[const N: usize](a: &[u64; N], b: &[u64; N]) -> u64 {
-    let mut borrow: u64 = 0
-    let mut i: usize = 0
-    for i < N {
-        let t = a[i].wrappingSub(b[i])
-        borrow = lt64(a[i], b[i]) | lt64(t, borrow)
-        i = i + 1
-    }
-    borrow
-}
-
-/// `a` when mask is zero and `b` when mask is all ones.
-pure fn selectLimbs[const N: usize](mask: u64, a: &[u64; N], b: &[u64; N]) -> [u64; N] {
-    let mut out: [u64; N] = [0; N]
-    let mut i: usize = 0
-    for i < N {
-        out[i] = sel64(mask, a[i], b[i])
-        i = i + 1
-    }
-    out
-}
-
-/// The 2N-limb schoolbook product of two N-limb values.
-pure fn mulLimbs[const N: usize](a: &[u64; N], b: &[u64; N]) -> Array[u64] {
-    let mut p = Array.fill[u64](0, 2 * N + 2)
-    let mut i: usize = 0
-    for i < N {
-        let ai = a[i].toU128()
-        let mut carry: u128 = 0
-        let mut j: usize = 0
-        for j < N {
-            let s = p[i + j].toU128() + ai * b[j].toU128() + carry
-            p[i + j] = low64(s)
-            carry = s >> 64
-            j = j + 1
-        }
-        let mut k = i + N
-        let mut c = carry
-        for k < 2 * N + 2 {
-            let s = p[k].toU128() + c
-            p[k] = low64(s)
-            c = s >> 64
-            k = k + 1
-        }
-        i = i + 1
-    }
-    p
-}
-
-/// Montgomery reduction of a 2N-limb product with one masked final subtraction.
-pure fn montReduce[const N: usize](p: Array[u64], md: &Modulus[N]) -> [u64; N] {
-    let mut t = p
-    let twoN = 2 * N
-    let mut i: usize = 0
-    for i < N {
-        let q = t[i].wrappingMul(md.n0)
-        let mut carry: u128 = 0
-        let mut j: usize = 0
-        for j < N {
-            let s = t[i + j].toU128() + q.toU128() * md.m[j].toU128() + carry
-            t[i + j] = low64(s)
-            carry = s >> 64
-            j = j + 1
-        }
-        let mut k = i + N
-        let mut c = carry
-        for k < twoN + 2 {
-            let s = t[k].toU128() + c
-            t[k] = low64(s)
-            c = s >> 64
-            k = k + 1
-        }
-        i = i + 1
-    }
-    let mut diff: [u64; N] = [0; N]
-    let mut borrow: u64 = 0
-    let mut j: usize = 0
-    for j < N {
-        let x = t[N + j]
-        let y = md.m[j]
-        let d = x.wrappingSub(y)
-        diff[j] = d.wrappingSub(borrow)
-        borrow = lt64(x, y) | lt64(d, borrow)
-        j = j + 1
-    }
-    let any = t[twoN] | (borrow ^ 1)
-    let cond = (any | zero64.wrappingSub(any)) >> 63
-    let mask = zero64.wrappingSub(cond)
-    let mut out: [u64; N] = [0; N]
-    let mut k: usize = 0
-    for k < N {
-        out[k] = sel64(mask, t[N + k], diff[k])
-        k = k + 1
-    }
-    out
-}
-
-/// a * b * R^-1 mod m, for a and b below m.
-pure fn montMul[const N: usize](a: &[u64; N], b: &[u64; N], md: &Modulus[N]) -> [u64; N] {
-    montReduce(mulLimbs(a, b), md)
-}
-
-/// x * R mod m.
-pure fn toMont[const N: usize](x: &[u64; N], md: &Modulus[N]) -> [u64; N] {
-    montMul(x, &md.r2, md)
-}
-
-/// x * R^-1 mod m.
-pure fn fromMont[const N: usize](x: &[u64; N], md: &Modulus[N]) -> [u64; N] {
-    montMul(x, &md.one, md)
-}
-
-/// The limbs of a secret value, copied for the fixed-width kernel below.
-pure fn limbsOf[const N: usize](x: secret.SecretNat[N]) -> [u64; N] {
-    let mut out: [u64; N] = [0; N]
-    let mut i: usize = 0
-    for i < N {
-        out[i] = x.limb(i)
-        i = i + 1
-    }
-    out
-}
-
 /// Builds the Montgomery context for `m`, which must be odd and occupy exactly
 /// N limbs. A modulus that is zero, even, one limb shorter or N == 0 is an
 /// explicit error rather than a silent wrap.
@@ -277,65 +86,98 @@ pub fn modulus[const N: usize](m: Nat) -> Result[Modulus[N], ModulusError] {
     if m.bitLen() < 2 {
         return Err(ModulusError.DegenerateModulus)
     }
-    let mut limbs: [u64; N] = [0; N]
+    let mut limbs = secret.SecretLimbs.zero(N)
     let mut i: usize = 0
     for i < N {
-        limbs[i] = m.limb(i)
+        limbs.set(i, m.limb(i))
         i = i + 1
     }
-    let n0 = zero64.wrappingSub(inv64(limbs[0]))
-    let mut one: [u64; N] = [0; N]
-    one[0] = 1
-    let mut r = one
+    let n0 = zero64.wrappingSub(inv64(limbs.get(0)))
+    let mut one = secret.SecretLimbs.zero(N)
+    one.set(0, 1)
+    let mut r = one.copy()
     let mut k: usize = 0
     for k < N * 64 {
-        r = addMod(&r, &r, &limbs)
+        r = addModLimbs(&r, &r, &limbs)
         k = k + 1
     }
-    let mut r2 = r
+    let mut r2 = r.copy()
     let mut j: usize = 0
     for j < N * 64 {
-        r2 = addMod(&r2, &r2, &limbs)
+        r2 = addModLimbs(&r2, &r2, &limbs)
         j = j + 1
     }
     Ok(Modulus {
-        m: limbs
+        m: arrayOf(&limbs)
         n0: n0
-        r: r
-        r2: r2
-        one: one
+        r: arrayOf(&r)
+        r2: arrayOf(&r2)
+        one: arrayOf(&one)
     })
 }
 
 /// (a + b) mod m. Both operands must be below m.
 pub fn Modulus[N].add(self, a: secret.SecretNat[N], b: secret.SecretNat[N]) -> secret.SecretNat[N] {
-    let x = limbsOf(a)
-    let y = limbsOf(b)
-    secret.SecretNat.fromLimbs(addMod(&x, &y, &self.m))
+    natOf(&addModLimbs(&limbsVector(&a), &limbsVector(&b), &wipeableLimbs(&self.m)))
 }
 
 /// (a - b) mod m. Both operands must be below m.
 pub fn Modulus[N].sub(self, a: secret.SecretNat[N], b: secret.SecretNat[N]) -> secret.SecretNat[N] {
-    let x = limbsOf(a)
-    let y = limbsOf(b)
-    secret.SecretNat.fromLimbs(subMod(&x, &y, &self.m))
+    natOf(&subModLimbs(&limbsVector(&a), &limbsVector(&b), &wipeableLimbs(&self.m)))
+}
+
+/// The N limbs of `x` as an erasable vector.
+fn wipeableLimbs[const N: usize](x: &[u64; N]) -> secret.SecretLimbs {
+    let mut out = secret.SecretLimbs.zero(N)
+    let mut i: usize = 0
+    for i < N {
+        out.set(i, x[i])
+        i = i + 1
+    }
+    out
+}
+
+/// The limbs of an erasable vector as an array.
+fn arrayOf[const N: usize](x: &secret.SecretLimbs) -> [u64; N] {
+    let mut out: [u64; N] = [0; N]
+    let mut i: usize = 0
+    for i < N {
+        out[i] = x.get(i)
+        i = i + 1
+    }
+    out
+}
+
+/// The limbs of an erasable vector as an N-limb secret natural.
+fn natOf[const N: usize](x: &secret.SecretLimbs) -> secret.SecretNat[N] {
+    secret.SecretNat.fromLimbs(arrayOf(x))
+}
+
+/// The secret value `x` as an erasable vector.
+fn limbsVector[const N: usize](x: &secret.SecretNat[N]) -> secret.SecretLimbs {
+    let mut out = secret.SecretLimbs.zero(N)
+    let mut i: usize = 0
+    for i < N {
+        out.set(i, x.limb(i))
+        i = i + 1
+    }
+    out
 }
 
 /// (a * b) mod m. Both operands must be below m.
 pub fn Modulus[N].mul(self, a: secret.SecretNat[N], b: secret.SecretNat[N]) -> secret.SecretNat[N] {
-    let x = limbsOf(a)
-    let xMont = toMont(&x, &self)
-    let y = limbsOf(b)
-    secret.SecretNat.fromLimbs(montMul(&xMont, &y, &self))
+    let m = wipeableLimbs(&self.m)
+    let r2 = wipeableLimbs(&self.r2)
+    let xMont = montMul(&limbsVector(&a), &r2, &m, self.n0)
+    natOf(&montMul(&xMont, &limbsVector(&b), &m, self.n0))
 }
 
-/// base^exponent mod m. The exponent is scanned over the full 64*N bits, so the
-/// loop and the multiplications do not depend on its value. The base must be
-/// below m.
+/// base^exponent mod m for a base below m; the exponent is scanned over the full 64*N bits,
+/// so the loop and the multiplications do not depend on its value.
 pub fn Modulus[N].pow(self, base: secret.SecretNat[N], exponent: secret.SecretNat[N]) -> secret.SecretNat[N] {
-    let b = limbsOf(base)
-    let baseMont = toMont(&b, &self)
-    let mut acc = self.r
+    let m = wipeableLimbs(&self.m)
+    let baseMont = montMul(&limbsVector(&base), &wipeableLimbs(&self.r2), &m, self.n0)
+    let mut acc = wipeableLimbs(&self.r)
     let mut word: usize = N
     for word > 0 {
         word = word - 1
@@ -343,101 +185,18 @@ pub fn Modulus[N].pow(self, base: secret.SecretNat[N], exponent: secret.SecretNa
         let mut bitAt: usize = 64
         for bitAt > 0 {
             bitAt = bitAt - 1
-            acc = montMul(&acc, &acc, &self)
-            let product = montMul(&acc, &baseMont, &self)
+            acc = montMul(&acc, &acc, &m, self.n0)
+            let product = montMul(&acc, &baseMont, &m, self.n0)
             let bit = bits.wrappingShiftRight(bitAt.toU64()) & 1
-            acc = selectLimbs(zero64.wrappingSub(bit), &acc, &product)
+            acc = selectWords(zero64.wrappingSub(bit), &acc, &product)
         }
     }
-    secret.SecretNat.fromLimbs(fromMont(&acc, &self))
-}
-
-/// x / 2 for an even value.
-pure fn shr1[const N: usize](x: &[u64; N]) -> [u64; N] {
-    let mut out: [u64; N] = [0; N]
-    let mut i: usize = 0
-    for i < N {
-        let next = if i + 1 < N {
-            x[i + 1]
-        } else {
-            0
-        }
-        out[i] = (x[i] >> 1) | next.wrappingShiftLeft(63)
-        i = i + 1
-    }
-    out
-}
-
-/// x / 2 mod m for odd m: x/2 when x is even and (x+m)/2 when it is odd, with
-/// the choice made by a mask.
-pure fn halfMod[const N: usize](x: &[u64; N], m: &[u64; N]) -> [u64; N] {
-    let (sum, carry) = addRaw(x, m)
-    let mut odd: [u64; N] = [0; N]
-    let mut i: usize = 0
-    for i < N {
-        let next = if i + 1 < N {
-            sum[i + 1]
-        } else {
-            carry
-        }
-        odd[i] = (sum[i] >> 1) | next.wrappingShiftLeft(63)
-        i = i + 1
-    }
-    let even = shr1(x)
-    let mask = zero64.wrappingSub(x[0] & 1)
-    selectLimbs(mask, &even, &odd)
-}
-
-/// All ones when every limb is zero except limb 0 being one, i.e. the value is 1.
-pure fn isOneMask[const N: usize](x: &[u64; N]) -> u64 {
-    let mut mask = eqMask64(x[0], 1)
-    let mut i: usize = 1
-    for i < N {
-        mask = mask & eqMask64(x[i], 0)
-        i = i + 1
-    }
-    mask
+    natOf(&montMul(&acc, &wipeableLimbs(&self.one), &m, self.n0))
 }
 
 /// a^-1 mod m when gcd(a, m) is one, and an unspecified value otherwise. The
 /// binary extended gcd runs a fixed 4*64*N steps; every conditional halving and
 /// subtraction is a mask, so the trace does not depend on `a` or the modulus.
 pub fn Modulus[N].inv(self, a: secret.SecretNat[N]) -> secret.SecretNat[N] {
-    let mut u = limbsOf(a)
-    let mut v = self.m
-    let mut x1 = self.one
-    let mut x2: [u64; N] = [0; N]
-    let total = 4 * N * 64
-    let mut step: usize = 0
-    for step < total {
-        let done = isOneMask(&u) | isOneMask(&v)
-        let active = ~done
-        let uEven = eqMask64(u[0] & 1, 0) & active
-        let vEven = eqMask64(v[0] & 1, 0) & active & ~uEven
-        let uHalf = shr1(&u)
-        let x1Half = halfMod(&x1, &self.m)
-        let vHalf = shr1(&v)
-        let x2Half = halfMod(&x2, &self.m)
-        let u1 = selectLimbs(uEven, &u, &uHalf)
-        let y1 = selectLimbs(uEven, &x1, &x1Half)
-        let v1 = selectLimbs(vEven, &v, &vHalf)
-        let y2 = selectLimbs(vEven, &x2, &x2Half)
-        let lt = zero64.wrappingSub(ltLimbs(&u1, &v1))
-        let (uSub, _) = subRaw(&u1, &v1)
-        let (vSub, _) = subRaw(&v1, &u1)
-        let u2 = selectLimbs(lt, &uSub, &u1)
-        let v2 = selectLimbs(lt, &v1, &vSub)
-        let x1Sub = subMod(&y1, &y2, &self.m)
-        let x2Sub = subMod(&y2, &y1, &self.m)
-        let x1b = selectLimbs(lt, &x1Sub, &y1)
-        let x2b = selectLimbs(lt, &y2, &x2Sub)
-        let subMask = ~(uEven | vEven) & active
-        u = selectLimbs(subMask, &u1, &u2)
-        v = selectLimbs(subMask, &v1, &v2)
-        x1 = selectLimbs(subMask, &y1, &x1b)
-        x2 = selectLimbs(subMask, &y2, &x2b)
-        step = step + 1
-    }
-    let vDone = isOneMask(&v)
-    secret.SecretNat.fromLimbs(selectLimbs(vDone, &x1, &x2))
+    natOf(&inverseLimbs(&limbsVector(&a), &wipeableLimbs(&self.m)))
 }

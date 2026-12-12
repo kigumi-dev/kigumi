@@ -1,0 +1,91 @@
+// Addition and subtraction over erasable limbs; every carry and borrow is a mask bit and the loops run over the public limb count.
+import secret from std/secret
+
+/// a + b over the limbs of `a`, with the carry out of the top limb.
+pub pure fn addLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> (secret.SecretLimbs, u64) {
+    let n = a.len()
+    let aw = a.buffer()
+    let bw = b.buffer()
+    let mut sum = secret.SecretLimbs.zero(n)
+    let sw = sum.bufferMut()
+    let mut carry: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        let x = aw.getU64(i)
+        let s = x.wrappingAdd(bw.getU64(i))
+        let low = s.wrappingAdd(carry)
+        carry = ltBit(s, x) | ltBit(low, s)
+        sw.setU64(i, low)
+        i = i + 1
+    }
+    (sum, carry)
+}
+
+/// a - b over the limbs of `a`, with the borrow out of the top limb.
+pub pure fn subLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> (secret.SecretLimbs, u64) {
+    let n = a.len()
+    let aw = a.buffer()
+    let bw = b.buffer()
+    let mut diff = secret.SecretLimbs.zero(n)
+    let dw = diff.bufferMut()
+    let mut borrow: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        let x = aw.getU64(i)
+        let y = bw.getU64(i)
+        let d = x.wrappingSub(y)
+        dw.setU64(i, d.wrappingSub(borrow))
+        borrow = ltBit(x, y) | ltBit(d, borrow)
+        i = i + 1
+    }
+    (diff, borrow)
+}
+
+/// One when a < b over the limbs of `a`, zero otherwise.
+pub pure fn ltLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> u64 {
+    let (_, borrow) = subLimbs(a, b)
+    borrow
+}
+
+/// (a + b) mod m for a and b below m: one subtraction of m under a mask.
+pub pure fn addModLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs, m: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let (sum, carry) = addLimbs(a, b)
+    let (diff, borrow) = subLimbs(&sum, m)
+    let any = carry | (borrow ^ 1)
+    let cond = (any | zero64.wrappingSub(any)) >> 63
+    selectWords(zero64.wrappingSub(cond), &sum, &diff)
+}
+
+/// (a - b) mod m for a and b below m: m is added back under the borrow mask.
+pub pure fn subModLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs, m: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let (diff, borrow) = subLimbs(a, b)
+    let mask = zero64.wrappingSub(borrow)
+    let n = m.len()
+    let dw = diff.buffer()
+    let mw = m.buffer()
+    let mut out = secret.SecretLimbs.zero(n)
+    let ow = out.bufferMut()
+    let mut carry: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        let x = dw.getU64(i)
+        let s = x.wrappingAdd(mw.getU64(i) & mask)
+        let low = s.wrappingAdd(carry)
+        carry = ltBit(s, x) | ltBit(low, s)
+        ow.setU64(i, low)
+        i = i + 1
+    }
+    out
+}
+
+/// All ones when the limbs hold the value one, otherwise zero.
+pub pure fn isOneLimbs(x: &secret.SecretLimbs) -> u64 {
+    let xw = x.buffer()
+    let mut mask = eqMask64(xw.getU64(0), 1)
+    let mut i: usize = 1
+    for i < x.len() {
+        mask = mask & eqMask64(xw.getU64(i), 0)
+        i = i + 1
+    }
+    mask
+}

@@ -41,8 +41,11 @@ fn main() {
 // division: every divisor in them would be a secret-width value.
 func rsaKernelFunction(name string) bool {
 	const rsa = "std/crypto/rsa."
+	if strings.HasPrefix(name, "std/crypto/bigint.") {
+		return true
+	}
 	if !strings.Contains(name, rsa) {
-		for _, f := range []string{"len", "get", "set", "zero", "copy"} {
+		for _, f := range []string{"len", "get", "set", "zero", "copy", "buffer", "bufferMut"} {
 			if name == "std/secret.SecretLimbs."+f {
 				return true
 			}
@@ -53,7 +56,7 @@ func rsaKernelFunction(name string) bool {
 	if strings.HasPrefix(rest, "Mont.") {
 		return true
 	}
-	for _, f := range []string{"mulFull", "addModulo", "addRaw", "subRaw", "selectSecret", "ltSecret", "shiftRight1", "isOneMask", "equalMask", "resizeLimbs", "rsadpCrt", "rsadpExponent", "halfPower", "mulAdd", "eqMask64"} {
+	for _, f := range []string{"addModulo", "addRaw", "subRaw", "ltSecret", "shiftRight1", "isOneMask", "equalMask", "resizeLimbs", "rsadpCrt", "rsadpExponent", "halfPower", "eqMask64"} {
 		if rest == f {
 			return true
 		}
@@ -96,7 +99,7 @@ func TestRsaKernelsHaveNoDivision(t *testing.T) {
 			t.Errorf("%s contains a division or remainder in IR:\n%s", mt[1], mt[2])
 		}
 	}
-	for _, want := range []string{"std/crypto/rsa.Mont.mul", "std/crypto/rsa.Mont.inverse", "std/crypto/rsa.Mont.powSecret", "std/crypto/rsa.rsadpCrt", "std/crypto/rsa.Mont.reduceWide"} {
+	for _, want := range []string{"std/crypto/rsa.Mont.mul", "std/crypto/rsa.Mont.inverse", "std/crypto/rsa.Mont.powSecret", "std/crypto/rsa.rsadpCrt", "std/crypto/rsa.Mont.reduceWide", "std/crypto/bigint.montMul", "std/crypto/bigint.inverseLimbs"} {
 		if !defined[want] {
 			t.Fatalf("generated IR does not define %s", want)
 		}

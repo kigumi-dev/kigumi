@@ -7971,6 +7971,17 @@
       ]
     },
     {
+      "id": "run/crypto_bigint_limbs",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_bigint_limbs.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_bigint_modulus",
       "kind": "run",
       "group": "std",

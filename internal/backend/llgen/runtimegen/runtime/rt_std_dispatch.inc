@@ -291,6 +291,9 @@ val rt_std_id(int op, int n, val* a) {
             return rt_unit();
         }
 #endif
+#if defined(KIGUMI_OP_U64_MUL_HIGH)
+    case OP_U64_MUL_HIGH: return rt_int((int64_t)(((unsigned __int128)(uint64_t)a0->u.i * (uint64_t)a1->u.i) >> 64), 64);
+#endif
 #if defined(KIGUMI_OP_BYTE_BUFFER_COPY_FROM)
     case OP_BYTE_BUFFER_COPY_FROM: {
         val src = a2;

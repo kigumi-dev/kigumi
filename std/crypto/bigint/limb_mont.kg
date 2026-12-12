@@ -1,0 +1,126 @@
+// Montgomery arithmetic over erasable limbs of a width known only at run time.
+// Every loop bound is the public limb count and every carry is a mask, so no operand steers a branch or an index.
+import secret from std/secret
+
+/// One when a < b and zero otherwise, as a mask bit rather than a branch.
+pub pure noalloc fn ltBit(a: u64, b: u64) -> u64 {
+    secret.maskLtU64(a, b) & 1
+}
+
+/// The product of two limb vectors, `a.len() + b.len()` limbs wide.
+pub pure fn mulLimbs(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let na = a.len()
+    let nb = b.len()
+    let aw = a.buffer()
+    let bw = b.buffer()
+    let mut out = secret.SecretLimbs.zero(na + nb)
+    let ow = out.bufferMut()
+    let mut i: usize = 0
+    for i < na {
+        let ai = aw.getU64(i)
+        let mut carry: u64 = 0
+        let mut j: usize = 0
+        for j < nb {
+            let bj = bw.getU64(j)
+            let product = ai.wrappingMul(bj)
+            let s = ow.getU64(i + j).wrappingAdd(product)
+            let low = s.wrappingAdd(carry)
+            carry = ai.mulHigh(bj).wrappingAdd(ltBit(s, product)).wrappingAdd(ltBit(low, s))
+            ow.setU64(i + j, low)
+            j = j + 1
+        }
+        ow.setU64(i + nb, carry)
+        i = i + 1
+    }
+    out
+}
+
+/// `a` when mask is zero and `b` when mask is all ones, limb by limb.
+pub pure fn selectWords(mask: u64, a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let n = a.len()
+    let aw = a.buffer()
+    let bw = b.buffer()
+    let mut out = secret.SecretLimbs.zero(n)
+    let ow = out.bufferMut()
+    let mut i: usize = 0
+    for i < n {
+        ow.setU64(i, sel64(mask, aw.getU64(i), bw.getU64(i)))
+        i = i + 1
+    }
+    out
+}
+
+/// Writes `a * b * R^-1 mod m` (R = 2^(64n), odd m, n0 = -m^-1 mod 2^64) into `out`; `a` may be up to R if `b` is below m, scratch holds n + 2 words.
+/// Nothing is checked (the public Modulus[N] and rsa APIs reject even moduli) and the caller wipes both buffers.
+pub fn montMulWords(out: &mut ByteBuffer, scratch: &mut ByteBuffer, a: &ByteBuffer, b: &ByteBuffer, m: &ByteBuffer, n0: u64, n: usize) {
+    let mut z: usize = 0
+    for z < n + 2 {
+        scratch.setU64(z, 0)
+        z = z + 1
+    }
+    let mut i: usize = 0
+    for i < n {
+        let bi = b.getU64(i)
+        let mut carry: u64 = 0
+        let mut j: usize = 0
+        for j < n {
+            let aj = a.getU64(j)
+            let tj = scratch.getU64(j)
+            let s = tj.wrappingAdd(aj.wrappingMul(bi))
+            let low = s.wrappingAdd(carry)
+            carry = aj.mulHigh(bi).wrappingAdd(ltBit(s, tj)).wrappingAdd(ltBit(low, s))
+            scratch.setU64(j, low)
+            j = j + 1
+        }
+        let top = scratch.getU64(n)
+        let topSum = top.wrappingAdd(carry)
+        scratch.setU64(n, topSum)
+        scratch.setU64(n + 1, ltBit(topSum, top))
+        let first = scratch.getU64(0)
+        let q = first.wrappingMul(n0)
+        let m0 = m.getU64(0)
+        let firstSum = first.wrappingAdd(q.wrappingMul(m0))
+        carry = q.mulHigh(m0).wrappingAdd(ltBit(firstSum, first))
+        j = 1
+        for j < n {
+            let mj = m.getU64(j)
+            let tj = scratch.getU64(j)
+            let s = tj.wrappingAdd(q.wrappingMul(mj))
+            let low = s.wrappingAdd(carry)
+            carry = q.mulHigh(mj).wrappingAdd(ltBit(s, tj)).wrappingAdd(ltBit(low, s))
+            scratch.setU64(j - 1, low)
+            j = j + 1
+        }
+        let last = scratch.getU64(n)
+        let lastSum = last.wrappingAdd(carry)
+        scratch.setU64(n - 1, lastSum)
+        scratch.setU64(n, scratch.getU64(n + 1).wrappingAdd(ltBit(lastSum, last)))
+        i = i + 1
+    }
+    let mut borrow: u64 = 0
+    let mut k: usize = 0
+    for k < n {
+        let x = scratch.getU64(k)
+        let y = m.getU64(k)
+        let d = x.wrappingSub(y)
+        out.setU64(k, d.wrappingSub(borrow))
+        borrow = ltBit(x, y) | ltBit(d, borrow)
+        k = k + 1
+    }
+    let any = scratch.getU64(n) | (borrow ^ 1)
+    let mask = zero64.wrappingSub((any | zero64.wrappingSub(any)) >> 63)
+    k = 0
+    for k < n {
+        out.setU64(k, sel64(mask, scratch.getU64(k), out.getU64(k)))
+        k = k + 1
+    }
+}
+
+/// The `n`-limb product `a * b * R^-1 mod m` for `a` and `b` below `m`, where R is 2^(64n) and `n0` is -m^-1 mod 2^64.
+pub fn montMul(a: &secret.SecretLimbs, b: &secret.SecretLimbs, m: &secret.SecretLimbs, n0: u64) -> secret.SecretLimbs {
+    let n = m.len()
+    let mut out = secret.SecretLimbs.zero(n)
+    let mut scratch = secret.SecretLimbs.zero(n + 2)
+    montMulWords(out.bufferMut(), scratch.bufferMut(), a.buffer(), b.buffer(), m.buffer(), n0, n)
+    out
+}

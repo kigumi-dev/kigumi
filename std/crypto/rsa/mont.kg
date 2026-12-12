@@ -1,5 +1,7 @@
 // R is 2^(64*n); R mod m and R^2 mod m come from doubling and squaring so no division is needed,
 // and the last reduction step subtracts under a mask so a signature value never steers a branch.
+import bigint from std/crypto/bigint
+
 /// A modulus with its Montgomery constants. `r` is R mod m, `r2` is R^2 mod m
 /// and `n0` is -m^-1 mod 2^64.
 type Modulus = {
@@ -99,83 +101,29 @@ pure fn modulusFromLimbs(m: Array[u64], n: usize) -> Modulus {
     md
 }
 
-/// The 2n-limb product of two n-limb values.
-pure fn mulLimbs(a: &Array[u64], b: &Array[u64], n: usize) -> Array[u64] {
-    let mut p = Array.fill[u64](0, 2 * n + 2)
+/// The limbs of `x` as little-endian words in a buffer the kernel can walk without a call per limb.
+fn limbWords(x: &Array[u64]) -> ByteBuffer {
+    let mut out = ByteBuffer.tryNew(x.len() * 8).expect("out of memory")
     let mut i: usize = 0
-    for i < n {
-        let ai = a[i].toU128()
-        let mut carry: u128 = 0
-        let mut j: usize = 0
-        for j < n {
-            let s = p[i + j].toU128() + ai * b[j].toU128() + carry
-            p[i + j] = lowHalf(s)
-            carry = s >> 64
-            j = j + 1
-        }
-        let mut k = i + n
-        let mut c = carry
-        for k < 2 * n + 2 {
-            let s = p[k].toU128() + c
-            p[k] = lowHalf(s)
-            c = s >> 64
-            k = k + 1
-        }
+    for i < x.len() {
+        out.setU64(i, x[i])
         i = i + 1
-    }
-    p
-}
-
-/// Montgomery reduction of a 2n-limb product in place.
-pure fn montReduce(p: Array[u64], md: &Modulus) -> Array[u64] {
-    let mut t = p
-    let n = md.n
-    let two_n = 2 * n
-    let mut i: usize = 0
-    for i < n {
-        let q = t[i].wrappingMul(md.n0)
-        let mut carry: u128 = 0
-        let mut j: usize = 0
-        for j < n {
-            let s = t[i + j].toU128() + q.toU128() * md.m[j].toU128() + carry
-            t[i + j] = lowHalf(s)
-            carry = s >> 64
-            j = j + 1
-        }
-        let mut k = i + n
-        let mut c = carry
-        for k < two_n + 2 {
-            let s = t[k].toU128() + c
-            t[k] = lowHalf(s)
-            c = s >> 64
-            k = k + 1
-        }
-        i = i + 1
-    }
-    let mut diff = zeroLimbs(n)
-    let mut borrow: u64 = 0
-    let mut j: usize = 0
-    for j < n {
-        let (byte, next) = subBorrow(t[n + j], md.m[j], borrow)
-        diff[j] = byte
-        borrow = next
-        j = j + 1
-    }
-    let any = t[two_n] | (borrow ^ 1)
-    let cond = (any | zero64.wrappingSub(any)) >> 63
-    let mask = zero64.wrappingSub(cond)
-    let mut out = zeroLimbs(n)
-    let mut k: usize = 0
-    for k < n {
-        out[k] = sel64(mask, t[n + k], diff[k])
-        k = k + 1
     }
     out
 }
 
 /// a * b * R^-1 mod m, for a and b below m.
 pure fn montMul(a: &Array[u64], b: &Array[u64], md: &Modulus) -> Array[u64] {
-    montReduce(mulLimbs(a, b, md.n), md)
+    let mut out = ByteBuffer.tryNew(md.n * 8).expect("out of memory")
+    let mut scratch = ByteBuffer.tryNew((md.n + 2) * 8).expect("out of memory")
+    bigint.montMulWords(&mut out, &mut scratch, &limbWords(a), &limbWords(b), &limbWords(&md.m), md.n0, md.n)
+    let mut limbs = zeroLimbs(md.n)
+    let mut i: usize = 0
+    for i < md.n {
+        limbs[i] = out.getU64(i)
+        i = i + 1
+    }
+    limbs
 }
 
 /// x * R mod m, converting into Montgomery form.
