@@ -271,6 +271,26 @@ val rt_std_id(int op, int n, val* a) {
         ((char*)a0->u.s.data)[a1->u.i] = (char)a2->u.i;
         return rt_unit();
 #endif
+#if defined(KIGUMI_OP_BYTE_BUFFER_GET_U64)
+    case OP_BYTE_BUFFER_GET_U64:
+        if (a1->u.i < 0 || a1->u.i > a0->u.s.len / 8 - 1) rt_panic("ByteBuffer.getU64: index out of range");
+        {
+            uint64_t w = 0;
+            const unsigned char* b = (const unsigned char*)a0->u.s.data + a1->u.i * 8;
+            for (int k = 7; k >= 0; k--) w = (w << 8) | b[k];
+            return rt_int((int64_t)w, 64);
+        }
+#endif
+#if defined(KIGUMI_OP_BYTE_BUFFER_SET_U64)
+    case OP_BYTE_BUFFER_SET_U64:
+        if (a1->u.i < 0 || a1->u.i > a0->u.s.len / 8 - 1) rt_panic("ByteBuffer.setU64: index out of range");
+        {
+            uint64_t w = (uint64_t)a2->u.i;
+            unsigned char* b = (unsigned char*)a0->u.s.data + a1->u.i * 8;
+            for (int k = 0; k < 8; k++) { b[k] = (unsigned char)(w & 0xFF); w >>= 8; }
+            return rt_unit();
+        }
+#endif
 #if defined(KIGUMI_OP_BYTE_BUFFER_COPY_FROM)
     case OP_BYTE_BUFFER_COPY_FROM: {
         val src = a2;

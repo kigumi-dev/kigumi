@@ -33,6 +33,8 @@ var sinkProbes = []sinkProbe{
 	{"prelude.String.trySliceBytes", 2, "index", "_ = \"ab\".trySliceBytes(0, s)"},
 	{"prelude.ByteBuffer.set", 1, "index", "let mut b = ByteBuffer.tryNew(4).unwrap()\n    b.set(s, 1)"},
 	{"prelude.ByteBuffer.get", 1, "index", "let b = ByteBuffer.tryNew(4).unwrap()\n    _ = b.get(s)"},
+	{"prelude.ByteBuffer.setU64", 1, "index", "let mut b = ByteBuffer.tryNew(16).unwrap()\n    b.setU64(s, 1)"},
+	{"prelude.ByteBuffer.getU64", 1, "index", "let b = ByteBuffer.tryNew(16).unwrap()\n    _ = b.getU64(s)"},
 	{"prelude.ByteBuffer.copyFrom", 1, "index", "let mut b = ByteBuffer.tryNew(4).unwrap()\n    b.copyFrom(s, \"ab\".toBytes(), 0, 1)"},
 	{"prelude.ByteBuffer.copyFrom", 3, "index", "let mut b = ByteBuffer.tryNew(4).unwrap()\n    b.copyFrom(0, \"ab\".toBytes(), s, 2)"},
 	{"prelude.ByteBuffer.copyFrom", 4, "index", "let mut b = ByteBuffer.tryNew(4).unwrap()\n    b.copyFrom(0, \"ab\".toBytes(), 0, s)"},

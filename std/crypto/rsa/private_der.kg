@@ -1,0 +1,91 @@
+// PKCS#1 RSAPrivateKey (RFC 8017 A.1.2) for two-prime keys, read in place so each secret integer is copied once, straight into its SecretBuffer.
+import secret from std/secret
+
+/// A DER length at `at`: the value and the offset after it. Only the shortest encoding is accepted.
+pure fn readLength(der: &Bytes, at: usize) -> Result[(usize, usize), Error] {
+    if at >= der.len() {
+        fail Error.BadPrivateDer
+    }
+    let first = der[at].toUsize()
+    if first < 128 {
+        return Ok((first, at + 1))
+    }
+    let count = first - 128
+    if count == 0 || count > 4 || at + 1 + count > der.len() || der[at + 1] == 0 {
+        fail Error.BadPrivateDer
+    }
+    let mut value: usize = 0
+    let mut i: usize = 0
+    for i < count {
+        value = value * 256 + der[at + 1 + i].toUsize()
+        i = i + 1
+    }
+    if value < 128 {
+        fail Error.BadPrivateDer
+    }
+    Ok((value, at + 1 + count))
+}
+
+/// The magnitude of the non-negative INTEGER at `at` as offsets into `der`, without its sign byte, and the offset after it.
+pure fn readInteger(der: &Bytes, at: usize) -> Result[(usize, usize, usize), Error] {
+    if at >= der.len() || der[at] != 2 {
+        fail Error.BadPrivateDer
+    }
+    let (size, start) = readLength(der, at + 1)?
+    if size == 0 || size > der.len() - start || (der[start] & 0x80) != 0 {
+        fail Error.BadPrivateDer
+    }
+    if size > 1 && der[start] == 0 && (der[start + 1] & 0x80) == 0 {
+        fail Error.BadPrivateDer
+    }
+    let skip: usize = if size > 1 && der[start] == 0 {
+        1
+    } else {
+        0
+    }
+    Ok((start + skip, start + size, start + size))
+}
+
+/// The integer between two offsets of `der`, copied once into a SecretBuffer.
+fn secretInteger(der: &Bytes, from: usize, to: usize) -> secret.SecretBuffer {
+    secret.SecretBuffer.fromBytesRange(der, from, to)
+}
+
+/// An integer read as a public value; only n and e use it.
+fn publicInteger(der: &Bytes, from: usize, to: usize) -> Result[Bytes, Error] {
+    match der.slice(from, to) {
+        Some(body) -> Ok(body)
+        None -> fail Error.BadPrivateDer
+    }
+}
+
+/// Parses a DER `RSAPrivateKey` into a CRT key; d is read past, never copied, and `der` is the caller's Bytes and is never wiped.
+pub fn parsePkcs1Private(der: Bytes, random: escaping fn(usize) -> Bytes!) -> Result[PrivateKey, Error] {
+    if der.len() == 0 || der[0] != 0x30 {
+        fail Error.BadPrivateDer
+    }
+    let (size, body) = readLength(&der, 1)?
+    if body + size != der.len() {
+        fail Error.BadPrivateDer
+    }
+    let (v0, v1, afterVersion) = readInteger(&der, body)?
+    if v1 - v0 != 1 || der[v0] != 0 {
+        fail Error.BadPrivateDer
+    }
+    let (n0, n1, afterN) = readInteger(&der, afterVersion)?
+    let (e0, e1, afterE) = readInteger(&der, afterN)?
+    let (_, _, afterD) = readInteger(&der, afterE)?
+    let public = match fromRaw(publicInteger(&der, n0, n1)?, publicInteger(&der, e0, e1)?) {
+        Ok(value) -> value
+        Err(_) -> fail Error.BadPrivateDer
+    }
+    let (p0, p1, afterP) = readInteger(&der, afterD)?
+    let (q0, q1, afterQ) = readInteger(&der, afterP)?
+    let (dp0, dp1, afterDP) = readInteger(&der, afterQ)?
+    let (dq0, dq1, afterDQ) = readInteger(&der, afterDP)?
+    let (qi0, qi1, end) = readInteger(&der, afterDQ)?
+    if end != der.len() {
+        fail Error.BadPrivateDer
+    }
+    fromRawCrt(public, secretInteger(&der, p0, p1), secretInteger(&der, q0, q1), secretInteger(&der, dp0, dp1), secretInteger(&der, dq0, dq1), secretInteger(&der, qi0, qi1), random)
+}

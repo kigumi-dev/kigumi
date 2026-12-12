@@ -675,3 +675,9 @@ op 212 FIXED_TO_BYTES primitive (array) -> bytes
 key array.toBytes
 op 213 BYTES_TO_FIXED primitive (bytes, int) -> option
 key prelude.Bytes.toFixed
+op 214 BYTE_BUFFER_GET_U64 primitive (named, int) -> int
+isr inert
+key prelude.ByteBuffer.getU64
+op 215 BYTE_BUFFER_SET_U64 primitive (named, int, int) -> unit
+isr inert
+key prelude.ByteBuffer.setU64

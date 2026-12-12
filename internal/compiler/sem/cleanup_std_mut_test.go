@@ -15,7 +15,7 @@ var bodilessStdMutSelf = []string{
 	"alloc.Block.set",
 	"alloc.Box.set", "alloc.Box.withMut",
 	"array.Array.growBy", "array.Array.push", "array.Array.pushCopy", "array.Array.takeAt", "array.Array.tryInsertAt", "array.Array.withMut",
-	"prelude.ByteBuffer.copyFrom", "prelude.ByteBuffer.copyFromString", "prelude.ByteBuffer.set",
+	"prelude.ByteBuffer.copyFrom", "prelude.ByteBuffer.copyFromString", "prelude.ByteBuffer.set", "prelude.ByteBuffer.setU64",
 	"prelude.FixedArray.withMut", "prelude.Option.take",
 }
 

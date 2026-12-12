@@ -1,9 +1,9 @@
-// Verification only: every operand is public, so just the final digest comparison is constant time.
+// Verification handles only public values, so just the final digest comparison is constant time; private keys live in private_key.kg.
 import hash from std/crypto/hash
 import sha256 from std/crypto/sha256
 import sha512 from std/crypto/sha512
 
-/// Why RSA verification was refused.
+/// Why an RSA operation was refused; `BadPrivateDer` is `BadDer` for a private key, and any padding failure is `DecryptionFailed`.
 pub type Error =
     | BadDer
     | BadModulus
@@ -11,6 +11,14 @@ pub type Error =
     | BadSignatureLength
     | SignatureOutOfRange
     | BadDigestLength(expected: usize)
+    | BadPrivateDer
+    | BadPrivateKey
+    | BadCiphertextLength
+    | CiphertextOutOfRange
+    | BadOaepParameters
+    | RandomFailed
+    | KeyCheckFailed
+    | DecryptionFailed
 
 pub fn Error.message(self) -> String {
     match self {
@@ -20,6 +28,14 @@ pub fn Error.message(self) -> String {
         BadSignatureLength -> "rsa: signature length does not match the modulus"
         SignatureOutOfRange -> "rsa: signature is not below the modulus"
         BadDigestLength(expected) -> "rsa: digest must be ${expected} bytes"
+        BadPrivateDer -> "rsa: invalid PKCS#1 private key"
+        BadPrivateKey -> "rsa: invalid private key"
+        BadCiphertextLength -> "rsa: ciphertext length does not match the modulus"
+        CiphertextOutOfRange -> "rsa: ciphertext is not below the modulus"
+        BadOaepParameters -> "rsa: modulus is too small for the OAEP hash"
+        RandomFailed -> "rsa: the random source failed or gave too few bytes"
+        KeyCheckFailed -> "rsa: the private operation did not invert the public one"
+        DecryptionFailed -> "rsa: decryption failed"
     }
 }
 

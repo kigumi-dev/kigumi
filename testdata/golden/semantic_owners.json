@@ -8830,8 +8830,188 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.Blinding.empty",
+    "signature": "pure fn() -\u003e Blinding",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.Error.message",
     "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.fromMont",
+    "signature": "fn(\u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.halve",
+    "signature": "fn(\u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.inverse",
+    "signature": "fn(\u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.mul",
+    "signature": "fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.mulMod",
+    "signature": "fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.new",
+    "signature": "fn(SecretLimbs) -\u003e Mont",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.powPublic",
+    "signature": "fn(\u0026SecretLimbs, u64) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.powSecret",
+    "signature": "fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.reduce",
+    "signature": "fn(SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.reduceWide",
+    "signature": "fn(\u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.size",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.subMod",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.Mont.toMont",
+    "signature": "fn(\u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.PrivateKey.blindBytes",
+    "signature": "fn(Bytes, usize) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.PrivateKey.nextBlinding",
+    "signature": "fn(Bytes, \u0026Mont) -\u003e Result[(SecretLimbs, SecretLimbs), Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.PrivateKey.publicKey",
+    "signature": "pure fn() -\u003e PublicKey",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.PrivateKey.rsadp",
+    "signature": "fn(Bytes) -\u003e Result[SecretBuffer, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8872,6 +9052,26 @@
   {
     "key": "crypto/rsa.PublicKey.modulus",
     "signature": "pure fn() -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.addModulo",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.addRaw",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e (SecretLimbs, u64)",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8930,6 +9130,36 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.checkCrt",
+    "signature": "fn(PublicKey, \u0026SecretBuffer, \u0026SecretBuffer, \u0026SecretBuffer, \u0026SecretBuffer, \u0026SecretBuffer) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.decryptOaep",
+    "signature": "fn(\u0026mut PrivateKey, Bytes, Bytes) -\u003e Result[SecretBuffer, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.decryptOaepSha256",
+    "signature": "fn(\u0026mut PrivateKey, Bytes, Bytes) -\u003e Result[SecretBuffer, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.doubleMod",
     "signature": "pure fn(\u0026Array[u64], \u0026Array[u64], usize) -\u003e Array[u64]",
     "has_body": true,
@@ -8960,6 +9190,36 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.eqMask64",
+    "signature": "pure noalloc fn(u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.equalMask",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.expandBlind",
+    "signature": "fn(\u0026SecretBuffer, Bytes, usize) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.fromMont",
     "signature": "pure fn(\u0026Array[u64], \u0026Modulus) -\u003e Array[u64]",
     "has_body": true,
@@ -8972,6 +9232,36 @@
   {
     "key": "crypto/rsa.fromRaw",
     "signature": "pure fn(Bytes, Bytes) -\u003e Result[PublicKey, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.fromRawCrt",
+    "signature": "fn(PublicKey, SecretBuffer, SecretBuffer, SecretBuffer, SecretBuffer, SecretBuffer, escaping fn(usize) -\u003e Bytes!) -\u003e Result[PrivateKey, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.fromRawPrivate",
+    "signature": "fn(PublicKey, SecretBuffer, escaping fn(usize) -\u003e Bytes!) -\u003e Result[PrivateKey, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.halfPower",
+    "signature": "fn(\u0026SecretLimbs, \u0026SecretBuffer, \u0026Mont) -\u003e Result[SecretLimbs, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9000,6 +9290,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.isOneMask",
+    "signature": "pure fn(\u0026SecretLimbs) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.limbCount",
     "signature": "pure noalloc fn(usize) -\u003e usize",
     "has_body": true,
@@ -9012,6 +9312,16 @@
   {
     "key": "crypto/rsa.limbsFromBytes",
     "signature": "pure fn(Bytes, usize) -\u003e Array[u64]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.limbsOf",
+    "signature": "fn(\u0026SecretBuffer, usize) -\u003e Result[SecretLimbs, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9052,6 +9362,16 @@
   {
     "key": "crypto/rsa.ltLimbs",
     "signature": "pure noalloc fn(\u0026Array[u64], \u0026Array[u64], usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.ltSecret",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9110,8 +9430,38 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.mulAdd",
+    "signature": "pure noalloc fn(u64, u64, u64, u128) -\u003e u128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.mulFull",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.mulLimbs",
     "signature": "pure fn(\u0026Array[u64], \u0026Array[u64], usize) -\u003e Array[u64]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.oaepMask",
+    "signature": "pure fn(\u0026SecretBuffer, usize) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9130,8 +9480,38 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.parsePkcs1Private",
+    "signature": "fn(Bytes, escaping fn(usize) -\u003e Bytes!) -\u003e Result[PrivateKey, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.powMont",
     "signature": "pure fn(\u0026Array[u64], u64, \u0026Modulus) -\u003e Array[u64]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.publicInteger",
+    "signature": "fn(\u0026Bytes, usize, usize) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.publicLimbs",
+    "signature": "fn(\u0026Bytes, usize) -\u003e Result[SecretLimbs, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9160,8 +9540,78 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.readInteger",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[(usize, usize, usize), Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.readLength",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[(usize, usize), Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.resizeFrom",
+    "signature": "pure fn(\u0026SecretLimbs, usize, usize) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.resizeLimbs",
+    "signature": "pure fn(\u0026SecretLimbs, usize) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.rsaVp1",
     "signature": "pure fn(PublicKey, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.rsadpCrt",
+    "signature": "fn(\u0026Material, \u0026SecretLimbs) -\u003e Result[SecretLimbs, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.rsadpExponent",
+    "signature": "fn(\u0026SecretBuffer, \u0026SecretLimbs, \u0026Mont) -\u003e Result[SecretLimbs, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.secretInteger",
+    "signature": "fn(\u0026Bytes, usize, usize) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9190,8 +9640,28 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.selectSecret",
+    "signature": "pure fn(u64, \u0026SecretLimbs, \u0026SecretLimbs) -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.sha256DigestInfo",
     "signature": "pure fn() -\u003e Array[u8]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.shiftRight1",
+    "signature": "pure fn(\u0026SecretLimbs) -\u003e SecretLimbs",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -9210,8 +9680,38 @@
     "status": "ok"
   },
   {
+    "key": "crypto/rsa.subRaw",
+    "signature": "pure fn(\u0026SecretLimbs, \u0026SecretLimbs) -\u003e (SecretLimbs, u64)",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/rsa.toMont",
     "signature": "pure fn(\u0026Array[u64], \u0026Modulus) -\u003e Array[u64]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.usableExponent",
+    "signature": "fn(\u0026SecretLimbs) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/rsa.verdict",
+    "signature": "fn(u64) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -22529,6 +23029,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.ByteBuffer.getU64",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.ByteBuffer.len",
     "signature": "pure noalloc fn() -\u003e usize",
     "has_body": false,
@@ -22541,6 +23051,16 @@
   {
     "key": "prelude.ByteBuffer.set",
     "signature": "pure noalloc fn(usize, u8) -\u003e Void",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.setU64",
+    "signature": "pure noalloc fn(usize, u64) -\u003e Void",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -27949,6 +28469,16 @@
     "status": "ok"
   },
   {
+    "key": "secret.SecretBuffer.fromBytesRange",
+    "signature": "pure fn(\u0026Bytes, usize, usize) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "secret.SecretBuffer.fromSecretArray",
     "signature": "pure fn(Array[SecretU8]) -\u003e SecretBuffer",
     "has_body": true,
@@ -28019,6 +28549,16 @@
     "status": "ok"
   },
   {
+    "key": "secret.SecretBuffer.xor",
+    "signature": "pure fn(\u0026SecretBuffer) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "secret.SecretBuffer.xorByte",
     "signature": "pure fn(u8) -\u003e SecretBuffer",
     "has_body": true,
@@ -28041,6 +28581,106 @@
   {
     "key": "secret.SecretIndex.secret",
     "signature": "pure noalloc fn() -\u003e SecretU32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.copy",
+    "signature": "pure fn() -\u003e SecretLimbs",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.declassify",
+    "signature": "pure unsafe fn(usize) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.drop",
+    "signature": "fn() -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.fromBuffer",
+    "signature": "fn(\u0026SecretBuffer, usize) -\u003e Result[SecretLimbs, NatError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.fromBytesBE",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[SecretLimbs, NatError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.get",
+    "signature": "pure noalloc fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.len",
+    "signature": "pure noalloc fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.set",
+    "signature": "pure noalloc fn(usize, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.toBuffer",
+    "signature": "pure fn(usize) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretLimbs.zero",
+    "signature": "pure fn(usize) -\u003e SecretLimbs",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29065,6 +29705,16 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.limbsToBytes",
+    "signature": "pure fn(\u0026SecretLimbs, usize) -\u003e ByteBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },

@@ -1,0 +1,118 @@
+// RSA private keys: the secret exponents stay in SecretBuffer and every working copy lives in SecretLimbs, both wiped on drop.
+import secret from std/secret
+
+/// The secret exponents: the plain exponent d, or the five CRT values.
+type Material =
+    | Exponent(d: secret.SecretBuffer)
+    | Crt(p: secret.SecretBuffer, q: secret.SecretBuffer, dP: secret.SecretBuffer, dQ: secret.SecretBuffer, qInv: secret.SecretBuffer)
+
+/// An RSA private key that owns its secret bytes. `random` blinds each decryption: hosted code passes `(n) => host.entropy().bytes(n)`,
+/// freestanding code its own CSPRNG; under 32 bytes or an error gives `RandomFailed`, never a fixed fallback.
+pub type PrivateKey = resource {
+    public PublicKey
+    material Material
+    random fn(usize) -> Bytes!
+    mut blinding Blinding
+}
+
+/// The blinding factor r and its inverse mod n, reused by squaring for a bounded number of decryptions. `uses` is zero until the first pair exists.
+type Blinding = resource {
+    r secret.SecretBuffer
+    inverse secret.SecretBuffer
+    uses usize
+}
+
+pure fn Blinding.empty() -> Blinding {
+    Blinding {
+        r: secret.SecretBuffer.fromBytes(Bytes.zeros(0))
+        inverse: secret.SecretBuffer.fromBytes(Bytes.zeros(0))
+        uses: 0
+    }
+}
+
+/// The matching public key.
+pub pure fn PrivateKey.publicKey(self) -> PublicKey {
+    self.public
+}
+
+/// The secret value as limbs of the width its bytes give, or of `n` limbs when that is wider than the bytes need.
+fn limbsOf(b: &secret.SecretBuffer, n: usize) -> Result[secret.SecretLimbs, Error] {
+    match secret.SecretLimbs.fromBuffer(b, n) {
+        Ok(limbs) -> Ok(limbs)
+        Err(_) -> Err(Error.BadPrivateKey)
+    }
+}
+
+/// A public big-endian value as `n` limbs.
+fn publicLimbs(b: &Bytes, n: usize) -> Result[secret.SecretLimbs, Error] {
+    match secret.SecretLimbs.fromBytesBE(b, n) {
+        Ok(limbs) -> Ok(limbs)
+        Err(_) -> Err(Error.BadPrivateKey)
+    }
+}
+
+/// All ones when the value is odd and is neither zero nor one.
+fn usableExponent(x: &secret.SecretLimbs) -> u64 {
+    zero64.wrappingSub(x.get(0) & 1) & ~isOneMask(x)
+}
+
+/// A key from the public key and the private exponent d, which must be odd, above one and below n.
+pub fn fromRawPrivate(public: PublicKey, d: secret.SecretBuffer, random: escaping fn(usize) -> Bytes!) -> Result[PrivateKey, Error] {
+    let n = limbCount(public.byteSize())
+    let limbs = limbsOf(&d, n)?
+    let modulus = publicLimbs(&public.n, n)?
+    let ok = usableExponent(&limbs) & zero64.wrappingSub(ltSecret(&limbs, &modulus))
+    if !verdict(ok) {
+        fail Error.BadPrivateKey
+    }
+    Ok(PrivateKey {
+        public: public
+        material: Material.Exponent(d)
+        random: random
+        blinding: Blinding.empty()
+    })
+}
+
+/// A key from the CRT values; leading zero bytes are fine.
+/// A wrong dP or dQ passes here and shows as `KeyCheckFailed` on decryption.
+pub fn fromRawCrt(public: PublicKey, p: secret.SecretBuffer, q: secret.SecretBuffer, dP: secret.SecretBuffer, dQ: secret.SecretBuffer, qInv: secret.SecretBuffer, random: escaping fn(usize) -> Bytes!) -> Result[PrivateKey, Error] {
+    checkCrt(public, &p, &q, &dP, &dQ, &qInv)?
+    Ok(PrivateKey {
+        public: public
+        material: Material.Crt(p, q, dP, dQ, qInv)
+        random: random
+        blinding: Blinding.empty()
+    })
+}
+
+fn checkCrt(public: PublicKey, p: &secret.SecretBuffer, q: &secret.SecretBuffer, dP: &secret.SecretBuffer, dQ: &secret.SecretBuffer, qInv: &secret.SecretBuffer) -> Result[Void, Error] {
+    let np = limbCount(p.len())
+    let nq = limbCount(q.len())
+    if np < 2 || nq < 2 {
+        fail Error.BadPrivateKey
+    }
+    let pl = limbsOf(p, np)?
+    let ql = limbsOf(q, nq)?
+    let dpl = limbsOf(dP, np)?
+    let dql = limbsOf(dQ, nq)?
+    let qil = limbsOf(qInv, np)?
+    let primes = zero64.wrappingSub(pl.get(0) & ql.get(0) & 1)
+    let exponents = usableExponent(&dpl) & usableExponent(&dql)
+    let below = zero64.wrappingSub(ltSecret(&dpl, &pl) & ltSecret(&dql, &ql) & ltSecret(&qil, &pl))
+    let md = Mont.new(pl.copy())
+    let qModP = md.reduceWide(&ql)
+    let inverse = isOneMask(&md.mulMod(&qModP, &qil))
+    let w = if np > nq {
+        np
+    } else {
+        nq
+    }
+    let product = mulFull(&resizeLimbs(&pl, w), &resizeLimbs(&ql, w))
+    let n = limbCount(public.byteSize())
+    let modulus = publicLimbs(&public.n, n)?
+    let matches = equalMask(&product, &modulus)
+    if !verdict(primes & exponents & below & inverse & matches) {
+        fail Error.BadPrivateKey
+    }
+    Ok(())
+}

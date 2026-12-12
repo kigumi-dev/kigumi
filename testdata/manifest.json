@@ -8345,11 +8345,77 @@
       ]
     },
     {
+      "id": "run/crypto_rsa_oaep_2048",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_oaep_2048.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_rsa_oaep_blinding",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_oaep_blinding.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_rsa_oaep_der",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_oaep_der.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_rsa_oaep_exponent",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_oaep_exponent.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_rsa_oaep_padding",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_oaep_padding.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_rsa_pkcs1",
       "kind": "run",
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/crypto_rsa_pkcs1.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_rsa_private",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_rsa_private.txtar",
       "mode": [
         "vm",
         "native"

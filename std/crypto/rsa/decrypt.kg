@@ -1,0 +1,137 @@
+// RSADP with base blinding; loop bounds are public limb counts and every exponent bit is scanned.
+import hmac from std/crypto/hmac
+import sha256 from std/crypto/sha256
+import secret from std/secret
+
+/// c^d mod n for a ciphertext below n, from the plain exponent.
+fn rsadpExponent(d: &secret.SecretBuffer, c: &secret.SecretLimbs, md: &Mont) -> Result[secret.SecretLimbs, Error] {
+    let exponent = limbsOf(d, md.size())?
+    let base = md.toMont(c)
+    let power = md.powSecret(&base, &exponent)
+    Ok(md.fromMont(&power))
+}
+
+/// c^d mod p for a ciphertext of any width.
+fn halfPower(c: &secret.SecretLimbs, exponent: &secret.SecretBuffer, md: &Mont) -> Result[secret.SecretLimbs, Error] {
+    let e = limbsOf(exponent, md.size())?
+    let reduced = md.reduceWide(c)
+    let base = md.toMont(&reduced)
+    let power = md.powSecret(&base, &e)
+    Ok(md.fromMont(&power))
+}
+
+/// Garner recombination: m = m2 + q * (qInv * (m1 - m2) mod p).
+fn rsadpCrt(parts: &Material, c: &secret.SecretLimbs) -> Result[secret.SecretLimbs, Error] {
+    let (p, q, dP, dQ, qInv) = match parts {
+        Crt(p, q, dP, dQ, qInv) -> (p, q, dP, dQ, qInv)
+        Exponent(_) -> fail Error.BadPrivateKey
+    }
+    let np = limbCount(p.len())
+    let nq = limbCount(q.len())
+    let mdP = Mont.new(limbsOf(p, np)?)
+    let mdQ = Mont.new(limbsOf(q, nq)?)
+    let m1 = halfPower(c, dP, &mdP)?
+    let m2 = halfPower(c, dQ, &mdQ)?
+    let m2ModP = mdP.reduceWide(&m2)
+    let diff = mdP.subMod(&m1, &m2ModP)
+    let h = mdP.mulMod(&diff, &limbsOf(qInv, np)?)
+    let w = if np > nq {
+        np
+    } else {
+        nq
+    }
+    let product = mulFull(&resizeLimbs(&h, w), &resizeLimbs(&mdQ.m, w))
+    let (sum, _) = addRaw(&product, &resizeLimbs(&m2, product.len()))
+    Ok(resizeLimbs(&sum, c.len()))
+}
+
+/// `size` bytes derived from the secret key bytes and `info`, in HMAC-SHA-256 counter mode.
+fn expandBlind(key: &secret.SecretBuffer, info: Bytes, size: usize) -> secret.SecretBuffer {
+    let mut out = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
+    let mut counter: u32 = 0
+    for out.len() < size {
+        let tag = Bytes.fromArray(&Array.of[u8]((counter >> 24).truncate[u8](), (counter >> 16).truncate[u8](), (counter >> 8).truncate[u8](), counter.truncate[u8]()))
+        let data = secret.SecretBuffer.fromBytes(tag.concat(info))
+        out = out.concat(hmac.sum[sha256.SecretHasher](key, &data))
+        counter = counter + 1
+    }
+    out.sliceSecret(0, size)
+}
+
+/// The blinding factor bytes for a fresh pair, derived from the key bytes and `info`.
+fn PrivateKey.blindBytes(self, info: Bytes, size: usize) -> secret.SecretBuffer {
+    match self.material {
+        Exponent(d) -> expandBlind(d, info, size)
+        Crt(p, _, _, _, _) -> expandBlind(p, info, size)
+    }
+}
+
+/// How many decryptions share one blinding pair, each squaring the previous pair, before a fresh one is drawn.
+const blindingLifetime: usize = 32
+
+/// The pair (r, r^-1) for the next decryption: a fresh one from the random source on the first use and every `blindingLifetime` uses, the squares of the last pair otherwise.
+fn PrivateKey.nextBlinding(mut self, ciphertext: Bytes, md: &Mont) -> Result[(secret.SecretLimbs, secret.SecretLimbs), Error] {
+    let k = self.public.byteSize()
+    let n = md.size()
+    let uses = self.blinding.uses
+    let mut r = secret.SecretLimbs.zero(n)
+    let mut inverse = secret.SecretLimbs.zero(n)
+    if uses == 0 || uses >= blindingLifetime {
+        let seed = match (self.random)(32) {
+            Ok(bytes) -> bytes
+            Err(_) -> fail Error.RandomFailed
+        }
+        if seed.len() < 32 {
+            fail Error.RandomFailed
+        }
+        r = limbsOf(&self.blindBytes(seed.concat(ciphertext), k - 1), n)?
+        inverse = md.inverse(&r)
+    } else {
+        let last = limbsOf(&self.blinding.r, n)?
+        let lastInverse = limbsOf(&self.blinding.inverse, n)?
+        r = md.mulMod(&last, &last)
+        inverse = md.mulMod(&lastInverse, &lastInverse)
+    }
+    self.blinding = Blinding {
+        r: unsafe {
+            r.declassify(k)
+        }
+        inverse: unsafe {
+            inverse.declassify(k)
+        }
+        uses: if uses >= blindingLifetime {
+            1
+        } else {
+            uses + 1
+        }
+    }
+    Ok((r, inverse))
+}
+
+/// RSADP on a ciphertext blinded by r^e, unblinded by r^-1 and checked against the public exponent.
+fn PrivateKey.rsadp(mut self, ciphertext: Bytes) -> Result[secret.SecretBuffer, Error] {
+    let k = self.public.byteSize()
+    if ciphertext.len() != k {
+        fail Error.BadCiphertextLength
+    }
+    let nl = limbCount(k)
+    let md = Mont.new(publicLimbs(&self.public.n, nl)?)
+    let c = publicLimbs(&ciphertext, nl)?
+    if !verdict(zero64.wrappingSub(ltSecret(&c, &md.m))) {
+        fail Error.CiphertextOutOfRange
+    }
+    let (r, rInv) = self.nextBlinding(ciphertext, &md)?
+    let e = self.public.exponent()
+    let rPower = md.powPublic(&md.toMont(&r), e)
+    let blinded = md.fromMont(&md.mul(&md.toMont(&c), &rPower))
+    let raw = match self.material {
+        Exponent(d) -> rsadpExponent(d, &blinded, &md)?
+        Crt(_, _, _, _, _) -> rsadpCrt(&self.material, &blinded)?
+    }
+    let m = md.mulMod(&raw, &rInv)
+    let back = md.fromMont(&md.powPublic(&md.toMont(&m), e))
+    if !verdict(equalMask(&back, &c)) {
+        fail Error.KeyCheckFailed
+    }
+    Ok(m.toBuffer(k))
+}

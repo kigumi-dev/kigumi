@@ -1,0 +1,108 @@
+// Fixed-width limb helpers over erasable buffers; loop bounds are public limb counts and every condition is a mask.
+import secret from std/secret
+
+/// `x` cut or zero-extended to `n` limbs.
+pure fn resizeLimbs(x: &secret.SecretLimbs, n: usize) -> secret.SecretLimbs {
+    let mut out = secret.SecretLimbs.zero(n)
+    let mut i: usize = 0
+    for i < n && i < x.len() {
+        out.set(i, x.get(i))
+        i = i + 1
+    }
+    out
+}
+
+/// All ones when a == b, zero otherwise.
+pure noalloc fn eqMask64(a: u64, b: u64) -> u64 {
+    let d = a ^ b
+    ((d | zero64.wrappingSub(d)) >> 63).wrappingSub(1)
+}
+
+/// a + b + carry as a 128-bit value, which cannot overflow for 64-bit parts.
+pure noalloc fn mulAdd(t: u64, a: u64, b: u64, carry: u128) -> u128 {
+    t.toU128().wrappingAdd(a.toU128().wrappingMul(b.toU128())).wrappingAdd(carry)
+}
+
+/// a + b over n limbs, with the carry out of the top limb.
+pure fn addRaw(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> (secret.SecretLimbs, u64) {
+    let n = a.len()
+    let mut sum = secret.SecretLimbs.zero(n)
+    let mut carry: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        let s = a.get(i).toU128().wrappingAdd(b.get(i).toU128()).wrappingAdd(carry.toU128())
+        sum.set(i, lowHalf(s))
+        carry = highHalf(s)
+        i = i + 1
+    }
+    (sum, carry)
+}
+
+/// a - b over n limbs, with the borrow out of the top limb.
+pure fn subRaw(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> (secret.SecretLimbs, u64) {
+    let n = a.len()
+    let mut diff = secret.SecretLimbs.zero(n)
+    let mut borrow: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        let (d, next) = subBorrow(a.get(i), b.get(i), borrow)
+        diff.set(i, d)
+        borrow = next
+        i = i + 1
+    }
+    (diff, borrow)
+}
+
+/// One when a < b, zero otherwise.
+pure fn ltSecret(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> u64 {
+    let (_, borrow) = subRaw(a, b)
+    borrow
+}
+
+/// `a` when mask is zero and `b` when mask is all ones.
+pure fn selectSecret(mask: u64, a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> secret.SecretLimbs {
+    let n = a.len()
+    let mut out = secret.SecretLimbs.zero(n)
+    let mut i: usize = 0
+    for i < n {
+        out.set(i, sel64(mask, a.get(i), b.get(i)))
+        i = i + 1
+    }
+    out
+}
+
+/// All ones when the value is one.
+pure fn isOneMask(x: &secret.SecretLimbs) -> u64 {
+    let mut mask = eqMask64(x.get(0), 1)
+    let mut i: usize = 1
+    for i < x.len() {
+        mask = mask & eqMask64(x.get(i), 0)
+        i = i + 1
+    }
+    mask
+}
+
+/// All ones when the two values are equal, whatever their widths.
+pure fn equalMask(a: &secret.SecretLimbs, b: &secret.SecretLimbs) -> u64 {
+    let n = if a.len() > b.len() {
+        a.len()
+    } else {
+        b.len()
+    }
+    let x = resizeLimbs(a, n)
+    let y = resizeLimbs(b, n)
+    let mut diff: u64 = 0
+    let mut i: usize = 0
+    for i < n {
+        diff = diff | (x.get(i) ^ y.get(i))
+        i = i + 1
+    }
+    eqMask64(diff, 0)
+}
+
+/// Whether a mask is all ones. Only a key's acceptance or a decryption's verdict passes through here, which the caller sees anyway.
+fn verdict(mask: u64) -> Bool {
+    unsafe {
+        secret.SecretU64.classify(mask).declassify() != 0
+    }
+}

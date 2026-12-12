@@ -1,0 +1,60 @@
+// RSAES-OAEP decoding (RFC 8017 7.1.2); the padding scan visits every byte and folds the checks into one Choice.
+import hash from std/crypto/hash
+import sha256 from std/crypto/sha256
+import secret from std/secret
+
+/// MGF1 over a secret seed: `size` bytes of H(seed || counter) blocks.
+pure fn oaepMask[D: hash.SecretDigest](seed: &secret.SecretBuffer, size: usize) -> secret.SecretBuffer {
+    let mut out = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
+    let mut counter: u32 = 0
+    for out.len() < size {
+        let tag = Bytes.fromArray(&Array.of[u8]((counter >> 24).truncate[u8](), (counter >> 16).truncate[u8](), (counter >> 8).truncate[u8](), counter.truncate[u8]()))
+        let data = seed.concat(secret.SecretBuffer.fromBytes(tag))
+        out = out.concat(hash.sumSecret[D](&data))
+        counter = counter + 1
+    }
+    out.sliceSecret(0, size)
+}
+
+/// RSAES-OAEP-DECRYPT with hash and MGF1 hash `D`; every padding failure is `DecryptionFailed`.
+pub fn decryptOaep[D: hash.SecretDigest](key: &mut PrivateKey, label: Bytes, ciphertext: Bytes) -> Result[secret.SecretBuffer, Error] {
+    let k = key.publicKey().byteSize()
+    let hLen = D.size()
+    if k < 2 * hLen + 2 {
+        fail Error.BadOaepParameters
+    }
+    let em = key.rsadp(ciphertext)?
+    let maskedSeed = em.sliceSecret(1, 1 + hLen)
+    let maskedDb = em.sliceSecret(1 + hLen, k)
+    let seed = maskedSeed.xor(&oaepMask[D](&maskedDb, hLen))
+    let db = maskedDb.xor(&oaepMask[D](&seed, k - hLen - 1))
+    let expected = hash.sumSecret[D](&secret.SecretBuffer.fromBytes(label))
+    let mut good = em.byteAt(0).ctIsZero() & db.sliceSecret(0, hLen).ctEq(&expected)
+    let mut looking = secret.SecretU64.classify(0).ctIsZero()
+    let mut index = secret.SecretU64.classify(0)
+    let one = secret.SecretU8.classify(1)
+    let mut at = hLen
+    for at < db.len() {
+        let b = db.byteAt(at)
+        let isOne = b.ctEq(one)
+        index = (looking & isOne).selectU64(secret.SecretU64.classify(at.toU64()), index)
+        looking = looking & ~isOne
+        good = good & ~(looking & ~b.ctIsZero())
+        at = at + 1
+    }
+    good = good & ~looking
+    if !(unsafe {
+        good.declassify()
+    }) {
+        fail Error.DecryptionFailed
+    }
+    let start = (unsafe {
+        index.declassify()
+    }).toUsize() + 1
+    Ok(db.sliceSecret(start, db.len()))
+}
+
+/// RSAES-OAEP-DECRYPT with SHA-256.
+pub fn decryptOaepSha256(key: &mut PrivateKey, label: Bytes, ciphertext: Bytes) -> Result[secret.SecretBuffer, Error] {
+    decryptOaep[sha256.SecretHasher](key, label, ciphertext)
+}

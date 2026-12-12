@@ -61,6 +61,8 @@ var primArgTable = map[string][]primArg{
 	"prelude.Bytes.tryZeros":            {sizeArg(0)},
 	"prelude.ByteBuffer.tryNew":         {sizeArg(0)},
 	"prelude.ByteBuffer.set":            {atIndex(1, 0), valueArg(2)},
+	"prelude.ByteBuffer.getU64":         {atIndex(1, 0)},
+	"prelude.ByteBuffer.setU64":         {atIndex(1, 0), valueArg(2)},
 	"prelude.ByteBuffer.copyFrom":       {atIndex(1, 0), atIndex(3, 2), atIndex(4, 2)},
 	"prelude.ByteBuffer.copyFromString": {atIndex(1, 0), atIndex(3, 2), atIndex(4, 2)},
 	"prelude.String.trySliceBytes":      {atIndex(1, 0), atIndex(2, 0)},

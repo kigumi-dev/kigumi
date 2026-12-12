@@ -1,0 +1,66 @@
+-- src --
+import hex from std/encoding/hex
+import rsa from std/crypto/rsa
+import secret from std/secret
+
+type Fail = {
+    text String
+}
+
+fn Fail.message(self) -> String {
+    self.text
+}
+
+fn sb(h: String) -> secret.SecretBuffer {
+    secret.SecretBuffer.fromBytes(hex.decode(h).expect("hex"))
+}
+
+fn h(s: String) -> Bytes {
+    hex.decode(s).expect("hex")
+}
+
+fn rnd(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, n)
+}
+
+fn rndFail(n: usize) -> Bytes! {
+    fail Fail { text: "no entropy" }
+}
+
+fn rndShort(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, 8)
+}
+
+fn show(r: Result[secret.SecretBuffer, rsa.Error]) -> String {
+    match r {
+        Ok(b) -> "ok ${b.len()} 0x${hex.encode(unsafe {
+            b.declassify()
+        })}"
+        Err(e) -> e.message()
+    }
+}
+
+fn showKey(r: Result[rsa.PrivateKey, rsa.Error]) -> String {
+    match r {
+        Ok(_) -> "ok"
+        Err(e) -> e.message()
+    }
+}
+
+fn main() -> Void! {
+    let none = Bytes.zeros(0)
+    let pk = rsa.fromRaw(h("e9da7a96ecc22052c6b2db58e9de9c4f95a0de54d4ab78988b5e3524273a2492b7499971f49ba1fa062eb64ae9fd69cce45b309ca83979aa7b120b48d46352190348c508fd6025523bcbfc74091e91c9dc5d863bc85ff47fbef64e503ea62d40121ebecef79022a15d994973c1cb452d05b5b773586f46e03e8e13d4f0b44ec7"), h("010001"))?
+    let mut key = rsa.fromRawCrt(pk, sb("f5cd14e5fcaab3778942ddfc69fb4f98185a15de989c8f6c7d2f3d879b37d3eebbfe016437ca8146d4726de2d699c9fe3dff14b021b8c748270f6f700a94c685"), sb("f38e7cf9a237a7978bcf0517de41e04afb877708fafe0e22fe5a9249be4a40db86083bd8dac73bb4ee463309d751bbc5a1266a1de8aede302bbaa8e1d1f0ffdb"), sb("01df1ce09f6ae150f0af9ca7165b7e80a6f6d0a1d041a8e9e78e1b86d3ccba0560530fc9a68f192ae3e53726fa0153c366cf7165e1ebd94098638ab2acb1f34d"), sb("89a1594a0fbaf77f91c7b88f164f8f998fadab3c6de926bfeb8feedeb12370a71c84869d3274276f44be7294fb11fad3e10ebe248c9a54805015b8dd732f86c5"), sb("b47428d4ff9547ea16017e8c2c744b67a15d8c44994afcd18acaa7060f5c85d5ecd4af1384f226b069c38b3eaed7ad5c0e1fa74f21b3aa04a7a260b94ac69dc6"), rnd)?
+    let want = "ok 6 0x726570656174"
+    let mut same: usize = 0
+    let mut round: usize = 0
+    for round < 34 {
+        if show(rsa.decryptOaepSha256(&mut key, none, h("8a81ccf0d758afdd4c8b29717a3b73674717a0a199f4edfc828d1c2a03f99628ff05d77eb5e5951a58719319352fd7991aca09a3c87db0a9555a672a359010f5d60aa5d6598d6a02d124346f7f2e7fc585cbc6d66647c182195ea89314cfa7cdc51cf4fb28bf0c1479a6230e8985615434bba238b29ffe5eb3c3ac41771e3504"))) == want {
+            same = same + 1
+        }
+        round = round + 1
+    }
+    print "repeat ${same}"
+}
+-- stdout --
+repeat 34

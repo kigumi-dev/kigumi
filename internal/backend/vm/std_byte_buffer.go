@@ -1,6 +1,9 @@
 package vm
 
-import "unicode/utf8"
+import (
+	"encoding/binary"
+	"unicode/utf8"
+)
 
 // byteBuffer implements prelude.ByteBuffer, a Bytes object written in place; tryNew is Bytes.tryZeros. Nil for other keys.
 func (m *Machine) byteBuffer(key string, a []*obj) *obj {
@@ -11,6 +14,19 @@ func (m *Machine) byteBuffer(key string, a []*obj) *obj {
 			m.abort("ByteBuffer.set: index out of range")
 		}
 		buf.str()[at] = byte(deref(a[2]).i)
+		return unitObj
+	case "prelude.ByteBuffer.getU64":
+		buf, at := deref(a[0]), deref(a[1]).i
+		if at < 0 || at > int64(len(buf.str())/8)-1 {
+			m.abort("ByteBuffer.getU64: index out of range")
+		}
+		return mkInt(int64(binary.LittleEndian.Uint64(buf.str()[at*8:])), 64)
+	case "prelude.ByteBuffer.setU64":
+		buf, at := deref(a[0]), deref(a[1]).i
+		if at < 0 || at > int64(len(buf.str())/8)-1 {
+			m.abort("ByteBuffer.setU64: index out of range")
+		}
+		binary.LittleEndian.PutUint64(buf.str()[at*8:], uint64(deref(a[2]).i))
 		return unitObj
 	case "prelude.ByteBuffer.copyFrom", "prelude.ByteBuffer.copyFromString":
 		buf, at, src := deref(a[0]), deref(a[1]).i, deref(a[2]).str()

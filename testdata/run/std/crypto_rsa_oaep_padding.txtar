@@ -1,0 +1,94 @@
+-- src --
+import hex from std/encoding/hex
+import rsa from std/crypto/rsa
+import sha512 from std/crypto/sha512
+import secret from std/secret
+
+type Fail = {
+    text String
+}
+
+fn Fail.message(self) -> String {
+    self.text
+}
+
+fn sb(h: String) -> secret.SecretBuffer {
+    secret.SecretBuffer.fromBytes(hex.decode(h).expect("hex"))
+}
+
+fn h(s: String) -> Bytes {
+    hex.decode(s).expect("hex")
+}
+
+fn rnd(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, n)
+}
+
+fn rndFail(n: usize) -> Bytes! {
+    fail Fail { text: "no entropy" }
+}
+
+fn rndShort(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, 8)
+}
+
+fn show(r: Result[secret.SecretBuffer, rsa.Error]) -> String {
+    match r {
+        Ok(b) -> "ok ${b.len()} 0x${hex.encode(unsafe {
+            b.declassify()
+        })}"
+        Err(e) -> e.message()
+    }
+}
+
+fn showKey(r: Result[rsa.PrivateKey, rsa.Error]) -> String {
+    match r {
+        Ok(_) -> "ok"
+        Err(e) -> e.message()
+    }
+}
+
+fn main() -> Void! {
+    let none = Bytes.zeros(0)
+    let pk = rsa.fromRaw(h("e9da7a96ecc22052c6b2db58e9de9c4f95a0de54d4ab78988b5e3524273a2492b7499971f49ba1fa062eb64ae9fd69cce45b309ca83979aa7b120b48d46352190348c508fd6025523bcbfc74091e91c9dc5d863bc85ff47fbef64e503ea62d40121ebecef79022a15d994973c1cb452d05b5b773586f46e03e8e13d4f0b44ec7"), h("010001"))?
+    let mut key = rsa.fromRawCrt(pk, sb("f5cd14e5fcaab3778942ddfc69fb4f98185a15de989c8f6c7d2f3d879b37d3eebbfe016437ca8146d4726de2d699c9fe3dff14b021b8c748270f6f700a94c685"), sb("f38e7cf9a237a7978bcf0517de41e04afb877708fafe0e22fe5a9249be4a40db86083bd8dac73bb4ee463309d751bbc5a1266a1de8aede302bbaa8e1d1f0ffdb"), sb("01df1ce09f6ae150f0af9ca7165b7e80a6f6d0a1d041a8e9e78e1b86d3ccba0560530fc9a68f192ae3e53726fa0153c366cf7165e1ebd94098638ab2acb1f34d"), sb("89a1594a0fbaf77f91c7b88f164f8f998fadab3c6de926bfeb8feedeb12370a71c84869d3274276f44be7294fb11fad3e10ebe248c9a54805015b8dd732f86c5"), sb("b47428d4ff9547ea16017e8c2c744b67a15d8c44994afcd18acaa7060f5c85d5ecd4af1384f226b069c38b3eaed7ad5c0e1fa74f21b3aa04a7a260b94ac69dc6"), rnd)?
+    print "good ${show(rsa.decryptOaepSha256(&mut key, h("6c626c"), h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b4142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+    print "good-again ${show(rsa.decryptOaepSha256(&mut key, h("6c626c"), h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b4142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+    print "empty-message ${show(rsa.decryptOaepSha256(&mut key, none, h("b2cb8413a808178133462aaf674bbf6570b1720a437efa931e593f3a9dd9cbaff7994e407f6189800b902828421148239da4c0f0547b8c0aff35b9f0f7f77ff789e83f20c8ae3c8d6f0dc7af0de97b7f6d24257fe6f6b2d3960abc602bc469f24c60055d34dfc32c7179d3344b6310903d29fbe9568b32d3340ba2de649b65db")))}"
+    print "max-message ${show(rsa.decryptOaepSha256(&mut key, h("78"), h("d3be4e45b523e4841dba060704495bda46b06bdacf81350fc587ba7fc07c089920c82edb637b8e783c7d51fa905c8f7b3230febc0ccc31eca0f2cf476c57017cd2a038920ecc9feef447fb48af7ecdf6a18ba4f89de34526b56d8dc9f3039ad6fb3d45f32fd06fc2621730246ee185aeeaa265e63c9541aa5032064a0e5e8783")))}"
+    print "sha384 ${show(rsa.decryptOaep[sha512.SecretHasher384](&mut key, none, h("db590c4ef5464748d8aa11acbfb7044a9f7f700e3f2c985ed0b95259eaa0a321c0b55b8a78e27dc5791d991bc329402f8084bdfe3e13528bac32e4bb6d3280a7737a744f8d9012d9729936257e25582b7425c80602807c96a75d1c7c47b2ed3a1750da0ec7f191e112301a6e5ed82285f977d4bf723c6fad03e004c0980f69b0")))}"
+    print "wrong-label ${show(rsa.decryptOaepSha256(&mut key, h("6c626d"), h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b4142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+    print "empty-label ${show(rsa.decryptOaepSha256(&mut key, none, h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b4142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+    print "crafted-good ${show(rsa.decryptOaepSha256(&mut key, none, h("59d5e35728a63d0fa197607d8223ab10e21af389a1efc0ea0ab58550f9b6d94446c61d49c7d7d59c81349bbac615b72f51f1d7e67a1b2436fedcede44b4f4c9ff1796b5c7c9fcc438ef544c97df13713fd5cddb8fab3470724e618ca1829c5ba4cd69557eb1b4762245df27d9ba8ffcba4e551ed94b56da7fd208cb9fddad4b4")))}"
+    print "first-byte ${show(rsa.decryptOaepSha256(&mut key, none, h("13774105c8a31906ec62756e518247d33a77bf034eaa12eb262d28b7b60b49f702ff27c3bbb6d113591b4877e0f6d513af636e9bee65951952a8d3e1698940727cbd93bcb36cfbe9c05e6b125301a7da70da44d5446988e7190c1693ce1086094e9129fce06a6eea3234eaec65e5cb47aff658b1bf3841c64b430b62ff415b0a")))}"
+    print "wrong-lhash ${show(rsa.decryptOaepSha256(&mut key, none, h("d6373a2c9fe7cf3af94ac7d3628ca4644b4af017259610d7af2322ef96c5f0a6996f1b1fc5fd882ccf0cf8afab8d9f8faf02ff5b6f31d44ebe1b07180553485fd0c3bb7ab3a2a83bcce7c7a38d2e8d9c4c269bed738fa4b769e53bb7c64021779e5ed88f42684133491a5eb42db32805c77c8ebbdf5c031afa1891e52a6031cc")))}"
+    print "no-separator ${show(rsa.decryptOaepSha256(&mut key, none, h("130e27a4ae5a35dccb6854ef7de7e9ef807d4ecb2076f0063275d8ddbf738944945e0094ad69c97d8c1f3a4337c82ba554beb03076c4da820f1cf262c1269ef31a76b9bdb755894267054e5e72b5cb8e806d07c07de09c380c4145994b4327509e3ceb2038ae4c0727e94d97fc9bf16c12727dbc1c1787535654b02389ae581f")))}"
+    print "separator-two ${show(rsa.decryptOaepSha256(&mut key, none, h("91f130f9718a9f7178ad3be65607c0270fb9d6ec7a3d1908d840be2b45f347a522b7f09b2975630d5730dddefb10a2708fc5865b16db243d9cb50add27645ed91933b7b5c60f3f8492d6a3e5dd2e57e915c02b4f8665dd550ef5f4270de9bb9a4e6a8af3e18d2dc679152f7c7d24b0706300e3eb24523b570a0007c6a99586c7")))}"
+    print "ps-nonzero ${show(rsa.decryptOaepSha256(&mut key, none, h("6af375e95b19a069fe765740940108fafbe3f72d19f08e46b72c327d5241f2cb0817b6508150d92c3b17e0d4c902a5da32f21f129da490ad9a2855ba05bb15c6730e820eddc7ff000e7024a6dede827db0c08c0281c460ff3a4c306b226a8c6c43938b9a935dc40d94797957a674b9c83c4204ff22f5539ac3bb728db5c9f49c")))}"
+    print "ps-last-byte ${show(rsa.decryptOaepSha256(&mut key, none, h("ba3ae00a3080acdcdd6427021e2e8ca36cd39eb31d30d50b78c97044f4584186f2ed6a7a831891a9d2b91569ede7a61c5e90127f8e69a9182673b25cc1a6cf4f0ee8d23d91eba4c247e5b7b7c569da130b1f3405f7e7b06570aa79a5c7f8e2798b325322a9e8bc67f97f5bd77164f38d616bd39ffb21b385c4d8597027251deb")))}"
+    print "bit-flip ${show(rsa.decryptOaepSha256(&mut key, h("6c626c"), h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b5142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+    print "random-em ${show(rsa.decryptOaepSha256(&mut key, none, h("d78bea8d4462fcca3500f0f3d57fceb4304c48f00ef85bc5e0c59fae1545c2298b914ad6e62913b1bdf0b4d7630c0a1025f37193c581ecf143bc623db44cb50becf06341280bc36e3bcd17a4676d8f9c72c92c2bbb7347f04f9af7c3cb4c734ec74f8a889c7facc462e2877b9beed8cdc9713d37995a7c8e2f7cd710179530d3")))}"
+    print "zero-ciphertext ${show(rsa.decryptOaepSha256(&mut key, none, h("0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000")))}"
+    print "one-ciphertext ${show(rsa.decryptOaepSha256(&mut key, none, h("0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001")))}"
+    print "hash-too-large ${show(rsa.decryptOaep[sha512.SecretHasher](&mut key, none, h("c6e4a84b0de341e0123fccc19920792ff583880dcbd629bcf55733080adad4906fec7b4c0bae4612b4142dd39cbfe5ca3053f1b02c1437caff0896855d014c11e01d7b6e0005cfa13a47309c56b871a96a5030676db24151e53bc7d7ce7d18af0b8ee0e5a1da5c463b9fe55cef42a19433d58c78021f50add92f6fbbf0eed776")))}"
+}
+-- stdout --
+good ok 20 0x77726170706564206b6579206d6174657269616c
+good-again ok 20 0x77726170706564206b6579206d6174657269616c
+empty-message ok 0 0x
+max-message ok 62 0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d
+sha384 ok 12 0x67656e657269632068617368
+wrong-label rsa: decryption failed
+empty-label rsa: decryption failed
+crafted-good ok 6 0x736563726574
+first-byte rsa: decryption failed
+wrong-lhash rsa: decryption failed
+no-separator rsa: decryption failed
+separator-two rsa: decryption failed
+ps-nonzero rsa: decryption failed
+ps-last-byte rsa: decryption failed
+bit-flip rsa: decryption failed
+random-em rsa: decryption failed
+zero-ciphertext rsa: decryption failed
+one-ciphertext rsa: decryption failed
+hash-too-large rsa: modulus is too small for the OAEP hash

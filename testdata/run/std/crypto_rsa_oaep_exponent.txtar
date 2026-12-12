@@ -1,0 +1,60 @@
+-- src --
+import hex from std/encoding/hex
+import rsa from std/crypto/rsa
+import secret from std/secret
+
+type Fail = {
+    text String
+}
+
+fn Fail.message(self) -> String {
+    self.text
+}
+
+fn sb(h: String) -> secret.SecretBuffer {
+    secret.SecretBuffer.fromBytes(hex.decode(h).expect("hex"))
+}
+
+fn h(s: String) -> Bytes {
+    hex.decode(s).expect("hex")
+}
+
+fn rnd(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, n)
+}
+
+fn rndFail(n: usize) -> Bytes! {
+    fail Fail { text: "no entropy" }
+}
+
+fn rndShort(n: usize) -> Bytes! {
+    Bytes.fill(0x5a, 8)
+}
+
+fn show(r: Result[secret.SecretBuffer, rsa.Error]) -> String {
+    match r {
+        Ok(b) -> "ok ${b.len()} 0x${hex.encode(unsafe {
+            b.declassify()
+        })}"
+        Err(e) -> e.message()
+    }
+}
+
+fn showKey(r: Result[rsa.PrivateKey, rsa.Error]) -> String {
+    match r {
+        Ok(_) -> "ok"
+        Err(e) -> e.message()
+    }
+}
+
+fn main() -> Void! {
+    let none = Bytes.zeros(0)
+    let pk = rsa.fromRaw(h("d9af21c23df2d335718e03846029373323fd7a9bb6d5aa957b363838adcd71c2707b14636e68af788c5049a7ef2948f07ee53cbbccbfeb347e7969e34eb8dbab981b3a17942752f32d412089dbdca7d87b21537e329be3308fe4536d45e1b7a2bbbc456c2d263ede8e8866f73b27c92769882dbb8fbb0d5f1d8b623b6f3ec0f9"), h("010001"))?
+    let mut key = rsa.fromRawPrivate(pk, sb("3fd3aa025a47a8c632d581127f5f965fd85daa659de6686e0c0289d9949c788e9a8c7c1deb71a681a222a8762519e5d91e5bf8c2d7f62df0e6649337a30d70db04c02c734770f94d677a10e3acde977655d4072ecd9e576192d04cb282ba05cd4d77865567b64d2051adb91707506dfef17508cf1141760482757f5724c56501"), rnd)?
+    print "max ${show(rsa.decryptOaepSha256(&mut key, h("6b6967756d69"), h("82449dbd709acff4e1db9e992381fa1fdcc943c21d0837314cbf62d0aa34a4dadd93ce2f3ea332e7e8dda6fd1363ac1ee72298b564afa885051b6509139bdceff7899c624ffa03b86ef3aecfc64cba77c759f580f3439516f1180dfd07632e99ac63991e3a9d5a459d68d5a7695baa6072bfb6bee942f7f6d54e4991be310d24")))}"
+    print "wrong-label ${show(rsa.decryptOaepSha256(&mut key, h("ff"), h("3220cbb5165c4327bd2342471d9b667cc04f374ea8a5cbf9539a47d96e488f094f57d3b5604f3092247bd0450fd55fcd727694c1938cc6081a49f5a9575f542f28ba4093facb64e989853a47bc4fbd99cb67ea621512d12e0578b61b41084dfcfb14f4a374d1cfbe852dfc99a35626db90721e76a015194e86ecf16f7eb687bf")))}"
+}
+-- stdout --
+max ok 62 0x030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7ae
+wrong-label rsa: decryption failed
+-- secret-san --
