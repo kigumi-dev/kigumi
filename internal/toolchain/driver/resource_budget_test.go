@@ -190,10 +190,12 @@ func TestResourceReportStaticWritable(t *testing.T) {
 	t.Parallel()
 	withSecondMut := "extern(C) {\n    static foreignCounter: i32\n}\n\nstatic deviceId: u32 = 7\n\nstatic mut ticks: u32 = 0\n\nstatic mut ticks2: u32 = 0\n\nfn bump() -> u32 {\n    unsafe {\n        ticks = ticks + 1\n        ticks2 = ticks2 + 1\n        ticks + ticks2\n    }\n}\n\nlet total = bump()\nprint \"${total} ${deviceId}\"\n"
 	withOneMut := "extern(C) {\n    static foreignCounter: i32\n}\n\nstatic deviceId: u32 = 7\n\nstatic mut ticks: u32 = 0\n\nfn bump() -> u32 {\n    unsafe {\n        ticks = ticks + 1\n        ticks\n    }\n}\n\nlet total = bump()\nprint \"${total} ${deviceId}\"\n"
+	withNoMut := "extern(C) {\n    static foreignCounter: i32\n}\n\nstatic deviceId: u32 = 7\n\nfn bump() -> u32 {\n    deviceId + 1\n}\n\nlet total = bump()\nprint \"${total} ${deviceId}\"\n"
+	zero := staticTotal(t, withNoMut)
 	one := staticTotal(t, withOneMut)
 	two := staticTotal(t, withSecondMut)
-	if one == 0 || two != 2*one {
-		t.Fatalf("expected a second static mut to double the total, got one=%d two=%d", one, two)
+	if one <= zero || two-one != one-zero {
+		t.Fatalf("expected each static mut to add the same bytes over the std baseline, got zero=%d one=%d two=%d", zero, one, two)
 	}
 }
 
