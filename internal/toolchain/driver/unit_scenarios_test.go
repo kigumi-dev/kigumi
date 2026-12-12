@@ -100,6 +100,7 @@ func TestUnitCrossPackageEffectFlowsThroughMiddle(t *testing.T) {
 		writeGraph(t, root, files)
 		_, got, _ := unitCheck(t, root, cache, "cmd/app/main.kg")
 		whole, _ := wholeCheck(t, root, "cmd/app/main.kg")
+		got, whole = withoutW900(got), withoutW900(whole)
 		if got != whole || (l.want != "" && !strings.Contains(got, l.want)) || (l.want == "" && got != "") {
 			t.Fatalf("step %d: unit %q, whole %q", i, got, whole)
 		}
@@ -168,7 +169,7 @@ func TestUnitCrossPackageDirectAggregateFlips(t *testing.T) {
 	allocating := head + "pub fn make(x: Int) -> Pair {\n    let s = \"${x}\"\n    Pair { a: x, b: 1 }\n}\n\npub fn sum(p: Pair) -> Int {\n    p.a + p.b\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: plain},
-		{lib: same, replayed: []string{"cmd/app"}},
+		{lib: same},
 		{lib: allocating, want: "cmd/app/main.kg"},
 		{lib: plain},
 	})

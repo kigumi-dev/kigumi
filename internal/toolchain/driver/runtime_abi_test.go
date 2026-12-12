@@ -104,7 +104,7 @@ func TestRegistryFingerprintTracksEdits(t *testing.T) {
 	if llgen.StdOpHeader(alt) == llgen.StdOpHeader(opdef.Registry) || !strings.Contains(llgen.StdOpHeader(alt), "OP_ZZ_NEW = ") {
 		t.Error("an added op did not reach the generated C header")
 	}
-	renamed, err := opdef.ParseStdOpRegistry(strings.Replace(mirRegistryText(t), "op 0 LEN primitive (string|bytes)", "op 0 LEN primitive (any)", 1))
+	renamed, err := opdef.ParseStdOpRegistry(strings.Replace(mirRegistryText(t), "op 0 LEN primitive (string|bytes|named)", "op 0 LEN primitive (any)", 1))
 	if err != nil {
 		t.Fatal(err)
 	}

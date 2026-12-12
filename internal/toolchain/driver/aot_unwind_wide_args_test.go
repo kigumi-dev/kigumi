@@ -73,7 +73,7 @@ func buildWideHarness(t *testing.T, source string) func(n string) string {
 		t.Fatal(err)
 	}
 	exe := filepath.Join(dir, "harness")
-	args := append(append([]string{}, cc[1:]...), "-I"+rt, "-DKIGUMI_TASK_CATCH", "-DKIGUMI_UNWIND", "-DKIGUMI_LEAK_CHECK", src, filepath.Join(rt, "rt_sys_weak.c"), rtFloat, "-o", exe, "-lm")
+	args := append(append([]string{}, cc[1:]...), "-I"+rt, "-DKIGUMI_TASK_CATCH", "-DKIGUMI_FIXED_ARRAY", "-DKIGUMI_UNWIND", "-DKIGUMI_LEAK_CHECK", src, filepath.Join(rt, "rt_sys_weak.c"), rtFloat, "-o", exe, "-lm")
 	if out, err := exec.Command(cc[0], args...).CombinedOutput(); err != nil {
 		t.Fatalf("build harness: %v\n%s", err, out)
 	}

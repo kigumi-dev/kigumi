@@ -1,5 +1,3 @@
--- engines --
-native
 -- src --
 import hex from std/encoding/hex
 import sha256 from std/crypto/sha256

@@ -86,6 +86,7 @@ var primResultTable = map[string]resultRule{
 	"text.StringBuilder.tryPush":      resultShapes,
 	"map.Map.tryClone":                resultShapes,
 	"os.OsString.tryClone":            resultShapes,
+	"secret.copyUnits":                resultShapes,
 	"prelude.debug":                   resultDeep,
 }
 

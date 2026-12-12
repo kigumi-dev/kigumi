@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"kigumi/internal/base/platform"
+	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/driver"
 )
 
@@ -55,12 +57,29 @@ func TestStdCleanUnderEachSys(t *testing.T) {
 				checked[p.Path] = p.Std
 			}
 			for _, d := range dirs {
-				if !checked[d] {
+				if !checked[d] && !offTarget(target, filepath.Join(std, strings.TrimPrefix(d, "std/"))) {
 					t.Errorf("std package %s was not checked", d)
 				}
 			}
 		})
 	}
+}
+
+func offTarget(target buildconfig.Target, dir string) bool {
+	os := target.OS
+	if target.Sys == "none" {
+		os = "freestanding"
+	}
+	entries, err := filepath.Glob(filepath.Join(dir, "*.kg"))
+	if err != nil || len(entries) == 0 {
+		return false
+	}
+	for _, e := range entries {
+		if tagged, ok := platform.File(filepath.Base(e), os, target.Arch); !tagged || ok {
+			return false
+		}
+	}
+	return true
 }
 
 func stdPackageDirs(t *testing.T, std string) []string {

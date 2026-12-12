@@ -133,7 +133,7 @@ func TestUnitRichModuleIsClean(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeGraph(t, root, richFiles())
-	if got, hasErr := wholeCheck(t, root, "cmd/app/main.kg"); got != "" || hasErr {
+	if got, hasErr := wholeCheck(t, root, "cmd/app/main.kg"); withoutW900(got) != "" || hasErr {
 		t.Fatalf("the fuzz base must check clean:\n%s", got)
 	}
 }

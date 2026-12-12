@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"syscall"
 	"testing"
@@ -75,6 +76,7 @@ func TestAotAwaitedChildrenStayBounded(t *testing.T) {
 
 func TestRunAwaitedChildrenStayBounded(t *testing.T) {
 	m := awaitLoopModule(t, "600000")
+	debug.FreeOSMemory()
 	done := make(chan struct{})
 	peak := make(chan uint64)
 	go func() {
