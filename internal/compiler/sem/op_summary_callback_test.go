@@ -23,10 +23,10 @@ fn mapPure(a: &Array[Int]) -> Result[Array[Bool], AllocError] { a.tryMap((x: &In
 fn tablePure(t: &ffi.HandleTable[Int], h: &ffi.FfiHandle[Int]) -> Bool { t.with(h, (x: &Int) => x == 1) }
 fn pinPure(p: *mut u8) -> Bool { unsafe { ffi.Pin.with(p, (x: &Int) => x == 1) } }
 
-fn boxAlloc(b: &Box[Int]) -> Bool { b.with((x: &Int) => { let c = Box.new(x); true }) }
-fn sharedAlloc(s: &Shared[Int]) -> Bool { s.with((x: &Int) => { let c = Box.new(x); true }) }
-fn arrayAlloc(a: &Array[Int]) -> Bool? { a.with(0, (x: &Int) => { let c = Box.new(x); true }) }
-fn pinAlloc(p: *mut u8) -> Bool { unsafe { ffi.Pin.with(p, (x: &Int) => { let c = Box.new(x); true }) } }
+fn boxAlloc(b: &Box[Int]) -> Bool { b.with((x: &Int) => { let c = Box.new(*x); true }) }
+fn sharedAlloc(s: &Shared[Int]) -> Bool { s.with((x: &Int) => { let c = Box.new(*x); true }) }
+fn arrayAlloc(a: &Array[Int]) -> Bool? { a.with(0, (x: &Int) => { let c = Box.new(*x); true }) }
+fn pinAlloc(p: *mut u8) -> Bool { unsafe { ffi.Pin.with(p, (x: &Int) => { let c = Box.new(*x); true }) } }
 
 fn boxPanic(b: &Box[Int]) -> Int { b.with((x: &Int) => Some(1).expect("none") + x) }
 fn sharedPanic(s: &Shared[Int]) -> Int { s.with((x: &Int) => Some(1).expect("none") + x) }

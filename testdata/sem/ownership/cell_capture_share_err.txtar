@@ -150,51 +150,59 @@ note: `x` is borrowed here
 47 |     let r = &mut x
    |             ^^^^^^
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:62:5
    |
 62 |     h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:61:5
    |
 61 |     h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:60:5
    |
 60 |     h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:74:5
    |
 74 |     h.res.id = 10 //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:73:5
    |
 73 |     h.tag = "t2" //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
   --> main.kg:72:5
    |
 72 |     h.res = Res { id: 9 } //~ ERROR `h` is shared with a closure that may still run
    |     ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
+error[E2330]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
   --> main.kg:86:16
    |
 86 |         Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
    |                ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
+error[E2330]: `p` is shared with a closure that runs later, so a field cannot be moved out of it here
   --> main.kg:98:16
    |
 98 |         Pair { a } -> consume(a) //~ ERROR `p` is shared with a closure that runs later
    |                ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

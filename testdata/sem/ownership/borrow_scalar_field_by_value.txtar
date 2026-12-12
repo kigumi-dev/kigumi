@@ -8,14 +8,21 @@ fn take[T](x: T) -> Int {
 
 fn main() {
     let mut h = H { a: 1 }
-    print "${take(&mut h.a)}" //~ ERROR a borrow cannot go to `x`
+    print "${take(&mut h.a)}" //~ ERROR a borrow cannot go to `x` //~ ERROR type parameter `T` of `take` cannot be
     h.a = 2
 }
 -- expect --
+error[E2328]: type parameter `T` of `take` cannot be `&mut Int`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:10:14
+   |
+10 |     print "${take(&mut h.a)}" //~ ERROR a borrow cannot go to `x` //~ ERROR type parameter `T` of `take` cannot be
+   |              ^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give
   --> main/main.kg:10:19
    |
-10 |     print "${take(&mut h.a)}" //~ ERROR a borrow cannot go to `x`
+10 |     print "${take(&mut h.a)}" //~ ERROR a borrow cannot go to `x` //~ ERROR type parameter `T` of `take` cannot be
    |                   ^^^^^^^^
    = help: declare the parameter `&T`, or pass a value the callee can own
 

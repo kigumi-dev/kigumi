@@ -27,6 +27,7 @@ func (c *checker) instantiateRequirement(n syntax.NodeID, req EntityID, sig Type
 	}
 	c.deferConstraints(n, own, inst, subst)
 	c.hintFnParams(own, inst, subst)
+	c.noteInstSite(n, req, len(own), subst)
 	return c.r.Types.Subst(sig, subst), subst
 }
 

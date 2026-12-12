@@ -115,15 +115,17 @@ note: `loc` is borrowed here
 49 |     g(&loc, s) //~ ERROR cannot be passed as `&'a String`
    |       ^^^^
 
-error[borrow-escape]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
   --> main.kg:56:20
    |
 56 |         s.set(Some(lenOf(x))) //~ ERROR a borrow cannot be captured by a future
    |                    ^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
   --> main.kg:61:20
    |
 61 |         s.set(Some(lenOf(x))) //~ ERROR a borrow cannot be captured by a future
    |                    ^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

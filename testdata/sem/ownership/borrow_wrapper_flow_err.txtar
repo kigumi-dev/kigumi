@@ -84,29 +84,33 @@ fn wrapBinding() -> Int {
     y.key
 }
 -- expect --
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:13:10
    |
 13 |     Some(&y) //~ ERROR a borrow cannot be returned
    |          ^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `y` is still borrowed when its scope ends here
+error[E2330]: `y` is still borrowed when its scope ends here
   --> main.kg:12:9
    |
 12 |     let y = local() //~ ERROR `y` is still borrowed when its scope ends here
    |         ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:18:6
    |
 18 |     (&y, y.key) //~ ERROR a borrow cannot be returned
    |      ^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `y` is still borrowed when its scope ends here
+error[E2330]: `y` is still borrowed when its scope ends here
   --> main.kg:17:9
    |
 17 |     let y = local() //~ ERROR `y` is still borrowed when its scope ends here
    |         ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `y` is exclusively borrowed and cannot be used here
   --> main.kg:24:18
@@ -132,11 +136,12 @@ note: `y` is borrowed here
 36 |     let o = Some(&y)
    |                  ^^
 
-error[move-while-borrowed]: `y` is borrowed and cannot be moved or dropped here
+error[E2330]: `y` is borrowed and cannot be moved or dropped here
   --> main.kg:47:17
    |
 47 |     let moved = y //~ ERROR `y` is borrowed and cannot be moved or dropped here
    |                 ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `y` is exclusively borrowed and cannot be used here
   --> main.kg:57:24

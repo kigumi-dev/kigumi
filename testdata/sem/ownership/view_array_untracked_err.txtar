@@ -24,9 +24,10 @@ fn bareRefs() -> usize {
     xs.len()
 }
 -- expect --
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+error[E2328]: type parameter `T` of `Array` cannot be `&Bytes`: it holds an anonymous borrow, and a type parameter never does
   --> main.kg:20:14
    |
 20 |     let xs = Array.of(&buf)
    |              ^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 

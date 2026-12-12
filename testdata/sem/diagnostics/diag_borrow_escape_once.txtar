@@ -25,11 +25,12 @@ fn twice() {
     eat(r) //~ ERROR `r` was moved
 }
 -- expect --
-error[borrow-escape]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
  --> main.kg:6:11
   |
 6 |     h.f = one(a) //~ ERROR a borrow cannot be captured by a future
   |           ^^^^^
+  = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2197]: `r` was moved in an earlier iteration of the loop; it cannot be moved again
   --> main.kg:16:13

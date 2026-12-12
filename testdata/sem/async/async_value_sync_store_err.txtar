@@ -198,23 +198,26 @@ fn b3() -> usize {
 fn main() {
 }
 -- expect --
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:108:5
     |
 108 |     w(acount, &mut c, &mut a) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:116:5
     |
 116 |     w(acount, &mut c, &mut o) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:124:5
     |
 124 |     w(acount, &mut c, &mut o) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:134:15
@@ -240,11 +243,12 @@ note: `c` is borrowed here
 132 |     w(mut1, &mut c, &mut a)
     |             ^^^^^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
    --> main.kg:133:5
     |
 133 |     c = Array.of("q") //~ ERROR `c` is exclusively borrowed and cannot be used here //~ ERROR `c` is borrowed and cannot be moved
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:142:15
@@ -270,11 +274,12 @@ note: `c` is borrowed here
 140 |     outA(mut1, &mut c, &mut a)
     |                ^^^^^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
    --> main.kg:141:5
     |
 141 |     c = Array.of("q") //~ ERROR `c` is exclusively borrowed and cannot be used here //~ ERROR `c` is borrowed and cannot be moved
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:150:15
@@ -300,11 +305,12 @@ note: `c` is borrowed here
 148 |     out3(&mut c, &mut a)
     |          ^^^^^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
    --> main.kg:149:5
     |
 149 |     c = Array.of("q") //~ ERROR `c` is exclusively borrowed and cannot be used here //~ ERROR `c` is borrowed and cannot be moved
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `fs` is exclusively borrowed and cannot be used here
    --> main.kg:156:5
@@ -318,11 +324,12 @@ note: `fs` is borrowed here
 155 |     let h = mkQ(&mut fs)
     |             ^^^^^^^^^^^
 
-error[move-while-borrowed]: `fs` is borrowed and cannot be moved or dropped here
+error[E2330]: `fs` is borrowed and cannot be moved or dropped here
    --> main.kg:156:5
     |
 156 |     fs = Array.of(zero()) //~ ERROR `fs` is exclusively borrowed and cannot be used here //~ ERROR `fs` is borrowed and cannot be moved
     |     ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `fs` is exclusively borrowed and cannot be used here
    --> main.kg:164:5
@@ -336,11 +343,12 @@ note: `fs` is borrowed here
 163 |     let h = m(&mut fs)
     |               ^^^^^^^
 
-error[move-while-borrowed]: `fs` is borrowed and cannot be moved or dropped here
+error[E2330]: `fs` is borrowed and cannot be moved or dropped here
    --> main.kg:164:5
     |
 164 |     fs = Array.of(zero()) //~ ERROR `fs` is exclusively borrowed and cannot be used here //~ ERROR `fs` is borrowed and cannot be moved
     |     ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `w` is exclusively borrowed and cannot be used here
    --> main.kg:171:5
@@ -354,11 +362,12 @@ note: `w` is borrowed here
 170 |     let h = mkW(&mut w)
     |             ^^^^^^^^^^
 
-error[move-while-borrowed]: `w` is borrowed and cannot be moved or dropped here
+error[E2330]: `w` is borrowed and cannot be moved or dropped here
    --> main.kg:171:5
     |
 171 |     w = W { f: zero() } //~ ERROR `w` is exclusively borrowed and cannot be used here //~ ERROR `w` is borrowed and cannot be moved
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `hh` is exclusively borrowed and cannot be used here
    --> main.kg:178:5
@@ -372,17 +381,19 @@ note: `hh` is borrowed here
 177 |     let h = mkH(&mut hh)
     |             ^^^^^^^^^^^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
    --> main.kg:184:5
     |
 184 |     hh.mk() //~ ERROR a borrow cannot be returned
     |     ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `hh` is still borrowed when its scope ends here
+error[E2330]: `hh` is still borrowed when its scope ends here
    --> main.kg:183:13
     |
 183 |     let mut hh = H { v: Array.of("a") } //~ ERROR `hh` is still borrowed when its scope ends here
     |             ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:192:5
@@ -408,9 +419,10 @@ note: `c` is borrowed here
 190 |     b.put3(&mut c)
     |            ^^^^^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
    --> main.kg:191:5
     |
 191 |     c = Array.of("q") //~ ERROR `c` is exclusively borrowed and cannot be used here //~ ERROR `c` is borrowed and cannot be moved
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

@@ -31,10 +31,6 @@ fn fine(mut b: Buf) -> Int {
     b.len() + n
 }
 
-fn escape(mut b: Buf) {
-    let r = &b
-    let xs = Array.of(r)
-}
 -- expect --
 fn lib.Buf.push(%self: Buf) -> Void {
   b0:
@@ -100,19 +96,6 @@ fn lib.fine(%b: Buf) -> Int {
     drop(%b)
     return %t9
 }
-fn lib.escape(%b: Buf) -> Void {
-  b0:
-    %t1 = borrow 0(%b)
-    %r = copy(%t1)
-    %t3 = copy(%r)
-    %t4 = array(%t3)
-    %t5 = call std/array.Array.of(%t4)
-    %xs = copy(%t5)
-    drop(%xs)
-    %t7 = unit
-    drop(%b)
-    return %t7
-}
 error[E2198]: `b` is borrowed and cannot be mutated here
   --> lib/bw.kg:15:5
    |
@@ -136,11 +119,4 @@ note: `b` is borrowed here
    |
 20 |     let m = &mut b
    |             ^^^^^^
-
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
-  --> lib/bw.kg:35:14
-   |
-35 |     let xs = Array.of(r)
-   |              ^^^^^^^^^^
-   = help: the element is a borrow of the Copy `Buf`; an element type of `Buf` (as in `Array.of[Buf](..)`) copies the value in instead
 

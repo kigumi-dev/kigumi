@@ -3,6 +3,7 @@ package borrow
 import (
 	midir "kigumi/internal/compiler/mir/ir"
 	ownquery "kigumi/internal/compiler/mir/ownership"
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/diag"
 )
@@ -105,7 +106,7 @@ func reportCapturedMove(p *ownquery.Input, f *midir.Func, n syntax.NodeID, root 
 	}
 	t := p.R.Tree(f.File)
 	msg := "`" + f.Locals[root].Name + "` is shared with a closure that runs later, so a field cannot be moved out of it here"
-	f.Diags = append(f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(n)), Code: "move-while-borrowed", Msg: msg})
+	f.Diags = append(f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(n)), Code: ownquery.DiagnosticCode("move-while-borrowed"), Msg: msg}.WithHelp(sem.HelpOf(ownquery.DiagnosticCode("move-while-borrowed"))))
 }
 
 // readsCellLocal is a read of a named local's cell, which stands for the local wherever a captured place is traced.

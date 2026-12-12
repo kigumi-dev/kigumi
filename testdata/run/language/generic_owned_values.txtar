@@ -1,0 +1,95 @@
+-- src --
+type Element[M] = { label String, onClick M? }
+type Msg = Click | Other
+type Model = { label String }
+
+fn stepA[Mo, M](f: fn(&Mo) -> Element[M], model: Mo) -> Mo {
+    let e = f(&model)
+    model
+}
+
+fn stepB[Mo, M](f: fn(&Mo) -> Array[M], model: Mo) -> Mo {
+    let msgs = f(&model)
+    let n = msgs.len()
+    model
+}
+
+type Job[M] =
+    | Call(tag: pure fn() -> M)
+    | More(ms: Int)
+
+type Kept[M] =
+    | Saved(tag: pure fn() -> M)
+
+fn collect[M](first: Job[M]) -> Array[Kept[M]] {
+    let mut work = Array.of(first)
+    let mut kept = Array.empty[Kept[M]]()
+    for work.len() > 0 {
+        let last = work.len() - 1
+        let taken = work.takeAt(last)
+        if taken is Some(j) {
+            match j {
+                Call(tag) -> {
+                    kept.push(Kept.Saved(tag))
+                }
+                More(ms) -> {
+                    if ms > 0 {
+                        work.push(Job.More(ms - 1))
+                    }
+                }
+            }
+        }
+    }
+    kept
+}
+
+fn drain[T](xs: Array[T]) -> Array[T] {
+    let mut work = xs
+    let mut out = Array.empty[T]()
+    for work.len() > 0 {
+        let last = work.len() - 1
+        if work.takeAt(last) is Some(x) {
+            out.push(x)
+        }
+    }
+    out
+}
+
+interface Take {
+    fn take(mut self, k: &String)
+}
+
+type Log = {
+    pub mut total Int
+}
+
+fn Log.take(mut self, k: &String) {
+    self.total = self.total + (k.len().toInt() || 0)
+}
+
+fn offer[T: Take](mut t: T, k: String) -> T {
+    t.take(&k)
+    t
+}
+
+fn main() {
+    let log = offer(Log { total: 1 }, "four")
+    print "${log.total}"
+    let m = stepA((x: &Model) => Element { label: x.label, onClick: Some(Msg.Click) }, Model { label: "x" })
+    print m.label
+    let m2 = stepB((x: &Model) => Array.of(Msg.Other, Msg.Click), Model { label: "y" })
+    print m2.label
+    let none = collect(Job[Int].More(3))
+    print "${none.len()}"
+    let one = collect(Job.Call(() => 7))
+    print "${one.len()}"
+    let rev = drain(Array.of("a", "b", "c"))
+    print "${rev[0]}${rev[1]}${rev[2]}"
+}
+-- stdout --
+5
+x
+y
+0
+1
+cba

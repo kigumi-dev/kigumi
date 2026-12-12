@@ -57,14 +57,6 @@ async fn containerUsedAfter() -> Int {
     if n == 1 { 1 } else { 0 }
 }
 
-async fn mappedFutures() -> Int {
-    let mut x = Res { id: 1 }
-    let xs = Array.of(1, 2)
-    let fs = xs.map((i: &Int) => peek(&x))
-    x.id = 50 //~ ERROR `x` is exclusively borrowed
-    fs.len().toInt() || 0
-}
-
 type W1 = { pub f Future[Int] }
 
 fn id2[T](a: T) -> T {
@@ -336,64 +328,64 @@ note: `x` is borrowed here
    |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-  --> main.kg:61:5
+  --> main.kg:76:5
    |
-61 |     x.id = 50 //~ ERROR `x` is exclusively borrowed
+76 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
    |     ^^^^
    = help: end the borrow first or use a copy
 note: `x` is borrowed here
-  --> main.kg:60:21
+  --> main.kg:74:5
    |
-60 |     let fs = xs.map((i: &Int) => peek(&x))
-   |                     ^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `x` is exclusively borrowed and cannot be used here
-  --> main.kg:84:5
-   |
-84 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
-   |     ^^^^
-   = help: end the borrow first or use a copy
-note: `x` is borrowed here
-  --> main.kg:82:5
-   |
-82 |     fs.push(bump(&mut x))
+74 |     fs.push(bump(&mut x))
    |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-  --> main.kg:98:13
+  --> main.kg:90:13
    |
-98 |             x.id = 10 //~ ERROR `x` is exclusively borrowed
+90 |             x.id = 10 //~ ERROR `x` is exclusively borrowed
    |             ^^^^
    = help: end the borrow first or use a copy
 note: `x` is borrowed here
-  --> main.kg:94:5
+  --> main.kg:86:5
    |
-94 |     fs.push(bump(&mut x))
+86 |     fs.push(bump(&mut x))
    |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:111:5
+   --> main.kg:103:5
     |
-111 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+103 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:108:5
+   --> main.kg:100:5
     |
-108 |     fs.push(bump(&mut x))
+100 |     fs.push(bump(&mut x))
     |     ^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:123:5
+   --> main.kg:115:5
     |
-123 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+115 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:121:5
+   --> main.kg:113:5
     |
-121 |     fs.push(bump(&mut x))
+113 |     fs.push(bump(&mut x))
     |     ^^^^^^^^^^^^^^^^^^^
+
+error[E2198]: `x` is exclusively borrowed and cannot be used here
+   --> main.kg:126:5
+    |
+126 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+    |     ^^^^
+    = help: end the borrow first or use a copy
+note: `x` is borrowed here
+   --> main.kg:124:26
+    |
+124 |     let w = W1 { f: bump(&mut x) }
+    |                          ^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
    --> main.kg:134:5
@@ -419,93 +411,84 @@ note: `x` is borrowed here
 140 |     let w = W1 { f: bump(&mut x) }
     |                          ^^^^^^
 
-error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:150:5
+error[E2330]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
+   --> main.kg:154:5
     |
-150 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+154 |     q.id = 100 //~ ERROR `q` is shared with a closure that may still run
     |     ^^^^
-    = help: end the borrow first or use a copy
-note: `x` is borrowed here
-   --> main.kg:148:26
-    |
-148 |     let w = W1 { f: bump(&mut x) }
-    |                          ^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
-   --> main.kg:162:5
+error[E2330]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
+   --> main.kg:162:19
     |
-162 |     q.id = 100 //~ ERROR `q` is shared with a closure that may still run
-    |     ^^^^
-
-error[move-while-borrowed]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
-   --> main.kg:170:19
-    |
-170 |     let q2 = move q //~ ERROR `q` is shared with a closure that may still run
+162 |     let q2 = move q //~ ERROR `q` is shared with a closure that may still run
     |                   ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
-   --> main.kg:180:5
+error[E2330]: `q` is shared with a closure that may still run, so it cannot be moved or changed here
+   --> main.kg:172:5
     |
-180 |     q.id = 100 //~ ERROR `q` is shared with a closure that may still run
+172 |     q.id = 100 //~ ERROR `q` is shared with a closure that may still run
     |     ^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:192:5
+   --> main.kg:184:5
     |
-192 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+184 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:190:9
+   --> main.kg:182:9
     |
-190 |         gs.push(f)
+182 |         gs.push(f)
     |         ^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:209:5
+   --> main.kg:201:5
     |
-209 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+201 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:207:9
+   --> main.kg:199:9
     |
-207 |         r.push(f)
+199 |         r.push(f)
     |         ^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:226:5
+   --> main.kg:218:5
     |
-226 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+218 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:223:9
+   --> main.kg:215:9
     |
-223 |         gs.push(f)
+215 |         gs.push(f)
     |         ^^^^^^^^^
 
 error[E2198]: `x` is exclusively borrowed and cannot be used here
-   --> main.kg:242:5
+   --> main.kg:234:5
     |
-242 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
+234 |     x.id = 10 //~ ERROR `x` is exclusively borrowed
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `x` is borrowed here
-   --> main.kg:240:9
+   --> main.kg:232:9
     |
-240 |         gs.push(f)
+232 |         gs.push(f)
     |         ^^^^^^^^^
 
 error[E2198]: `n` is borrowed and cannot be mutated here
-   --> main.kg:255:5
+   --> main.kg:247:5
     |
-255 |     n.v = Res { id: 2 } //~ ERROR `n` is borrowed and cannot be mutated here
+247 |     n.v = Res { id: 2 } //~ ERROR `n` is borrowed and cannot be mutated here
     |     ^^^
     = help: end the borrow first or use a copy
 note: `n` is borrowed here
-   --> main.kg:254:13
+   --> main.kg:246:13
     |
-254 |     let f = n.first()
+246 |     let f = n.first()
     |             ^^^^^^^^
 

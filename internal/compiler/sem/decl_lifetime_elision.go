@@ -23,9 +23,9 @@ func (r *Result) resolveReturnType(f FileID, scope ScopeID, id EntityID, selfTyp
 	}
 	saved := r.retRefs
 	r.retRefs = &wrappedRetRefs{}
-	before := r.wrappedArgs.borrowErrs
+	before := r.borrowArgs.borrowErrs
 	ret := r.resolveType(f, scope, n, posReturn)
-	r.wrappedArgs.noteWritten(id, ret, before)
+	r.borrowArgs.noteWritten(id, ret, before)
 	refs := r.retRefs
 	r.retRefs = saved
 	r.Fn(id).RetLifetime = r.explicitLifetimeOf(f, scope, n)

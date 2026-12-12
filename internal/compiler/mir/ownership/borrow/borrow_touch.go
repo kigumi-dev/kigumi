@@ -124,8 +124,11 @@ func (c *borrowCheck) reportHelped(n syntax.NodeID, local midir.LocalID, code, m
 	if note != 0 && note != n {
 		d = d.WithNote(diag.At(t.File, t.Span(note)), noteMsg)
 	}
-	if help == "" && code == "borrow-conflict" {
+	if help == "" && (code == "borrow-conflict" || code == "move-while-borrowed" || code == "borrow-escape") {
 		help = sem.HelpOf(d.Code)
+		if note := sem.GenericHelpNote(d.Code); note != "" && local != 0 && c.facts().NamesTypeParam(c.f.Locals[local].Type) {
+			help += ": " + note
+		}
 	}
 	if help != "" {
 		d = d.WithHelp(help)

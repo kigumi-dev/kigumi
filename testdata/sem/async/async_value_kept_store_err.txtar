@@ -132,63 +132,73 @@ fn localTake() -> Future[Int] {
 fn main() {
 }
 -- expect --
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
   --> main.kg:91:5
    |
 91 |     w(acount, &mut c, &mut k) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
   --> main.kg:98:5
    |
 98 |     viaSink(acount, &mut c, &mut k) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:106:24
     |
 106 |     w(acount, &mut fs, &mut c) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |                        ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `c` is still borrowed when its scope ends here
+error[E2330]: `c` is still borrowed when its scope ends here
    --> main.kg:104:13
     |
 104 |     let mut c = Counter { n: 5 } //~ ERROR `c` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:113:23
     |
 113 |     w(acount, &mut m, &mut c) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |                       ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `c` is still borrowed when its scope ends here
+error[E2330]: `c` is still borrowed when its scope ends here
    --> main.kg:111:13
     |
 111 |     let mut c = Counter { n: 5 } //~ ERROR `c` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:120:23
     |
 120 |     w(acount, &mut q, &mut c) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |                       ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `c` is still borrowed when its scope ends here
+error[E2330]: `c` is still borrowed when its scope ends here
    --> main.kg:118:13
     |
 118 |     let mut c = Counter { n: 5 } //~ ERROR `c` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
+error[E2331]: an `&Interface` view made in this function lives in its frame and cannot be returned; return `&'a T` or take `&'a I` as a parameter
    --> main.kg:126:15
     |
 126 |     w(acount, &mut c) //~ ERROR an `&Interface` view made in this function lives in its frame and cannot be returned
     |               ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `c` is still borrowed when its scope ends here
+error[E2330]: `c` is still borrowed when its scope ends here
    --> main.kg:125:13
     |
 125 |     let mut c = Counter { n: 5 } //~ ERROR `c` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

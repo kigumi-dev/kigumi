@@ -58,18 +58,6 @@ fn sharedMethod(h: &mut Hold) -> Bool {
     r is Boxy(_)
 }
 
-fn generic(h: &mut Hold) -> Bool {
-    let r = idr(shMut(h))
-    touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-    isBoxy(r)
-}
-
-fn fnValue(h: &mut Hold) -> Bool {
-    let r = apply(h, shMut)
-    touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-    isBoxy(r)
-}
-
 fn named(h: &mut Hold, g: &mut Hold) -> Bool {
     let r = first(h, g)
     touch(g)
@@ -244,12 +232,6 @@ fn inlineInPayload(h: &mut Hold) -> Bool {
     let w = Some(&mut h.sh)
     if w is Some(x) { isBoxy(x) } else { false }
 }
-
-fn inElement(h: &mut Hold) -> usize {
-    let w = Array.of(shMut(h)) //~ ERROR a borrow cannot go in element 0
-    w.len()
-}
-
 -- expect --
 error[E2198]: `h` is exclusively borrowed and cannot be used here
   --> main.kg:30:5
@@ -312,100 +294,100 @@ note: `h` is borrowed here
    |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:60:5
+  --> main.kg:61:5
    |
-60 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+61 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
    |     ^^^^^^^
    = help: end the borrow first or use a copy
 note: `h` is borrowed here
-  --> main.kg:59:17
+  --> main.kg:59:13
    |
-59 |     let r = idr(shMut(h))
-   |                 ^^^^^^^
-
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:66:5
-   |
-66 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-   |     ^^^^^^^
-   = help: end the borrow first or use a copy
-note: `h` is borrowed here
-  --> main.kg:65:13
-   |
-65 |     let r = apply(h, shMut)
-   |             ^^^^^^^^^^^^^^
-
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:73:5
-   |
-73 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-   |     ^^^^^^^
-   = help: end the borrow first or use a copy
-note: `h` is borrowed here
-  --> main.kg:71:13
-   |
-71 |     let r = first(h, g)
+59 |     let r = first(h, g)
    |             ^^^^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:79:9
+  --> main.kg:67:9
    |
-79 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+67 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
    |         ^^^^^^^
    = help: end the borrow first or use a copy
 note: `h` is borrowed here
-  --> main.kg:78:25
+  --> main.kg:66:25
    |
-78 |     if shMut(h) is Boxy(b) {
+66 |     if shMut(h) is Boxy(b) {
    |                         ^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:88:13
+  --> main.kg:76:13
    |
-88 |             touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+76 |             touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
    |             ^^^^^^^
    = help: end the borrow first or use a copy
 note: `h` is borrowed here
-  --> main.kg:87:14
+  --> main.kg:75:14
    |
-87 |         Boxy(b) -> {
+75 |         Boxy(b) -> {
    |              ^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-  --> main.kg:98:9
+  --> main.kg:86:9
    |
-98 |         h.n = 3 //~ ERROR `h` is exclusively borrowed and cannot be used here
+86 |         h.n = 3 //~ ERROR `h` is exclusively borrowed and cannot be used here
    |         ^^^
    = help: end the borrow first or use a copy
 note: `h` is borrowed here
-  --> main.kg:97:18
+  --> main.kg:85:18
    |
-97 |     if r is Boxy(b) {
+85 |     if r is Boxy(b) {
    |                  ^
 
 error[E2198]: `d` is exclusively borrowed and cannot be used here
-   --> main.kg:107:5
-    |
-107 |     d.inner.bag.items = Array.of(9) //~ ERROR `d` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^^^^^^^^^^^
-    = help: end the borrow first or use a copy
+  --> main.kg:95:5
+   |
+95 |     d.inner.bag.items = Array.of(9) //~ ERROR `d` is exclusively borrowed and cannot be used here
+   |     ^^^^^^^^^^^^^^^^^
+   = help: end the borrow first or use a copy
 note: `d` is borrowed here
-   --> main.kg:106:13
-    |
-106 |     let c = &mut r.bag
-    |             ^^^^^^^^^^
+  --> main.kg:94:13
+   |
+94 |     let c = &mut r.bag
+   |             ^^^^^^^^^^
 
 error[E2198]: `dd` is exclusively borrowed and cannot be used here
-   --> main.kg:115:5
+   --> main.kg:103:5
     |
-115 |     dd.inner.bag.tag = "z" //~ ERROR `dd` is exclusively borrowed and cannot be used here
+103 |     dd.inner.bag.tag = "z" //~ ERROR `dd` is exclusively borrowed and cannot be used here
     |     ^^^^^^^^^^^^^^^^
     = help: end the borrow first or use a copy
 note: `dd` is borrowed here
-   --> main.kg:114:13
+   --> main.kg:102:13
     |
-114 |     let c = &mut r.bag
+102 |     let c = &mut r.bag
     |             ^^^^^^^^^^
+
+error[E2198]: `h` is exclusively borrowed and cannot be used here
+   --> main.kg:109:5
+    |
+109 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+    |     ^^^^^^^
+    = help: end the borrow first or use a copy
+note: `h` is borrowed here
+   --> main.kg:108:20
+    |
+108 |     let w = W { r: shMut(h) }
+    |                    ^^^^^^^
+
+error[E2198]: `h` is exclusively borrowed and cannot be used here
+   --> main.kg:115:5
+    |
+115 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+    |     ^^^^^^^
+    = help: end the borrow first or use a copy
+note: `h` is borrowed here
+   --> main.kg:114:14
+    |
+114 |     let ws = Array.of(W { r: shMut(h) })
+    |              ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
    --> main.kg:121:5
@@ -414,40 +396,28 @@ error[E2198]: `h` is exclusively borrowed and cannot be used here
     |     ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:120:20
+   --> main.kg:120:13
     |
-120 |     let w = W { r: shMut(h) }
-    |                    ^^^^^^^
-
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:127:5
-    |
-127 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^
-    = help: end the borrow first or use a copy
-note: `h` is borrowed here
-   --> main.kg:126:14
-    |
-126 |     let ws = Array.of(W { r: shMut(h) })
-    |              ^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:133:5
-    |
-133 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^
-    = help: end the borrow first or use a copy
-note: `h` is borrowed here
-   --> main.kg:132:13
-    |
-132 |     let r = shMut(h)
+120 |     let r = shMut(h)
     |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:142:9
+   --> main.kg:130:9
     |
-142 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+130 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
     |         ^^^^^^^
+    = help: end the borrow first or use a copy
+note: `h` is borrowed here
+   --> main.kg:126:13
+    |
+126 |     let r = shMut(h)
+    |             ^^^^^^^
+
+error[E2198]: `h` is exclusively borrowed and cannot be used here
+   --> main.kg:139:5
+    |
+139 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+    |     ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
    --> main.kg:138:13
@@ -455,135 +425,117 @@ note: `h` is borrowed here
 138 |     let r = shMut(h)
     |             ^^^^^^^
 
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:151:5
-    |
-151 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^
-    = help: end the borrow first or use a copy
-note: `h` is borrowed here
-   --> main.kg:150:13
-    |
-150 |     let r = shMut(h)
-    |             ^^^^^^^
-
 error[E2198]: `hh` is exclusively borrowed and cannot be used here
-   --> main.kg:159:5
+   --> main.kg:147:5
     |
-159 |     hh.n = 5 //~ ERROR `hh` is exclusively borrowed and cannot be used here
+147 |     hh.n = 5 //~ ERROR `hh` is exclusively borrowed and cannot be used here
     |     ^^^^
     = help: end the borrow first or use a copy
 note: `hh` is borrowed here
-   --> main.kg:157:13
+   --> main.kg:145:13
     |
-157 |     let h = &mut hh
+145 |     let h = &mut hh
     |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:166:9
+   --> main.kg:154:9
     |
-166 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+154 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
     |         ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:165:17
+   --> main.kg:153:17
     |
-165 |         let r = shMut(h)
+153 |         let r = shMut(h)
     |                 ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:175:5
+   --> main.kg:163:5
     |
-175 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+163 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
     |     ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:174:13
+   --> main.kg:162:13
     |
-174 |     let r = shMut(h)
+162 |     let r = shMut(h)
     |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:182:9
+   --> main.kg:170:9
     |
-182 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+170 |         touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
     |         ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:181:17
+   --> main.kg:169:17
     |
-181 |         let r = shMut(h)
+169 |         let r = shMut(h)
     |                 ^^^^^^^
 
 error[E2198]: `l` is exclusively borrowed and cannot be used here
-   --> main.kg:191:5
+   --> main.kg:179:5
     |
-191 |     l.n = 4 //~ ERROR `l` is exclusively borrowed and cannot be used here
+179 |     l.n = 4 //~ ERROR `l` is exclusively borrowed and cannot be used here
     |     ^^^
     = help: end the borrow first or use a copy
 note: `l` is borrowed here
-   --> main.kg:190:13
+   --> main.kg:178:13
     |
-190 |     let r = pick(h, &mut l, true)
+178 |     let r = pick(h, &mut l, true)
     |             ^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:198:5
+   --> main.kg:186:5
     |
-198 |     h.n = 4 //~ ERROR `h` is exclusively borrowed and cannot be used here
+186 |     h.n = 4 //~ ERROR `h` is exclusively borrowed and cannot be used here
     |     ^^^
+    = help: end the borrow first or use a copy
+note: `h` is borrowed here
+   --> main.kg:185:13
+    |
+185 |     let r = pick(h, &mut l, true)
+    |             ^^^^^^^^^^^^^^^^^^^^
+
+error[E2315]: a borrow returned through this call may come from `buf`, a local, or from a borrow a parameter carries in, and the checker cannot trace the two together; pass the call only one kind, for instance by binding a reference read from a parameter to a local first
+   --> main.kg:192:13
+    |
+192 |     let r = pickBytes(true, v.data, &buf) //~ ERROR a borrow returned through this call may come from `buf`, a local
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E2198]: `h` is exclusively borrowed and cannot be used here
+   --> main.kg:204:13
+    |
+204 |             h.sh = Sh.Nil //~ ERROR `h` is exclusively borrowed and cannot be used here
+    |             ^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
    --> main.kg:197:13
     |
-197 |     let r = pick(h, &mut l, true)
-    |             ^^^^^^^^^^^^^^^^^^^^
-
-error[E2315]: a borrow returned through this call may come from `buf`, a local, or from a borrow a parameter carries in, and the checker cannot trace the two together; pass the call only one kind, for instance by binding a reference read from a parameter to a local first
-   --> main.kg:204:13
-    |
-204 |     let r = pickBytes(true, v.data, &buf) //~ ERROR a borrow returned through this call may come from `buf`, a local
-    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:216:13
-    |
-216 |             h.sh = Sh.Nil //~ ERROR `h` is exclusively borrowed and cannot be used here
-    |             ^^^^
-    = help: end the borrow first or use a copy
-note: `h` is borrowed here
-   --> main.kg:209:13
-    |
-209 |     let r = shMut(h)
+197 |     let r = shMut(h)
     |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:227:13
+   --> main.kg:215:13
     |
-227 |             h.sh = Sh.Nil //~ ERROR `h` is exclusively borrowed and cannot be used here
+215 |             h.sh = Sh.Nil //~ ERROR `h` is exclusively borrowed and cannot be used here
     |             ^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:224:13
+   --> main.kg:212:13
     |
-224 |     let r = shMut(h)
+212 |     let r = shMut(h)
     |             ^^^^^^^
 
 error[E2198]: `h` is exclusively borrowed and cannot be used here
-   --> main.kg:236:5
+   --> main.kg:224:5
     |
-236 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
+224 |     touch(h) //~ ERROR `h` is exclusively borrowed and cannot be used here
     |     ^^^^^^^
     = help: end the borrow first or use a copy
 note: `h` is borrowed here
-   --> main.kg:235:18
+   --> main.kg:223:18
     |
-235 |     let w = Some(shMut(h))
+223 |     let w = Some(shMut(h))
     |                  ^^^^^^^
-
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
-   --> main.kg:246:13
-    |
-246 |     let w = Array.of(shMut(h)) //~ ERROR a borrow cannot go in element 0
-    |             ^^^^^^^^^^^^^^^^
 

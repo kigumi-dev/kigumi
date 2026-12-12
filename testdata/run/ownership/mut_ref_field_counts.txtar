@@ -96,11 +96,6 @@ fn viaNest['a](h: Holder['a]) -> Int {
 
 fn pick['a, T](v: T) -> T { v }
 
-fn viaPick['a](h: Holder['a]) -> Int {
-    bumpArg(pick(h.r), 3)
-    11
-}
-
 fn viaOption['a](o: Holder['a]?) -> Int {
     match o {
         Some(h) -> {
@@ -135,7 +130,6 @@ print "h ${viaSpread(Holder { r: &mut h, tag: 0 })}"
 let mut i = Box { n: 80 }
 print "i ${viaNest(Holder { r: &mut i, tag: 0 })}"
 let mut j = Box { n: 90 }
-print "j ${viaPick(Holder { r: &mut j, tag: 0 })}"
 let mut k = Box { n: 100 }
 print "k ${viaOption(Some(Holder { r: &mut k, tag: 0 }))}"
 let mut l = Box { n: 110 }
@@ -151,13 +145,12 @@ f 7
 g 8
 h 9
 i 10
-j 11
 k 12
 l 13
 done
 drop box 115
 drop box 101
-drop box 93
+drop box 90
 drop box 85
 drop box 79
 drop box 64

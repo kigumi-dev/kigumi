@@ -56,9 +56,9 @@ func (r *Result) resolveSignature(id EntityID, scope ScopeID, selfType TypeID) {
 			cvariadic = true
 			continue
 		}
-		before := r.wrappedArgs.borrowErrs
+		before := r.borrowArgs.borrowErrs
 		typ := r.resolveType(f, scope, ps.Type, posParam)
-		r.wrappedArgs.noteWritten(id, typ, before)
+		r.borrowArgs.noteWritten(id, typ, before)
 		if info.DefaultOf != 0 && !r.isCopy(typ) && !r.Types.RefMut(typ) {
 			typ = r.Types.Ref(typ, false)
 		}

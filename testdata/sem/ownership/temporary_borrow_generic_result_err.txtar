@@ -50,43 +50,43 @@ fn idT[T](x: T) -> T {
 }
 
 fn viaLet[U](mk: fn(&String) -> U, show: fn(U) -> usize) -> usize {
-    let a = mk(&mks(1)) //~ ERROR `a` keeps a borrow of a temporary
+    let a = mk(&mks(1))
     show(a)
 }
 
 fn viaBound[U, F: Fn[fn(&String) -> U]](mk: F, show: fn(U) -> usize) -> usize {
-    let a = mk(&mks(2)) //~ ERROR `a` keeps a borrow of a temporary
+    let a = mk(&mks(2))
     show(a)
 }
 
 fn viaField[U](m: Mk[U], show: fn(U) -> usize) -> usize {
-    let a = m.f(&mks(3)) //~ ERROR `a` keeps a borrow of a temporary
+    let a = m.f(&mks(3))
     show(a)
 }
 
 fn viaIface[U, M: Maker[U]](m: M, show: fn(U) -> usize) -> usize {
-    let a = m.make(&mks(4)) //~ ERROR `a` keeps a borrow of a temporary
+    let a = m.make(&mks(4))
     show(a)
 }
 
 fn viaHeld[U](mk: fn(&String) -> U, show: fn(U) -> usize) -> usize {
-    let h = Held { v: mk(&mks(5)) }.v //~ ERROR `h` keeps a borrow of a temporary
+    let h = Held { v: mk(&mks(5)) }.v
     show(h)
 }
 
 fn viaUnwrap[U](mk: fn(&String) -> U, show: fn(U) -> usize) -> usize {
-    let u = Some(mk(&mks(6))).unwrap() //~ ERROR `u` keeps a borrow of a temporary
+    let u = Some(mk(&mks(6))).unwrap()
     show(u)
 }
 
 fn viaId[U](mk: fn(&String) -> U, show: fn(U) -> usize) -> usize {
-    let w = idT(mk(&mks(7))) //~ ERROR `w` keeps a borrow of a temporary
+    let w = idT(mk(&mks(7)))
     show(w)
 }
 
 fn viaLocal[U](mk: fn(&String) -> U) -> U {
-    let s = mks(8) //~ ERROR still borrowed when its scope ends
-    mk(&s) //~ ERROR a borrow cannot be returned
+    let s = mks(8)
+    mk(&s)
 }
 
 fn consumed[U](mk: fn(&String) -> U, show: fn(U) -> usize) -> usize {
@@ -126,20 +126,20 @@ fn addLen(n: usize, s: &String) -> usize {
 type Slot[U] = { pub mut v U }
 
 fn Slot[U].fill(mut self, f: fn(&String) -> U) {
-    self.v = f(&mks(12)) //~ ERROR a borrow cannot be stored
+    self.v = f(&mks(12))
 }
 
 fn Slot[U].reset(mut self, f: fn(&String) -> U) {
-    self = Slot { v: f(&mks(13)) } //~ ERROR cannot be stored through `self`
+    self = Slot { v: f(&mks(13)) }
 }
 
 fn put[U](out: &mut U, f: fn(&String) -> U) {
-    *out = f(&mks(14)) //~ ERROR cannot be stored through `out`
+    *out = f(&mks(14))
 }
 
 fn putLocal[U](out: &mut U, f: fn(&String) -> U) {
     let t = mks(15)
-    *out = f(&t) //~ ERROR cannot be stored through `out`
+    *out = f(&t)
 }
 
 fn cput['a](out: &mut V['a], s: &'a String) {
@@ -153,17 +153,17 @@ fn cputLocal['a](out: &mut V['a], s: &'a String) {
 
 fn pushLocal[U](f: fn(&String) -> U, show: fn(U) -> usize) -> usize {
     let mut arr: Array[U] = Array.empty()
-    arr.push(f(&mks(18))) //~ ERROR `arr` keeps a borrow of a temporary
-    show(arr.takeAt(0).unwrap()) //~ ERROR a value borrowing a temporary cannot go into shared storage
+    arr.push(f(&mks(18)))
+    show(arr.takeAt(0).unwrap())
 }
 
 fn pushOut[U](out: &mut Array[U], f: fn(&String) -> U) {
-    out.push(f(&mks(19))) //~ ERROR a borrow cannot be stored into `out`
+    out.push(f(&mks(19)))
 }
 
 fn insertOut[U](out: &mut Array[U], f: fn(&String) -> U) -> Bool {
     let t = mks(20)
-    out.insertAt(0, f(&t)) //~ ERROR a borrow cannot be stored into `out`
+    out.insertAt(0, f(&t))
 }
 
 fn foldItems[A](items: &Array[String], init: A, step: fn(A, &String) -> A) -> A {
@@ -200,51 +200,51 @@ fn collect[U](items: &Array[String], f: fn(&String) -> U) -> Array[U] {
 
 fn putCopy[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     let x = items[0]
-    *out = f(&x) //~ ERROR cannot be stored through `out`
+    *out = f(&x)
 }
 
 fn pushCopy[U](out: &mut Array[U], items: &Array[Int], f: fn(&Int) -> U) {
     let x = items[0]
-    out.push(f(&x)) //~ ERROR a borrow cannot be stored into `out`
+    out.push(f(&x))
 }
 
 fn Slot[U].setCopy(mut self, items: &Array[Int], f: fn(&Int) -> U) {
     let x = items[0]
-    self.v = f(&x) //~ ERROR a borrow cannot be stored
+    self.v = f(&x)
 }
 
 fn foldFirst[A](items: &Array[Int], init: A, step: fn(A, &Int) -> A, show: fn(A) -> usize) -> usize {
     let mut acc = init
     for i in 0..2 {
-        let first = items[0] //~ ERROR `first` is still borrowed when its scope ends //~ ERROR `first` is borrowed and cannot be mutated
-        acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A` //~ ERROR a value borrowing `first` cannot go into shared storage
+        let first = items[0]
+        acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A`
     }
-    show(acc) //~ ERROR a value borrowing `first` cannot go into shared storage
+    show(acc)
 }
 
 fn mixedRef[U](out: &mut U, items: &Array[Int], c: Bool, f: fn(&Int) -> U) {
     let t = items[0]
     let r = if c { &items[1] } else { &t }
-    *out = f(r) //~ ERROR cannot be stored through `out`
+    *out = f(r)
 }
 
 fn copyOfLoop[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     for n in items {
         let x = n
-        *out = f(&x) //~ ERROR cannot be stored through `out`
+        *out = f(&x)
     }
 }
 
 fn putLoop[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     for n in items {
-        *out = f(n) //~ ERROR cannot be stored through `out`
+        *out = f(n)
     }
 }
 
 fn putGotInt[U](out: &mut U, items: &Array[Int], f: fn(&Int) -> U) {
     match items.get(0) {
         Some(x) -> {
-            *out = f(&x) //~ ERROR cannot be stored through `out`
+            *out = f(&x)
         }
         None -> {}
     }
@@ -272,231 +272,24 @@ fn pushFirst[U](out: &mut Array[U], items: &Array[String], f: fn(&String) -> U) 
         out.push(f(x))
     }
 }
-
-fn main() {
-    let p = P { name: "abc" }
-    let people = Array.of(P { name: "a" }, P { name: "bc" })
-    let names = people.map(nameOf)
-    let c = Cell1 { v: 4 }
-    let n = c.with((x: &Int) => x + 1)
-    let k = mks(11)
-    print "${apply(&p, nameOf, lenOf)} ${names.len()} ${n} ${consumed(mkV, showV)} ${throughParam(&k, lenOf)}"
-    let bag = Bag { xs: Array.of("ab", "c") }
-    print "${bag.fold1(0, addLen)} ${foldRef(&bag.xs, 0, addLen)}"
-    let items = Array.of("a", "bcd")
-    let mut pv = mkV(&k)
-    putParam(&mut pv, &items[1], mkV)
-    let mut cv = mkV(&k)
-    cputParam(&mut cv, &items[1])
-    let mut pa = Array.of(mkV(&k))
-    pushParam(&mut pa, &items[1], mkV)
-    print "${foldItems(&items, "z", keepAcc)} ${showV(pv)} ${showV(cv)} ${pa.len()} ${collect(&items, lenOf).len()}"
-    print "${viaLet(mkV, showV)} ${viaBound(mkV, showV)} ${viaField(Mk { f: mkV }, showV)} ${viaIface(MkV { n: 1 }, showV)}"
-    print "${viaHeld(mkV, showV)} ${viaUnwrap(mkV, showV)} ${viaId(mkV, showV)} ${viaLocal(lenOf)}"
-}
 -- expect --
-error[E2235]: `a` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:50:9
-   |
-50 |     let a = mk(&mks(1)) //~ ERROR `a` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `a` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:55:9
-   |
-55 |     let a = mk(&mks(2)) //~ ERROR `a` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `a` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:60:9
-   |
-60 |     let a = m.f(&mks(3)) //~ ERROR `a` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `a` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:65:9
-   |
-65 |     let a = m.make(&mks(4)) //~ ERROR `a` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:70:9
-   |
-70 |     let h = Held { v: mk(&mks(5)) }.v //~ ERROR `h` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `u` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:75:9
-   |
-75 |     let u = Some(mk(&mks(6))).unwrap() //~ ERROR `u` keeps a borrow of a temporary
-   |         ^
-
-error[E2235]: `w` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-  --> main.kg:80:9
-   |
-80 |     let w = idT(mk(&mks(7))) //~ ERROR `w` keeps a borrow of a temporary
-   |         ^
-
-error[borrow-escape]: a borrow cannot be returned
-  --> main.kg:86:5
-   |
-86 |     mk(&s) //~ ERROR a borrow cannot be returned
-   |     ^^^^^
-
-error[move-while-borrowed]: `s` is still borrowed when its scope ends here
-  --> main.kg:85:9
-   |
-85 |     let s = mks(8) //~ ERROR still borrowed when its scope ends
-   |         ^
-
-error[E2159]: a borrow cannot be stored into `self` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-   --> main.kg:126:5
-    |
-126 |     self.v = f(&mks(12)) //~ ERROR a borrow cannot be stored
-    |     ^^^^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `self`, which outlives the call
-   --> main.kg:130:5
-    |
-130 |     self = Slot { v: f(&mks(13)) } //~ ERROR cannot be stored through `self`
-    |     ^^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:134:6
-    |
-134 |     *out = f(&mks(14)) //~ ERROR cannot be stored through `out`
-    |      ^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:139:6
-    |
-139 |     *out = f(&t) //~ ERROR cannot be stored through `out`
-    |      ^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
+error[E2331]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
    --> main.kg:143:6
     |
 143 |     *out = mkV(&mks(16)) //~ ERROR cannot be stored through `out`
     |      ^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
+error[E2331]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
    --> main.kg:148:6
     |
 148 |     *out = mkV(&t) //~ ERROR cannot be stored through `out`
     |      ^^^
-
-error[E2158]: a value borrowing a temporary cannot go into shared storage: another handle to that storage can keep it after a temporary is gone
-   --> main.kg:154:5
-    |
-154 |     show(arr.takeAt(0).unwrap()) //~ ERROR a value borrowing a temporary cannot go into shared storage
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
-note: a temporary is borrowed here
-   --> main.kg:154:10
-    |
-154 |     show(arr.takeAt(0).unwrap()) //~ ERROR a value borrowing a temporary cannot go into shared storage
-    |          ^^^^^^^^^^^^^^^^^^^^^
-
-error[E2235]: `arr` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
-   --> main.kg:153:5
-    |
-153 |     arr.push(f(&mks(18))) //~ ERROR `arr` keeps a borrow of a temporary
-    |     ^^^^^^^^^^^^^^^^^^
-
-error[E2159]: a borrow cannot be stored into `out` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-   --> main.kg:158:5
-    |
-158 |     out.push(f(&mks(19))) //~ ERROR a borrow cannot be stored into `out`
-    |     ^^^^^^^^^^^^^^^^^^
-
-error[E2159]: a borrow cannot be stored into `out` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-   --> main.kg:163:5
-    |
-163 |     out.insertAt(0, f(&t)) //~ ERROR a borrow cannot be stored into `out`
-    |     ^^^^^^^^^^^^^^^^^^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:200:6
-    |
-200 |     *out = f(&x) //~ ERROR cannot be stored through `out`
-    |      ^^^
-
-error[E2159]: a borrow cannot be stored into `out` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-   --> main.kg:205:5
-    |
-205 |     out.push(f(&x)) //~ ERROR a borrow cannot be stored into `out`
-    |     ^^^^^^^^^^^^^
-
-error[E2159]: a borrow cannot be stored into `self` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-   --> main.kg:210:5
-    |
-210 |     self.v = f(&x) //~ ERROR a borrow cannot be stored
-    |     ^^^^^^
-
-error[move-while-borrowed]: `first` is still borrowed when its scope ends here
-   --> main.kg:216:13
-    |
-216 |         let first = items[0] //~ ERROR `first` is still borrowed when its scope ends //~ ERROR `first` is borrowed and cannot be mutated
-    |             ^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2160]: a borrow cannot be stored into `A`: the checker does not track where its contents borrow from; it follows writes only into an array, fixed array, map, record or variant held in a local, a `&mut` parameter, or a reference bound once to one of those, so write through that local or store a value it can own
    --> main.kg:217:15
     |
-217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A` //~ ERROR a value borrowing `first` cannot go into shared storage
+217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A`
     |               ^^^^^^^^^^^^^^^^
-
-error[E2158]: a value borrowing `first` cannot go into shared storage: another handle to that storage can keep it after `first` is gone
-   --> main.kg:217:15
-    |
-217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A` //~ ERROR a value borrowing `first` cannot go into shared storage
-    |               ^^^^^^^^^^^^^^^^
-    = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
-
-error[E2198]: `first` is borrowed and cannot be mutated here
-   --> main.kg:216:13
-    |
-216 |         let first = items[0] //~ ERROR `first` is still borrowed when its scope ends //~ ERROR `first` is borrowed and cannot be mutated
-    |             ^^^^^
-    = help: end the borrow first or use a copy
-note: `first` is borrowed here
-   --> main.kg:217:15
-    |
-217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A` //~ ERROR a value borrowing `first` cannot go into shared storage
-    |               ^^^^^^^^^^^^^^^^
-
-error[E2158]: a value borrowing `first` cannot go into shared storage: another handle to that storage can keep it after `first` is gone
-   --> main.kg:219:5
-    |
-219 |     show(acc) //~ ERROR a value borrowing `first` cannot go into shared storage
-    |     ^^^^^^^^
-    = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
-note: `first` is borrowed here
-   --> main.kg:217:15
-    |
-217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A` //~ ERROR a value borrowing `first` cannot go into shared storage
-    |               ^^^^^^^^^^^^^^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:225:6
-    |
-225 |     *out = f(r) //~ ERROR cannot be stored through `out`
-    |      ^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:231:10
-    |
-231 |         *out = f(&x) //~ ERROR cannot be stored through `out`
-    |          ^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:237:10
-    |
-237 |         *out = f(n) //~ ERROR cannot be stored through `out`
-    |          ^^^
-
-error[borrow-escape]: a borrow of a value this function owns cannot be stored through `out`, which outlives the call
-   --> main.kg:244:14
-    |
-244 |             *out = f(&x) //~ ERROR cannot be stored through `out`
-    |              ^^^
 

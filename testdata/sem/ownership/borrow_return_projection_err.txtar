@@ -79,35 +79,40 @@ fn reborrowOtherLifetime['a, 'b](c: &'a Cfg, d: &'b Cfg) -> &'a String {
     &a.name
 }
 -- expect --
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:18:5
    |
 18 |     &mine.name
    |     ^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `mine` is still borrowed when its scope ends here
+error[E2330]: `mine` is still borrowed when its scope ends here
   --> main.kg:17:9
    |
 17 |     let mine = Cfg { name: "m", port: 0 }
    |         ^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:22:5
    |
 22 |     &d.name
    |     ^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `d` is still borrowed when its scope ends here
+error[E2330]: `d` is still borrowed when its scope ends here
   --> main.kg:21:28
    |
 21 | fn byValue['a](c: &'a Cfg, d: Cfg) -> &'a String {
    |                            ^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:30:5
    |
 30 |     &self.own[0]
    |     ^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E1041]: a borrow returned here cannot be traced to the declared lifetime; its source must carry the same `'a` as this function's own return
   --> main.kg:34:5
@@ -133,23 +138,26 @@ note: `c` is borrowed here
 43 |     let n = nameOf(&c)
    |                    ^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
   --> main.kg:44:5
    |
 44 |     c = Cfg { name: "b", port: 2 }
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:54:5
    |
 54 |     &mine.name
    |     ^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `mine` is still borrowed when its scope ends here
+error[E2330]: `mine` is still borrowed when its scope ends here
   --> main.kg:53:9
    |
 53 |     let mine = Cfg { name: "m", port: 0 }
    |         ^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `c` is borrowed and cannot be mutated here
   --> main.kg:64:5
@@ -163,23 +171,26 @@ note: `c` is borrowed here
 63 |     let n = c.nameRef()
    |             ^^^^^^^^^^
 
-error[move-while-borrowed]: `c` is borrowed and cannot be moved or dropped here
+error[E2330]: `c` is borrowed and cannot be moved or dropped here
   --> main.kg:64:5
    |
 64 |     c = Cfg { name: "b", port: 2 }
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:71:5
    |
 71 |     &a.name
    |     ^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `l` is still borrowed when its scope ends here
+error[E2330]: `l` is still borrowed when its scope ends here
   --> main.kg:69:9
    |
 69 |     let l = Cfg { name: "l", port: 0 }
    |         ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E1041]: a borrow returned here cannot be traced to the declared lifetime; its source must carry the same `'a` as this function's own return
   --> main.kg:76:5

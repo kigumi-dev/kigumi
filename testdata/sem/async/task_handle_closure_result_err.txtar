@@ -69,33 +69,38 @@ async fn takenOnce() -> Int {
 
 fn main() {}
 -- expect --
-error[borrow-escape]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
   --> main.kg:33:9
    |
 33 |     _ = f() //~ ERROR a spawned task outlives this borrow
    |         ^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
   --> main.kg:40:9
    |
 40 |     _ = f() //~ ERROR a spawned task outlives this borrow
    |         ^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
   --> main.kg:47:13
    |
 47 |     let t = f() //~ ERROR a spawned task outlives this borrow
    |             ^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a task this call may start in the place it lends outlives this borrow; await the task before this body ends
+error[E2331]: a task this call may start in the place it lends outlives this borrow; await the task before this body ends
   --> main.kg:55:5
    |
 55 |     go(worker(&mut xs), &mut s) //~ ERROR a task this call may start in the place it lends
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
   --> main.kg:61:32
    |
 61 |     let mut s = Slot { t: Some(task.spawn(worker(&mut xs))) } //~ ERROR a spawned task outlives this borrow
    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

@@ -43,7 +43,13 @@ func (c *borrowCheck) fnTie(in midir.Inst) (out []*borrowInfo, args []midir.Loca
 	}
 	for _, v := range c.tieArgs(info, c.callSlots(info, in.Args, 0), want) {
 		args = append(args, v.arg)
-		b, ok := c.tieInfo(v, generic, false)
+		var b *borrowInfo
+		var ok bool
+		if lent := v.tie == tieRecv || v.tie == tieRecvMut || v.tie == tieRef; generic && lent {
+			b, ok = c.flowInfo(flowArg{arg: v.arg, contents: true})
+		} else {
+			b, ok = c.tieInfo(v, generic, false)
+		}
 		if !ok && v.tie == tieRef {
 			b, ok = c.lentCellBorrow(v.arg, in.Dst)
 		}

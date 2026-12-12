@@ -81,39 +81,45 @@ fn bound() {
 
 fn main() {}
 -- expect --
-error[borrow-escape]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
+error[E2331]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
   --> main.kg:39:5
    |
 39 |     runAndDrop(() => task.spawn(grow(&mut xs))) //~ ERROR a task the callee spawns from this argument
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
+error[E2331]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
   --> main.kg:45:5
    |
 45 |     forward(() => task.spawn(grow(&mut xs))) //~ ERROR a task the callee spawns from this argument
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
+error[E2331]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
   --> main.kg:51:5
    |
 51 |     viaPick(() => task.spawn(grow(&mut xs))) //~ ERROR a task the callee spawns from this argument
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
+error[E2331]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
   --> main.kg:57:5
    |
 57 |     viaSlot(() => task.spawn(grow(&mut xs))) //~ ERROR a task the callee spawns from this argument
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
   --> main.kg:72:16
    |
 72 |     task.spawn(count(xs)) //~ ERROR a borrow cannot be captured by a future
    |                ^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: with the callables this call passes, the callee leaves a task running that holds a borrow; await the task in the callee, or pass callables that do not start one
+error[E2331]: with the callables this call passes, the callee leaves a task running that holds a borrow; await the task in the callee, or pass callables that do not start one
   --> main.kg:76:5
    |
 76 |     ownLocal(spawnCount) //~ ERROR with the callables this call passes, the callee leaves a task running
    |     ^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

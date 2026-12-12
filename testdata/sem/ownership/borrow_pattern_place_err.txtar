@@ -154,11 +154,12 @@ note: `e` is borrowed here
 46 |         A(r) -> {
    |           ^
 
-error[move-while-borrowed]: `e` is borrowed and cannot be moved or dropped here
+error[E2330]: `e` is borrowed and cannot be moved or dropped here
   --> main.kg:47:13
    |
 47 |             e = C
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `o` is exclusively borrowed and cannot be used here
   --> main.kg:58:13
@@ -172,11 +173,12 @@ note: `o` is borrowed here
 57 |         Some(a) -> {
    |              ^
 
-error[move-while-borrowed]: `o` is borrowed and cannot be moved or dropped here
+error[E2330]: `o` is borrowed and cannot be moved or dropped here
   --> main.kg:58:13
    |
 58 |             o = None
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `t` is borrowed and cannot be mutated here
   --> main.kg:68:5
@@ -190,11 +192,12 @@ note: `t` is borrowed here
 67 |     let (a, b) = &t
    |             ^
 
-error[move-while-borrowed]: `t` is borrowed and cannot be moved or dropped here
+error[E2330]: `t` is borrowed and cannot be moved or dropped here
   --> main.kg:68:5
    |
 68 |     t = (Array.of(3), Array.of(4))
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `w` is borrowed and cannot be mutated here
   --> main.kg:75:5
@@ -244,11 +247,12 @@ note: `o` is borrowed here
 96 |     if &o is Some(s) {
    |                   ^
 
-error[move-while-borrowed]: `o` is borrowed and cannot be moved or dropped here
+error[E2330]: `o` is borrowed and cannot be moved or dropped here
   --> main.kg:97:9
    |
 97 |         o = None
    |         ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `o` is borrowed and cannot be mutated here
    --> main.kg:108:5
@@ -262,11 +266,12 @@ note: `o` is borrowed here
 105 |     let Some(s) = &o else {
     |              ^
 
-error[move-while-borrowed]: `o` is borrowed and cannot be moved or dropped here
+error[E2330]: `o` is borrowed and cannot be moved or dropped here
    --> main.kg:108:5
     |
 108 |     o = None
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `o` is borrowed and cannot be mutated here
    --> main.kg:116:19

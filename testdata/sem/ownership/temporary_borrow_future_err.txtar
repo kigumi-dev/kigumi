@@ -75,15 +75,17 @@ error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `
 33 |     let h = FH { f: gs(&mks()) } //~ ERROR `h` keeps a borrow of a temporary
    |         ^
 
-error[borrow-escape]: a borrow cannot be stored
+error[E2331]: a borrow cannot be stored
   --> main.kg:43:5
    |
 43 |     h.f = gs(&mks()) //~ ERROR a borrow cannot be stored
    |     ^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:48:8
    |
 48 |     gs(&mks()) //~ ERROR a borrow cannot be returned
    |        ^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

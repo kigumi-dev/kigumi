@@ -62,11 +62,12 @@ note: `out` is moved here
 6 |     let f = addOne(out)
   |                    ^^^
 
-error[borrow-escape]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
  --> lib/reborrow.kg:6:13
   |
 6 |     let f = addOne(out)
   |             ^^^^^^^^^^
+  = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[move-from-borrow]: `out` is borrowed by this method and cannot be moved out; clone it or take `move self`
  --> lib/reborrow.kg:6:20

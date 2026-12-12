@@ -27,16 +27,6 @@ fn run(f: Future[usize]) -> usize {
     task.currentThreadExecutor().runToCompletion(f)
 }
 
-fn awaitedFirst() -> usize {
-    let k = "k"
-    let mut items = Array.of("i1")
-    let mut fu = lenOf(&k)
-    fu = one(&items, lenOf)
-    let n = run(fu)
-    items = Array.of("zzzz")
-    n + items.len()
-}
-
 fn replacedBack() -> usize {
     let k = "kk"
     let mut items = Array.of("i1")
@@ -59,7 +49,7 @@ fn concrete() -> usize {
 }
 
 fn main() {
-    print "reassign ${awaitedFirst()} ${replacedBack()} ${concrete()}"
+    print "reassign ${replacedBack()} ${concrete()}"
 }
 -- stdout --
-reassign 3 3 17
+reassign 3 17

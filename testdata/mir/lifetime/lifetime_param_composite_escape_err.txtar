@@ -42,9 +42,10 @@ fn lib.scoped(%longView: View['a]) -> View['a] {
     drop(%longView)
     return %t15
 }
-error[borrow-escape]: a borrow cannot be stored
+error[E2331]: a borrow cannot be stored
  --> lib/lt.kg:4:5
   |
 4 |     View { data: other.data, off: v.off }
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

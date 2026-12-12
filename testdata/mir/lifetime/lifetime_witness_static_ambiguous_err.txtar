@@ -38,17 +38,19 @@ fn lib.useStatic(%x: T, %a: &Bytes, %$w:T:make: fn(&'a Bytes, &'a Bytes) -> &Byt
     drop(%x)
     return %t13
 }
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> lib/lt.kg:13:5
    |
 13 |     T.make(a, &buf2)
    |     ^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `buf2` is still borrowed when its scope ends here
+error[E2330]: `buf2` is still borrowed when its scope ends here
   --> lib/lt.kg:12:9
    |
 12 |     let buf2 = Bytes.fromArray(&Array.of(1, 2, 3))
    |         ^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2320]: a value borrowing `buf2` cannot be passed as `&'a Bytes`: `'a` belongs to the caller and outlives this call
   --> lib/lt.kg:13:5

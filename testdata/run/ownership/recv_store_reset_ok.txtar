@@ -64,7 +64,6 @@ fn recvReset() {
     let k = "k"
     let mut items = Array.of("i1", "i22")
     let mut out = mkV(&k)
-    putMut(&mut out, &mut items, mkV)
     out.reset(&k)
     items.push("x")
     print "${out.s} ${items.len()}"

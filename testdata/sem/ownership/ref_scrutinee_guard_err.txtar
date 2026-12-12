@@ -121,11 +121,12 @@ note: `s` is borrowed here
 42 |         0 if pickSh(&s) is Boxy(b) -> {
    |                                 ^
 
-error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+error[E2330]: `s` is borrowed and cannot be moved or dropped here
   --> main.kg:43:13
    |
 43 |             s = Sh.Nil //~ ERROR `s` is borrowed and cannot be moved or dropped here //~ ERROR `s` is borrowed and cannot be mutated here
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `h` is borrowed and cannot be mutated here
   --> main.kg:53:13

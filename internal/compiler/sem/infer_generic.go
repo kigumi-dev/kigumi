@@ -64,6 +64,7 @@ func (c *checker) instantiateFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID,
 		c.deferConstraints(n, own, inst, subst)
 		c.hintFnParams(own, inst, subst)
 	}
+	c.noteInstSite(n, fn, len(own), subst)
 	return tt.Subst(info.Sig, subst), inst, bad
 }
 

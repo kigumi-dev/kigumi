@@ -16,6 +16,7 @@ func (r *Result) resolveTypePath(f FileID, scope ScopeID, n syntax.NodeID, pos t
 	r.Files[f].Uses[path] = ent
 	r.Files[f].Uses[n] = ent
 	var args []TypeID
+	before := r.borrowArgs.borrowErrs
 	if tp.Args().Valid() {
 		params := r.genericParamsOf(ent)
 		argPos := posTypeArg
@@ -26,6 +27,7 @@ func (r *Result) resolveTypePath(f FileID, scope ScopeID, n syntax.NodeID, pos t
 			args = append(args, r.resolveGenericArg(f, scope, a, entAt(params, i), argPos))
 		}
 	}
+	r.noteWrittenArgs(f, n, ent, args, before)
 	r.checkLifetimeEscapeArgs(f, n, ent, args)
 	r.checkTaskEscapeArgs(f, n, ent, args)
 	return r.instantiateTypeEntity(f, n, ent, args, pos)

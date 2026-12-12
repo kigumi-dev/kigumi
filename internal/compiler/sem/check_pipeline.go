@@ -24,6 +24,7 @@ func (r *Result) phases() []func() {
 		r.collect,
 		r.resolveImports,
 		r.declareTypes,
+		r.settleWrittenArgs,
 		r.declareSignatures,
 		r.checkTypeNomono,
 		r.checkCSymbols,

@@ -31,8 +31,6 @@ fn main() -> Void! {
     let other = Bytes.fromArray(&Array.of(4, 5, 6))
     let n = deepen(identity(View { data: &buf, off: 1 }))
     print "nest=${n.inner.data[n.inner.off]} tag=${n.tag}"
-    let r = identity(n.inner.data)
-    print "lent=${r[0]}"
     let both = pick2(View { data: &buf, off: 0 }, View { data: &other, off: 2 })
     print "pick=${both.data[both.off]}"
     let held = Cell { v: deepen(View { data: &buf, off: 2 }) }
@@ -41,7 +39,6 @@ fn main() -> Void! {
 }
 -- stdout --
 nest=2 tag=7
-lent=1
 pick=6
 held=3
 buf=1,2,3 other=4

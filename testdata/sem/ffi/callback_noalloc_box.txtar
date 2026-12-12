@@ -9,7 +9,7 @@ noalloc fn pureCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is depreca
 
 noalloc fn allocatingCallback(b: &Box[Int]) -> Bool { //~ WARNING `noalloc` is deprecated
     b.with((x: &Int) => { //~ ERROR closure is not `noalloc`
-        let c = Box.new(x)
+        let c = Box.new(x) //~ ERROR type parameter `T` of `Box` cannot be
         true
     })
 }
@@ -35,4 +35,11 @@ error[E422]: closure is not `noalloc` (calls `new`)
   |
 8 |     b.with((x: &Int) => { //~ ERROR closure is not `noalloc`
   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E2328]: type parameter `T` of `Box` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+ --> main.kg:9:17
+  |
+9 |         let c = Box.new(x) //~ ERROR type parameter `T` of `Box` cannot be
+  |                 ^^^^^^^^^
+  = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 

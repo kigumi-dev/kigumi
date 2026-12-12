@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	midir "kigumi/internal/compiler/mir/ir"
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/lang/diag"
 )
 
@@ -46,7 +47,7 @@ func (a *owner) checkGuardHeld(in *midir.Inst, l midir.LocalID, st *dstate, repo
 			verb = "changed"
 		}
 		msg := "`" + a.ownerName(l) + "` is held by the pattern binding `" + a.f.Locals[bind].Name + "` until its guard passes, so it cannot be " + verb + " here"
-		a.f.Diags = append(a.f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(in.Node)), Code: "move-while-borrowed", Msg: msg})
+		a.f.Diags = append(a.f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(in.Node)), Code: DiagnosticCode("move-while-borrowed"), Msg: msg}.WithHelp(sem.HelpOf(DiagnosticCode("move-while-borrowed"))))
 		return
 	}
 }

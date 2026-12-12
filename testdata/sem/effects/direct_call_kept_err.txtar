@@ -117,11 +117,12 @@ note: `items` is borrowed here
 57 |     putLast(&mut out, &items)
    |                       ^^^^^^
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
+error[E2330]: `items` is borrowed and cannot be moved or dropped here
   --> main.kg:58:5
    |
 58 |     items = Array.of("zzz${3}") //~ ERROR `items` is borrowed and cannot be mutated here //~ ERROR `items` is borrowed and cannot be moved or dropped here
    |     ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2159]: a borrow cannot be stored into `k` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
   --> main.kg:64:5
@@ -141,9 +142,10 @@ note: `loc` is borrowed here
 79 |     viaClosure(&mut sack, V { s: &loc })
    |                                  ^^^^
 
-error[move-while-borrowed]: `loc` is borrowed and cannot be moved or dropped here
+error[E2330]: `loc` is borrowed and cannot be moved or dropped here
   --> main.kg:80:5
    |
 80 |     loc = "changed" //~ ERROR `loc` is borrowed and cannot be mutated here //~ ERROR `loc` is borrowed and cannot be moved or dropped here
    |     ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

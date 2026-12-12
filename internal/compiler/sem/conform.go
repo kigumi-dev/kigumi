@@ -16,6 +16,7 @@ type conformResult struct {
 	generic bool
 	// notSend marks a type that has the Error methods but is not Send.
 	notSend bool
+	insts   []map[EntityID]TypeID
 }
 
 // conforms decides conformance of t to an interface instance, as seen from
@@ -50,9 +51,10 @@ func (r *Result) computeConforms(t, iface TypeID, from PackageID) conformResult 
 	info := r.iface(r.Types.Node(iface).Ent)
 	var missing []string
 	var witnesses []EntityID
+	var insts []map[EntityID]TypeID
 	generic := false
 	for _, req := range info.Reqs {
-		w, why, whyGeneric, _ := r.findWitness(t, req, subst, from)
+		w, why, whyGeneric, own := r.findWitness(t, req, subst, from)
 		if w == 0 {
 			missing = append(missing, why)
 			generic = generic || whyGeneric
@@ -63,11 +65,12 @@ func (r *Result) computeConforms(t, iface TypeID, from PackageID) conformResult 
 			continue
 		}
 		witnesses = append(witnesses, w)
+		insts = append(insts, r.witnessSubst(w, t, own))
 	}
 	if len(missing) > 0 {
 		return conformResult{missing: strings.Join(missing, "; "), generic: generic}
 	}
-	return conformResult{ok: true, witnesses: witnesses}
+	return conformResult{ok: true, witnesses: witnesses, insts: insts}
 }
 
 // isErrorIface reports the prelude's Error interface, whose implementations must all be Send.
@@ -178,4 +181,21 @@ func (r *Result) findWitness(t TypeID, req EntityID, subst map[EntityID]TypeID, 
 		return first, "", false, firstOwn
 	}
 	return 0, why, generic, nil
+}
+
+func (r *Result) witnessSubst(m EntityID, t TypeID, own map[EntityID]TypeID) map[EntityID]TypeID {
+	out := map[EntityID]TypeID{}
+	for p, a := range own {
+		out[p] = a
+	}
+	n := r.Types.Node(t)
+	if n.Kind == KRef {
+		n = r.Types.Node(n.Elem)
+	}
+	for i, p := range r.ownerParams(m) {
+		if i < len(n.Args) {
+			out[p] = n.Args[i]
+		}
+	}
+	return out
 }

@@ -87,15 +87,17 @@ fn lib.viaRefPlain(%t: &mut Tally) -> Int {
     drop(%s)
     return %t5
 }
-error[borrow-escape]: a borrow cannot be stored
+error[E2331]: a borrow cannot be stored
   --> lib/mv.kg:22:32
    |
 22 |     let b: fn(Tag) -> String = t.bump
    |                                ^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow cannot be stored
+error[E2331]: a borrow cannot be stored
   --> lib/mv.kg:27:29
    |
 27 |     let s: fn(Int) -> Int = t.step
    |                             ^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

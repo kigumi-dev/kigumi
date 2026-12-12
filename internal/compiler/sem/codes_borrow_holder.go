@@ -1,12 +1,9 @@
 package sem
 
-// E158x: a borrow in a variant payload or array element is released with
-// its holder (like borrow-owned-field) and has no count to give back.
+// An array element is released with its holder and has no count to give a borrow back.
 var (
-	cBorrowInPayload    = defineCode("E1580", "borrow-in-payload", "a borrow cannot go in {what}, a payload of `{type}`: a payload is released with the variant and this borrow has no count to give; nest it in a type that takes a `['a]` and routes the borrow through its own field, or store a value it can own")
-	cBorrowInElement    = defineCode("E1581", "borrow-in-element", "a borrow cannot go in {what}, an element of `{type}`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own")
-	cBorrowCarrier      = defineCode("E1583", "borrow-carrier-position", "`{type}` carries a borrow and cannot be {what}; keep it in an immutable `let` bound to a call or a literal, or consume it at once with `match`, `if let`, `?`, `?.`, `||` or a method of the wrapper")
-	cBorrowOwnedPayload = defineCode("E1582", "borrow-owned-payload", "a borrow cannot go in {what}, a payload of `{type}`: a payload declared that way is released with the variant, and this borrow has no count to give; nest it in a type that takes a `['a]` and routes the borrow through its own field, or store a value it can own")
+	cBorrowInElement = defineCode("E1581", "borrow-in-element", "a borrow cannot go in {what}, an element of `{type}`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own")
+	cBorrowCarrier   = defineCode("E1583", "borrow-carrier-position", "`{type}` carries a borrow and cannot be {what}; keep it in an immutable `let` bound to a call or a literal, or consume it at once with `match`, `if let`, `?`, `?.`, `||` or a method of the wrapper")
 )
 
 var (
@@ -24,3 +21,18 @@ var cSharedMutRef = defineCode("E2292", "shared-mut-ref", "`{place}` is a `&mut`
 var cLifetimeMixedCall = defineCode("E2315", "lifetime-mixed-call", "a borrow returned through this call may come from `{name}`, a local, or from a borrow a parameter carries in, and the checker cannot trace the two together; pass the call only one kind, for instance by binding a reference read from a parameter to a local first")
 
 var cBorrowCallerLifetime = defineCode("E2320", "borrow-caller-lifetime", "a value borrowing {name} cannot be passed as `{type}`: `{lifetime}` belongs to the caller and outlives this call; pass a borrow the caller lent, or give the function value a plain `&` parameter, which cannot keep the borrow")
+
+var (
+	cMoveWhileBorrowed = defineCode("E2330", "move-while-borrowed", "a value cannot be moved, dropped or changed while a borrow of it is still in use; end the borrow first (its last use decides), or hand the callee an owned value instead of a reference")
+	cBorrowEscape      = defineCode("E2331", "borrow-escape", "a borrow cannot leave the place that owns the value; return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)")
+)
+
+func GenericHelpNote(num string) string {
+	switch num {
+	case cMoveWhileBorrowed.Num:
+		return "a type parameter never keeps a borrow alive, so a generic callback's result does not extend this one"
+	case cBorrowEscape.Num:
+		return "a type parameter never holds a borrow, so it cannot carry this one out"
+	}
+	return ""
+}

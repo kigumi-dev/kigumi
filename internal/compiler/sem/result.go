@@ -174,7 +174,7 @@ type Result struct {
 	pendingWitnessCallbacks []pendingWitnessCallback
 	// lifetimeEscapeSeen dedupes an escaping (carrier, arg) pair.
 	lifetimeEscapeSeen map[lifetimeEscapeKey]bool
-	wrappedArgs        wrappedArgState
+	borrowArgs         borrowArgState
 	taskEscapeSeen     map[taskEscapeKey]bool
 	taskFutureUse      map[taskEscapeKey]uint8
 	taskHidden         []hiddenTaskSite

@@ -9,18 +9,13 @@ import (
 )
 
 func (c *borrowCheck) checkPayloadBorrows(in midir.Inst) {
-	vi := c.p.R.Variant(in.Ent)
-	owner := c.p.R.Entity(in.Ent).Parent
-	for i, a := range in.Args {
-		if _, ok := c.holders[a]; !ok {
-			continue
+	for _, a := range in.Args {
+		if _, ok := c.holders[a]; ok {
+			c.report(in.Node, a, "borrow-escape", "a borrow cannot be stored")
 		}
-		c.reportCode(in.Node, a, "borrow-in-payload", payloadName(vi, i), c.p.R.Entity(owner).Name)
 	}
 }
 
-// checkElementBorrows is checkPayloadBorrows for OpArray: an element has no
-// declared name, so it names the array's own type instead.
 func (c *borrowCheck) checkElementBorrows(in midir.Inst) {
 	t := c.p.R.TypeString(c.f.Locals[in.Dst].Type)
 	if lit, ok := c.literalText(in.Node); ok {
@@ -70,15 +65,8 @@ func (c *borrowCheck) checkHolderPayloads(in midir.Inst) {
 		if !c.unownedRef(a) || c.declaredAsBorrow(vi.Payload[i]) {
 			continue
 		}
-		c.reportCode(in.Node, a, "borrow-owned-payload", payloadName(vi, i), c.p.R.Entity(owner).Name)
+		c.report(in.Node, a, "borrow-escape", "a borrow cannot be stored")
 	}
-}
-
-func payloadName(vi *sem.VariantInfo, i int) string {
-	if i < len(vi.Names) && vi.Names[i] != "" {
-		return "`" + vi.Names[i] + "`"
-	}
-	return fmt.Sprintf("payload %d", i)
 }
 
 // literalText is the source of the array literal at n, which the user wrote in place of the call MIR lowered it to.

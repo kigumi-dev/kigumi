@@ -1,0 +1,716 @@
+-- src --
+type V['a] = {
+    pub s &'a String
+}
+
+fn mkV['a](s: &'a String) -> V['a] {
+    V { s: s }
+}
+
+type Mk[U] = {
+    pub f fn(&String) -> U
+}
+
+type Cb[U] =
+    | Run(fn(&String) -> U)
+    | Skip
+
+type Wrap[W] = {
+    pub inner Mk[W]
+    pub n Int
+}
+
+type Bag[T] = {
+    pub mut items Array[T]
+}
+
+fn runFn[U](mk: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(mk(&s))
+}
+
+fn runRec[U](mk: Mk[U], s: String, out: &mut Array[U]) {
+    out.push((mk.f)(&s))
+}
+
+fn runEnum[U](mk: Cb[U], s: String, out: &mut Array[U]) {
+    match mk {
+        Run(f) -> out.push(f(&s))
+        Skip -> {}
+    }
+}
+
+fn runWrap[X](w: Wrap[X], s: String, out: &mut Array[X]) {
+    out.push((w.inner.f)(&s))
+}
+
+fn runBound[U, F: Fn[fn(&String) -> U]](mk: F, s: String, out: &mut Array[U]) {
+    out.push(mk(&s))
+}
+
+fn Bag[T].addFrom(mut self, s: String, f: fn(&String) -> T) {
+    self.items.push(f(&s))
+}
+
+fn Mk[U].into(self, s: String, out: &mut Array[U]) {
+    out.push((self.f)(&s))
+}
+
+fn byRecord() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    runRec(Mk { f: mkV }, "x", &mut arr) //~ ERROR type parameter `U` of `runRec` names the result of a callback taking a reference
+}
+
+fn byEnum() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    runEnum(Cb.Run(mkV), "x", &mut arr) //~ ERROR type parameter `U` of `runEnum` names the result of a callback taking a reference
+}
+
+fn byNestedRecord() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    runWrap(Wrap { inner: Mk { f: mkV }, n: 1 }, "x", &mut arr) //~ ERROR type parameter `X` of `runWrap` names the result of a callback taking a reference
+}
+
+fn byMethod() {
+    let o = "o"
+    let mut b: Bag[V['a]] = Bag { items: Array.of(V { s: &o }) }
+    b.addFrom("x", mkV) //~ ERROR type parameter `T` of `addFrom` names the result of a callback taking a reference
+}
+
+fn byRecordMethod() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let m = Mk { f: mkV }
+    m.into("x", &mut arr) //~ ERROR type parameter `U` of `into` names the result of a callback taking a reference
+}
+
+fn byBound() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    runBound(mkV, "x", &mut arr) //~ ERROR type parameter `U` of `runBound` names the result of a callback taking a reference
+}
+
+fn byLambda() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    runFn((s) => V { s: s }, "x", &mut arr) //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+}
+
+fn byFnValue['a](o: &'a String) {
+    let mut arr = Array.of(V { s: o })
+    let g: fn(fn(&String) -> V['a], String, &mut Array[V['a]]) -> Void = runFn //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+    g(mkV, "x", &mut arr)
+}
+
+fn byFnArgument['a](g: fn(fn(&String) -> V['a], String, &mut Array[V['a]]) -> Void, a: &mut Array[V['a]]) {
+    g(mkV, "x", a)
+}
+
+fn passFn() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    byFnArgument(runFn, &mut arr) //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+}
+
+interface Runner[U] {
+    fn run(self, f: fn(&String) -> U, s: String, out: &mut Array[U])
+}
+
+interface RunnerOwn {
+    fn run[U](self, f: fn(&String) -> U, s: String, out: &mut Array[U])
+}
+
+interface HasCb[U] {
+    fn cb(self) -> fn(&String) -> U
+}
+
+interface HasMk[U] {
+    fn mk(self) -> Mk[U]
+}
+
+interface Tag {
+    fn tag(self) -> Int
+}
+
+type Rec[U] = {
+    pub n Int
+}
+
+type RecOwn = {
+    pub n Int
+}
+
+type H1 = {
+    pub n Int
+}
+
+type H2 = {
+    pub n Int
+}
+
+fn Rec[U].run(self, f: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(f(&s))
+}
+
+fn RecOwn.run[U](self, f: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(f(&s))
+}
+
+fn H1.cb['a](self) -> fn(&String) -> V['a] {
+    mkV
+}
+
+fn H2.mk['a](self) -> Mk[V['a]] {
+    Mk { f: mkV }
+}
+
+fn H1.tag(self) -> Int {
+    self.n
+}
+
+fn viaBound['a, R: Runner[V['a]]](r: R, s: String, out: &mut Array[V['a]]) {
+    r.run(mkV, s, out)
+}
+
+fn viaOwn['a, R: RunnerOwn](r: R, s: String, out: &mut Array[V['a]]) {
+    r.run(mkV, s, out) //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+}
+
+fn viaCb[U, H: HasCb[U]](h: H, s: String, out: &mut Array[U]) {
+    let f = h.cb()
+    out.push(f(&s))
+}
+
+fn viaTwo[U, H: HasCb[U], K: Tag](h: H, k: K, s: String, out: &mut Array[U]) {
+    let f = h.cb()
+    out.push(f(&s))
+}
+
+fn viaMk[U, H: HasMk[U]](h: H, s: String, out: &mut Array[U]) {
+    let m = h.mk()
+    out.push((m.f)(&s))
+}
+
+fn byRunner() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let r: Rec[V['a]] = Rec { n: 1 }
+    viaBound(r, "x", &mut arr) //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+}
+
+fn byOwn() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    viaOwn(RecOwn { n: 1 }, "x", &mut arr)
+}
+
+fn byCb() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    viaCb(H1 { n: 1 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaCb` names the result of a callback taking a reference
+}
+
+fn byTwo() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    viaTwo(H1 { n: 1 }, H1 { n: 2 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaTwo` names the result of a callback taking a reference
+}
+
+fn byMk() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    viaMk(H2 { n: 1 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaMk` names the result of a callback taking a reference
+}
+
+type Hold['a] = {
+    pub k &'a String
+}
+
+type Held['a] = {
+    pub r &'a Hold['a]
+}
+
+type Doc['a] = {
+    pub name String
+    pub k &'a String
+}
+
+fn wrapIt['a](v: &'a Hold['a]) -> Held['a] {
+    Held { r: v }
+}
+
+fn nameOf['a](d: &'a Doc['a]) -> V['a] {
+    V { s: &d.name }
+}
+
+fn goHold['a, U](f: fn(&Hold['a]) -> U, h: Hold['a], out: &mut Array[U]) {
+    out.push(f(&h))
+}
+
+fn goDoc['a, U](f: fn(&Doc['a]) -> U, d: Doc['a], out: &mut Array[U]) {
+    out.push(f(&d))
+}
+
+fn byLentItself['a](o: &'a String) {
+    let mut arr = Array.of(Held { r: &Hold { k: o } })
+    goHold(wrapIt, Hold { k: o }, &mut arr) //~ ERROR type parameter `U` of `goHold` names the result of a callback taking a reference
+}
+
+fn byInlineField['a](o: &'a String) {
+    let mut arr = Array.of(V { s: o })
+    goDoc(nameOf, Doc { name: "n", k: o }, &mut arr) //~ ERROR type parameter `U` of `goDoc` names the result of a callback taking a reference
+}
+
+fn mapContents['a](vs: &Array[V['a]]) -> Array[V['a]] {
+    vs.map((v) => V { s: v.s })
+}
+
+fn foldContents['a](vs: &Array[V['a]], first: V['a]) -> V['a] {
+    vs.fold(first, (best, v) => if v.s.len() > best.s.len() { *v } else { best })
+}
+
+interface HasCbObj[U] {
+    fn cb(self) -> fn(&String) -> U
+}
+
+interface HasHas[U] {
+    fn inner(self) -> HasCbObj[U]
+}
+
+type H3['a] = {
+    pub n Int
+}
+
+type H4['a] = {
+    pub n Int
+}
+
+type Holds[U] = {
+    pub h HasCbObj[U]
+}
+
+type HoldsRef['a, U] = {
+    pub h &'a HasCbObj[U]
+}
+
+fn H3['a].cb(self) -> fn(&String) -> V['a] {
+    mkV
+}
+
+fn H4['a].inner(self) -> HasCbObj[V['a]] {
+    let h: H3['a] = H3 { n: self.n }
+    h
+}
+
+fn viaObj[U](h: HasCbObj[U], s: String, out: &mut Array[U]) {
+    let f = h.cb()
+    out.push(f(&s))
+}
+
+fn viaObjRef[U](h: &HasCbObj[U], s: String, out: &mut Array[U]) {
+    let f = h.cb()
+    out.push(f(&s))
+}
+
+fn viaHolds[U](w: Holds[U], s: String, out: &mut Array[U]) {
+    let f = w.h.cb()
+    out.push(f(&s))
+}
+
+fn viaHoldsRef['a, U](w: HoldsRef['a, U], s: String, out: &mut Array[U]) {
+    let f = w.h.cb()
+    out.push(f(&s))
+}
+
+fn viaOption[U](h: HasCbObj[U]?, s: String, out: &mut Array[U]) {
+    if h is Some(x) {
+        let f = x.cb()
+        out.push(f(&s))
+    }
+}
+
+fn viaArrayObj[U](hs: Array[HasCbObj[U]], s: String, out: &mut Array[U]) {
+    let f = hs[0].cb()
+    out.push(f(&s))
+}
+
+fn viaChain[U](h: HasHas[U], s: String, out: &mut Array[U]) {
+    let f = h.inner().cb()
+    out.push(f(&s))
+}
+
+fn byObj() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: HasCbObj[V['a]] = h
+    viaObj(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaObj` names the result of a callback taking a reference
+}
+
+fn byObjRef() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: &HasCbObj[V['a]] = &h
+    viaObjRef(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaObjRef` names the result of a callback taking a reference
+}
+
+fn byHolds() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: HasCbObj[V['a]] = h
+    viaHolds(Holds { h: w }, "x", &mut arr) //~ ERROR type parameter `U` of `viaHolds` names the result of a callback taking a reference
+}
+
+fn byHoldsRef() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: &HasCbObj[V['a]] = &h
+    viaHoldsRef(HoldsRef { h: w }, "x", &mut arr) //~ ERROR type parameter `U` of `viaHoldsRef` names the result of a callback taking a reference
+}
+
+fn byOption() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: HasCbObj[V['a]] = h
+    viaOption(Some(w), "x", &mut arr) //~ ERROR type parameter `U` of `viaOption` names the result of a callback taking a reference
+}
+
+fn byArrayObj() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: HasCbObj[V['a]] = h
+    viaArrayObj(Array.of(w), "x", &mut arr) //~ ERROR type parameter `U` of `viaArrayObj` names the result of a callback taking a reference
+}
+
+fn byChain() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H4['a] = H4 { n: 1 }
+    let w: HasHas[V['a]] = h
+    viaChain(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaChain` names the result of a callback taking a reference
+}
+
+type HolderOwn = {
+    pub n Int
+}
+
+type HolderRecv[U] = {
+    pub n Int
+}
+
+type HolderLife['a] = {
+    pub n Int
+}
+
+fn HolderOwn.run[U](self, f: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(f(&s))
+}
+
+fn HolderRecv[U].run(self, f: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(f(&s))
+}
+
+fn HolderLife['a].run[U](self, f: fn(&String) -> U, s: String, out: &mut Array[U]) {
+    out.push(f(&s))
+}
+
+fn byMethodValueOwn() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h = HolderOwn { n: 1 }
+    let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    g(mkV, "x", &mut arr)
+}
+
+fn byMethodValueRecv() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: HolderRecv[V['a]] = HolderRecv { n: 1 }
+    let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    g(mkV, "x", &mut arr)
+}
+
+fn byMethodValueLife() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: HolderLife['a] = HolderLife { n: 1 }
+    let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    g(mkV, "x", &mut arr)
+}
+
+type W2[U] = {
+    pub f fn(&String) -> U
+}
+
+fn W2[U].run(self) -> (fn(&String) -> U, U) {
+    let s = "x"
+    (self.f, (self.f)(&s))
+}
+
+fn runW[U](w: W2[U]) -> (fn(&String) -> U, U) {
+    let s = "x"
+    (w.f, (w.f)(&s))
+}
+
+fn runWArr[U](w: W2[U]) -> (Array[fn(&String) -> U], U) {
+    let s = "x"
+    (Array.of(w.f), (w.f)(&s))
+}
+
+fn runObj[U](h: HasCbObj[U]) -> (fn(&String) -> U, U) {
+    let f = h.cb()
+    let s = "x"
+    (f, f(&s))
+}
+
+fn byHandOnMethod() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let w = W2 { f: mkV }
+    let (_, v) = w.run() //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    arr.push(v)
+}
+
+fn byHandOnFn() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let (_, v) = runW(W2 { f: mkV }) //~ ERROR type parameter `U` of `runW` names the result of a callback taking a reference
+    arr.push(v)
+}
+
+fn byHandOnArray() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let (_, v) = runWArr(W2 { f: mkV }) //~ ERROR type parameter `U` of `runWArr` names the result of a callback taking a reference
+    arr.push(v)
+}
+
+fn byHandOnObj['a]() {
+    let o = "o"
+    let mut arr = Array.of(V { s: &o })
+    let h: H3['a] = H3 { n: 1 }
+    let w: HasCbObj[V['a]] = h
+    let (_, v) = runObj(w) //~ ERROR type parameter `U` of `runObj` names the result of a callback taking a reference
+    arr.push(v)
+}
+
+fn main() {
+}
+-- expect --
+error[E2329]: type parameter `U` of `runRec` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:60:5
+   |
+60 |     runRec(Mk { f: mkV }, "x", &mut arr) //~ ERROR type parameter `U` of `runRec` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runEnum` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:66:5
+   |
+66 |     runEnum(Cb.Run(mkV), "x", &mut arr) //~ ERROR type parameter `U` of `runEnum` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `X` of `runWrap` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:72:5
+   |
+72 |     runWrap(Wrap { inner: Mk { f: mkV }, n: 1 }, "x", &mut arr) //~ ERROR type parameter `X` of `runWrap` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `T` of `addFrom` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:78:5
+   |
+78 |     b.addFrom("x", mkV) //~ ERROR type parameter `T` of `addFrom` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `into` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:85:5
+   |
+85 |     m.into("x", &mut arr) //~ ERROR type parameter `U` of `into` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runBound` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:91:5
+   |
+91 |     runBound(mkV, "x", &mut arr) //~ ERROR type parameter `U` of `runBound` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runFn` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:97:5
+   |
+97 |     runFn((s) => V { s: s }, "x", &mut arr) //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runFn` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:102:74
+    |
+102 |     let g: fn(fn(&String) -> V['a], String, &mut Array[V['a]]) -> Void = runFn //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+    |                                                                          ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runFn` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:113:18
+    |
+113 |     byFnArgument(runFn, &mut arr) //~ ERROR type parameter `U` of `runFn` names the result of a callback taking a reference
+    |                  ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:177:5
+    |
+177 |     r.run(mkV, s, out) //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:199:5
+    |
+199 |     viaBound(r, "x", &mut arr) //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaCb` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:211:5
+    |
+211 |     viaCb(H1 { n: 1 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaCb` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaTwo` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:217:5
+    |
+217 |     viaTwo(H1 { n: 1 }, H1 { n: 2 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaTwo` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaMk` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:223:5
+    |
+223 |     viaMk(H2 { n: 1 }, "x", &mut arr) //~ ERROR type parameter `U` of `viaMk` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `goHold` names the result of a callback taking a reference, and `Held['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:257:5
+    |
+257 |     goHold(wrapIt, Hold { k: o }, &mut arr) //~ ERROR type parameter `U` of `goHold` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `goDoc` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:262:5
+    |
+262 |     goDoc(nameOf, Doc { name: "n", k: o }, &mut arr) //~ ERROR type parameter `U` of `goDoc` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaObj` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:348:5
+    |
+348 |     viaObj(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaObj` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaObjRef` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:356:5
+    |
+356 |     viaObjRef(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaObjRef` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaHolds` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:364:5
+    |
+364 |     viaHolds(Holds { h: w }, "x", &mut arr) //~ ERROR type parameter `U` of `viaHolds` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaHoldsRef` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:372:5
+    |
+372 |     viaHoldsRef(HoldsRef { h: w }, "x", &mut arr) //~ ERROR type parameter `U` of `viaHoldsRef` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaOption` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:380:5
+    |
+380 |     viaOption(Some(w), "x", &mut arr) //~ ERROR type parameter `U` of `viaOption` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaArrayObj` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:388:5
+    |
+388 |     viaArrayObj(Array.of(w), "x", &mut arr) //~ ERROR type parameter `U` of `viaArrayObj` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `viaChain` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:396:5
+    |
+396 |     viaChain(w, "x", &mut arr) //~ ERROR type parameter `U` of `viaChain` names the result of a callback taking a reference
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:427:13
+    |
+427 |     let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |             ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:435:13
+    |
+435 |     let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |             ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:443:13
+    |
+443 |     let g = h.run //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |             ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `run` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:476:18
+    |
+476 |     let (_, v) = w.run() //~ ERROR type parameter `U` of `run` names the result of a callback taking a reference
+    |                  ^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runW` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:483:18
+    |
+483 |     let (_, v) = runW(W2 { f: mkV }) //~ ERROR type parameter `U` of `runW` names the result of a callback taking a reference
+    |                  ^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runWArr` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:490:18
+    |
+490 |     let (_, v) = runWArr(W2 { f: mkV }) //~ ERROR type parameter `U` of `runWArr` names the result of a callback taking a reference
+    |                  ^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `runObj` names the result of a callback taking a reference, and `V['a]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:499:18
+    |
+499 |     let (_, v) = runObj(w) //~ ERROR type parameter `U` of `runObj` names the result of a callback taking a reference
+    |                  ^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+

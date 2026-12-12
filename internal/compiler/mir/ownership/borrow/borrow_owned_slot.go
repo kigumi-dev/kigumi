@@ -7,10 +7,6 @@ import (
 	"kigumi/internal/compiler/syntax"
 )
 
-// borrowOwnedTupleElem is borrow-owned-field's message for a tuple element:
-// a built-in TupleN has no `['a]` of its own for an element to route through.
-const borrowOwnedTupleElem = "a borrow cannot go in `{name}`, an element of `{type}` declared `{type2}`: an element declared that way is released with the tuple, and this borrow has no count to give; a tuple cannot take a `['a]` of its own, so put it in a record that can, or store a value the tuple can own"
-
 // Only a field declared `&'a T`, or one routing a borrow through its own `'a`,
 // is skipped by the destructor and by rt_copy; a type parameter is not.
 func (c *borrowCheck) checkHolderFields(in midir.Inst) {
@@ -21,17 +17,12 @@ func (c *borrowCheck) checkHolderFields(in midir.Inst) {
 	if len(fields) != len(in.Args) {
 		return
 	}
-	tuple := c.p.R.Types.IsTupleEnt(in.Ent)
 	for i, a := range in.Args {
 		t := c.p.R.Entity(fields[i]).Type
 		if !c.unownedRef(a) || c.declaredAsBorrow(t) {
 			continue
 		}
-		if tuple {
-			c.reportTemplate(in.Node, a, "E1531", borrowOwnedTupleElem, c.p.R.Entity(fields[i]).Name, c.p.R.Entity(in.Ent).Name, c.p.R.TypeString(t))
-			continue
-		}
-		c.reportCode(in.Node, a, "borrow-owned-field", c.p.R.Entity(fields[i]).Name, c.p.R.Entity(in.Ent).Name, c.p.R.TypeString(t))
+		c.report(in.Node, a, "borrow-escape", "a borrow cannot be stored")
 	}
 }
 
@@ -91,12 +82,6 @@ func (c *borrowCheck) reportCatalog(n syntax.NodeID, local midir.LocalID, name s
 	}
 	msg, help := sem.FillCode(code, args...)
 	c.reportHelped(n, local, code.Num, msg, 0, "", help)
-}
-
-// reportTemplate is reportCode for a message that varies by shape (E1531's
-// tuple element vs. record field): template already carries its help text.
-func (c *borrowCheck) reportTemplate(n syntax.NodeID, local midir.LocalID, num, template string, args ...any) {
-	c.report(n, local, num, sem.FillTemplate(template, args...))
 }
 
 // namedSharedRef reports a shared borrow copied out of a named local: the scope still releases the local, so an

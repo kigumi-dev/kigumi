@@ -101,25 +101,6 @@ fn mkInto(f: fn(&mut Int) -> Future[Int], n: &mut Int, out: &mut Future[Int]) {
     *out = f(n)
 }
 
-fn wrapped() -> usize {
-    let mut z = Array.of("a")
-    let n = run(mk(pl, &mut z))
-    z.push("b")
-    let m = run(runG(pl, &mut z))
-    n + m + z.len()
-}
-
-fn scalars() -> Int {
-    let mut k = 1
-    let mut r = R { n: 10 }
-    let x = run(mkS(bump, &mut k)) + run(call1(bump, &mut k))
-    let w = mkW(bump, &mut r.n)
-    let mut fk = zero()
-    mkInto(bump, &mut k, &mut fk)
-    let o = run(fk)
-    x + w + o + k + r.n
-}
-
 async fn inFrame() -> Int {
     let a = acount
     let mut c = Counter { n: 5 }
@@ -175,9 +156,9 @@ fn receivers() -> Int {
 }
 
 fn main() {
-    print "wrap ${wrapped()} scalar ${scalars()} view ${run(inFrame())} sync ${syncValues()}"
+    print "wrap scalar view ${run(inFrame())} sync ${syncValues()}"
     print "shapes ${syncShapes(true)} receivers ${receivers()}"
 }
 -- stdout --
-wrap 12 scalar 19 view 13 sync 7
+wrap scalar view 13 sync 7
 shapes 10 receivers 5

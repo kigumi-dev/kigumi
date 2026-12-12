@@ -56,16 +56,16 @@ fn spawnIt(f: Future[usize]) -> task.Task[usize] {
 fn viaResult() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1")
-    let fut = one(&items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let fut = one(&items, lenOf) //~ ERROR type parameter `U` of `one` names the result
+    items = Array.of("zz")
     ex.runToCompletion(fut) + items.len()
 }
 
 fn viaFwd() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1")
-    let fut = fwd(&items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let fut = fwd(&items, lenOf) //~ ERROR type parameter `U` of `fwd` names the result
+    items = Array.of("zz")
     ex.runToCompletion(fut) + items.len()
 }
 
@@ -74,16 +74,16 @@ fn viaOut() -> usize {
     let k = "k"
     let mut items = Array.of("i1")
     let mut fut = lenOf(&k)
-    putTie(&mut fut, &items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    putTie(&mut fut, &items, lenOf) //~ ERROR type parameter `U` of `putTie` names the result
+    items = Array.of("zz")
     ex.runToCompletion(fut) + items.len()
 }
 
 fn viaOption() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1")
-    let o = optOne(&items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let o = optOne(&items, lenOf) //~ ERROR type parameter `U` of `optOne` names the result
+    items = Array.of("zz")
     match o {
         Some(f) -> ex.runToCompletion(f) + items.len()
         None -> 0
@@ -93,16 +93,16 @@ fn viaOption() -> usize {
 fn viaRecord() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1")
-    let h = holdOne(&items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let h = holdOne(&items, lenOf) //~ ERROR type parameter `U` of `holdOne` names the result
+    items = Array.of("zz")
     ex.runToCompletion(h.v) + items.len()
 }
 
 fn viaArray() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1", "i22")
-    let futs = collect(&items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let futs = collect(&items, lenOf) //~ ERROR type parameter `U` of `collect` names the result
+    items = Array.of("zz")
     let mut n = items.len()
     for f in futs {
         n = n + ex.runToCompletion(f)
@@ -114,8 +114,8 @@ fn viaPush() -> usize {
     let ex = task.currentThreadExecutor()
     let mut items = Array.of("i1")
     let mut futs: Array[Future[usize]] = Array.empty()
-    pushTie(&mut futs, &items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    pushTie(&mut futs, &items, lenOf) //~ ERROR type parameter `U` of `pushTie` names the result
+    items = Array.of("zz")
     let mut n = items.len()
     for f in futs {
         n = n + ex.runToCompletion(f)
@@ -128,22 +128,22 @@ fn viaField() -> usize {
     let k = "k"
     let mut items = Array.of("i1")
     let mut h = Hold { v: lenOf(&k) }
-    putField(&mut h, &items, lenOf)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    putField(&mut h, &items, lenOf) //~ ERROR type parameter `U` of `putField` names the result
+    items = Array.of("zz")
     ex.runToCompletion(h.v) + items.len()
 }
 
 async fn viaTask() -> usize {
     let mut items = Array.of("i1")
-    let t: task.Task[usize] = two(&items, lenOf, spawnIt)
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let t: task.Task[usize] = two(&items, lenOf, spawnIt) //~ ERROR type parameter `U` of `two` names the result
+    items = Array.of("zz")
     await t + items.len()
 }
 
 async fn viaTaskLambda() -> usize {
     let mut items = Array.of("i1")
-    let t: task.Task[usize] = two(&items, lenOf, (f: Future[usize]) => task.spawn(f))
-    items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
+    let t: task.Task[usize] = two(&items, lenOf, (f: Future[usize]) => task.spawn(f)) //~ ERROR type parameter `U` of `two` names the result
+    items = Array.of("zz")
     await t + items.len()
 }
 
@@ -153,183 +153,73 @@ fn main() {
     print "${ex.runToCompletion(viaTask())} ${ex.runToCompletion(viaTaskLambda())}"
 }
 -- expect --
-error[E2198]: `items` is borrowed and cannot be mutated here
-  --> main.kg:57:5
-   |
-57 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-   = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `one` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
   --> main.kg:56:15
    |
-56 |     let fut = one(&items, lenOf)
+56 |     let fut = one(&items, lenOf) //~ ERROR type parameter `U` of `one` names the result
    |               ^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-  --> main.kg:57:5
-   |
-57 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-  --> main.kg:65:5
-   |
-65 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-   = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `fwd` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
   --> main.kg:64:15
    |
-64 |     let fut = fwd(&items, lenOf)
+64 |     let fut = fwd(&items, lenOf) //~ ERROR type parameter `U` of `fwd` names the result
    |               ^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-  --> main.kg:65:5
+error[E2329]: type parameter `U` of `putTie` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
+  --> main.kg:74:5
    |
-65 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
+74 |     putTie(&mut fut, &items, lenOf) //~ ERROR type parameter `U` of `putTie` names the result
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[E2198]: `items` is borrowed and cannot be mutated here
-  --> main.kg:75:5
-   |
-75 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-   = help: end the borrow first or use a copy
-note: `items` is borrowed here
-  --> main.kg:74:22
-   |
-74 |     putTie(&mut fut, &items, lenOf)
-   |                      ^^^^^^
-
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-  --> main.kg:75:5
-   |
-75 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-  --> main.kg:83:5
-   |
-83 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-   = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `optOne` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
   --> main.kg:82:13
    |
-82 |     let o = optOne(&items, lenOf)
+82 |     let o = optOne(&items, lenOf) //~ ERROR type parameter `U` of `optOne` names the result
    |             ^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-  --> main.kg:83:5
-   |
-83 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-  --> main.kg:94:5
-   |
-94 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-   = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `holdOne` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
   --> main.kg:93:13
    |
-93 |     let h = holdOne(&items, lenOf)
+93 |     let h = holdOne(&items, lenOf) //~ ERROR type parameter `U` of `holdOne` names the result
    |             ^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-  --> main.kg:94:5
-   |
-94 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-   |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:102:5
-    |
-102 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-    = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `collect` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
    --> main.kg:101:16
     |
-101 |     let futs = collect(&items, lenOf)
+101 |     let futs = collect(&items, lenOf) //~ ERROR type parameter `U` of `collect` names the result
     |                ^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-   --> main.kg:102:5
+error[E2329]: type parameter `U` of `pushTie` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
+   --> main.kg:114:5
     |
-102 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
+114 |     pushTie(&mut futs, &items, lenOf) //~ ERROR type parameter `U` of `pushTie` names the result
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:115:5
+error[E2329]: type parameter `U` of `putField` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
+   --> main.kg:128:5
     |
-115 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-    = help: end the borrow first or use a copy
-note: `items` is borrowed here
-   --> main.kg:114:24
-    |
-114 |     pushTie(&mut futs, &items, lenOf)
-    |                        ^^^^^^
+128 |     putField(&mut h, &items, lenOf) //~ ERROR type parameter `U` of `putField` names the result
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-   --> main.kg:115:5
-    |
-115 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:129:5
-    |
-129 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-    = help: end the borrow first or use a copy
-note: `items` is borrowed here
-   --> main.kg:128:22
-    |
-128 |     putField(&mut h, &items, lenOf)
-    |                      ^^^^^^
-
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-   --> main.kg:129:5
-    |
-129 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:136:5
-    |
-136 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-    = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `two` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
    --> main.kg:135:31
     |
-135 |     let t: task.Task[usize] = two(&items, lenOf, spawnIt)
+135 |     let t: task.Task[usize] = two(&items, lenOf, spawnIt) //~ ERROR type parameter `U` of `two` names the result
     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-   --> main.kg:136:5
-    |
-136 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-
-error[E2198]: `items` is borrowed and cannot be mutated here
-   --> main.kg:143:5
-    |
-143 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
-    = help: end the borrow first or use a copy
-note: `items` is borrowed here
+error[E2329]: type parameter `U` of `two` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
    --> main.kg:142:31
     |
-142 |     let t: task.Task[usize] = two(&items, lenOf, (f: Future[usize]) => task.spawn(f))
+142 |     let t: task.Task[usize] = two(&items, lenOf, (f: Future[usize]) => task.spawn(f)) //~ ERROR type parameter `U` of `two` names the result
     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[move-while-borrowed]: `items` is borrowed and cannot be moved or dropped here
-   --> main.kg:143:5
-    |
-143 |     items = Array.of("zz") //~ ERROR `items` is borrowed and cannot be mutated //~ ERROR `items` is borrowed and cannot be moved
-    |     ^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
 

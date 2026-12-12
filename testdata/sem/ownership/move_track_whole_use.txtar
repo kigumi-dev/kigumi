@@ -694,35 +694,40 @@ error[E1021]: cannot move `v.r` out of `V`, which defines a custom `drop`; add a
 137 |     let a = v.r? //~ ERROR cannot move `v.r` out of `V`
     |         ^
 
-error[move-while-borrowed]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
+error[E2330]: `h` is shared with a closure that may still run, so it cannot be moved or changed here
    --> main.kg:178:5
     |
 178 |     h.close() //~ ERROR `h` is shared with a closure that may still run
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:213:24
     |
 213 |         Some(r) if chk(o) -> r.close() //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                        ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:219:28
     |
 219 |     if o is Some(r) && chk(o) { //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                            ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:225:37
     |
 225 |     if o is Some(r) && keepsNothing(o) { //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                                     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:232:30
     |
 232 |         Some(r) if { let z = o; true } -> r.close() //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                              ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[move-join-mismatch]: `o` is moved on some paths but not others
    --> main.kg:257:14
@@ -730,47 +735,54 @@ error[move-join-mismatch]: `o` is moved on some paths but not others
 257 |     closeOpt(o) //~ ERROR `o` is moved on some paths but not others
     |              ^
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:292:30
     |
 292 |         Some(r) if { let a = o || mkr(9); a.close(); true } -> r.close() //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                              ^^^^^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `h.o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `h.o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:299:30
     |
 299 |         Some(r) if { let a = h.o || mkr(9); a.close(); true } -> r.close() //~ ERROR `h.o` is held by the pattern binding `r` until its guard passes
     |                              ^^^^^^^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:305:34
     |
 305 |     if o is Some(r) && { let a = o || mkr(9); a.close(); true } { //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                                  ^^^^^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b.p` is held by the pattern binding `left` until its guard passes, so it cannot be moved here
+error[E2330]: `b.p` is held by the pattern binding `left` until its guard passes, so it cannot be moved here
    --> main.kg:312:54
     |
 312 |         Some(Pair { left, right }) if { let z = move b.p; false } -> left.close() //~ ERROR `b.p` is held by the pattern binding `left` until its guard passes
     |                                                      ^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `r` until its guard passes, so it cannot be moved here
    --> main.kg:321:22
     |
 321 |                 Some(q) if true -> q.close() //~ ERROR `o` is held by the pattern binding `r` until its guard passes
     |                      ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `p` is held by the pattern binding `left` until its guard passes, so it cannot be moved here
+error[E2330]: `p` is held by the pattern binding `left` until its guard passes, so it cannot be moved here
    --> main.kg:332:43
     |
 332 |         Pair { left, right } if { let z = p; false } -> left.close() //~ ERROR `p` is held by the pattern binding `left` until its guard passes
     |                                           ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `p.right` is held by the pattern binding `right` until its guard passes, so it cannot be moved here
+error[E2330]: `p.right` is held by the pattern binding `right` until its guard passes, so it cannot be moved here
    --> main.kg:339:45
     |
 339 |         Pair { left, right } if { take(move p.right); false } -> left.close() //~ ERROR `p.right` is held by the pattern binding `right` until its guard passes
     |                                             ^^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2197]: `w.left` was moved; it cannot be used again
    --> main.kg:358:18
@@ -881,11 +893,12 @@ error[move-join-mismatch]: `o` is moved on some paths but not others
 493 |     eatWhole(o) //~ ERROR `o` is moved on some paths but not others
     |              ^
 
-error[move-while-borrowed]: `o` is held by the pattern binding `x` until its guard passes, so it cannot be moved here
+error[E2330]: `o` is held by the pattern binding `x` until its guard passes, so it cannot be moved here
    --> main.kg:498:18
     |
 498 |         x if chk(o) -> eatWhole(x) //~ ERROR `o` is held by the pattern binding `x` until its guard passes
     |                  ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2197]: `o` was moved; it cannot be used again
    --> main.kg:509:9
@@ -923,21 +936,24 @@ error[move-join-mismatch]: `s` is moved on some paths but not others
 566 |         other -> closeOpt(other.o) //~ ERROR `s` is moved on some paths but not others
     |         ^^^^^
 
-error[move-while-borrowed]: `a` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
+error[E2330]: `a` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
    --> main.kg:580:16
     |
 580 |         x if { a.push(9); g } -> x.len() //~ ERROR `a` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
     |                ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `o` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
+error[E2330]: `o` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
    --> main.kg:588:19
     |
 588 |         x if grow(&mut o) -> 1 //~ ERROR `o` is held by the pattern binding `x` until its guard passes, so it cannot be changed here
     |                   ^^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `t` is held by the pattern binding `z` until its guard passes, so it cannot be changed here
+error[E2330]: `t` is held by the pattern binding `z` until its guard passes, so it cannot be changed here
    --> main.kg:596:16
     |
 596 |         z if { t.o = None; true } -> closeOpt(z.o) //~ ERROR `t` is held by the pattern binding `z` until its guard passes, so it cannot be changed here
     |                ^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

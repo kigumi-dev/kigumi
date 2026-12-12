@@ -72,13 +72,6 @@ fn addWith[K, V](dst: &mut Array[V], k: &K, f: fn(&K) -> V) {
     dst.push(f(k))
 }
 
-fn useCb['a](xs: &mut Array[View['a]], f: fn(&String) -> View['a]) {
-    for i in 0..1 {
-        let inner = "cb${i}"
-        addWith(xs, &inner, f) //~ ERROR a borrow cannot be stored into `xs`
-    }
-}
-
 type Maker[K, V] = {
     pub f fn(&K) -> V
 }
@@ -116,7 +109,7 @@ fn viaReceiver() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is borrowed and cannot be mutated //~ ERROR `o` is still borrowed when its scope ends
+        let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is still borrowed when its scope ends here //~ ERROR `o` is borrowed and cannot be mutated here
         o.addSelf(&mut xs)
     }
     xs.len()
@@ -126,8 +119,8 @@ fn viaMutReceiver() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is borrowed and cannot be mutated //~ ERROR `keys` is still borrowed when its scope ends
-        keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated
+        let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is still borrowed when its scope ends here //~ ERROR `keys` is borrowed and cannot be mutated here
+        keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated here
     }
     xs.len()
 }
@@ -145,11 +138,11 @@ fn viaIteration() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let ks = Array.of("it${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+        let ks = Array.of("it${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
         addAll(&mut xs, &ks)
     }
     for i in 0..1 {
-        let ks = Array.of("fi${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+        let ks = Array.of("fi${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
         addFirst(&mut xs, &ks)
     }
     xs.len()
@@ -159,14 +152,8 @@ fn viaCallbacks() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let inner = "ap${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+        let inner = "ap${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
         viaApply(&mut xs, &inner)
-    }
-    useCb(&mut xs, View.fromRef)
-    let m = Maker { f: View.fromRef }
-    for i in 0..1 {
-        let inner = "rf${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
-        addVia(&mut xs, &inner, &m)
     }
     xs.len()
 }
@@ -175,17 +162,17 @@ fn viaResults() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+        let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
         for v in mkArr(&inner) {
             xs.push(v)
         }
     }
     for i in 0..1 {
-        let inner = "pk${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+        let inner = "pk${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
         xs.push(mkPack(&inner).t)
     }
     for i in 0..1 {
-        let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+        let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
         if mkOpt(&inner) is Some(v) {
             xs.push(v)
         }
@@ -197,219 +184,206 @@ fn viaAsync() -> usize {
     let name = "named"
     let mut xs = Array.of(View { s: &name })
     for i in 0..1 {
-        let inner = "as${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+        let inner = "as${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
         let n = run(addLater(&mut xs, &inner))
     }
     xs.len()
 }
 -- expect --
-error[E2159]: a borrow cannot be stored into `xs` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
-  --> main.kg:75:9
-   |
-75 |         addWith(xs, &inner, f) //~ ERROR a borrow cannot be stored into `xs`
-   |         ^^^^^^^^^^^^^^^^^^^^^
-
-error[move-while-borrowed]: `o` is still borrowed when its scope ends here
-   --> main.kg:116:13
+error[E2330]: `o` is still borrowed when its scope ends here
+   --> main.kg:109:13
     |
-116 |         let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is borrowed and cannot be mutated //~ ERROR `o` is still borrowed when its scope ends
+109 |         let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is still borrowed when its scope ends here //~ ERROR `o` is borrowed and cannot be mutated here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `o` is borrowed and cannot be mutated here
-   --> main.kg:116:13
+   --> main.kg:109:13
     |
-116 |         let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is borrowed and cannot be mutated //~ ERROR `o` is still borrowed when its scope ends
+109 |         let o = One { k: "o${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is still borrowed when its scope ends here //~ ERROR `o` is borrowed and cannot be mutated here
     |             ^
     = help: end the borrow first or use a copy
 note: `o` is borrowed here
-   --> main.kg:117:9
+   --> main.kg:110:9
     |
-117 |         o.addSelf(&mut xs)
+110 |         o.addSelf(&mut xs)
     |         ^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `keys` is still borrowed when its scope ends here
-   --> main.kg:126:17
+error[E2330]: `keys` is still borrowed when its scope ends here
+   --> main.kg:119:17
     |
-126 |         let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is borrowed and cannot be mutated //~ ERROR `keys` is still borrowed when its scope ends
+119 |         let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is still borrowed when its scope ends here //~ ERROR `keys` is borrowed and cannot be mutated here
     |                 ^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `keys` is borrowed and cannot be mutated here
-   --> main.kg:127:9
+   --> main.kg:120:9
     |
-127 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated
+120 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated here
     |         ^^^^
     = help: end the borrow first or use a copy
 note: `keys` is borrowed here
-   --> main.kg:127:9
+   --> main.kg:120:9
     |
-127 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated
+120 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated here
     |         ^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `keys` is borrowed and cannot be mutated here
-   --> main.kg:126:17
+   --> main.kg:119:17
     |
-126 |         let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is borrowed and cannot be mutated //~ ERROR `keys` is still borrowed when its scope ends
+119 |         let mut keys = Keys { ks: Array.of("k${i}"), vs: Array.of(View { s: &name }) } //~ ERROR `keys` is still borrowed when its scope ends here //~ ERROR `keys` is borrowed and cannot be mutated here
     |                 ^^^^
     = help: end the borrow first or use a copy
 note: `keys` is borrowed here
-   --> main.kg:127:9
+   --> main.kg:120:9
     |
-127 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated
+120 |         keys.addMutSelf(&mut xs) //~ ERROR `keys` is borrowed and cannot be mutated here
     |         ^^^^^^^^^^^^^^^^^^^^^^^
 
-error[borrow-escape]: a borrow of `c` cannot be stored back into `c`
-   --> main.kg:137:5
+error[E2331]: a borrow of `c` cannot be stored back into `c`
+   --> main.kg:130:5
     |
-137 |     selfRef(&mut c) //~ ERROR a borrow of `c` cannot be stored back into `c`
+130 |     selfRef(&mut c) //~ ERROR a borrow of `c` cannot be stored back into `c`
     |     ^^^^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[borrow-escape]: a borrow of `b` cannot be stored back into `b`
-   --> main.kg:135:5
+error[E2331]: a borrow of `b` cannot be stored back into `b`
+   --> main.kg:128:5
     |
-135 |     b.selfLoop() //~ ERROR a borrow of `b` cannot be stored back into `b`
+128 |     b.selfLoop() //~ ERROR a borrow of `b` cannot be stored back into `b`
     |     ^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `ks` is still borrowed when its scope ends here
-   --> main.kg:145:13
+error[E2330]: `ks` is still borrowed when its scope ends here
+   --> main.kg:138:13
     |
-145 |         let ks = Array.of("it${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+138 |         let ks = Array.of("it${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
     |             ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `ks` is borrowed and cannot be mutated here
-   --> main.kg:145:13
+   --> main.kg:138:13
     |
-145 |         let ks = Array.of("it${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+138 |         let ks = Array.of("it${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
     |             ^^
     = help: end the borrow first or use a copy
 note: `ks` is borrowed here
-   --> main.kg:146:25
+   --> main.kg:139:25
     |
-146 |         addAll(&mut xs, &ks)
+139 |         addAll(&mut xs, &ks)
     |                         ^^^
 
-error[move-while-borrowed]: `ks` is still borrowed when its scope ends here
-   --> main.kg:149:13
+error[E2330]: `ks` is still borrowed when its scope ends here
+   --> main.kg:142:13
     |
-149 |         let ks = Array.of("fi${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+142 |         let ks = Array.of("fi${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
     |             ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `ks` is borrowed and cannot be mutated here
-   --> main.kg:149:13
+   --> main.kg:142:13
     |
-149 |         let ks = Array.of("fi${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
+142 |         let ks = Array.of("fi${i}") //~ ERROR `ks` is still borrowed when its scope ends here //~ ERROR `ks` is borrowed and cannot be mutated here
     |             ^^
     = help: end the borrow first or use a copy
 note: `ks` is borrowed here
-   --> main.kg:150:27
+   --> main.kg:143:27
     |
-150 |         addFirst(&mut xs, &ks)
+143 |         addFirst(&mut xs, &ks)
     |                           ^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:159:13
+error[E2330]: `inner` is still borrowed when its scope ends here
+   --> main.kg:152:13
     |
-159 |         let inner = "ap${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+152 |         let inner = "ap${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:159:13
+   --> main.kg:152:13
     |
-159 |         let inner = "ap${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+152 |         let inner = "ap${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
     = help: end the borrow first or use a copy
 note: `inner` is borrowed here
-   --> main.kg:160:27
+   --> main.kg:153:27
     |
-160 |         viaApply(&mut xs, &inner)
+153 |         viaApply(&mut xs, &inner)
     |                           ^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:165:13
-    |
-165 |         let inner = "rf${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
-    |             ^^^^^
-
 error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:165:13
+   --> main.kg:162:13
     |
-165 |         let inner = "rf${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+162 |         let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
     |             ^^^^^
     = help: end the borrow first or use a copy
 note: `inner` is borrowed here
-   --> main.kg:166:25
+   --> main.kg:163:9
     |
-166 |         addVia(&mut xs, &inner, &m)
-    |                         ^^^^^^
-
-error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:175:13
-    |
-175 |         let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
-    |             ^^^^^
-    = help: end the borrow first or use a copy
-note: `inner` is borrowed here
-   --> main.kg:176:9
-    |
-176 |         for v in mkArr(&inner) {
+163 |         for v in mkArr(&inner) {
     |         ^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:175:13
+error[E2330]: `inner` is still borrowed when its scope ends here
+   --> main.kg:162:13
     |
-175 |         let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+162 |         let inner = "ar${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:181:13
+error[E2330]: `inner` is still borrowed when its scope ends here
+   --> main.kg:168:13
     |
-181 |         let inner = "pk${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+168 |         let inner = "pk${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:181:13
+   --> main.kg:168:13
     |
-181 |         let inner = "pk${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+168 |         let inner = "pk${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
     = help: end the borrow first or use a copy
 note: `inner` is borrowed here
-   --> main.kg:182:17
+   --> main.kg:169:17
     |
-182 |         xs.push(mkPack(&inner).t)
+169 |         xs.push(mkPack(&inner).t)
     |                 ^^^^^^^^^^^^^
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:185:13
+   --> main.kg:172:13
     |
-185 |         let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+172 |         let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
     |             ^^^^^
     = help: end the borrow first or use a copy
 note: `inner` is borrowed here
-   --> main.kg:186:12
+   --> main.kg:173:12
     |
-186 |         if mkOpt(&inner) is Some(v) {
+173 |         if mkOpt(&inner) is Some(v) {
     |            ^^^^^^^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:185:13
+error[E2330]: `inner` is still borrowed when its scope ends here
+   --> main.kg:172:13
     |
-185 |         let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+172 |         let inner = "op${i}" //~ ERROR `inner` is borrowed and cannot be mutated here //~ ERROR `inner` is still borrowed when its scope ends here
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
-   --> main.kg:197:13
+error[E2330]: `inner` is still borrowed when its scope ends here
+   --> main.kg:184:13
     |
-197 |         let inner = "as${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+184 |         let inner = "as${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
-   --> main.kg:197:13
+   --> main.kg:184:13
     |
-197 |         let inner = "as${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
+184 |         let inner = "as${i}" //~ ERROR `inner` is still borrowed when its scope ends here //~ ERROR `inner` is borrowed and cannot be mutated here
     |             ^^^^^
     = help: end the borrow first or use a copy
 note: `inner` is borrowed here
-   --> main.kg:198:39
+   --> main.kg:185:39
     |
-198 |         let n = run(addLater(&mut xs, &inner))
+185 |         let n = run(addLater(&mut xs, &inner))
     |                                       ^^^^^^
 

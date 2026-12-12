@@ -58,6 +58,7 @@ const (
 	KConst
 	// KRtType is the compiler's handle on an interned runtime type: immortal, so never counted.
 	KRtType
+	typeKindCount
 )
 
 // Effects shares bit positions with syntax.Mod* so Effects(mods) converts.
@@ -97,8 +98,8 @@ type typeNode struct {
 }
 
 type typeProps struct {
-	copy, eq, hash, ord, send, sync, repr, agg, inside int8
-	hasVar                                             bool
+	copy, eq, hash, ord, send, sync, repr, agg, inside, borrow int8
+	hasVar                                                     bool
 }
 
 // TypeTable hash-conses typeNodes so structurally equal types share one id

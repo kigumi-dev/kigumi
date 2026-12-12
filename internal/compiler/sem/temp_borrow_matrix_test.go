@@ -94,7 +94,7 @@ var matrixArg = matrixCase{"arg", "look(W)"}
 var matrixArms = map[string]bool{"ifThen": true, "ifElse": true, "match": true, "ifLet": true, "nested": true}
 
 // matrixTempCodes are the refusals of a borrow kept past the value it names.
-var matrixTempCodes = regexp.MustCompile(`error\[(E2234|E2235|E2295|E2296|borrow-escape)\]`)
+var matrixTempCodes = regexp.MustCompile(`error\[(E2234|E2235|E2295|E2296|E2331)\]`)
 
 // matrixKeepGaps are controls the base compiler already refuses with E1040: a `match` of borrows handed to a
 // lifetime-tied parameter is not traced to its owners.

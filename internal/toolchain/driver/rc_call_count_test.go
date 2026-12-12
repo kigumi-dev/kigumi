@@ -27,21 +27,21 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1337,
-	"rt_retain":        47300,
-	"rt_release":       155404,
-	"rt_release_outer": 123791,
-	"rt_drop":          122623,
-	"rt_cell_init":     14091,
-	"rt_cell_take":     5187,
-	"rt_setfield_swap": 1626,
+	"fixtures":         1332,
+	"rt_retain":        47184,
+	"rt_release":       155080,
+	"rt_release_outer": 122651,
+	"rt_drop":          122570,
+	"rt_cell_init":     13993,
+	"rt_cell_take":     5117,
+	"rt_setfield_swap": 1610,
 	"rt_setindex_swap": 2091,
 }
 
 // The same call sites over the fixtures that existed before the retain / release elimination, re-measured when a
 // representation change (direct Option / Result) moved them; the totals for those fixtures must stay at or below these.
 var baselineRCCalls = map[string]int{
-	"fixtures":         526,
+	"fixtures":         524,
 	"rt_retain":        5267,
 	"rt_release":       51119,
 	"rt_release_outer": 12954,
@@ -73,6 +73,7 @@ var addedAfterBaseline = map[string]bool{
 	"fixed_array_unwind_iter.txtar":                 true,
 	"record_spread_overrides.txtar":                 true,
 	"tui_app_node_shapes.txtar":                     true,
+	"generic_owned_values.txtar":                    true,
 	"bytes_clone_shared.txtar":                      true,
 	"bytes_shared_callers.txtar":                    true,
 	"secret_buffer_owned.txtar":                     true,
@@ -286,7 +287,6 @@ var addedAfterBaseline = map[string]bool{
 	"static_record_constant.txtar":                  true,
 	"main_void_result_err.txtar":                    true,
 	"value_call_lent_drop.txtar":                    true,
-	"generic_fn_value_tie_ok.txtar":                 true,
 	"map_derived_key_move.txtar":                    true,
 	"direct_counted_unwind_sync_three.txtar":        true,
 	"direct_counted_unwind_named_async.txtar":       true,
@@ -327,7 +327,6 @@ var addedAfterBaseline = map[string]bool{
 	"ref_scrutinee_is.txtar":                        true,
 	"defined_type_ref_join.txtar":                   true,
 	"reborrow_copy_read.txtar":                      true,
-	"recv_snapshot_lent_ref.txtar":                  true,
 	"noalloc_overwrite_drop.txtar":                  true,
 	"noalloc_move_self_paths.txtar":                 true,
 	"noalloc_move_self_conditional.txtar":           true,
@@ -638,9 +637,7 @@ var addedAfterBaseline = map[string]bool{
 	"erased_fn_dead_write.txtar":                    true,
 	"erased_lent_beside_ok.txtar":                   true,
 	"borrow_store_holder_chain.txtar":               true,
-	"fn_value_tie_future_ok.txtar":                  true,
 	"recv_store_reset_ok.txtar":                     true,
-	"fn_value_tie_part_ok.txtar":                    true,
 	"async_value_mut_ref_ok.txtar":                  true,
 	"future_local_reassign_ok.txtar":                true,
 	"async_value_lent_ok.txtar":                     true,

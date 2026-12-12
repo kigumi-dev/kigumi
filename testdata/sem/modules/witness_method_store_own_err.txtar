@@ -80,17 +80,19 @@ error[E2160]: a borrow cannot be stored into `T`: the checker does not track whe
 34 |     t.take(&k) //~ ERROR cannot be stored
    |     ^^^^^^^^^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:38:5
    |
 38 |     t.take(&k) //~ ERROR cannot be stored //~ ERROR cannot be returned
    |     ^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`): a type parameter never holds a borrow, so it cannot carry this one out
 
-error[move-while-borrowed]: `k` is still borrowed when its scope ends here
+error[E2330]: `k` is still borrowed when its scope ends here
   --> main.kg:37:32
    |
 37 | fn returned[T: Take](mut t: T, k: String) -> T { //~ ERROR `k` is still borrowed when its scope ends here
    |                                ^^^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2160]: a borrow cannot be stored into `T`: the checker does not track where its contents borrow from; it follows writes only into an array, fixed array, map, record or variant held in a local, a `&mut` parameter, or a reference bound once to one of those, so write through that local or store a value it can own
   --> main.kg:38:5

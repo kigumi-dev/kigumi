@@ -77,11 +77,12 @@ note: `v` is borrowed here
 30 |     let fut = h(&mut v)
    |                 ^^^^^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
   --> main.kg:40:21
    |
 40 |     let n = consume(v) //~ ERROR `v` is borrowed and cannot be moved
    |                     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is exclusively borrowed and cannot be used here
   --> main.kg:49:5

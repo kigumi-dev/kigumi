@@ -23,9 +23,10 @@ fn outlives() -> usize {
 
 let n = outlives()
 -- expect --
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
   --> main.kg:15:13
    |
 15 |         let inner = bytes()
    |             ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

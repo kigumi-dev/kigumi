@@ -567,16 +567,6 @@
       ]
     },
     {
-      "id": "mir/array_literal_borrow_err",
-      "kind": "mir",
-      "group": "codegen",
-      "stage": "mir",
-      "path": "testdata/mir/codegen/array_literal_borrow_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
       "id": "mir/array_literal_inline",
       "kind": "mir",
       "group": "codegen",
@@ -642,16 +632,6 @@
       "group": "borrow",
       "stage": "mir",
       "path": "testdata/mir/borrow/borrow_field_move.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/borrow_generic_slot_err",
-      "kind": "mir",
-      "group": "borrow",
-      "stage": "mir",
-      "path": "testdata/mir/borrow/borrow_generic_slot_err.txtar",
       "mode": [
         "build"
       ]
@@ -917,16 +897,6 @@
       ]
     },
     {
-      "id": "mir/fn_value_keep_async_err",
-      "kind": "mir",
-      "group": "codegen",
-      "stage": "mir",
-      "path": "testdata/mir/codegen/fn_value_keep_async_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
       "id": "mir/fn_value_keep_bound_err",
       "kind": "mir",
       "group": "codegen",
@@ -1137,56 +1107,6 @@
       ]
     },
     {
-      "id": "mir/lifetime_generic_call_tracked",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_generic_call_tracked.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/lifetime_generic_call_untracked_err",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_generic_call_untracked_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/lifetime_generic_multi_param_ambiguous_err",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_generic_multi_param_ambiguous_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/lifetime_generic_multi_param_mismatch_err",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_generic_multi_param_mismatch_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/lifetime_generic_multi_param_tracked",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_generic_multi_param_tracked.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
       "id": "mir/lifetime_multi_param_ambiguous_err",
       "kind": "mir",
       "group": "lifetime",
@@ -1217,31 +1137,11 @@
       ]
     },
     {
-      "id": "mir/lifetime_param_receiver_escape_err",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_param_receiver_escape_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
       "id": "mir/lifetime_param_receiver_record_escape_err",
       "kind": "mir",
       "group": "lifetime",
       "stage": "mir",
       "path": "testdata/mir/lifetime/lifetime_param_receiver_record_escape_err.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/lifetime_receiver_escape_err",
-      "kind": "mir",
-      "group": "lifetime",
-      "stage": "mir",
-      "path": "testdata/mir/lifetime/lifetime_receiver_escape_err.txtar",
       "mode": [
         "build"
       ]
@@ -1532,16 +1432,6 @@
       "group": "borrow",
       "stage": "mir",
       "path": "testdata/mir/borrow/reborrow_conflict.txtar",
-      "mode": [
-        "build"
-      ]
-    },
-    {
-      "id": "mir/reborrow_generic_escape",
-      "kind": "mir",
-      "group": "borrow",
-      "stage": "mir",
-      "path": "testdata/mir/borrow/reborrow_generic_escape.txtar",
       "mode": [
         "build"
       ]
@@ -11718,28 +11608,6 @@
       ]
     },
     {
-      "id": "run/fn_value_tie_future_ok",
-      "kind": "run",
-      "group": "language",
-      "stage": "run",
-      "path": "testdata/run/language/fn_value_tie_future_ok.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/fn_value_tie_part_ok",
-      "kind": "run",
-      "group": "language",
-      "stage": "run",
-      "path": "testdata/run/language/fn_value_tie_part_ok.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
       "id": "run/fn_value_witness_generic",
       "kind": "run",
       "group": "language",
@@ -12147,22 +12015,22 @@
       ]
     },
     {
-      "id": "run/generic_fn_value_tie_ok",
+      "id": "run/generic_move_self_builder",
       "kind": "run",
       "group": "language",
       "stage": "run",
-      "path": "testdata/run/language/generic_fn_value_tie_ok.txtar",
+      "path": "testdata/run/language/generic_move_self_builder.txtar",
       "mode": [
         "vm",
         "native"
       ]
     },
     {
-      "id": "run/generic_move_self_builder",
+      "id": "run/generic_owned_values",
       "kind": "run",
       "group": "language",
       "stage": "run",
-      "path": "testdata/run/language/generic_move_self_builder.txtar",
+      "path": "testdata/run/language/generic_owned_values.txtar",
       "mode": [
         "vm",
         "native"
@@ -13595,28 +13463,6 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/lifetime_generic_call.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/lifetime_generic_multi_param_return",
-      "kind": "run",
-      "group": "ownership",
-      "stage": "run",
-      "path": "testdata/run/ownership/lifetime_generic_multi_param_return.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/lifetime_generic_passthrough",
-      "kind": "run",
-      "group": "ownership",
-      "stage": "run",
-      "path": "testdata/run/ownership/lifetime_generic_passthrough.txtar",
       "mode": [
         "vm",
         "native"
@@ -15557,17 +15403,6 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/recv_move_self_mut.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/recv_snapshot_lent_ref",
-      "kind": "run",
-      "group": "ownership",
-      "stage": "run",
-      "path": "testdata/run/ownership/recv_snapshot_lent_ref.txtar",
       "mode": [
         "vm",
         "native"
@@ -20124,6 +19959,16 @@
       ]
     },
     {
+      "id": "sem/borrow_type_param_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_type_param_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/borrow_wrapper_call_result_err",
       "kind": "sem",
       "group": "ownership",
@@ -20439,6 +20284,16 @@
       "group": "ffi",
       "stage": "check",
       "path": "testdata/sem/ffi/callback_registry_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/callback_result_tie_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/callback_result_tie_err.txtar",
       "mode": [
         "check"
       ]
@@ -23844,16 +23699,6 @@
       ]
     },
     {
-      "id": "sem/fn_value_tie_part_err",
-      "kind": "sem",
-      "group": "types",
-      "stage": "planned",
-      "path": "testdata/sem/types/fn_value_tie_part_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/for_borrow_move_err",
       "kind": "sem",
       "group": "ownership",
@@ -24009,16 +23854,6 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/generic_callable_mut_escape.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/generic_fn_value_tie_err",
-      "kind": "sem",
-      "group": "types",
-      "stage": "planned",
-      "path": "testdata/sem/types/generic_fn_value_tie_err.txtar",
       "mode": [
         "check"
       ]
@@ -25259,6 +25094,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/named_args_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/named_borrow_generic_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/named_borrow_generic_err.txtar",
       "mode": [
         "check"
       ]

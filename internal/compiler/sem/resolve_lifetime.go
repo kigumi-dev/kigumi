@@ -17,14 +17,14 @@ func (r *Result) resolveRefType(f FileID, scope ScopeID, n syntax.NodeID, ref sy
 	case pos == posReturn.wrap() && r.retRefs != nil:
 		r.retRefs.note(n, lt)
 	case pos != base && base != posReturn:
-		r.wrappedArgs.borrowErrs++
+		r.borrowArgs.borrowErrs++
 		r.errAt(f, n, cBorrowPosition, typePosNames[base])
 	case pos == posField && lt == 0:
 		r.errAt(f, n, cLifetimeFieldAnnot)
 	case base == posReturn && lt == 0:
 		r.errAt(f, n, cLifetimeReturnAnnot)
 	case pos != posField && base != posReturn:
-		r.wrappedArgs.borrowErrs++
+		r.borrowArgs.borrowErrs++
 		r.errAt(f, n, cBorrowPosition, typePosNames[pos])
 	}
 	elem := r.resolveType(f, scope, ref.Pointee().ID(), posTypeArg)

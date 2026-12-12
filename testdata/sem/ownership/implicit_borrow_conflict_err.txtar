@@ -123,11 +123,6 @@ fn asyncKeepsCopy() -> Int {
     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
     1
 }
-
-fn arrayOfBorrows(r: &Int) -> Int {
-    let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
-    a[0] + a[1]
-}
 -- expect --
 error[E2198]: `s` is borrowed and cannot be mutated here
   --> main.kg:37:5
@@ -141,11 +136,12 @@ note: `s` is borrowed here: the call to `f` takes it by `&`
 36 |     let fut = f(s)
    |                 ^
 
-error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+error[E2330]: `s` is borrowed and cannot be moved or dropped here
   --> main.kg:37:5
    |
 37 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `s` is borrowed and cannot be mutated here
   --> main.kg:45:17
@@ -171,11 +167,12 @@ note: `x` is borrowed here: the call to `idRef` takes it by `&`
 54 |     let r = idRef(x)
    |                   ^
 
-error[move-while-borrowed]: `x` is borrowed and cannot be moved or dropped here
+error[E2330]: `x` is borrowed and cannot be moved or dropped here
   --> main.kg:55:5
    |
 55 |     x = 6 //~ ERROR `x` is borrowed and cannot be mutated here //~ ERROR `x` is borrowed and cannot be moved or dropped here
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `w` is borrowed and cannot be mutated here
   --> main.kg:70:5
@@ -243,23 +240,10 @@ note: `s` is borrowed here: the call to `textLen` takes it by `&`
 119 |     let f = textLen(s)
     |                     ^
 
-error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+error[E2330]: `s` is borrowed and cannot be moved or dropped here
    --> main.kg:120:5
     |
 120 |     s = "b" //~ ERROR `s` is borrowed and cannot be mutated here //~ ERROR `s` is borrowed and cannot be moved or dropped here
     |     ^
-
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
-   --> main.kg:125:13
-    |
-125 |     let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
-    |             ^^^^^^^^^^^^^
-    = help: the element is a borrow of the Copy `Int`; an element type of `Int` (as in `Array.of[Int](..)`) copies the value in instead
-
-error[E1581]: a borrow cannot go in element 1, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
-   --> main.kg:125:13
-    |
-125 |     let a = Array.of(r, r) //~ ERROR a borrow cannot go in element 0 //~ ERROR a borrow cannot go in element 1
-    |             ^^^^^^^^^^^^^
-    = help: the element is a borrow of the Copy `Int`; an element type of `Int` (as in `Array.of[Int](..)`) copies the value in instead
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

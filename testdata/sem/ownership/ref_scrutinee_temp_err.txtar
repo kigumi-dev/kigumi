@@ -88,11 +88,12 @@ note: `s` is borrowed here
 20 |     if pickSh(&s) is Boxy(b) {
    |                           ^
 
-error[move-while-borrowed]: `s` is borrowed and cannot be moved or dropped here
+error[E2330]: `s` is borrowed and cannot be moved or dropped here
   --> main.kg:21:9
    |
 21 |         s = Sh.Nil //~ ERROR `s` is borrowed and cannot be moved or dropped here //~ ERROR `s` is borrowed and cannot be mutated here
    |         ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `h` is borrowed and cannot be mutated here
   --> main.kg:29:9
@@ -130,9 +131,10 @@ error[E2235]: `b` keeps a borrow of a temporary that the right side of `&&` crea
 51 |     c && (c && (&mkSh("x") is Boxy(b) && true)) && { b.tag == "x" } //~ ERROR `b` keeps a borrow of a temporary that the right side of `&&` creates
    |                                    ^
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:59:31
    |
 59 |     let r = mkSh("o") is Boxy(b) && { v.s = &b.tag; true } //~ ERROR `b` is still borrowed when its scope ends here
    |                               ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

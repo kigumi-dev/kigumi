@@ -14,6 +14,9 @@ func (c *borrowCheck) unknownResultBorrows(in midir.Inst) []*borrowInfo {
 	if sig == 0 {
 		return nil
 	}
+	if !c.resultMayCarryLifetime(tt.Node(sig).Elem) && !c.holdsDeferred(tt.Node(sig).Elem) {
+		return nil
+	}
 	var out []*borrowInfo
 	for i, t := range tt.Node(sig).Args {
 		if tt.Kind(t) != sem.KRef || i+1 >= len(in.Args) {

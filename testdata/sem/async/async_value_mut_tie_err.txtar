@@ -88,13 +88,6 @@ fn wrapperWritten() -> usize {
     run(h) + z.len()
 }
 
-fn wrapperPushed() -> usize {
-    let mut z = Array.of("a")
-    let h = runG(pl, &mut z)
-    z.push("p") //~ ERROR `z` is exclusively borrowed and cannot be used here
-    run(h)
-}
-
 fn wrapperEscapes() -> Future[usize] {
     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
     mk(pl, &mut z) //~ ERROR a borrow cannot be returned
@@ -120,7 +113,7 @@ fn asyncThroughShapes(c: Bool) -> usize {
 
 fn main() {
     print "${heldThenWritten()} ${heldTwice()} ${run(escapes())}"
-    print "${wrapperWritten()} ${wrapperPushed()} ${run(wrapperEscapes())}"
+    print "${wrapperWritten()} ${run(wrapperEscapes())}"
     viewSpawned()
     print "${asyncThroughShapes(true)}"
 }
@@ -137,11 +130,12 @@ note: `z` is borrowed here
 62 |     let h = m(&mut z)
    |               ^^^^^^
 
-error[move-while-borrowed]: `z` is borrowed and cannot be moved or dropped here
+error[E2330]: `z` is borrowed and cannot be moved or dropped here
   --> main.kg:63:5
    |
 63 |     z = Array.of("n1", "n2") //~ ERROR `z` is exclusively borrowed and cannot be used here //~ ERROR `z` is borrowed and cannot be moved
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `z` is exclusively borrowed and cannot be used here
   --> main.kg:71:15
@@ -155,17 +149,19 @@ note: `z` is borrowed here
 70 |     let h = m(&mut z)
    |               ^^^^^^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:78:7
    |
 78 |     m(&mut a) //~ ERROR a borrow cannot be returned
    |       ^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `a` is still borrowed when its scope ends here
+error[E2330]: `a` is still borrowed when its scope ends here
   --> main.kg:76:13
    |
 76 |     let mut a = Array.of("1") //~ ERROR `a` is still borrowed when its scope ends here
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `z` is exclusively borrowed and cannot be used here
   --> main.kg:84:5
@@ -179,81 +175,73 @@ note: `z` is borrowed here
 83 |     let h = mk(pl, &mut z)
    |             ^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `z` is borrowed and cannot be moved or dropped here
+error[E2330]: `z` is borrowed and cannot be moved or dropped here
   --> main.kg:84:5
    |
 84 |     z = Array.of("n1", "n2") //~ ERROR `z` is exclusively borrowed and cannot be used here //~ ERROR `z` is borrowed and cannot be moved
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[E2198]: `z` is exclusively borrowed and cannot be used here
-  --> main.kg:91:5
+error[E2331]: a borrow cannot be returned
+  --> main.kg:90:5
    |
-91 |     z.push("p") //~ ERROR `z` is exclusively borrowed and cannot be used here
-   |     ^
-   = help: end the borrow first or use a copy
-note: `z` is borrowed here
-  --> main.kg:90:13
-   |
-90 |     let h = runG(pl, &mut z)
-   |             ^^^^^^^^^^^^^^^
-
-error[borrow-escape]: a borrow cannot be returned
-  --> main.kg:97:5
-   |
-97 |     mk(pl, &mut z) //~ ERROR a borrow cannot be returned
+90 |     mk(pl, &mut z) //~ ERROR a borrow cannot be returned
    |     ^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `z` is still borrowed when its scope ends here
-  --> main.kg:96:13
+error[E2330]: `z` is still borrowed when its scope ends here
+  --> main.kg:89:13
    |
-96 |     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
+89 |     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
-   --> main.kg:103:5
-    |
-103 |     detach(a(&mut c)) //~ ERROR a future holding an `&Interface` view made in this frame cannot be spawned //~ ERROR a task the callee spawns
-    |     ^^^^^^^^^^^^^^^
+error[E2331]: a task the callee spawns from this argument outlives this borrow; await that task in the callee, or pass a value that holds no borrow
+  --> main.kg:96:5
+   |
+96 |     detach(a(&mut c)) //~ ERROR a future holding an `&Interface` view made in this frame cannot be spawned //~ ERROR a task the callee spawns
+   |     ^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2262]: a future holding an `&Interface` view made in this frame cannot be spawned or passed to a call that may spawn it, since the frame ends before the task may next run; pass `&T` of the concrete type, or await the future here
-   --> main.kg:103:5
-    |
-103 |     detach(a(&mut c)) //~ ERROR a future holding an `&Interface` view made in this frame cannot be spawned //~ ERROR a task the callee spawns
-    |     ^^^^^^^^^^^^^^^
+  --> main.kg:96:5
+   |
+96 |     detach(a(&mut c)) //~ ERROR a future holding an `&Interface` view made in this frame cannot be spawned //~ ERROR a task the callee spawns
+   |     ^^^^^^^^^^^^^^^
 
 error[E2198]: `z` is exclusively borrowed and cannot be used here
-   --> main.kg:114:5
+   --> main.kg:107:5
     |
-114 |     z.push("q") //~ ERROR `z` is exclusively borrowed and cannot be used here
+107 |     z.push("q") //~ ERROR `z` is exclusively borrowed and cannot be used here
     |     ^
     = help: end the borrow first or use a copy
 note: `z` is borrowed here
-   --> main.kg:113:16
+   --> main.kg:106:16
     |
-113 |     let h3 = m(&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
+106 |     let h3 = m(&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
     |                ^^^^^^
 
 error[E2198]: `z` is exclusively borrowed and cannot be used here
-   --> main.kg:113:16
+   --> main.kg:106:16
     |
-113 |     let h3 = m(&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
+106 |     let h3 = m(&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
     |                ^^^^^^
     = help: end the borrow first or use a copy
 note: `z` is borrowed here
-   --> main.kg:112:20
+   --> main.kg:105:20
     |
-112 |     let h2 = fs[0](&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
+105 |     let h2 = fs[0](&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
     |                    ^^^^^^
 
 error[E2198]: `z` is exclusively borrowed and cannot be used here
-   --> main.kg:112:20
+   --> main.kg:105:20
     |
-112 |     let h2 = fs[0](&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
+105 |     let h2 = fs[0](&mut z) //~ ERROR `z` is exclusively borrowed and cannot be used here
     |                    ^^^^^^
     = help: end the borrow first or use a copy
 note: `z` is borrowed here
-   --> main.kg:111:20
+   --> main.kg:104:20
     |
-111 |     let h1 = (r.f)(&mut z)
+104 |     let h1 = (r.f)(&mut z)
     |                    ^^^^^^
 

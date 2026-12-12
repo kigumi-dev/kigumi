@@ -60,6 +60,9 @@ func (c *checker) checkConstraints() {
 			if c.deferThread(cc, arg, con) {
 				continue
 			}
+			if con.Kind == CIface {
+				c.noteWitnessSites(cc.node, arg, con.Type)
+			}
 			if why := c.unsatisfied(arg, con); why != "" {
 				c.errAt(cc.node, cConstraintUnsatisfied, c.typeArgLabel(arg), c.constraintText(con), why)
 				if con.Kind == CIface {

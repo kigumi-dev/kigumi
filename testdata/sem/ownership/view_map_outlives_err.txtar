@@ -52,11 +52,12 @@ fn fine() -> usize {
 
 let n = dies() + fine()
 -- expect --
-error[move-while-borrowed]: `buf` is still borrowed when its scope ends here
+error[E2330]: `buf` is still borrowed when its scope ends here
   --> main.kg:15:13
    |
 15 |         let buf = bytes()
    |             ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `buf` is borrowed and cannot be mutated here
   --> main.kg:26:5
@@ -70,23 +71,26 @@ note: `buf` is borrowed here
 24 |     m.set("x", View { data: &buf, off: 0 })
    |                             ^^^^
 
-error[move-while-borrowed]: `buf` is borrowed and cannot be moved or dropped here
+error[E2330]: `buf` is borrowed and cannot be moved or dropped here
   --> main.kg:26:5
    |
 26 |     buf = bytes()
    |     ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:32:40
    |
 32 |     let mut m: Map[String, View['a]] = map.empty()
    |                                        ^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `local` is still borrowed when its scope ends here
+error[E2330]: `local` is still borrowed when its scope ends here
   --> main.kg:31:9
    |
 31 |     let local = bytes()
    |         ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2159]: a borrow cannot be stored into `m` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
   --> main.kg:40:5

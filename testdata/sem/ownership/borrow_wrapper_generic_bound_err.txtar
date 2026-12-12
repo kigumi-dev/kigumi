@@ -8,6 +8,7 @@ type Item = {
 }
 
 fn take[T](x: T) -> Int {
+    let kept = x
     1
 }
 
@@ -19,14 +20,14 @@ fn f() -> Int {
     let it = Item { key: 5, name: "n" }
     let o = Some(&it)
     if o is Some(a) {
-        return take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+        return take(a) //~ ERROR type parameter `T` of `take` cannot be
     }
     0
 }
 
 fn g(o: Option[&Item]) -> Int {
     if o is Some(a) {
-        return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+        return take(a) + take(a) //~ ERROR type parameter `T` of `take` cannot be //~ ERROR type parameter `T` of `take` cannot be
     }
     0
 }
@@ -34,37 +35,48 @@ fn g(o: Option[&Item]) -> Int {
 fn h() -> Int {
     let xs = Array.of(Item { key: 5, name: "n" })
     let a = first(&xs)
-    take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+    take(a) //~ ERROR type parameter `T` of `take` cannot be
 }
 
 fn ok() -> Int {
     let xs = Array.of(Item { key: 5, name: "n" })
-    take(first(&xs))
+    take(first(&xs)) //~ ERROR type parameter `T` of `take` cannot be
 }
 
 fn main() {}
 -- expect --
-error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
-  --> main.kg:19:16
+error[E2328]: type parameter `T` of `take` cannot be `&Item`: it holds an anonymous borrow, and a type parameter never does
+  --> main.kg:20:16
    |
-19 |         return take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+20 |         return take(a) //~ ERROR type parameter `T` of `take` cannot be
    |                ^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
-  --> main.kg:26:26
+error[E2328]: type parameter `T` of `take` cannot be `&Item`: it holds an anonymous borrow, and a type parameter never does
+  --> main.kg:27:16
    |
-26 |         return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+27 |         return take(a) + take(a) //~ ERROR type parameter `T` of `take` cannot be //~ ERROR type parameter `T` of `take` cannot be
+   |                ^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2328]: type parameter `T` of `take` cannot be `&Item`: it holds an anonymous borrow, and a type parameter never does
+  --> main.kg:27:26
+   |
+27 |         return take(a) + take(a) //~ ERROR type parameter `T` of `take` cannot be //~ ERROR type parameter `T` of `take` cannot be
    |                          ^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
-  --> main.kg:26:16
+error[E2328]: type parameter `T` of `take` cannot be `&Item`: it holds an anonymous borrow, and a type parameter never does
+  --> main.kg:35:5
    |
-26 |         return take(a) + take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
-   |                ^^^^^^
-
-error[E1532]: a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that way is dropped by the callee, and this borrow has no count to give; declare the parameter `&T`, or pass a value the callee can own
-  --> main.kg:34:5
-   |
-34 |     take(a) //~ ERROR a borrow cannot go to `x`, a parameter of `take` declared `T`: a parameter declared that w
+35 |     take(a) //~ ERROR type parameter `T` of `take` cannot be
    |     ^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2328]: type parameter `T` of `take` cannot be `&Item`: it holds an anonymous borrow, and a type parameter never does
+  --> main.kg:40:5
+   |
+40 |     take(first(&xs)) //~ ERROR type parameter `T` of `take` cannot be
+   |     ^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 

@@ -23,17 +23,17 @@ fn list(xs: Array[Option[&Item]]) {} //~ ERROR borrow types cannot appear in typ
 fn nested(xs: Option[Array[&Item]]) {} //~ ERROR borrow types cannot appear in type arguments
 
 fn intoRecord(x: &Item) -> Int {
-    let s = Slot { v: Some(x) } //~ ERROR `&Item?` carries a borrow and cannot be stored in `Slot`
+    let s = Slot { v: Some(x) } //~ ERROR type parameter `T` of `Slot` cannot be
     0
 }
 
 fn intoPayload(x: &Item) -> Int {
-    let l = Wrap((x, 1)) //~ ERROR `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+    let l = Wrap((x, 1)) //~ ERROR type parameter `T` of `Loose` cannot be
     0
 }
 
 fn intoArray(x: &Item) -> usize {
-    let a = Array.of(Some(x)) //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+    let a = Array.of(Some(x)) //~ ERROR type parameter `T` of `Array` cannot be
     a.len()
 }
 
@@ -116,26 +116,26 @@ error[E220]: borrow types cannot appear in type arguments
    |                            ^^^^^
    = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 
-error[E1020]: `&Item?` carries a borrow and cannot be stored in `Slot`
+error[E2328]: type parameter `T` of `Slot` cannot be `&Item?`: it holds an anonymous borrow, and a type parameter never does
   --> main/main.kg:25:13
    |
-25 |     let s = Slot { v: Some(x) } //~ ERROR `&Item?` carries a borrow and cannot be stored in `Slot`
+25 |     let s = Slot { v: Some(x) } //~ ERROR type parameter `T` of `Slot` cannot be
    |             ^^^^^^^^^^^^^^^^
-   = help: `Slot` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1020]: `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+error[E2328]: type parameter `T` of `Loose` cannot be `(&Item, Int)`: it holds an anonymous borrow, and a type parameter never does
   --> main/main.kg:30:13
    |
-30 |     let l = Wrap((x, 1)) //~ ERROR `(&Item, Int)` carries a borrow and cannot be stored in `Loose`
+30 |     let l = Wrap((x, 1)) //~ ERROR type parameter `T` of `Loose` cannot be
    |             ^^^^^^^^^^
-   = help: `Loose` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1020]: `&Item?` carries a borrow and cannot be stored in `Array`
+error[E2328]: type parameter `T` of `Array` cannot be `&Item?`: it holds an anonymous borrow, and a type parameter never does
   --> main/main.kg:35:13
    |
-35 |     let a = Array.of(Some(x)) //~ ERROR `&Item?` carries a borrow and cannot be stored in `Array`
+35 |     let a = Array.of(Some(x)) //~ ERROR type parameter `T` of `Array` cannot be
    |             ^^^^^^^^^^^^^^^
-   = help: `Array` keeps its contents after the borrow's owner may be gone; keep the value in a local or a parameter, or store an owned copy of the referent
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
 error[E412]: closure cannot capture the borrow `o`
   --> main/main.kg:41:17

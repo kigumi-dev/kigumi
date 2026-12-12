@@ -146,11 +146,12 @@ error[E2235]: `r` keeps a borrow of a temporary past the statement, `match` or `
 45 |     let r = if k { &(move c.v) } else { x } //~ ERROR `r` keeps a borrow of a temporary
    |         ^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:50:5
    |
 50 |     &(move c.v) //~ ERROR a borrow cannot be returned
    |     ^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2235]: `xs` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
   --> main.kg:54:9
@@ -164,11 +165,12 @@ error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `
 59 |     let h = H { r: &(await amk(1)) } //~ ERROR `h` keeps a borrow of a temporary
    |         ^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:64:5
    |
 64 |     &(await amk(3)) //~ ERROR a borrow cannot be returned
    |     ^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
   --> main.kg:68:9
@@ -182,11 +184,12 @@ error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `
 73 |     let h = if k { SH { s: &"j${i}" } } else { SH { s: &"none" } } //~ ERROR `h` keeps a borrow of a temporary
    |         ^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> main.kg:78:5
    |
 78 |     &"t${i}" //~ ERROR a borrow cannot be returned
    |     ^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
 error[E2235]: `h` keeps a borrow of a temporary past the statement, `match` or `if` that drops it; bind the temporary to a local first and borrow the local
   --> main.kg:83:9

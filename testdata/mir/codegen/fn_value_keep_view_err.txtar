@@ -302,39 +302,45 @@ note: `loc` is borrowed here
 12 |     g(&loc, k)
    |       ^^^^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> lib/view.kg:59:7
    |
 59 |     m(&loc, x)
    |       ^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `loc` is still borrowed when its scope ends here
+error[E2330]: `loc` is still borrowed when its scope ends here
   --> lib/view.kg:57:9
    |
 57 |     let loc = "local-${40 + 2}"
    |         ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> lib/view.kg:66:7
    |
 66 |     m(&loc, x)
    |       ^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `loc` is still borrowed when its scope ends here
+error[E2330]: `loc` is still borrowed when its scope ends here
   --> lib/view.kg:64:9
    |
 64 |     let loc = "local-${40 + 2}"
    |         ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
   --> lib/view.kg:73:7
    |
 73 |     m(&loc, x, H { n: 2 })
    |       ^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `loc` is still borrowed when its scope ends here
+error[E2330]: `loc` is still borrowed when its scope ends here
   --> lib/view.kg:71:9
    |
 71 |     let loc = "local-${40 + 2}"
    |         ^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

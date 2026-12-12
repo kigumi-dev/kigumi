@@ -93,7 +93,7 @@ fn fixedOpt[T](a: Array[T]) -> [T; 1]? {
 
 fn forElement() -> Int {
     let mut v = Box { n: 0 }
-    let a = Array.of(&mut v)
+    let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
     for r in a {
         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     }
@@ -102,7 +102,7 @@ fn forElement() -> Int {
 
 fn indexElement() -> Int {
     let mut v = Box { n: 0 }
-    let a = Array.of(&mut v)
+    let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     v.n
 }
@@ -110,7 +110,7 @@ fn indexElement() -> Int {
 fn secondElement() -> Int {
     let mut v = Box { n: 0 }
     let mut w = Box { n: 0 }
-    let a = Array.of(&mut v, &mut w)
+    let a = Array.of(&mut v, &mut w) //~ ERROR type parameter `T` of `Array` cannot be
     for r in a {
         r.run(() => w.update(1)) //~ ERROR a closure argument cannot capture `w`
     }
@@ -154,7 +154,7 @@ fn fixedPattern() -> Int {
 
 fn readWhileLent() -> Int {
     let mut v = Box { n: 0 }
-    let a = Array.of(&mut v)
+    let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
     for r in a {
         print "${r.peek(() => v.n)}" //~ ERROR a closure argument cannot capture `v`
     }
@@ -585,7 +585,7 @@ fn passShared['a](src: &Hold['a]) {
 }
 
 fn genericShared['a](src: &Hold['a]) {
-    let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+    let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference //~ ERROR type parameter `T` of `id` cannot be
     r.update(1)
 }
 
@@ -790,6 +790,13 @@ fn copyReadBesideLentReceiver() -> Int {
     v.n
 }
 -- expect --
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:95:13
+   |
+95 |     let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
+   |             ^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
   --> main/main.kg:97:15
    |
@@ -806,6 +813,13 @@ note: this closure captures `v`
 97 |         r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
    |               ^^^^^^^^^^^^^^^^
 
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
+   --> main/main.kg:104:13
+    |
+104 |     let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
+    |             ^^^^^^^^^^^^^^^
+    = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
    --> main/main.kg:105:14
     |
@@ -821,6 +835,13 @@ note: this closure captures `v`
     |
 105 |     a[0].run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |              ^^^^^^^^^^^^^^^^
+
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
+   --> main/main.kg:112:13
+    |
+112 |     let a = Array.of(&mut v, &mut w) //~ ERROR type parameter `T` of `Array` cannot be
+    |             ^^^^^^^^^^^^^^^^^^^^^^^
+    = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
 error[E979]: a closure argument cannot capture `w` while this call exclusively borrows it
    --> main/main.kg:114:15
@@ -901,6 +922,13 @@ note: this closure captures `v`
     |
 148 |             h.r.run(() => v.update(1)) //~ ERROR a closure argument cannot capture `v`
     |                     ^^^^^^^^^^^^^^^^
+
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
+   --> main/main.kg:156:13
+    |
+156 |     let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
+    |             ^^^^^^^^^^^^^^^
+    = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
 error[E979]: a closure argument cannot capture `v` while this call exclusively borrows it
    --> main/main.kg:158:25
@@ -1387,10 +1415,17 @@ error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cann
     |             ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 
+error[E2328]: type parameter `T` of `id` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
+   --> main/main.kg:587:13
+    |
+587 |     let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference //~ ERROR type parameter `T` of `id` cannot be
+    |             ^^^^^^^^
+    = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E2292]: `src.r` is a `&mut` reached through a shared reference, so it cannot be copied out or written through: another path to the same value can still use it
    --> main/main.kg:587:16
     |
-587 |     let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference
+587 |     let r = id(src.r) //~ ERROR `src.r` is a `&mut` reached through a shared reference //~ ERROR type parameter `T` of `id` cannot be
     |                ^^^^^
     = help: read through it, or take the holder with `&mut` or `mut self`
 

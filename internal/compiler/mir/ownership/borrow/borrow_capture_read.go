@@ -119,5 +119,5 @@ func (c *readCheck) report(n syntax.NodeID, root, _ midir.LocalID) {
 	c.seen[n] = true
 	t := c.p.R.Tree(c.f.File)
 	msg := "`" + c.f.Locals[root].Name + "` is shared with a closure that may still run, so it cannot be moved or changed here"
-	c.f.Diags = append(c.f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(n)), Code: "move-while-borrowed", Msg: msg})
+	c.f.Diags = append(c.f.Diags, diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(n)), Code: ownquery.DiagnosticCode("move-while-borrowed"), Msg: msg}.WithHelp(sem.HelpOf(ownquery.DiagnosticCode("move-while-borrowed"))))
 }

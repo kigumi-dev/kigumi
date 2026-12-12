@@ -27,9 +27,10 @@ fn lib.take(%v: View['a], %other: View['b]) -> Box['a] {
     drop(%v)
     return %t5
 }
-error[borrow-escape]: a borrow cannot be stored
+error[E2331]: a borrow cannot be stored
   --> lib/lt.kg:10:5
    |
 10 |     Box { d: r }
    |     ^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 

@@ -2,13 +2,20 @@
 import ffi from std/ffi
 
 fn leak['a](table: &'a ffi.HandleTable[Int], h: &'a ffi.FfiHandle[Int]) -> &'a Int {
-    table.with(h, (v: &'a Int) => v) //~ ERROR borrow types cannot appear in closure return types
+    table.with(h, (v: &'a Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `with` cannot be
 }
 -- expect --
+error[E2328]: type parameter `R` of `with` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+ --> lib/handle.kg:4:5
+  |
+4 |     table.with(h, (v: &'a Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `with` cannot be
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E220]: borrow types cannot appear in closure return types
  --> lib/handle.kg:4:35
   |
-4 |     table.with(h, (v: &'a Int) => v) //~ ERROR borrow types cannot appear in closure return types
+4 |     table.with(h, (v: &'a Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `with` cannot be
   |                                   ^
   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
 

@@ -47,6 +47,8 @@ type checker struct {
 	dead          int
 	vars          *varStore
 	touched       []syntax.NodeID
+	instSites     map[syntax.NodeID][]instSite
+	deferred      []deferredSite
 	allocPending  []pendingAlloc
 	protoSites    []protoSite
 	inlinePending []pendingInline
@@ -215,6 +217,7 @@ func (c *checker) checkBodyBlock(body syntax.NodeID) {
 	c.checkExitMoves()
 	c.checkEscapeTailReturn(body)
 	c.finish()
+	c.drainSites(true)
 	c.checkBorrowCarriers(body, true)
 	c.escapeHolderUses(body)
 	c.flushThreadChecks()

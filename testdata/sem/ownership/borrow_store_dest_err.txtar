@@ -435,23 +435,26 @@ error[E2159]: a borrow cannot be stored into `arr` here: it belongs to the calle
 50 | fn heldCallerByValue['a](arr: &mut Array[Array[V['a]]]) { let loc = "l"; pushByValue(Sink { items: &mut arr[0] }, V { s: &loc }) } //~ ERROR a borrow cannot be stored into `arr` here
    |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:57:17
    |
 57 |         let mut b = Array.of(V { s: &u }) //~ ERROR `b` is still borrowed when its scope ends here
    |                 ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:69:17
    |
 69 |         let mut b = Array.of(V { s: &u }) //~ ERROR `b` is still borrowed when its scope ends here
    |                 ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:81:17
    |
 81 |         let mut b = Array.of(V { s: &u }) //~ ERROR `b` is still borrowed when its scope ends here
    |                 ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
   --> main.kg:93:5
@@ -465,11 +468,12 @@ note: `v` is borrowed here
 92 |     pushByValue(Sink { items: &mut a }, V { s: &v })
    |                                                ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
   --> main.kg:93:5
    |
 93 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:102:5
@@ -483,11 +487,12 @@ note: `v` is borrowed here
 101 |     pushByValueCopy(Sink { items: &mut a }, V { s: &v })
     |                                                    ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:102:5
     |
 102 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:112:5
@@ -501,11 +506,12 @@ note: `v` is borrowed here
 111 |     pushByValue(sk, V { s: &v })
     |                            ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:112:5
     |
 112 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:121:5
@@ -519,11 +525,12 @@ note: `v` is borrowed here
 120 |     Sink { items: &mut a }.put(V { s: &v })
     |                                       ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:121:5
     |
 121 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:130:5
@@ -537,11 +544,12 @@ note: `v` is borrowed here
 129 |     pushNested(W { inner: Sink { items: &mut a } }, V { s: &v })
     |                                                            ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:130:5
     |
 130 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:139:5
@@ -555,11 +563,12 @@ note: `v` is borrowed here
 138 |     pushOption(Some(Sink { items: &mut a }), V { s: &v })
     |                                                     ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:139:5
     |
 139 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:148:5
@@ -573,11 +582,12 @@ note: `v` is borrowed here
 147 |     pushOwnedArray(Array.of(Sink { items: &mut a }), V { s: &v })
     |                                                             ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:148:5
     |
 148 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:158:5
@@ -591,11 +601,12 @@ note: `v` is borrowed here
 157 |     pushByValue(w.inner, V { s: &v })
     |                                 ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:158:5
     |
 158 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:168:5
@@ -609,11 +620,12 @@ note: `v` is borrowed here
 167 |     f(Sink { items: &mut a }, V { s: &v })
     |                                      ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:168:5
     |
 168 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `x` is borrowed and cannot be mutated here
    --> main.kg:177:5
@@ -627,11 +639,12 @@ note: `x` is borrowed here
 176 |     pushFutureByValue(H { fs: &mut fs }, show(&x))
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `x` is borrowed and cannot be moved or dropped here
+error[E2330]: `x` is borrowed and cannot be moved or dropped here
    --> main.kg:177:5
     |
 177 |     x = "zz" //~ ERROR `x` is borrowed and cannot be mutated here //~ ERROR `x` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:189:5
@@ -645,11 +658,12 @@ note: `v` is borrowed here
 188 |     pushEach(&mut ks, V { s: &v })
     |                              ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:189:5
     |
 189 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:199:5
@@ -663,11 +677,12 @@ note: `v` is borrowed here
 198 |     pushTaken(&mut ks, V { s: &v })
     |                               ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:199:5
     |
 199 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:208:5
@@ -681,11 +696,12 @@ note: `v` is borrowed here
 207 |     selfStore(Pair { k: Sink { items: &mut a }, x: V { s: &v } })
     |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:208:5
     |
 208 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:218:5
@@ -699,11 +715,12 @@ note: `v` is borrowed here
 216 |     let p = Pair { k: Sink { items: &mut a }, x: V { s: &v } }
     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:218:5
     |
 218 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:228:5
@@ -717,11 +734,12 @@ note: `v` is borrowed here
 226 |     let mut p = Pair { k: Sink { items: &mut a }, x: V { s: &v } }
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:228:5
     |
 228 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:238:5
@@ -735,11 +753,12 @@ note: `v` is borrowed here
 236 |     let mut p = PairM { k: Sink { items: &mut a }, x: V { s: &v } }
     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:238:5
     |
 238 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:248:5
@@ -753,11 +772,12 @@ note: `v` is borrowed here
 247 |     viaClo((x) => { k.items.push(x) }, V { s: &v })
     |                                               ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:248:5
     |
 248 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:257:5
@@ -771,11 +791,12 @@ note: `v` is borrowed here
 256 |     fwdG(Sink { items: &mut a }, V { s: &v }, pushByValue)
     |                                         ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:257:5
     |
 257 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:267:5
@@ -789,11 +810,12 @@ note: `v` is borrowed here
 266 |     fwdG(sk, V { s: &v }, pushByValue)
     |                     ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:267:5
     |
 267 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:277:5
@@ -807,11 +829,12 @@ note: `v` is borrowed here
 276 |     fwdM(&mut sk, V { s: &v }, pushRef)
     |                          ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:277:5
     |
 277 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:288:5
@@ -825,11 +848,12 @@ note: `v` is borrowed here
 286 |     let y = V { s: &v }
     |                    ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:288:5
     |
 288 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:299:5
@@ -843,11 +867,12 @@ note: `v` is borrowed here
 297 |     let y = V { s: &v }
     |                    ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:299:5
     |
 299 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:310:5
@@ -861,11 +886,12 @@ note: `v` is borrowed here
 308 |     let y = V { s: &v }
     |                    ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:310:5
     |
 310 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:320:5
@@ -879,11 +905,12 @@ note: `v` is borrowed here
 319 |     viaCloBound((x) => { k.items.push(x) }, V { s: &v })
     |                                                    ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:320:5
     |
 320 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:329:5
@@ -897,11 +924,12 @@ note: `v` is borrowed here
 328 |     fwdBound(Sink { items: &mut a }, V { s: &v }, pushByValue)
     |                                             ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:329:5
     |
 329 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2159]: a borrow cannot be stored into `k` here: it belongs to the caller and outlives this call; only a value carrying this function's own lifetime, the one that place's type names, may go in it, so build the container here and return it instead
    --> main.kg:338:39
@@ -927,11 +955,12 @@ note: `v` is borrowed here
 356 |     runFn1((x) => { run2(() => { k.items.push(x) }) }, V { s: &v })
     |                                                               ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:357:5
     |
 357 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:367:5
@@ -945,11 +974,12 @@ note: `v` is borrowed here
 366 |     viaIface(SinkP { k: k }, V { s: &v })
     |                                     ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:367:5
     |
 367 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:377:5
@@ -963,11 +993,12 @@ note: `v` is borrowed here
 376 |     cb3(pushXK, V { s: &v }, k)
     |                        ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:377:5
     |
 377 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:387:5
@@ -981,11 +1012,12 @@ note: `v` is borrowed here
 386 |     cb2((x, kk) => { kk.items.push(x) }, V { s: &v }, k)
     |                                                 ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:387:5
     |
 387 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:397:5
@@ -999,11 +1031,12 @@ note: `v` is borrowed here
 396 |     cbCap(pushXK, V { s: &v }, k)
     |                          ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:397:5
     |
 397 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `v` is borrowed and cannot be mutated here
    --> main.kg:407:5
@@ -1017,9 +1050,10 @@ note: `v` is borrowed here
 406 |     viaPair((x, z) => { run2(() => { k.items.push(z) }) }, V { s: &u }, V { s: &v })
     |                                                                                ^^
 
-error[move-while-borrowed]: `v` is borrowed and cannot be moved or dropped here
+error[E2330]: `v` is borrowed and cannot be moved or dropped here
    --> main.kg:407:5
     |
 407 |     v = "zz" //~ ERROR `v` is borrowed and cannot be mutated here //~ ERROR `v` is borrowed and cannot be moved or dropped here
     |     ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

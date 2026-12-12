@@ -20,7 +20,7 @@ type Slot[T] = {
 
 fn arrayOfShared() -> Int {
     let mut v = Box { n: 0 }
-    let a = Array.of(&mut v) //~ ERROR a borrow cannot go in element 0
+    let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
     for r in a {
         r.update(1)
     }
@@ -43,7 +43,7 @@ fn arrayInClosure() -> Int {
     let mut v = Box { n: 0 }
     let mut w = Box { n: 0 }
     w.run(() => {
-        let a = Array.of(&mut v) //~ ERROR a borrow cannot go in element 0
+        let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
         for r in a {
             r.update(1)
         }
@@ -78,27 +78,30 @@ fn fieldInClosure() -> Int {
     let mut v = Box { n: 0 }
     let mut w = Box { n: 0 }
     w.run(() => {
-        let s = Slot { x: &mut v } //~ ERROR a borrow cannot go in `x`
+        let s = Slot { x: &mut v } //~ ERROR type parameter `T` of `Slot` cannot be
         s.x.update(1)
     })
     v.n
 }
 -- expect --
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
   --> main.kg:20:13
    |
-20 |     let a = Array.of(&mut v) //~ ERROR a borrow cannot go in element 0
+20 |     let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
    |             ^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1581]: a borrow cannot go in element 0, an element of `Array[T]`: an element is released with the array and this borrow has no count to give; an array tracks a borrow only inside a value whose type takes a `['a]`, so wrap it in such a type, or store a value it can own
+error[E2328]: type parameter `T` of `Array` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
   --> main.kg:43:17
    |
-43 |         let a = Array.of(&mut v) //~ ERROR a borrow cannot go in element 0
+43 |         let a = Array.of(&mut v) //~ ERROR type parameter `T` of `Array` cannot be
    |                 ^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
-error[E1531]: a borrow cannot go in `x`, a field of `Slot` declared `T`: a field declared that way is released with the record, and this borrow has no count to give; declare the field `&'a T` and take a `['a]` on the record, or store a value the record can own
+error[E2328]: type parameter `T` of `Slot` cannot be `&mut Box`: it holds an anonymous borrow, and a type parameter never does
   --> main.kg:78:17
    |
-78 |         let s = Slot { x: &mut v } //~ ERROR a borrow cannot go in `x`
+78 |         let s = Slot { x: &mut v } //~ ERROR type parameter `T` of `Slot` cannot be
    |                 ^^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 

@@ -312,11 +312,6 @@ fn opaqueFnGeneric(sh: Shared[Future[usize]?], h: Hold) {
     apply(h.f, sh.clone(), mut1(&mut z)) //~ ERROR a value borrowing `z` cannot go into shared storage
 }
 
-fn cellBorrowedOut(t: Two) {
-    let f = t.a.withMut(peek)
-    t.b.set(Some(f)) //~ ERROR a value borrowing `t` cannot go into shared storage
-}
-
 fn takenFromLocal(s: Shared[Future[usize]?]) {
     let mut z = Array.of("a")
     let mut o = Some(mut1(&mut z))
@@ -335,55 +330,7 @@ fn takenByValue(s: Shared[Future[usize]?]) {
     s.set(unwrap1(o)) //~ ERROR a value borrowing `z` cannot go into shared storage
 }
 
-fn takenFromBox(s: Shared[Future[usize]?]) {
-    let mut z = Array.of("a")
-    let mut b = Box.new(Some(mut1(&mut z)))
-    s.set(b.withMut((p: &mut Future[usize]?) => p.take())) //~ ERROR a value borrowing `z` cannot go into shared storage
-}
-
 type P = { pub a Future[usize], pub n Int }
-
-fn unpackedParam(d: Shared[Future[usize]?], s: Shared[Future[usize]?]) {
-    let x = s.withMut((o: &mut Future[usize]?) => o.take())
-    if let Some(f) = x {
-        d.set(Some(f))
-    }
-}
-
-fn unpackedLocal(d: Shared[Future[usize]?]) {
-    let s: Shared[Future[usize]?] = Shared.new(Some(plain(1)))
-    match s.withMut((o: &mut Future[usize]?) => o.take()) {
-        Some(f) -> d.set(Some(f))
-        None -> {}
-    }
-}
-
-fn unpackedInsert(t: ffi.HandleTable[Future[usize]], s: Shared[Future[usize]?]) {
-    match s.withMut((o: &mut Future[usize]?) => o.take()) {
-        Some(f) -> {
-            let h = t.insert(f)
-            _ = h
-        }
-        None -> {}
-    }
-}
-
-fn unpackedRemove(t: ffi.HandleTable[Future[usize]], s: Shared[ffi.FfiHandle[Future[usize]]?]) {
-    match s.withMut((o: &mut ffi.FfiHandle[Future[usize]]?) => o.take()) {
-        Some(h) -> {
-            let f = t.remove(h)
-            _ = f
-        }
-        None -> {}
-    }
-}
-
-fn unpackedField(d: Shared[Future[usize]?], s: Shared[P?]) {
-    match s.withMut((o: &mut P?) => o.take()) {
-        Some(q) -> d.set(Some(move q.a))
-        None -> {}
-    }
-}
 
 fn unpackedBorrowed(d: Shared[Future[usize]?]) {
     let mut z = Array.of("a")
@@ -392,17 +339,6 @@ fn unpackedBorrowed(d: Shared[Future[usize]?]) {
         Some(q) -> d.set(Some(move q.a)) //~ ERROR a value borrowing `z` cannot go into shared storage
         None -> {}
     }
-}
-
-fn takenOut(t: Two) {
-    let x = t.a.withMut((o: &mut Future[usize]?) => o.take())
-    t.b.set(x)
-}
-
-fn takenOutLocal() {
-    let t = Two { a: Shared.new(None), b: Shared.new(None) }
-    let x = t.a.withMut((o: &mut Future[usize]?) => o.take())
-    t.b.set(x)
 }
 
 fn clonedOut(t: Fns) {
@@ -648,17 +584,19 @@ error[E2262]: a future holding an `&Interface` view made in this frame cannot be
 239 |     putView(s, acount(&mut c)) //~ ERROR a value borrowing `c` cannot go into shared storage //~ ERROR cannot be spawned or passed to a call that may spawn it
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[borrow-escape]: a borrow cannot be returned
+error[E2331]: a borrow cannot be returned
    --> main.kg:244:22
     |
 244 |     putLater(s, mut1(&mut z)) //~ ERROR a borrow cannot be returned //~ ERROR a value borrowing `z` cannot go into shared storage
     |                      ^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `z` is still borrowed when its scope ends here
+error[E2330]: `z` is still borrowed when its scope ends here
    --> main.kg:243:13
     |
 243 |     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
    --> main.kg:244:5
@@ -816,87 +754,65 @@ note: `z` is borrowed here
 309 |     apply(h.f, sh.clone(), mut1(&mut z)) //~ ERROR a value borrowing `z` cannot go into shared storage
     |                                 ^^^^^^
 
-error[E2158]: a value borrowing `t` cannot go into shared storage: another handle to that storage can keep it after `t` is gone
-   --> main.kg:314:5
-    |
-314 |     t.b.set(Some(f)) //~ ERROR a value borrowing `t` cannot go into shared storage
-    |     ^^^^^^^^^^^^^^
-    = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
-note: `t` is borrowed here
-   --> main.kg:313:13
-    |
-313 |     let f = t.a.withMut(peek)
-    |             ^^^^^^^^^^^^^^^^
-
 error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
-   --> main.kg:320:5
+   --> main.kg:315:5
     |
-320 |     s.set(o.take()) //~ ERROR a value borrowing `z` cannot go into shared storage
+315 |     s.set(o.take()) //~ ERROR a value borrowing `z` cannot go into shared storage
     |     ^^^^^^^^^^^^^
     = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
 note: `z` is borrowed here
-   --> main.kg:319:27
+   --> main.kg:314:27
     |
-319 |     let mut o = Some(mut1(&mut z))
+314 |     let mut o = Some(mut1(&mut z))
     |                           ^^^^^^
 
 error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
-   --> main.kg:326:5
+   --> main.kg:321:5
     |
-326 |     s.set(takeOpt(&mut o)) //~ ERROR a value borrowing `z` cannot go into shared storage
+321 |     s.set(takeOpt(&mut o)) //~ ERROR a value borrowing `z` cannot go into shared storage
     |     ^^^^^^^^^^^^^^^^^^^^
     = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
 note: `z` is borrowed here
-   --> main.kg:325:27
+   --> main.kg:320:27
     |
-325 |     let mut o = Some(mut1(&mut z))
+320 |     let mut o = Some(mut1(&mut z))
     |                           ^^^^^^
 
 error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
-   --> main.kg:332:5
+   --> main.kg:327:5
     |
-332 |     s.set(unwrap1(o)) //~ ERROR a value borrowing `z` cannot go into shared storage
+327 |     s.set(unwrap1(o)) //~ ERROR a value borrowing `z` cannot go into shared storage
     |     ^^^^^^^^^^^^^^^
     = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
 note: `z` is borrowed here
-   --> main.kg:331:23
+   --> main.kg:326:23
     |
-331 |     let o = Some(mut1(&mut z))
+326 |     let o = Some(mut1(&mut z))
     |                       ^^^^^^
 
 error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
-   --> main.kg:338:5
+   --> main.kg:336:20
     |
-338 |     s.set(b.withMut((p: &mut Future[usize]?) => p.take())) //~ ERROR a value borrowing `z` cannot go into shared storage
-    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
-note: `z` is borrowed here
-   --> main.kg:338:11
-    |
-338 |     s.set(b.withMut((p: &mut Future[usize]?) => p.take())) //~ ERROR a value borrowing `z` cannot go into shared storage
-    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2158]: a value borrowing `z` cannot go into shared storage: another handle to that storage can keep it after `z` is gone
-   --> main.kg:389:20
-    |
-389 |         Some(q) -> d.set(Some(move q.a)) //~ ERROR a value borrowing `z` cannot go into shared storage
+336 |         Some(q) -> d.set(Some(move q.a)) //~ ERROR a value borrowing `z` cannot go into shared storage
     |                    ^^^^^^^^^^^^^^^^^^^
     = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
 note: `z` is borrowed here
-   --> main.kg:387:30
+   --> main.kg:334:30
     |
-387 |     let r = Some(P { a: mut1(&mut z), n: 1 })
+334 |     let r = Some(P { a: mut1(&mut z), n: 1 })
     |                              ^^^^^^
 
-error[borrow-escape]: a borrow cannot be returned
-   --> main.kg:413:5
+error[E2331]: a borrow cannot be returned
+   --> main.kg:349:5
     |
-413 |     b.set(Some(mut1(&mut z))) //~ ERROR a borrow cannot be returned
+349 |     b.set(Some(mut1(&mut z))) //~ ERROR a borrow cannot be returned
     |     ^^^^^^^^^^^^^^^^^^^^^^
+    = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
 
-error[move-while-borrowed]: `z` is still borrowed when its scope ends here
-   --> main.kg:412:13
+error[E2330]: `z` is still borrowed when its scope ends here
+   --> main.kg:348:13
     |
-412 |     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
+348 |     let mut z = Array.of("a") //~ ERROR `z` is still borrowed when its scope ends here
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

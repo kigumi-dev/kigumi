@@ -81,21 +81,21 @@ fn localRefElem(owner: Array[Array[Res]]) {
 }
 
 fn inferredParam(owner: Array[Array[Res]]) {
-    let xs = id(&owner)
+    let xs = id(&owner) //~ ERROR type parameter `T` of `id` cannot be
     for r in xs[0] { //~ ERROR `for` over `xs[0]` would take each element
         _ = r
     }
 }
 
 fn inferredField(owner: Array[W]) {
-    let b = Box { v: &owner }
+    let b = Box { v: &owner } //~ ERROR type parameter `T` of `Box` cannot be
     for r in b.v[0].items { //~ ERROR `for` over `b.v[0].items` would take each element
         _ = r
     }
 }
 
 fn inferredCall(owner: Array[W]) {
-    let b = pair(&owner, &owner)
+    let b = pair(&owner, &owner) //~ ERROR type parameter `T` of `Box` cannot be
     for r in b.v[0].items { //~ ERROR `for` over `b.v[0].items` would take each element
         _ = r
     }
@@ -240,6 +240,13 @@ error[E2200]: `for` over `xs[0]` would take each element out of a place that is 
    |              ^^^^
    = help: iterate `&xs[0]` to borrow the elements, or take the owner by `move`
 
+error[E2328]: type parameter `T` of `id` cannot be `&Array[Array[Res]]`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:83:14
+   |
+83 |     let xs = id(&owner) //~ ERROR type parameter `T` of `id` cannot be
+   |              ^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E2200]: `for` over `xs[0]` would take each element out of a place that is only borrowed, and `Res` is not known to be `Copy`
   --> main/main.kg:84:14
    |
@@ -247,12 +254,26 @@ error[E2200]: `for` over `xs[0]` would take each element out of a place that is 
    |              ^^^^
    = help: iterate `&xs[0]` to borrow the elements, or take the owner by `move`
 
+error[E2328]: type parameter `T` of `Box` cannot be `&Array[W]`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:90:13
+   |
+90 |     let b = Box { v: &owner } //~ ERROR type parameter `T` of `Box` cannot be
+   |             ^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
 error[E2200]: `for` over `b.v[0].items` would take each element out of a place that is only borrowed, and `Res` is not known to be `Copy`
   --> main/main.kg:91:14
    |
 91 |     for r in b.v[0].items { //~ ERROR `for` over `b.v[0].items` would take each element
    |              ^^^^^^^^^^^^
    = help: iterate `&b.v[0].items` to borrow the elements, or take the owner by `move`
+
+error[E2328]: type parameter `T` of `Box` cannot be `&Array[W]`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:97:13
+   |
+97 |     let b = pair(&owner, &owner) //~ ERROR type parameter `T` of `Box` cannot be
+   |             ^^^^^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
 error[E2200]: `for` over `b.v[0].items` would take each element out of a place that is only borrowed, and `Res` is not known to be `Copy`
   --> main/main.kg:98:14

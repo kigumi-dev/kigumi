@@ -10,11 +10,13 @@ func (r *Result) resolveArrayType(f FileID, scope ScopeID, n syntax.NodeID, pos 
 		return TyPoison
 	}
 	params := r.typeDecl(fixed).Params
+	before := r.borrowArgs.borrowErrs
 	args := []TypeID{
 		r.resolveGenericArg(f, scope, a.Elem().ID(), entAt(params, 0), posTypeArg),
 		r.resolveGenericArg(f, scope, a.Len().ID(), entAt(params, 1), posTypeArg),
 	}
 	r.Files[f].Uses[n] = fixed
+	r.noteWrittenArgs(f, n, fixed, args, before)
 	r.checkArrayLen(f, a.Len().ID(), args[1])
 	r.checkLifetimeEscapeArgs(f, n, fixed, args)
 	r.checkTaskEscapeArgs(f, n, fixed, args)

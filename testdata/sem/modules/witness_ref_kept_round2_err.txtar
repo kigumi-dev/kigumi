@@ -206,11 +206,12 @@ error[E2198]: `xs` is borrowed and cannot be mutated here
    |         ^^^^^^^^^^^^^^^^^
    = help: read through `xs` before the call (as in `xs.len()`) or borrow it after the call
 
-error[move-while-borrowed]: `o` is still borrowed when its scope ends here
+error[E2330]: `o` is still borrowed when its scope ends here
    --> main.kg:107:13
     |
 107 |         let o = One { k: "re${i}", vs: Array.of(View { s: &name }) } //~ ERROR `o` is borrowed and cannot be mutated //~ ERROR `o` is still borrowed when its scope ends
     |             ^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `o` is borrowed and cannot be mutated here
    --> main.kg:107:13
@@ -224,11 +225,12 @@ note: `o` is borrowed here
 108 |         o.relay2(&mut xs)
     |         ^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `ks` is still borrowed when its scope ends here
+error[E2330]: `ks` is still borrowed when its scope ends here
    --> main.kg:117:13
     |
 117 |         let ks = Array.of("mp${i}") //~ ERROR `ks` is borrowed and cannot be mutated //~ ERROR `ks` is still borrowed when its scope ends
     |             ^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `ks` is borrowed and cannot be mutated here
    --> main.kg:117:13
@@ -242,11 +244,12 @@ note: `ks` is borrowed here
 118 |         addAllMap(&mut xs, &ks)
     |                            ^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:127:13
     |
 127 |         let inner = "cp${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:127:13
@@ -260,11 +263,12 @@ note: `inner` is borrowed here
 128 |         viaCap2(&mut xs, &inner)
     |                          ^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:138:13
     |
 138 |         let inner = "mv${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:138:13
@@ -290,11 +294,12 @@ error[E2235]: `xs` keeps a borrow of a temporary past the statement, `match` or 
 148 |     One { k: "tmp${1}", vs: Array.of(View { s: &name }) }.addSelf(&mut xs) //~ ERROR `xs` keeps a borrow of a temporary
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:153:13
     |
 153 |         let inner = "tr${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:153:13
@@ -308,11 +313,12 @@ note: `inner` is borrowed here
 154 |         RefOne { k: &inner }.addK(&mut zs)
     |                     ^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:163:13
     |
 163 |         let inner = "ho${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:163:13
@@ -326,11 +332,12 @@ note: `inner` is borrowed here
 164 |         addR2(&mut xs, KRef2 { r: &inner })
     |                                   ^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:168:13
     |
 168 |         let inner = "ms${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:168:13
@@ -350,11 +357,12 @@ error[E2235]: `zs` keeps a borrow of a temporary past the statement, `match` or 
 173 |     addR2(&mut zs, KRef2 { r: &mkStr(3) }) //~ ERROR `zs` keeps a borrow of a temporary
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
    --> main.kg:181:13
     |
 181 |         let inner = "wd${i}" //~ ERROR `inner` is borrowed and cannot be mutated //~ ERROR `inner` is still borrowed when its scope ends
     |             ^^^^^
+    = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `inner` is borrowed and cannot be mutated here
    --> main.kg:181:13

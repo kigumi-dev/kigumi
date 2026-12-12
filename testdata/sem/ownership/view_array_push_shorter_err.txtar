@@ -46,15 +46,17 @@ fn viaCallback() -> usize {
 
 let n = shorter() + later() + viaCallback()
 -- expect --
-error[move-while-borrowed]: `inner` is still borrowed when its scope ends here
+error[E2330]: `inner` is still borrowed when its scope ends here
   --> main.kg:15:13
    |
 15 |         let inner = bytes()
    |             ^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:35:13
    |
 35 |         let b = bytes()
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

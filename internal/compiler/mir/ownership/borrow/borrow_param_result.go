@@ -40,7 +40,7 @@ func (c *borrowCheck) valueResultSource(in midir.Inst) (*borrowInfo, bool) {
 		switch {
 		case kept != nil && kept(k):
 			h, ok = c.keptArgBorrow(in.Dst, a)
-		case generic:
+		case generic && c.p.R.Types.Kind(c.f.Locals[a].Type) != sem.KRef:
 			h, ok = c.holders[a]
 		}
 		if !ok {

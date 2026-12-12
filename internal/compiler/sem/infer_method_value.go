@@ -43,6 +43,12 @@ func (c *checker) methodValue(n, base syntax.NodeID, valueType TypeID, m EntityI
 		c.errAt(n, cMethodValueMoveOnly, valueType)
 		return TyPoison
 	}
+	if len(c.ownGenerics(m)) == 0 {
+		if subst, _ := c.ownerSubst(m, valueType); len(subst) > 0 {
+			c.noteInstSite(n, m, 0, subst)
+			c.touched = append(c.touched, n)
+		}
+	}
 	c.recvContracts(base, m, c.calleeUse(m, inst, valueType))
 	if owned && !c.takeReceiver(n, base, valueType, viaRef) {
 		return TyPoison

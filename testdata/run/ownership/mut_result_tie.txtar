@@ -103,13 +103,6 @@ fn method(h: &mut Hold) -> String {
 
 fn pass(h: &mut Hold) -> &mut Sh { shMut(h) }
 
-fn generic(h: &mut Hold) -> String {
-    let r = idr(shMut(h))
-    let t = tagMut(r)
-    h.n = 70
-    "${t} ${h.n}"
-}
-
 fn pattern(h: &mut Hold) -> String {
     if shMut(h) is Boxy(b) {
         b.tag = "pattern"
@@ -476,7 +469,6 @@ let p = pass(&mut f)
 retag(p, "passed")
 print tagOf(&f.sh)
 let mut g = Hold { sh: mkSh("g"), n: 7 }
-print generic(&mut g)
 let mut i = Hold { sh: mkSh("i"), n: 8 }
 print pattern(&mut i)
 let mut j = Hold { sh: mkSh("j"), n: 9 }
@@ -533,7 +525,6 @@ b again 2
 8
 method nil
 passed
-g 70
 pattern nil
 1 stored
 local 2

@@ -64,23 +64,26 @@ fn viaCall() -> Int {
 
 let n = viaCall()
 -- expect --
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:14:13
    |
 14 |         let b = Array.of(4)
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:24:13
    |
 24 |         let b = Array.of(4)
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
-error[move-while-borrowed]: `b` is still borrowed when its scope ends here
+error[E2330]: `b` is still borrowed when its scope ends here
   --> main.kg:33:13
    |
 33 |         let b = Array.of(4)
    |             ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `a` is borrowed and cannot be mutated here
   --> main.kg:46:5
@@ -94,11 +97,12 @@ note: `a` is borrowed here
 43 |     let mut o = Array.of(View { data: &a, off: 0 })
    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[move-while-borrowed]: `a` is borrowed and cannot be moved or dropped here
+error[E2330]: `a` is borrowed and cannot be moved or dropped here
   --> main.kg:46:5
    |
 46 |     a = Array.of(9)
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[move-from-borrow]: `d` is borrowed by this method and cannot be moved out; clone it or take `move self`
   --> main.kg:50:70
@@ -118,9 +122,10 @@ note: `a` is borrowed here
 57 |     r.push(View { data: &a, off: 1 })
    |                         ^^
 
-error[move-while-borrowed]: `a` is borrowed and cannot be moved or dropped here
+error[E2330]: `a` is borrowed and cannot be moved or dropped here
   --> main.kg:58:5
    |
 58 |     a = Array.of(9)
    |     ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 

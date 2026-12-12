@@ -1,6 +1,11 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"maps"
+	"slices"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // finish closes a full expression: every type recorded since the last
 // boundary is substituted to its final, defaulted form.
@@ -18,6 +23,7 @@ func (c *checker) finishWith(nested bool) {
 	c.runTruncateValueChecks()
 	c.resolveClosures(c.closures[c.closureBase:])
 	c.resolveTouched(c.touched[c.touchedBase:])
+	c.drainSites(false)
 	c.settleRtUses()
 	c.keepUnsettled()
 	c.vars.boundary()
@@ -41,7 +47,7 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 	var futures []taskFutureCall
 	for _, n := range nodes {
 		c.info.Types[n] = c.vars.resolve(c.info.Types[n])
-		stored := c.r.checkWrappedArgs(c.f, c.fn, n, c.info.Types[n])
+		stored := c.r.checkBorrowArgs(c.f, c.fn, n, c.info.Types[n])
 		// Bindings keep the resolved type too; the backends read it from
 		// the entity, not from the node.
 		if def := c.info.Defs[n]; def != 0 {
@@ -64,6 +70,9 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 				inst[i] = c.vars.resolve(inst[i])
 			}
 		}
+		if _, ok := c.info.Calls[n]; !ok {
+			c.checkInstSite(n, 0, stored)
+		}
 		if call, ok := c.info.Calls[n]; ok {
 			for i := range call.Inst {
 				call.Inst[i] = c.vars.resolve(call.Inst[i])
@@ -72,9 +81,7 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 				call.Box = c.vars.resolve(call.Box)
 			}
 			c.info.Calls[n] = call
-			if !stored {
-				c.r.checkBorrowInst(c.f, n, call)
-			}
+			c.checkInstSite(n, call.Kind, stored)
 			c.r.checkLifetimeEscapeType(c.f, n, c.info.Types[n], map[TypeID]bool{})
 			c.r.checkTaskEscapeCall(c.f, n, call)
 			c.r.noteSpawnArgs(c.f, n, call)
@@ -82,4 +89,45 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 		}
 	}
 	c.r.checkTaskFutures(c.f, futures)
+}
+
+// A fn value or a witness site keeps only the callback rule, since no call supplies its own parameters.
+func (c *checker) checkInstSite(n syntax.NodeID, kind CallKind, stored bool) {
+	sites := c.instSites[n]
+	if len(sites) == 0 {
+		return
+	}
+	delete(c.instSites, n)
+	for _, site := range sites {
+		own := site.fn == c.info.Calls[n].Callee && !c.r.isRequirement(site.fn)
+		d := deferredSite{n: n, site: site}
+		switch kind {
+		case CallFn, CallMethod, CallAssoc, CallFnItem:
+			d.strict, d.call = own && !stored, own
+		}
+		c.deferred = append(c.deferred, d)
+	}
+	c.drainSites(false)
+}
+
+// drainSites checks the sites whose types are settled; a method value or fn value keeps variables a later call fixes.
+func (c *checker) drainSites(final bool) {
+	pending := c.deferred
+	c.deferred = nil
+	for _, d := range pending {
+		d.site.subst = c.resolvedSubst(d.site.subst)
+		if !final && slices.ContainsFunc(slices.Collect(maps.Values(d.site.subst)), c.r.Types.ContainsVar) {
+			c.deferred = append(c.deferred, d)
+			continue
+		}
+		c.r.checkBorrowInst(c.f, d.n, d.site, d.strict, d.call)
+	}
+}
+
+func (c *checker) resolvedSubst(s map[EntityID]TypeID) map[EntityID]TypeID {
+	out := make(map[EntityID]TypeID, len(s))
+	for p, t := range s {
+		out[p] = c.vars.resolve(t)
+	}
+	return out
 }

@@ -1,0 +1,202 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+type Holder[T] = {
+    pub v T
+}
+
+type View['a] = {
+    pub s &'a String
+}
+
+type Pending = {
+    pub f Future[Int]
+}
+
+interface Show {
+    fn show(self) -> String
+}
+
+fn id[T](x: T) -> T {
+    x
+}
+
+fn pick[T](a: T, b: T) -> T {
+    b
+}
+
+fn each[T, U](xs: &Array[T], f: fn(&T) -> U) -> Array[U] {
+    xs.map(f)
+}
+
+async fn len(s: &String) -> usize {
+    s.len()
+}
+
+fn viaRef(x: &Int) {
+    let y = id(x) //~ ERROR type parameter `T` of `id` cannot be `&Int`
+}
+
+fn viaHolder(x: &Int) {
+    let h = Holder { v: x } //~ ERROR type parameter `T` of `Holder` cannot be `&Int`
+}
+
+fn viaArray(x: &Int) -> usize {
+    let a = Array.of(x) //~ ERROR type parameter `T` of `Array` cannot be `&Int`
+    a.len()
+}
+
+fn writtenArray(a: Array[&Int]) {} //~ ERROR borrow types cannot appear in type arguments
+
+fn viaLambda(xs: &Array[String]) {
+    let rs = each(xs, (s: &String) => s) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `T` of `Array` cannot be `&String`
+}
+
+fn viaMutex(m: sync.Mutex[Int]) {
+    let r = m.withLock((v: &mut Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `withLock` cannot be `&mut Int`
+}
+
+fn writtenMutex(m: sync.Mutex[&Int]) {} //~ ERROR borrow types cannot appear in type arguments
+
+fn viaView(s: &String) -> usize {
+    let a = pick(View { s: s }, View { s: s })
+    a.s.len()
+}
+
+fn viaViewHolder(s: &String) {
+    let h = Holder { v: View { s: s } }
+}
+
+fn viaFuture(s: &String) {
+    let f = id(len(s))
+}
+
+fn viaPending(s: &String) {
+    let p = Holder { v: len(s) }
+}
+
+fn viaOption(x: &Int) {
+    let o = id(Some(x)) //~ ERROR type parameter `T` of `id` cannot be `&Int?`
+    let t = id((x, 1)) //~ ERROR type parameter `T` of `id` cannot be `(&Int, Int)`
+}
+
+fn owned(x: &Int) -> Int {
+    let a = id(*x)
+    let h = Holder { v: a }
+    let o: Option[&Int] = Some(x)
+    let rs = each(&Array.of(1, 2), (n: &Int) => *n + 1)
+    pick(h.v, rs[0])
+}
+
+fn stdContainers(s: &String) -> usize {
+    let views = Array.of(View { s: s })
+    let first = views[0]
+    let futures: Array[Future[usize]] = Array.of(len(s))
+    views.len() + futures.len() + first.s.len()
+}
+
+fn viaCallbackView(xs: &Array[String]) {
+    let vs = each(xs, (s: &String) => View { s: s }) //~ ERROR type parameter `U` of `each` names the result of a callback
+}
+
+fn viaCallbackFuture(xs: &Array[String]) {
+    let fs = each(xs, len) //~ ERROR type parameter `U` of `each` names the result of a callback
+}
+
+fn viaCapture(s: &String) -> usize {
+    let t = task.currentThreadExecutor()
+    id(t.runToCompletion(len(s)))
+}
+-- expect --
+error[E2328]: type parameter `T` of `id` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:37:13
+   |
+37 |     let y = id(x) //~ ERROR type parameter `T` of `id` cannot be `&Int`
+   |             ^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2328]: type parameter `T` of `Holder` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:41:13
+   |
+41 |     let h = Holder { v: x } //~ ERROR type parameter `T` of `Holder` cannot be `&Int`
+   |             ^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2328]: type parameter `T` of `Array` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:45:13
+   |
+45 |     let a = Array.of(x) //~ ERROR type parameter `T` of `Array` cannot be `&Int`
+   |             ^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:49:26
+   |
+49 | fn writtenArray(a: Array[&Int]) {} //~ ERROR borrow types cannot appear in type arguments
+   |                          ^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E2328]: type parameter `T` of `Array` cannot be `&String`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:52:14
+   |
+52 |     let rs = each(xs, (s: &String) => s) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `T` of `Array` cannot be `&String`
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E220]: borrow types cannot appear in closure return types
+  --> main/main.kg:52:39
+   |
+52 |     let rs = each(xs, (s: &String) => s) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `T` of `Array` cannot be `&String`
+   |                                       ^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E2328]: type parameter `R` of `withLock` cannot be `&mut Int`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:56:13
+   |
+56 |     let r = m.withLock((v: &mut Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `withLock` cannot be `&mut Int`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E220]: borrow types cannot appear in closure return types
+  --> main/main.kg:56:41
+   |
+56 |     let r = m.withLock((v: &mut Int) => v) //~ ERROR borrow types cannot appear in closure return types //~ ERROR type parameter `R` of `withLock` cannot be `&mut Int`
+   |                                         ^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E220]: borrow types cannot appear in type arguments
+  --> main/main.kg:59:31
+   |
+59 | fn writtenMutex(m: sync.Mutex[&Int]) {} //~ ERROR borrow types cannot appear in type arguments
+   |                               ^^^^
+   = help: a borrow may appear only in a function's parameter, local or return type, bare or inside `Option`, `Result` or a tuple
+
+error[E2328]: type parameter `T` of `id` cannot be `&Int?`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:79:13
+   |
+79 |     let o = id(Some(x)) //~ ERROR type parameter `T` of `id` cannot be `&Int?`
+   |             ^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2328]: type parameter `T` of `id` cannot be `(&Int, Int)`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:80:13
+   |
+80 |     let t = id((x, 1)) //~ ERROR type parameter `T` of `id` cannot be `(&Int, Int)`
+   |             ^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+
+error[E2329]: type parameter `U` of `each` names the result of a callback taking a reference, and `View['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main/main.kg:99:14
+   |
+99 |     let vs = each(xs, (s: &String) => View { s: s }) //~ ERROR type parameter `U` of `each` names the result of a callback
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `U` of `each` names the result of a callback taking a reference, and `Future[usize]` keeps a borrow a callback signature cannot relate to that reference
+   --> main/main.kg:103:14
+    |
+103 |     let fs = each(xs, len) //~ ERROR type parameter `U` of `each` names the result of a callback
+    |              ^^^^^^^^^^^^
+    = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+

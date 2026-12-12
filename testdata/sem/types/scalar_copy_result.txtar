@@ -126,7 +126,7 @@ fn id[T](x: T) -> T { x }
 
 fn tupleThroughCall(b: &mut B) {
     let B { n, m } = b
-    let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
+    let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR type parameter `T` of `id` cannot be
     let (r, _) = t
 }
 
@@ -221,17 +221,17 @@ error[E2169]: assignment to `r` is lost: a binding from a `&mut` match holds a c
     |      ^
     = help: assign to `b.n` instead
 
-error[E220]: borrow types cannot appear in type arguments: `T` of `id` would be `(&mut Int, Int)`
+error[E2328]: type parameter `T` of `id` cannot be `(&mut Int, Int)`: it holds an anonymous borrow, and a type parameter never does
    --> main/main.kg:128:13
     |
-128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
+128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR type parameter `T` of `id` cannot be
     |             ^^^^^^^^
-    = help: a type parameter never holds a borrow, so `T` cannot be `(&mut Int, Int)`; take a concrete `Option[&T]`, `Result` or tuple parameter instead of a generic one
+    = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
 
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
    --> main/main.kg:128:16
     |
-128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR `T` of `id` would be `(&mut Int, Int)`
+128 |     let t = id((n, 0)) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR type parameter `T` of `id` cannot be
     |                ^^^^^
     = help: pass `&mut b.n` instead
 
