@@ -34,6 +34,10 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		return
 	case midir.OpShare:
 		v := loc[in.Args[0]]
+		if ic.lend {
+			loc[in.Dst] = retain(v)
+			return
+		}
 		if in.Copy && (!in.IfWritable || m.writableInside(v)) {
 			m.trace.rcOp("copy", v)
 			v = m.copyShared(f, in, ic, v)

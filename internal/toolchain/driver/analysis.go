@@ -166,7 +166,7 @@ func buildProgram(res *sem.Result, o progOptions) (*mir.Program, error) {
 	}
 	prog.Resources = resbound.Compute(prog.R, prog.Funcs, prog.ByEnt)
 	resbound.SettleAsync(prog.R, prog.Funcs, prog.Resources)
-	prog.Diags = append(prog.Diags, resbound.CheckBudget(prog.R, prog.ByEnt, prog.Resources, resbound.Options{Strict: o.strict, BudgetKiB: o.budgetKiB})...)
+	prog.Diags = append(prog.Diags, resbound.CheckBudget(prog.R, prog.ByEnt, prog.Resources, resbound.Options{Strict: o.strict, BudgetKiB: o.budgetKiB, Unguarded: o.target.Freestanding()})...)
 	for _, d := range prog.Diags[loweredDiags:] {
 		res.AppendDiag(d.File, d.Diag)
 	}

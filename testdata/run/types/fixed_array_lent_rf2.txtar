@@ -1,0 +1,16 @@
+-- src --
+fn p(a: [Int; 50000], k: Int) -> Int { a[0] * 10 + k }
+fn bump(mut z: &mut [Int; 50000]) -> Int { z[0] = 9; 1 }
+fn f1(mut q: &mut [Int; 50000]) -> Int { p(*q, bump(q)) }
+fn f2(mut q: &mut [Int; 50000]) -> Int { p(*q, { q[0] = 8; 0 }) }
+let mut q = [1; 50000]
+print "f1 ${f1(&mut q)}"
+print "f2 ${f2(&mut q)}"
+type H = { mut arr [Int; 50000] }
+fn f4(mut h: &mut H) -> Int { p(h.arr, bump(&mut h.arr)) }
+let mut h = H { arr: [1; 50000] }
+print "f4 ${f4(&mut h)}"
+-- stdout --
+f1 11
+f2 90
+f4 11

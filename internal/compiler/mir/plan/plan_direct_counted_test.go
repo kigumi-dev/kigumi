@@ -80,7 +80,7 @@ func TestPlanDirectBoxesCountedValuesInAsyncFrames(t *testing.T) {
 	p := specialized(t, countedAsyncSrc)
 	f := mirfixture.FuncNamed(t, p, "main.later")
 	for i := range f.Locals {
-		if f.IsDirect(midir.LocalID(i)) && p.R.CountedAdt(f.Locals[i].Type) && !f.Locals[i].Cross {
+		if f.IsDirect(midir.LocalID(i)) && p.R.CountedAgg(f.Locals[i].Type) && !f.Locals[i].Cross {
 			t.Errorf("async body keeps %s unboxed:\n%s", f.Locals[i].Name, p.Dump())
 		}
 	}

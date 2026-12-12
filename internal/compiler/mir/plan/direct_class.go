@@ -37,7 +37,7 @@ func (p *planner) classifyDirect(f *midir.Func, pin []bool) []bool {
 	out := make([]bool, len(f.Locals))
 	cand := make([]bool, len(f.Locals))
 	for i, l := range f.Locals {
-		cand[i] = p.R.DirectAgg(l.Type) && !(f.Async && p.R.CountedAdt(l.Type))
+		cand[i] = p.R.DirectAgg(l.Type) && !(f.Async && p.R.CountedAgg(l.Type))
 		out[i] = cand[i] && !pin[i]
 	}
 	for i, prm := range f.Params {

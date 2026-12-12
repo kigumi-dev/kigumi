@@ -42,7 +42,7 @@ func addResultCopyOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 			if read.direct {
 				ticks = 0
 			}
-			// A non-direct nested array is one object plus the copy of its record, and a boxed fill copies it too.
+			// A nested array is inline, so its copy is only the copy of its record.
 			if override, ok := nestedArrayTicks[read.name+"/"+payload.name]; ok {
 				ticks = override
 			}
@@ -58,7 +58,7 @@ func addResultCopyOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 	return addBoxedFillOps(ops)
 }
 
-var nestedArrayTicks = map[string]int{"uninit_copy/nested_array": 5, "fixed_fill/nested_array": 4}
+var nestedArrayTicks = map[string]int{"uninit_copy/nested_array": 3, "fixed_fill/nested_array": 2}
 
 func addBoxedFillOps(ops map[string]tryWrapOp) map[string]tryWrapOp {
 	for _, record := range []struct{ name, field string }{{"copy_record", "n"}, {"cell", "mut n"}} {

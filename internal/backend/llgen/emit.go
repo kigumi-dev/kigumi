@@ -125,9 +125,13 @@ func (e *emitter) function(f *midir.Func) string {
 	e.tmp = 0
 	e.sig, e.ssig = e.directSig(f), e.ssigs[f]
 	e.classifyBody(f)
+	e.inPlace, e.elide = e.inPlaceParams(f), e.elideCopies(f)
 	e.unwind = e.unwindFor(f)
 	e.outer = e.outerDropsFor(f)
 	sb.WriteString(e.sigHeader(f, e.sig))
+	if e.bigFrame(f) {
+		sb.WriteString(` "probe-stack"="inline-asm"`)
+	}
 	if e.r.Entity(f.Ent).Kind == sem.EntFn {
 		if name := e.r.FnSectionOf(f.Ent); name != "" {
 			fmt.Fprintf(&sb, " section %q", name)
@@ -162,6 +166,6 @@ func (e *emitter) function(f *midir.Func) string {
 	sb.WriteString("  br label %b0\n")
 	sb.WriteString(body.String())
 	sb.WriteString("}\n\n")
-	e.unwind, e.outer = nil, nil
+	e.unwind, e.outer, e.inPlace, e.elide = nil, nil, nil, nil
 	return sb.String()
 }

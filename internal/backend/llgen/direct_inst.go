@@ -59,6 +59,9 @@ func (e *emitter) tryDirectInst(sb *strings.Builder, f *midir.Func, in midir.Ins
 			return true
 		}
 	case midir.OpAlias, midir.OpMove, midir.OpCopy, midir.OpShare:
+		if _, elided := e.elide[in.Dst]; elided {
+			return true
+		}
 		if a, ok := e.direct[in.Dst]; ok && a.counted() {
 			e.countedCopyInst(sb, f, a, in)
 			return true
@@ -82,6 +85,9 @@ func (e *emitter) tryDirectInst(sb *strings.Builder, f *midir.Func, in midir.Ins
 			}
 		}
 	case midir.OpDrop, midir.OpRelease:
+		if e.inPlace[in.Args[0]] {
+			return true
+		}
 		if a, ok := e.countedLocal(in.Args[0]); ok {
 			e.refCall(sb, a, refDrop, aggPtr(in.Args[0]))
 			return true

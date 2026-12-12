@@ -18,6 +18,13 @@ func (m *Machine) copyTry(v *obj) (*obj, bool) { return copier{m, true}.value(v)
 
 // A direct or inline destination is native's unboxed copy, never the shared immortal itself.
 func (m *Machine) copyShared(f *midir.Func, in *midir.Inst, ic *instCode, v *obj) *obj {
+	if t := f.Locals[in.Dst].Type; f.IsDirect(in.Dst) && in.Copy && !in.Retain && m.r.RefCopyAllocates(t) {
+		out, ok := m.copyInline(t, v)
+		if !ok {
+			m.abort("out of memory")
+		}
+		return out
+	}
 	if f.IsDirect(in.Dst) || ic.inlineCopy {
 		return m.copy(v)
 	}
@@ -41,6 +48,14 @@ func (m *Machine) copyPanicking(v *obj) *obj {
 func (m *Machine) copiedResult(key string, v *obj) *obj {
 	plan := tryPlans[key]
 	if m.inlineResultCopy(key) {
+		if t := m.siteFn.Locals[m.site.Dst].Type; m.r.CountedAgg(t) {
+			elem, _, _ := m.r.FixedElem(t)
+			out, ok := m.copyInline(elem, v)
+			if !ok {
+				m.abort("out of memory")
+			}
+			return out
+		}
 		return m.copy(v)
 	}
 	if plan.copy == copySome && m.site != nil && m.site.DPrim != opdef.DPNone {

@@ -9,12 +9,12 @@ func (r *Result) isFixedArray(t TypeID) bool {
 	return ent != 0 && ent == r.langItem(0, 0, "FixedArray")
 }
 
-// Inline cap: 4096 bytes, one page; bigger arrays stay boxed.
-const maxInlineFixed = 4096
+// maxInlineFixed only keeps the size arithmetic sane; no stack holds an array past it.
+const maxInlineFixed = 1 << 32
 
 func (r *Result) directFixed(t TypeID) bool {
 	elem, n, ok := r.fixedArrayShape(t)
-	if !ok || n < 0 || !r.directLeaf(elem) {
+	if !ok || n < 0 || !(r.directLeaf(elem) || r.countedLeaf(elem) || r.CountedAgg(elem)) {
 		return false
 	}
 	return uint64(n) <= maxInlineFixed/max(r.inlineBytes(elem), 1)
@@ -31,6 +31,8 @@ func (r *Result) inlineBytes(t TypeID) uint64 {
 		return 4
 	case tt.IsNumeric(t):
 		return uint64(tt.Width(t)) / 8
+	case r.countedLeaf(t):
+		return 8
 	}
 	if elem, n, ok := r.fixedArrayShape(t); ok {
 		return uint64(n) * r.inlineBytes(elem)

@@ -1,0 +1,16 @@
+-- src --
+fn p(a: [String; 3], k: usize) -> usize { a[0].len() * 10 + k }
+fn bump(mut z: &mut [String; 3]) -> usize { z[0] = "zzzz"; 1 }
+fn f1(mut q: &mut [String; 3]) -> usize { p(*q, bump(q)) }
+fn f2(mut q: &mut [String; 3]) -> usize { p(*q, { q[0] = "yyyyy"; 0 }) }
+let mut q = ["a"; 3]
+print "f1 ${f1(&mut q)}"
+print "f2 ${f2(&mut q)}"
+type H = { mut arr [String; 3] }
+fn f4(mut h: &mut H) -> usize { p(h.arr, bump(&mut h.arr)) }
+let mut h = H { arr: ["a"; 3] }
+print "f4 ${f4(&mut h)}"
+-- stdout --
+f1 11
+f2 40
+f4 11

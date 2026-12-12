@@ -4,7 +4,7 @@ mir: planned
 import simd from std/simd
 
 noalloc fn dup[const N: usize](a: [Int; 2000], v: simd.Vec[i32, N]) -> Int { //~ WARNING `noalloc` is deprecated
-    let mut b = a //~ ERROR copying `[Int; 2000]` here allocates
+    let mut b = a
     b[0] = 1
     a[0] + b[0] + v.add(v).toArray()[0].toInt()
 }
@@ -16,7 +16,7 @@ fn copies[const N: usize](a: [Int; 2000]) -> Int {
     a[0] + b[0] + v.add(v).toArray()[0].toInt()
 }
 
-noalloc fn top(a: [Int; 2000]) -> Int { copies[4](a) } //~ ERROR `copies` is not `noalloc` //~ WARNING `noalloc` is deprecated
+noalloc fn top(a: [Int; 2000]) -> Int { copies[4](a) } //~ WARNING `noalloc` is deprecated
 
 fn main() {
     let a = [5; 2000]
@@ -30,23 +30,10 @@ warning[W900]: `noalloc` is deprecated
   | ^^^^^^^
   = help: allocation is inferred, remove the modifier
 
-error[E1700]: copying `[Int; 2000]` here allocates a box of its own for the copy
- --> main.kg:4:13
-  |
-4 |     let mut b = a //~ ERROR copying `[Int; 2000]` here allocates
-  |             ^
-  = help: use the original instead of a copy, or drop the declaration
-
 warning[W900]: `noalloc` is deprecated
   --> main.kg:16:1
    |
-16 | noalloc fn top(a: [Int; 2000]) -> Int { copies[4](a) } //~ ERROR `copies` is not `noalloc` //~ WARNING `noalloc` is deprecated
+16 | noalloc fn top(a: [Int; 2000]) -> Int { copies[4](a) } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E907]: `copies` is not `noalloc`
-  --> main.kg:16:41
-   |
-16 | noalloc fn top(a: [Int; 2000]) -> Int { copies[4](a) } //~ ERROR `copies` is not `noalloc` //~ WARNING `noalloc` is deprecated
-   |                                         ^^^^^^^^^^^
 

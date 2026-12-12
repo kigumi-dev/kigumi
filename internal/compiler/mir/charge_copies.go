@@ -15,8 +15,11 @@ func (p *Program) AllocCopy(f *midir.Func, in midir.Inst) bool {
 	if _, ok := p.contentCopy(f, in); ok {
 		return true
 	}
-	if in.Op != midir.OpShare || !in.Copy || !f.DirectPlanned() || f.IsDirect(in.Args[0]) || p.copiesInPlace(f, in) {
+	if in.Op != midir.OpShare || !in.Copy || !f.DirectPlanned() || p.copiesInPlace(f, in) {
 		return false
+	}
+	if f.IsDirect(in.Args[0]) {
+		return !in.Retain && p.R.RefCopyAllocates(f.Locals[in.Args[0]].Type)
 	}
 	return in.Own || !f.Locals[in.Args[0]].Cell && p.R.CopyAllocates(f.Locals[in.Args[0]].Type)
 }

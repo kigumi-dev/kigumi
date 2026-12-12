@@ -9,12 +9,12 @@ import sha3 from std/crypto/sha3
 /// A polynomial with fixed-capacity big coefficients; only the first `len`
 /// entries are meaningful.
 /// The zero polynomial.
-pure fn bigPolyZero() -> [Big; n] {
-    [bigZero(); n]
+pure fn bigPolyZero() -> Array[Big] {
+    Array.fill[Big](bigZero(), n)
 }
 
 /// Converts i64 coefficients to big coefficients.
-pure fn bigPolyFromI64(a: Array[i64]) -> [Big; n] {
+pure fn bigPolyFromI64(a: Array[i64]) -> Array[Big] {
     let mut out = bigPolyZero()
     let mut i: usize = 0
     for i < a.len() {
@@ -25,7 +25,7 @@ pure fn bigPolyFromI64(a: Array[i64]) -> [Big; n] {
 }
 
 /// Whether every coefficient fits comfortably in i64 for the i128 fast path.
-pure fn fitsSmallPoly(a: &[Big; n], len: usize) -> Bool {
+pure fn fitsSmallPoly(a: &Array[Big], len: usize) -> Bool {
     let mut i: usize = 0
     for i < len {
         if bigBitLen(&a[i]) > 55 {
@@ -37,7 +37,7 @@ pure fn fitsSmallPoly(a: &[Big; n], len: usize) -> Bool {
 }
 
 /// Negacyclic product using i128 accumulators when both operands are small.
-pure fn karamulSmall(a: &[Big; n], b: &[Big; n], len: usize) -> [Big; n] {
+pure fn karamulSmall(a: &Array[Big], b: &Array[Big], len: usize) -> Array[Big] {
     let mut av: [i64; n] = [0; n]
     let mut bv: [i64; n] = [0; n]
     let mut i: usize = 0
@@ -73,7 +73,7 @@ pure fn karamulSmall(a: &[Big; n], b: &[Big; n], len: usize) -> [Big; n] {
 }
 
 /// Negacyclic product of the first `len` coefficients.
-pure fn karamulBig(a: &[Big; n], b: &[Big; n], len: usize) -> [Big; n] {
+pure fn karamulBig(a: &Array[Big], b: &Array[Big], len: usize) -> Array[Big] {
     if fitsSmallPoly(a, len) && fitsSmallPoly(b, len) {
         return karamulSmall(a, b, len)
     }
@@ -98,7 +98,7 @@ pure fn karamulBig(a: &[Big; n], b: &[Big; n], len: usize) -> [Big; n] {
 }
 
 /// The field norm of a, projected to half the degree.
-pure fn fieldNorm(a: &[Big; n], len: usize) -> [Big; n] {
+pure fn fieldNorm(a: &Array[Big], len: usize) -> Array[Big] {
     let half = len / 2
     let mut even = bigPolyZero()
     let mut odd = bigPolyZero()
@@ -126,7 +126,7 @@ pure fn fieldNorm(a: &[Big; n], len: usize) -> [Big; n] {
 }
 
 /// The lift of a polynomial from degree n to degree 2n.
-pure fn liftBig(a: &[Big; n], len: usize) -> [Big; n] {
+pure fn liftBig(a: &Array[Big], len: usize) -> Array[Big] {
     let mut out = bigPolyZero()
     let mut i: usize = 0
     for i < len {
@@ -137,7 +137,7 @@ pure fn liftBig(a: &[Big; n], len: usize) -> [Big; n] {
 }
 
 /// The Galois conjugate a(-x).
-pure fn galoisConj(a: &[Big; n], len: usize) -> [Big; n] {
+pure fn galoisConj(a: &Array[Big], len: usize) -> Array[Big] {
     let mut out = bigPolyZero()
     let mut i: usize = 0
     for i < len {
@@ -152,7 +152,7 @@ pure fn galoisConj(a: &[Big; n], len: usize) -> [Big; n] {
 }
 
 /// The maximum bitsize of the first `len` coefficients.
-pure fn polyBitsize(a: &[Big; n], len: usize) -> usize {
+pure fn polyBitsize(a: &Array[Big], len: usize) -> usize {
     let mut best: usize = 0
     let mut i: usize = 0
     for i < len {
@@ -166,7 +166,7 @@ pure fn polyBitsize(a: &[Big; n], len: usize) -> usize {
 }
 
 /// A Float array from big coefficients shifted right by `shift`.
-pure fn shiftedToFloat(a: &[Big; n], len: usize, shift: usize) -> Array[Float] {
+pure fn shiftedToFloat(a: &Array[Big], len: usize, shift: usize) -> Array[Float] {
     let mut out = Array.empty[Float]()
     let mut i: usize = 0
     for i < len {
@@ -177,7 +177,7 @@ pure fn shiftedToFloat(a: &[Big; n], len: usize, shift: usize) -> Array[Float] {
 }
 
 /// The complex array of a big polynomial shifted right by `shift`.
-pure fn shiftedFft(a: &[Big; n], len: usize, shift: usize) -> Array[C] {
+pure fn shiftedFft(a: &Array[Big], len: usize, shift: usize) -> Array[C] {
     fft(shiftedToFloat(a, len, shift))
 }
 
@@ -187,7 +187,7 @@ pure fn roundBig(x: Float) -> Big {
 }
 
 /// Whether every coefficient is zero.
-pure fn allZero(a: &[Big; n], len: usize) -> Bool {
+pure fn allZero(a: &Array[Big], len: usize) -> Bool {
     let mut i: usize = 0
     for i < len {
         if !bigIsZero(&a[i]) {
@@ -199,7 +199,7 @@ pure fn allZero(a: &[Big; n], len: usize) -> Bool {
 }
 
 /// Babai-reduces (F, G) against (f, g), following the reference Reduce.
-pure fn reduceBig(f: &[Big; n], g: &[Big; n], ff: &[Big; n], gg: &[Big; n], len: usize) -> ([Big; n], [Big; n]) {
+pure fn reduceBig(f: &Array[Big], g: &Array[Big], ff: &Array[Big], gg: &Array[Big], len: usize) -> (Array[Big], Array[Big]) {
     let size = {
         let a = polyBitsize(f, len)
         let b = polyBitsize(g, len)
@@ -270,7 +270,7 @@ pure fn reduceBig(f: &[Big; n], g: &[Big; n], ff: &[Big; n], gg: &[Big; n], len:
 }
 
 /// Solves f*G - g*F = q for the first `len` coefficients.
-pure fn ntruSolve(f: &[Big; n], g: &[Big; n], len: usize) -> Result[([Big; n], [Big; n]), Error] {
+pure fn ntruSolve(f: &Array[Big], g: &Array[Big], len: usize) -> Result[(Array[Big], Array[Big]), Error] {
     if len == 1 {
         let (d, u, v) = bigXgcd(&f[0], &g[0])
         if !bigEq(&d, &bigOne()) {

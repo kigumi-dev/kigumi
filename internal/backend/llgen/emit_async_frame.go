@@ -14,8 +14,13 @@ func (e *emitter) frameLocal(sb *strings.Builder, l midir.LocalID) {
 		return
 	}
 	if a, ok := e.direct[l]; ok {
+		if _, elided := e.elide[l]; elided || e.inPlace[l] {
+			return
+		}
 		fmt.Fprintf(sb, "  %%l%d = alloca %s\n", l, a.Name)
-		zeroAgg(sb, a, aggPtr(l))
+		if a.counted() || a.Arr == nil && a.Size <= zeroFrameBytes {
+			zeroAgg(sb, a, aggPtr(l))
+		}
 		return
 	}
 	if info, ok := e.scalar[l]; ok {

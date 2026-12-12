@@ -397,6 +397,18 @@ val rt_task_wait_any(val tasks) {
     return rt_opaque("AnyOf", a);
 }
 #ifdef KIGUMI_THREADS
+// musl's default thread stack is 128 KiB, too small for a task holding an inline array.
+#ifndef KIGUMI_WORKER_STACK_KIB
+#define KIGUMI_WORKER_STACK_KIB 8192
+#endif
+static int spawn_thread(pthread_t* t, void* (*fn)(void*), void* arg) {
+    pthread_attr_t attr;
+    if (pthread_attr_init(&attr)) return -1;
+    int rc = pthread_attr_setstacksize(&attr, (size_t)KIGUMI_WORKER_STACK_KIB * 1024);
+    if (!rc) rc = pthread_create(t, &attr, fn, arg);
+    pthread_attr_destroy(&attr);
+    return rc;
+}
 typedef struct kgworker {
     kgexec* e;
     int lane;
@@ -549,7 +561,7 @@ val rt_thread_pool_new(int64_t workers) {
     for (int i = 0; i < e->nworkers; i++) {
         e->wk[i].e = e;
         e->wk[i].lane = i + 1;
-        if (pthread_create(&e->threads[i], NULL, worker_main, &e->wk[i])) rt_panic("could not start an executor worker thread");
+        if (spawn_thread(&e->threads[i], worker_main, &e->wk[i])) rt_panic("could not start an executor worker thread");
     }
     return rt_opaque("Executor", e);
 #else

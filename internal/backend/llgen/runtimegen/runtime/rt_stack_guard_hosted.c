@@ -126,7 +126,27 @@ static uintptr_t stack_low(void) {
 
 void rt_sys_stack_force(void) { raise(SIGSEGV); }
 
+#if defined(__linux__) && defined(KIGUMI_MAIN_STACK_KIB)
+// The main thread drives tasks too, so a hard limit below the budget ends the run at startup.
+static void raise_main_stack(void) {
+    struct rlimit rl;
+    if (getrlimit(RLIMIT_STACK, &rl) != 0 || rl.rlim_cur == RLIM_INFINITY) return;
+    rlim_t want = (rlim_t)KIGUMI_MAIN_STACK_KIB * 1024;
+    if (want <= rl.rlim_cur) return;
+    if (rl.rlim_max != RLIM_INFINITY && want > rl.rlim_max) {
+        static const char msg[] = "kigumi: the hard stack limit is below the strict stack budget this program was built for\n";
+        if (write(2, msg, sizeof msg - 1) < 0) _exit(2);
+        _exit(2);
+    }
+    rl.rlim_cur = want;
+    setrlimit(RLIMIT_STACK, &rl);
+}
+#endif
+
 void rt_sys_stack_guard(void) {
+#if defined(__linux__) && defined(KIGUMI_MAIN_STACK_KIB)
+    if (syscall(SYS_gettid) == getpid()) raise_main_stack();
+#endif
     stack_t cur;
     if (t_alt || (sigaltstack(NULL, &cur) == 0 && !(cur.ss_flags & SS_DISABLE))) return;
     void* alt = mmap(NULL, KG_ALT_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);

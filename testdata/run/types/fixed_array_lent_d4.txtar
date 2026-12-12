@@ -1,0 +1,14 @@
+-- src --
+fn rd[F: FnMut[fn() -> usize]](a: [String; 3], mut g: F) -> usize {
+    let x = a[0].len()
+    let _ = g()
+    x * 10 + a[0].len()
+}
+let mut q = ["a"; 3]
+print "clo ${rd(q, () => { q[0] = "zzzz"; 0 })} ${q[0].len()}"
+let mut w = ["a"; 3]
+let cl = () => { w[0] = "yy"; w[0].len() }
+print "clo2 ${rd(w, cl)} ${w[0].len()}"
+-- stdout --
+clo 11 4
+clo2 11 2

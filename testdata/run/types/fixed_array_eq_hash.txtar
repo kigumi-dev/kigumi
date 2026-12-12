@@ -1,0 +1,11 @@
+-- src --
+// Equality and hash walk the array once, however long it is.
+let a = ["lit"; 100000]
+let b = a
+print "eq ${a == b} ${hash(&a) == hash(&b)}"
+let s = ["a", "b", "c"]
+let t = [1, 2, 3]
+print "h ${hash(&s)} ${hash(&t)} ${s == ["a", "b", "d"]}"
+-- stdout --
+eq true true
+h 14597804109888396712 18091877607556163032 false

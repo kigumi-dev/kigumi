@@ -27,6 +27,9 @@ func (e *emitter) felemDesc(a *aggInfo) string {
 
 // The val form holds the same bytes as the direct one, so crossing is one copy; erased code asks the descriptor.
 func (e *emitter) arrBoxFn(a *aggInfo) string {
+	if a.counted() {
+		return e.countedBoxFn(a)
+	}
 	var sb strings.Builder
 	sb.WriteString(e.felemDesc(a))
 	fmt.Fprintf(&sb, "define internal ptr %s(ptr %%v) {\nentry:\n", e.aggBoxSym(a))
@@ -41,6 +44,9 @@ func (e *emitter) arrBoxFn(a *aggInfo) string {
 
 // An array built by code that knew its element type as vals has no raw payload to copy.
 func (e *emitter) arrUnboxFn(a *aggInfo) string {
+	if a.counted() {
+		return e.countedUnboxFn(a)
+	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "define internal void %s(ptr %%d, ptr %%b) {\nentry:\n", e.aggUnboxSym(a))
 	if f := *a.Arr; !f.Unit && a.Len > 0 {

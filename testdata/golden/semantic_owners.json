@@ -5431,7 +5431,7 @@
   },
   {
     "key": "crypto/fndsa.allZero",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e Bool",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5621,7 +5621,7 @@
   },
   {
     "key": "crypto/fndsa.bigPolyFromI64",
-    "signature": "pure fn(Array[Int]) -\u003e [Big; 512]",
+    "signature": "pure fn(Array[Int]) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5631,7 +5631,7 @@
   },
   {
     "key": "crypto/fndsa.bigPolyZero",
-    "signature": "pure fn() -\u003e [Big; 512]",
+    "signature": "pure fn() -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6051,7 +6051,7 @@
   },
   {
     "key": "crypto/fndsa.fieldNorm",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6071,7 +6071,7 @@
   },
   {
     "key": "crypto/fndsa.fitsSmallPoly",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e Bool",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6081,7 +6081,7 @@
   },
   {
     "key": "crypto/fndsa.galoisConj",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6161,7 +6161,7 @@
   },
   {
     "key": "crypto/fndsa.karamulBig",
-    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e [Big; 512]",
+    "signature": "pure fn(\u0026Array[Big], \u0026Array[Big], usize) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6171,7 +6171,7 @@
   },
   {
     "key": "crypto/fndsa.karamulSmall",
-    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e [Big; 512]",
+    "signature": "pure fn(\u0026Array[Big], \u0026Array[Big], usize) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6201,7 +6201,7 @@
   },
   {
     "key": "crypto/fndsa.liftBig",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e [Big; 512]",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e Array[Big]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6321,7 +6321,7 @@
   },
   {
     "key": "crypto/fndsa.ntruSolve",
-    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], usize) -\u003e Result[([Big; 512], [Big; 512]), Error]",
+    "signature": "pure fn(\u0026Array[Big], \u0026Array[Big], usize) -\u003e Result[(Array[Big], Array[Big]), Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6381,7 +6381,7 @@
   },
   {
     "key": "crypto/fndsa.polyBitsize",
-    "signature": "pure fn(\u0026[Big; 512], usize) -\u003e usize",
+    "signature": "pure fn(\u0026Array[Big], usize) -\u003e usize",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6521,7 +6521,7 @@
   },
   {
     "key": "crypto/fndsa.reduceBig",
-    "signature": "pure fn(\u0026[Big; 512], \u0026[Big; 512], \u0026[Big; 512], \u0026[Big; 512], usize) -\u003e ([Big; 512], [Big; 512])",
+    "signature": "pure fn(\u0026Array[Big], \u0026Array[Big], \u0026Array[Big], \u0026Array[Big], usize) -\u003e (Array[Big], Array[Big])",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6761,7 +6761,7 @@
   },
   {
     "key": "crypto/fndsa.shiftedFft",
-    "signature": "pure fn(\u0026[Big; 512], usize, usize) -\u003e Array[C]",
+    "signature": "pure fn(\u0026Array[Big], usize, usize) -\u003e Array[C]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -6771,7 +6771,7 @@
   },
   {
     "key": "crypto/fndsa.shiftedToFloat",
-    "signature": "pure fn(\u0026[Big; 512], usize, usize) -\u003e Array[Float]",
+    "signature": "pure fn(\u0026Array[Big], usize, usize) -\u003e Array[Float]",
     "has_body": true,
     "kind": "",
     "vm": "gap",

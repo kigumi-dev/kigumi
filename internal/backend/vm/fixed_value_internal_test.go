@@ -61,3 +61,21 @@ func TestSmallFixedStaysItsOwnKind(t *testing.T) {
 		t.Fatalf("a copied Array became kind %v", arr.k)
 	}
 }
+
+func TestFillPackedBuildsLongScalarRunsWithoutElementObjects(t *testing.T) {
+	m := &Machine{sh: newShared()}
+	a := m.fillPacked(mkInt(7, 0), int64(packMin)*1000)
+	if a == nil || !a.isPacked() || len(a.fields) != 0 || len(a.fixed().raw) != packMin*1000 || a.fixed().raw[packMin*999] != 7 {
+		t.Fatalf("a long run of one scalar is not built packed: %+v", a)
+	}
+	if m.fillPacked(mkInt(7, 0), int64(packMin)-1) != nil {
+		t.Error("a short run stays element objects")
+	}
+	if m.fillPacked(mkStr([]byte("x")), int64(packMin)) != nil {
+		t.Error("only scalars pack")
+	}
+	b := m.fillPacked(mkBool(true), int64(packMin))
+	if b == nil || m.indexCore(b, mkInt(5, 0)).b != true {
+		t.Error("a packed bool run reads back")
+	}
+}

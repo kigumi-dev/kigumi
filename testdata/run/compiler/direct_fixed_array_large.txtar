@@ -1,5 +1,5 @@
 -- src --
-// Past a page a `[T; N]` stays boxed, so a long one takes no frame space.
+// A long `[T; N]` is inline like a short one, so every frame below holds its own copy.
 fn fill(mut a: [Int; 65536]) -> [Int; 65536] {
     let mut i: usize = 0
     for i < 65536 {
@@ -30,7 +30,7 @@ fn main() -> Void! {
     for x in b {
         sum = sum + x
     }
-    print "long ${a[1000]} ${b[1000]} ${c[5]} ${b[5]} ${sum} ${b.len()} ${depth(b, 40)}"
+    print "long ${a[1000]} ${b[1000]} ${c[5]} ${b[5]} ${sum} ${b.len()} ${depth(b, 4)}"
 
     let mut big = Big { data: [1; 8192], tag: 2 }
     big.data[8191] = 9
@@ -45,6 +45,6 @@ fn main() -> Void! {
     print "grid ${grid[3][5]} ${row[5]} ${grid[4][63]} ${ok} ${grid.get(16) is None}"
 }
 -- stdout --
-long 3 1000 -1 5 2147450880 65536 47
+long 3 1000 -1 5 2147450880 65536 11
 record 0 1 9 2
 grid 7 1 2 true true

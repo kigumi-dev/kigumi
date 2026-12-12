@@ -69,22 +69,25 @@ let a = [0; 4]
 		{mk(mk(sem.TyBool, 2), 2), true},
 		{mk(sem.TyU8, 256), true},
 		{mk(sem.TyU8, 4096), true},
-		{mk(sem.TyU8, 4097), false},
+		{mk(sem.TyU8, 4097), true},
+		{mk(sem.TyU8, 1<<20), true},
 		{mk(sem.TyU8, 1<<40), false},
-		{mk(sem.TyI64, 512), true},
-		{mk(sem.TyI64, 513), false},
-		{mk(point, 256), true},
-		{mk(point, 257), false},
-		{mk(mk(sem.TyI64, 16), 32), true},
-		{mk(mk(sem.TyI64, 16), 33), false},
-		{mk(mk(sem.TyI64, 1024), 64), false},
-		{mk(sem.TyString, 2), false},
+		{mk(sem.TyI64, 513), true},
+		{mk(point, 257), true},
+		{mk(mk(sem.TyI64, 16), 33), true},
+		{mk(mk(sem.TyI64, 1024), 64), true},
+		{mk(mk(sem.TyU8, 1<<30), 8), false},
+		{mk(sem.TyString, 2), true},
+		{mk(mk(sem.TyString, 2), 3), true},
 		{mk(sem.TyF32, 2), true},
 	}
 	for _, c := range cases {
 		if got := res.DirectAgg(c.t); got != c.want {
 			t.Errorf("DirectAgg(%s) = %v, want %v", res.TypeString(c.t), got, c.want)
 		}
+	}
+	if !res.CountedAgg(mk(sem.TyString, 2)) || res.CountedAgg(mk(sem.TyI64, 2)) {
+		t.Error("only an array of counted references is itself counted")
 	}
 	if res.Repr(mk(sem.TyString, 2)) != sem.ReprDirect {
 		t.Error("a [T; N]'s elements are its own storage, whatever they hold")

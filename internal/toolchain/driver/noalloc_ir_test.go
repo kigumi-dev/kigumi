@@ -137,7 +137,7 @@ var noallocProbes = []noallocProbe{
 	{"noalloc fn p26(a: Nm) -> Int { let r = if a.n > 0 { a } else { mk() }\n r.n }", "E907"},
 	{"noalloc fn a0(n: Int) -> Int { let xs = [n, 2, 3]\n let z: [u8; 16] = [0; 16]\n xs[0] + xs[2] + takeP(Pt { x: z[15].toInt(), y: 0 }) }", ""},
 	{"noalloc fn a1(p: Pt) -> Int { let ps = [p, Pt { x: 1, y: 2 }]\n takeP(ps[1]) }", ""},
-	{"noalloc fn a2(n: Nm) -> Int { let xs = [n, n]\n take(xs[0]) }", "E907"},
+	{"noalloc fn a2(n: Nm) -> Int { let xs = [n, n]\n take(xs[0]) }", "E1700"},
 	{"noalloc fn s0(xs: &mut [Pt; 2]) { let t = xs[0]\n xs[0] = xs[1]\n xs[1] = t }", "E1610"},
 	{"noalloc fn s1(b: &Bytes, sub: Bytes) -> Bool { b.startsWith(sub) }", ""},
 	{"noalloc fn s2(b: &Bytes, sub: Bytes) -> Bool { b.endsWith(sub) }", ""},

@@ -1,6 +1,6 @@
 -- src --
-// Arrays up to a page stay inline and longer ones boxed; either way a
-// narrow signed element keeps its width and reads back sign-extended.
+// A narrow signed element keeps its width and reads back sign-extended,
+// whatever the array's length.
 type Buf = {
     pub data [u8; 4096]
     pub len usize

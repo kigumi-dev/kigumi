@@ -10898,6 +10898,28 @@
       ]
     },
     {
+      "id": "run/fixed_array_arg_order",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_arg_order.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_by_value_loop",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_by_value_loop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fixed_array_callbacks",
       "kind": "run",
       "group": "types",
@@ -10909,11 +10931,44 @@
       ]
     },
     {
+      "id": "run/fixed_array_cell_ref",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_cell_ref.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fixed_array_compact_ops",
       "kind": "run",
       "group": "types",
       "stage": "run",
       "path": "testdata/run/types/fixed_array_compact_ops.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_counted",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_counted.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_eq_hash",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_eq_hash.txtar",
       "mode": [
         "vm",
         "native"
@@ -10973,6 +11028,105 @@
       "group": "types",
       "stage": "run",
       "path": "testdata/run/types/fixed_array_huge_len.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_c4",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_c4.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_c5",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_c5.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_d4",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_d4.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_h1",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_h1.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_h2",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_h2.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_h3",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_h3.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_rf1",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_rf1.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_rf2",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_rf2.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fixed_array_lent_wf",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/fixed_array_lent_wf.txtar",
       "mode": [
         "vm",
         "native"

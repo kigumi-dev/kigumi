@@ -12,6 +12,8 @@ import (
 type Options struct {
 	Strict    bool
 	BudgetKiB int
+	// Unguarded marks a target with no stack-overflow check, where a smaller frame is already a risk.
+	Unguarded bool
 }
 
 type budgetCheck struct {
@@ -20,10 +22,11 @@ type budgetCheck struct {
 }
 
 func CheckBudget(r *sem.Result, bodies map[sem.EntityID]*midir.Func, resources map[sem.EntityID]*Summary, opts Options) []midir.FileDiag {
-	if !opts.Strict {
-		return nil
-	}
 	check := &budgetCheck{r: r}
+	check.warnLargeFrames(bodies, opts.Unguarded)
+	if !opts.Strict {
+		return check.diags
+	}
 	for _, ent := range StackRoots(r) {
 		f, s := bodies[ent], resources[ent]
 		if f != nil && s != nil {
@@ -92,7 +95,11 @@ func (c *budgetCheck) emitResourceDiag(f *midir.Func, codeName string, args ...a
 	if code.Help != "" {
 		msg += "; " + code.Help
 	}
+	sev := diag.Error
+	if strings.HasPrefix(code.Num, "W") {
+		sev = diag.Warning
+	}
 	t := c.r.Tree(f.File)
 	node := c.r.Entity(f.Ent).Node
-	c.diags = append(c.diags, midir.FileDiag{File: f.File, Diag: diag.Diagnostic{Severity: diag.Error, Loc: diag.At(t.File, t.Span(node)), Msg: msg, Code: code.Num}})
+	c.diags = append(c.diags, midir.FileDiag{File: f.File, Diag: diag.Diagnostic{Severity: sev, Loc: diag.At(t.File, t.Span(node)), Msg: msg, Code: code.Num}})
 }

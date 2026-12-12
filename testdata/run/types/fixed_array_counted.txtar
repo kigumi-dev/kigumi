@@ -1,0 +1,108 @@
+-- src --
+import task from std/task
+
+type Cell = { mut s String }
+type Line = { name String, qty Int }
+
+fn pick(a: [String; 3], i: usize) -> String {
+    a[i]
+}
+
+fn replaced(mut a: [String; 3], s: String) -> [String; 3] {
+    a[1] = s
+    a
+}
+
+fn grid() -> [[String; 2]; 2] {
+    [["a", "b"], ["c", "d"]]
+}
+
+fn maybe(xs: [Option[String]; 3]) -> Int {
+    let mut n = 0
+    for x in xs {
+        if x is Some(s) { n = n + (s.len().toInt() || 0) }
+    }
+    n
+}
+
+fn lines(n: Int) -> [Line; 3] {
+    [Line { name: "p", qty: n }, Line { name: "q", qty: n + 1 }, Line { name: "r", qty: n + 2 }]
+}
+
+fn heap[T](xs: [T; 3]) -> usize {
+    xs.len()
+}
+
+fn repeat[const N: usize](v: Int) -> [Int; N] {
+    [v; N]
+}
+
+fn total[const N: usize](xs: [Int; N]) -> Int {
+    let mut s = 0
+    let mut i: usize = 0
+    for i < N {
+        s = s + xs[i]
+        i = i + 1
+    }
+    s
+}
+
+fn bigSum() -> Int {
+    let mut a = [1; 200000]
+    a[199999] = 5
+    let mut s = 0
+    for x in a {
+        s = s + x
+    }
+    s
+}
+
+async fn onWorker() -> Int {
+    bigSum()
+}
+
+let names = ["x", "y", "z"]
+let moved = replaced(names, "w")
+print "strings ${pick(names, 1)} ${moved[1]} ${names[1]} ${moved[0]}"
+
+let g = grid()
+let mut h = g
+h[1][0] = "z"
+print "nested ${g[1][0]} ${h[1][0]} ${h[0][1]}"
+
+print "options ${maybe([Some("ab"), None, Some("cde")])}"
+
+let mut ls = lines(3)
+let copy = ls
+ls[0] = Line { name: "changed", qty: 0 }
+print "records ${ls[0].name} ${copy[0].name} ${copy[2].qty}"
+
+let mut cells = [Cell { s: "a" }; 2]
+cells[1].s = "b"
+let snap = cells
+cells[0].s = "c"
+print "cells ${cells[0].s} ${cells[1].s} ${snap[0].s}"
+
+let boxed = Array.of(names, ["1", "2", "3"])
+print "array ${boxed[1][2]} ${boxed[0][0]} ${heap(names)}"
+
+let mut acc = ""
+for s in names {
+    acc = "${acc}${s}"
+}
+print "iter ${acc}"
+
+print "len ${total(repeat[4](3))} ${total(repeat[70](2))}"
+print "worker ${task.threadPoolExecutor(2).runToCompletion(onWorker())}"
+print "main ${bigSum()}"
+-- stdout --
+strings y w y x
+nested c z b
+options 5
+records changed p 5
+cells c b a
+array 3 x 3
+iter xyz
+len 12 140
+worker 200004
+main 200004

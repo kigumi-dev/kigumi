@@ -1,0 +1,8 @@
+-- src --
+type R = { mut arr [String; 3], t Int }
+fn p(a: [String; 3], r: &mut R) -> usize { r.arr[0] = "zzzz"; a[0].len() }
+let mut r = R { arr: ["a"; 3], t: 0 }
+let x = p(r.arr, &mut r)
+print "field ${x} ${r.arr[0].len()}"
+-- stdout --
+field 1 4

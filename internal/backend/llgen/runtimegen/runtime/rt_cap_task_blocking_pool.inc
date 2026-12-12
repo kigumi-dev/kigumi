@@ -90,7 +90,7 @@ static blocking_job* blocking_job_start(val work) {
     blocking_job* j = calloc(1, sizeof *j);
     if (!j) rt_panic("out of memory");
     j->work = rt_retain(work);
-    if (pthread_create(&j->thread, NULL, blocking_job_main, j)) {
+    if (spawn_thread(&j->thread, blocking_job_main, j)) {
         rt_release(j->work);
         free(j);
         rt_panic("could not start a blocking worker thread");

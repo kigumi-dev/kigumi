@@ -15,9 +15,9 @@ noalloc fn setThroughCell(n: Int) -> Int { //~ WARNING `noalloc` is deprecated
     a[3]
 }
 
-// Past a page the array is boxed, so building it is a call that allocates.
+// A long array is inline too, so building it allocates nothing.
 noalloc fn boxedFill(n: u8) -> u8 { //~ WARNING `noalloc` is deprecated
-    let a = [n; 8192] //~ ERROR `[n; 8192]` is not `noalloc`
+    let a = [n; 8192]
     a[1]
 }
 
@@ -79,12 +79,6 @@ warning[W900]: `noalloc` is deprecated
 18 | noalloc fn boxedFill(n: u8) -> u8 { //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E907]: `[n; 8192]` is not `noalloc`
-  --> lib/fixed.kg:19:13
-   |
-19 |     let a = [n; 8192] //~ ERROR `[n; 8192]` is not `noalloc`
-   |             ^^^^^^^^
 
 warning[W900]: `noalloc` is deprecated
   --> lib/fixed.kg:24:1

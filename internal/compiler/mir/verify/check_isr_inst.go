@@ -82,7 +82,7 @@ func (p *claims) isrForbidden(f *midir.Func, in midir.Inst, inert []bool, releas
 
 func (p *claims) isrInertDrop(f *midir.Func, l midir.LocalID, inert []bool) bool {
 	t := f.Locals[l].Type
-	return p.R.CannotOwn(t) || f.IsDirect(l) && !p.R.CountedAdt(t) || p.isrImmortal(f, l, inert)
+	return p.R.CannotOwn(t) || f.IsDirect(l) && !p.R.CountedAgg(t) || p.isrImmortal(f, l, inert)
 }
 
 // isrInertArgs marks the parameters of g that the call in passes an immortal value; a callback reached through a primitive has no positional mapping.

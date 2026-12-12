@@ -8,6 +8,9 @@ import (
 )
 
 func (a *aggInfo) counted() bool {
+	if a.Arr != nil {
+		return a.Arr.counts()
+	}
 	for _, v := range a.Variants {
 		if refSlots(v) != nil {
 			return true
@@ -60,6 +63,9 @@ func (e *emitter) refHelper(a *aggInfo, op string) string {
 }
 
 func (e *emitter) refFn(a *aggInfo, op string) string {
+	if a.Arr != nil {
+		return e.refFnArray(a, op)
+	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "define internal void %s(ptr %%v) {\nentry:\n", e.refSym(a, op))
 	e.adtPrelude(&sb, a, "%v")
@@ -121,6 +127,7 @@ func refSlots(v aggVariant) []int {
 func (e *emitter) shareRefs(sb *strings.Builder, a *aggInfo, in midir.Inst) {
 	op := refRetain
 	switch {
+	case in.Retain:
 	case (in.Op == midir.OpShare || in.Op == midir.OpCopy) && in.Copy && in.IfWritable:
 		op = refCopyMut
 	case (in.Op == midir.OpShare || in.Op == midir.OpCopy) && in.Copy:

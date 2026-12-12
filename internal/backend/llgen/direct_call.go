@@ -9,6 +9,7 @@ import (
 
 func (e *emitter) aggArg(sb *strings.Builder, a *aggInfo, l midir.LocalID) string {
 	e.requireDirect(l, "argument")
+	l = e.copySource(l)
 	if e.byValueAgg(a) {
 		return a.Name + " " + e.aggValue(sb, a, aggPtr(l))
 	}
@@ -27,6 +28,7 @@ func (e *emitter) directCall(sb *strings.Builder, f *midir.Func, in midir.Inst, 
 		}
 		e.callInto(sb, in.Dst, e.sym(fn), args, ret, out)
 	}
+	e.dropLentCounted(sb, in, fn, s)
 	for i, v := range lent {
 		if v != "" {
 			e.unslot(sb, in.Args[i])
@@ -109,5 +111,16 @@ func (e *emitter) returnAgg(sb *strings.Builder, a *aggInfo, l midir.LocalID) {
 func (e *emitter) requireDirect(l midir.LocalID, what string) {
 	if !e.isDirect(l) {
 		panic(fmt.Sprintf("llgen: the %s %%l%d reaches a direct position boxed", what, l))
+	}
+}
+
+// A read-only callee never drops a counted parameter, so the caller releases the copy it did not elide.
+func (e *emitter) dropLentCounted(sb *strings.Builder, in midir.Inst, fn *midir.Func, s *aggSig) {
+	for i, l := range in.Args {
+		a := s.param(i)
+		if _, elided := e.elide[l]; a == nil || !a.counted() || elided || !e.p.ReadOnlyParam(fn, i) {
+			continue
+		}
+		e.refCall(sb, a, refDrop, aggPtr(e.copySource(l)))
 	}
 }

@@ -9,7 +9,7 @@ import (
 // A list literal that allocates is explained by its source, not by the prelude function it lowers to.
 func TestOpExplainNamesTheArrayLiteral(t *testing.T) {
 	r := checkOp(t, `
-fn f(s: String) -> usize {
+fn f[T: Copy](s: T) -> usize {
     let b = [s, s]
     b.len()
 }

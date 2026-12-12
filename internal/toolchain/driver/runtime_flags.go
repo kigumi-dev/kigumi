@@ -3,6 +3,7 @@ package driver
 import (
 	"io"
 	"slices"
+	"strconv"
 	"strings"
 
 	"kigumi/internal/backend/llgen"
@@ -15,6 +16,9 @@ const (
 	threadsCap   = "KIGUMI_CAP_TASK_THREADS"
 	threadsMacro = "KIGUMI_THREADS"
 )
+
+// workerStackHeadroomKiB leaves the runtime's own frames room on top of a strict budget.
+const workerStackHeadroomKiB = 128
 
 // runtimeDefines are the -D macros passed to the runtime compile for a
 // build of code on t, in a fixed order.
@@ -40,6 +44,10 @@ func runtimeDefines(t buildconfig.Target, code compiled) []string {
 	}
 	if code.FixedArray {
 		defs = append(defs, "KIGUMI_FIXED_ARRAY")
+	}
+	if t.StrictStack && t.StackBudgetKiB > 0 {
+		kib := strconv.Itoa(t.StackBudgetKiB + workerStackHeadroomKiB)
+		defs = append(defs, "KIGUMI_WORKER_STACK_KIB="+kib, "KIGUMI_MAIN_STACK_KIB="+kib)
 	}
 	if bareJumpTarget(t) {
 		defs = append(defs, "KIGUMI_TASK_CATCH_BUILTIN")

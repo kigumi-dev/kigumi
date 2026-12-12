@@ -3,7 +3,7 @@
 // The recursive NTRU solver needs exact integers that reach a few thousand
 // bits before Babai reduction; 128 limbs (8192 bits) covers the reference
 // intermediates at n = 512. A `Big` is a Copy record so polynomials are
-// `[Big; 512]`. Arithmetic is schoolbook and not constant time; it
+// `Array[Big]` of 512. Arithmetic is schoolbook and not constant time; it
 // processes public key-generation intermediates.
 /// Limbs per value.
 pub const bigLimbs: usize = 128

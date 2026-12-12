@@ -1,0 +1,7 @@
+-- src --
+fn f(a: [String; 3], b: &mut [String; 3]) -> usize { b[0] = "zzzz"; a[0].len() }
+let mut q = ["a"; 3]
+let y1 = f(q, &mut q)
+print "f ${y1} ${q[0].len()}"
+-- stdout --
+f 1 4

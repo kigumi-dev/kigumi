@@ -21,7 +21,11 @@ func (e *emitter) asyncFunction(f *midir.Func) string {
 	e.sig, e.ssig = nil, nil
 	e.unwind, e.outer = e.asyncUnwindFor(f), nil
 	defer func() { e.unwind = nil }()
-	fmt.Fprintf(&sb, "define ptr %s(ptr %%fut) {\nentry:\n", e.sym(f))
+	probe := ""
+	if e.bigFrame(f) {
+		probe = ` "probe-stack"="inline-asm"`
+	}
+	fmt.Fprintf(&sb, "define ptr %s(ptr %%fut)%s {\nentry:\n", e.sym(f), probe)
 	sb.WriteString("  %slots = call ptr @rt_future_slots(ptr %fut)\n")
 	e.unwindAllocas(&sb)
 	for i := range f.Locals {

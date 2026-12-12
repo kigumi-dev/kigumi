@@ -136,7 +136,7 @@ func (p *planner) readsAt(f *midir.Func, in midir.Inst, k int, cands map[lendPar
 	if p.R.Types.Kind(t) == sem.KRef {
 		t = p.R.Types.Node(t).Elem
 	}
-	counted := p.R.CountedAdt(t)
+	counted := p.R.CountedAgg(t)
 	switch in.Op {
 	case midir.OpDrop, midir.OpRelease:
 		return k == 0 && !counted

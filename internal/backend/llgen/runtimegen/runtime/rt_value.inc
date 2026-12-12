@@ -217,6 +217,13 @@ val rt_fixed(int64_t n, val* items) {
 val rt_fixed_raw(const rt_felem* el, int64_t n) {
     return fixed_new(el, n);
 }
+// An empty vals form with room for n; each rt_fixed_put hands one more element over.
+val rt_fixed_vals(int64_t n) {
+    return fixed_new(NULL, n);
+}
+void rt_fixed_put(val a, val x) {
+    a->u.fix.items[a->u.fix.len++] = x;
+}
 #ifdef KIGUMI_THREADS
 #define FIX_VALS(v) __atomic_load_n(&(v)->u.fix.items, __ATOMIC_ACQUIRE)
 // Two readers may inflate at once; the one whose buffer lands first wins.
@@ -343,6 +350,7 @@ val rt_at(val a, int64_t i) {
 }
 #ifdef KIGUMI_FIXED_ARRAY
 val rt_fixed_at(val a, int64_t i) {
+    a = rt_deref(a);
     if (!a || i < 0 || i >= a->u.arr.len) return rt_unit();
     arr_ready(a);
     return rt_retain(a->u.arr.items[i]);

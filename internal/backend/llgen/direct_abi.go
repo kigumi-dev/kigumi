@@ -10,8 +10,8 @@ import (
 // aggByValueBytes is the largest aggregate the direct ABI passes as a
 // first-class value: two machine words, capped by the C ABI's own aggregate
 // register limit (the Microsoft x64 convention moves at most 8 bytes). A
-// larger aggregate travels as a pointer to caller storage the callee copies
-// in.
+// larger aggregate travels as a pointer to caller storage; the callee reads it
+// where it stands unless it writes the parameter.
 func (e *emitter) aggByValueBytes() int {
 	n := 2 * e.layout.PtrBits / 8
 	if lim := e.layout.ABI.AggregateRegBytes; lim > 0 && lim < n {
@@ -121,6 +121,10 @@ func (e *emitter) storeParams(sb *strings.Builder, f *midir.Func, s *aggSig) {
 		e.requireDirect(prm, "parameter")
 		if e.byValueAgg(a) {
 			fmt.Fprintf(sb, "  store %s %%p%d, ptr %s\n", a.Name, i, aggPtr(prm))
+			continue
+		}
+		if e.inPlace[prm] {
+			fmt.Fprintf(sb, "  %s = getelementptr i8, ptr %%p%d, i64 0\n", aggPtr(prm), i)
 			continue
 		}
 		copyAgg(sb, a, aggPtr(prm), fmt.Sprintf("%%p%d", i))

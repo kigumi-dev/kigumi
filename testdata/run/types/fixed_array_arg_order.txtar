@@ -1,0 +1,26 @@
+-- src --
+fn p3(a: [Int; 50000], k: Int) -> Int { a[0] * 10 + k }
+fn small(a: [Int; 2], k: Int) -> Int { a[0] * 10 + k }
+fn nest(a: [Int; 50000], k: Int) -> Int { p3(a, k) + a[1] }
+
+let mut q = [1; 50000]
+let r3 = p3(q, { q[0] = 5
+ 0 })
+print "late ${r3}"
+let mut s = [1; 2]
+print "small ${small(s, { s[0] = 7
+ 0 })}"
+let mut w = [2; 50000]
+let r4 = nest(w, { w[1] = 9
+ w[0] = 4
+ 0 })
+print "nested ${r4}"
+let mut c = [1; 50000]
+let f = () => { c[0] = 8
+ 0 }
+print "closure ${p3(c, f())} ${c[0]}"
+-- stdout --
+late 50
+small 70
+nested 49
+closure 10 8

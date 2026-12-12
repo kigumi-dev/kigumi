@@ -46,14 +46,17 @@ func (r *Result) concrete(t TypeID, depth int) bool {
 	return true
 }
 
-// CountedAdt reports a direct Option or Result whose payload slots hold counted references: copying it retains them, dropping it releases them.
-func (r *Result) CountedAdt(t TypeID) bool {
+// CountedAgg reports a direct Option, Result or [T; N] whose slots hold counted references.
+func (r *Result) CountedAgg(t TypeID) bool {
+	if elem, _, ok := r.fixedArrayShape(t); ok {
+		return r.DirectAgg(t) && (r.countedLeaf(elem) || r.CountedAgg(elem))
+	}
 	if !r.countedWrapper(t) || !r.DirectAgg(t) {
 		return false
 	}
 	for _, v := range r.AggVariants(t) {
 		for _, pt := range r.AggPayload(t, v) {
-			if r.countedLeaf(pt) || r.CountedAdt(pt) {
+			if r.countedLeaf(pt) || r.CountedAgg(pt) {
 				return true
 			}
 		}
@@ -61,13 +64,13 @@ func (r *Result) CountedAdt(t TypeID) bool {
 	return false
 }
 
-// CountedSlot reports whether payload type pt of a CountedAdt sits in its slot as a counted reference.
+// CountedSlot reports whether type pt sits in a slot of a CountedAgg as a counted reference.
 func (r *Result) CountedSlot(pt TypeID) bool { return r.countedLeaf(pt) }
 
 // A counted Option or Result nests inline only in another one, so every aggregate holding a count is one of the two.
 func (r *Result) payloadInline(t, pt TypeID) bool {
-	return r.directLeaf(pt) || r.countedWrapper(t) && (r.countedLeaf(pt) || r.CountedAdt(pt))
+	return r.directLeaf(pt) || r.countedWrapper(t) && (r.countedLeaf(pt) || r.CountedAgg(pt))
 }
 
 // CountFree reports a direct value whose bits hold no count: a copy of one shares nothing with its source.
-func (r *Result) CountFree(t TypeID) bool { return r.DirectAgg(t) && !r.CountedAdt(t) }
+func (r *Result) CountFree(t TypeID) bool { return r.DirectAgg(t) && !r.CountedAgg(t) }

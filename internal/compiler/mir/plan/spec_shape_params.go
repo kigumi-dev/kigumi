@@ -6,8 +6,7 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// shapeParams are, per body, the SIMD lane shapes it or a method-table or drop body its boxes reach cannot run
-// without; every call instantiates them regardless of the budget. A runtime type never needs that.
+// shapeParams are the SIMD lane shapes and array lengths a body cannot run without; every call instantiates them.
 func (s *specializer) shapeParams() map[sem.EntityID]map[sem.EntityID]bool {
 	if s.shapes == nil {
 		s.shapes = s.paramsNeeded()
@@ -35,6 +34,11 @@ func (s *specializer) paramsNeeded() map[sem.EntityID]map[sem.EntityID]bool {
 					if !params[p] {
 						params[p], changed = true, true
 					}
+				}
+			}
+			for _, l := range f.Locals {
+				if r.OpenFixed(l.Type) {
+					add(l.Type)
 				}
 			}
 			for _, blk := range f.Blocks {

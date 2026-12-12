@@ -1,0 +1,10 @@
+-- src --
+fn p(a: [String; 3], k: usize) -> usize { a[0].len() * 10 + k }
+fn bump(mut z: &mut [String; 3]) -> usize { z[0] = "zzzz"; 1 }
+fn run() -> usize {
+    let mut q = ["a"; 3]
+    p(q, bump(&mut q))
+}
+print "wf ${run()}"
+-- stdout --
+wf 41

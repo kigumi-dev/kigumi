@@ -109,7 +109,9 @@ pub pure fn [T; N].set(mut self, index: usize, value: T) -> Bool {
 pub pure fn [T: Eq; N].equals(self, other: &[T; N]) -> Bool {
     let mut i: usize = 0
     for i < N {
-        if !(self.at(i, (a: &T) => other.at(i, (b: &T) => a.equals(b)) is Some(true)) is Some(true)) {
+        let a = &self[i]
+        let b = &other[i]
+        if !a.equals(b) {
             return false
         }
         i = i + 1
@@ -122,7 +124,8 @@ pub pure fn [T: Hash; N].hash(self) -> u64 {
     let mut h: u64 = 14695981039346656037
     let mut i: usize = 0
     for i < N {
-        h = (h ^ (self.at(i, (a: &T) => hash(a)) || 0)).wrappingMul(1099511628211)
+        let a = &self[i]
+        h = (h ^ hash(a)).wrappingMul(1099511628211)
         i = i + 1
     }
     h

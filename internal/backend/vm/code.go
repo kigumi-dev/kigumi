@@ -19,6 +19,8 @@ type instCode struct {
 	call       atomic.Pointer[callPlan]
 	clo        atomic.Pointer[closurePlan]
 	inlineCopy bool
+	// lend hands a read-only callee the same object with a count of its own, not a copy.
+	lend bool
 	// typeTest caches an OpIsType's instance.Test, plus one so zero is unset; canon the identity of the static
 	// type a box, test or record names.
 	typeTest atomic.Int32
@@ -73,6 +75,18 @@ func (m *Machine) decode(f *midir.Func) *funcCode {
 			}
 		}
 		c.blocks[b] = ics
+	}
+	readOnly := func(g *midir.Func, k int) bool { return m.p.ReadOnlyParam(g, k) }
+	if elided := m.p.ElidedCopies(f, readOnly); len(elided) > 0 {
+		for b := range f.Blocks {
+			for k := range f.Blocks[b].Insts {
+				if in := &f.Blocks[b].Insts[k]; in.Op == midir.OpShare {
+					if _, ok := elided[in.Dst]; ok {
+						c.blocks[b][k].lend = true
+					}
+				}
+			}
+		}
 	}
 	for _, store := range m.p.CopyStores(f) {
 		c.blocks[store.Block][store.Share].inlineCopy = true

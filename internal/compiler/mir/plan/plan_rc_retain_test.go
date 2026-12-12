@@ -92,8 +92,8 @@ func TestPlanRetainsWhatNothingWrites(t *testing.T) {
 			}
 		}
 	}
-	if r, _ := retainsOf(p, sum); r < 2 {
-		t.Errorf("sum retains %d times, want the loop's iterable and the recursive argument:\n%s", r, p.Dump())
+	if r, _ := retainsOf(p, sum); r < 1 {
+		t.Errorf("sum retains %d times, want the recursive argument; the loop's iterable is an inline array copied by value:\n%s", r, p.Dump())
 	}
 }
 

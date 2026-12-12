@@ -67,6 +67,8 @@ type emitter struct {
 	lentCells    map[midir.LocalID]bool
 	sigs         map[*midir.Func]*aggSig
 	sig          *aggSig
+	inPlace      map[midir.LocalID]bool
+	elide        map[midir.LocalID]midir.LocalID
 	ssigs        map[*midir.Func]*scalarSig
 	ssig         *scalarSig
 	wrapNeed     map[wrapperKey]bool

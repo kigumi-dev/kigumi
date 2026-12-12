@@ -46,11 +46,45 @@ func TestFixedArrayRunsInPlace(t *testing.T) {
 	}
 }
 
+const fixedWriteSrc = `
+fn bump(mut a: [Int; 3]) -> Int {
+    a[0] = a[0] + 1
+    a[0]
+}
+
+fn keep(a: [Int; 3]) -> Int { a[0] }
+
+fn twice() -> Int {
+    let a = [1; 3]
+    bump(a) + bump(a) + keep(a)
+}
+
+fn main() -> Void! {}
+`
+
+func TestFixedArrayParameterCopiesInOnlyToWrite(t *testing.T) {
+	ir := emitIR(t, fixedWriteSrc)
+	bump := bodyOf(t, ir, `define i64 @"main.bump"(ptr %p0)`)
+	if !strings.Contains(bump, "@llvm.memcpy.p0.p0.i64(ptr %l0, ptr %p0,") {
+		t.Errorf("bump writes its array, so it copies it in first:\n%s", bump)
+	}
+	keep := bodyOf(t, ir, `define i64 @"main.keep"(ptr %p0)`)
+	if !strings.Contains(keep, "%l0 = getelementptr i8, ptr %p0, i64 0") {
+		t.Errorf("keep only reads its array:\n%s", keep)
+	}
+	twice := fnBody(t, ir, "main.twice")
+	for _, want := range []string{`@"main.bump"(ptr %l3)`, `@"main.keep"(ptr %l3)`} {
+		if !strings.Contains(twice, want) {
+			t.Errorf("a call that takes the array by pointer reads the variable itself, want %s:\n%s", want, twice)
+		}
+	}
+}
+
 func TestFixedArrayCrossesIntoAGenericBody(t *testing.T) {
 	ir := emitIR(t, fixedWorkSrc)
 	sum3 := bodyOf(t, ir, `define i64 @"main.sum3"(ptr %p0)`)
-	if !strings.Contains(sum3, `@llvm.memcpy.p0.p0.i64(ptr %l0, ptr %p0, i64 ptrtoint (ptr getelementptr (%"kg.arr.std/prelude.FixedArray[Int,3]"`) || strings.Contains(sum3, "@rt_index(") {
-		t.Errorf("sum3 does not copy the 24-byte array in from caller storage:\n%s", sum3)
+	if !strings.Contains(sum3, "%l0 = getelementptr i8, ptr %p0, i64 0") || strings.Contains(sum3, "@llvm.memcpy") || strings.Contains(sum3, "@rt_index(") {
+		t.Errorf("sum3 only reads its array, so it works on the caller's storage:\n%s", sum3)
 	}
 	body := fnBody(t, ir, "main.crossing")
 	if strings.Count(body, `@"kg.box.std/prelude.FixedArray[Int,3]"(`) != 1 {

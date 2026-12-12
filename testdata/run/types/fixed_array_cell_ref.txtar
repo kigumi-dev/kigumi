@@ -1,0 +1,32 @@
+-- src --
+import sync from std/sync
+
+fn sumA[const N: usize](xs: [Int; N]) -> Int {
+    let mut s = 0
+    for x in xs { s = s + x }
+    s
+}
+
+fn tw(x: &mut [Int; 3]) -> Int { sumA(*x) }
+fn lm(x: &mut [Int; 2]) -> usize { x.len() }
+fn lm2(x: &mut [Int; 2]) -> usize { x.toArray().len() }
+fn app[T](f: fn(&mut T) -> usize, v: &mut T) -> usize { f(v) }
+
+let mut a2: [Int; 2] = [1, 2]
+let mut a3: [Int; 3] = [1, 2, 3]
+let len = (x: &mut [Int; 2]) => x.len()
+let sum = (x: &mut [Int; 3]) => sumA(*x)
+let arr = (x: &mut [Int; 3]) => x.toArray().len()
+print "closure ${len(&mut a2)} ${sum(&mut a3)} ${arr(&mut a3)} ${tw(&mut a3)}"
+print "erased ${app(lm, &mut a2)} ${app(lm2, &mut a2)}"
+let m = sync.Mutex.new([Some("a"), Some("b"), Some("c")])
+print "mutex ${m.withLock((x: &mut [Option[String]; 3]) => x.len())}"
+let mut strs = ["x", "y"]
+let bump = (x: &mut [String; 2]) => { x[0] = "z"
+ x.len() }
+print "strings ${bump(&mut strs)} ${strs[0]}"
+-- stdout --
+closure 2 6 3 6
+erased 2 2
+mutex 3
+strings 2 z

@@ -18,15 +18,14 @@ noalloc fn fills() -> u16 { //~ WARNING `noalloc` is deprecated
     z[15].toU16() + f[3] + w[1]
 }
 
-// Strings are boxed, so the literal is a call that builds its items first.
+// Strings are counted references held in the array, so the literal allocates nothing.
 noalloc fn boxedItems(s: String) -> usize { //~ WARNING `noalloc` is deprecated
-    let a = [s, s] //~ ERROR `[s, s]` is not `noalloc`
+    let a = [s, s]
     a.len()
 }
 
-// Past a page the array is boxed too.
 noalloc fn boxedLiteral(n: u8) -> usize { //~ WARNING `noalloc` is deprecated
-    let z: [u8; 8192] = [0; 8192] //~ ERROR `[0; 8192]` is not `noalloc`
+    let z: [u8; 8192] = [0; 8192]
     z.len()
 }
 -- expect --
@@ -51,22 +50,10 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E907]: `[s, s]` is not `noalloc`
-  --> lib/arr.kg:22:13
-   |
-22 |     let a = [s, s] //~ ERROR `[s, s]` is not `noalloc`
-   |             ^^^^^
-
 warning[W900]: `noalloc` is deprecated
-  --> lib/arr.kg:27:1
+  --> lib/arr.kg:26:1
    |
-27 | noalloc fn boxedLiteral(n: u8) -> usize { //~ WARNING `noalloc` is deprecated
+26 | noalloc fn boxedLiteral(n: u8) -> usize { //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E907]: `[0; 8192]` is not `noalloc`
-  --> lib/arr.kg:28:25
-   |
-28 |     let z: [u8; 8192] = [0; 8192] //~ ERROR `[0; 8192]` is not `noalloc`
-   |                         ^^^^^^^^
 

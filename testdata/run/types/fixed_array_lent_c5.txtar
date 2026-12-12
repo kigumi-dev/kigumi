@@ -1,0 +1,7 @@
+-- src --
+fn p(a: [String; 3], b: [String; 3], c: &mut [String; 3]) -> usize { c[0] = "zzzz"; a[0].len() + b[0].len() * 10 }
+let mut q = ["a"; 3]
+let x = p(q, q, &mut q)
+print "two ${x} ${q[0].len()}"
+-- stdout --
+two 11 4

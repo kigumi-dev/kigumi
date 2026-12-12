@@ -1,0 +1,7 @@
+-- src --
+fn f(a: [Int; 50000], b: &mut [Int; 50000]) -> Int { b[0] = 9; a[0] }
+let mut q = [1; 50000]
+let y1 = f(q, &mut q)
+print "f ${y1} ${q[0]}"
+-- stdout --
+f 1 9

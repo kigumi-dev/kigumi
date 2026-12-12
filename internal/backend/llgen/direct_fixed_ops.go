@@ -31,11 +31,11 @@ func (e *emitter) tryFixedInst(sb *strings.Builder, f *midir.Func, in midir.Inst
 	case in.Op == midir.OpIndex:
 		e.loadLeaf(sb, f, *a.Arr, e.elemPtr(sb, f, in, a, in.Args[0], in.Args[1], !in.NoTrap), in.Dst)
 	case in.Op == midir.OpSetIndex:
-		e.storeLeaf(sb, *a.Arr, e.elemPtr(sb, f, in, a, in.Args[0], in.Args[1], !in.NoTrap), in.Args[2])
+		e.setFixedElem(sb, f, in, a)
 	case in.Op == midir.OpBuiltin && in.Str == "iter.len":
 		e.storeScalarResult(sb, f, in.Dst, Value{Type: TI64, Text: fmt.Sprint(a.Len)})
 	case in.Op == midir.OpBuiltin && strings.HasPrefix(in.Str, "iter.at"):
-		e.loadLeaf(sb, f, *a.Arr, e.elemPtr(sb, f, in, a, in.Args[0], in.Args[1], false), in.Dst)
+		e.atFixedElem(sb, f, in, a)
 	default:
 		return false
 	}
@@ -56,6 +56,10 @@ func (e *emitter) elemPtr(sb *strings.Builder, f *midir.Func, in midir.Inst, a *
 func (e *emitter) fixedFill(sb *strings.Builder, f *midir.Func, a *aggInfo, in midir.Inst) {
 	fld := *a.Arr
 	if fld.Unit || a.Len == 0 {
+		return
+	}
+	if fld.counts() {
+		e.fillCounted(sb, f, a, in)
 		return
 	}
 	if fld.Agg != nil {

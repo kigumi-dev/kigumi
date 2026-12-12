@@ -72,10 +72,13 @@ func TestEmitAbiCheckIsOptIn(t *testing.T) {
 // A new thread-creating call anywhere but rt_thread_pool_new would need its own capability, or the single-threaded runtime would race on plain refcounts.
 // A blocking job's thread is the exception: it starts only under a thread-pool executor, whose capability already made the counts atomic.
 func TestOnlyThreadPoolCreatesThreads(t *testing.T) {
-	re := regexp.MustCompile(`pthread_create\(`)
+	re := regexp.MustCompile(`(?:pthread_create|spawn_thread)\(`)
 	for _, f := range llgen.RuntimeFiles("posix", "linux") {
 		for _, loc := range re.FindAllStringIndex(f.Src, -1) {
 			before := f.Src[:loc[0]]
+			if strings.HasSuffix(before, "static int ") || insideFn(before, "static int spawn_thread") {
+				continue
+			}
 			if insideFn(before, "static blocking_job* blocking_job_start") && strings.Contains(f.Src, "ex->nworkers > 0) {\n        f->job = blocking_job_start(") {
 				continue
 			}
@@ -88,8 +91,8 @@ func TestOnlyThreadPoolCreatesThreads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(re.FindAllIndex(src, -1)); n != 1 {
-		t.Errorf("the executor creates threads at %d sites, want the one in rt_thread_pool_new", n)
+	if n := len(re.FindAllIndex(src, -1)); n != 3 {
+		t.Errorf("the executor names thread creation at %d sites, want the helper's definition and call and the one in rt_thread_pool_new", n)
 	}
 	op, ok := opdef.StdOpIdOf("TASK_THREAD_POOL_EXECUTOR")
 	if c, has := op.Capability(); !ok || !has || c != opdef.CapTaskThreads {
