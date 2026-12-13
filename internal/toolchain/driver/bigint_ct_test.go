@@ -77,8 +77,8 @@ func TestBigintKernelsHaveNoDivision(t *testing.T) {
 		"std/crypto/bigint.Modulus.pow",
 		"std/crypto/bigint.Modulus.inv",
 	} {
-		if _, ok := irFuncs[want]; !ok {
-			t.Fatalf("generated IR does not define %s", want)
+		if len(irInstances(irFuncs, want)) == 0 {
+			t.Fatalf("generated IR defines no instance of %s", want)
 		}
 	}
 	for name, body := range irFuncs {
@@ -146,6 +146,17 @@ entry:
 	if !detected {
 		t.Fatalf("negative control division was not detected:\n%s", raw)
 	}
+}
+
+// irInstances lists the functions that are the declaration want or one of its per-length instances, `want[...]`.
+func irInstances(funcs map[string]string, want string) []string {
+	var out []string
+	for name := range funcs {
+		if name == want || strings.HasPrefix(name, want+"[") {
+			out = append(out, name)
+		}
+	}
+	return out
 }
 
 func bigintIRFunctions(ir string) map[string]string {

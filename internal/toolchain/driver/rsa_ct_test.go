@@ -37,9 +37,10 @@ fn main() {
 }
 `
 
-// rsaKernelFunction names the kernel and its helpers, which must contain no
+// rsaKernelFunction names the kernel and its helpers, whatever length instance they are, which must contain no
 // division: every divisor in them would be a secret-width value.
 func rsaKernelFunction(name string) bool {
+	name, _, _ = strings.Cut(name, "[")
 	const rsa = "std/crypto/rsa."
 	if strings.HasPrefix(name, "std/crypto/bigint.") {
 		return true
@@ -89,19 +90,19 @@ func TestRsaKernelsHaveNoDivision(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatalf("compile: %v\n%s", err, stderr.String())
 	}
-	defined := map[string]bool{}
+	definedBodies := map[string]string{}
 	for _, mt := range irDefine.FindAllStringSubmatch(ir, -1) {
 		if !rsaKernelFunction(mt[1]) {
 			continue
 		}
-		defined[mt[1]] = true
+		definedBodies[mt[1]] = mt[2]
 		if irDivision.MatchString(mt[2]) {
 			t.Errorf("%s contains a division or remainder in IR:\n%s", mt[1], mt[2])
 		}
 	}
 	for _, want := range []string{"std/crypto/rsa.Mont.mul", "std/crypto/rsa.Mont.inverse", "std/crypto/rsa.Mont.powSecret", "std/crypto/rsa.rsadpCrt", "std/crypto/rsa.Mont.reduceWide", "std/crypto/bigint.montMul", "std/crypto/bigint.inverseLimbs"} {
-		if !defined[want] {
-			t.Fatalf("generated IR does not define %s", want)
+		if len(irInstances(definedBodies, want)) == 0 {
+			t.Fatalf("generated IR defines no instance of %s", want)
 		}
 	}
 	if t.Failed() {
