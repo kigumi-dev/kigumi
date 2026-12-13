@@ -16,6 +16,8 @@ type rootRef struct {
 type rootSet struct {
 	refs  []rootRef
 	other bool
+	// volatile is the part of other something may write: a cell declared `mut`, or a global declared `mut`.
+	volatile bool
 }
 
 func (s *rootSet) add(r rootRef) {
@@ -34,6 +36,7 @@ func (s *rootSet) merge(o rootSet) {
 		s.add(r)
 	}
 	s.other = s.other || o.other
+	s.volatile = s.volatile || o.volatile
 }
 
 type rootKey struct {
@@ -63,6 +66,7 @@ func (w *shareFacts) collect(v midir.LocalID, inner bool, seen map[rootKey]bool)
 	if w.f.Locals[v].Ent != 0 {
 		rs.add(rootRef{l: v, own: !inner, inner: inner})
 		rs.other = w.untracked(v)
+		rs.volatile = rs.other && w.p.R.Entity(w.f.Locals[v].Ent).Flags&sem.EfMut != 0
 		for _, at := range w.binds[v] {
 			if !w.decided || !w.copyAt[at] {
 				rs.merge(w.collect(w.inst(at).Args[0], inner, seen))
@@ -79,6 +83,7 @@ func (w *shareFacts) collect(v midir.LocalID, inner bool, seen map[rootKey]bool)
 			rs.merge(w.collect(in.Args[0], inner, seen))
 		case in.Op == midir.OpGlobalGet:
 			rs.other = true
+			rs.volatile = rs.volatile || w.p.R.Entity(in.Ent).Flags&sem.EfMut != 0
 		case in.Op == midir.OpCall, in.Op == midir.OpCallValue:
 			rs.merge(w.callRoots(*in, seen))
 		}

@@ -11,6 +11,7 @@ type liveness struct {
 	blocks []midir.Block
 	n      int
 	out    [][]uint64
+	events []map[midir.LocalID][]liveEvent
 }
 
 func newLiveness(blocks []midir.Block, n int) *liveness {
@@ -73,22 +74,66 @@ func ends(in midir.Inst) []midir.LocalID {
 	return out
 }
 
+type liveEvent struct {
+	at   int
+	read bool
+}
+
+// after answers by the first read or end of l past k; the events of a block are listed once, in order.
 func (lv *liveness) after(l midir.LocalID, b, k int) bool {
 	if int(l) >= lv.n {
 		return false
 	}
-	blk := &lv.blocks[b]
-	for j := k + 1; j < len(blk.Insts); j++ {
-		in := blk.Insts[j]
-		if reads(in.Op) && slices.Contains(in.Args, l) {
-			return true
-		}
-		if slices.Contains(ends(in), l) {
-			return false
-		}
+	if lv.events == nil {
+		lv.events = make([]map[midir.LocalID][]liveEvent, len(lv.blocks))
 	}
+	if lv.events[b] == nil {
+		lv.events[b] = lv.listEvents(b)
+	}
+	evs := lv.events[b][l]
+	i, _ := slices.BinarySearchFunc(evs, k, func(e liveEvent, k int) int { return e.at - k - 1 })
+	if i < len(evs) {
+		return evs[i].read
+	}
+	blk := &lv.blocks[b]
 	if slices.Contains(blk.Term.Args, l) {
 		return true
 	}
 	return lv.out[b][l/64]&(1<<(l%64)) != 0
+}
+
+func (lv *liveness) listEvents(b int) map[midir.LocalID][]liveEvent {
+	out := map[midir.LocalID][]liveEvent{}
+	for j, in := range lv.blocks[b].Insts {
+		read := map[midir.LocalID]bool{}
+		if reads(in.Op) {
+			for _, a := range in.Args {
+				if !read[a] {
+					read[a] = true
+					out[a] = append(out[a], liveEvent{j, true})
+				}
+			}
+		}
+		for _, e := range ends(in) {
+			if !read[e] {
+				read[e] = true
+				out[e] = append(out[e], liveEvent{j, false})
+			}
+		}
+	}
+	return out
+}
+
+// span is where l is touched in block b: its last event, whether it stays live past the block's end, and whether it appears at all.
+func (lv *liveness) span(l midir.LocalID, b int) (last int, open, any bool) {
+	if int(l) >= lv.n {
+		return 0, false, false
+	}
+	lv.after(l, b, -1)
+	evs := lv.events[b][l]
+	open = slices.Contains(lv.blocks[b].Term.Args, l) || lv.out[b][l/64]&(1<<(l%64)) != 0
+	if len(evs) > 0 {
+		last = evs[len(evs)-1].at
+	}
+	return last, open, len(evs) > 0 || open
 }

@@ -1,0 +1,585 @@
+-- src --
+import task from std/task
+fn rdS(s: String) -> Int { match s { "s1" -> 1, "s2" -> 2, "s3" -> 3, "s7" -> 7, "s9" -> 9, _ -> 0 } }
+// rec
+type RA = { mut a Int, b Int }
+fn f2A(a: RA, k: Int) -> Int { a.a * 10 + k }
+fn f3A(a: RA, b: RA, k: Int) -> Int { a.a * 1000 + b.a * 10 + k }
+fn idA(a: RA) -> RA { a }
+fn genA[X](a: X, k: Int) -> X { a }
+async fn afA(a: RA, k: Int) -> Int { a.a * 10 + k }
+fn wrA(z: &mut RA) -> Int { z.a = 9; 0 }
+fn wrkA(z: &mut RA, k: Int) -> Int { z.a = 4; k }
+type PairA = { x RA, y RA }
+fn runA() {
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A blk ${f2A(z, { z.a = 2; 0 })}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A two ${f3A(z, { z.a = 2; z }, { z.a = 3; 1 })}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A late ${f3A(z, z, { z.a = 7; 0 })}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A refcall ${f2A(z, wrA(&mut z))}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A refcall3 ${f3A(z, z, wrkA(&mut z, 1))}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        let c = (a: RA, k: Int) => a.a * 10 + k
+        print "A closure ${c(z, { z.a = 2; 0 })}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A generic ${genA(z, { z.a = 2; 0 }).a}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A nested ${f2A(idA(idA(z)), { z.a = 2; 0 })}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A record ${{ let p = PairA { x: z, y: { z.a = 2; z } }; p.x.a * 10 + p.y.a }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A array ${{ let xs = Array.of(z, { z.a = 2; z }); xs[0].a * 10 + xs[1].a }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A arrlit ${{ let xs = [z, { z.a = 2; z }]; xs[0].a * 10 + xs[1].a }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A some ${{ let o = Some(z); z.a = 2; match o { Some(q) -> q.a, None -> 0 } }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A let ${{ let c = z; z.a = 2; c.a * 10 + z.a }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A ifarm ${if true { f2A(z, { z.a = 2; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        print "A matcharm ${match 1 { 1 -> f2A(z, { z.a = 2; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        let h = () => { z.a = 5; 0 }
+        print "A capture ${f2A(z, h())}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        let mut i = 0
+        let mut acc = 0
+        print "A loop ${{ for i < 3 { acc = acc * 10 + f2A(z, { z.a = i + 2; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = RA { a: 1, b: 0 }
+        let mut v: Array[RA] = Array.empty()
+        print "A push ${{ v.push(z); z.a = 2; v.push(z); v[0].a * 10 + v[1].a }}"
+    }
+}
+async fn rootA() -> Int {
+    let mut z = RA { a: 1, b: 0 }
+    let r = await afA(z, { z.a = 2; 0 })
+    let r2 = await afA(z, { z.a = 3; 1 })
+    print "A async ${r} ${r2}"
+    r
+}
+// recstr
+type RB = { mut s String, b Int }
+fn f2B(a: RB, k: Int) -> Int { rdS(a.s) * 10 + k }
+fn f3B(a: RB, b: RB, k: Int) -> Int { rdS(a.s) * 1000 + rdS(b.s) * 10 + k }
+fn idB(a: RB) -> RB { a }
+fn genB[X](a: X, k: Int) -> X { a }
+async fn afB(a: RB, k: Int) -> Int { rdS(a.s) * 10 + k }
+fn wrB(z: &mut RB) -> Int { z.s = "s${9}"; 0 }
+fn wrkB(z: &mut RB, k: Int) -> Int { z.s = "s${4}"; k }
+type PairB = { x RB, y RB }
+fn runB() {
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B blk ${f2B(z, { z.s = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B two ${f3B(z, { z.s = "s${2}"; z }, { z.s = "s${3}"; 1 })}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B late ${f3B(z, z, { z.s = "s${7}"; 0 })}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B refcall ${f2B(z, wrB(&mut z))}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B refcall3 ${f3B(z, z, wrkB(&mut z, 1))}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        let c = (a: RB, k: Int) => rdS(a.s) * 10 + k
+        print "B closure ${c(z, { z.s = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B generic ${rdS(genB(z, { z.s = "s${2}"; 0 }).s)}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B nested ${f2B(idB(idB(z)), { z.s = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B record ${{ let p = PairB { x: z, y: { z.s = "s${2}"; z } }; rdS(p.x.s) * 10 + rdS(p.y.s) }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B array ${{ let xs = Array.of(z, { z.s = "s${2}"; z }); rdS(xs[0].s) * 10 + rdS(xs[1].s) }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B arrlit ${{ let xs = [z, { z.s = "s${2}"; z }]; rdS(xs[0].s) * 10 + rdS(xs[1].s) }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B some ${{ let o = Some(z); z.s = "s${2}"; match o { Some(q) -> rdS(q.s), None -> 0 } }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B let ${{ let c = z; z.s = "s${2}"; rdS(c.s) * 10 + rdS(z.s) }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B ifarm ${if true { f2B(z, { z.s = "s${2}"; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        print "B matcharm ${match 1 { 1 -> f2B(z, { z.s = "s${2}"; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        let h = () => { z.s = "s${5}"; 0 }
+        print "B capture ${f2B(z, h())}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        let mut i = 0
+        let mut acc = 0
+        print "B loop ${{ for i < 3 { acc = acc * 10 + f2B(z, { z.s = "s${i + 2}"; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = RB { s: "s1", b: 0 }
+        let mut v: Array[RB] = Array.empty()
+        print "B push ${{ v.push(z); z.s = "s${2}"; v.push(z); rdS(v[0].s) * 10 + rdS(v[1].s) }}"
+    }
+}
+async fn rootB() -> Int {
+    let mut z = RB { s: "s1", b: 0 }
+    let r = await afB(z, { z.s = "s${2}"; 0 })
+    let r2 = await afB(z, { z.s = "s${3}"; 1 })
+    print "B async ${r} ${r2}"
+    r
+}
+// recarr
+type RC = { mut xs [Int; 3], b Int }
+fn f2C(a: RC, k: Int) -> Int { a.xs[0] * 10 + k }
+fn f3C(a: RC, b: RC, k: Int) -> Int { a.xs[0] * 1000 + b.xs[0] * 10 + k }
+fn idC(a: RC) -> RC { a }
+fn genC[X](a: X, k: Int) -> X { a }
+async fn afC(a: RC, k: Int) -> Int { a.xs[0] * 10 + k }
+fn wrC(z: &mut RC) -> Int { z.xs[0] = 9; 0 }
+fn wrkC(z: &mut RC, k: Int) -> Int { z.xs[0] = 4; k }
+type PairC = { x RC, y RC }
+fn runC() {
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C blk ${f2C(z, { z.xs[0] = 2; 0 })}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C two ${f3C(z, { z.xs[0] = 2; z }, { z.xs[0] = 3; 1 })}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C late ${f3C(z, z, { z.xs[0] = 7; 0 })}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C refcall ${f2C(z, wrC(&mut z))}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C refcall3 ${f3C(z, z, wrkC(&mut z, 1))}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        let c = (a: RC, k: Int) => a.xs[0] * 10 + k
+        print "C closure ${c(z, { z.xs[0] = 2; 0 })}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C generic ${genC(z, { z.xs[0] = 2; 0 }).xs[0]}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C nested ${f2C(idC(idC(z)), { z.xs[0] = 2; 0 })}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C record ${{ let p = PairC { x: z, y: { z.xs[0] = 2; z } }; p.x.xs[0] * 10 + p.y.xs[0] }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C array ${{ let xs = Array.of(z, { z.xs[0] = 2; z }); xs[0].xs[0] * 10 + xs[1].xs[0] }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C arrlit ${{ let xs = [z, { z.xs[0] = 2; z }]; xs[0].xs[0] * 10 + xs[1].xs[0] }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C some ${{ let o = Some(z); z.xs[0] = 2; match o { Some(q) -> q.xs[0], None -> 0 } }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C let ${{ let c = z; z.xs[0] = 2; c.xs[0] * 10 + z.xs[0] }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C ifarm ${if true { f2C(z, { z.xs[0] = 2; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        print "C matcharm ${match 1 { 1 -> f2C(z, { z.xs[0] = 2; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        let h = () => { z.xs[0] = 5; 0 }
+        print "C capture ${f2C(z, h())}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        let mut i = 0
+        let mut acc = 0
+        print "C loop ${{ for i < 3 { acc = acc * 10 + f2C(z, { z.xs[0] = i + 2; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = RC { xs: [1; 3], b: 0 }
+        let mut v: Array[RC] = Array.empty()
+        print "C push ${{ v.push(z); z.xs[0] = 2; v.push(z); v[0].xs[0] * 10 + v[1].xs[0] }}"
+    }
+}
+async fn rootC() -> Int {
+    let mut z = RC { xs: [1; 3], b: 0 }
+    let r = await afC(z, { z.xs[0] = 2; 0 })
+    let r2 = await afC(z, { z.xs[0] = 3; 1 })
+    print "C async ${r} ${r2}"
+    r
+}
+// recrec
+type ID = { mut a Int, b Int }
+type RD = { mut i ID, b Int }
+fn f2D(a: RD, k: Int) -> Int { a.i.a * 10 + k }
+fn f3D(a: RD, b: RD, k: Int) -> Int { a.i.a * 1000 + b.i.a * 10 + k }
+fn idD(a: RD) -> RD { a }
+fn genD[X](a: X, k: Int) -> X { a }
+async fn afD(a: RD, k: Int) -> Int { a.i.a * 10 + k }
+fn wrD(z: &mut RD) -> Int { z.i.a = 9; 0 }
+fn wrkD(z: &mut RD, k: Int) -> Int { z.i.a = 4; k }
+type PairD = { x RD, y RD }
+fn runD() {
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D blk ${f2D(z, { z.i.a = 2; 0 })}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D two ${f3D(z, { z.i.a = 2; z }, { z.i.a = 3; 1 })}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D late ${f3D(z, z, { z.i.a = 7; 0 })}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D refcall ${f2D(z, wrD(&mut z))}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D refcall3 ${f3D(z, z, wrkD(&mut z, 1))}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        let c = (a: RD, k: Int) => a.i.a * 10 + k
+        print "D closure ${c(z, { z.i.a = 2; 0 })}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D generic ${genD(z, { z.i.a = 2; 0 }).i.a}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D nested ${f2D(idD(idD(z)), { z.i.a = 2; 0 })}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D record ${{ let p = PairD { x: z, y: { z.i.a = 2; z } }; p.x.i.a * 10 + p.y.i.a }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D array ${{ let xs = Array.of(z, { z.i.a = 2; z }); xs[0].i.a * 10 + xs[1].i.a }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D arrlit ${{ let xs = [z, { z.i.a = 2; z }]; xs[0].i.a * 10 + xs[1].i.a }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D some ${{ let o = Some(z); z.i.a = 2; match o { Some(q) -> q.i.a, None -> 0 } }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D let ${{ let c = z; z.i.a = 2; c.i.a * 10 + z.i.a }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D ifarm ${if true { f2D(z, { z.i.a = 2; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        print "D matcharm ${match 1 { 1 -> f2D(z, { z.i.a = 2; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        let h = () => { z.i.a = 5; 0 }
+        print "D capture ${f2D(z, h())}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        let mut i = 0
+        let mut acc = 0
+        print "D loop ${{ for i < 3 { acc = acc * 10 + f2D(z, { z.i.a = i + 2; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+        let mut v: Array[RD] = Array.empty()
+        print "D push ${{ v.push(z); z.i.a = 2; v.push(z); v[0].i.a * 10 + v[1].i.a }}"
+    }
+}
+async fn rootD() -> Int {
+    let mut z = RD { i: ID { a: 1, b: 0 }, b: 0 }
+    let r = await afD(z, { z.i.a = 2; 0 })
+    let r2 = await afD(z, { z.i.a = 3; 1 })
+    print "D async ${r} ${r2}"
+    r
+}
+// opt
+type RE = { mut a Int, b Int }
+fn rdOE(o: Option[RE]) -> Int { match o { Some(r) -> r.a, None -> 0 } }
+fn f2E(a: Option[RE], k: Int) -> Int { rdOE(a) * 10 + k }
+fn f3E(a: Option[RE], b: Option[RE], k: Int) -> Int { rdOE(a) * 1000 + rdOE(b) * 10 + k }
+fn idE(a: Option[RE]) -> Option[RE] { a }
+fn genE[X](a: X, k: Int) -> X { a }
+async fn afE(a: Option[RE], k: Int) -> Int { rdOE(a) * 10 + k }
+type PairE = { x Option[RE], y Option[RE] }
+fn runE() {
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E blk ${f2E(z, { z = Some(RE { a: 2, b: 0 }); 0 })}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E two ${f3E(z, { z = Some(RE { a: 2, b: 0 }); z }, { z = Some(RE { a: 3, b: 0 }); 1 })}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E late ${f3E(z, z, { z = Some(RE { a: 7, b: 0 }); 0 })}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        let c = (a: Option[RE], k: Int) => rdOE(a) * 10 + k
+        print "E closure ${c(z, { z = Some(RE { a: 2, b: 0 }); 0 })}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E generic ${rdOE(genE(z, { z = Some(RE { a: 2, b: 0 }); 0 }))}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E nested ${f2E(idE(idE(z)), { z = Some(RE { a: 2, b: 0 }); 0 })}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E record ${{ let p = PairE { x: z, y: { z = Some(RE { a: 2, b: 0 }); z } }; rdOE(p.x) * 10 + rdOE(p.y) }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E array ${{ let xs = Array.of(z, { z = Some(RE { a: 2, b: 0 }); z }); rdOE(xs[0]) * 10 + rdOE(xs[1]) }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E arrlit ${{ let xs = [z, { z = Some(RE { a: 2, b: 0 }); z }]; rdOE(xs[0]) * 10 + rdOE(xs[1]) }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E some ${{ let o = Some(z); z = Some(RE { a: 2, b: 0 }); match o { Some(q) -> rdOE(q), None -> 0 } }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E let ${{ let c = z; z = Some(RE { a: 2, b: 0 }); rdOE(c) * 10 + rdOE(z) }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E ifarm ${if true { f2E(z, { z = Some(RE { a: 2, b: 0 }); 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        print "E matcharm ${match 1 { 1 -> f2E(z, { z = Some(RE { a: 2, b: 0 }); 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        let h = () => { z = Some(RE { a: 5, b: 0 }); 0 }
+        print "E capture ${f2E(z, h())}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        let mut i = 0
+        let mut acc = 0
+        print "E loop ${{ for i < 3 { acc = acc * 10 + f2E(z, { z = Some(RE { a: i + 2, b: 0 }); 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = Some(RE { a: 1, b: 0 })
+        let mut v: Array[Option[RE]] = Array.empty()
+        print "E push ${{ v.push(z); z = Some(RE { a: 2, b: 0 }); v.push(z); rdOE(v[0]) * 10 + rdOE(v[1]) }}"
+    }
+}
+async fn rootE() -> Int {
+    let mut z = Some(RE { a: 1, b: 0 })
+    let r = await afE(z, { z = Some(RE { a: 2, b: 0 }); 0 })
+    let r2 = await afE(z, { z = Some(RE { a: 3, b: 0 }); 1 })
+    print "E async ${r} ${r2}"
+    r
+}
+let ex = task.currentThreadExecutor()
+runA()
+print "A total ${ex.runToCompletion(rootA())}"
+runB()
+print "B total ${ex.runToCompletion(rootB())}"
+runC()
+print "C total ${ex.runToCompletion(rootC())}"
+runD()
+print "D total ${ex.runToCompletion(rootD())}"
+runE()
+print "E total ${ex.runToCompletion(rootE())}"
+-- stdout --
+A blk 10
+A two 1021
+A late 1010
+A refcall 10
+A refcall3 1011
+A closure 10
+A generic 1
+A nested 10
+A record 12
+A array 12
+A arrlit 12
+A some 1
+A let 12
+A ifarm 10
+A matcharm 10
+A capture 10
+A loop 1230
+A push 12
+A async 10 21
+A total 10
+B blk 10
+B two 1021
+B late 1010
+B refcall 10
+B refcall3 1011
+B closure 10
+B generic 1
+B nested 10
+B record 12
+B array 12
+B arrlit 12
+B some 1
+B let 12
+B ifarm 10
+B matcharm 10
+B capture 10
+B loop 1230
+B push 12
+B async 10 21
+B total 10
+C blk 10
+C two 1021
+C late 1010
+C refcall 10
+C refcall3 1011
+C closure 10
+C generic 1
+C nested 10
+C record 12
+C array 12
+C arrlit 12
+C some 1
+C let 12
+C ifarm 10
+C matcharm 10
+C capture 10
+C loop 1230
+C push 12
+C async 10 21
+C total 10
+D blk 10
+D two 1021
+D late 1010
+D refcall 10
+D refcall3 1011
+D closure 10
+D generic 1
+D nested 10
+D record 12
+D array 12
+D arrlit 12
+D some 1
+D let 12
+D ifarm 10
+D matcharm 10
+D capture 10
+D loop 1230
+D push 12
+D async 10 21
+D total 10
+E blk 10
+E two 1021
+E late 1010
+E closure 10
+E generic 1
+E nested 10
+E record 12
+E array 12
+E arrlit 12
+E some 1
+E let 12
+E ifarm 10
+E matcharm 10
+E capture 10
+E loop 1230
+E push 12
+E async 10 21
+E total 10

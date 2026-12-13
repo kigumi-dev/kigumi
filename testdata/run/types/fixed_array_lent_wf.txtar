@@ -7,4 +7,4 @@ fn run() -> usize {
 }
 print "wf ${run()}"
 -- stdout --
-wf 41
+wf 11

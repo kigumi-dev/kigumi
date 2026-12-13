@@ -1,0 +1,116 @@
+-- src --
+type R = { mut a Int, b Int }
+type H = { mut arr [Int; 3], mut n Int }
+
+fn R.add(self, o: R, k: Int) -> Int { self.a * 1000 + o.a * 10 + k }
+fn R.set(mut self, v: Int) -> Int { self.a = v; v }
+fn mix(a: R, k: Int) -> Int { a.a * 10 + k }
+fn setR(z: &mut R, v: Int) -> Int { z.a = v; v }
+
+let mut recv = R { a: 1, b: 0 }
+print "receiver ${recv.add({ recv.a = 2; recv }, { recv.a = 3; 1 })}"
+let mut same = R { a: 1, b: 0 }
+print "receiver twice ${same.add(same, { same.a = 7; 0 })}"
+let mut viaSet = R { a: 1, b: 0 }
+print "receiver mutated ${mix(viaSet, viaSet.set(7))} ${viaSet.a}"
+let mut viaRef = R { a: 1, b: 0 }
+print "ref arg ${mix(viaRef, setR(&mut viaRef, 7))} ${viaRef.a}"
+
+fn pa(a: [Int; 3], b: [Int; 3], k: Int) -> Int { a[0] * 1000 + b[0] * 10 + k }
+let mut h = H { arr: [1; 3], n: 0 }
+print "field ${pa(h.arr, { h.arr[0] = 2; h.arr }, { h.arr[0] = 3; 1 })}"
+let mut h2 = H { arr: [1; 3], n: 0 }
+print "field twice ${pa(h2.arr, h2.arr, { h2.arr[0] = 7; 0 })}"
+
+let mut opt: Option[[Int; 3]] = Some([1; 3])
+fn po(a: [Int; 3], k: Int) -> Int { a[0] * 10 + k }
+match opt {
+    Some(p) -> print "payload ${po(p, { opt = Some([9; 3]); 0 })}"
+    None -> print "none"
+}
+
+fn pb(a: Bytes, b: Bytes, k: Int) -> Int { (a.len() * 100 + b.len() * 10).toInt().unwrapOr(0) + k }
+let mut bytes = "ab".toBytes()
+print "bytes ${pb(bytes, { bytes = "abcd".toBytes(); bytes }, { bytes = "abcdef".toBytes(); 1 })}"
+
+fn rd[F: FnMut[fn() -> Int]](a: [Int; 3], mut g: F) -> Int {
+    let before = a[0]
+    let _ = g()
+    before * 10 + a[0]
+}
+let mut cap = [1; 3]
+print "closure arg ${rd(cap, () => { cap[0] = 9; 0 })} ${cap[0]}"
+let mut cap2 = [1; 3]
+let bump = () => { cap2[0] = 5; 0 }
+print "closure call ${po(cap2, bump())} ${cap2[0]}"
+
+fn bumpArr(mut z: &mut [Int; 3]) -> Int { z[0] = z[0] + 1; 1 }
+let mut x = [1; 3]
+print "twice ${pa(x, x, bumpArr(&mut x))}"
+let mut u = [1; 3]
+print "block borrow ${po(u, { let w = &mut u; w[0] = 40; 0 })} ${u[0]}"
+
+let mut i = 0
+let mut v = [0; 3]
+let mut trace = ""
+for i < 3 {
+    trace = "${trace} ${po(v, { v[0] = v[0] + 1; 0 })}"
+    i = i + 1
+}
+print "loop${trace}"
+let mut r = R { a: 0, b: 0 }
+let mut j = 0
+let mut rtrace = ""
+for j < 3 {
+    rtrace = "${rtrace} ${mix(r, { r.a = r.a + 1; 0 })}"
+    j = j + 1
+}
+print "record loop${rtrace}"
+
+type Inner = { mut s String, n Int }
+type Outer = { mut i Inner, k Int }
+type Names = { mut xs [String; 3] }
+fn byInner(a: Inner, k: usize) -> usize { a.s.len() * 10 + k }
+fn byInner2(a: Inner, b: Inner, k: usize) -> usize { a.s.len() * 1000 + b.s.len() * 10 + k }
+fn byNames(a: [String; 3], k: usize) -> usize { a[0].len() * 10 + k }
+fn bumpInner(z: &mut Inner) -> usize { z.s = "zzzz"; 1 }
+fn bumpNames(mut z: &mut [String; 3]) -> usize { z[0] = "zzzz"; 1 }
+fn throughRef(o: &mut Outer) -> usize { byInner(o.i, bumpInner(&mut o.i)) }
+fn namesThroughRef(n: &mut Names) -> usize { byNames(n.xs, bumpNames(&mut n.xs)) }
+
+let mut o1 = Outer { i: Inner { s: "a", n: 0 }, k: 0 }
+print "projection block ${byInner(o1.i, { o1.i.s = "yyyyy"; 0 })}"
+let mut o2 = Outer { i: Inner { s: "a", n: 0 }, k: 0 }
+print "projection ref ${byInner(o2.i, bumpInner(&mut o2.i))}"
+let mut o3 = Outer { i: Inner { s: "a", n: 0 }, k: 0 }
+print "projection twice ${byInner2(o3.i, { o3.i.s = "bb"; o3.i }, { o3.i.s = "ccc"; 1 })}"
+let mut o4 = Outer { i: Inner { s: "a", n: 0 }, k: 0 }
+print "projection through ref ${throughRef(&mut o4)} ${o4.i.s}"
+let mut n1 = Names { xs: ["a"; 3] }
+print "projection strings ${byNames(n1.xs, bumpNames(&mut n1.xs))}"
+let mut n2 = Names { xs: ["a"; 3] }
+print "projection strings through ref ${namesThroughRef(&mut n2)}"
+let mut elems = Array.of(Inner { s: "a", n: 0 })
+print "projection element ${byInner(elems[0], { elems[0].s = "yyyyy"; 0 })}"
+-- stdout --
+receiver 1021
+receiver twice 1010
+receiver mutated 17 7
+ref arg 17 7
+field 1021
+field twice 1010
+payload 10
+bytes 241
+closure arg 11 9
+closure call 10 5
+twice 1011
+block borrow 10 40
+loop 0 10 20
+record loop 0 10 20
+projection block 10
+projection ref 11
+projection twice 1021
+projection through ref 11 zzzz
+projection strings 11
+projection strings through ref 11
+projection element 10

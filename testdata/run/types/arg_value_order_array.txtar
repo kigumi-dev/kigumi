@@ -1,0 +1,356 @@
+-- src --
+import task from std/task
+fn rdS(s: String) -> Int { match s { "s1" -> 1, "s2" -> 2, "s3" -> 3, "s7" -> 7, "s9" -> 9, _ -> 0 } }
+// fixed3
+fn f2A(a: [Int; 3], k: Int) -> Int { a[0] * 10 + k }
+fn f3A(a: [Int; 3], b: [Int; 3], k: Int) -> Int { a[0] * 1000 + b[0] * 10 + k }
+fn idA(a: [Int; 3]) -> [Int; 3] { a }
+fn genA[X](a: X, k: Int) -> X { a }
+async fn afA(a: [Int; 3], k: Int) -> Int { a[0] * 10 + k }
+fn wrA(z: &mut [Int; 3]) -> Int { z[0] = 9; 0 }
+fn wrkA(z: &mut [Int; 3], k: Int) -> Int { z[0] = 4; k }
+type PairA = { x [Int; 3], y [Int; 3] }
+fn runA() {
+    {
+        let mut z = [1; 3]
+        print "A blk ${f2A(z, { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A two ${f3A(z, { z[0] = 2; z }, { z[0] = 3; 1 })}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A late ${f3A(z, z, { z[0] = 7; 0 })}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A refcall ${f2A(z, wrA(&mut z))}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A refcall3 ${f3A(z, z, wrkA(&mut z, 1))}"
+    }
+    {
+        let mut z = [1; 3]
+        let c = (a: [Int; 3], k: Int) => a[0] * 10 + k
+        print "A closure ${c(z, { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A generic ${genA(z, { z[0] = 2; 0 })[0]}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A nested ${f2A(idA(idA(z)), { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A record ${{ let p = PairA { x: z, y: { z[0] = 2; z } }; p.x[0] * 10 + p.y[0] }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A array ${{ let xs = Array.of(z, { z[0] = 2; z }); xs[0][0] * 10 + xs[1][0] }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A arrlit ${{ let xs = [z, { z[0] = 2; z }]; xs[0][0] * 10 + xs[1][0] }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A some ${{ let o = Some(z); z[0] = 2; match o { Some(q) -> q[0], None -> 0 } }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A let ${{ let c = z; z[0] = 2; c[0] * 10 + z[0] }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A ifarm ${if true { f2A(z, { z[0] = 2; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = [1; 3]
+        print "A matcharm ${match 1 { 1 -> f2A(z, { z[0] = 2; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = [1; 3]
+        let h = () => { z[0] = 5; 0 }
+        print "A capture ${f2A(z, h())}"
+    }
+    {
+        let mut z = [1; 3]
+        let mut i = 0
+        let mut acc = 0
+        print "A loop ${{ for i < 3 { acc = acc * 10 + f2A(z, { z[0] = i + 2; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = [1; 3]
+        let mut v: Array[[Int; 3]] = Array.empty()
+        print "A push ${{ v.push(z); z[0] = 2; v.push(z); v[0][0] * 10 + v[1][0] }}"
+    }
+}
+async fn rootA() -> Int {
+    let mut z = [1; 3]
+    let r = await afA(z, { z[0] = 2; 0 })
+    let r2 = await afA(z, { z[0] = 3; 1 })
+    print "A async ${r} ${r2}"
+    r
+}
+// fixed600
+fn f2B(a: [Int; 600], k: Int) -> Int { a[0] * 10 + k }
+fn f3B(a: [Int; 600], b: [Int; 600], k: Int) -> Int { a[0] * 1000 + b[0] * 10 + k }
+fn idB(a: [Int; 600]) -> [Int; 600] { a }
+fn genB[X](a: X, k: Int) -> X { a }
+async fn afB(a: [Int; 600], k: Int) -> Int { a[0] * 10 + k }
+fn wrB(z: &mut [Int; 600]) -> Int { z[0] = 9; 0 }
+fn wrkB(z: &mut [Int; 600], k: Int) -> Int { z[0] = 4; k }
+type PairB = { x [Int; 600], y [Int; 600] }
+fn runB() {
+    {
+        let mut z = [1; 600]
+        print "B blk ${f2B(z, { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B two ${f3B(z, { z[0] = 2; z }, { z[0] = 3; 1 })}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B late ${f3B(z, z, { z[0] = 7; 0 })}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B refcall ${f2B(z, wrB(&mut z))}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B refcall3 ${f3B(z, z, wrkB(&mut z, 1))}"
+    }
+    {
+        let mut z = [1; 600]
+        let c = (a: [Int; 600], k: Int) => a[0] * 10 + k
+        print "B closure ${c(z, { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B generic ${genB(z, { z[0] = 2; 0 })[0]}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B nested ${f2B(idB(idB(z)), { z[0] = 2; 0 })}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B record ${{ let p = PairB { x: z, y: { z[0] = 2; z } }; p.x[0] * 10 + p.y[0] }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B array ${{ let xs = Array.of(z, { z[0] = 2; z }); xs[0][0] * 10 + xs[1][0] }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B arrlit ${{ let xs = [z, { z[0] = 2; z }]; xs[0][0] * 10 + xs[1][0] }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B some ${{ let o = Some(z); z[0] = 2; match o { Some(q) -> q[0], None -> 0 } }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B let ${{ let c = z; z[0] = 2; c[0] * 10 + z[0] }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B ifarm ${if true { f2B(z, { z[0] = 2; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = [1; 600]
+        print "B matcharm ${match 1 { 1 -> f2B(z, { z[0] = 2; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = [1; 600]
+        let h = () => { z[0] = 5; 0 }
+        print "B capture ${f2B(z, h())}"
+    }
+    {
+        let mut z = [1; 600]
+        let mut i = 0
+        let mut acc = 0
+        print "B loop ${{ for i < 3 { acc = acc * 10 + f2B(z, { z[0] = i + 2; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = [1; 600]
+        let mut v: Array[[Int; 600]] = Array.empty()
+        print "B push ${{ v.push(z); z[0] = 2; v.push(z); v[0][0] * 10 + v[1][0] }}"
+    }
+}
+async fn rootB() -> Int {
+    let mut z = [1; 600]
+    let r = await afB(z, { z[0] = 2; 0 })
+    let r2 = await afB(z, { z[0] = 3; 1 })
+    print "B async ${r} ${r2}"
+    r
+}
+// strfixed
+fn f2C(a: [String; 3], k: Int) -> Int { rdS(a[0]) * 10 + k }
+fn f3C(a: [String; 3], b: [String; 3], k: Int) -> Int { rdS(a[0]) * 1000 + rdS(b[0]) * 10 + k }
+fn idC(a: [String; 3]) -> [String; 3] { a }
+fn genC[X](a: X, k: Int) -> X { a }
+async fn afC(a: [String; 3], k: Int) -> Int { rdS(a[0]) * 10 + k }
+fn wrC(z: &mut [String; 3]) -> Int { z[0] = "s${9}"; 0 }
+fn wrkC(z: &mut [String; 3], k: Int) -> Int { z[0] = "s${4}"; k }
+type PairC = { x [String; 3], y [String; 3] }
+fn runC() {
+    {
+        let mut z = ["s1"; 3]
+        print "C blk ${f2C(z, { z[0] = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C two ${f3C(z, { z[0] = "s${2}"; z }, { z[0] = "s${3}"; 1 })}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C late ${f3C(z, z, { z[0] = "s${7}"; 0 })}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C refcall ${f2C(z, wrC(&mut z))}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C refcall3 ${f3C(z, z, wrkC(&mut z, 1))}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        let c = (a: [String; 3], k: Int) => rdS(a[0]) * 10 + k
+        print "C closure ${c(z, { z[0] = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C generic ${rdS(genC(z, { z[0] = "s${2}"; 0 })[0])}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C nested ${f2C(idC(idC(z)), { z[0] = "s${2}"; 0 })}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C record ${{ let p = PairC { x: z, y: { z[0] = "s${2}"; z } }; rdS(p.x[0]) * 10 + rdS(p.y[0]) }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C array ${{ let xs = Array.of(z, { z[0] = "s${2}"; z }); rdS(xs[0][0]) * 10 + rdS(xs[1][0]) }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C arrlit ${{ let xs = [z, { z[0] = "s${2}"; z }]; rdS(xs[0][0]) * 10 + rdS(xs[1][0]) }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C some ${{ let o = Some(z); z[0] = "s${2}"; match o { Some(q) -> rdS(q[0]), None -> 0 } }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C let ${{ let c = z; z[0] = "s${2}"; rdS(c[0]) * 10 + rdS(z[0]) }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C ifarm ${if true { f2C(z, { z[0] = "s${2}"; 0 }) } else { 0 }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        print "C matcharm ${match 1 { 1 -> f2C(z, { z[0] = "s${2}"; 0 }), _ -> 0 }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        let h = () => { z[0] = "s${5}"; 0 }
+        print "C capture ${f2C(z, h())}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        let mut i = 0
+        let mut acc = 0
+        print "C loop ${{ for i < 3 { acc = acc * 10 + f2C(z, { z[0] = "s${i + 2}"; 0 }); i = i + 1 }; acc }}"
+    }
+    {
+        let mut z = ["s1"; 3]
+        let mut v: Array[[String; 3]] = Array.empty()
+        print "C push ${{ v.push(z); z[0] = "s${2}"; v.push(z); rdS(v[0][0]) * 10 + rdS(v[1][0]) }}"
+    }
+}
+async fn rootC() -> Int {
+    let mut z = ["s1"; 3]
+    let r = await afC(z, { z[0] = "s${2}"; 0 })
+    let r2 = await afC(z, { z[0] = "s${3}"; 1 })
+    print "C async ${r} ${r2}"
+    r
+}
+let ex = task.currentThreadExecutor()
+runA()
+print "A total ${ex.runToCompletion(rootA())}"
+runB()
+print "B total ${ex.runToCompletion(rootB())}"
+runC()
+print "C total ${ex.runToCompletion(rootC())}"
+-- stdout --
+A blk 10
+A two 1021
+A late 1010
+A refcall 10
+A refcall3 1011
+A closure 10
+A generic 1
+A nested 10
+A record 12
+A array 12
+A arrlit 12
+A some 1
+A let 12
+A ifarm 10
+A matcharm 10
+A capture 10
+A loop 1230
+A push 12
+A async 10 21
+A total 10
+B blk 10
+B two 1021
+B late 1010
+B refcall 10
+B refcall3 1011
+B closure 10
+B generic 1
+B nested 10
+B record 12
+B array 12
+B arrlit 12
+B some 1
+B let 12
+B ifarm 10
+B matcharm 10
+B capture 10
+B loop 1230
+B push 12
+B async 10 21
+B total 10
+C blk 10
+C two 1021
+C late 1010
+C refcall 10
+C refcall3 1011
+C closure 10
+C generic 1
+C nested 10
+C record 12
+C array 12
+C arrlit 12
+C some 1
+C let 12
+C ifarm 10
+C matcharm 10
+C capture 10
+C loop 1230
+C push 12
+C async 10 21
+C total 10

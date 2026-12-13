@@ -8,9 +8,9 @@ import (
 
 // planAliases finds the alias temporaries (single-definition copies of a
 // named local) that are still read after the local itself, or another
-// alias of it, has been dropped: those must take their own reference when
-// they are created instead of standing for the local.
-func (p *planner) planAliases(f *midir.Func, isTemp func(midir.LocalID) bool, defs map[midir.LocalID]int) map[midir.LocalID]bool {
+// alias of it, has been dropped, or is written first (stale): those must take their own
+// reference when they are created instead of standing for the local.
+func (p *planner) planAliases(f *midir.Func, isTemp func(midir.LocalID) bool, defs map[midir.LocalID]int, stale map[midir.LocalID]bool) map[midir.LocalID]bool {
 	origin := map[midir.LocalID]midir.LocalID{}
 	defBlock := map[midir.LocalID]int{}
 	defIdx := map[midir.LocalID]int{}
@@ -58,6 +58,10 @@ func (p *planner) planAliases(f *midir.Func, isTemp func(midir.LocalID) bool, de
 	out := map[midir.LocalID]bool{}
 	for t, o := range origin {
 		if defs[t] != 1 {
+			continue
+		}
+		if stale[t] {
+			out[t] = true
 			continue
 		}
 		dropped := false

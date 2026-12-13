@@ -32,6 +32,10 @@ type shareFacts struct {
 	reach   [][]bool
 	live    *liveness
 	foreign []bool
+
+	ownIdx, innerIdx  map[midir.LocalID]**siteIndex
+	blindIdx, callIdx *siteIndex
+	blindKept         []Point
 }
 
 type argUse struct {
@@ -43,7 +47,7 @@ type argUse struct {
 func newShareFacts(p *planner, f *midir.Func, sum *shareSummary) *shareFacts {
 	w := &shareFacts{p: p, f: f, sum: sum, blocks: slices.Clone(f.Blocks), nLocals: len(f.Locals), defs: make([][]*midir.Inst, len(f.Locals)),
 		binds: map[midir.LocalID][]Point{}, sets: map[midir.LocalID][]Point{}, uses: map[midir.LocalID][]argUse{}, own: map[midir.LocalID][]Point{}, inner: map[midir.LocalID][]Point{},
-		paths: map[rootAt][]wpath{}, copyAt: map[Point]bool{}}
+		paths: map[rootAt][]wpath{}, copyAt: map[Point]bool{}, ownIdx: map[midir.LocalID]**siteIndex{}, innerIdx: map[midir.LocalID]**siteIndex{}}
 	for b, blk := range w.blocks {
 		for k := range blk.Insts {
 			in := &blk.Insts[k]

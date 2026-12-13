@@ -20,7 +20,7 @@ let f = () => { c[0] = 8
  0 }
 print "closure ${p3(c, f())} ${c[0]}"
 -- stdout --
-late 50
-small 70
-nested 49
+late 10
+small 10
+nested 22
 closure 10 8

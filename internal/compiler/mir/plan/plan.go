@@ -28,7 +28,7 @@ type Plan struct {
 
 // MIR drops only named locals, so a temporary no instruction consumes is
 // released after its last use, or by liveness when it crosses blocks.
-func (p *planner) planFunc(f *midir.Func) *Plan {
+func (p *planner) planFunc(f *midir.Func, stale map[midir.LocalID]bool) *Plan {
 	last := map[midir.LocalID]use{}
 	consumed := map[midir.LocalID]bool{}
 	crossUse := map[midir.LocalID]bool{}
@@ -37,7 +37,7 @@ func (p *planner) planFunc(f *midir.Func) *Plan {
 	borrowed := map[midir.LocalID]midir.LocalID{}
 	isTemp := func(l midir.LocalID) bool { return f.Locals[l].Ent == 0 }
 	defs, defBlocks, defBlock := tempDefs(f, isTemp)
-	materialize := p.planAliases(f, isTemp, defs)
+	materialize := p.planAliases(f, isTemp, defs, stale)
 	joins := p.lentJoins(f, defs)
 	// Block numbers do not follow execution order, so a temporary used outside
 	// its defining block is released by liveness instead of at its last read.

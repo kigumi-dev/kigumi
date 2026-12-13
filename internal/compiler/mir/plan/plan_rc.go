@@ -16,6 +16,9 @@ func RC(p *mir.Program) error { return (&planner{Program: p}).planRC() }
 func (p *planner) planRC() error {
 	fs := p.AllFuncs()
 	s := p.planShares(fs)
+	if p.holdProjections(fs, s) {
+		s = p.planShares(fs)
+	}
 	for _, f := range fs {
 		p.planRCFunc(f, s.facts[f])
 		p.markValueArgs(f)
@@ -43,7 +46,7 @@ func (s *rcState) origin(l midir.LocalID) midir.LocalID {
 
 func (p *planner) planRCFunc(f *midir.Func, w *shareFacts) {
 	f.RCBase = len(f.Locals)
-	plan := p.planFunc(f)
+	plan := p.planFunc(f, w.staleCopies())
 	st := &rcState{alias: map[midir.LocalID]midir.LocalID{}, borrowed: map[midir.LocalID]bool{}, viaBorrow: map[midir.LocalID]bool{}}
 	for t := range plan.LentJoins {
 		st.viaBorrow[t] = true
