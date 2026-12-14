@@ -1,0 +1,51 @@
+// The bitsliced block core: four blocks per call, round keys already in plane form.
+pure fn addKey(p: Planes, rk: &ByteBuffer, round: usize) -> Planes {
+    let at = round * 8
+    Planes {
+        q0: p.q0 ^ rk.getU64(at)
+        q1: p.q1 ^ rk.getU64(at + 1)
+        q2: p.q2 ^ rk.getU64(at + 2)
+        q3: p.q3 ^ rk.getU64(at + 3)
+        q4: p.q4 ^ rk.getU64(at + 4)
+        q5: p.q5 ^ rk.getU64(at + 5)
+        q6: p.q6 ^ rk.getU64(at + 6)
+        q7: p.q7 ^ rk.getU64(at + 7)
+    }
+}
+
+/// Encrypts the four blocks in `w`, given as the eight little-endian words of 64 bytes.
+pure fn encrypt4(rk: &ByteBuffer, rounds: usize, w: Planes) -> Planes {
+    let mut p = addKey(toPlanes(w), rk, 0)
+    let mut r: usize = 1
+    for r < rounds {
+        p = addKey(mixColumns(shiftRows(sbox(p))), rk, r)
+        r = r + 1
+    }
+    fromPlanes(addKey(shiftRows(sbox(p)), rk, rounds))
+}
+
+pure fn decrypt4(rk: &ByteBuffer, rounds: usize, w: Planes) -> Planes {
+    let mut p = addKey(toPlanes(w), rk, rounds)
+    let mut r: usize = rounds - 1
+    for r > 0 {
+        p = invMixColumns(addKey(invSbox(invShiftRows(p)), rk, r))
+        r = r - 1
+    }
+    fromPlanes(addKey(invSbox(invShiftRows(p)), rk, 0))
+}
+
+/// Round key `round` of byte-form keys as plane words, the same key in all four block slots.
+pure fn keyPlanes(bytes: &ByteBuffer, round: usize) -> Planes {
+    let lo = bytes.getU64(round * 2)
+    let hi = bytes.getU64(round * 2 + 1)
+    toPlanes(Planes {
+        q0: lo
+        q1: hi
+        q2: lo
+        q3: hi
+        q4: lo
+        q5: hi
+        q6: lo
+        q7: hi
+    })
+}

@@ -1,0 +1,235 @@
+/// A 128-bit XTS tweak or counter as two 64-bit halves, `lo` first.
+type Block128 = {
+    lo u64
+    hi u64
+}
+
+pure fn load8(buf: &mut ByteBuffer, at: usize, n: usize) -> Planes {
+    if n == 8 {
+        return Planes {
+            q0: buf.getU64(at)
+            q1: buf.getU64(at + 1)
+            q2: buf.getU64(at + 2)
+            q3: buf.getU64(at + 3)
+            q4: buf.getU64(at + 4)
+            q5: buf.getU64(at + 5)
+            q6: buf.getU64(at + 6)
+            q7: buf.getU64(at + 7)
+        }
+    }
+    Planes {
+        q0: wordOrZero(buf, at, n, 0)
+        q1: wordOrZero(buf, at, n, 1)
+        q2: wordOrZero(buf, at, n, 2)
+        q3: wordOrZero(buf, at, n, 3)
+        q4: wordOrZero(buf, at, n, 4)
+        q5: wordOrZero(buf, at, n, 5)
+        q6: wordOrZero(buf, at, n, 6)
+        q7: wordOrZero(buf, at, n, 7)
+    }
+}
+
+pure fn wordOrZero(buf: &mut ByteBuffer, at: usize, n: usize, i: usize) -> u64 {
+    if i < n {
+        buf.getU64(at + i)
+    } else {
+        0
+    }
+}
+
+pure fn store8(buf: &mut ByteBuffer, at: usize, n: usize, w: Planes) {
+    if n > 0 {
+        buf.setU64(at, w.q0)
+    }
+    if n > 1 {
+        buf.setU64(at + 1, w.q1)
+    }
+    if n > 2 {
+        buf.setU64(at + 2, w.q2)
+    }
+    if n > 3 {
+        buf.setU64(at + 3, w.q3)
+    }
+    if n > 4 {
+        buf.setU64(at + 4, w.q4)
+    }
+    if n > 5 {
+        buf.setU64(at + 5, w.q5)
+    }
+    if n > 6 {
+        buf.setU64(at + 6, w.q6)
+    }
+    if n > 7 {
+        buf.setU64(at + 7, w.q7)
+    }
+}
+
+pure fn xorWords(a: Planes, b: Planes) -> Planes {
+    Planes {
+        q0: a.q0 ^ b.q0
+        q1: a.q1 ^ b.q1
+        q2: a.q2 ^ b.q2
+        q3: a.q3 ^ b.q3
+        q4: a.q4 ^ b.q4
+        q5: a.q5 ^ b.q5
+        q6: a.q6 ^ b.q6
+        q7: a.q7 ^ b.q7
+    }
+}
+
+pure fn pick(w: Planes, i: usize) -> u64 {
+    match i {
+        0 -> w.q0
+        1 -> w.q1
+        2 -> w.q2
+        3 -> w.q3
+        4 -> w.q4
+        5 -> w.q5
+        6 -> w.q6
+        _ -> w.q7
+    }
+}
+
+pure fn blocksIn(n: usize) -> usize {
+    if n < 4 {
+        n
+    } else {
+        4
+    }
+}
+
+/// XTS multiplication by x in GF(2^128): the little-endian byte order of IEEE P1619, whatever the tweak encoding.
+pure fn double(t: Block128) -> Block128 {
+    Block128 {
+        lo: t.lo.wrappingShiftLeft(1) ^ (t.hi >> 63).wrappingMul(0x87)
+        hi: t.hi.wrappingShiftLeft(1) | (t.lo >> 63)
+    }
+}
+
+/// Encrypts or decrypts `blocks` whole blocks at byte offset `off` in place.
+pure fn softEcb(rk: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, decrypt: Bool) {
+    let mut done: usize = 0
+    for done < blocks {
+        let n = blocksIn(blocks - done)
+        let at = off / 8 + done * 2
+        let w = load8(buf, at, n * 2)
+        let c = if decrypt {
+            decrypt4(rk, rounds, w)
+        } else {
+            encrypt4(rk, rounds, w)
+        }
+        store8(buf, at, n * 2, c)
+        done = done + n
+    }
+}
+
+/// XTS over whole blocks starting at tweak `t`; returns the tweak of the next block.
+pure fn softXts(rk: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, t0: Block128, decrypt: Bool) -> Block128 {
+    let mut t = t0
+    let mut done: usize = 0
+    for done < blocks {
+        let n = blocksIn(blocks - done)
+        let t1 = double(t)
+        let t2 = double(t1)
+        let t3 = double(t2)
+        let tw = Planes {
+            q0: t.lo
+            q1: t.hi
+            q2: t1.lo
+            q3: t1.hi
+            q4: t2.lo
+            q5: t2.hi
+            q6: t3.lo
+            q7: t3.hi
+        }
+        let at = off / 8 + done * 2
+        let w = xorWords(load8(buf, at, n * 2), tw)
+        let c = if decrypt {
+            decrypt4(rk, rounds, w)
+        } else {
+            encrypt4(rk, rounds, w)
+        }
+        store8(buf, at, n * 2, xorWords(c, tw))
+        t = match n {
+            1 -> t1
+            2 -> t2
+            3 -> t3
+            _ -> double(t3)
+        }
+        done = done + n
+    }
+    t
+}
+
+pure fn nextCounterBy(c: Block128, n: u64) -> Block128 {
+    let lo = c.lo.wrappingAdd(n)
+    Block128 {
+        lo: lo
+        hi: if lo < c.lo {
+            c.hi.wrappingAdd(1)
+        } else {
+            c.hi
+        }
+    }
+}
+
+pure fn nextCounter(c: Block128) -> Block128 {
+    let lo = c.lo.wrappingAdd(1)
+    Block128 {
+        lo: lo
+        hi: if lo == 0 {
+            c.hi.wrappingAdd(1)
+        } else {
+            c.hi
+        }
+    }
+}
+
+/// XORs the keystream of the big-endian counter `c` into `len` bytes at `off`; returns the counter after the last block started.
+pure fn softCtr(rk: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, len: usize, c0: Block128) -> Block128 {
+    let mut c = c0
+    let mut done: usize = 0
+    for done < len {
+        let c1 = nextCounter(c)
+        let c2 = nextCounter(c1)
+        let c3 = nextCounter(c2)
+        let ctr = Planes {
+            q0: byteSwap(c.hi)
+            q1: byteSwap(c.lo)
+            q2: byteSwap(c1.hi)
+            q3: byteSwap(c1.lo)
+            q4: byteSwap(c2.hi)
+            q5: byteSwap(c2.lo)
+            q6: byteSwap(c3.hi)
+            q7: byteSwap(c3.lo)
+        }
+        let ks = encrypt4(rk, rounds, ctr)
+        let left = len - done
+        let at = off / 8 + done / 8
+        let words = if left < 64 {
+            left / 8
+        } else {
+            8
+        }
+        store8(buf, at, words, xorWords(load8(buf, at, words), ks))
+        if words < 8 {
+            let mut k: usize = 0
+            for k < left % 8 {
+                let pad = (pick(ks, words) >> (k * 8)) & 0xFF
+                buf.set(at * 8 + words * 8 + k, buf.get(at * 8 + words * 8 + k).expect("aes: tail") ^ pad.truncate[u8]())
+                k = k + 1
+            }
+        }
+        c = if left > 48 {
+            nextCounter(c3)
+        } else if left > 32 {
+            c3
+        } else if left > 16 {
+            c2
+        } else {
+            c1
+        }
+        done = done + 64
+    }
+    c
+}

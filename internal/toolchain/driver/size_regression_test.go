@@ -37,6 +37,7 @@ var pinnedSizes = []struct {
 
 // pinnedFixtureSizes pin the same two modes for the trim and sha256 programs the restructure doc sizes;
 // the default sha256 pin carries the SHA-NI kernel and its CPU check, which support_small.kg drops under size-min.
+// The aes pins are a new package; size-min leaves out the AES-NI kernels and the CPU check.
 var pinnedFixtureSizes = []struct {
 	fixture string
 	sizeMin bool
@@ -46,6 +47,8 @@ var pinnedFixtureSizes = []struct {
 	{"text_trim_edge_longer", true, 34536},
 	{"crypto_sha256", false, 85144},
 	{"crypto_sha256", true, 53976},
+	{"crypto_aes_vectors", false, 129560},
+	{"crypto_aes_vectors", true, 95336},
 }
 
 // sizeMarginPercent is how much a pinned executable may grow before TestExecutableSizeRegression fails.

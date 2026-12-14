@@ -28,6 +28,7 @@ var stdLayer = map[string]Layer{
 	"std/test":                    LayerFoundation,
 	"std/crypto/subtle":           LayerFoundation,
 	"std/crypto/hash":             LayerFoundation,
+	"std/crypto/aes":              LayerAllocation,
 	"std/crypto/sha256":           LayerAllocation,
 	"std/crypto/sha512":           LayerAllocation,
 	"std/crypto/sha3":             LayerAllocation,

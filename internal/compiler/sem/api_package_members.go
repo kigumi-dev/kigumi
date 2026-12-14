@@ -27,3 +27,9 @@ func (r *Result) isStdExport(ent EntityID) bool {
 	e := &r.Entities[ent]
 	return e.Kind == EntFn && e.Flags&EfStd != 0 && r.Fn(ent).Export != ""
 }
+
+// isByteBuffer reports the prelude's ByteBuffer, whose data address an asm operand may take.
+func (r *Result) isByteBuffer(t TypeID) bool {
+	n := r.Types.Node(t)
+	return n.Kind == KNamed && n.Ent != 0 && r.Entities[n.Ent].Name == "ByteBuffer" && r.Entities[n.Ent].Flags&EfStd != 0
+}

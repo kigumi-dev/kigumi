@@ -1,0 +1,80 @@
+-- src --
+import aes from std/crypto/aes
+import secret from std/secret
+import sha256 from std/crypto/sha256
+import hex from std/encoding/hex
+
+fn msg(n: usize) -> ByteBuffer {
+    let mut b = ByteBuffer.tryNew(n).expect("alloc")
+    let mut i: usize = 0
+    for i < n {
+        b.set(i, ((i * 7 + 3) % 251).truncate[u8]())
+        i = i + 1
+    }
+    b
+}
+
+fn digest(b: &ByteBuffer) -> String {
+    let mut copy = ByteBuffer.tryNew(b.len()).expect("alloc")
+    let mut i: usize = 0
+    for i < b.len() {
+        copy.set(i, b.get(i).expect("index"))
+        i = i + 1
+    }
+    hex.encode(sha256.sum(copy.freeze()))
+}
+
+let key = secret.SecretBuffer.fromBytes(Bytes.fill(0x5a, 32).concat(Bytes.fill(0x5b, 32)))
+let key128 = secret.SecretBuffer.fromBytes(Bytes.fill(0x3c, 32))
+let mib: usize = 1048576
+
+// The default backend, the software one and every data unit size agree on one mebibyte.
+let fast = aes.Xts.new(&key).expect("key")
+let soft = aes.Xts.software(&key).expect("key")
+let mut a = msg(mib)
+let mut b = msg(mib)
+let mut c = msg(mib)
+let mut s: usize = 0
+for s < mib / 512 {
+    fast.encrypt(&mut a, s * 512, 512, aes.Tweak.fromSector(s.toU64(), aes.TweakOrder.Little)).expect("xts")
+    s = s + 1
+}
+s = 0
+for s < mib / 4096 {
+    soft.encrypt(&mut b, s * 4096, 4096, aes.Tweak.fromSector(s.toU64() * 8, aes.TweakOrder.Little)).expect("xts")
+    s = s + 1
+}
+print "xts512 ${digest(&a)}"
+print "xts4096 ${digest(&b)}"
+fast.encrypt(&mut c, 0, mib, aes.Tweak.fromSector(5, aes.TweakOrder.Big)).expect("xts")
+print "xtsmib ${digest(&c)}"
+s = 0
+for s < mib / 4096 {
+    fast.decrypt(&mut b, s * 4096, 4096, aes.Tweak.fromSector(s.toU64() * 8, aes.TweakOrder.Little)).expect("xts")
+    s = s + 1
+}
+print "back ${digest(&b) == digest(&msg(mib))}"
+
+// Counter mode in uneven pieces matches one call, and ECB on the whole buffer round-trips.
+let k = aes.Key.new(&key128).expect("key")
+let mut one = msg(mib + 37)
+let mut two = msg(mib + 37)
+let start = Bytes.fill(0xff, 16)
+let end = k.ctrXor(start, &mut one, 0, mib + 37).expect("ctr")
+let mid = k.ctrXor(start, &mut two, 0, 1000 * 16).expect("ctr")
+let mid2 = k.ctrXor(mid, &mut two, 1000 * 16, mib - 1000 * 16 + 37).expect("ctr")
+print "ctr ${digest(&one)} ${digest(&two) == digest(&one)} ${end == mid2}"
+let mut e = msg(mib)
+k.encryptBlocks(&mut e, 0, mib).expect("ecb")
+let ecbDigest = digest(&e)
+k.decryptBlocks(&mut e, 0, mib).expect("ecb")
+print "ecb ${ecbDigest} ${digest(&e) == digest(&msg(mib))}"
+-- stdout --
+xts512 e9e8f9800b80b873c641f57e1cf106150d6a32f1b9f56667b17d50c9d5332dfa
+xts4096 0dcb4a3a5ee1d20dd78889bcdd0521fa920b95848606ceb814318a09054971ab
+xtsmib de632102fa1c5a4d1dffc95de882f605ccd035f836e3e03c8e4ee42799011aa9
+back true
+ctr 2f48ec40d4b1acf9848f90346c6a7f7180e014703d39d24016af3c480769f70a true true
+ecb c4b6bb7d1191dc003dee2b7d52bce853784686c6803e71d89d81802d4604afea true
+-- engines --
+native

@@ -360,6 +360,16 @@
     "status": "ok"
   },
   {
+    "key": "arch.hasAesNi",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "arch.hasShaNi",
     "signature": "pure fn() -\u003e Bool",
     "has_body": true,
@@ -3692,6 +3702,986 @@
   {
     "key": "compress/zlib.u32Be",
     "signature": "fn(\u0026Bytes, usize) -\u003e u32?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Ctr.advance",
+    "signature": "pure fn(u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Ctr.crypt",
+    "signature": "pure fn(\u0026Key, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Ctr.new",
+    "signature": "pure fn(Bytes) -\u003e Result[Ctr, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Ctr.wholeBlocks",
+    "signature": "pure fn(\u0026Key, \u0026mut ByteBuffer, usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Ctr.xor",
+    "signature": "pure fn(\u0026Key, \u0026mut ByteBuffer, usize, usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Error.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.accelerated",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.blockCopy",
+    "signature": "pure fn(Bytes, Bool) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.build",
+    "signature": "fn(\u0026SecretBuffer, Bool) -\u003e Result[Key, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.ctrBytes",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, usize, Block128) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.ctrCrypt",
+    "signature": "pure fn(Bytes, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.ctrXor",
+    "signature": "pure fn(Bytes, \u0026mut ByteBuffer, usize, usize) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.decryptBlock",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.decryptBlocks",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.drop",
+    "signature": "fn() -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.encryptBlock",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.encryptBlocks",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.hw",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.make",
+    "signature": "fn(\u0026SecretBuffer, Bool) -\u003e Result[Key, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.new",
+    "signature": "fn(\u0026SecretBuffer) -\u003e Result[Key, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.nr",
+    "signature": "pure fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.rounds",
+    "signature": "pure fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.run",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Bool) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.runCtr",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Block128) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.runXts",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.software",
+    "signature": "fn(\u0026SecretBuffer) -\u003e Result[Key, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Tweak.fromBlock",
+    "signature": "pure fn(Bytes) -\u003e Result[Tweak, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Tweak.fromSector",
+    "signature": "pure fn(u64, TweakOrder) -\u003e Tweak",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.build",
+    "signature": "fn(\u0026SecretBuffer, Bool) -\u003e Result[Xts, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.crypt",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Tweak, Bool) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.decrypt",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Tweak) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.decryptBytes",
+    "signature": "pure fn(Bytes, Tweak) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.encrypt",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Tweak) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.encryptBytes",
+    "signature": "pure fn(Bytes, Tweak) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.fromKeys",
+    "signature": "fn(Key, Key) -\u003e Result[Xts, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.new",
+    "signature": "fn(\u0026SecretBuffer) -\u003e Result[Xts, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.software",
+    "signature": "fn(\u0026SecretBuffer) -\u003e Result[Xts, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.start",
+    "signature": "pure fn(Tweak) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Xts.steal",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.addKey",
+    "signature": "pure fn(Planes, \u0026ByteBuffer, usize) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.blocksIn",
+    "signature": "pure fn(usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.byteSwap",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.checkRange",
+    "signature": "pure fn(usize, usize, usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.checkWhole",
+    "signature": "pure fn(usize, usize, usize) -\u003e Result[Void, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.counterBytes",
+    "signature": "pure fn(Block128) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.counterOf",
+    "signature": "pure fn(Bytes) -\u003e Result[Block128, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.decrypt4",
+    "signature": "pure fn(\u0026ByteBuffer, usize, Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.double",
+    "signature": "pure fn(Block128) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.encrypt4",
+    "signature": "pure fn(\u0026ByteBuffer, usize, Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.expandKey",
+    "signature": "fn(\u0026SecretBuffer) -\u003e ByteBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.fromPlanes",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hardwareAccelerated",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwCheck",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwCtr",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwCtrKernel",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwDetect",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwEcb",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Bool) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwEcbKernel",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Bool) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwKeys",
+    "signature": "pure fn(\u0026ByteBuffer, usize) -\u003e ByteBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwSupported",
+    "signature": "pure fn() -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwXts",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.hwXtsKernel",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.invAffine",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.invMixColumns",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.invSbox",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.invShiftRows",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.keyPlanes",
+    "signature": "pure fn(\u0026ByteBuffer, usize) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.laneBits",
+    "signature": "pure fn(u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.laneByte",
+    "signature": "pure fn(Planes, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.load8",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.mixColumns",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.nextCounter",
+    "signature": "pure fn(Block128) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.nextCounterBy",
+    "signature": "pure fn(Block128, u64) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.nextRcon",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.ortho",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.pick",
+    "signature": "pure fn(Planes, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.planeKeys",
+    "signature": "pure fn(\u0026ByteBuffer, usize) -\u003e ByteBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.rowsDown",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.sbox",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.sealed",
+    "signature": "pure fn(ByteBuffer, Result[Void, Error]) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.setWord",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.shiftRow",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.shiftRows",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.softCtr",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.softEcb",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Bool) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.softXts",
+    "signature": "pure fn(\u0026ByteBuffer, usize, \u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.spread",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.store8",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Planes) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.subWord",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.toPlanes",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.unshiftRow",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.unspread",
+    "signature": "pure fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.unzipLo",
+    "signature": "pure fn(u64, u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.wordAt",
+    "signature": "pure fn(\u0026ByteBuffer, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.wordOrZero",
+    "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.xorWords",
+    "signature": "pure fn(Planes, Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.xtime",
+    "signature": "pure fn(Planes) -\u003e Planes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.zip",
+    "signature": "pure fn(u64, u64) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",

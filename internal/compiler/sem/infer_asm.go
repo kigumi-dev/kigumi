@@ -45,9 +45,18 @@ func (c *checker) synthAsm(n syntax.NodeID, want TypeID) TypeID {
 	if info.Options["pure"] && !info.Options["nomem"] && !info.Options["readonly"] {
 		c.errAt(n, cAsmOptionConflict, "`pure` needs `nomem` or `readonly`")
 	}
+	writes := false
 	for _, op := range info.Operands {
-		if op.Bytes && !info.Options["readonly"] && !info.Options["nomem"] {
-			c.errAt(op.Node, cAsmOptionConflict, "an `&Bytes` operand needs `options readonly`")
+		writes = writes || op.Write
+	}
+	c.asmAliasedBuffers(info)
+	for _, op := range info.Operands {
+		readonly := info.Options["readonly"] || info.Options["nomem"]
+		switch {
+		case op.Write && readonly:
+			c.errAt(op.Node, cAsmOptionConflict, "a `&mut ByteBuffer` operand cannot use `options readonly` or `nomem`")
+		case op.Bytes && !writes && !readonly:
+			c.errAt(op.Node, cAsmOptionConflict, "an `&"+c.r.TypeString(c.r.Types.Node(op.Type).Elem)+"` operand needs `options readonly`")
 		}
 	}
 	if info.Options["pure"] && len(outputs) == 0 {
@@ -193,4 +202,19 @@ func (c *checker) asmResult(n syntax.NodeID, want TypeID, info *AsmInfo, outputs
 		}
 	}
 	return w
+}
+
+// asmAliasedBuffers rejects a byte buffer named by two operands of one block when either operand writes it.
+func (c *checker) asmAliasedBuffers(info *AsmInfo) {
+	for i, a := range info.Operands {
+		ea := c.info.Uses[a.Expr]
+		if !a.Bytes || ea == 0 {
+			continue
+		}
+		for _, b := range info.Operands[i+1:] {
+			if b.Bytes && (a.Write || b.Write) && c.info.Uses[b.Expr] == ea {
+				c.errAt(b.Node, cAsmOptionConflict, "a `&mut ByteBuffer` operand cannot share its buffer with another operand of the same block")
+			}
+		}
+	}
 }

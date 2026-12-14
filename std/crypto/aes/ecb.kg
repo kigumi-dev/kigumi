@@ -1,0 +1,62 @@
+import mem from std/mem
+
+pure fn checkRange(size: usize, off: usize, len: usize) -> Result[Void, Error] {
+    if off % blockSize != 0 || off > size || len > size - off {
+        return Err(Error.BadRange)
+    }
+    Ok(())
+}
+
+pure fn checkWhole(size: usize, off: usize, len: usize) -> Result[Void, Error] {
+    checkRange(size, off, len)?
+    if len % blockSize != 0 {
+        return Err(Error.BadLength)
+    }
+    Ok(())
+}
+
+/// Encrypts `len` bytes at `off` in place, each block on its own (ECB). `off` and `len` are multiples of 16.
+/// ECB leaks equal blocks: use it for single blocks such as wrapped keys, never for data.
+pub pure fn Key.encryptBlocks(self, buf: &mut ByteBuffer, off: usize, len: usize) -> Result[Void, Error] {
+    checkWhole(buf.len(), off, len)?
+    self.run(buf, off, len / blockSize, false)
+    Ok(())
+}
+
+/// Decrypts `len` bytes at `off` in place, each block on its own (ECB).
+pub pure fn Key.decryptBlocks(self, buf: &mut ByteBuffer, off: usize, len: usize) -> Result[Void, Error] {
+    checkWhole(buf.len(), off, len)?
+    self.run(buf, off, len / blockSize, true)
+    Ok(())
+}
+
+pure fn Key.blockCopy(self, data: Bytes, decrypt: Bool) -> Result[Bytes, Error] {
+    if data.len() != blockSize {
+        return Err(Error.BadBlock)
+    }
+    let mut buf = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    buf.copyFrom(0, data, 0, blockSize)
+    self.run(&mut buf, 0, 1, decrypt)
+    Ok(buf.freeze())
+}
+
+/// Encrypts one 16-byte block.
+pub pure fn Key.encryptBlock(self, block: Bytes) -> Result[Bytes, Error] {
+    self.blockCopy(block, false)
+}
+
+/// Decrypts one 16-byte block.
+pub pure fn Key.decryptBlock(self, block: Bytes) -> Result[Bytes, Error] {
+    self.blockCopy(block, true)
+}
+
+/// The copy as Bytes when `outcome` is Ok, and wiped before the error is returned otherwise.
+pure fn sealed(mut buf: ByteBuffer, outcome: Result[Void, Error]) -> Result[Bytes, Error] {
+    match outcome {
+        Ok(_) -> Ok(buf.freeze())
+        Err(e) -> {
+            mem.secureErase(&mut buf)
+            Err(e)
+        }
+    }
+}

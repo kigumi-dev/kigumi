@@ -1,0 +1,95 @@
+// Eight 64-bit values: either the little-endian words of four blocks or their bit planes.
+type Planes = {
+    q0 u64
+    q1 u64
+    q2 u64
+    q3 u64
+    q4 u64
+    q5 u64
+    q6 u64
+    q7 u64
+}
+
+pure fn spread(x: u64) -> u64 {
+    let a = (x | (x.wrappingShiftLeft(16))) & 0x0000FFFF0000FFFF
+    (a | (a.wrappingShiftLeft(8))) & 0x00FF00FF00FF00FF
+}
+
+pure fn unspread(x: u64) -> u64 {
+    let a = x & 0x00FF00FF00FF00FF
+    let b = (a | (a >> 8)) & 0x0000FFFF0000FFFF
+    (b | (b >> 16)) & 0xFFFFFFFF
+}
+
+pure fn ortho(p: Planes) -> Planes {
+    let s0x = (p.q0 & 0x5555555555555555) | ((p.q1 & 0x5555555555555555).wrappingShiftLeft(1))
+    let s0y = ((p.q0 & 0xAAAAAAAAAAAAAAAA) >> 1) | (p.q1 & 0xAAAAAAAAAAAAAAAA)
+    let s1x = (p.q2 & 0x5555555555555555) | ((p.q3 & 0x5555555555555555).wrappingShiftLeft(1))
+    let s1y = ((p.q2 & 0xAAAAAAAAAAAAAAAA) >> 1) | (p.q3 & 0xAAAAAAAAAAAAAAAA)
+    let s2x = (p.q4 & 0x5555555555555555) | ((p.q5 & 0x5555555555555555).wrappingShiftLeft(1))
+    let s2y = ((p.q4 & 0xAAAAAAAAAAAAAAAA) >> 1) | (p.q5 & 0xAAAAAAAAAAAAAAAA)
+    let s3x = (p.q6 & 0x5555555555555555) | ((p.q7 & 0x5555555555555555).wrappingShiftLeft(1))
+    let s3y = ((p.q6 & 0xAAAAAAAAAAAAAAAA) >> 1) | (p.q7 & 0xAAAAAAAAAAAAAAAA)
+    let s4x = (s0x & 0x3333333333333333) | ((s1x & 0x3333333333333333).wrappingShiftLeft(2))
+    let s4y = ((s0x & 0xCCCCCCCCCCCCCCCC) >> 2) | (s1x & 0xCCCCCCCCCCCCCCCC)
+    let s5x = (s0y & 0x3333333333333333) | ((s1y & 0x3333333333333333).wrappingShiftLeft(2))
+    let s5y = ((s0y & 0xCCCCCCCCCCCCCCCC) >> 2) | (s1y & 0xCCCCCCCCCCCCCCCC)
+    let s6x = (s2x & 0x3333333333333333) | ((s3x & 0x3333333333333333).wrappingShiftLeft(2))
+    let s6y = ((s2x & 0xCCCCCCCCCCCCCCCC) >> 2) | (s3x & 0xCCCCCCCCCCCCCCCC)
+    let s7x = (s2y & 0x3333333333333333) | ((s3y & 0x3333333333333333).wrappingShiftLeft(2))
+    let s7y = ((s2y & 0xCCCCCCCCCCCCCCCC) >> 2) | (s3y & 0xCCCCCCCCCCCCCCCC)
+    let s8x = (s4x & 0x0F0F0F0F0F0F0F0F) | ((s6x & 0x0F0F0F0F0F0F0F0F).wrappingShiftLeft(4))
+    let s8y = ((s4x & 0xF0F0F0F0F0F0F0F0) >> 4) | (s6x & 0xF0F0F0F0F0F0F0F0)
+    let s9x = (s5x & 0x0F0F0F0F0F0F0F0F) | ((s7x & 0x0F0F0F0F0F0F0F0F).wrappingShiftLeft(4))
+    let s9y = ((s5x & 0xF0F0F0F0F0F0F0F0) >> 4) | (s7x & 0xF0F0F0F0F0F0F0F0)
+    let s10x = (s4y & 0x0F0F0F0F0F0F0F0F) | ((s6y & 0x0F0F0F0F0F0F0F0F).wrappingShiftLeft(4))
+    let s10y = ((s4y & 0xF0F0F0F0F0F0F0F0) >> 4) | (s6y & 0xF0F0F0F0F0F0F0F0)
+    let s11x = (s5y & 0x0F0F0F0F0F0F0F0F) | ((s7y & 0x0F0F0F0F0F0F0F0F).wrappingShiftLeft(4))
+    let s11y = ((s5y & 0xF0F0F0F0F0F0F0F0) >> 4) | (s7y & 0xF0F0F0F0F0F0F0F0)
+    Planes {
+        q0: s8x
+        q1: s9x
+        q2: s10x
+        q3: s11x
+        q4: s8y
+        q5: s9y
+        q6: s10y
+        q7: s11y
+    }
+}
+
+pure fn zip(lo: u64, hi: u64) -> u64 {
+    spread(lo) | (spread(hi).wrappingShiftLeft(8))
+}
+
+/// Bit plane b holds bit b of every byte: lane 16*row + 4*column + block, so a round's row and column moves are rotations.
+pure fn toPlanes(w: Planes) -> Planes {
+    ortho(Planes {
+        q0: zip(w.q0 & 0xFFFFFFFF, w.q1 & 0xFFFFFFFF)
+        q1: zip(w.q2 & 0xFFFFFFFF, w.q3 & 0xFFFFFFFF)
+        q2: zip(w.q4 & 0xFFFFFFFF, w.q5 & 0xFFFFFFFF)
+        q3: zip(w.q6 & 0xFFFFFFFF, w.q7 & 0xFFFFFFFF)
+        q4: zip(w.q0 >> 32, w.q1 >> 32)
+        q5: zip(w.q2 >> 32, w.q3 >> 32)
+        q6: zip(w.q4 >> 32, w.q5 >> 32)
+        q7: zip(w.q6 >> 32, w.q7 >> 32)
+    })
+}
+
+pure fn unzipLo(a: u64, b: u64) -> u64 {
+    unspread(a) | (unspread(b).wrappingShiftLeft(32))
+}
+
+pure fn fromPlanes(p: Planes) -> Planes {
+    let w = ortho(p)
+    Planes {
+        q0: unzipLo(w.q0, w.q4)
+        q1: unzipLo(w.q0 >> 8, w.q4 >> 8)
+        q2: unzipLo(w.q1, w.q5)
+        q3: unzipLo(w.q1 >> 8, w.q5 >> 8)
+        q4: unzipLo(w.q2, w.q6)
+        q5: unzipLo(w.q2 >> 8, w.q6 >> 8)
+        q6: unzipLo(w.q3, w.q7)
+        q7: unzipLo(w.q3 >> 8, w.q7 >> 8)
+    }
+}

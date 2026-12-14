@@ -1,0 +1,21 @@
+-- module --
+stage: driver
+-- src --
+import aes from std/crypto/aes
+
+let a = aes.Ctr.new(Bytes.zeros(16)).expect("counter")
+let b = a
+let c = a //~ ERROR was moved
+-- expect --
+error[E2197]: `a` was moved; it cannot be used again
+ --> main.kg:5:9
+  |
+5 | let c = a //~ ERROR was moved
+  |         ^
+  = help: borrow it with `&` where it is used before the move, or make the move its last use
+note: `a` is moved here
+ --> main.kg:4:9
+  |
+4 | let b = a
+  |         ^
+

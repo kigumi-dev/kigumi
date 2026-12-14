@@ -70,6 +70,9 @@ var primArgTable = map[string][]primArg{
 	"task.threadPoolExecutor":           {sizeArg(0)},
 	"prelude.Char.fromInt":              {valueArg(0)},
 	"crypto/sha256.hwBlocks":            {atIndex(2, 1), sizeArg(3)},
+	"crypto/aes.hwEcb":                  {valueArg(1), valueArg(3), valueArg(4)},
+	"crypto/aes.hwXts":                  {valueArg(1), valueArg(3), valueArg(4)},
+	"crypto/aes.hwCtr":                  {valueArg(1), valueArg(3), valueArg(4)},
 	"mem.volatileReadAt":                {addressArg(0)},
 	"mem.volatileWriteAt":               {addressArg(0)},
 }

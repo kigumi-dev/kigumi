@@ -7960,6 +7960,50 @@
       ]
     },
     {
+      "id": "run/crypto_aes_bulk",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_aes_bulk.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_aes_modes",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_aes_modes.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_aes_secret_san",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_aes_secret_san.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/crypto_aes_vectors",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/crypto_aes_vectors.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_asn1_der",
       "kind": "run",
       "group": "std",
@@ -19072,6 +19116,16 @@
       "group": "std",
       "stage": "check",
       "path": "testdata/sem/std/accel_key_collision.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/aes_ctr_move",
+      "kind": "sem",
+      "group": "std",
+      "stage": "driver",
+      "path": "testdata/sem/std/aes_ctr_move.txtar",
       "mode": [
         "check"
       ]

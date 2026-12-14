@@ -17,6 +17,45 @@ fn mutRef(b: &mut Bytes) -> R {
 fn text(s: &String) -> R {
     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) s } } //~ ERROR is not an asm operand type
 }
+fn bufRead(b: &ByteBuffer) -> R {
+    unsafe { asm { "movzx {v:e}, byte ptr [{p}]", v: out(reg), p: in(reg) b, options readonly } }
+}
+fn bufWrite(b: &mut ByteBuffer) {
+    unsafe { asm { "mov byte ptr [{p}], 7", p: in(reg) b, options nostack } }
+}
+fn bufCopy(src: &ByteBuffer, dst: &mut ByteBuffer) {
+    unsafe {
+        asm {
+            "mov al, byte ptr [{s}]"
+            "mov byte ptr [{d}], al"
+            s: in(reg) src
+            d: in(reg) dst
+            clobber rax
+            options nostack
+        }
+    }
+}
+fn bufAliased(b: &mut ByteBuffer) {
+    unsafe {
+        asm {
+            "mov byte ptr [{w}], 1"
+            "mov al, byte ptr [{r}]"
+            w: in(reg) b
+            r: in(reg) b //~ ERROR cannot share its buffer
+            clobber rax
+            options nostack
+        }
+    }
+}
+fn bufReadUnmarked(b: &ByteBuffer) -> R {
+    unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b } } //~ ERROR needs `options readonly`
+}
+fn bufWriteReadonly(b: &mut ByteBuffer) -> R {
+    unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b, options readonly } } //~ ERROR cannot use `options readonly`
+}
+fn bufWriteNomem(b: &mut ByteBuffer) {
+    unsafe { asm { "nop", p: in(reg) b, options nomem } } //~ ERROR cannot use `options readonly`
+}
 fn main() -> Void! { print "${firstByte(&b"a").v}" }
 -- expect --
 error[E947]: an `&Bytes` operand needs `options readonly`
@@ -30,12 +69,36 @@ error[E935]: `&mut Bytes` is not an asm operand type
    |
 12 |     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) b } } //~ ERROR is not an asm operand type
    |                                                    ^^^^^^^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
+   = help: use a fixed-width number, a raw pointer, a C function pointer, `&Bytes`, `&ByteBuffer` or `&mut ByteBuffer`
 
 error[E935]: `&String` is not an asm operand type
   --> main.kg:15:52
    |
 15 |     unsafe { asm { "mov {v}, {p}", v: out(reg), p: in(reg) s } } //~ ERROR is not an asm operand type
    |                                                    ^^^^^^^^^
-   = help: use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`
+   = help: use a fixed-width number, a raw pointer, a C function pointer, `&Bytes`, `&ByteBuffer` or `&mut ByteBuffer`
+
+error[E947]: a `&mut ByteBuffer` operand cannot share its buffer with another operand of the same block
+  --> main.kg:41:16
+   |
+41 |             r: in(reg) b //~ ERROR cannot share its buffer
+   |                ^^^^^^^^^
+
+error[E947]: an `&ByteBuffer` operand needs `options readonly`
+  --> main.kg:48:52
+   |
+48 |     unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b } } //~ ERROR needs `options readonly`
+   |                                                    ^^^^^^^^^
+
+error[E947]: a `&mut ByteBuffer` operand cannot use `options readonly` or `nomem`
+  --> main.kg:51:52
+   |
+51 |     unsafe { asm { "mov {v:e}, 1", v: out(reg), p: in(reg) b, options readonly } } //~ ERROR cannot use `options readonly`
+   |                                                    ^^^^^^^^^
+
+error[E947]: a `&mut ByteBuffer` operand cannot use `options readonly` or `nomem`
+  --> main.kg:54:30
+   |
+54 |     unsafe { asm { "nop", p: in(reg) b, options nomem } } //~ ERROR cannot use `options readonly`
+   |                              ^^^^^^^^^
 

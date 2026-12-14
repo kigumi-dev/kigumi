@@ -1,0 +1,140 @@
+import mem from std/mem
+import secret from std/secret
+
+/// Bytes in an AES block.
+pub const blockSize: usize = 16
+
+/// Why a call was refused.
+pub type Error =
+    | BadKeySize(usize)
+    | BadXtsKeySize(usize)
+    | EqualXtsKeys
+    | MixedKeySizes
+    | BadRange
+    | BadLength
+    | BadBlock
+
+/// A short, fixed explanation of the error.
+pub fn Error.message(self) -> String {
+    match self {
+        BadKeySize(n) -> "aes: key is ${n} bytes; AES-128 takes 16 and AES-256 takes 32 (AES-192 is not supported)"
+        BadXtsKeySize(n) -> "aes: XTS key is ${n} bytes; XTS-AES-128 takes 32 and XTS-AES-256 takes 64"
+        MixedKeySizes -> "aes: the two XTS keys must have the same size"
+        EqualXtsKeys -> "aes: the two XTS key halves are equal, which IEEE P1619 forbids"
+        BadRange -> "aes: the range lies outside the buffer, or the offset is not a multiple of 16 where the call needs one"
+        BadLength -> "aes: length is not allowed for this mode"
+        BadBlock -> "aes: a block, tweak or counter is 16 bytes"
+    }
+}
+
+/// An expanded AES-128 or AES-256 key that is wiped when it is dropped.
+/// The round keys sit in a buffer only this value owns, in the form the chosen backend reads. The buffer length alone says which
+/// form and how many rounds, because the sanitizer labels every field of a record that holds secret bytes.
+/// Only that buffer is wiped: round state and key words the software core spills to registers or the stack are not.
+pub type Key = resource {
+    mut keys ByteBuffer
+}
+
+/// Whether `Key.new` uses the CPU's AES instructions on this target and CPU.
+pub pure fn hardwareAccelerated() -> Bool {
+    hwSupported()
+}
+
+/// Expands a 16- or 32-byte key. It takes the AES instructions when the CPU has them and the bitsliced software core otherwise.
+pub fn Key.new(key: &secret.SecretBuffer) -> Result[Key, Error] {
+    Key.make(key, false)
+}
+
+/// Like `new`, but always the software core; the results are the same.
+pub fn Key.software(key: &secret.SecretBuffer) -> Result[Key, Error] {
+    Key.make(key, true)
+}
+
+fn Key.make(key: &secret.SecretBuffer, soft: Bool) -> Result[Key, Error] {
+    Key.build(key, !soft && hwSupported())
+}
+
+fn Key.build(key: &secret.SecretBuffer, hw: Bool) -> Result[Key, Error] {
+    let n = key.len()
+    if n != 16 && n != 32 {
+        return Err(Error.BadKeySize(n))
+    }
+    let rounds = n / 4 + 6
+    let mut bytes = expandKey(key)
+    let keys = if hw {
+        hwKeys(&bytes, rounds)
+    } else {
+        planeKeys(&bytes, rounds)
+    }
+    mem.secureErase(&mut bytes)
+    Ok(Key { keys: keys })
+}
+
+/// Wipes the round keys before they are released.
+pub fn Key.drop(move self) {
+    let mut keys = move self.keys
+    mem.secureErase(&mut keys)
+}
+
+pure fn Key.hw(self) -> Bool {
+    self.keys.len() < 600
+}
+
+pure fn Key.nr(self) -> usize {
+    if self.hw() {
+        self.keys.len() / 32 - 1
+    } else {
+        self.keys.len() / 64 - 1
+    }
+}
+
+/// Whether this key runs on the CPU's AES instructions.
+pub pure fn Key.accelerated(self) -> Bool {
+    self.hw()
+}
+
+/// Rounds of the cipher: 10 for AES-128, 14 for AES-256.
+pub pure fn Key.rounds(self) -> usize {
+    self.nr()
+}
+
+pure fn planeKeys(bytes: &ByteBuffer, rounds: usize) -> ByteBuffer {
+    let mut out = ByteBuffer.tryNew(64 * (rounds + 1)) || panic("aes: out of memory")
+    let mut r: usize = 0
+    for r <= rounds {
+        let p = keyPlanes(bytes, r)
+        out.setU64(r * 8, p.q0)
+        out.setU64(r * 8 + 1, p.q1)
+        out.setU64(r * 8 + 2, p.q2)
+        out.setU64(r * 8 + 3, p.q3)
+        out.setU64(r * 8 + 4, p.q4)
+        out.setU64(r * 8 + 5, p.q5)
+        out.setU64(r * 8 + 6, p.q6)
+        out.setU64(r * 8 + 7, p.q7)
+        r = r + 1
+    }
+    out
+}
+
+/// Encryption keys followed by the decryption keys: the last one first, the middle ones through InvMixColumns, the first one last.
+pure fn hwKeys(bytes: &ByteBuffer, rounds: usize) -> ByteBuffer {
+    let words = 2 * (rounds + 1)
+    let mut out = ByteBuffer.tryNew(32 * (rounds + 1)) || panic("aes: out of memory")
+    let mut i: usize = 0
+    for i < words {
+        out.setU64(i, bytes.getU64(i))
+        i = i + 1
+    }
+    let mut r: usize = 1
+    for r < rounds {
+        let w = fromPlanes(invMixColumns(keyPlanes(bytes, rounds - r)))
+        out.setU64(words + 2 * r, w.q0)
+        out.setU64(words + 2 * r + 1, w.q1)
+        r = r + 1
+    }
+    out.setU64(words, bytes.getU64(2 * rounds))
+    out.setU64(words + 1, bytes.getU64(2 * rounds + 1))
+    out.setU64(words + 2 * rounds, bytes.getU64(0))
+    out.setU64(words + 2 * rounds + 1, bytes.getU64(1))
+    out
+}

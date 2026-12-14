@@ -1,0 +1,92 @@
+-- src --
+import aes from std/crypto/aes
+import hex from std/encoding/hex
+import secret from std/secret
+
+fn dec(s: String) -> Bytes {
+    hex.decode(s).expect("hex")
+}
+
+fn sec(s: String) -> secret.SecretBuffer {
+    secret.SecretBuffer.fromBytes(dec(s))
+}
+
+fn encryptEcb(key: String, plain: String) -> String {
+    let k = aes.Key.new(&sec(key)).expect("key")
+    let mut buf = ByteBuffer.tryNew(64).expect("alloc")
+    buf.copyFrom(0, dec(plain), 0, 64)
+    k.encryptBlocks(&mut buf, 0, 64).expect("ecb")
+    hex.encode(buf.freeze())
+}
+
+fn ctr(key: String, counter: String, plain: String) -> String {
+    let k = aes.Key.new(&sec(key)).expect("key")
+    hex.encode(k.ctrCrypt(dec(counter), dec(plain)).expect("ctr"))
+}
+
+fn xts(key: String, tweak: aes.Tweak, plain: String) -> String {
+    let x = aes.Xts.new(&sec(key)).expect("key")
+    hex.encode(x.encryptBytes(dec(plain), tweak).expect("xts"))
+}
+
+fn xtsBack(key: String, tweak: aes.Tweak, cipher: String) -> String {
+    let x = aes.Xts.new(&sec(key)).expect("key")
+    hex.encode(x.decryptBytes(dec(cipher), tweak).expect("xts"))
+}
+
+fn block(hexTweak: String) -> aes.Tweak {
+    aes.Tweak.fromBlock(dec(hexTweak)).expect("tweak")
+}
+
+let plain = "6bc1bee22e409f96e93d7e117393172aae2d8a571e03ac9c9eb76fac45af8e5130c81c46a35ce411e5fbc1191a0a52eff69f2445df4f9b17ad2b417be66c3710"
+let k128 = "2b7e151628aed2a6abf7158809cf4f3c"
+let k256 = "603deb1015ca71be2b73aef0857d77811f352c073b6108d72d9810a30914dff4"
+let counter = "f0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+
+// NIST SP 800-38A F.1.1, F.1.5 (ECB) and F.5.1, F.5.5 (CTR)
+print "ecb128 ${encryptEcb(k128, plain)}"
+print "ecb256 ${encryptEcb(k256, plain)}"
+print "ctr128 ${ctr(k128, counter, plain)}"
+print "ctr256 ${ctr(k256, counter, plain)}"
+
+// IEEE P1619 vector 2: the tweak is the little-endian data unit number
+let key2 = "1111111111111111111111111111111122222222222222222222222222222222"
+let v2 = xts(key2, aes.Tweak.fromSector(0x3333333333, aes.TweakOrder.Little), "4444444444444444444444444444444444444444444444444444444444444444")
+print "xts2 ${v2}"
+print "xts2-back ${xtsBack(key2, aes.Tweak.fromSector(0x3333333333, aes.TweakOrder.Little), v2)}"
+
+// The same data unit with the number written big-endian is a different tweak block
+print "xts-be ${xts(key2, aes.Tweak.fromSector(0x3333333333, aes.TweakOrder.Big), "4444444444444444444444444444444444444444444444444444444444444444")}"
+print "xts-be-block ${xts(key2, block("00000000000000000000003333333333"), "4444444444444444444444444444444444444444444444444444444444444444")}"
+
+fn xtsRefusal(key: String) -> String {
+    match aes.Xts.new(&sec(key)) {
+        Ok(_) -> "accepted"
+        Err(e) -> e.message()
+    }
+}
+
+fn keyRefusal(key: String) -> String {
+    match aes.Key.new(&sec(key)) {
+        Ok(_) -> "accepted"
+        Err(e) -> e.message()
+    }
+}
+
+print "equal-halves ${xtsRefusal("0000000000000000000000000000000000000000000000000000000000000000")}"
+print "equal-halves-256 ${xtsRefusal("0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f200102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20")}"
+print "xts-size ${xtsRefusal("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627")}"
+print "key-size ${keyRefusal("000102030405060708090a0b0c0d0e0f1011121314151617")}"
+-- stdout --
+ecb128 3ad77bb40d7a3660a89ecaf32466ef97f5d3d58503b9699de785895a96fdbaaf43b1cd7f598ece23881b00e3ed0306887b0c785e27e8ad3f8223207104725dd4
+ecb256 f3eed1bdb5d2a03c064b5a7e3db181f8591ccb10d410ed26dc5ba74a31362870b6ed21b99ca6f4f9f153e7b1beafed1d23304b7a39f9f3ff067d8d8f9e24ecc7
+ctr128 874d6191b620e3261bef6864990db6ce9806f66b7970fdff8617187bb9fffdff5ae4df3edbd5d35e5b4f09020db03eab1e031dda2fbe03d1792170a0f3009cee
+ctr256 601ec313775789a5b7a7f504bbf3d228f443e3ca4d62b59aca84e990cacaf5c52b0930daa23de94ce87017ba2d84988ddfc9c58db67aada613c2dd08457941a6
+xts2 c454185e6a16936e39334038acef838bfb186fff7480adc4289382ecd6d394f0
+xts2-back 4444444444444444444444444444444444444444444444444444444444444444
+xts-be 44bec82ffb76aefdfbc96dfe61e192ccfa2213677c8f4fd6e4f18f7ebb69382f
+xts-be-block 44bec82ffb76aefdfbc96dfe61e192ccfa2213677c8f4fd6e4f18f7ebb69382f
+equal-halves aes: the two XTS key halves are equal, which IEEE P1619 forbids
+equal-halves-256 aes: the two XTS key halves are equal, which IEEE P1619 forbids
+xts-size aes: XTS key is 40 bytes; XTS-AES-128 takes 32 and XTS-AES-256 takes 64
+key-size aes: key is 24 bytes; AES-128 takes 16 and AES-256 takes 32 (AES-192 is not supported)

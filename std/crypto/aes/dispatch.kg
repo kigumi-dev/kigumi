@@ -1,0 +1,67 @@
+import mem from std/mem
+
+pure fn Key.run(self, buf: &mut ByteBuffer, off: usize, blocks: usize, decrypt: Bool) {
+    if self.hw() {
+        hwEcb(&self.keys, self.nr(), buf, off, blocks, decrypt)
+    } else {
+        softEcb(&self.keys, self.nr(), buf, off, blocks, decrypt)
+    }
+}
+
+pure fn Key.runXts(self, buf: &mut ByteBuffer, off: usize, blocks: usize, t: Block128, decrypt: Bool) -> Block128 {
+    if self.hw() {
+        hwXts(&self.keys, self.nr(), buf, off, blocks, t, decrypt)
+    } else {
+        softXts(&self.keys, self.nr(), buf, off, blocks, t, decrypt)
+    }
+}
+
+/// A 64-bit counter wrap inside one hardware run would need a carry into the high half, so a run stops at the wrap.
+pure fn Key.runCtr(self, buf: &mut ByteBuffer, off: usize, len: usize, c0: Block128) -> Block128 {
+    if !self.hw() {
+        return softCtr(&self.keys, self.nr(), buf, off, len, c0)
+    }
+    let mut c = c0
+    let mut done: usize = 0
+    let whole = len / 16
+    let mut left = whole
+    for left > 0 {
+        let room = (~c.lo).wrappingAdd(1)
+        let n = if c.lo != 0 && room < left.toU64() {
+            room.toUsize()
+        } else {
+            left
+        }
+        hwCtr(&self.keys, self.nr(), buf, off + done * 16, n, c)
+        let lo = c.lo.wrappingAdd(n.toU64())
+        c = Block128 {
+            lo: lo
+            hi: if lo < c.lo {
+                c.hi.wrappingAdd(1)
+            } else {
+                c.hi
+            }
+        }
+        done = done + n
+        left = left - n
+    }
+    if len % 16 != 0 {
+        self.ctrBytes(buf, off + whole * 16, 0, len % 16, c)
+        c = nextCounter(c)
+    }
+    c
+}
+
+/// XORs bytes `from..from + n` of the keystream block for counter `c` into `n` bytes at `at`.
+pure fn Key.ctrBytes(self, buf: &mut ByteBuffer, at: usize, from: usize, n: usize, c: Block128) {
+    let mut scratch = ByteBuffer.tryNew(16) || panic("aes: out of memory")
+    scratch.setU64(0, byteSwap(c.hi))
+    scratch.setU64(1, byteSwap(c.lo))
+    self.run(&mut scratch, 0, 1, false)
+    let mut k: usize = 0
+    for k < n {
+        buf.set(at + k, buf.get(at + k).expect("aes: tail") ^ scratch.get(from + k).expect("aes: tail"))
+        k = k + 1
+    }
+    mem.secureErase(&mut scratch)
+}

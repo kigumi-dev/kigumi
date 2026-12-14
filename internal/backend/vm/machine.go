@@ -204,6 +204,7 @@ func (m *Machine) registerAll() {
 	m.registerArrayAccel()
 	m.registerMath()
 	m.registerSha256()
+	m.registerAes()
 	m.indexHostByOp()
 }
 

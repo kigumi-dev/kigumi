@@ -1,0 +1,16 @@
+// The --size-min build leaves the AES-NI kernels and the CPU check out, so the smallest program carries only the bitsliced core.
+pure fn hwSupported() -> Bool {
+    false
+}
+
+pure fn hwEcb(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, decrypt: Bool) {
+    panic("aes: no instruction path in this build")
+}
+
+pure fn hwXts(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, t: Block128, decrypt: Bool) -> Block128 {
+    panic("aes: no instruction path in this build")
+}
+
+pure fn hwCtr(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, c: Block128) {
+    panic("aes: no instruction path in this build")
+}

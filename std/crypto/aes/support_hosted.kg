@@ -1,0 +1,36 @@
+import {LoadOrder, StoreOrder} from std/atomic
+import {atomicLoad, atomicStore} from std/mem
+
+// 0 until the CPU has been asked, then 1 or 2.
+static mut aesState: u8 = 0
+
+// The CPU is asked once per process here, not by each Key.
+/// Safety: every thread stores the same value for the same CPU, through atomic accesses.
+@unsafeGuarantee(pure)
+pure fn hwSupported() -> Bool {
+    unsafe {
+        let seen = atomicLoad(&aesState, LoadOrder.Relaxed)
+        if seen != 0 {
+            return seen == 1
+        }
+        let found = hwDetect()
+        atomicStore(&mut aesState, if found {
+            1
+        } else {
+            2
+        }, StoreOrder.Relaxed)
+        found
+    }
+}
+
+pure fn hwEcb(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, decrypt: Bool) {
+    hwEcbKernel(keys, rounds, buf, off, blocks, decrypt)
+}
+
+pure fn hwXts(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, t: Block128, decrypt: Bool) -> Block128 {
+    hwXtsKernel(keys, rounds, buf, off, blocks, t, decrypt)
+}
+
+pure fn hwCtr(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, c: Block128) {
+    hwCtrKernel(keys, rounds, buf, off, blocks, c)
+}

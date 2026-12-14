@@ -1,0 +1,16 @@
+// No instruction path here; the bitsliced core runs.
+pure fn hwDetect() -> Bool {
+    false
+}
+
+pure fn hwEcbKernel(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, decrypt: Bool) {
+    panic("aes: no instruction path on this target")
+}
+
+pure fn hwXtsKernel(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, t: Block128, decrypt: Bool) -> Block128 {
+    panic("aes: no instruction path on this target")
+}
+
+pure fn hwCtrKernel(keys: &ByteBuffer, rounds: usize, buf: &mut ByteBuffer, off: usize, blocks: usize, c: Block128) {
+    panic("aes: no instruction path on this target")
+}

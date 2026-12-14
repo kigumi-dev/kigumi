@@ -1,0 +1,93 @@
+import secret from std/secret
+
+pure fn byteSwap(x: u64) -> u64 {
+    let a = ((x & 0x00FF00FF00FF00FF).wrappingShiftLeft(8)) | ((x >> 8) & 0x00FF00FF00FF00FF)
+    let b = ((a & 0x0000FFFF0000FFFF).wrappingShiftLeft(16)) | ((a >> 16) & 0x0000FFFF0000FFFF)
+    b.wrappingShiftLeft(32) | (b >> 32)
+}
+
+pure fn laneBits(w: u64, b: u64) -> u64 {
+    (w.wrappingShiftRight(b) & 1) | ((w.wrappingShiftRight(b.wrappingAdd(8)) & 1).wrappingShiftLeft(1)) | ((w.wrappingShiftRight(b.wrappingAdd(16)) & 1).wrappingShiftLeft(2)) | ((w.wrappingShiftRight(b.wrappingAdd(24)) & 1).wrappingShiftLeft(3))
+}
+
+pure fn laneByte(s: Planes, k: u64) -> u64 {
+    (s.q0.wrappingShiftRight(k) & 1) | ((s.q1.wrappingShiftRight(k) & 1).wrappingShiftLeft(1)) | ((s.q2.wrappingShiftRight(k) & 1).wrappingShiftLeft(2)) | ((s.q3.wrappingShiftRight(k) & 1).wrappingShiftLeft(3)) | ((s.q4.wrappingShiftRight(k) & 1).wrappingShiftLeft(4)) | ((s.q5.wrappingShiftRight(k) & 1).wrappingShiftLeft(5)) | ((s.q6.wrappingShiftRight(k) & 1).wrappingShiftLeft(6)) | ((s.q7.wrappingShiftRight(k) & 1).wrappingShiftLeft(7))
+}
+
+/// The four bytes of a 32-bit word go through the bitsliced S-box as four lanes.
+pure fn subWord(w: u64) -> u64 {
+    let s = sbox(Planes {
+        q0: laneBits(w, 0)
+        q1: laneBits(w, 1)
+        q2: laneBits(w, 2)
+        q3: laneBits(w, 3)
+        q4: laneBits(w, 4)
+        q5: laneBits(w, 5)
+        q6: laneBits(w, 6)
+        q7: laneBits(w, 7)
+    })
+    laneByte(s, 0) | (laneByte(s, 1).wrappingShiftLeft(8)) | (laneByte(s, 2).wrappingShiftLeft(16)) | (laneByte(s, 3).wrappingShiftLeft(24))
+}
+
+pure fn nextRcon(r: u64) -> u64 {
+    if r >= 0x80 {
+        (r.wrappingShiftLeft(1)) ^ 0x11B
+    } else {
+        r.wrappingShiftLeft(1)
+    }
+}
+
+pure fn wordAt(buf: &ByteBuffer, i: usize) -> u64 {
+    let slot = buf.getU64(i / 2)
+    if i % 2 == 0 {
+        slot & 0xFFFFFFFF
+    } else {
+        slot >> 32
+    }
+}
+
+pure fn setWord(buf: &mut ByteBuffer, i: usize, w: u64) {
+    let slot = buf.getU64(i / 2)
+    if i % 2 == 0 {
+        buf.setU64(i / 2, (slot & 0xFFFFFFFF00000000) | w)
+    } else {
+        buf.setU64(i / 2, (slot & 0x00000000FFFFFFFF) | (w.wrappingShiftLeft(32)))
+    }
+}
+
+/// The FIPS 197 round keys as 16 bytes each, for a 16- or 32-byte key. Branches and indices come from the public word number only.
+fn expandKey(key: &secret.SecretBuffer) -> ByteBuffer {
+    let nk = key.len() / 4
+    let total = 4 * (nk + 7)
+    let mut rk = ByteBuffer.tryNew(total * 4) || panic("aes: out of memory")
+    let limbs = match secret.SecretLimbs.fromBuffer(key, nk / 2) {
+        Ok(l) -> l
+        Err(_) -> panic("aes: key length")
+    }
+    let mut t: usize = 0
+    for t < nk / 2 {
+        rk.setU64(t, byteSwap(limbs.get(nk / 2 - 1 - t)))
+        t = t + 1
+    }
+    let mut rcon: u64 = 1
+    let mut phase: usize = 0
+    let mut i: usize = nk
+    for i < total {
+        let prev = wordAt(&rk, i - 1)
+        let mut f = prev
+        if phase == 0 {
+            f = subWord((prev >> 8) | ((prev & 0xFF).wrappingShiftLeft(24))) ^ rcon
+            rcon = nextRcon(rcon)
+        } else if nk > 6 && phase == 4 {
+            f = subWord(prev)
+        }
+        let next = wordAt(&rk, i - nk) ^ f
+        setWord(&mut rk, i, next)
+        phase = phase + 1
+        if phase == nk {
+            phase = 0
+        }
+        i = i + 1
+    }
+    rk
+}

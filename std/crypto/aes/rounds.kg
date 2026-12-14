@@ -1,0 +1,98 @@
+pure fn shiftRow(x: u64) -> u64 {
+    (x & 0x000000000000FFFF) | ((x & 0x00000000FFF00000) >> 4) | ((x & 0x00000000000F0000).wrappingShiftLeft(12)) | ((x & 0x0000FF0000000000) >> 8) | ((x & 0x000000FF00000000).wrappingShiftLeft(8)) | ((x & 0xF000000000000000) >> 12) | ((x & 0x0FFF000000000000).wrappingShiftLeft(4))
+}
+
+pure fn unshiftRow(x: u64) -> u64 {
+    (x & 0x000000000000FFFF) | ((x & 0x000000000FFF0000).wrappingShiftLeft(4)) | ((x & 0x00000000F0000000) >> 12) | ((x & 0x0000FF0000000000) >> 8) | ((x & 0x000000FF00000000).wrappingShiftLeft(8)) | ((x & 0xFFF0000000000000) >> 4) | ((x & 0x000F000000000000).wrappingShiftLeft(12))
+}
+
+pure fn shiftRows(p: Planes) -> Planes {
+    Planes {
+        q0: shiftRow(p.q0)
+        q1: shiftRow(p.q1)
+        q2: shiftRow(p.q2)
+        q3: shiftRow(p.q3)
+        q4: shiftRow(p.q4)
+        q5: shiftRow(p.q5)
+        q6: shiftRow(p.q6)
+        q7: shiftRow(p.q7)
+    }
+}
+
+pure fn invShiftRows(p: Planes) -> Planes {
+    Planes {
+        q0: unshiftRow(p.q0)
+        q1: unshiftRow(p.q1)
+        q2: unshiftRow(p.q2)
+        q3: unshiftRow(p.q3)
+        q4: unshiftRow(p.q4)
+        q5: unshiftRow(p.q5)
+        q6: unshiftRow(p.q6)
+        q7: unshiftRow(p.q7)
+    }
+}
+
+/// Multiplication by x in GF(2^8) on every byte at once.
+pure fn xtime(t: Planes) -> Planes {
+    Planes {
+        q0: t.q7
+        q1: t.q0 ^ t.q7
+        q2: t.q1
+        q3: t.q2 ^ t.q7
+        q4: t.q3 ^ t.q7
+        q5: t.q4
+        q6: t.q5
+        q7: t.q6
+    }
+}
+
+pure fn rowsDown(x: u64) -> u64 {
+    x.rotateRight(16) ^ x.rotateRight(32) ^ x.rotateRight(48)
+}
+
+pure fn mixColumns(a: Planes) -> Planes {
+    let t = xtime(Planes {
+        q0: a.q0 ^ a.q0.rotateRight(16)
+        q1: a.q1 ^ a.q1.rotateRight(16)
+        q2: a.q2 ^ a.q2.rotateRight(16)
+        q3: a.q3 ^ a.q3.rotateRight(16)
+        q4: a.q4 ^ a.q4.rotateRight(16)
+        q5: a.q5 ^ a.q5.rotateRight(16)
+        q6: a.q6 ^ a.q6.rotateRight(16)
+        q7: a.q7 ^ a.q7.rotateRight(16)
+    })
+    Planes {
+        q0: t.q0 ^ rowsDown(a.q0)
+        q1: t.q1 ^ rowsDown(a.q1)
+        q2: t.q2 ^ rowsDown(a.q2)
+        q3: t.q3 ^ rowsDown(a.q3)
+        q4: t.q4 ^ rowsDown(a.q4)
+        q5: t.q5 ^ rowsDown(a.q5)
+        q6: t.q6 ^ rowsDown(a.q6)
+        q7: t.q7 ^ rowsDown(a.q7)
+    }
+}
+
+/// InvMixColumns is MixColumns after adding 4*(a[r] + a[r+2]) to a[r].
+pure fn invMixColumns(a: Planes) -> Planes {
+    let v = xtime(xtime(Planes {
+        q0: a.q0 ^ a.q0.rotateRight(32)
+        q1: a.q1 ^ a.q1.rotateRight(32)
+        q2: a.q2 ^ a.q2.rotateRight(32)
+        q3: a.q3 ^ a.q3.rotateRight(32)
+        q4: a.q4 ^ a.q4.rotateRight(32)
+        q5: a.q5 ^ a.q5.rotateRight(32)
+        q6: a.q6 ^ a.q6.rotateRight(32)
+        q7: a.q7 ^ a.q7.rotateRight(32)
+    }))
+    mixColumns(Planes {
+        q0: a.q0 ^ v.q0
+        q1: a.q1 ^ v.q1
+        q2: a.q2 ^ v.q2
+        q3: a.q3 ^ v.q3
+        q4: a.q4 ^ v.q4
+        q5: a.q5 ^ v.q5
+        q6: a.q6 ^ v.q6
+        q7: a.q7 ^ v.q7
+    })
+}

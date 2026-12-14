@@ -68,7 +68,7 @@ var (
 	cAsmInterpolation        = defineCode("E932", "asm-interpolation", "asm templates take `{name}` operands, not `${}` interpolation")
 	cAsmRegister             = defineCode("E933", "asm-register", "unknown register `{name}` for {arch}; write a register name, `reg` or `freg`")
 	cAsmRegisterReserved     = defineCode("E934", "asm-register-reserved", "register `{name}` cannot be an operand: {why}")
-	cAsmOperandType          = defineCode("E935", "asm-operand-type", "`{type}` is not an asm operand type; use a fixed-width number, a raw pointer, a C function pointer or `&Bytes`")
+	cAsmOperandType          = defineCode("E935", "asm-operand-type", "`{type}` is not an asm operand type; use a fixed-width number, a raw pointer, a C function pointer, `&Bytes`, `&ByteBuffer` or `&mut ByteBuffer`")
 	cAsmWidth                = defineCode("E936", "asm-width", "`{type}` does not fit {reg}")
 	cAsmLabelRequired        = defineCode("E937", "asm-label-required", "`{kind}` operands need a label naming a field of the result record")
 	cAsmLabelDup             = defineCode("E938", "asm-label-dup", "label `{name}` is used twice")

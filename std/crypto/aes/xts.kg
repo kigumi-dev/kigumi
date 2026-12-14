@@ -1,0 +1,182 @@
+import mem from std/mem
+import secret from std/secret
+
+/// How a sector number becomes the 16-byte tweak block.
+pub type TweakOrder =
+    | Little
+    | Big
+
+/// The 16-byte tweak block of one data unit, as two little-endian halves. A tweak is the public data unit number: nothing here hides it.
+pub type Tweak = {
+    lo u64
+    hi u64
+}
+
+/// The tweak for a sector number below 2^64. IEEE P1619 numbers sectors little-endian (`Little`); `Big` writes the number into the last eight bytes instead, as some storage formats do.
+pub pure fn Tweak.fromSector(sector: u64, order: TweakOrder) -> Tweak {
+    match order {
+        Little -> Tweak {
+            lo: sector
+            hi: 0
+        }
+        Big -> Tweak {
+            lo: 0
+            hi: byteSwap(sector)
+        }
+    }
+}
+
+/// A tweak from its 16 bytes as they are fed to the cipher.
+pub pure fn Tweak.fromBlock(block: Bytes) -> Result[Tweak, Error] {
+    if block.len() != blockSize {
+        return Err(Error.BadBlock)
+    }
+    let mut buf = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    buf.copyFrom(0, block, 0, blockSize)
+    Ok(Tweak {
+        lo: buf.getU64(0)
+        hi: buf.getU64(1)
+    })
+}
+
+/// XTS-AES (IEEE P1619): the data key encrypts the sectors and the tweak key encrypts the sector numbers.
+pub type Xts = resource {
+    data Key
+    tweak Key
+}
+
+/// Splits a 32-byte (XTS-AES-128) or 64-byte (XTS-AES-256) key into the data key and the tweak key. Equal halves are refused, as IEEE P1619 requires.
+pub fn Xts.new(key: &secret.SecretBuffer) -> Result[Xts, Error] {
+    Xts.build(key, false)
+}
+
+/// Like `new`, but always the software core; the results are the same.
+pub fn Xts.software(key: &secret.SecretBuffer) -> Result[Xts, Error] {
+    Xts.build(key, true)
+}
+
+fn Xts.build(key: &secret.SecretBuffer, soft: Bool) -> Result[Xts, Error] {
+    let n = key.len()
+    if n != 32 && n != 64 {
+        return Err(Error.BadXtsKeySize(n))
+    }
+    let half = n / 2
+    let low = key.sliceSecret(0, half)
+    let high = key.sliceSecret(half, n)
+    if unsafe {
+        low.ctEq(&high).declassify()
+    } {
+        return Err(Error.EqualXtsKeys)
+    }
+    let data = Key.make(&low, soft)?
+    let tweak = Key.make(&high, soft)?
+    Ok(Xts {
+        data: data
+        tweak: tweak
+    })
+}
+
+/// An XTS key from two keys of the same size.
+pub fn Xts.fromKeys(data: Key, tweak: Key) -> Result[Xts, Error] {
+    if data.nr() != tweak.nr() {
+        return Err(Error.MixedKeySizes)
+    }
+    Ok(Xts {
+        data: data
+        tweak: tweak
+    })
+}
+
+pure fn Xts.start(self, t: Tweak) -> Block128 {
+    let mut buf = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    buf.setU64(0, t.lo)
+    buf.setU64(1, t.hi)
+    self.tweak.run(&mut buf, 0, 1, false)
+    let out = Block128 {
+        lo: buf.getU64(0)
+        hi: buf.getU64(1)
+    }
+    mem.secureErase(&mut buf)
+    out
+}
+
+/// Encrypts `len` bytes at `off` in place as one data unit. `len` is at least 16; a length that is not a multiple of 16 uses ciphertext stealing.
+pub pure fn Xts.encrypt(self, buf: &mut ByteBuffer, off: usize, len: usize, tweak: Tweak) -> Result[Void, Error] {
+    self.crypt(buf, off, len, tweak, false)
+}
+
+/// Decrypts `len` bytes at `off` in place as one data unit.
+pub pure fn Xts.decrypt(self, buf: &mut ByteBuffer, off: usize, len: usize, tweak: Tweak) -> Result[Void, Error] {
+    self.crypt(buf, off, len, tweak, true)
+}
+
+pure fn Xts.crypt(self, buf: &mut ByteBuffer, off: usize, len: usize, tweak: Tweak, decrypt: Bool) -> Result[Void, Error] {
+    checkRange(buf.len(), off, len)?
+    if len < blockSize {
+        return Err(Error.BadLength)
+    }
+    let tail = len % blockSize
+    let total = len / blockSize
+    let plain = if tail == 0 {
+        total
+    } else {
+        total - 1
+    }
+    let t = self.data.runXts(buf, off, plain, self.start(tweak), decrypt)
+    if tail != 0 {
+        self.steal(buf, off + plain * blockSize, tail, t, decrypt)
+    }
+    Ok(())
+}
+
+/// The last full block and the `tail` bytes after it, with the final two tweaks swapped on decryption.
+pure fn Xts.steal(self, buf: &mut ByteBuffer, at: usize, tail: usize, t: Block128, decrypt: Bool) {
+    let next = double(t)
+    let first = if decrypt {
+        next
+    } else {
+        t
+    }
+    let second = if decrypt {
+        t
+    } else {
+        next
+    }
+    _ = self.data.runXts(buf, at, 1, first, decrypt)
+    let mut mix = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    let mut k: usize = 0
+    for k < blockSize {
+        mix.set(k, buf.get(at + k).expect("aes: steal"))
+        k = k + 1
+    }
+    k = 0
+    for k < tail {
+        let moved = buf.get(at + blockSize + k).expect("aes: steal")
+        buf.set(at + blockSize + k, mix.get(k).expect("aes: steal"))
+        mix.set(k, moved)
+        k = k + 1
+    }
+    _ = self.data.runXts(&mut mix, 0, 1, second, decrypt)
+    k = 0
+    for k < blockSize {
+        buf.set(at + k, mix.get(k).expect("aes: steal"))
+        k = k + 1
+    }
+    mem.secureErase(&mut mix)
+}
+
+/// A copy of `data` encrypted as one data unit.
+pub pure fn Xts.encryptBytes(self, data: Bytes, tweak: Tweak) -> Result[Bytes, Error] {
+    let mut buf = ByteBuffer.tryNew(data.len()) || panic("aes: out of memory")
+    buf.copyFrom(0, data, 0, data.len())
+    let outcome = self.encrypt(&mut buf, 0, data.len(), tweak)
+    sealed(buf, outcome)
+}
+
+/// A copy of `data` decrypted as one data unit.
+pub pure fn Xts.decryptBytes(self, data: Bytes, tweak: Tweak) -> Result[Bytes, Error] {
+    let mut buf = ByteBuffer.tryNew(data.len()) || panic("aes: out of memory")
+    buf.copyFrom(0, data, 0, data.len())
+    let outcome = self.decrypt(&mut buf, 0, data.len(), tweak)
+    sealed(buf, outcome)
+}

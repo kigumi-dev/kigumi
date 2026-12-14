@@ -1,0 +1,144 @@
+import mem from std/mem
+
+pure fn counterOf(b: Bytes) -> Result[Block128, Error] {
+    if b.len() != blockSize {
+        return Err(Error.BadBlock)
+    }
+    let mut buf = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    buf.copyFrom(0, b, 0, blockSize)
+    Ok(Block128 {
+        lo: byteSwap(buf.getU64(1))
+        hi: byteSwap(buf.getU64(0))
+    })
+}
+
+pure fn counterBytes(c: Block128) -> Bytes {
+    let mut buf = ByteBuffer.tryNew(blockSize) || panic("aes: out of memory")
+    buf.setU64(0, byteSwap(c.hi))
+    buf.setU64(1, byteSwap(c.lo))
+    buf.freeze()
+}
+
+/// XORs the AES-CTR keystream of one whole message into `len` bytes at `off` in place (NIST SP 800-38A: the whole 16-byte block counts up as a big-endian integer).
+/// `counter` is the first counter block (public: the call branches on it) and `off` is a multiple of 16. The result is the counter block after the last one used, but a stream cut anywhere other
+/// than a multiple of 16 bytes cannot be continued from it: use `Ctr` to process a message in chunks.
+pub pure fn Key.ctrXor(self, counter: Bytes, buf: &mut ByteBuffer, off: usize, len: usize) -> Result[Bytes, Error] {
+    let c = counterOf(counter)?
+    checkRange(buf.len(), off, len)?
+    Ok(counterBytes(self.runCtr(buf, off, len, c)))
+}
+
+/// A copy of `data` with the AES-CTR keystream of one whole message XORed in; the same call decrypts.
+pub pure fn Key.ctrCrypt(self, counter: Bytes, data: Bytes) -> Result[Bytes, Error] {
+    let c = counterOf(counter)?
+    let mut buf = ByteBuffer.tryNew(data.len()) || panic("aes: out of memory")
+    buf.copyFrom(0, data, 0, data.len())
+    _ = self.runCtr(&mut buf, 0, data.len(), c)
+    Ok(buf.freeze())
+}
+
+/// A CTR keystream position (the counter block is public: the bulk loop branches on it): the counter block the next byte comes from and how many of its 16 bytes are used.
+/// Chunks of any length and at any buffer offset continue the stream where the last one stopped.
+/// It cannot be copied, because two copies would produce one keystream twice. The stream has no end: after 2^128 blocks the counter wraps to zero.
+pub type Ctr = resource {
+    mut lo u64
+    mut hi u64
+    mut used usize
+}
+
+/// A stream that starts at the first byte of the 16-byte counter block `counter`.
+pub pure fn Ctr.new(counter: Bytes) -> Result[Ctr, Error] {
+    let c = counterOf(counter)?
+    Ok(Ctr {
+        lo: c.lo
+        hi: c.hi
+        used: 0
+    })
+}
+
+/// XORs the next `len` keystream bytes into `len` bytes at `off`, at any offset.
+pub pure fn Ctr.xor(mut self, key: &Key, buf: &mut ByteBuffer, off: usize, len: usize) -> Result[Void, Error] {
+    if off > buf.len() || len > buf.len() - off {
+        return Err(Error.BadRange)
+    }
+    let mut at = off
+    let mut left = len
+    if self.used > 0 {
+        let n = if left < 16 - self.used {
+            left
+        } else {
+            16 - self.used
+        }
+        key.ctrBytes(buf, at, self.used, n, Block128 {
+            lo: self.lo
+            hi: self.hi
+        })
+        self.used = self.used + n
+        at = at + n
+        left = left - n
+        if self.used == 16 {
+            self.advance(1)
+        }
+    }
+    let whole = left / 16
+    if whole > 0 {
+        self.wholeBlocks(key, buf, at, whole)
+        at = at + whole * 16
+        left = left - whole * 16
+    }
+    if left > 0 {
+        key.ctrBytes(buf, at, 0, left, Block128 {
+            lo: self.lo
+            hi: self.hi
+        })
+        self.used = left
+    }
+    Ok(())
+}
+
+pure fn Ctr.advance(mut self, blocks: u64) {
+    let next = nextCounterBy(Block128 {
+        lo: self.lo
+        hi: self.hi
+    }, blocks)
+    self.lo = next.lo
+    self.hi = next.hi
+    self.used = 0
+}
+
+/// Whole blocks go through the bulk kernel directly when the offset is 16-aligned, and through an aligned copy otherwise.
+pure fn Ctr.wholeBlocks(mut self, key: &Key, buf: &mut ByteBuffer, at: usize, blocks: usize) {
+    let c = Block128 {
+        lo: self.lo
+        hi: self.hi
+    }
+    if at % 16 == 0 {
+        let next = key.runCtr(buf, at, blocks * 16, c)
+        self.lo = next.lo
+        self.hi = next.hi
+        return
+    }
+    let mut scratch = ByteBuffer.tryNew(blocks * 16) || panic("aes: out of memory")
+    let mut k: usize = 0
+    for k < blocks * 16 {
+        scratch.set(k, buf.get(at + k).expect("aes: copy"))
+        k = k + 1
+    }
+    let next = key.runCtr(&mut scratch, 0, blocks * 16, c)
+    k = 0
+    for k < blocks * 16 {
+        buf.set(at + k, scratch.get(k).expect("aes: copy"))
+        k = k + 1
+    }
+    mem.secureErase(&mut scratch)
+    self.lo = next.lo
+    self.hi = next.hi
+}
+
+/// A copy of `data` with the next keystream bytes XORed in.
+pub pure fn Ctr.crypt(mut self, key: &Key, data: Bytes) -> Result[Bytes, Error] {
+    let mut buf = ByteBuffer.tryNew(data.len()) || panic("aes: out of memory")
+    buf.copyFrom(0, data, 0, data.len())
+    let outcome = self.xor(key, &mut buf, 0, data.len())
+    sealed(buf, outcome)
+}
