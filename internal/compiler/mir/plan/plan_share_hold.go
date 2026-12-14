@@ -1,6 +1,10 @@
 package plan
 
 import (
+	"cmp"
+	"maps"
+	"slices"
+
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
 )
@@ -72,9 +76,12 @@ func (p *planner) valueSlot(f *midir.Func, in midir.Inst, i int) bool {
 
 // holdAt reads each projection into a fresh copy right after it and hands the copy to the later uses.
 func (p *planner) holdAt(f *midir.Func, held map[Point]midir.LocalID) {
+	points := slices.SortedFunc(maps.Keys(held), func(a, b Point) int {
+		return cmp.Or(cmp.Compare(a.Block, b.Block), cmp.Compare(a.Inst, b.Inst))
+	})
 	copies := map[midir.LocalID]midir.LocalID{}
-	for _, v := range held {
-		copies[v] = newTemp(f, f.Locals[v].Type)
+	for _, pt := range points {
+		copies[held[pt]] = newTemp(f, f.Locals[held[pt]].Type)
 	}
 	swap := func(args []midir.LocalID) []midir.LocalID {
 		out := append([]midir.LocalID(nil), args...)
