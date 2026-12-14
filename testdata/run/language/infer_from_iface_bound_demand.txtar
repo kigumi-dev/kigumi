@@ -1,0 +1,68 @@
+-- src --
+interface View[S, E] {
+    fn build(self) -> (E, S)
+}
+interface Shown {
+    fn shown(self) -> String
+}
+
+type Text = { s String }
+type TextState = { mut n Int }
+fn Text.build(self) -> (String, TextState) { (self.s, TextState { n: 0 }) }
+
+type Pair = { a String, b Int }
+type PairState = { mut k Int }
+fn Pair.build(self) -> (Pair, PairState) { (self, PairState { k: 1 }) }
+
+fn Pair.shown(self) -> String { self.a }
+
+fn run[S, E, V: View[S, E]](v: V) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+fn run2[S, E, V: View[S, E]](v: V) -> Text {
+    Text { s: "wrapped" }
+}
+
+fn show[T: Shown](t: T) -> String { t.shown() }
+fn id[T](t: T) -> T { t }
+
+fn tryRun[S, E, V: View[S, E]](v: V) -> E? {
+    let (elem, _) = v.build()
+    Some(elem)
+}
+
+fn tryR[S, E, V: View[S, E]](v: V) -> Result[E, String] {
+    let (elem, _) = v.build()
+    Ok(elem)
+}
+
+fn viaTry() -> Result[String, String] {
+    let v = tryR(Text { s: "q" })?
+    Ok(v)
+}
+
+print "${run(Text { s: "hi" })}"
+print "${run(Text { s: "abc" }).len()}"
+print "${run(Pair { a: "f", b: 2 }).b}"
+print show(run(Pair { a: "sh", b: 1 }))
+print id(run(Text { s: "id" }))
+print run(run2(Text { s: "x" }))
+match tryRun(Text { s: "m" }) {
+    Some(v) -> print v
+    None -> print "none"
+}
+match viaTry() {
+    Ok(v) -> print v
+    Err(e) -> print e
+}
+-- stdout --
+hi
+3
+2
+sh
+id
+wrapped
+m
+q

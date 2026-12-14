@@ -17,3 +17,7 @@ var (
 	cConstArgKind         = defineCode("E1006", "const-arg-kind", "`{name}` expects {want} argument here, not {got}")
 	cExportConstParam     = defineCode("E1007", "export-const-param", "`{name}` is exported to C and cannot have a const parameter")
 )
+
+var codeDetails = map[string]string{
+	"E301": "A parameter that appears only in an interface bound is inferred from the bounded type's witnesses, when they are unique and not generic.",
+}

@@ -1,0 +1,64 @@
+-- src --
+interface View[S, E] {
+    fn build(self) -> (E, S)
+    fn rebuild(self, prev: &Self, state: &mut S, elem: &mut E) -> Void
+}
+
+type Text = { s String }
+type TextState = { mut n Int }
+
+fn Text.build(self) -> (String, TextState) {
+    (self.s, TextState { n: 0 })
+}
+
+fn Text.rebuild(self, prev: &Text, state: &mut TextState, elem: &mut String) -> Void {
+    if self.s != prev.s {
+        *elem = self.s
+        state.n = state.n + 1
+    }
+}
+
+fn run[S, E, V: View[S, E]](v: V) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+fn runExplicit[S, E, V: View[S, E]](v: V) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+fn runState[S, E, V: View[S, E]](v: V, s: &S) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+fn make[S, E, V: View[S, E]](v: V) -> S {
+    let (_, state) = v.build()
+    state
+}
+
+fn pick[S, E, V: View[S, E]](v: V, s: S) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+let a = run(Text { s: "hi" })
+let b = runExplicit[TextState, String, Text](Text { s: "hi" })
+let c = make(Text { s: "st" })
+let d = pick(Text { s: "p" }, TextState { n: 4 })
+let e = runState(Text { s: "r" }, &TextState { n: 1 })
+let f = run[TextState](Text { s: "prefix" })
+print a
+print b
+print "${c.n}"
+print d
+print e
+print f
+-- stdout --
+hi
+hi
+0
+p
+r
+prefix

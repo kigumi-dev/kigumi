@@ -1,0 +1,40 @@
+-- src --
+interface View[S, E] {
+    fn build(self) -> (E, S)
+}
+interface Make {
+    fn make() -> Self
+}
+
+type Text = { s String }
+type TextState = { mut n Int }
+fn Text.build(self) -> (String, TextState) { (self.s, TextState { n: 0 }) }
+fn Text.make() -> Text { Text { s: "made" } }
+
+type Holder[T] = { t T }
+fn Holder[T].show[S, E, V: View[S, E]](self, v: V) -> E {
+    let (e, _) = v.build()
+    e
+}
+
+fn Text.viaSelf[S, E, V: View[S, E]](self, other: V) -> E {
+    let (e, _) = other.build()
+    e
+}
+
+fn fromHint[S, E, V: View[S, E] + Make]() -> V {
+    V.make()
+}
+
+fn lenOf[S, E, V: View[S, E]](v: V) -> Int {
+    1
+}
+
+let h = Holder { t: 1 }
+let a = h.show(Text { s: "m" })
+let b = Text { s: "x" }.viaSelf(Text { s: "y" })
+let t: Text = fromHint()
+let c = lenOf(t)
+print "${a} ${b} ${t.s} ${c}"
+-- stdout --
+m y made 1

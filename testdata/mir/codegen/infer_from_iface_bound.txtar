@@ -1,0 +1,74 @@
+-- src --
+interface View[S, E] {
+    fn build(self) -> (E, S)
+}
+
+type Text = { s String }
+type TextState = { mut n Int }
+
+fn Text.build(self) -> (String, TextState) {
+    (self.s, TextState { n: 0 })
+}
+
+fn run[S, E, V: View[S, E]](v: V) -> E {
+    let (elem, _) = v.build()
+    elem
+}
+
+fn inferred() -> String {
+    run(Text { s: "hi" })
+}
+
+fn explicit() -> String {
+    run[TextState, String, Text](Text { s: "hi" })
+}
+
+print "${inferred()} ${explicit()}"
+-- expect --
+fn main.Text.build(%self: Text) -> (String, TextState) {
+  b0:
+    %t1 = field 0(%self)
+    %t2 = const 0: Int
+    %t3 = record main.TextState(%t2)
+    %t4 = record Tuple2(%t1, %t3)
+    return %t4
+}
+fn main.run(%v: V, %$w:V:build: fn() -> (E, S)) -> E {
+  b0:
+    %t3 = copy(%$w:V:build)
+    %t2 = callv(%t3, %v)
+    %t4 = field 0(%t2)
+    %elem = copy(%t4)
+    %t6 = field 1(%t2)
+    %t7 = move(%elem)
+    nop
+    drop(%$w:V:build)
+    drop(%v)
+    return %t7
+}
+fn main.inferred() -> String {
+  b0:
+    %t0 = const "hi": String
+    %t1 = record main.Text(%t0)
+    %t2 = bind main.Text.build
+    %t3 = call main.run(%t1, %t2)
+    return %t3
+}
+fn main.explicit() -> String {
+  b0:
+    %t0 = const "hi": String
+    %t1 = record main.Text(%t0)
+    %t2 = bind main.Text.build
+    %t3 = call main.run(%t1, %t2)
+    return %t3
+}
+fn main() -> Void! {
+  b0:
+    %t1 = call main.inferred
+    %t2 = call main.explicit
+    %t0 = interp "\x00 \x00"(%t1, %t2)
+    %t3 = builtin print(%t0)
+    drop(%t3)
+    %t4 = unit
+    return %t4
+}

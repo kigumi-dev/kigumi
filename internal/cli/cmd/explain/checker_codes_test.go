@@ -22,3 +22,10 @@ func TestExplainFindsSyntaxAndOwnershipCodes(t *testing.T) {
 		}
 	}
 }
+
+func TestExplainInferUnresolvedMentionsBoundInference(t *testing.T) {
+	code, out, errOut := clitest.Execute(t, "explain", "E301")
+	if code != 0 || !strings.Contains(out, "only in an interface bound") {
+		t.Errorf("explain E301: exit %d\n%s%s", code, out, errOut)
+	}
+}

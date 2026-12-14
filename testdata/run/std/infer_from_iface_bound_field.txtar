@@ -1,0 +1,28 @@
+-- src --
+import ec from std/crypto/ec
+
+type Mod7 = { m Int }
+pure fn Mod7.add(self, a: Int, b: Int) -> Int { (a + b) % self.m }
+pure fn Mod7.sub(self, a: Int, b: Int) -> Int { (a - b + self.m) % self.m }
+pure fn Mod7.mul(self, a: Int, b: Int) -> Int { (a * b) % self.m }
+pure fn Mod7.one(self) -> Int { 1 }
+pure fn Mod7.toMont(self, x: Int) -> Int { x }
+pure fn Mod7.fromMont(self, x: Int) -> Int { x }
+pure fn Mod7.inv(self, a: Int) -> Int { a }
+pure fn Mod7.below(self, x: Int) -> Bool { x < self.m }
+pure fn Mod7.reduce(self, x: Int) -> Int { x % self.m }
+
+fn oneOf[E, F: ec.Field[E]](f: F) -> E {
+    f.one()
+}
+
+fn addTwice[E: Copy, F: ec.Field[E]](f: F, a: E) -> E {
+    f.add(a, a)
+}
+
+let a = oneOf(Mod7 { m: 7 })
+let b = addTwice(Mod7 { m: 7 }, 5)
+let c = oneOf[Int, Mod7](Mod7 { m: 7 })
+print "${a} ${b} ${c}"
+-- stdout --
+1 3 1

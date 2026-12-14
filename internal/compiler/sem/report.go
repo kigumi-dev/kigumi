@@ -16,6 +16,7 @@ type Code struct {
 	Name     string
 	Template string
 	Help     string
+	Detail   string
 }
 
 var codeByName = map[string]Code{}
@@ -34,6 +35,9 @@ func defineCode(num, name, template string) Code {
 // Codes lists the catalog errors first, each by number, for `kigumi explain`; definition order would follow file names.
 func Codes() []Code {
 	out := append([]Code{}, codes...)
+	for i := range out {
+		out[i].Detail = codeDetails[out[i].Num]
+	}
 	slices.SortFunc(out, func(a, b Code) int {
 		if c := cmp.Compare(a.Num[0], b.Num[0]); c != 0 {
 			return c

@@ -13,6 +13,7 @@ func (c *checker) finish() { c.finishWith(false) }
 
 func (c *checker) finishWith(nested bool) {
 	c.bindCallableConstraints()
+	c.bindIfaceConstraints(0, true)
 	c.vars.settle(c)
 	c.settleOpenCaptures()
 	c.settleBorrows()

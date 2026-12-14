@@ -13,6 +13,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	if async {
 		want = 0
 	}
+	constraintsFrom := len(c.constraints)
 	sig, inst, badTypeArgs := c.instantiateFn(n, fn, typeArgs, recv)
 	if c.r.inStdSimd(fn) {
 		c.checkSimdVectors(n, sig, recv)
@@ -38,6 +39,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	c.markAtomicPlace(fn, args)
 	ret, plan := c.checkArgs(n, name, sig, args, inst, want, info.Params, info.Body != 0, async)
 	c.deflt.recv = 0
+	c.bindIfaceConstraints(constraintsFrom, false)
 	c.taintRecvResult(n, ret, recvBase)
 	c.crossRecv(n, fn, recv, recvBase)
 	c.ffiCValueCheck(n, fn, inst, recv)

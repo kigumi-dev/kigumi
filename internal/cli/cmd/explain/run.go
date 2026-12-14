@@ -35,6 +35,9 @@ func run(io session.IO, opts options) error {
 		if c.Help != "" {
 			fmt.Fprintf(io.Out, "\n  help: %s\n", c.Help)
 		}
+		if c.Detail != "" {
+			fmt.Fprintf(io.Out, "\n  %s\n", c.Detail)
+		}
 		return nil
 	}
 	return &exit.ValueError{Err: errors.NewErrf("unknown diagnostic code %q; `kigumi explain` lists them", name)}

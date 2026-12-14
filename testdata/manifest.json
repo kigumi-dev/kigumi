@@ -977,6 +977,16 @@
       ]
     },
     {
+      "id": "mir/infer_from_iface_bound",
+      "kind": "mir",
+      "group": "codegen",
+      "stage": "mir",
+      "path": "testdata/mir/codegen/infer_from_iface_bound.txtar",
+      "mode": [
+        "build"
+      ]
+    },
+    {
       "id": "mir/let_else_chain",
       "kind": "mir",
       "group": "codegen",
@@ -12697,6 +12707,50 @@
       ]
     },
     {
+      "id": "run/infer_from_iface_bound",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/infer_from_iface_bound.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/infer_from_iface_bound_demand",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/infer_from_iface_bound_demand.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/infer_from_iface_bound_field",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/infer_from_iface_bound_field.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/infer_from_iface_bound_positions",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/infer_from_iface_bound_positions.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/int128_arith_signed",
       "kind": "run",
       "group": "ffi",
@@ -24386,6 +24440,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/infer_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/infer_iface_bound_err",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/infer_iface_bound_err.txtar",
       "mode": [
         "check"
       ]

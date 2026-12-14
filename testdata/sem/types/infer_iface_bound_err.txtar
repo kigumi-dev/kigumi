@@ -1,0 +1,77 @@
+-- lib/ib.kg --
+interface View[S, E] {
+    fn build(self) -> (E, S)
+}
+
+interface Sized[S] {
+    fn size(self) -> S
+}
+
+type Odd = { n Int }
+fn Odd.build(self) -> (String, Int) { ("o", 0) }
+fn Odd.size(self) -> String { "x" }
+
+type Gen = { n Int }
+fn Gen.build[A](self) -> (String, Int) { ("g", 0) }
+
+fn two[S, E, V: View[S, E] + Sized[S]](v: V) -> E {
+    let (e, _) = v.build()
+    e
+}
+
+fn one[S, E, V: View[S, E]](v: V) -> E {
+    let (e, _) = v.build()
+    e
+}
+
+fn use() {
+    let a = two(Odd { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Odd` does not satisfy `View[ //~ ERROR `Odd` does not satisfy `Sized[
+    let b = one(Gen { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Gen` does not satisfy `View[
+}
+-- expect --
+error[E301]: cannot infer type parameter `S`
+  --> lib/ib.kg:27:13
+   |
+27 |     let a = two(Odd { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Odd` does not satisfy `View[ //~ ERROR `Odd` does not satisfy `Sized[
+   |             ^^^^^^^^^^^^^^
+   = help: write explicit type arguments, since the bound `View[S, E]` does not determine it (another bound on `Odd` conflicts)
+
+error[E301]: cannot infer type parameter `E`
+  --> lib/ib.kg:27:13
+   |
+27 |     let a = two(Odd { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Odd` does not satisfy `View[ //~ ERROR `Odd` does not satisfy `Sized[
+   |             ^^^^^^^^^^^^^^
+   = help: write explicit type arguments, since the bound `View[S, E]` does not determine it (another bound on `Odd` conflicts)
+
+error[E300]: `Odd` does not satisfy `View[<error>, <error>]`: `build` has signature `fn build(self) -> (String, Int)`, the requirement is `fn build(self) -> (<error>, <error>)`
+  --> lib/ib.kg:27:13
+   |
+27 |     let a = two(Odd { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Odd` does not satisfy `View[ //~ ERROR `Odd` does not satisfy `Sized[
+   |             ^^^^^^^^^^^^^^
+
+error[E300]: `Odd` does not satisfy `Sized[<error>]`: `size` has signature `fn size(self) -> String`, the requirement is `fn size(self) -> <error>`
+  --> lib/ib.kg:27:13
+   |
+27 |     let a = two(Odd { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Odd` does not satisfy `View[ //~ ERROR `Odd` does not satisfy `Sized[
+   |             ^^^^^^^^^^^^^^
+
+error[E301]: cannot infer type parameter `S`
+  --> lib/ib.kg:28:13
+   |
+28 |     let b = one(Gen { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Gen` does not satisfy `View[
+   |             ^^^^^^^^^^^^^^
+   = help: write explicit type arguments, since the bound `View[S, E]` does not determine it (`build` is generic on `Gen`)
+
+error[E301]: cannot infer type parameter `E`
+  --> lib/ib.kg:28:13
+   |
+28 |     let b = one(Gen { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Gen` does not satisfy `View[
+   |             ^^^^^^^^^^^^^^
+   = help: write explicit type arguments, since the bound `View[S, E]` does not determine it (`build` is generic on `Gen`)
+
+error[E300]: `Gen` does not satisfy `View[<error>, <error>]`: generic method `build[A]` cannot satisfy `View.build`: `A` is not determined by the requirement
+  --> lib/ib.kg:28:13
+   |
+28 |     let b = one(Gen { n: 1 }) //~ ERROR cannot infer type parameter `S` //~ ERROR cannot infer type parameter `E` //~ ERROR `Gen` does not satisfy `View[
+   |             ^^^^^^^^^^^^^^
+
