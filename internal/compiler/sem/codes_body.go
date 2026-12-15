@@ -36,7 +36,7 @@ var (
 	cOverloadNoMatch     = defineCode("E502", "overload-no-match", "no overload of `{name}` takes ({types}); candidates: {list}")
 	cOverloadAmbiguous   = defineCode("E503", "overload-ambiguous", "call to `{name}` is ambiguous: {list}; annotate the arguments")
 	cOverloadLambdaAnnot = defineCode("E504", "overload-lambda-annotate", "annotate the lambda parameters: `{name}` is overloaded")
-	cVariadicMixed       = defineCode("E505", "variadic-mixed", "cannot mix listed arguments with `...expr`")
+	cVariadicMixed       = defineCode("E505", "variadic-spread-position", "a spread must be the last argument of a variadic call, after its fixed arguments")
 	cSpreadNonVariadic   = defineCode("E506", "spread-non-variadic", "`{name}` is not variadic")
 	cSpreadType          = defineCode("E507", "spread-type", "`...{e}` must be `Array[{T}]`, found `{type}`")
 	cOrPatternBinding    = defineCode("E509", "or-pattern-binding", "`{name}` binds a name inside `|` alternatives; alternatives may only test")

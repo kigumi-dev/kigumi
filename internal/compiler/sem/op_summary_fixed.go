@@ -37,7 +37,7 @@ func (r *Result) opFixedSummary(id EntityID) (OpSummary, bool) {
 		}
 		s.Facts[f] = OpFactState{Maybe: true, Cause: OpCause{Unknown: true}}
 	}
-	if directBlockingPrimitives[r.stdKey(id)] {
+	if info.Blocking || directBlockingPrimitives[r.stdKey(id)] {
 		s.Facts[FactBlock] = OpFactState{Maybe: true}
 	}
 	return s, true

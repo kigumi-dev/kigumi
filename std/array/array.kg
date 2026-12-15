@@ -128,6 +128,13 @@ pub pure fn Array[T].tryAppendAll(mut self, other: Array[T]) -> Result[Void, All
     }
 }
 
+/// head followed by the elements of tail; lowers a variadic call that lists elements before a trailing spread.
+pure fn joinOwned[T](head: Array[T], tail: Array[T]) -> Array[T] {
+    let mut out = head
+    out.appendAll(tail)
+    out
+}
+
 /// Inserts item before the element at index, shifting the later ones up; false when index is past the end. Panics when memory runs out (tryInsertAt reports it instead).
 pub pure fn Array[T].insertAt(mut self, index: usize, item: T) -> Bool {
     self.tryInsertAt(index, item) || panic("out of memory")

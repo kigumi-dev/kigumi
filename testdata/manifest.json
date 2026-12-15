@@ -10183,6 +10183,19 @@
       }
     },
     {
+      "id": "run/extern_blocking_attr",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/extern_blocking_attr.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
       "id": "run/f32_native_c_call",
       "kind": "run",
       "group": "ffi",
@@ -18836,6 +18849,17 @@
       ]
     },
     {
+      "id": "run/variadic_spread_tail",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/variadic_spread_tail.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/variant_loop_reassign",
       "kind": "run",
       "group": "types",
@@ -23055,6 +23079,56 @@
       ]
     },
     {
+      "id": "sem/extern_blocking_alloc_free_executor",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/extern_blocking_alloc_free_executor.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/extern_blocking_bad_target",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/extern_blocking_bad_target.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/extern_blocking_hosted",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/extern_blocking_hosted.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/extern_blocking_isr",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/extern_blocking_isr.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/extern_blocking_single_thread_event_loop",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/extern_blocking_single_thread_event_loop.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/fallback_branch_witness",
       "kind": "sem",
       "group": "diagnostics",
@@ -26295,6 +26369,16 @@
       ]
     },
     {
+      "id": "sem/recoverable_variadic_spread_tail",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "driver",
+      "path": "testdata/sem/effects/recoverable_variadic_spread_tail.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/recoverable_witness_bind",
       "kind": "sem",
       "group": "effects",
@@ -27740,6 +27824,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/variadic_spread_position.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/variadic_spread_tail_alloc",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/variadic_spread_tail_alloc.txtar",
       "mode": [
         "check"
       ]

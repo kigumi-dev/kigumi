@@ -94,7 +94,9 @@ type Expr struct {
 	Async bool
 	// Variadic packs the trailing arguments into an array.
 	Variadic bool
-	Witness  sem.EntityID
+	// SpreadTail says the last argument is a `...expr` array that follows the listed elements.
+	SpreadTail bool
+	Witness    sem.EntityID
 	// IndexWitness marks a MethodCall lowered from a bracket read: the
 	// receiver must evaluate before the index, unlike an ordinary method call.
 	IndexWitness bool

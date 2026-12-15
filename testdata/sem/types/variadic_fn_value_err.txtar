@@ -17,13 +17,14 @@ fn use(values: Array[Int], names: Array[String]) {
     let i: fn(...Int) -> Int = (xs) => 0
     _ = f(1, 2)
     _ = f(...values)
-    _ = f(1, ...values) //~ ERROR cannot mix listed arguments with `...expr`
+    _ = f(1, ...values)
+    _ = f(...values, 1) //~ ERROR a spread must be the last argument of a variadic call
     _ = fixed2(...values) //~ ERROR undefined name `fixed2`
     let j: fn(Array[Int]) -> Int = fixed
     _ = j(...values) //~ ERROR `this function` is not variadic
     let k: fn(String, ...String) -> Int = cmd
     _ = k("a", ...names)
-    _ = k(...names) //~ ERROR cannot mix listed arguments with `...expr`
+    _ = k(...names) //~ ERROR a spread must be the last argument of a variadic call
     _ = k() //~ ERROR `this function` expects 1 argument, 0 given
     _ = f(...names) //~ ERROR expected `Array[Int]`, found `Array[String]`
     _ = f("s") //~ ERROR expected `Int`, found `String`
@@ -70,65 +71,65 @@ error[E400]: expected `fn(...Int) -> Int`, found `closure fn(Array[Int]) -> Int`
 14 |     let g: fn(...Int) -> Int = (xs: Array[Int]) => 0 //~ ERROR expected `fn(...Int) -> Int`
    |                                ^^^^^^^^^^^^^^^^^^^^^
 
-error[E505]: cannot mix listed arguments with `...expr`
-  --> app/t/t.kg:19:14
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> app/t/t.kg:20:11
    |
-19 |     _ = f(1, ...values) //~ ERROR cannot mix listed arguments with `...expr`
-   |              ^^^^^^^^^
+20 |     _ = f(...values, 1) //~ ERROR a spread must be the last argument of a variadic call
+   |           ^^^^^^^^^
 
 error[E100]: undefined name `fixed2`
-  --> app/t/t.kg:20:9
+  --> app/t/t.kg:21:9
    |
-20 |     _ = fixed2(...values) //~ ERROR undefined name `fixed2`
+21 |     _ = fixed2(...values) //~ ERROR undefined name `fixed2`
    |         ^^^^^^
    = help: did you mean `fixed`?
 
 error[E506]: `this function` is not variadic
-  --> app/t/t.kg:22:11
+  --> app/t/t.kg:23:11
    |
-22 |     _ = j(...values) //~ ERROR `this function` is not variadic
+23 |     _ = j(...values) //~ ERROR `this function` is not variadic
    |           ^^^^^^^^^
 
-error[E505]: cannot mix listed arguments with `...expr`
-  --> app/t/t.kg:25:11
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> app/t/t.kg:26:11
    |
-25 |     _ = k(...names) //~ ERROR cannot mix listed arguments with `...expr`
+26 |     _ = k(...names) //~ ERROR a spread must be the last argument of a variadic call
    |           ^^^^^^^^
 
 error[E501]: `this function` expects 1 argument, 0 given
-  --> app/t/t.kg:26:9
+  --> app/t/t.kg:27:9
    |
-26 |     _ = k() //~ ERROR `this function` expects 1 argument, 0 given
+27 |     _ = k() //~ ERROR `this function` expects 1 argument, 0 given
    |         ^^
 
 error[E400]: expected `Array[Int]`, found `Array[String]`
-  --> app/t/t.kg:27:14
+  --> app/t/t.kg:28:14
    |
-27 |     _ = f(...names) //~ ERROR expected `Array[Int]`, found `Array[String]`
+28 |     _ = f(...names) //~ ERROR expected `Array[Int]`, found `Array[String]`
    |              ^^^^^
 
 error[E400]: expected `Int`, found `String`
-  --> app/t/t.kg:28:11
+  --> app/t/t.kg:29:11
    |
-28 |     _ = f("s") //~ ERROR expected `Int`, found `String`
+29 |     _ = f("s") //~ ERROR expected `Int`, found `String`
    |           ^^^
 
 error[E1014]: a `fn` value takes positional arguments only
-  --> app/t/t.kg:29:11
+  --> app/t/t.kg:30:11
    |
-29 |     _ = f(x: 1) //~ ERROR a `fn` value takes positional arguments only
+30 |     _ = f(x: 1) //~ ERROR a `fn` value takes positional arguments only
    |           ^^^^
    = help: drop the argument names
 
 error[E300]: `fn(Array[Int]) -> Int` does not satisfy `Fn[fn(...Int) -> Int]`: signature differs
-  --> app/t/t.kg:31:9
+  --> app/t/t.kg:32:9
    |
-31 |     _ = callAll(fixed) //~ ERROR `fn(Array[Int]) -> Int` does not satisfy `Fn[fn(...Int) -> Int]`: signature differs
+32 |     _ = callAll(fixed) //~ ERROR `fn(Array[Int]) -> Int` does not satisfy `Fn[fn(...Int) -> Int]`: signature differs
    |         ^^^^^^^^^^^^^
 
 error[E235]: only the last parameter may be variadic
-  --> app/t/t.kg:32:16
+  --> app/t/t.kg:33:16
    |
-32 |     let mid = (xs: ...Int, y: Int) => y //~ ERROR only the last parameter may be variadic
+33 |     let mid = (xs: ...Int, y: Int) => y //~ ERROR only the last parameter may be variadic
    |                ^^^^^^^^^^
 

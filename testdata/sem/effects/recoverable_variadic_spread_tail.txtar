@@ -1,0 +1,23 @@
+-- module --
+stage: driver
+profile: recoverable-only
+-- src --
+fn count(xs: ...Int) -> usize {
+    xs.len()
+}
+
+fn prefixed(xs: Array[Int]) -> usize {
+    count(1, ...xs)
+}
+
+fn main() {
+    _ = prefixed(Array.empty())
+}
+-- expect --
+error[E1280]: `prefixed` may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
+  --> main.kg:10:9
+   |
+10 |     _ = prefixed(Array.empty())
+   |         ^^^^^^^^^^^^^^^^^^^^^
+   = help: use the fallible (`try`-prefixed) form instead
+

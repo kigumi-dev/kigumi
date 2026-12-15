@@ -1,0 +1,66 @@
+-- src --
+@blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+fn plain() -> i32 {
+    1
+}
+
+@blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+type Handle = { pub fd i32 }
+
+extern(C) {
+    @blocking
+    @blocking //~ ERROR `@blocking` cannot be given twice
+    fn c_twice(ms: u32) -> i32
+    @blocking(1) //~ ERROR `@blocking` takes no arguments
+    fn c_arg(ms: u32) -> i32
+    @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+    static c_value: i32
+}
+
+export(C) {
+    @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+    pub fn kg_exported(x: i32) -> i32 {
+        x
+    }
+}
+-- expect --
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+ --> main/main.kg:1:1
+  |
+1 | @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+  | ^^^^^^^^^
+  = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
+
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+ --> main/main.kg:6:1
+  |
+6 | @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+  | ^^^^^^^^^
+  = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
+
+error[E1208]: `@blocking` cannot be given twice on the same declaration
+  --> main/main.kg:11:5
+   |
+11 |     @blocking //~ ERROR `@blocking` cannot be given twice
+   |     ^^^^^^^^^
+
+error[E2341]: `@blocking` takes no arguments
+  --> main/main.kg:13:5
+   |
+13 |     @blocking(1) //~ ERROR `@blocking` takes no arguments
+   |     ^^^^^^^^^^^
+
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+  --> main/main.kg:15:5
+   |
+15 |     @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+   |     ^^^^^^^^^
+   = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
+
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+  --> main/main.kg:20:5
+   |
+20 |     @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
+   |     ^^^^^^^^^
+   = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
+

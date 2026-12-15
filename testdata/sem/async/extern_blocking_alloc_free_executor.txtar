@@ -1,0 +1,33 @@
+-- module --
+blocking: alloc-free-executor
+-- src --
+extern(C) {
+    @blocking
+    fn c_sleep(ms: u32) -> i32
+    fn c_unmarked(ms: u32) -> i32
+}
+
+fn syncSleep() -> i32 {
+    unsafe { c_sleep(10) }
+}
+
+async fn markedAsync() -> i32 { //~ ERROR reaches a direct-blocking operation
+    unsafe { c_sleep(10) }
+}
+
+async fn unmarkedAsync() -> i32 {
+    unsafe { c_unmarked(10) }
+}
+-- expect --
+error[E1320]: `markedAsync` reaches a direct-blocking operation from its async body, which profile alloc-free-executor forbids
+  --> main/main.kg:11:7
+   |
+11 | async fn markedAsync() -> i32 { //~ ERROR reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `c_sleep`
+  --> main/main.kg:12:14
+   |
+12 |     unsafe { c_sleep(10) }
+   |              ^^^^^^^^^^
+

@@ -55,6 +55,8 @@ type FnInfo struct {
 	Edges     []EffectEdge
 	Body      syntax.NodeID
 	Abi       string
+	// Blocking is `@blocking` on an extern declaration: the foreign call may block the calling thread.
+	Blocking bool
 	// Export names the C ABI a function with a body is exported under.
 	Export string
 	// Naked marks an export(C, naked) function: its body is one asm block

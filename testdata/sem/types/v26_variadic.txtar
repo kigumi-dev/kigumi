@@ -18,7 +18,8 @@ fn use() {
     let b = cmd("git", "log") //~ TYPE b : usize
     let xs = Array.of("a", "b")
     let c = cmd("git", ...xs) //~ TYPE c : usize
-    cmd("git", "a", ...xs) //~ ERROR cannot mix listed arguments with `...expr`
+    let g = cmd("git", "a", ...xs) //~ TYPE g : usize
+    cmd("git", ...xs, "a") //~ ERROR a spread must be the last argument of a variadic call
     let d = single() //~ TYPE d : usize
     let e = single(1, 2, 3)
     let f = single(...Array.of(1))
@@ -32,58 +33,58 @@ fn use() {
     fixed("a", "b") //~ ERROR `fixed` expects 1 argument, 2 given
 }
 -- expect --
-error[E505]: cannot mix listed arguments with `...expr`
-  --> lib/va.kg:20:21
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> lib/va.kg:21:16
    |
-20 |     cmd("git", "a", ...xs) //~ ERROR cannot mix listed arguments with `...expr`
-   |                     ^^^^^
-
-warning[W400]: unused value of type `usize`
-  --> lib/va.kg:24:5
-   |
-24 |     single("s") //~ ERROR expected `Int`, found `String` //~ WARNING unused value of type `usize`
-   |     ^^^^^^^^^^
-
-error[E400]: expected `Int`, found `String`
-  --> lib/va.kg:24:12
-   |
-24 |     single("s") //~ ERROR expected `Int`, found `String` //~ WARNING unused value of type `usize`
-   |            ^^^
+21 |     cmd("git", ...xs, "a") //~ ERROR a spread must be the last argument of a variadic call
+   |                ^^^^^
 
 warning[W400]: unused value of type `usize`
   --> lib/va.kg:25:5
    |
-25 |     single(...xs) //~ ERROR expected `Array[Int]`, found `Array[String]` //~ WARNING unused value of type `usize`
+25 |     single("s") //~ ERROR expected `Int`, found `String` //~ WARNING unused value of type `usize`
+   |     ^^^^^^^^^^
+
+error[E400]: expected `Int`, found `String`
+  --> lib/va.kg:25:12
+   |
+25 |     single("s") //~ ERROR expected `Int`, found `String` //~ WARNING unused value of type `usize`
+   |            ^^^
+
+warning[W400]: unused value of type `usize`
+  --> lib/va.kg:26:5
+   |
+26 |     single(...xs) //~ ERROR expected `Array[Int]`, found `Array[String]` //~ WARNING unused value of type `usize`
    |     ^^^^^^^^^^^^
 
 error[E400]: expected `Array[Int]`, found `Array[String]`
-  --> lib/va.kg:25:15
+  --> lib/va.kg:26:15
    |
-25 |     single(...xs) //~ ERROR expected `Array[Int]`, found `Array[String]` //~ WARNING unused value of type `usize`
+26 |     single(...xs) //~ ERROR expected `Array[Int]`, found `Array[String]` //~ WARNING unused value of type `usize`
    |               ^^
 
 error[E500]: `Int` is not callable
-  --> lib/va.kg:28:5
+  --> lib/va.kg:29:5
    |
-28 |     w(...xs) //~ ERROR `Int` is not callable
+29 |     w(...xs) //~ ERROR `Int` is not callable
    |     ^^^^^^^
 
 error[E502]: no overload of `cmd` takes (Array[String])
-  --> lib/va.kg:29:5
+  --> lib/va.kg:30:5
    |
-29 |     cmd(...xs) //~ ERROR no overload of `cmd` takes (Array[String])
+30 |     cmd(...xs) //~ ERROR no overload of `cmd` takes (Array[String])
    |     ^^^^^^^^^
    = help: candidates: `fn(String, ...String) -> usize`, `fn(String) -> Int`
 
 error[E506]: `fixed` is not variadic
-  --> lib/va.kg:30:11
+  --> lib/va.kg:31:11
    |
-30 |     fixed(...xs) //~ ERROR `fixed` is not variadic
+31 |     fixed(...xs) //~ ERROR `fixed` is not variadic
    |           ^^^^^
 
 error[E501]: `fixed` expects 1 argument, 2 given
-  --> lib/va.kg:31:5
+  --> lib/va.kg:32:5
    |
-31 |     fixed("a", "b") //~ ERROR `fixed` expects 1 argument, 2 given
+32 |     fixed("a", "b") //~ ERROR `fixed` expects 1 argument, 2 given
    |     ^^^^^^^^^^^^^^
 

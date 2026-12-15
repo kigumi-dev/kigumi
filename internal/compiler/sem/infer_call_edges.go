@@ -183,6 +183,10 @@ func (c *checker) variadicForm(args []syntax.NodeID, sig TypeID) VariadicForm {
 		return VariadicNone
 	}
 	if len(args) > 0 && c.t.Kind(args[len(args)-1]) == syntax.Spread {
+		if len(args) > len(c.r.Types.Node(sig).Args) {
+			c.r.langItem(c.f, args[len(args)-1], "joinOwned")
+			return VariadicSpreadTail
+		}
 		return VariadicSpread
 	}
 	return VariadicElements

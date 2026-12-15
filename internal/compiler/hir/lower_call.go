@@ -74,7 +74,9 @@ func (l *lowerer) callWith(n, callee syntax.NodeID, call sem.CallInfo) *Expr {
 		args[i] = l.expr(plan.Eval[k])
 	}
 	out := l.node(n, Call)
-	out.Ent, out.Args, out.Variadic = call.Callee, args, call.Variadic == sem.VariadicElements
+	out.Ent, out.Args = call.Callee, args
+	out.Variadic = call.Variadic == sem.VariadicElements || call.Variadic == sem.VariadicSpreadTail
+	out.SpreadTail = call.Variadic == sem.VariadicSpreadTail
 	switch call.Kind {
 	case sem.CallIntrinsic:
 		out.Kind, out.Name = Intrinsic, l.r.Entity(call.Callee).Name

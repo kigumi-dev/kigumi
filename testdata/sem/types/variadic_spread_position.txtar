@@ -13,37 +13,65 @@ fn total(xs: ...Int) -> Int {
     s
 }
 
-fn calls(xs: Array[Int], s: S) -> Int {
+fn labelled(label: String, xs: ...Int) -> Int {
+    total(...xs)
+}
+
+fn calls(xs: Array[Int], ys: Array[String], s: S) -> Int {
     let f = total
-    let a = total(...xs, 3) //~ ERROR cannot mix listed arguments
-    let b = total(3, ...xs) //~ ERROR cannot mix listed arguments
-    let c = s.sum(...xs, 3) //~ ERROR cannot mix listed arguments
-    let d = f(...xs, 3) //~ ERROR cannot mix listed arguments
+    let a = total(...xs, 3) //~ ERROR a spread must be the last argument
+    let b = total(3, ...xs)
+    let c = s.sum(...xs, 3) //~ ERROR a spread must be the last argument
+    let d = f(...xs, 3) //~ ERROR a spread must be the last argument
     let e = total(...xs) + s.sum(...xs) + f(...xs) + total(1, 2, 3)
-    a + b + c + d + e
+    let g = total(1, ...xs, 3) //~ ERROR a spread must be the last argument
+    let h = total(...xs, ...xs) //~ ERROR a spread must be the last argument
+    let i = s.sum(1, 2, ...xs) + f(1, ...xs)
+    let j = labelled("a", 1, ...xs) + labelled("a", ...xs)
+    let k = labelled(...xs) //~ ERROR a spread must be the last argument
+    let l = total(1, ...ys) //~ ERROR expected `Array[Int]`, found `Array[String]`
+    a + b + c + d + e + g + h + i + j + k + l
 }
 -- expect --
-error[E505]: cannot mix listed arguments with `...expr`
-  --> main/main.kg:17:19
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:21:19
    |
-17 |     let a = total(...xs, 3) //~ ERROR cannot mix listed arguments
+21 |     let a = total(...xs, 3) //~ ERROR a spread must be the last argument
    |                   ^^^^^
 
-error[E505]: cannot mix listed arguments with `...expr`
-  --> main/main.kg:18:22
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:23:19
    |
-18 |     let b = total(3, ...xs) //~ ERROR cannot mix listed arguments
+23 |     let c = s.sum(...xs, 3) //~ ERROR a spread must be the last argument
+   |                   ^^^^^
+
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:24:15
+   |
+24 |     let d = f(...xs, 3) //~ ERROR a spread must be the last argument
+   |               ^^^^^
+
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:26:22
+   |
+26 |     let g = total(1, ...xs, 3) //~ ERROR a spread must be the last argument
    |                      ^^^^^
 
-error[E505]: cannot mix listed arguments with `...expr`
-  --> main/main.kg:19:19
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:27:19
    |
-19 |     let c = s.sum(...xs, 3) //~ ERROR cannot mix listed arguments
+27 |     let h = total(...xs, ...xs) //~ ERROR a spread must be the last argument
    |                   ^^^^^
 
-error[E505]: cannot mix listed arguments with `...expr`
-  --> main/main.kg:20:15
+error[E505]: a spread must be the last argument of a variadic call, after its fixed arguments
+  --> main/main.kg:30:22
    |
-20 |     let d = f(...xs, 3) //~ ERROR cannot mix listed arguments
-   |               ^^^^^
+30 |     let k = labelled(...xs) //~ ERROR a spread must be the last argument
+   |                      ^^^^^
+
+error[E400]: expected `Array[Int]`, found `Array[String]`
+  --> main/main.kg:31:25
+   |
+31 |     let l = total(1, ...ys) //~ ERROR expected `Array[Int]`, found `Array[String]`
+   |                         ^^
 

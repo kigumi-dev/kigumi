@@ -19,6 +19,7 @@ var langItemTable = map[string]string{
 	"ExitError":      "std/os",
 	"FixedArray":     "std/prelude",
 	"BoundedArray":   "std/array",
+	"joinOwned":      "std/array",
 	"Vec":            "std/simd",
 	"as":             "std/error",
 }

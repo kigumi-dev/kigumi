@@ -1260,6 +1260,16 @@
     "status": "ok"
   },
   {
+    "key": "array.joinOwned",
+    "signature": "pure fn(Array[T], Array[T]) -\u003e Array[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.sortedBy",
     "signature": "pure fn(\u0026Array[T], fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Array[T]",
     "has_body": true,

@@ -46,6 +46,8 @@ const (
 	VariadicNone VariadicForm = iota
 	VariadicElements
 	VariadicSpread
+	// VariadicSpreadTail lists elements and then ends with one `...expr`.
+	VariadicSpreadTail
 )
 
 type CallInfo struct {

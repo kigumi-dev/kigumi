@@ -125,7 +125,7 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 	case !cVariadic && variadic && len(args) < fixed:
 		c.errAt(n, cCallArity, name, fixed, plural(fixed), len(args))
 		return c.abandonCall(sig, args), nil
-	case !cVariadic && variadic && spreadAt >= 0 && (spreadAt != len(args)-1 || len(args) != fixed+1):
+	case !cVariadic && variadic && spreadAt >= 0 && (spreadAt != len(args)-1 || len(args) <= fixed):
 		c.errAt(args[spreadAt], cVariadicMixed)
 		return c.abandonCall(sig, args), nil
 	}
@@ -197,8 +197,8 @@ func (c *checker) checkArgs(n syntax.NodeID, name string, sig TypeID, args []syn
 	c.checkMutAliasArgs(args)
 	c.rejectTwiceLent(args)
 	c.noteMutBorrowSites(args, declParams)
-	tailSpread := len(args) > 0 && c.t.Kind(args[len(args)-1]) == syntax.Spread
-	if variadic && !tailSpread {
+	passThrough := len(args) == fixed+1 && c.t.Kind(args[len(args)-1]) == syntax.Spread
+	if variadic && !passThrough {
 		c.edge(EffectEdge{Kind: EdgeAlloc, Node: n, Why: whyVariadic})
 	}
 	ret := sn.Elem

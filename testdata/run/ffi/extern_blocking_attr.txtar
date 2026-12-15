@@ -1,0 +1,26 @@
+-- src --
+extern(C) {
+    @blocking
+    fn c_wait(ms: i32) -> i32
+    fn c_quick(x: i32) -> i32
+}
+
+fn wait(ms: i32) -> i32 {
+    unsafe { c_wait(ms) }
+}
+
+print "blocking ${wait(5)} ${unsafe { c_quick(4) }}"
+-- mod.kg --
+Module {
+    name: "blockingattr"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+int c_wait(int ms) { return ms * 2; }
+int c_quick(int x) { return x + 1; }
+-- engines --
+native
+-- stdout --
+blocking 10 5

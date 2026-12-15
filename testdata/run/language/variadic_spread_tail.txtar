@@ -1,0 +1,91 @@
+-- src --
+type Res = resource {
+  pub n Int
+}
+
+fn Res.drop(move self) {
+  print "drop res ${self.n}"
+}
+
+type Acc = { pub base Int }
+
+fn Acc.total(self, xs: ...Int) -> Int {
+  let mut t = self.base
+  for x in xs { t = t + x }
+  t
+}
+
+fn count(xs: ...Int) -> Int {
+  let mut t = 0
+  for x in xs { t = t + x }
+  t
+}
+
+fn head(h: Int, xs: ...Int) -> Int {
+  h * 100 + count(...xs)
+}
+
+fn names(label: String, xs: ...String) -> String {
+  let mut s = label
+  for x in xs { s = "${s},${x}" }
+  s
+}
+
+fn takeRes(xs: ...Res) -> Int {
+  let mut n = 0
+  for r in xs { n += r.n }
+  n
+}
+
+fn fwd(a: Int, xs: ...Int) -> Int {
+  count(a, 7, ...xs)
+}
+
+fn spreadTwice(xs: Array[Int]) -> Int {
+  let ys = xs.clone()
+  count(1, ...ys) + count(2, ...xs)
+}
+
+fn generic[T](first: T, rest: ...T) -> usize {
+  let all = Array.of(first, ...rest)
+  all.len()
+}
+
+fn main() -> Void! {
+  let xs = Array.of(1, 2, 3)
+  print "${count(9, ...xs)}"
+  let ys: Array[Int] = Array.empty()
+  print "${count(9, 8, ...ys)}"
+  print "${head(1, 4, ...Array.of(5, 6))}"
+  print "${fwd(1, 2, 3)}"
+  let ss = Array.of("b", "c")
+  print names("a", "x", ...ss)
+  let rs = Array.of(Res { n: 1 }, Res { n: 2 })
+  print "${takeRes(Res { n: 10 }, ...rs)}"
+  let acc = Acc { base: 100 }
+  let zs = Array.of(4, 5)
+  print "${acc.total(1, 2, ...zs)}"
+  let f: fn(...Int) -> Int = count
+  let ws = Array.of(30, 40)
+  print "${f(10, 20, ...ws)}"
+  print "${spreadTwice(Array.of(5, 6))}"
+  print "${generic("a", "b", ...Array.of("c", "d"))}"
+  let more = Array.of(Array.of(1), Array.of(2, 3))
+  let flat = Array.of(Array.of(0), ...more)
+  print "${flat.len()}"
+}
+-- stdout --
+15
+17
+115
+13
+a,x,b,c
+drop res 10
+drop res 1
+drop res 2
+13
+112
+100
+25
+4
+3

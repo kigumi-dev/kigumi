@@ -62,6 +62,24 @@ func (b *builder) packVariadic(call *hir.Expr, out []midir.LocalID, sig sem.Type
 	if fixed > len(out) {
 		fixed = len(out)
 	}
-	arr := b.emit(midir.Inst{Op: midir.OpArray, Dst: b.temp(params[len(params)-1]), Args: append([]midir.LocalID{}, out[fixed:]...), Node: call.Node})
+	rest := out[fixed:]
+	var spread midir.LocalID
+	if call.SpreadTail && len(rest) > 1 {
+		spread, rest = rest[len(rest)-1], rest[:len(rest)-1]
+	}
+	arr := b.emit(midir.Inst{Op: midir.OpArray, Dst: b.temp(params[len(params)-1]), Args: append([]midir.LocalID{}, rest...), Node: call.Node})
+	if call.SpreadTail {
+		arr = b.joinSpread(call, arr, spread)
+	}
 	return append(out[:fixed], arr)
+}
+
+// joinSpread appends the elements of spread, which the call moves, to the listed prefix arr.
+func (b *builder) joinSpread(call *hir.Expr, arr, spread midir.LocalID) midir.LocalID {
+	t := b.fn.Locals[arr].Type
+	join := b.r.LangItem("joinOwned")
+	if join == 0 {
+		panic("lang item joinOwned is missing")
+	}
+	return b.emit(midir.Inst{Op: midir.OpCall, Dst: b.temp(t), Ent: join, Args: []midir.LocalID{arr, spread}, Node: call.Node})
 }

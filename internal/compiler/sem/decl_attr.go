@@ -59,11 +59,13 @@ func (r *Result) declareAttrs() {
 				r.errAt(e.File, ug, cUnsafeGuaranteeWrongTarget)
 			}
 			r.resolveLinkSection(e.File, s.Attrs, false, false)
+			r.resolveBlocking(e.File, s.Attrs, false)
 		case EntFn:
 			s := fnDecl(t, e.Node)
 			if r.Entities[e.Parent].Kind == EntInterface {
 				r.rejectGuarantee(e.File, s.Attrs)
 				r.resolveLinkSection(e.File, s.Attrs, false, false)
+				r.resolveBlocking(e.File, s.Attrs, false)
 				if s.Params != 0 {
 					for p := range t.List(s.Params).IDs() {
 						r.rejectGuarantee(e.File, param(t, p).Attrs)
@@ -76,11 +78,13 @@ func (r *Result) declareAttrs() {
 			r.declareFnGuarantee(EntityID(id), s.Attrs)
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Abi != "" || info.Export != "", s.Body != 0)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
+			info.Blocking = r.resolveBlocking(e.File, s.Attrs, info.Abi != "" && s.Body == 0)
 			for _, p := range info.Params {
 				pAttrs := param(t, r.Entities[p].Node).Attrs
 				r.local(p).Metadata = r.metaAttrs(e.File, pAttrs, false)
 				r.rejectGuarantee(e.File, pAttrs)
 				r.resolveLinkSection(e.File, pAttrs, false, false)
+				r.resolveBlocking(e.File, pAttrs, false)
 			}
 		case EntInterface:
 			r.rejectAttrs(e.File, ifaceDecl(t, e.Node).Attrs)
@@ -90,11 +94,13 @@ func (r *Result) declareAttrs() {
 			r.constInfo(EntityID(id)).Metadata = r.metaAttrs(e.File, s.Attrs, false)
 			r.rejectGuarantee(e.File, s.Attrs)
 			r.resolveLinkSection(e.File, s.Attrs, false, false)
+			r.resolveBlocking(e.File, s.Attrs, false)
 		case EntStatic:
 			s := staticDecl(t, e.Node)
 			info := r.Static(EntityID(id))
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Owner != StaticOwned, info.Owner != StaticExtern)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
+			r.resolveBlocking(e.File, s.Attrs, false)
 		}
 	}
 }
@@ -113,7 +119,7 @@ func (r *Result) implAttrs(id EntityID, list syntax.NodeID) {
 		}
 		attr := t.View(a).AsAttr()
 		name := attr.Path().Join(".")
-		if name == "linkName" || name == "section" {
+		if name == "linkName" || name == "section" || name == "blocking" {
 			continue
 		}
 		if name == "provides" {
