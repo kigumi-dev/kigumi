@@ -1,0 +1,30 @@
+-- src --
+import alloc from std/alloc
+import task from std/task
+
+fn quiet() {}
+
+fn bad(ex: task.Executor) {
+    let count = alloc.Shared.new(0)
+    let d = ex.driver(() => count.withMut((n: &mut Int) => { //~ ERROR does not satisfy `Send` //~ ERROR does not satisfy `Sync`
+        *n = *n + 1
+    }))
+}
+
+fn good(ex: task.Executor) {
+    let n = 3
+    let d = ex.driver(() => print "wake ${n}")
+}
+-- expect --
+error[E300]: `closure fn() -> Void` does not satisfy `Send`: it captures `count`, a `Shared[Int]`, which cannot move to another thread
+ --> main/main.kg:8:13
+  |
+8 |     let d = ex.driver(() => count.withMut((n: &mut Int) => { //~ ERROR does not satisfy `Send` //~ ERROR does not satisfy `Sync`
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E300]: `closure fn() -> Void` does not satisfy `Sync`: it captures `count`, a `Shared[Int]`, which cannot be shared between threads
+ --> main/main.kg:8:13
+  |
+8 |     let d = ex.driver(() => count.withMut((n: &mut Int) => { //~ ERROR does not satisfy `Send` //~ ERROR does not satisfy `Sync`
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

@@ -183,6 +183,7 @@ type Result struct {
 	taskInsts          map[EntityID][]taskInst
 	taskHolds          map[TypeID]bool
 	taskHoldings       map[TypeID]taskHolding
+	driverHolds        map[TypeID]bool
 	futureHolds        map[futureKey]bool
 	// provides maps a provider type's EntType entity to the context keys its
 	// fields supply, declared by `@provides(...)`.

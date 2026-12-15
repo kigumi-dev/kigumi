@@ -89,6 +89,7 @@ var stdLayer = map[string]Layer{
 	"std/sys":                     LayerPlatform,
 	"std/shell/coreutil":          LayerPlatform,
 	"std/time":                    LayerPlatform,
+	"std/time/core":               LayerFoundation,
 	"std/build":                   LayerTool,
 }
 

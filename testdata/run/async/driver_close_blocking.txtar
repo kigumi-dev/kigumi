@@ -1,0 +1,44 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn work(pool: task.BlockingPool) {
+    let r = await pool.run(() => {
+        time.sleep(time.Duration.millis(1500))
+        1
+    }).unwrap()
+    print "unreachable ${r}"
+}
+
+let ex = task.currentThreadExecutor()
+let pool = task.BlockingPool.new(1)
+let d = ex.driver(() => {})
+d.spawn(work(pool))
+let _ = d.poll()
+let start = time.now()
+match d.closeWithin(time.Duration.millis(50)) {
+    Ok(_) -> print "closed"
+    Err(e) -> print e.message()
+}
+print "returned in time ${start.elapsed().asMillis() < 1000}"
+match d.poll() {
+    task.Poll.Stalled(_) -> print "stalled while the job runs"
+    task.Poll.Done -> print "done too early"
+    task.Poll.Ready -> print "ready"
+}
+match d.close() {
+    Ok(_) -> print "closed later"
+    Err(e) -> print e.message()
+}
+print "waited for the job ${start.elapsed().asMillis() >= 1400}"
+match d.poll() {
+    task.Poll.Done -> print "done"
+    _ -> print "not done"
+}
+-- stdout --
+driver close timed out with 1 task(s) still running
+returned in time true
+stalled while the job runs
+closed later
+waited for the job true
+done

@@ -13,6 +13,10 @@ typedef struct blocking_job {
     char* fault;
     int done;
     kgtask* waiter;
+    // abandoned: the job outlives a driver close and frees itself; linger is the driver's counter.
+    kgexec* ex;
+    int abandoned;
+    kgwake* linger;
     // wait_ex holds an external count of the awaiting task's executor while the job is pending, so its driver does not call the tree stuck.
     kgexec* wait_ex;
 } blocking_job;
@@ -72,6 +76,8 @@ static void* blocking_job_main(void* p) {
     j->result = result;
     j->fault = fault;
     j->done = 1;
+    int gone = j->abandoned;
+    if (j->ex && !gone) pthread_cond_broadcast(&j->ex->cv);
     if (j->wait_ex) {
         j->wait_ex->external--;
         pthread_cond_broadcast(&j->wait_ex->cv);
@@ -84,12 +90,21 @@ static void* blocking_job_main(void* p) {
     }
     SCHED_UNLOCK();
     sched_flush();
+    if (gone) {
+        rt_release(result);
+        free(fault);
+        KG_DEC(j->linger->lingering);
+        waker_call(j->linger);
+        waker_unref(j->linger);
+        free(j);
+    }
     return NULL;
 }
 static blocking_job* blocking_job_start(val work) {
     blocking_job* j = calloc(1, sizeof *j);
     if (!j) rt_panic("out of memory");
     j->work = rt_retain(work);
+    j->ex = g_cur_task ? g_cur_task->ex : NULL;
     if (spawn_thread(&j->thread, blocking_job_main, j)) {
         rt_release(j->work);
         free(j);
@@ -124,10 +139,31 @@ static val blocking_job_poll(blocking_future* f) {
     }
     return r;
 }
+// A driver close detaches the job instead of joining it; the job's thread frees itself.
+static int blocking_job_abandon(blocking_job* j) {
+    SCHED_LOCK();
+    if (j->done) {
+        SCHED_UNLOCK();
+        return 0;
+    }
+    j->abandoned = 1;
+    j->linger = j->ex->driver->wake;
+    KG_INC(j->linger->refs);
+    KG_INC(j->linger->lingering);
+    if (j->wait_ex) {
+        j->wait_ex->external--;
+        j->wait_ex = NULL;
+    }
+    j->waiter = NULL;
+    pthread_detach(j->thread);
+    SCHED_UNLOCK();
+    return 1;
+}
 // Blocking work cannot be interrupted, and its captures must not be freed under it, so dropping the future waits for it.
 static void blocking_job_discard(blocking_future* f) {
     blocking_job* j = f->job;
     f->job = NULL;
+    if (g_driver_closing && j->ex && j->ex->driver && blocking_job_abandon(j)) return;
     pthread_join(j->thread, NULL);
     rt_release(j->result);
     if (j->fault) {
@@ -177,7 +213,7 @@ static val cap_blocking_pool_run(val a0, val a1) {
         return blocking_capacity_exhausted();
     }
 #ifdef KG_BLOCKING_THREADS
-    if (g_cur_task && g_cur_task->ex->nworkers > 0) {
+    if (g_cur_task && (g_cur_task->ex->nworkers > 0 || g_cur_task->ex->driver)) {
         f->job = blocking_job_start(a1);
     } else
 #endif

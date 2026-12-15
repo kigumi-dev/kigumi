@@ -38,6 +38,8 @@ func (c *checker) noteCapture(n syntax.NodeID, ent EntityID, found ScopeID) {
 			// borrow-carrying value would outlive its owner.
 			c.errAt(n, cLifetimeEscapes, c.r.TypeString(e.Type), "a closure")
 		case c.r.rejectTaskHolder(c.f, n, e.Type, cTaskHandleCaptured, e.Name):
+		case c.r.holdsDriver(e.Type):
+			c.errAt(n, cDriverCaptured, e.Name)
 		case c.restrictedEntity(ent):
 			c.errAt(n, cEscapingCaptured, c.r.Entities[c.aliasChase(ent)].Name, c.r.escapingForm(c.aliasChase(ent)))
 		}

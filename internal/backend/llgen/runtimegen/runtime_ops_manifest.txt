@@ -225,3 +225,12 @@ op 213 BYTES_TO_FIXED primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std
 op 214 BYTE_BUFFER_GET_U64 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:byteBuffer keys=prelude.ByteBuffer.getU64
 op 215 BYTE_BUFFER_SET_U64 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:byteBuffer keys=prelude.ByteBuffer.setU64
 op 216 U64_MUL_HIGH primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.u64.mulHigh
+op 217 TASK_SLEEP_UNTIL provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.sleepFuture
+op 218 EXECUTOR_DRIVER provider cap=task.threads c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Executor.driver
+op 219 DRIVER_SPAWN provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.spawn
+op 220 DRIVER_POLL provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.pollCode
+op 221 DRIVER_NEXT_DEADLINE provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.nextDeadlineNs
+op 222 DRIVER_CLOSE provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.closeOpen
+op 223 DRIVER_WAKER provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.waker
+op 224 WAKER_WAKE provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Waker.wake
+op 225 MONOTONIC_NANOS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:registerTime keys=time/core.monotonicNanos

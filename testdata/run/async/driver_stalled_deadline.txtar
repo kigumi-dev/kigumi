@@ -1,0 +1,63 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn sleeper(ms: Int) {
+    await task.sleep(time.Duration.millis(ms))
+    print "sleeper woke"
+}
+
+async fn spinner(turns: Int) {
+    let mut i = 0
+    for i < turns {
+        await task.yieldNow()
+        i = i + 1
+    }
+    print "spinner done"
+}
+
+fn show(p: task.Poll, start: time.Instant) {
+    match p {
+        task.Poll.Ready -> print "ready"
+        task.Poll.Done -> print "done"
+        task.Poll.Stalled(next) -> {
+            match next {
+                Some(ns) -> {
+                    let at = ns.since(start).asMillis()
+                    print "stalled, deadline in range ${at >= 300 && at < 3000}"
+                }
+                None -> print "stalled, no timer"
+            }
+        }
+    }
+}
+
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+let start = time.now()
+show(d.poll(), start)
+d.spawn(sleeper(300))
+d.spawn(spinner(2))
+show(d.poll(), start)
+show(d.poll(), start)
+show(d.poll(), start)
+show(d.poll(), start)
+match d.poll() {
+    task.Poll.Stalled(Some(ns)) -> {
+        let wait = ns.since(time.now())
+        time.sleep(wait)
+    }
+    _ -> print "unexpected"
+}
+show(d.poll(), start)
+show(d.poll(), start)
+-- stdout --
+done
+ready
+ready
+spinner done
+stalled, deadline in range true
+stalled, deadline in range true
+sleeper woke
+done
+done

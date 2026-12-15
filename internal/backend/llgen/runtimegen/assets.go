@@ -78,6 +78,7 @@ var coreFragments = []RuntimeFile{
 	{"rt_call.inc", runtimeCall},
 	{"rt_types.inc", runtimeTypes},
 	{"rt_async.inc", runtimeAsync},
+	{"rt_task_driver.inc", runtimeTaskDriver},
 	{"rt_sync.inc", runtimeSync},
 	{"rt_alloc.inc", runtimeAlloc},
 	{"rt_rc.inc", runtimeRC},
@@ -190,3 +191,6 @@ var runtimeCapTaskBlockingPool string
 
 //go:embed runtime/rt_cap_task_executor.inc
 var runtimeCapTaskExecutor string
+
+//go:embed runtime/rt_task_driver.inc
+var runtimeTaskDriver string

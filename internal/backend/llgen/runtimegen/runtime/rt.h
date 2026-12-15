@@ -180,6 +180,10 @@ KG_DEFAULT void rt_sys_exit(int code);
 KG_DEFAULT void rt_sys_abort(void);
 // Waits a little for another thread and returns the nanoseconds it waited, 0 for a plain spin.
 KG_DEFAULT int64_t rt_sys_yield(void);
+// The monotonic clock in nanoseconds, the clock of std/time's Instant; -1 when the platform has none.
+KG_DEFAULT int64_t rt_sys_now_ns(void);
+// Sleeps the calling thread for ns nanoseconds.
+KG_DEFAULT void rt_sys_sleep_ns(int64_t ns);
 // An id of the calling thread, or 0 when the platform has none.
 KG_DEFAULT int64_t rt_sys_thread_id(void);
 KG_DEFAULT int rt_sys_close(int fd);

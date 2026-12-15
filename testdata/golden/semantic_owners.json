@@ -33155,6 +33155,106 @@
     "status": "ok"
   },
   {
+    "key": "task.Driver.close",
+    "signature": "fn() -\u003e Result[Void, DriverError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.closeOpen",
+    "signature": "fn(Int) -\u003e Int",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.closeWithin",
+    "signature": "fn(Duration) -\u003e Result[Void, DriverError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.nextDeadlineNs",
+    "signature": "fn() -\u003e Int",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.poll",
+    "signature": "fn() -\u003e Poll",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.pollCode",
+    "signature": "fn() -\u003e Int",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.spawn",
+    "signature": "fn(Future[Void]) -\u003e Void",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Driver.waker",
+    "signature": "fn() -\u003e Waker",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.DriverError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Executor.driver",
+    "signature": "fn(escaping F) -\u003e Driver",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "task.Executor.handoff",
     "signature": "fn(Future[T]) -\u003e Task[T]",
     "has_body": false,
@@ -33176,6 +33276,16 @@
   },
   {
     "key": "task.Task.cancel",
+    "signature": "fn() -\u003e Void",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.Waker.wake",
     "signature": "fn() -\u003e Void",
     "has_body": false,
     "kind": "provider",
@@ -33247,6 +33357,36 @@
   {
     "key": "task.race",
     "signature": "fn(Array[Task[T]]) -\u003e T",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.sleep",
+    "signature": "fn(Duration) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.sleepFuture",
+    "signature": "fn(Int) -\u003e Future[Void]",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "task.sleepUntil",
+    "signature": "fn(Instant) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -38045,166 +38185,6 @@
     "status": "ok"
   },
   {
-    "key": "time.Duration.add",
-    "signature": "pure fn(Duration) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.asMicros",
-    "signature": "pure noalloc fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.asMillis",
-    "signature": "pure noalloc fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.asNanos",
-    "signature": "pure noalloc fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.asSeconds",
-    "signature": "pure noalloc fn() -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.compareTo",
-    "signature": "pure noalloc fn(\u0026Duration) -\u003e Ordering",
-    "has_body": true,
-    "kind": "primitive",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": true,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.micros",
-    "signature": "pure fn(Int) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.millis",
-    "signature": "pure fn(Int) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.nanos",
-    "signature": "pure noalloc fn(Int) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.seconds",
-    "signature": "pure fn(Int) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Duration.sub",
-    "signature": "pure fn(Duration) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.add",
-    "signature": "pure fn(Duration) -\u003e Instant",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.compareTo",
-    "signature": "pure noalloc fn(\u0026Instant) -\u003e Ordering",
-    "has_body": true,
-    "kind": "primitive",
-    "vm": "implemented",
-    "native": "implemented",
-    "accelerated": true,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.elapsed",
-    "signature": "fn() -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.since",
-    "signature": "pure noalloc fn(Instant) -\u003e Duration",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "time.Instant.sub",
-    "signature": "pure fn(Duration) -\u003e Instant",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "time.SystemClock.new",
     "signature": "pure noalloc fn() -\u003e SystemClock",
     "has_body": true,
@@ -38469,9 +38449,9 @@
     "signature": "fn() -\u003e Instant",
     "has_body": true,
     "kind": "",
-    "vm": "implemented",
+    "vm": "gap",
     "native": "gap",
-    "accelerated": true,
+    "accelerated": false,
     "status": "ok"
   },
   {
@@ -38535,16 +38515,6 @@
     "status": "ok"
   },
   {
-    "key": "time.saturatingSub",
-    "signature": "pure noalloc fn(Int, Int) -\u003e Int",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "time.sleep",
     "signature": "fn(Duration) -\u003e Void",
     "has_body": true,
@@ -38587,6 +38557,216 @@
   {
     "key": "time.weekdayName",
     "signature": "pure noalloc fn(Int) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.add",
+    "signature": "pure fn(Duration) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.asMicros",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.asMillis",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.asNanos",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.asSeconds",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.compareTo",
+    "signature": "pure noalloc fn(\u0026Duration) -\u003e Ordering",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.micros",
+    "signature": "pure fn(Int) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.millis",
+    "signature": "pure fn(Int) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.nanos",
+    "signature": "pure noalloc fn(Int) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.seconds",
+    "signature": "pure fn(Int) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Duration.sub",
+    "signature": "pure fn(Duration) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.add",
+    "signature": "pure fn(Duration) -\u003e Instant",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.asNanos",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.compareTo",
+    "signature": "pure noalloc fn(\u0026Instant) -\u003e Ordering",
+    "has_body": true,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.elapsed",
+    "signature": "fn() -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.fromNanos",
+    "signature": "pure noalloc fn(Int) -\u003e Instant",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.now",
+    "signature": "fn() -\u003e Instant",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.since",
+    "signature": "pure noalloc fn(Instant) -\u003e Duration",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.Instant.sub",
+    "signature": "pure fn(Duration) -\u003e Instant",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.monotonicNanos",
+    "signature": "fn() -\u003e Int",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "time/core.saturatingSub",
+    "signature": "pure noalloc fn(Int, Int) -\u003e Int",
     "has_body": true,
     "kind": "",
     "vm": "gap",

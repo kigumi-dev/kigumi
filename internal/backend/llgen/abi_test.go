@@ -79,7 +79,7 @@ func TestOnlyThreadPoolCreatesThreads(t *testing.T) {
 			if strings.HasSuffix(before, "static int ") || insideFn(before, "static int spawn_thread") {
 				continue
 			}
-			if insideFn(before, "static blocking_job* blocking_job_start") && strings.Contains(f.Src, "ex->nworkers > 0) {\n        f->job = blocking_job_start(") {
+			if insideFn(before, "static blocking_job* blocking_job_start") && strings.Contains(f.Src, "ex->driver)) {\n        f->job = blocking_job_start(") {
 				continue
 			}
 			if !insideFn(before, "val rt_thread_pool_new") {
@@ -100,7 +100,7 @@ func TestOnlyThreadPoolCreatesThreads(t *testing.T) {
 	}
 	for _, name := range opdef.StdOpNames {
 		id, _ := opdef.StdOpIdOf(name)
-		if c, has := id.Capability(); has && c == opdef.CapTaskThreads && name != "TASK_THREAD_POOL_EXECUTOR" {
+		if c, has := id.Capability(); has && c == opdef.CapTaskThreads && name != "TASK_THREAD_POOL_EXECUTOR" && name != "EXECUTOR_DRIVER" {
 			t.Errorf("op %s also needs task.threads", name)
 		}
 	}

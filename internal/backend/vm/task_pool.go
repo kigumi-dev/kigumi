@@ -19,12 +19,13 @@ func (m *Machine) worker(e *executor, lane int) {
 	defer m.workerFailed(e)
 	m.sh.sched.Lock()
 	for {
+		m.fireTimers(e)
 		t := e.take(lane)
 		if t == nil {
 			if e.finished() {
 				break
 			}
-			e.cv.Wait()
+			m.idleWait(e, true, -1)
 			continue
 		}
 		// A terminal task needs no body, so taking one never blocks on run.
@@ -104,6 +105,7 @@ func (m *Machine) releaseLater(v *obj) {
 }
 
 func (m *Machine) flushReleases() {
+	m.flushWakes()
 	for len(m.pending) > 0 {
 		p := m.pending
 		m.pending = nil

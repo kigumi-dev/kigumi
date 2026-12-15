@@ -1,0 +1,61 @@
+-- src --
+import alloc from std/alloc
+import ffi from std/ffi
+import task from std/task
+
+type App = {
+    pub mut d task.Driver
+    pub mut ticks Int
+}
+
+async fn blink(name: String) {
+    defer print "${name} cleanup"
+    await task.yieldNow()
+    print "${name} ran"
+}
+
+fn spawnVia(d: &mut task.Driver, name: String) {
+    d.spawn(blink(name))
+}
+
+fn pollVia(d: &task.Driver) -> String {
+    match d.poll() {
+        task.Poll.Ready -> "ready"
+        task.Poll.Stalled(_) -> "stalled"
+        task.Poll.Done -> "done"
+    }
+}
+
+fn make(ex: task.Executor) -> task.Driver {
+    ex.driver(() => {})
+}
+
+let ex = task.currentThreadExecutor()
+let mut app = App { d: make(ex), ticks: 0 }
+spawnVia(&mut app.d, "record")
+print pollVia(&app.d)
+print pollVia(&app.d)
+
+let ex2 = task.currentThreadExecutor()
+let shared = alloc.Shared.new(App { d: ex2.driver(() => {}), ticks: 0 })
+let pin = ffi.Pin.new(shared)
+let p = pin.ptr()
+unsafe {
+    ffi.Pin.with(p, (s: &alloc.Shared[App]) => s.withMut((a: &mut App) => {
+        spawnVia(&mut a.d, "pinned")
+        a.ticks = a.ticks + 1
+        print pollVia(&a.d)
+        print pollVia(&a.d)
+    }))
+}
+print "end"
+-- stdout --
+ready
+record ran
+record cleanup
+done
+ready
+pinned ran
+pinned cleanup
+done
+end

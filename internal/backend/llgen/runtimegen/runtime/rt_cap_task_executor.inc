@@ -1,4 +1,7 @@
 static int task_terminal(kgtask* t) { return t->state >= T_COMPLETED; }
+#ifdef KIGUMI_THREADS
+static void driver_note_wake(kgexec* e);
+#endif
 static void q_push(kgqueue* k, kgtask* t) {
     if (k->head + k->len == k->cap) {
         for (int i = 0; i < k->len; i++) k->q[i] = k->q[k->head + i];
@@ -20,11 +23,12 @@ static kgtask* q_pop(kgqueue* k) {
 // Work stealing never reaches a home-lane queue: a pinned task polls only
 // on the lane that owns it.
 static void exec_push(kgexec* e, kgtask* t) {
-    if (t->queued) return;
+    if (t->queued || t->inert) return;
     t->queued = 1;
     t->state = T_RUNNABLE;
     q_push(t->lane < 0 ? &e->pool : &e->lane[t->lane], t);
 #ifdef KIGUMI_THREADS
+    driver_note_wake(e);
     pthread_cond_broadcast(&e->cv);
 #endif
 }
@@ -33,6 +37,10 @@ static kgtask* exec_take(kgexec* e, int lane) {
     if (!t) t = q_pop(&e->pool);
     if (t) t->queued = 0;
     return t;
+}
+static kgtask* exec_peek(kgexec* e, int lane) {
+    kgqueue* k = &e->lane[lane];
+    return k->len ? k->q[k->head] : NULL;
 }
 static void task_unref(kgtask* t) {
     if (KG_DEC(t->refs) > 1) return;
@@ -56,10 +64,108 @@ static void task_wake(kgtask* t) {
     t->notified = 1;
     if (t->state == T_SUSPENDED) exec_push(t->ex, t);
 }
+// Min-heap on (deadline, seq); each task keeps its slot so a cancelled sleeper leaves in O(log n).
+static int timer_before(const kgtimer* a, const kgtimer* b) { return a->at < b->at || (a->at == b->at && a->seq < b->seq); }
+static void timer_place(kgexec* e, int i, kgtimer v) {
+    e->timers[i] = v;
+    v.t->timer_ix = i;
+}
+static void timer_up(kgexec* e, int i) {
+    kgtimer v = e->timers[i];
+    while (i > 0 && timer_before(&v, &e->timers[(i - 1) / 2])) {
+        timer_place(e, i, e->timers[(i - 1) / 2]);
+        i = (i - 1) / 2;
+    }
+    timer_place(e, i, v);
+}
+static void timer_down(kgexec* e, int i) {
+    kgtimer v = e->timers[i];
+    for (;;) {
+        int c = 2 * i + 1;
+        if (c >= e->ntimers) break;
+        if (c + 1 < e->ntimers && timer_before(&e->timers[c + 1], &e->timers[c])) c++;
+        if (!timer_before(&e->timers[c], &v)) break;
+        timer_place(e, i, e->timers[c]);
+        i = c;
+    }
+    timer_place(e, i, v);
+}
+static void timer_add(kgexec* e, kgtask* t, int64_t at) {
+    if (t->timed) return;
+    if (e->ntimers == e->captimers) {
+        e->captimers = e->captimers ? e->captimers * 2 : 8;
+        e->timers = realloc(e->timers, (size_t)e->captimers * sizeof(kgtimer));
+        if (!e->timers) rt_fatal("out of memory");
+    }
+    t->timed = 1;
+    e->timers[e->ntimers].at = at;
+    e->timers[e->ntimers].seq = e->timer_seq++;
+    e->timers[e->ntimers].t = t;
+    t->timer_ix = e->ntimers;
+    timer_up(e, e->ntimers++);
+}
+static void timer_remove_at(kgexec* e, int i) {
+    e->timers[i].t->timed = 0;
+    kgtimer last = e->timers[--e->ntimers];
+    if (i == e->ntimers) return;
+    timer_place(e, i, last);
+    timer_up(e, i);
+    timer_down(e, last.t->timer_ix);
+}
+static void timer_drop(kgtask* t) {
+    if (t->timed) timer_remove_at(t->ex, t->timer_ix);
+}
+static void timers_fire(kgexec* e) {
+    if (!e->ntimers) return;
+    int64_t now = rt_sys_now_ns();
+    while (e->ntimers && e->timers[0].at <= now) {
+        kgtask* t = e->timers[0].t;
+        timer_remove_at(e, 0);
+        task_wake(t);
+    }
+}
+// The condition uses the monotonic clock where the platform lets it be set.
+static void exec_cv_timedwait(kgexec* e, int64_t rem) {
+#ifdef KIGUMI_THREADS
+#ifdef __APPLE__
+    struct timespec ts = {(time_t)(rem / 1000000000), (long)(rem % 1000000000)};
+    pthread_cond_timedwait_relative_np(&e->cv, &g_sched, &ts);
+#else
+    int64_t at = rt_sys_now_ns() + rem;
+    struct timespec ts = {(time_t)(at / 1000000000), (long)(at % 1000000000)};
+    pthread_cond_timedwait(&e->cv, &g_sched, &ts);
+#endif
+#else
+    (void)e;
+    (void)rem;
+#endif
+}
+// Waits for a timer or, when busy, another thread, but not past until (-1: no limit); 0 when nothing can wake it.
+static int exec_wait(kgexec* e, int busy, int64_t until) {
+    int64_t target = e->ntimers ? e->timers[0].at : -1;
+#ifndef KIGUMI_THREADS
+    busy = 0;
+#endif
+    if (target < 0 && !busy) return 0;
+    if (until >= 0 && (target < 0 || until < target)) target = until;
+    int64_t rem = target < 0 ? 0 : target - rt_sys_now_ns();
+    if (target >= 0 && rem <= 0) return 1;
+#ifdef KIGUMI_THREADS
+    if (target < 0) {
+        pthread_cond_wait(&e->cv, &g_sched);
+        return 1;
+    }
+    exec_cv_timedwait(e, rem);
+#else
+    rt_sys_sleep_ns(rem);
+#endif
+    return 1;
+}
 // A cancelled waiter never consumes its awaited result, so its link goes now:
 // the awaited task's panic then reaches the parent as an unawaited one.
 static void any_unlink_locked(kg_any* a);
 static void task_drop_wait(kgtask* t) {
+    timer_drop(t);
     if (t->awaiting_any) any_unlink_locked(t->awaiting_any);
     kgtask* a = t->awaiting;
     if (!a) return;
@@ -132,6 +238,7 @@ static void task_finish_drain(kgtask* t) {
         t->state = T_SUSPENDED;
         return;
     }
+    timer_drop(t);
     task_inherit_fault(t);
     t->state = t->ending;
     t->draining = 0;
@@ -419,10 +526,11 @@ static void* worker_main(void* p) {
     g_cur_lane = w->lane;
     SCHED_LOCK();
     for (;;) {
+        timers_fire(w->e);
         kgtask* t = exec_take(w->e, w->lane);
         if (!t) {
             if (exec_finished(w->e)) break;
-            pthread_cond_wait(&w->e->cv, &g_sched);
+            exec_wait(w->e, 1, -1);
             continue;
         }
         w->e->running++;
@@ -477,11 +585,18 @@ static kgexec* exec_new(int workers) {
     e->lane = calloc((size_t)e->nlanes, sizeof(kgqueue));
     if (!e->lane) rt_panic("out of memory");
 #ifdef KIGUMI_THREADS
-    pthread_cond_init(&e->cv, NULL);
+    pthread_condattr_t ca;
+    pthread_condattr_init(&ca);
+#ifndef __APPLE__
+    pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
+#endif
+    pthread_cond_init(&e->cv, &ca);
+    pthread_condattr_destroy(&ca);
 #endif
     return e;
 }
 static void exec_free(kgexec* e) {
+    free(e->timers);
 #ifdef KIGUMI_THREADS
     pthread_cond_destroy(&e->cv);
 #endif
@@ -574,9 +689,10 @@ val rt_run_to_completion(val exv, val fut) {
     if (g_cur_task) rt_panic("`Executor.runToCompletion` cannot run inside a task; `await` the future instead");
     kgexec* e = (kgexec*)rt_deref(exv)->u.op.data;
     SCHED_LOCK();
-    if (e->driving) {
+    if (e->driving || e->driver) {
+        int has = e->driver != NULL;
         SCHED_UNLOCK();
-        rt_panic("this executor is already running a task tree");
+        rt_panic(has ? "this executor has a driver, which a host loop polls; `runToCompletion` needs an executor of its own" : "this executor is already running a task tree");
     }
     e->driving = 1;
     kgtask* root = calloc(1, sizeof *root);
@@ -588,14 +704,10 @@ val rt_run_to_completion(val exv, val fut) {
     e->live++;
     exec_push(e, root);
     while (!task_terminal(root)) {
+        timers_fire(e);
         kgtask* t = exec_take(e, 0);
         if (!t) {
-#ifdef KIGUMI_THREADS
-            if (e->running || e->external) {
-                pthread_cond_wait(&e->cv, &g_sched);
-                continue;
-            }
-#endif
+            if (exec_wait(e, e->running || e->external, -1)) continue;
             SCHED_UNLOCK();
             rt_panic("every task on this executor is waiting for something that cannot happen");
         }
@@ -626,14 +738,13 @@ val rt_run_to_completion(val exv, val fut) {
 }
 // Admission is one linearization point: a child joins its parent's kid list
 // and its executor's queue under the same lock.
-static val task_start(kgexec* e, val fut, int mobile) {
+static kgtask* task_admit(kgtask* p, kgexec* e, val fut, int mobile) {
     kgtask* t = calloc(1, sizeof *t);
     if (!t) rt_panic("out of memory");
     t->fut = fut;
     t->ex = e;
     KG_ASTORE(t->refs, 2);
     SCHED_LOCK();
-    kgtask* p = g_cur_task;
     t->parent = p;
     t->tree = p->tree;
     t->pex = p->ex;
@@ -658,7 +769,10 @@ static val task_start(kgexec* e, val fut, int mobile) {
     exec_push(e, t);
     SCHED_UNLOCK();
     sched_flush();
-    return rt_opaque("Task", t);
+    return t;
+}
+static val task_start(kgexec* e, val fut, int mobile) {
+    return rt_opaque("Task", task_admit(g_cur_task, e, fut, mobile));
 }
 static void task_check_open(void) {
     if (g_cur_task->closing) rt_panic("a task cannot spawn a child once its scope is closing; spawn it before the task returns, fails or is cancelled");
@@ -736,14 +850,14 @@ static void task_close_scope(kgtask* t) {
     for (;;) {
         if (!t->open_kids) break;
         kgexec* e = t->ex;
+        timers_fire(e);
         kgtask* d = q_take_desc(&e->lane[g_cur_lane], t, mark);
         if (!d) d = q_take_desc(&e->pool, t, mark);
         if (!d) {
 #ifdef KIGUMI_THREADS
-            if (e->nworkers || e->external) {
-                pthread_cond_wait(&e->cv, &g_sched);
-                continue;
-            }
+            if (exec_wait(e, e->nworkers || e->external, -1)) continue;
+#else
+            if (exec_wait(e, 0, -1)) continue;
 #endif
             g_close_depth--;
             SCHED_UNLOCK();
@@ -789,4 +903,25 @@ val rt_task_yield_now(void) {
     int* st = calloc(1, sizeof *st);
     if (!st) rt_panic("out of memory");
     return rt_opaque("Yield", st);
+}
+// A Sleep future holds a rt_sys_now_ns deadline while its task waits in the timer list.
+static val poll_sleep(int64_t* deadline) {
+    int64_t now = rt_sys_now_ns();
+    if (now < 0) rt_panic("this target has no clock for `task.sleepUntil`");
+    if (!g_cur_task) rt_panic("`task.sleepUntil` needs a running task");
+    SCHED_LOCK();
+    if (now >= *deadline) {
+        timer_drop(g_cur_task);
+        SCHED_UNLOCK();
+        return rt_unit();
+    }
+    timer_add(g_cur_task->ex, g_cur_task, *deadline);
+    SCHED_UNLOCK();
+    return NULL;
+}
+val rt_task_sleep_until(int64_t deadline) {
+    int64_t* p = malloc(sizeof *p);
+    if (!p) rt_panic("out of memory");
+    *p = deadline;
+    return rt_opaque("Sleep", p);
 }

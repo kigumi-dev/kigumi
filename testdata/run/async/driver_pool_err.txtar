@@ -1,0 +1,11 @@
+-- src --
+import task from std/task
+
+let ex = task.threadPoolExecutor(2)
+let d = ex.driver(() => {})
+print "unreachable"
+-- stdout --
+-- stderr --
+panic: a driver needs a `currentThreadExecutor`; the tasks of a pool run on its worker threads, out of the host loop's reach
+-- exit --
+2

@@ -1,0 +1,37 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn nap(name: String, ms: Int) -> Int {
+    await task.sleep(time.Duration.millis(ms))
+    print "${name} woke"
+    ms
+}
+
+async fn forever() {
+    defer print "forever cancelled"
+    await task.sleep(time.Duration.seconds(600))
+}
+
+async fn root() -> Int {
+    let slow = task.spawn(nap("slow", 300))
+    let fast = task.spawn(nap("fast", 30))
+    let never = task.spawn(forever())
+    let f = await fast
+    print "fast done ${f}"
+    never.cancel()
+    let s = await slow
+    s + f
+}
+
+let start = time.now()
+let ex = task.currentThreadExecutor()
+print "total ${ex.runToCompletion(root())}"
+print "waited ${start.elapsed().asMillis() >= 300} ${start.elapsed().asMillis() < 30000}"
+-- stdout --
+fast woke
+fast done 30
+forever cancelled
+slow woke
+total 330
+waited true true

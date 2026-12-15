@@ -17,6 +17,7 @@ func (r *Result) isStdTaskEnt(ent EntityID, names ...string) bool {
 
 func (r *Result) checkAsyncTaskReturn(f FileID, at syntax.NodeID, sig TypeID) {
 	ret := r.Types.Node(sig).Elem
+	r.rejectDriverHolder(f, at, ret, "the result of an async fn")
 	r.rejectTaskHolder(f, at, ret, cTaskHandleReturned, r.TypeString(ret), "the result of an async fn")
 }
 
@@ -38,6 +39,7 @@ func (r *Result) checkTaskEscapeCall(f FileID, n syntax.NodeID, call CallInfo) {
 		return
 	}
 	t := call.Inst[0]
+	r.rejectDriverHolder(f, n, t, "the result of a spawned or root task")
 	r.rejectTaskHolder(f, n, t, cTaskHandleReturned, r.TypeString(t), "the result of a spawned or root task")
 }
 

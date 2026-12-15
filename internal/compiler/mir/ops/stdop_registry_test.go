@@ -112,9 +112,9 @@ func TestRegistryAttributesMatchTheirUses(t *testing.T) {
 	}
 }
 
-// wantCallback is the index of the op's fn argument; the blocking pool's work runs on its own worker, so it has none.
+// wantCallback is the index of the op's fn argument; the blocking pool and the driver keep their closure instead of calling it.
 func wantCallback(op ops.StdOpEntry) int {
-	if op.Name == "BLOCKING_POOL_RUN" || op.Retired {
+	if op.Name == "BLOCKING_POOL_RUN" || op.Name == "EXECUTOR_DRIVER" || op.Retired {
 		return -1
 	}
 	for i, a := range op.Desc.Args {

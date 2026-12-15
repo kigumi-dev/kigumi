@@ -6,7 +6,7 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// timeMonotonicStart anchors time.now(): time.Since keeps using the
+// timeMonotonicStart anchors time/core.monotonicNanos: time.Since keeps using the
 // monotonic reading Go's time.Now carries, immune to wall-clock adjustments.
 var timeMonotonicStart = time.Now()
 
@@ -19,7 +19,7 @@ func (m *Machine) registerTime() {
 		time.Sleep(time.Duration(deref(deref(a[0]).fields[0]).i))
 		return unitObj
 	}
-	h["time.now"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return mkRecord(m.r.Types.Node(m.retType(fn)).Ent, []*obj{mkInt(time.Since(timeMonotonicStart).Nanoseconds(), m.numKind(sem.TyI64))})
+	h["time/core.monotonicNanos"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(monoNanos(), m.numKind(sem.TyI64))
 	}
 }

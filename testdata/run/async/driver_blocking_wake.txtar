@@ -1,0 +1,60 @@
+-- src --
+import sync from std/sync
+import task from std/task
+import time from std/time
+
+async fn decode(pool: task.BlockingPool, out: sync.Mutex[Array[Int]]) {
+    let r = await pool.run(() => {
+        time.sleep(time.Duration.millis(100))
+        42
+    }).unwrap()
+    out.withLock((a: &mut Array[Int]) => {
+        a.push(r)
+    })
+}
+
+let woken = sync.Mutex.new(false)
+let out = sync.Mutex.new(Array.empty[Int]())
+let ex = task.currentThreadExecutor()
+let pool = task.BlockingPool.new(2)
+let d = ex.driver(() => {
+    woken.withLock((w: &mut Bool) => {
+        *w = true
+    })
+})
+d.spawn(decode(pool, out))
+let mut turns = 0
+let mut running = true
+for running {
+    match d.poll() {
+        task.Poll.Done -> {
+            running = false
+        }
+        task.Poll.Ready -> {}
+        task.Poll.Stalled(next) -> {
+            match next {
+                Some(_) -> print "unexpected timer"
+                None -> {}
+            }
+            turns = turns + 1
+            // The fake host wait: it ends only when the hook has run.
+            let start = time.now()
+            let mut hooked = false
+            for !hooked && start.elapsed().asMillis() < 20000 {
+                hooked = woken.withLock((w: &mut Bool) => {
+                    let was = *w
+                    *w = false
+                    was
+                })
+                if !hooked {
+                    time.sleep(time.Duration.millis(1))
+                }
+            }
+            print "woken by the hook ${hooked}"
+        }
+    }
+}
+print "result ${out.withLock((a: &mut Array[Int]) => a.get(0) || 0)} after ${turns} stall"
+-- stdout --
+woken by the hook true
+result 42 after 1 stall

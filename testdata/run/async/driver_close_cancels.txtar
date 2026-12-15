@@ -1,0 +1,45 @@
+-- src --
+import task from std/task
+import time from std/time
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print "drop ${self.id}"
+}
+
+async fn sleeper(id: Int) {
+    let r = Res { id: id }
+    defer print "cleanup ${id}"
+    print "start ${id}"
+    await task.sleep(time.Duration.seconds(600))
+    print "unreachable ${id}"
+}
+
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+d.spawn(sleeper(1))
+d.spawn(sleeper(2))
+let _ = d.poll()
+let before = time.now()
+match d.close() {
+    Ok(_) -> print "closed"
+    Err(e) -> print e.message()
+}
+print "quick ${before.elapsed().asMillis() < 5000}"
+match d.poll() {
+    task.Poll.Done -> print "done after close"
+    _ -> print "unexpected"
+}
+-- stdout --
+start 1
+start 2
+cleanup 1
+drop 1
+cleanup 2
+drop 2
+closed
+quick true
+done after close

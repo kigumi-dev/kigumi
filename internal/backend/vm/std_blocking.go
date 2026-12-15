@@ -24,7 +24,7 @@ func (m *Machine) registerBlocking() {
 		if !reserveBlocking(pool) {
 			return m.blockingCapacityExhausted()
 		}
-		if m.cur != nil && m.cur.ex.workers > 0 {
+		if m.cur != nil && (m.cur.ex.workers > 0 || m.cur.ex.driver != nil) {
 			return m.ok(m.offload(deref(a[0]), retain(deref(a[1]))))
 		}
 		r := m.callValue(a[1], nil)

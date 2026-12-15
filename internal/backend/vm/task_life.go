@@ -140,6 +140,7 @@ func (m *Machine) cancelLocked(t *task) {
 // link now: the awaited task's panic then reaches the parent as an unawaited
 // one. Runs under sched.
 func (m *Machine) dropWait(t *task) {
+	t.ex.dropTimer(t)
 	if t.awaitingAny != nil {
 		t.awaitingAny.unlink()
 	}
@@ -161,6 +162,7 @@ func (m *Machine) wake(t *task) {
 	t.notified = true
 	if t.state == taskSuspended {
 		t.ex.push(t)
+		m.noteWake(t.ex)
 	}
 }
 
@@ -176,6 +178,7 @@ func (m *Machine) finishDrain(t *task) {
 		t.state = taskSuspended
 		return
 	}
+	t.ex.dropTimer(t)
 	m.inheritFault(t)
 	t.state, t.draining = t.ending, false
 	m.notifyScope(t)

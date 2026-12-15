@@ -1,0 +1,85 @@
+-- src --
+import sync from std/sync
+import task from std/task
+import time from std/time
+
+fn note(log: sync.Mutex[Array[String]], line: String) {
+    log.withLock((l: &mut Array[String]) => {
+        l.push(line)
+    })
+}
+
+async fn nap(log: sync.Mutex[Array[String]], name: String, ms: Int) -> Int {
+    await task.sleep(time.Duration.millis(ms))
+    note(log, "${name} woke")
+    ms
+}
+
+async fn napVoid(log: sync.Mutex[Array[String]], name: String, ms: Int) {
+    let _ = await nap(log, name, ms)
+}
+
+async fn parent(log: sync.Mutex[Array[String]]) {
+    let g = task.spawn(nap(log, "grandchild", 200))
+    note(log, "parent waits")
+    let v = await g
+    note(log, "parent got ${v}")
+}
+
+// The host loop: waits for the next deadline like SDL_WaitEventTimeout.
+fn loop(d: &task.Driver, log: sync.Mutex[Array[String]]) -> Int {
+    let mut stalls = 0
+    let mut running = true
+    for running {
+        match d.poll() {
+            task.Poll.Ready -> {}
+            task.Poll.Stalled(next) -> {
+                stalls = stalls + 1
+                match next {
+                    Some(ns) -> {
+                        let wait = ns.since(time.now())
+                        if wait.asNanos() > 0 {
+                            time.sleep(wait)
+                        }
+                    }
+                    None -> {
+                        note(log, "stalled without a timer")
+                        running = false
+                    }
+                }
+            }
+            task.Poll.Done -> {
+                running = false
+            }
+        }
+    }
+    stalls
+}
+
+let log = sync.Mutex.new(Array.empty[String]())
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+d.spawn(napVoid(log, "a", 400))
+d.spawn(napVoid(log, "b", 10))
+d.spawn(parent(log))
+let stalls = loop(&d, log)
+print "stalled ${stalls > 0}"
+log.withLock((l: &mut Array[String]) => {
+    let mut i: usize = 0
+    for i < l.len() {
+        print (l.get(i) || "")
+        i = i + 1
+    }
+})
+match d.close() {
+    Ok(_) -> print "closed"
+    Err(e) -> print e.message()
+}
+-- stdout --
+stalled true
+parent waits
+b woke
+grandchild woke
+parent got 200
+a woke
+closed

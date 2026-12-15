@@ -24,14 +24,14 @@ func (m *Machine) runToCompletion(ex *executor, fut *obj) *obj {
 			m.sh.sched.Unlock()
 			break
 		}
+		m.fireTimers(ex)
 		t := ex.take(0)
 		if t != nil && t.terminal() {
 			m.sh.sched.Unlock()
 			continue
 		}
 		if t == nil {
-			if ex.running > 0 || ex.external > 0 {
-				ex.cv.Wait()
+			if m.idleWait(ex, ex.running > 0 || ex.external > 0, -1) {
 				m.sh.sched.Unlock()
 				continue
 			}
@@ -50,8 +50,12 @@ func (m *Machine) runToCompletion(ex *executor, fut *obj) *obj {
 
 func (m *Machine) admitRoot(ex *executor, fut *obj) *task {
 	m.sh.sched.Lock()
-	if ex.driving {
+	if ex.driving || ex.driver != nil {
+		has := ex.driver != nil
 		m.sh.sched.Unlock()
+		if has {
+			m.abort("this executor has a driver, which a host loop polls; `runToCompletion` needs an executor of its own")
+		}
 		m.abort("this executor is already running a task tree")
 	}
 	ex.driving = true

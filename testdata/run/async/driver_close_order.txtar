@@ -1,0 +1,52 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn blocked(pool: task.BlockingPool) {
+    let r = await pool.run(() => {
+        time.sleep(time.Duration.millis(1500))
+        1
+    }).unwrap()
+    print "unreachable ${r}"
+}
+
+async fn coop() {
+    defer print "coop cleanup"
+    await task.sleep(time.Duration.seconds(600))
+}
+
+fn trial(blockedFirst: Bool) {
+    let ex = task.currentThreadExecutor()
+    let pool = task.BlockingPool.new(1)
+    let d = ex.driver(() => {})
+    if blockedFirst {
+        d.spawn(blocked(pool))
+        d.spawn(coop())
+    } else {
+        d.spawn(coop())
+        d.spawn(blocked(pool))
+    }
+    let _ = d.poll()
+    match d.closeWithin(time.Duration.millis(100)) {
+        Ok(_) -> print "closed"
+        Err(e) -> print e.message()
+    }
+    match d.close() {
+        Ok(_) -> print "closed later"
+        Err(e) -> print e.message()
+    }
+}
+
+print "blocked first"
+trial(true)
+print "coop first"
+trial(false)
+-- stdout --
+blocked first
+coop cleanup
+driver close timed out with 1 task(s) still running
+closed later
+coop first
+coop cleanup
+driver close timed out with 1 task(s) still running
+closed later

@@ -78,7 +78,9 @@ rt_sys_abort
 rt_sys_close
 rt_sys_exit
 rt_sys_fault_cleanup
+rt_sys_now_ns
 rt_sys_seed
+rt_sys_sleep_ns
 rt_sys_stack_force
 rt_sys_stack_guard
 rt_sys_thread_id

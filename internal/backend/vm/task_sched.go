@@ -53,6 +53,12 @@ type task struct {
 
 	// awaitingAny is the task.waitAny Future this one is suspended on; every task of it has this one as waiter.
 	awaitingAny *anyWait
+
+	// inert marks a driver's root, which has no body to poll.
+	timed, inert bool
+	timerIx      int
+	// ranEpoch is the last Driver.poll that ran the task.
+	ranEpoch uint64
 }
 
 type taskQueue struct{ q []*task }
@@ -86,6 +92,10 @@ type executor struct {
 	workers  int
 	// failed carries a worker's panic to the thread driving the executor.
 	failed any
+	// timers waits in deadline order; driver is the Driver admitted here.
+	timers   []timerEntry
+	timerSeq uint64
+	driver   *driver
 }
 
 // A worker with an empty queue may leave only once the handle is dropped and
@@ -103,7 +113,7 @@ func (t *task) terminal() bool {
 
 // push and take run under m.sh.sched; work stealing never reaches a lane queue.
 func (e *executor) push(t *task) {
-	if t.queued {
+	if t.queued || t.inert {
 		return
 	}
 	t.queued, t.state = true, taskRunnable

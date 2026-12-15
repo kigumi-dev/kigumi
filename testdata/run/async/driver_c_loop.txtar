@@ -1,0 +1,111 @@
+-- engines --
+native
+-- src --
+import alloc from std/alloc
+import ffi from std/ffi
+import task from std/task
+import time from std/time
+
+type App = {
+    pub driver task.Driver
+    pub mut ticks Int
+}
+
+async fn blink(name: String, ms: Int) {
+    defer print "${name} cleanup"
+    await task.sleep(time.Duration.millis(ms))
+    print "${name} fired"
+}
+
+async fn never() {
+    defer print "never cleanup"
+    await task.sleep(time.Duration.millis(60000))
+    print "never fired"
+}
+
+export(C) {
+    pub fn kg_tick(ud: *mut u8) -> i32 {
+        unsafe {
+            ffi.Pin.with(ud, (s: &alloc.Shared[App]) => s.withMut((app: &mut App) => {
+                app.ticks = app.ticks + 1
+                match app.driver.poll() {
+                    task.Poll.Ready -> 0
+                    task.Poll.Stalled(_) -> 1
+                    task.Poll.Done -> 2
+                }
+            }))
+        }
+    }
+
+    pub fn kg_next_ms(ud: *mut u8) -> i64 {
+        unsafe {
+            ffi.Pin.with(ud, (s: &alloc.Shared[App]) => s.withMut((app: &mut App) => {
+                match app.driver.poll() {
+                    task.Poll.Stalled(next) -> {
+                        match next {
+                            Some(ns) -> ns.since(time.now()).asMillis()
+                            None -> -1
+                        }
+                    }
+                    _ -> 0
+                }
+            }))
+        }
+    }
+}
+
+extern(C) {
+    fn run_loop(ud: *mut u8)
+}
+
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+d.spawn(blink("a", 30))
+d.spawn(blink("b", 10))
+d.spawn(never())
+let app = alloc.Shared.new(App { driver: d, ticks: 0 })
+let pin = ffi.Pin.new(app)
+unsafe {
+    run_loop(pin.ptr())
+}
+print "loop returned"
+-- mod.kg --
+Module {
+    name: "driverloop"
+    kigumi: "0.1"
+}
+
+Source { c: "loop.c" }
+-- loop.c --
+#include <stdint.h>
+#include <time.h>
+
+
+int32_t kg_tick(void*);
+int64_t kg_next_ms(void*);
+
+static void nap_ms(int64_t ms) {
+    struct timespec ts = {ms / 1000, (ms % 1000) * 1000000};
+    nanosleep(&ts, 0);
+}
+
+/* A tiny event loop: one fake event per turn, a poll after each, and a wait for the next deadline. */
+void run_loop(void* ud) {
+    int turns = 0;
+    for (;;) {
+        int32_t s = kg_tick(ud);
+        turns++;
+        if (s == 0) continue;
+        if (s == 2 || turns > 200) break;
+        int64_t ms = kg_next_ms(ud);
+        if (ms < 0 || ms > 5) ms = 5; else ms += 1;
+        nap_ms(ms);
+    }
+}
+-- stdout --
+b fired
+b cleanup
+a fired
+a cleanup
+loop returned
+never cleanup

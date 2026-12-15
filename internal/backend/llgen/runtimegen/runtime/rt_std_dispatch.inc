@@ -799,8 +799,32 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_TASK_WAIT_ANY)
     case OP_TASK_WAIT_ANY: return rt_task_wait_any(a0);
 #endif
+#if defined(KIGUMI_OP_TASK_SLEEP_UNTIL)
+    case OP_TASK_SLEEP_UNTIL: return rt_task_sleep_until(a0->u.i);
+#endif
+#if defined(KIGUMI_OP_EXECUTOR_DRIVER)
+    case OP_EXECUTOR_DRIVER: return rt_executor_driver(a0, rt_retain(a1));
+#endif
+#if defined(KIGUMI_OP_DRIVER_SPAWN)
+    case OP_DRIVER_SPAWN: rt_driver_spawn(a0, rt_retain(a1)); return rt_unit();
+#endif
+#if defined(KIGUMI_OP_DRIVER_POLL)
+    case OP_DRIVER_POLL: return rt_int(rt_driver_poll(a0), 64);
+#endif
+#if defined(KIGUMI_OP_DRIVER_NEXT_DEADLINE)
+    case OP_DRIVER_NEXT_DEADLINE: return rt_int(rt_driver_next_deadline(a0), 64);
+#endif
+#if defined(KIGUMI_OP_DRIVER_CLOSE)
+    case OP_DRIVER_CLOSE: return rt_int(rt_driver_close(a0, a1->u.i), 64);
+#endif
+#if defined(KIGUMI_OP_DRIVER_WAKER)
+    case OP_DRIVER_WAKER: return rt_driver_waker(a0);
+#endif
+#if defined(KIGUMI_OP_WAKER_WAKE)
+    case OP_WAKER_WAKE: rt_waker_wake(a0); return rt_unit();
+#endif
 #else
-#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW) || defined(KIGUMI_OP_TASK_WAIT_ANY)
+#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW) || defined(KIGUMI_OP_TASK_WAIT_ANY) || defined(KIGUMI_OP_TASK_SLEEP_UNTIL) || defined(KIGUMI_OP_EXECUTOR_DRIVER) || defined(KIGUMI_OP_DRIVER_SPAWN) || defined(KIGUMI_OP_DRIVER_POLL) || defined(KIGUMI_OP_DRIVER_NEXT_DEADLINE) || defined(KIGUMI_OP_DRIVER_CLOSE) || defined(KIGUMI_OP_DRIVER_WAKER) || defined(KIGUMI_OP_WAKER_WAKE)
     case OP_TASK_CURRENT_EXECUTOR:
     case OP_EXECUTOR_RUN_TO_COMPLETION:
     case OP_TASK_SPAWN:
@@ -810,6 +834,14 @@ val rt_std_id(int op, int n, val* a) {
     case OP_TASK_HANDOFF:
     case OP_TASK_YIELD_NOW:
     case OP_TASK_WAIT_ANY:
+    case OP_TASK_SLEEP_UNTIL:
+    case OP_EXECUTOR_DRIVER:
+    case OP_DRIVER_SPAWN:
+    case OP_DRIVER_POLL:
+    case OP_DRIVER_NEXT_DEADLINE:
+    case OP_DRIVER_CLOSE:
+    case OP_DRIVER_WAKER:
+    case OP_WAKER_WAKE:
         rt_panic("this build has no task.executor capability");
         return NULL;
 #endif
@@ -1059,6 +1091,13 @@ val rt_std_id(int op, int n, val* a) {
     case OP_MUTEX_HELD_HERE: return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
 #endif
     // math / misc
+#if defined(KIGUMI_OP_MONOTONIC_NANOS)
+    case OP_MONOTONIC_NANOS: {
+        int64_t ns = rt_sys_now_ns();
+        if (ns < 0) rt_panic("this target has no monotonic clock");
+        return rt_int(ns, 64);
+    }
+#endif
 #ifdef KIGUMI_CAP_HOST_ARGS
 #if defined(KIGUMI_OP_ARGS_LEN)
     case OP_ARGS_LEN: return cap_args_len();

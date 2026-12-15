@@ -1,0 +1,33 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn sleeper() {
+    defer print "sibling cleanup"
+    await task.sleep(time.Duration.seconds(600))
+}
+
+async fn failing() {
+    await task.yieldNow()
+    let none: Int? = None
+    let _ = none.expect("boom")
+}
+
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+d.spawn(sleeper())
+d.spawn(failing())
+let mut n = 0
+for n < 10 {
+    let _ = d.poll()
+    print "polled ${n}"
+    n = n + 1
+}
+print "unreachable"
+-- stdout --
+polled 0
+sibling cleanup
+-- stderr --
+panic: boom
+-- exit --
+2

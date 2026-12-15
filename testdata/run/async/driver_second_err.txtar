@@ -1,0 +1,12 @@
+-- src --
+import task from std/task
+
+let ex = task.currentThreadExecutor()
+let first = ex.driver(() => {})
+let second = ex.driver(() => {})
+print "unreachable"
+-- stdout --
+-- stderr --
+panic: this executor already has a driver; one driver serves a whole host loop, so share it between windows or use another executor
+-- exit --
+2

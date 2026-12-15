@@ -1,8 +1,5 @@
-/// A monotonic clock reading for elapsed time and timeouts: no wall-clock meaning, and an origin that
-/// depends on the backend (process start on the VM, boot on native), so compare readings only with each other.
-pub type Instant = {
-    ns i64
-}
+import core from std/time/core
+pub import {Duration, Instant} from std/time/core
 
 /// A reading from the wall clock: milliseconds since 1970-01-01T00:00:00Z.
 pub type SystemTime = {
@@ -21,7 +18,7 @@ pub pure noalloc fn SystemTime.unixMillis(self) -> i64 {
 
 /// self minus earlier, saturating at the ends of the i64 range.
 pub pure fn SystemTime.since(self, earlier: SystemTime) -> Duration {
-    Duration.millis(saturatingSub(self.ms, earlier.ms))
+    Duration.millis(core.saturatingSub(self.ms, earlier.ms))
 }
 
 // d in whole milliseconds, rounded half away from zero.
@@ -51,44 +48,6 @@ pub pure noalloc fn SystemTime.compareTo(self, other: &SystemTime) -> Ordering {
     if self.ms < other.ms {
         Ordering.Less
     } else if self.ms > other.ms {
-        Ordering.Greater
-    } else {
-        Ordering.Equal
-    }
-}
-
-// Saturates instead of trapping for readings near the ends of the i64 range.
-pure noalloc fn saturatingSub(current: i64, then: i64) -> i64 {
-    let max = 9223372036854775807
-    if then < 0 && current > max + then {
-        return max
-    }
-    if then > 0 && current < -max - 1 + then {
-        return -max - 1
-    }
-    current - then
-}
-
-/// The time between two readings (self minus earlier).
-pub pure noalloc fn Instant.since(self, earlier: Instant) -> Duration {
-    Duration.nanos(saturatingSub(self.ns, earlier.ns))
-}
-
-/// This reading moved forward by d, saturating at the ends of the i64 range.
-pub pure fn Instant.add(self, d: Duration) -> Instant {
-    Instant { ns: self.ns.saturatingAdd(d.asNanos()) }
-}
-
-/// This reading moved back by d, saturating at the ends of the i64 range.
-pub pure fn Instant.sub(self, d: Duration) -> Instant {
-    Instant { ns: self.ns.saturatingSub(d.asNanos()) }
-}
-
-/// Orders two readings by time.
-pub pure noalloc fn Instant.compareTo(self, other: &Instant) -> Ordering {
-    if self.ns < other.ns {
-        Ordering.Less
-    } else if self.ns > other.ns {
         Ordering.Greater
     } else {
         Ordering.Equal

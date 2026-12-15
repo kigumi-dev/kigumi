@@ -66,13 +66,13 @@ func (m *Machine) driveDescendant(t *task, mark uint64) bool {
 		m.sh.sched.Unlock()
 		m.rethrow(f)
 	}
+	m.fireTimers(ex)
 	d := takeDescendant(&ex.lane[m.curLane], t, mark)
 	if d == nil {
 		d = takeDescendant(&ex.pool, t, mark)
 	}
 	if d == nil {
-		if ex.workers > 0 || ex.external > 0 {
-			ex.cv.Wait()
+		if m.idleWait(ex, ex.workers > 0 || ex.external > 0, -1) {
 			m.sh.sched.Unlock()
 			return true
 		}

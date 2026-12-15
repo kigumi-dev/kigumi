@@ -18,6 +18,7 @@ enum { T_CREATED, T_RUNNABLE, T_RUNNING, T_SUSPENDED, T_COMPLETED, T_CANCELLED, 
 typedef struct kgtask kgtask;
 typedef struct kg_any kg_any;
 typedef struct kgexec kgexec;
+typedef struct kgwake kgwake;
 struct kgtask {
     val fut, result;
     kgexec *ex, *pex;
@@ -45,7 +46,16 @@ struct kgtask {
     kgtask* tree;
     KG_AINT active;
     int tail_wait;
+    // inert marks a driver's root, which has no body to poll.
+    int timed, inert, timer_ix;
+    // ran_epoch is the last Driver.poll that ran the task.
+    unsigned long ran_epoch;
 };
+typedef struct kgtimer {
+    int64_t at;
+    uint64_t seq;
+    kgtask* t;
+} kgtimer;
 typedef struct kgqueue {
     kgtask** q;
     int head, len, cap;
@@ -56,6 +66,11 @@ struct kgexec {
     // live counts the tasks admitted here that have not reached a terminal
     // state; dropped says the Executor handle is gone.
     int nlanes, driving, running, external, live;
+    // timers waits in deadline order; driver is the Driver admitted here.
+    kgtimer* timers;
+    int ntimers, captimers;
+    uint64_t timer_seq;
+    struct kgdriver* driver;
 #ifdef KIGUMI_THREADS
     pthread_cond_t cv;
     pthread_t* threads;
@@ -77,6 +92,10 @@ static int exec_finished(kgexec* e) { return e->dropped && !e->live; }
 #ifdef KIGUMI_THREADS
 static KG_TLS val* g_defer;
 static KG_TLS int g_ndefer, g_capdefer, g_flushing;
+// A wake noted under the scheduler lock runs the driver's hook once the lock is gone.
+static KG_TLS kgwake** g_wakes;
+static KG_TLS int g_nwakes, g_capwakes;
+static void driver_wake_flush(void);
 // Releasing under the scheduler lock could run user drop code that spawns
 // or cancels, so a release from a locked section waits for the unlock.
 static void sched_release(val v) {
@@ -99,6 +118,7 @@ static void sched_flush(void) {
         rt_release(v);
     }
     g_ndefer = 0;
+    driver_wake_flush();
     g_flushing = 0;
 }
 #else
@@ -372,6 +392,7 @@ val rt_future_settle(val fut) {
 
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
 #include "rt_cap_task_executor.inc"
+#include "rt_task_driver.inc"
 #endif
 // The scope closes only when the body leaving is the task's own Future.
 val rt_task_close(val fut) {
@@ -390,6 +411,7 @@ static val poll_value(val v) {
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Task")) return poll_task((kgtask*)d->u.op.data);
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Yield")) return poll_yield((int*)d->u.op.data);
+    if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Sleep")) return poll_sleep((int64_t*)d->u.op.data);
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "AnyOf")) return poll_any((kg_any*)d->u.op.data);
 #endif
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
@@ -447,7 +469,9 @@ static void free_opaque(val v) {
     else if (!strcmp(kind, "Task")) {
         task_detach((kgtask*)d);
         sched_flush();
-    } else if (!strcmp(kind, "Yield")) free(d);
+    } else if (!strcmp(kind, "Yield") || !strcmp(kind, "Sleep")) free(d);
+    else if (!strcmp(kind, "Driver")) driver_drop((kgdriver*)d);
+    else if (!strcmp(kind, "Waker")) waker_unref((kgwake*)d);
     else if (!strcmp(kind, "AnyOf")) any_free((kg_any*)d);
     else if (!strcmp(kind, "Executor")) exec_drop((kgexec*)d);
 #endif

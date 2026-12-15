@@ -7,6 +7,12 @@ var (
 	cExportAsync       = defineCode("E1292", "export-async", "`{name}` is exported to C and cannot be `async`: a C caller has no executor to drive the Future; export a synchronous wrapper that runs it to completion")
 )
 
+// A Driver stays inside the task that created it.
+var (
+	cDriverReturned = defineCode("E2333", "driver-returned", "`{type}` holds a `Driver` and cannot leave the task that created it as {where}; close the driver there")
+	cDriverCaptured = defineCode("E2334", "driver-captured", "`{name}` holds a `Driver` and cannot be captured by a closure that may outlive the task that created it; pass the closure to a parameter that does not keep it, or reach the driver through a pinned `Shared`")
+)
+
 // Task handles stay inside the task that spawned them.
 var (
 	cTaskHandleReturned = defineCode("E2203", "task-handle-returned", "`{type}` holds a `Task` handle and cannot leave the task that spawned it as {where}; await the task there and pass on its result")

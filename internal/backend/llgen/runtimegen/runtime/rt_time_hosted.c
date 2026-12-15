@@ -31,6 +31,18 @@ int64_t rt_sys_yield(void) {
     return 20000;
 }
 
+int64_t rt_sys_now_ns(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return -1;
+    return (int64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
+}
+
+void rt_sys_sleep_ns(int64_t ns) {
+    struct timespec req = {(time_t)(ns / 1000000000), (long)(ns % 1000000000)};
+    while (nanosleep(&req, &req) != 0 && errno == EINTR) {
+    }
+}
+
 // Returns 0, or the errno that stopped the call.
 int rt_time_sleep(const struct timespec* req, struct timespec* rem) {
     if (!rt_time_layout_ok()) return EINVAL;

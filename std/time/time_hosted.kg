@@ -18,8 +18,7 @@ fn readClock(clock: i32) -> platform.Timespec {
 
 /// The current monotonic reading.
 pub fn now() -> Instant {
-    let ts = readClock(platform.clockMonotonic())
-    Instant { ns: ts.sec.saturatingMul(1000000000).saturatingAdd(ts.nsec.toInt()) }
+    Instant.now()
 }
 
 /// The current wall-clock time.
@@ -63,11 +62,6 @@ pub fn sleep(d: Duration) {
             }
         }
     }
-}
-
-/// The time elapsed since this reading was taken.
-pub fn Instant.elapsed(self) -> Duration {
-    now().since(self)
 }
 
 /// The time elapsed since this reading was taken; negative when the wall clock moved back.

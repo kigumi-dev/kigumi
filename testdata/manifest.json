@@ -9565,6 +9565,162 @@
       ]
     },
     {
+      "id": "run/driver_blocking_wake",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_blocking_wake.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_c_loop",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_c_loop.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
+      "id": "run/driver_child_panic",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_child_panic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_close_blocking",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_close_blocking.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_close_cancels",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_close_cancels.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_close_order",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_close_order.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_close_timeout",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_close_timeout.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_drop_closes",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_drop_closes.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_host_loop",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_host_loop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_in_task",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_in_task.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_pool_err",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_pool_err.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_second_err",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_second_err.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_stalled_deadline",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_stalled_deadline.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/driver_storage",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/driver_storage.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/drop",
       "kind": "run",
       "group": "ownership",
@@ -18092,6 +18248,17 @@
       ]
     },
     {
+      "id": "run/timer_run_to_completion",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/timer_run_to_completion.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/tls_client_auth",
       "kind": "run",
       "group": "std",
@@ -22039,6 +22206,36 @@
       "group": "ffi",
       "stage": "check",
       "path": "testdata/sem/ffi/dl_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/driver_escape_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/driver_escape_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/driver_hook_send_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/driver_hook_send_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/driver_stored_ok",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/driver_stored_ok.txtar",
       "mode": [
         "check"
       ]

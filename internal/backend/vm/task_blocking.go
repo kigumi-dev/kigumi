@@ -9,6 +9,9 @@ type blockJob struct {
 	// waitEx keeps the awaiting task's executor from being declared stuck while the job runs.
 	waitEx *executor
 	fin    chan struct{}
+	// abandoned: the job outlives a driver close and ends itself; linger is the driver's counter.
+	abandoned bool
+	linger    *wakeHook
 }
 
 func (m *Machine) offload(poolObj, work *obj) *obj {
@@ -29,6 +32,13 @@ func (m *Machine) runBlocking(job *blockJob, work *obj) {
 	m.release(work)
 	m.sh.sched.Lock()
 	job.done, job.result, job.failure = true, result, failure
+	if job.abandoned {
+		job.linger.lingering.Add(-1)
+		m.sh.sched.Unlock()
+		m.wakerWake(job.linger)
+		close(job.fin)
+		return
+	}
 	if ex := job.waitEx; ex != nil {
 		ex.external--
 		ex.cv.Broadcast()
@@ -39,6 +49,7 @@ func (m *Machine) runBlocking(job *blockJob, work *obj) {
 		m.wake(w)
 	}
 	m.sh.sched.Unlock()
+	m.flushWakes()
 	close(job.fin)
 }
 
@@ -69,6 +80,9 @@ func (m *Machine) pollJob(fu *future) (*obj, polled) {
 func (m *Machine) dropJob(fu *future) {
 	job := fu.job
 	fu.job = nil
+	if m.closing && m.abandonJob(job) {
+		return
+	}
 	<-job.fin
 	m.release(job.result)
 	job.result = nil
@@ -83,4 +97,22 @@ func (m *Machine) dropAdmission(fu *future) {
 		m.release(fu.pool)
 		fu.pool = nil
 	}
+}
+
+// abandonJob leaves a running job to finish by itself, still counted by the driver.
+func (m *Machine) abandonJob(job *blockJob) bool {
+	m.sh.sched.Lock()
+	defer m.sh.sched.Unlock()
+	if job.done {
+		return false
+	}
+	d := m.cur.ex.driver
+	job.abandoned, job.linger = true, d.wake
+	d.wake.lingering.Add(1)
+	if ex := job.waitEx; ex != nil {
+		ex.external--
+		job.waitEx = nil
+	}
+	job.waiter = nil
+	return true
 }

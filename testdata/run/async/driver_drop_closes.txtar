@@ -1,0 +1,25 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn sleeper(id: Int) {
+    defer print "cleanup ${id}"
+    print "start ${id}"
+    await task.sleep(time.Duration.seconds(600))
+}
+
+fn scope() {
+    let ex = task.currentThreadExecutor()
+    let d = ex.driver(() => {})
+    d.spawn(sleeper(1))
+    let _ = d.poll()
+    print "leaving the scope"
+}
+
+scope()
+print "after the scope"
+-- stdout --
+start 1
+leaving the scope
+cleanup 1
+after the scope

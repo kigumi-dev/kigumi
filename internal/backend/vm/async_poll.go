@@ -30,6 +30,8 @@ type future struct {
 	yield uint8
 	// anyOf is set on a `task.waitAny` Future.
 	anyOf *anyWait
+	// sleep is set on a `task.sleepUntil` Future.
+	sleep *sleepWait
 }
 
 type coro struct {
@@ -96,6 +98,9 @@ func (m *Machine) pollFuture(fu *future) (*obj, polled) {
 	}
 	if fu.anyOf != nil {
 		return m.pollAny(fu)
+	}
+	if fu.sleep != nil {
+		return m.pollSleep(fu)
 	}
 	if fu.fn == nil && fu.co == nil {
 		return m.takeReady(fu), ready

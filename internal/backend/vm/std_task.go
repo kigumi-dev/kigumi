@@ -68,6 +68,34 @@ func (m *Machine) registerTask() {
 		m.allocHeader()
 		return mkOpaque("Future", &future{anyOf: &anyWait{tasks: retain(deref(a[0]))}})
 	}
+	h["task.sleepFuture"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.allocHeader()
+		return mkOpaque("Future", &future{sleep: &sleepWait{at: deref(a[0]).i}})
+	}
+	h["task.Executor.driver"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return m.newDriver(m.executorOf(a[0]), retain(deref(a[1])))
+	}
+	h["task.Driver.spawn"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.driverSpawn(m.driverOf(a[0]), retain(deref(a[1])))
+		return unitObj
+	}
+	h["task.Driver.pollCode"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(m.driverPoll(m.driverOf(a[0])), m.numKind(m.retType(fn)))
+	}
+	h["task.Driver.nextDeadlineNs"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(m.driverNextDeadline(m.driverOf(a[0])), m.numKind(m.retType(fn)))
+	}
+	h["task.Driver.closeOpen"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(m.driverClose(m.driverOf(a[0]), deref(a[1]).i), m.numKind(m.retType(fn)))
+	}
+	h["task.Driver.waker"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.allocHeader()
+		return mkOpaque("Waker", m.driverOf(a[0]).wake)
+	}
+	h["task.Waker.wake"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.wakerWake(deref(a[0]).opaqueData().(*wakeHook))
+		return unitObj
+	}
 	h["task.cancelRequested"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		return mkBool(m.cur != nil && m.cur.cancelReq.Load())
 	}

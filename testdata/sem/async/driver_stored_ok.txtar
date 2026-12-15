@@ -1,0 +1,46 @@
+-- src --
+import alloc from std/alloc
+import ffi from std/ffi
+import task from std/task
+
+type App = {
+    pub d task.Driver
+    pub mut ticks Int
+}
+
+fn quiet() {}
+
+async fn leaf() {}
+
+fn fromFactory(ex: task.Executor) -> task.Driver {
+    ex.driver(quiet)
+}
+
+fn viaMut(d: &mut task.Driver) {
+    d.spawn(leaf())
+}
+
+fn viaRef(d: &task.Driver) -> Bool {
+    match d.poll() {
+        task.Poll.Done -> true
+        _ -> false
+    }
+}
+
+fn inRecord(ex: task.Executor) -> Bool {
+    let app = App { d: fromFactory(ex), ticks: 0 }
+    app.d.spawn(leaf())
+    viaRef(&app.d)
+}
+
+fn inShared(ex: task.Executor) {
+    let shared = alloc.Shared.new(App { d: ex.driver(quiet), ticks: 0 })
+    let pin = ffi.Pin.new(shared)
+    let p = pin.ptr()
+    unsafe {
+        ffi.Pin.with(p, (s: &alloc.Shared[App]) => s.withMut((a: &mut App) => {
+            a.ticks = a.ticks + 1
+        }))
+    }
+}
+-- expect --

@@ -1,0 +1,29 @@
+-- src --
+import alloc from std/alloc
+import task from std/task
+
+type App = {
+    pub d task.Driver
+}
+
+async fn meddler(app: alloc.Shared[App]) {
+    app.with((a: &App) => {
+        let _ = a.d.poll()
+    })
+}
+
+let ex = task.currentThreadExecutor()
+let app = alloc.Shared.new(App { d: ex.driver(() => {}) })
+let other = app.clone()
+app.with((a: &App) => {
+    a.d.spawn(meddler(other.clone()))
+})
+app.with((a: &App) => {
+    let _ = a.d.poll()
+})
+print "unreachable"
+-- stdout --
+-- stderr --
+panic: a driver is polled by its host loop, not by a task
+-- exit --
+2

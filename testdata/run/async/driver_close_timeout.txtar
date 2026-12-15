@@ -1,0 +1,25 @@
+-- src --
+import task from std/task
+import time from std/time
+
+async fn sleeper(id: Int) {
+    defer print "cleanup ${id}"
+    await task.sleep(time.Duration.seconds(600))
+}
+
+let ex = task.currentThreadExecutor()
+let d = ex.driver(() => {})
+d.spawn(sleeper(1))
+let _ = d.poll()
+match d.closeWithin(time.Duration.nanos(0)) {
+    Ok(_) -> print "closed"
+    Err(e) -> print e.message()
+}
+match d.close() {
+    Ok(_) -> print "closed later"
+    Err(e) -> print e.message()
+}
+-- stdout --
+driver close timed out with 1 task(s) still running
+cleanup 1
+closed later

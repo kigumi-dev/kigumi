@@ -119,6 +119,10 @@ type Machine struct {
 	curLane int
 	// pending holds releases this lane owes once it leaves the scheduler lock.
 	pending []*obj
+	// wakePending is a driver hook owed once the lane leaves the scheduler lock.
+	wakePending *wakeHook
+	// closing is set while a driver's close runs.
+	closing bool
 	// cancelTicks counts instructions for the session's cancellation check;
 	// the shared flag is read every cancelEvery ticks.
 	cancelTicks int

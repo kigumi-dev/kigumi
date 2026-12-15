@@ -27,7 +27,7 @@ func Module(m *driver.Module, opts Options) map[string]string {
 		if p.Std != opts.Std {
 			continue
 		}
-		if text := Package(p, opts); text != "" {
+		if text := renderPackage(p, opts, m.Packages); text != "" {
 			out[path] = text
 		}
 	}
@@ -69,6 +69,11 @@ func Index(pages map[string]string) string {
 
 // Package renders one package; "" when it has nothing to show.
 func Package(p *driver.Package, opts Options) string {
+	return renderPackage(p, opts, nil)
+}
+
+// renderPackage also lists what `pub import {A} from path` re-exports, taken from the named package.
+func renderPackage(p *driver.Package, opts Options, pkgs map[string]*driver.Package) string {
 	var types, ifaces, fns, consts, statics, reexports []entry
 	methods := map[string][]entry{}
 	var owners []string
@@ -97,6 +102,19 @@ func Package(p *driver.Package, opts Options) string {
 					statics = append(statics, e)
 				case e.kind == syntax.ImportDecl:
 					reexports = append(reexports, e)
+				}
+			}
+			for _, e := range reexportedEntries(t, d, pkgs, opts) {
+				switch {
+				case e.kind == syntax.FnDecl && e.recv != "":
+					if _, seen := methods[e.recv]; !seen {
+						owners = append(owners, e.recv)
+					}
+					methods[e.recv] = append(methods[e.recv], e)
+				case e.kind == syntax.FnDecl:
+					fns = append(fns, e)
+				case e.kind == syntax.TypeDecl:
+					types = append(types, e)
 				}
 			}
 		}
@@ -150,4 +168,46 @@ func write(sb *strings.Builder, prefix string, e entry) {
 	if e.doc != "" {
 		sb.WriteString("\n" + e.doc + "\n")
 	}
+}
+
+// reexportedEntries lists what a `pub import {A, B} from path` node re-exports, methods included.
+func reexportedEntries(t *syntax.Tree, d syntax.NodeID, pkgs map[string]*driver.Package, opts Options) []entry {
+	if pkgs == nil || t.Kind(d) != syntax.ImportDecl {
+		return nil
+	}
+	imp := t.View(d).AsImportDecl()
+	if !imp.Vis().Valid() || t.Kind(imp.Binding().ID()) != syntax.List {
+		return nil
+	}
+	target := pkgs[imp.Path().Join("/")]
+	if target == nil {
+		return nil
+	}
+	want := map[string]bool{}
+	for n := range t.List(imp.Binding().ID()).IDs() {
+		if t.Kind(n) == syntax.Ident {
+			want[t.View(n).AsIdent().Name().Text()] = true
+		}
+	}
+	var out []entry
+	for _, tt := range target.Files {
+		if strings.HasSuffix(tt.File.Name, "_test.kg") {
+			continue
+		}
+		for td := range tt.List(tt.Root).IDs() {
+			for _, e := range declEntries(tt, td, opts.All) {
+				if e.scoped && target.Std && !opts.All {
+					continue
+				}
+				owner := e.name
+				if e.recv != "" {
+					owner = e.recv
+				}
+				if e.kind != syntax.ImportDecl && want[owner] {
+					out = append(out, e)
+				}
+			}
+		}
+	}
+	return out
 }

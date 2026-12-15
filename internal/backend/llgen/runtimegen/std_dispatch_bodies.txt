@@ -586,7 +586,23 @@
  return rt_task_yield_now();
 @arm TASK_WAIT_ANY
  return rt_task_wait_any(a0);
-@stub TASK_CURRENT_EXECUTOR EXECUTOR_RUN_TO_COMPLETION TASK_SPAWN TASK_CANCEL TASK_CANCEL_REQUESTED TASK_THREAD_POOL_EXECUTOR TASK_HANDOFF TASK_YIELD_NOW TASK_WAIT_ANY
+@arm TASK_SLEEP_UNTIL
+ return rt_task_sleep_until(a0->u.i);
+@arm EXECUTOR_DRIVER
+ return rt_executor_driver(a0, rt_retain(a1));
+@arm DRIVER_SPAWN
+ rt_driver_spawn(a0, rt_retain(a1)); return rt_unit();
+@arm DRIVER_POLL
+ return rt_int(rt_driver_poll(a0), 64);
+@arm DRIVER_NEXT_DEADLINE
+ return rt_int(rt_driver_next_deadline(a0), 64);
+@arm DRIVER_CLOSE
+ return rt_int(rt_driver_close(a0, a1->u.i), 64);
+@arm DRIVER_WAKER
+ return rt_driver_waker(a0);
+@arm WAKER_WAKE
+ rt_waker_wake(a0); return rt_unit();
+@stub TASK_CURRENT_EXECUTOR EXECUTOR_RUN_TO_COMPLETION TASK_SPAWN TASK_CANCEL TASK_CANCEL_REQUESTED TASK_THREAD_POOL_EXECUTOR TASK_HANDOFF TASK_YIELD_NOW TASK_WAIT_ANY TASK_SLEEP_UNTIL EXECUTOR_DRIVER DRIVER_SPAWN DRIVER_POLL DRIVER_NEXT_DEADLINE DRIVER_CLOSE DRIVER_WAKER WAKER_WAKE
 @endcap
 @op ARENA_CREATE
  {
@@ -795,6 +811,12 @@
 @op MUTEX_HELD_HERE
  return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
 @section math / misc
+@op MONOTONIC_NANOS
+ {
+        int64_t ns = rt_sys_now_ns();
+        if (ns < 0) rt_panic("this target has no monotonic clock");
+        return rt_int(ns, 64);
+    }
 @cap KIGUMI_CAP_HOST_ARGS host.args
 @arm ARGS_LEN
  return cap_args_len();

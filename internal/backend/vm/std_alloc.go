@@ -232,5 +232,7 @@ func (m *Machine) freeOpaqueAt(v *obj, d int) {
 		m.closeExecutor(v.opaqueData().(*executor))
 	case "Task":
 		m.detachTask(v.opaqueData().(*task))
+	case "Driver":
+		m.dropDriver(v.opaqueData().(*driver))
 	}
 }

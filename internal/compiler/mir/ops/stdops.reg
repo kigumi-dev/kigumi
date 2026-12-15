@@ -687,3 +687,29 @@ op 216 U64_MUL_HIGH primitive (int, int) -> int
 isr inert
 direct MulHigh
 key prelude.u64.mulHigh
+op 217 TASK_SLEEP_UNTIL provider (int) -> named
+cap task.executor
+key task.sleepFuture
+op 218 EXECUTOR_DRIVER provider (named, fn) -> named
+cap task.threads
+key task.Executor.driver
+op 219 DRIVER_SPAWN provider (named, named) -> unit
+cap task.executor
+key task.Driver.spawn
+op 220 DRIVER_POLL provider (named) -> int
+cap task.executor
+key task.Driver.pollCode
+op 221 DRIVER_NEXT_DEADLINE provider (named) -> int
+cap task.executor
+key task.Driver.nextDeadlineNs
+op 222 DRIVER_CLOSE provider (named, int) -> int
+cap task.executor
+key task.Driver.closeOpen
+op 223 DRIVER_WAKER provider (named) -> named
+cap task.executor
+key task.Driver.waker
+op 224 WAKER_WAKE provider (named) -> unit
+cap task.executor
+key task.Waker.wake
+op 225 MONOTONIC_NANOS primitive () -> int
+key time/core.monotonicNanos

@@ -71,6 +71,7 @@
     {"path": "std/tee/tdx", "layer": "allocation", "stability": "experimental", "audience": "user", "support": "best-effort", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/test", "layer": "foundation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/text", "layer": "allocation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
+    {"path": "std/time/core", "layer": "foundation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/time", "layer": "platform", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["hosted"], "targets": ["all"]}},
     {"path": "exp/ansi", "layer": "", "stability": "experimental", "audience": "user", "support": "unverified", "visibility": "public", "availability": {"sys": ["hosted"], "targets": ["all"]}},
     {"path": "exp/crypto", "layer": "", "stability": "experimental", "audience": "user", "support": "unverified", "visibility": "public", "availability": {"sys": ["hosted"], "targets": ["all"]}},

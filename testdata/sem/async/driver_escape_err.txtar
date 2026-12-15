@@ -1,0 +1,79 @@
+-- src --
+import task from std/task
+
+type Holder = {
+    pub d task.Driver
+}
+
+fn quiet() {}
+
+async fn leaf() {}
+
+async fn returned() -> task.Driver { //~ ERROR `Driver` holds a `Driver` and cannot leave the task that created it as the result of an async fn
+    task.currentThreadExecutor().driver(quiet)
+}
+
+async fn inRecord() -> Holder { //~ ERROR `Holder` holds a `Driver`
+    Holder { d: task.currentThreadExecutor().driver(quiet) }
+}
+
+async fn inArray() -> Array[task.Driver] { //~ ERROR `Array[Driver]` holds a `Driver`
+    Array.empty()
+}
+
+fn captured() {
+    let d = task.currentThreadExecutor().driver(quiet)
+    let f = () => {
+        d.spawn(leaf()) //~ ERROR `d` holds a `Driver` and cannot be captured by a closure that may outlive the task that created it
+    }
+}
+
+fn capturedHolder() {
+    let h = Holder { d: task.currentThreadExecutor().driver(quiet) }
+    let f = () => h.d.spawn(leaf()) //~ ERROR `h` holds a `Driver`
+}
+
+fn now[F: Fn[fn() -> Void]](f: F) {
+    f()
+}
+
+fn immediate() {
+    let d = task.currentThreadExecutor().driver(quiet)
+    now(() => d.spawn(leaf()))
+}
+-- expect --
+error[E2333]: `Driver` holds a `Driver` and cannot leave the task that created it as the result of an async fn
+  --> main/main.kg:11:24
+   |
+11 | async fn returned() -> task.Driver { //~ ERROR `Driver` holds a `Driver` and cannot leave the task that created it as the result of an async fn
+   |                        ^^^^^^^^^^^
+   = help: close the driver there
+
+error[E2333]: `Holder` holds a `Driver` and cannot leave the task that created it as the result of an async fn
+  --> main/main.kg:15:24
+   |
+15 | async fn inRecord() -> Holder { //~ ERROR `Holder` holds a `Driver`
+   |                        ^^^^^^
+   = help: close the driver there
+
+error[E2333]: `Array[Driver]` holds a `Driver` and cannot leave the task that created it as the result of an async fn
+  --> main/main.kg:19:23
+   |
+19 | async fn inArray() -> Array[task.Driver] { //~ ERROR `Array[Driver]` holds a `Driver`
+   |                       ^^^^^^^^^^^^^^^^^
+   = help: close the driver there
+
+error[E2334]: `d` holds a `Driver` and cannot be captured by a closure that may outlive the task that created it
+  --> main/main.kg:26:9
+   |
+26 |         d.spawn(leaf()) //~ ERROR `d` holds a `Driver` and cannot be captured by a closure that may outlive the task that created it
+   |         ^
+   = help: pass the closure to a parameter that does not keep it, or reach the driver through a pinned `Shared`
+
+error[E2334]: `h` holds a `Driver` and cannot be captured by a closure that may outlive the task that created it
+  --> main/main.kg:32:19
+   |
+32 |     let f = () => h.d.spawn(leaf()) //~ ERROR `h` holds a `Driver`
+   |                   ^
+   = help: pass the closure to a parameter that does not keep it, or reach the driver through a pinned `Shared`
+

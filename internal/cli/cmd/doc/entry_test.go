@@ -28,3 +28,18 @@ func TestDocOfAnEntryFileDescribesTheWholeModule(t *testing.T) {
 		t.Errorf("the package the entry does not import must be documented: %q", out)
 	}
 }
+
+func TestDocOfStdShowsWhatStdTimeReexports(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	code, out, errOut := clitest.Execute(t, "--std", std, "doc", "std")
+	if code != 0 {
+		t.Fatalf("doc std: exit %d, stderr %q", code, errOut)
+	}
+	page := out[strings.Index(out, "# std/time\n"):]
+	page = page[:strings.Index(page, "\n# std/time/core")]
+	for _, want := range []string{"### Instant\n", "#### Duration.millis", "#### Instant.since"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the std/time page lacks %q", want)
+		}
+	}
+}
