@@ -910,21 +910,6 @@ var addedAfterBaseline = map[string]bool{
 	"borrow_wrapper_mut.txtar":                      true,
 	"borrow_wrapper_neighbours.txtar":               true,
 	"borrow_wrapper_accepted.txtar":                 true,
-	"driver_blocking_wake.txtar":                    true,
-	"driver_c_loop.txtar":                           true,
-	"driver_child_panic.txtar":                      true,
-	"driver_close_blocking.txtar":                   true,
-	"driver_close_cancels.txtar":                    true,
-	"driver_close_order.txtar":                      true,
-	"driver_close_timeout.txtar":                    true,
-	"driver_drop_closes.txtar":                      true,
-	"driver_host_loop.txtar":                        true,
-	"driver_in_task.txtar":                          true,
-	"driver_pool_err.txtar":                         true,
-	"driver_second_err.txtar":                       true,
-	"driver_stalled_deadline.txtar":                 true,
-	"driver_storage.txtar":                          true,
-	"timer_run_to_completion.txtar":                 true,
 }
 
 // slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.
