@@ -27,13 +27,13 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1360,
-	"rt_retain":        48122,
-	"rt_release":       155645,
-	"rt_release_outer": 124934,
-	"rt_drop":          122761,
-	"rt_cell_init":     14700,
-	"rt_cell_take":     5555,
+	"fixtures":         1363,
+	"rt_retain":        48130,
+	"rt_release":       155688,
+	"rt_release_outer": 125022,
+	"rt_drop":          122775,
+	"rt_cell_init":     14725,
+	"rt_cell_take":     5561,
 	"rt_setfield_swap": 1673,
 	"rt_setindex_swap": 2104,
 }
@@ -287,6 +287,9 @@ var addedAfterBaseline = map[string]bool{
 	"defer_reserved_paths.txtar":                    true,
 	"defer_second_binding.txtar":                    true,
 	"exclusive_access_accepted.txtar":               true,
+	"array_pop_truncate_clear.txtar":                true,
+	"array_pop_secret_buffers.txtar":                true,
+	"ptr_signed_widths.txtar":                       true,
 	"infer_from_iface_bound_field.txtar":            true,
 	"infer_from_iface_bound_positions.txtar":        true,
 	"infer_from_iface_bound_demand.txtar":           true,

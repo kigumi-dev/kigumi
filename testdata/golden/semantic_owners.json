@@ -600,6 +600,16 @@
     "status": "ok"
   },
   {
+    "key": "array.Array.clear",
+    "signature": "pure fn() -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.Array.clone",
     "signature": "pure fn() -\u003e Array[T]",
     "has_body": true,
@@ -800,6 +810,16 @@
     "status": "ok"
   },
   {
+    "key": "array.Array.pop",
+    "signature": "pure fn() -\u003e T?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.Array.push",
     "signature": "pure fn(T) -\u003e Void",
     "has_body": false,
@@ -866,6 +886,16 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.truncate",
+    "signature": "pure fn(usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -14569,6 +14599,17 @@
     "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
   },
   {
+    "key": "ffi.readI16",
+    "signature": "unsafe fn(*const i16) -\u003e i16",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
     "key": "ffi.readI32",
     "signature": "unsafe fn(*const i32) -\u003e i32",
     "has_body": false,
@@ -14582,6 +14623,17 @@
   {
     "key": "ffi.readI64",
     "signature": "unsafe fn(*const Int) -\u003e Int",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.readI8",
+    "signature": "unsafe fn(*const i8) -\u003e i8",
     "has_body": false,
     "kind": "",
     "vm": "gap",
@@ -14625,6 +14677,17 @@
   {
     "key": "ffi.readU32",
     "signature": "unsafe fn(*const u32) -\u003e u32",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.readU64",
+    "signature": "unsafe fn(*const u64) -\u003e u64",
     "has_body": false,
     "kind": "",
     "vm": "gap",
@@ -14761,6 +14824,17 @@
     "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
   },
   {
+    "key": "ffi.writeI16",
+    "signature": "unsafe fn(*mut i16, i16) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
     "key": "ffi.writeI32",
     "signature": "unsafe fn(*mut i32, i32) -\u003e Void",
     "has_body": false,
@@ -14774,6 +14848,17 @@
   {
     "key": "ffi.writeI64",
     "signature": "unsafe fn(*mut Int, Int) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.writeI8",
+    "signature": "unsafe fn(*mut i8, i8) -\u003e Void",
     "has_body": false,
     "kind": "",
     "vm": "gap",
@@ -14817,6 +14902,17 @@
   {
     "key": "ffi.writeU32",
     "signature": "unsafe fn(*mut u32, u32) -\u003e Void",
+    "has_body": false,
+    "kind": "",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "legacy-gap",
+    "reason": "ffi/dl: native-only; kigumi build diagnoses it on the VM"
+  },
+  {
+    "key": "ffi.writeU64",
+    "signature": "unsafe fn(*mut u64, u64) -\u003e Void",
     "has_body": false,
     "kind": "",
     "vm": "gap",

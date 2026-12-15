@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/universe"
 )
 
 // adoptUniverseIface lets a std stub supply the requirements of a predeclared
@@ -44,9 +45,9 @@ func (r *Result) declareTop(f FileID, d syntax.NodeID, nameTok uint32, kind Enti
 func (r *Result) checkTopName(f FileID, d syntax.NodeID, name string) bool {
 	pkg := r.packageOf(f)
 	switch {
-	case name == "nil":
+	case name == universe.Nil:
 		r.errAt(f, d, cNilName)
-	case name == "panic":
+	case name == universe.Panic:
 		r.errAt(f, d, cPanicDeclared)
 	case r.lookupUniverse(name) != 0 && !r.Packages[pkg].Std:
 		r.errAt(f, d, cPredeclaredRedeclared, name)

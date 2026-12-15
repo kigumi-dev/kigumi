@@ -251,9 +251,12 @@ func (m *Module) addNative(dir string, mf module.ModFile) error {
 		m.Links = append(m.Links, l)
 	}
 	for _, s := range mf.Sources {
-		files, err := m.selectSources(filepath.Join(dir, filepath.FromSlash(s.Path)), s.Asm)
+		files, skipped, err := m.selectSources(filepath.Join(dir, filepath.FromSlash(s.Path)), s.Asm)
 		if err != nil {
 			return fmt.Errorf("%s: Source %q: %w", mf.Name, s.Path, err)
+		}
+		if len(skipped) > 0 {
+			m.SourceWarnings = append(m.SourceWarnings, policy.SourceFilesSkippedViolation(module.DisplayName(mf), s.Path, s.Asm, skipped))
 		}
 		for _, f := range files {
 			if !withinSandbox([]string{dir}, f) {
@@ -273,31 +276,52 @@ func (m *Module) addExtraNative(opts LoadOptions) {
 
 // selectSources expands a Source candidate into its matching files.
 // A directory that fails to list returns an error; an empty one does not.
-func (m *Module) selectSources(path string, asm bool) ([]string, error) {
+// skipped names the files of a directory its extension rule left out.
+func (m *Module) selectSources(path string, asm bool) (files, skipped []string, err error) {
 	st, err := os.Stat(path)
 	if err != nil || !st.IsDir() {
 		if tagged, ok := m.platformFile(filepath.Base(path)); tagged && !ok {
-			return nil, nil
+			return nil, nil, nil
 		}
-		return []string{path}, nil
+		return []string{path}, nil, nil
 	}
 	entries, err := os.ReadDir(path)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	var out []string
 	for _, e := range entries {
 		name := e.Name()
-		ext := filepath.Ext(name)
-		if e.IsDir() || (asm && ext != ".s" && ext != ".S") || (!asm && ext != ".c") {
+		if e.IsDir() {
+			continue
+		}
+		if !sourceExt(filepath.Ext(name), asm) {
+			if otherSourceExt(filepath.Ext(name), asm) {
+				skipped = append(skipped, name)
+			}
 			continue
 		}
 		if tagged, ok := m.platformFile(name); tagged && !ok {
 			continue
 		}
-		out = append(out, filepath.Join(path, name))
+		files = append(files, filepath.Join(path, name))
 	}
-	return out, nil
+	return files, skipped, nil
+}
+
+// otherSourceExt is an extension of a source file the directory's kind does not build, as opposed to a header, a build file or a dotfile.
+func otherSourceExt(ext string, asm bool) bool {
+	switch ext {
+	case ".m", ".mm", ".cpp", ".cc", ".cxx", ".rc", ".asm":
+		return true
+	}
+	return asm && ext == ".c" || !asm && (ext == ".s" || ext == ".S")
+}
+
+func sourceExt(ext string, asm bool) bool {
+	if asm {
+		return ext == ".s" || ext == ".S"
+	}
+	return ext == ".c"
 }
 
 // ImportedModules lists the Requires that the module's own packages

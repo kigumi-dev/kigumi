@@ -1,12 +1,15 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/universe"
+)
 
 var tupleParamNames = []string{"A", "B", "C", "D", "E", "F", "G", "H"}
 
 // declareTupleTypes predeclares Tuple2..Tuple8 as ordinary records so later passes need no tuple-specific case.
 func (r *Result) declareTupleTypes(scope ScopeID) {
-	for n := 2; n <= 8; n++ {
+	for n := universe.TupleMin; n <= universe.TupleMax; n++ {
 		r.Types.tupleEnt[n] = r.declareTupleRecord(scope, n)
 	}
 }
@@ -24,7 +27,7 @@ func (r *Result) declareTupleRecord(scope ScopeID, n int) EntityID {
 }
 
 func tupleName(n int) string {
-	return "Tuple" + itoa(n)
+	return universe.TupleName(n)
 }
 
 func tupleFieldName(i int) string {

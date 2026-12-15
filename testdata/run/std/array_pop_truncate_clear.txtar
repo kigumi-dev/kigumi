@@ -1,0 +1,42 @@
+-- src --
+type Noisy = resource {
+    id Int
+}
+
+fn Noisy.drop(move self) {
+    print "drop ${self.id}"
+}
+
+let mut xs = Array.of[Noisy](Noisy { id: 1 }, Noisy { id: 2 }, Noisy { id: 3 }, Noisy { id: 4 }, Noisy { id: 5 })
+if let Some(last) = xs.pop() {
+    print "popped ${last.id}"
+}
+print "len ${xs.len()}"
+xs.truncate(10)
+print "len after long truncate ${xs.len()}"
+xs.truncate(2)
+print "len after truncate ${xs.len()}"
+xs.clear()
+print "len after clear ${xs.len()}"
+print "pop empty ${xs.pop() is None}"
+xs.clear()
+xs.push(Noisy { id: 9 })
+print "reuse ${xs.len()}"
+
+let mut ns = Array.of[Int](1, 2, 3)
+print "ints ${ns.pop() || 0} ${ns.pop() || 0} ${ns.pop() || 0} ${ns.pop() || 0}"
+-- stdout --
+popped 5
+drop 5
+len 4
+len after long truncate 4
+drop 4
+drop 3
+len after truncate 2
+drop 2
+drop 1
+len after clear 0
+pop empty true
+reuse 1
+ints 3 2 1 0
+drop 9

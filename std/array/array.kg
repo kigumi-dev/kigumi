@@ -158,6 +158,27 @@ pub pure fn Array[T].withMut[R](mut self, index: usize, f: fn(&mut T) -> R) -> R
 /// Moves the element at index out, closing the gap; None when index is out of range.
 pub pure fn Array[T].takeAt(mut self, index: usize) -> T?
 
+/// Removes and returns the last element; None when empty.
+pub pure fn Array[T].pop(mut self) -> T? {
+    let n = self.len()
+    if n == 0 {
+        return None
+    }
+    self.takeAt(n - 1)
+}
+
+/// Drops the elements from len on, last first; nothing happens when the array is not longer than len.
+pub pure fn Array[T].truncate(mut self, len: usize) {
+    for self.len() > len {
+        _ = self.pop()
+    }
+}
+
+/// Drops every element, last first; the capacity stays.
+pub pure fn Array[T].clear(mut self) {
+    self.truncate(0)
+}
+
 /// The first count elements, or all of them when the array is shorter.
 pub pure fn Array[T: Copy].take(self, count: usize) -> Array[T] {
     self.tryTake(count) || panic("out of memory")

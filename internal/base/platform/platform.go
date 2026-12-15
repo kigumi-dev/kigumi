@@ -2,11 +2,13 @@
 // name can select with a suffix: main_linux.kg loads on Linux only,
 // util_arm64.kg on arm64 only, x_linux_arm64.kg on both. `hosted` and
 // `bare` are pseudo names for any OS and for no OS; `long32` and `long64`
-// select by the width of C's `long`. A `_small` file loads in --size-min
+// select by the width of C's `long`, `charsigned` and `charunsigned` by the
+// signedness of plain `char`. A `_small` file loads in --size-min
 // builds only and replaces the other files of its stem there.
 package platform
 
 import (
+	"kigumi/internal/lang/target"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -69,6 +71,25 @@ func File(name, os, arch string) (tagged, matches bool) {
 	if bits, ok := LongTag(name); ok {
 		return true, LongBits(os, arch) == bits
 	}
+	if unsigned, ok := CharTag(name); ok {
+		return true, CharUnsigned(os, arch) == unsigned
+	}
+	return false, false
+}
+
+// CharUnsigned reports plain `char` being unsigned on the target.
+func CharUnsigned(os, arch string) bool { return target.ForArch(os, arch).C.CharUnsigned }
+
+// CharTag reports the signedness a `charsigned` / `charunsigned` file name
+// asks for, with the same caveat about the OS as LongTag.
+func CharTag(name string) (unsigned, ok bool) {
+	base := strings.TrimSuffix(strings.TrimSuffix(name, filepath.Ext(name)), "_test")
+	switch {
+	case strings.HasSuffix(base, "_charsigned"):
+		return false, true
+	case strings.HasSuffix(base, "_charunsigned"):
+		return true, true
+	}
 	return false, false
 }
 
@@ -121,7 +142,7 @@ func Parse(name string) (os, arch string, tagged bool) {
 		return "", last, true
 	case OS[last]:
 		return last, "", true
-	case last == "hosted", last == "bare", last == "long32", last == "long64":
+	case last == "hosted", last == "bare", last == "long32", last == "long64", last == "charsigned", last == "charunsigned":
 		return last, "", true
 	}
 	return "", "", false

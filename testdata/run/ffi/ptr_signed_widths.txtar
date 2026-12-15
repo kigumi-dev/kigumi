@@ -1,0 +1,57 @@
+-- src --
+import ffi from std/ffi
+
+extern(C) {
+    fn buf() -> *mut u8
+    fn get_i8() -> i8
+    fn get_i16() -> i16
+    fn get_u64() -> u64
+    fn set_i8(x: i8)
+    fn set_i16(x: i16)
+    fn set_u64(x: u64)
+}
+
+unsafe {
+    let base = buf()
+    ffi.writeI8(ffi.cast[*mut i8](base), -5)
+    print "i8 ${get_i8()} ${ffi.readI8(ffi.cast[*const i8](base))}"
+    ffi.writeI16(ffi.cast[*mut i16](base), -12345)
+    print "i16 ${get_i16()} ${ffi.readI16(ffi.cast[*const i16](base))}"
+    ffi.writeU64(ffi.cast[*mut u64](base), 18446744073709551615)
+    print "u64 ${get_u64()} ${ffi.readU64(ffi.cast[*const u64](base))}"
+    set_i8(-128)
+    print "after c i8 ${ffi.readI8(ffi.cast[*const i8](base))}"
+    set_i16(-32768)
+    print "after c i16 ${ffi.readI16(ffi.cast[*const i16](base))}"
+    set_u64(9223372036854775808)
+    print "after c u64 ${ffi.readU64(ffi.cast[*const u64](base))}"
+}
+-- mod.kg --
+Module {
+    name: "ptrwidths"
+    kigumi: "0.1"
+}
+
+Source { c: "helper.c" }
+-- helper.c --
+#include <stdint.h>
+#include <string.h>
+
+static _Alignas(8) unsigned char storage[16];
+
+unsigned char *buf(void) { return storage; }
+int8_t get_i8(void) { int8_t v; memcpy(&v, storage, 1); return v; }
+int16_t get_i16(void) { int16_t v; memcpy(&v, storage, 2); return v; }
+uint64_t get_u64(void) { uint64_t v; memcpy(&v, storage, 8); return v; }
+void set_i8(int8_t x) { memcpy(storage, &x, 1); }
+void set_i16(int16_t x) { memcpy(storage, &x, 2); }
+void set_u64(uint64_t x) { memcpy(storage, &x, 8); }
+-- engines --
+native
+-- stdout --
+i8 -5 -5
+i16 -12345 -12345
+u64 18446744073709551615 18446744073709551615
+after c i8 -128
+after c i16 -32768
+after c u64 9223372036854775808

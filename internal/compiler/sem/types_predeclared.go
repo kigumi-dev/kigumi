@@ -1,51 +1,41 @@
 package sem
 
-var primEntities = []struct {
-	name string
-	id   TypeID
-}{
-	{"Void", TyUnit}, {"Never", TyNever}, {"Bool", TyBool}, {"Char", TyChar}, {"String", TyString}, {"Bytes", TyBytes},
-	{"i8", TyI8}, {"i16", TyI16}, {"i32", TyI32}, {"i64", TyI64}, {"i128", TyI128},
-	{"u8", TyU8}, {"u16", TyU16}, {"u32", TyU32}, {"u64", TyU64}, {"u128", TyU128},
-	{"usize", TyUsize}, {"isize", TyIsize}, {"f32", TyF32}, {"f64", TyF64},
-}
+import "kigumi/internal/lang/universe"
 
-var primAliases = []struct {
-	name string
-	id   TypeID
-}{{"Int", TyI64}, {"Float", TyF64}, {"byte", TyU8}}
+var primTypes = map[string]TypeID{
+	"Void": TyUnit, "Never": TyNever, "Bool": TyBool, "Char": TyChar, "String": TyString, "Bytes": TyBytes,
+	"i8": TyI8, "i16": TyI16, "i32": TyI32, "i64": TyI64, "i128": TyI128,
+	"u8": TyU8, "u16": TyU16, "u32": TyU32, "u64": TyU64, "u128": TyU128,
+	"usize": TyUsize, "isize": TyIsize, "f32": TyF32, "f64": TyF64,
+	"Int": TyI64, "Float": TyF64, "byte": TyU8,
+}
 
 func (r *Result) declareUniverse() {
 	u := r.universe
-	for _, p := range primEntities {
-		id := r.newEntity(Entity{Kind: EntType, Name: p.name, Type: p.id, Vis: Visibility{Level: VisPub}})
+	for _, name := range universe.Primitives {
+		id := r.newEntity(Entity{Kind: EntType, Name: name, Type: primTypes[name], Vis: Visibility{Level: VisPub}})
 		r.Entities[id].Detail = r.addTypeDecl(TypeDeclInfo{Form: FormOpaque, Members: map[string]OverloadSetID{}, Ops: map[string]OverloadSetID{}, Size: sizeFinite})
-		r.define(u, p.name, Binding{Ent: id})
-		r.primEntity[p.id] = id
+		r.define(u, name, Binding{Ent: id})
+		r.primEntity[primTypes[name]] = id
 	}
-	for _, a := range primAliases {
-		id := r.newEntity(Entity{Kind: EntAlias, Name: a.name, Type: a.id, Vis: Visibility{Level: VisPub}})
-		r.define(u, a.name, Binding{Ent: id})
+	for _, name := range universe.Aliases {
+		id := r.newEntity(Entity{Kind: EntAlias, Name: name, Type: primTypes[name], Vis: Visibility{Level: VisPub}})
+		r.define(u, name, Binding{Ent: id})
 	}
-	r.Types.optionEnt = r.declareAdt(u, "Option", []string{"T"}, []adtVariant{{"Some", []int{0}}, {"None", nil}})
-	r.Types.resultEnt = r.declareAdt(u, "Result", []string{"T", "E"}, []adtVariant{{"Ok", []int{0}}, {"Err", []int{1}}})
+	r.Types.optionEnt = r.declareEnum(u, universe.Option)
+	r.Types.resultEnt = r.declareEnum(u, universe.Result)
 	r.declareTupleTypes(u)
 	// std stubs adopt Array and Error to supply their docs and members.
-	r.Types.arrayEnt = r.declareGenericType(u, "Array", []string{"T"}, FormOpaque)
-	r.Types.futureEnt = r.declareGenericType(u, "Future", []string{"T"}, FormOpaque)
-	r.Types.errorEnt = r.declareIface(u, "Error", nil)
+	r.Types.arrayEnt = r.declareGenericType(u, universe.Array, []string{"T"}, FormOpaque)
+	r.Types.futureEnt = r.declareGenericType(u, universe.Future, []string{"T"}, FormOpaque)
+	r.Types.errorEnt = r.declareIface(u, universe.Error, nil)
 	r.langItems["Error"] = r.Types.errorEnt
-	r.langItems["Index"] = r.declareIface(u, "Index", []string{"I", "O"})
-	for _, name := range []string{"Copy", "Send", "Sync", "Fn", "FnMut", "FnOnce"} {
+	r.langItems["Index"] = r.declareIface(u, universe.Index, []string{"I", "O"})
+	for _, name := range universe.Constraints {
 		id := r.newEntity(Entity{Kind: EntConstraint, Name: name, Vis: Visibility{Level: VisPub}})
 		r.define(u, name, Binding{Ent: id})
 	}
-	r.declareIntrinsic(u, "panic", 0)
-}
-
-type adtVariant struct {
-	name    string
-	payload []int // indices into the type parameters
+	r.declareIntrinsic(u, universe.Panic, 0)
 }
 
 func (r *Result) declareGenericType(scope ScopeID, name string, params []string, form TypeForm) EntityID {
@@ -62,19 +52,19 @@ func (r *Result) declareGenericType(scope ScopeID, name string, params []string,
 	return id
 }
 
-func (r *Result) declareAdt(scope ScopeID, name string, params []string, variants []adtVariant) EntityID {
-	id := r.declareGenericType(scope, name, params, FormAdt)
+func (r *Result) declareEnum(scope ScopeID, e universe.Enum) EntityID {
+	id := r.declareGenericType(scope, e.Name, e.Params, FormAdt)
 	info := r.typeDecl(id)
-	for i, v := range variants {
-		vid := r.newEntity(Entity{Kind: EntVariant, Name: v.name, Parent: id, Vis: Visibility{Level: VisPub}})
+	for i, v := range e.Variants {
+		vid := r.newEntity(Entity{Kind: EntVariant, Name: v.Name, Parent: id, Vis: Visibility{Level: VisPub}})
 		vi := VariantInfo{Index: i}
-		for _, p := range v.payload {
+		for _, p := range v.Payload {
 			vi.Payload = append(vi.Payload, r.Types.Param(info.Params[p]))
 			vi.Names = append(vi.Names, "")
 		}
 		r.Entities[vid].Detail = r.addVariant(vi)
 		info.Variants = append(info.Variants, vid)
-		r.define(scope, v.name, Binding{Ent: vid})
+		r.define(scope, v.Name, Binding{Ent: vid})
 	}
 	return id
 }

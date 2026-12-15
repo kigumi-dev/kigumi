@@ -101,6 +101,10 @@ func (r *Result) schemaAttr(id EntityID, f FileID, a syntax.NodeID) {
 // derivableAttr marks an interface derivable without a compiler-side
 // package/name table.
 func (r *Result) derivableAttr(id EntityID, f FileID, a syntax.NodeID) {
+	if !r.Packages[r.Entities[id].Pkg].Std {
+		r.errAt(f, a, cDerivableOutsideStd)
+		return
+	}
 	info := r.iface(id)
 	if info.Derivable {
 		r.errAt(f, a, cDerivableDuplicate)

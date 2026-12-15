@@ -67,3 +67,53 @@ int fail(int move);
 		t.Errorf("source keeps a zig-quoted name:\n%s", res.Source)
 	}
 }
+
+func TestPredeclaredNamesAreRenamed(t *testing.T) {
+	full := `pub const Bool = c_int;
+pub const None = @as(c_int, 0);
+pub extern fn pick(arg_flag: Bool) Bool;
+pub const Err = extern struct {
+    v: Bool = @import("std").mem.zeroes(Bool),
+};
+`
+	src, skipped := Generate(full, "", ABI{})
+	for _, want := range []string{
+		"// renamed to avoid Kigumi keywords and predeclared names: Bool -> Bool_, Err -> Err_, None -> None_\n",
+		"pub type Bool_ = alias i32",
+		"pub const None_: i32 = 0",
+		"pub fn pick(arg_flag: Bool_) -> Bool_",
+		"pub type Err_ layout(C) = {",
+		"pub v Bool_",
+	} {
+		if !strings.Contains(src, want) {
+			t.Errorf("generated source lacks %q:\n%s", want, src)
+		}
+	}
+	if len(skipped) != 0 {
+		t.Errorf("unexpected skips: %v", skipped)
+	}
+}
+
+func TestImportPredeclaredNamesFromAHeader(t *testing.T) {
+	zig := zigOrSkip(t)
+	header := writeHeader(t, `
+typedef int Bool;
+#define None 0
+typedef struct Some { Bool v; } Some;
+Bool pick(Bool b, int Int);
+`)
+	res, err := Import(Options{ZigPath: zig, HeaderPath: header, ABI: ABIFor("linux", "amd64"), CacheDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"// renamed to avoid Kigumi keywords and predeclared names: Bool -> Bool_, None -> None_, Some -> Some_\n",
+		"pub const None_: i32 = 0",
+		"pub v Bool_",
+		"pub fn pick(b: Bool_, Int: i32) -> Bool_",
+	} {
+		if !strings.Contains(res.Source, want) {
+			t.Errorf("source missing %q\n--- source ---\n%s", want, res.Source)
+		}
+	}
+}

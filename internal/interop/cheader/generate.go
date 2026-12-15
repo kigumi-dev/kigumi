@@ -181,12 +181,7 @@ func ownChunks(full, baseline string) []string {
 	return chunks
 }
 
-// keywordRenames gives every declaration whose C name is a Kigumi keyword a
-// free Kigumi name (`fn` -> `fn_`, and `match_` in the same header forces
-// `match__`). Header order decides the suffixes, so the result is stable.
-// Types, functions and macro constants all go through it: C allows
-// `mut`/`type`/`fn` as identifiers, but Kigumi's generated package has to
-// parse.
+// keywordRenames suffixes `_` onto every declaration named like a keyword or predeclared name; header order keeps it stable.
 func keywordRenames(chunks []string, taken map[string]bool) map[string]string {
 	renames := map[string]string{}
 	for _, c := range chunks {
@@ -195,7 +190,7 @@ func keywordRenames(chunks []string, taken map[string]bool) map[string]string {
 			continue
 		}
 		name := stripTagPrefix(unquoteIdent(n))
-		if !kigumiKeywords[name] {
+		if !reservedName(name) {
 			continue
 		}
 		if _, done := renames[name]; done {
@@ -209,6 +204,21 @@ func keywordRenames(chunks []string, taken map[string]bool) map[string]string {
 		renames[name] = out
 	}
 	return renames
+}
+
+func renameNote(renames map[string]string) string {
+	if len(renames) == 0 {
+		return ""
+	}
+	names := make([]string, 0, len(renames))
+	for from := range renames {
+		names = append(names, from)
+	}
+	sort.Strings(names)
+	for i, from := range names {
+		names[i] = from + " -> " + renames[from]
+	}
+	return "// renamed to avoid Kigumi keywords and predeclared names: " + strings.Join(names, ", ") + "\n\n"
 }
 
 // emittedName is a declaration's Kigumi name, renamed when its C name is a
@@ -317,7 +327,7 @@ func GenerateWith(full, baseline string, abi ABI, wide map[string]bool) (source 
 		skip = append(skip, fmt.Sprintf("%d struct(s) use bitfields or another feature Kigumi can't lay out; imported as opaque types (fields inaccessible)", n))
 	}
 	sort.Strings(skip)
-	return render(opaques, recs, aliases, fns, consts), dedupe(skip)
+	return renameNote(renames) + render(opaques, recs, aliases, fns, consts), dedupe(skip)
 }
 
 // classifyChunks runs one classification pass over the header's own

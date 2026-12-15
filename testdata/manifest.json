@@ -4416,6 +4416,28 @@
       ]
     },
     {
+      "id": "run/array_pop_secret_buffers",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/array_pop_secret_buffers.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/array_pop_truncate_clear",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/array_pop_truncate_clear.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/async",
       "kind": "run",
       "group": "async",
@@ -15534,6 +15556,19 @@
       "group": "ffi",
       "stage": "run",
       "path": "testdata/run/ffi/ptr_ops.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
+      "id": "run/ptr_signed_widths",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/ptr_signed_widths.txtar",
       "mode": [
         "native"
       ],

@@ -69,6 +69,8 @@ type Module struct {
 	Violations []policy.Violation
 	// UnusedReplaces are development warnings for Replace records that match nothing in the graph.
 	UnusedReplaces []policy.Violation
+	// SourceWarnings are development warnings for Source directories holding files the extension rule skips.
+	SourceWarnings []policy.Violation
 	// depInterrupt are the dependencies' Interrupt records, in the order the dependencies were loaded.
 	depInterrupt []sem.DepInterrupt
 	local        module.Local

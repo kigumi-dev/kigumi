@@ -63,7 +63,7 @@ func runReport(io session.IO, opts options) error {
 	if m.HasParseErrors() {
 		return finish(io, rep)
 	}
-	for _, v := range m.UnusedReplaces {
+	for _, v := range m.LoadWarnings() {
 		rep.Text(fmt.Sprintf("warning[%s]: %s\n", v.ID, v.Subject))
 		rep.AddMachine(nil, []diag.Diagnostic{{Severity: diag.Warning, Code: v.ID, Msg: v.Subject}})
 	}

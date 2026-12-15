@@ -2,6 +2,7 @@ package driver
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -48,4 +49,9 @@ func (m *Module) SelectedKeys() []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+// LoadWarnings are the development warnings loading produced, in the order a command reports them.
+func (m *Module) LoadWarnings() []policy.Violation {
+	return append(slices.Clone(m.UnusedReplaces), m.SourceWarnings...)
 }

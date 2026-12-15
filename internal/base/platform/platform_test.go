@@ -43,7 +43,7 @@ func TestParsePseudoNames(t *testing.T) {
 }
 
 func TestParseAgreesWithFile(t *testing.T) {
-	names := []string{"main.kg", "net_linux.kg", "util_arm64.kg", "x_linux_arm64.kg", "main_hosted.kg", "main_bare.kg", "main_test.kg"}
+	names := []string{"main.kg", "net_linux.kg", "util_arm64.kg", "x_linux_arm64.kg", "main_hosted.kg", "main_bare.kg", "main_test.kg", "c_long32.kg", "c_charsigned.kg", "c_charunsigned.kg"}
 	targets := []struct{ os, arch string }{{"linux", "amd64"}, {"freestanding", "arm64"}, {"darwin", "arm64"}}
 	for _, name := range names {
 		_, _, tagged := platform.Parse(name)

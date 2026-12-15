@@ -4,6 +4,24 @@ pub type c_int = alias i32
 /// C `unsigned int`.
 pub type c_uint = alias u32
 
+/// C `signed char`.
+pub type c_schar = alias i8
+
+/// C `unsigned char`.
+pub type c_uchar = alias u8
+
+/// C `short`.
+pub type c_short = alias i16
+
+/// C `unsigned short`.
+pub type c_ushort = alias u16
+
+/// C `long long`.
+pub type c_longlong = alias i64
+
+/// C `unsigned long long`.
+pub type c_ulonglong = alias u64
+
 /// C `size_t`.
 pub type c_size = alias usize
 
@@ -55,6 +73,12 @@ pub unsafe fn stringLossy(p: *const u8) -> String
 pub unsafe fn readU8(p: *const u8) -> u8
 
 /// Reads the value at p.
+pub unsafe fn readI8(p: *const i8) -> i8
+
+/// Reads the value at p.
+pub unsafe fn readI16(p: *const i16) -> i16
+
+/// Reads the value at p.
 pub unsafe fn readU16(p: *const u16) -> u16
 
 /// Reads the value at p.
@@ -70,10 +94,19 @@ pub unsafe fn readI32(p: *const i32) -> i32
 pub unsafe fn readI64(p: *const i64) -> i64
 
 /// Reads the value at p.
+pub unsafe fn readU64(p: *const u64) -> u64
+
+/// Reads the value at p.
 pub unsafe fn readF64(p: *const f64) -> f64
 
 /// Stores value at p.
 pub unsafe fn writeU8(p: *mut u8, value: u8)
+
+/// Stores value at p.
+pub unsafe fn writeI8(p: *mut i8, value: i8)
+
+/// Stores value at p.
+pub unsafe fn writeI16(p: *mut i16, value: i16)
 
 /// Stores value at p.
 pub unsafe fn writeU16(p: *mut u16, value: u16)
@@ -89,6 +122,9 @@ pub unsafe fn writeI32(p: *mut i32, value: i32)
 
 /// Stores value at p.
 pub unsafe fn writeI64(p: *mut i64, value: i64)
+
+/// Stores value at p.
+pub unsafe fn writeU64(p: *mut u64, value: u64)
 
 /// Stores value at p.
 pub unsafe fn writeF64(p: *mut f64, value: f64)

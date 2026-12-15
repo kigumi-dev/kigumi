@@ -15,9 +15,8 @@ type BadArg = {
     tag String
 }
 
-@derivable
-@derivable //~ ERROR duplicate `@derivable` attribute
-pub interface TwiceDerivable {
+@derivable //~ ERROR `@derivable` is reserved for std interfaces
+pub interface UserDerivable {
     pure fn equals(self, other: &Self) -> Bool
 }
 
@@ -55,9 +54,10 @@ error[E1352]: `@schema` takes up to three literal arguments (repeatable: Bool, o
 12 | @schema(1) //~ ERROR `@schema` takes up to three literal arguments
    | ^^^^^^^^^
 
-error[E1353]: duplicate `@derivable` attribute
-  --> main/main.kg:18:1
+error[E1354]: `@derivable` is reserved for std interfaces
+  --> main/main.kg:17:1
    |
-18 | @derivable //~ ERROR duplicate `@derivable` attribute
+17 | @derivable //~ ERROR `@derivable` is reserved for std interfaces
    | ^^^^^^^^^^
+   = help: implement the methods or ask for a derive rule
 

@@ -2,6 +2,7 @@ package policy
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 )
 
@@ -20,6 +21,28 @@ func UnusedLocalReplaceViolation(name, hint, provenance string) Violation {
 	return Violation{
 		ID:      "local-replace-unused",
 		Subject: fmt.Sprintf("Replace %s (%s) names a module nothing in the dependency graph requires%s", name, provenance, hint),
+	}
+}
+
+// SourceFilesSkippedViolation reports the files a Source directory's extension rule leaves out, with the extensions that explain why.
+func SourceFilesSkippedViolation(module, dir string, asm bool, skipped []string) Violation {
+	kind, want := "c", ".c"
+	if asm {
+		kind, want = "asm", ".s / .S"
+	}
+	seen := map[string]bool{}
+	var exts []string
+	for _, name := range skipped {
+		ext := filepath.Ext(name)
+		if !seen[ext] {
+			seen[ext] = true
+			exts = append(exts, ext)
+		}
+	}
+	return Violation{
+		ID: "source-files-skipped",
+		Subject: fmt.Sprintf("Source { %s: %q } in %s builds only %s files and skips %s (extensions %s); name them directly, or use the Source kind that matches them",
+			kind, dir, module, want, strings.Join(skipped, ", "), strings.Join(exts, ", ")),
 	}
 }
 

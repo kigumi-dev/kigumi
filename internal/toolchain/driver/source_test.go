@@ -42,3 +42,38 @@ func TestSourceCandidates(t *testing.T) {
 		t.Fatalf("sources for x86_64-linux: %s", strings.Join(got, " "))
 	}
 }
+
+// A Source directory names the files its extension rule leaves out; the selection itself stays the same.
+func TestSourceDirectoryWarnsAboutSkippedFiles(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native\" }\nSource { asm: \"boot\" }\nSource { c: \"clean\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"x\"\n"), 0o644)
+	for _, f := range []string{"native/a.c", "native/a.h", "native/a.hpp", "native/a.inc", "native/b.cpp", "native/boot.s", "native/NOTES", "native/Makefile", "native/.DS_Store", "native/.hidden", "boot/start.S", "boot/x.c", "clean/ok.c", "clean/ok.h"} {
+		os.MkdirAll(filepath.Join(root, filepath.Dir(f)), 0o755)
+		os.WriteFile(filepath.Join(root, f), nil, 0o644)
+	}
+	target, _ := buildconfig.ParseTarget(testCompiler(), "x86_64-linux", "")
+	std, _ := filepath.Abs("../../../std")
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Sources) != 3 {
+		t.Errorf("selection changed: %v", m.Sources)
+	}
+	var got []string
+	for _, v := range m.LoadWarnings() {
+		if v.ID != "source-files-skipped" {
+			t.Errorf("unexpected warning %s", v.ID)
+		}
+		got = append(got, v.Subject)
+	}
+	want := []string{
+		`Source { c: "native" } in native builds only .c files and skips b.cpp, boot.s (extensions .cpp, .s); name them directly, or use the Source kind that matches them`,
+		`Source { asm: "boot" } in native builds only .s / .S files and skips x.c (extensions .c); name them directly, or use the Source kind that matches them`,
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("warnings:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+}

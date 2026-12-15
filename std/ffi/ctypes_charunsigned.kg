@@ -1,0 +1,2 @@
+/// C plain `char` on a target where it is unsigned (Arm and RISC-V outside Windows, UEFI and Apple's arm64).
+pub type c_char = alias u8
