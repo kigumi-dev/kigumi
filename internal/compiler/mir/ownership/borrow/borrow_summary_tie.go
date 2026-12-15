@@ -64,6 +64,12 @@ func (c *borrowCheck) heldAsync(a midir.LocalID) bool {
 	return c.heldAsyncType(c.f.Locals[a].Type)
 }
 
+// heldAsyncBeyondParams is heldAsync without the layout a type parameter hides.
+func (c *borrowCheck) heldAsyncBeyondParams(a midir.LocalID) bool {
+	t := c.f.Locals[a].Type
+	return c.hidesBeyondParams(t) || c.mutHolder(t)
+}
+
 func (c *borrowCheck) heldAsyncType(t sem.TypeID) bool {
 	return c.hidesLayout(t) || c.mutHolder(t) && c.valueHolds(t, func(u sem.TypeID) bool {
 		elem, mut := c.p.R.MutRefElem(u)

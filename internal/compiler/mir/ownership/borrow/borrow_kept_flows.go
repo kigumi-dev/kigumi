@@ -77,11 +77,14 @@ func (c *borrowCheck) byValueParam(info *sem.FnInfo, q sem.EntityID) bool {
 	return c.p.R.Types.Kind(c.p.R.Entity(q).Type) != sem.KRef
 }
 
+// opaqueKeptFlows lets an unknown callee keep each other argument in a `&mut` or holder argument. What a type parameter
+// can keep is judged where its type argument is known (E2345), so a holder only it hides takes no reference here.
 func (c *borrowCheck) opaqueKeptFlows(args []midir.LocalID) []storeFlow {
 	var out []storeFlow
 	for t, ta := range args {
 		var targets []storeFlow
-		switch _, mut := c.p.R.MutRefElem(c.f.Locals[ta].Type); {
+		_, mut := c.p.R.MutRefElem(c.f.Locals[ta].Type)
+		switch {
 		case mut:
 			targets = c.keptMutTargets(ta)
 		case c.heldAsync(ta):
@@ -89,10 +92,14 @@ func (c *borrowCheck) opaqueKeptFlows(args []midir.LocalID) []storeFlow {
 		}
 		for _, fl := range targets {
 			fl.opaque = true
+			typed := !mut && !c.heldAsyncBeyondParams(ta)
 			for k, a := range args {
 				switch {
 				case k == t:
 				case c.p.R.Types.Kind(c.f.Locals[a].Type) == sem.KRef:
+					if typed {
+						continue
+					}
 					fl.values = append(fl.values, flowArg{arg: a, tie: tieRef})
 				default:
 					fl.values = append(fl.values, flowArg{arg: a, tie: tieValue})

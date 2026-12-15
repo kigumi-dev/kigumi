@@ -1,0 +1,281 @@
+-- module --
+mir: planned
+-- src --
+import {Shared} from std/alloc
+
+type Hold['a] = { pub r &'a mut Array[Future[usize]] }
+type View['a] = { pub s &'a String }
+
+async fn rd(a: &Array[String]) -> usize { a.len() }
+async fn mut1(a: &mut Array[String]) -> usize { a.push("x")
+  a.len() }
+
+fn pushRd['a](h: Hold['a], x: &Array[String]) { h.r.push(rd(x)) }
+fn pushB['a](h: Hold['a], x: &mut Int) { }
+fn outH['a](f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], h: Hold['a]) { h.r.push(f(c)) }
+fn viewOnly['a](v: View['a], x: &Array[String]) { }
+
+fn foldVoid[A](init: A, step: fn(A, &Array[String]) -> Void) {
+    let first = Array.of("p", "q")
+    step(init, &first)
+}
+
+fn foldMut[A](init: A, step: fn(A, &mut Int) -> Void) -> Int {
+    let mut n = 7
+    step(init, &mut n)
+    n
+}
+
+fn midFn[H](w: fn(fn(&mut Array[String]) -> Future[usize], &mut Array[String], H) -> Void, h: H) -> usize {
+    let mut c = Array.of("a")
+    w(mut1, &mut c, h)
+    c.len()
+}
+
+fn chain[B](b: B, step: fn(B, &Array[String]) -> Void) {
+    foldVoid(b, step)
+}
+
+fn thenPush[A](x: A, buf: &mut Array[Int], g: fn(A, &mut Array[Int]) -> Void) {
+    g(x, buf)
+    buf.push(2)
+}
+
+fn popH['a](h: Hold['a], a: &mut Array[Int]) { }
+
+fn twice[T](x: T, buf: &mut Array[Int], g: fn(T, &mut Array[Int]) -> T) -> T {
+    let y = g(x, buf)
+    g(y, buf)
+}
+
+fn handBack[M](f: fn(&mut Array[Int], M) -> M, mut buf: Array[Int], msg: M) -> M {
+    f(&mut buf, msg)
+}
+
+fn keepH['a](h: Hold['a], a: &mut Array[Int]) -> Hold['a] { h }
+fn keepV['a](v: View['a], a: &mut Array[Int]) -> View['a] { v }
+fn swapH['a](a: &mut Array[Int], h: Hold['a]) -> Hold['a] { h }
+
+fn okInt() {
+    foldVoid(1, (n: Int, a: &Array[String]) => { })
+    let m = foldMut("s", (s: String, n: &mut Int) => { })
+    chain(2, (n: Int, a: &Array[String]) => { })
+    let mut b = Array.of(1)
+    thenPush(3, &mut b, (n: Int, a: &mut Array[Int]) => { a.push(n) })
+    let t = twice(5, &mut b, (n: Int, a: &mut Array[Int]) => n + 1)
+    let h = handBack((a: &mut Array[Int], n: Int) => n, Array.of(1), 4)
+}
+
+fn okView() {
+    let name = "n"
+    let v = View { s: &name }
+    foldVoid(v, viewOnly)
+}
+
+fn badHold() {
+    let mut fs = Array.empty[Future[usize]]()
+    foldVoid(Hold { r: &mut fs }, pushRd) //~ ERROR type parameter `A` of `foldVoid` cannot be `Hold['a]`
+    let mut gs = Array.empty[Future[usize]]()
+    chain(Hold { r: &mut gs }, pushRd) //~ ERROR type parameter `B` of `chain` cannot be `Hold['a]`
+    let mut hs = Array.empty[Future[usize]]()
+    let n = foldMut(Hold { r: &mut hs }, pushB) //~ ERROR type parameter `A` of `foldMut` cannot be `Hold['a]`
+    let mut ks = Array.empty[Future[usize]]()
+    let mut b = Array.of(1)
+    thenPush(Hold { r: &mut ks }, &mut b, popH)
+}
+
+fn badResult() {
+    let mut fs = Array.empty[Future[usize]]()
+    let mut b = Array.of(1)
+    let t = twice(Hold { r: &mut fs }, &mut b, keepH) //~ ERROR type parameter `T` of `twice` names the result of a callback
+    let h = handBack(swapH, Array.of(1), Hold { r: &mut fs }) //~ ERROR type parameter `M` of `handBack` names the result of a callback //~ ERROR type parameter `M` of `handBack` cannot be
+}
+
+fn badMid() {
+    let mut a = Array.empty[Future[usize]]()
+    let n = midFn(outH, Hold { r: &mut a }) //~ ERROR type parameter `H` of `midFn` cannot be `Hold['a]`
+}
+
+type Acc['a] = { pub out &'a mut Array[Int] }
+type Msg = | Inc | Later(Future[usize])
+type Counter = { pub mut n Int }
+type App[Mo, M] = { pub update fn(&mut Mo, M) -> Void }
+interface Sink {
+    fn accept(self, f: Future[usize])
+}
+type Cell1 = { pub sh Shared[Option[Future[usize]]] }
+
+fn Cell1.accept(self, f: Future[usize]) { self.sh.set(Some(f)) }
+
+fn outS(f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], h: Sink) {
+    h.accept(f(c))
+}
+
+fn outF[F: FnMut[fn(Future[usize]) -> Void]](f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], mut h: F) {
+    h(f(c))
+}
+
+fn runApp[Mo, M](app: App[Mo, M], mut model: Mo, msgs: Array[M]) -> Mo {
+    for m in move msgs {
+        (app.update)(&mut model, m)
+    }
+    model
+}
+
+interface Src {
+    fn cell(self) -> Shared[Option[Future[usize]]]
+}
+interface Tag {
+    fn id(self) -> Int
+}
+type C1 = { pub sh Shared[Option[Future[usize]]] }
+type Num = { pub n Int }
+
+fn C1.cell(self) -> Shared[Option[Future[usize]]] { self.sh.clone() }
+fn Num.id(self) -> Int { self.n }
+
+fn outQ(f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], h: Src) {
+    h.cell().set(Some(f(c)))
+}
+
+fn okInert() {
+    let t: Tag = Num { n: 1 }
+    foldVoid(t, (x: Tag, a: &Array[String]) => { })
+}
+
+fn badSrc() {
+    let sh: Shared[Option[Future[usize]]] = Shared.new(None)
+    let k: Src = C1 { sh: sh.clone() }
+    let n = midFn(outQ, k) //~ ERROR type parameter `H` of `midFn` cannot be `Src`
+}
+
+fn okFuture() {
+    foldVoid(rd(&Array.of("z")), (f: Future[usize], a: &Array[String]) => { })
+    let mut sink = Array.empty[Int]()
+    let r = Array.of(1, 2).fold(Acc { out: &mut sink }, (a: Acc['a], x: &Int) => a)
+    let app = App { update: (m: &mut Counter, x: Msg) => { m.n = m.n + 1 } }
+    let c = runApp(app, Counter { n: 0 }, Array.of(Msg.Inc, Msg.Later(rd(&Array.of("q")))))
+}
+
+fn badClosure() {
+    let sh: Shared[Option[Future[usize]]] = Shared.new(None)
+    let sh2 = sh.clone()
+    let n = midFn(outF, (f: Future[usize]) => { sh2.set(Some(f)) }) //~ ERROR type parameter `H` of `midFn` cannot be
+}
+
+fn badIface() {
+    let sh: Shared[Option[Future[usize]]] = Shared.new(None)
+    let k: Sink = Cell1 { sh: sh.clone() }
+    let n = midFn(outS, k) //~ ERROR type parameter `H` of `midFn` cannot be `Sink`
+}
+-- expect --
+error[E2345]: type parameter `A` of `foldVoid` cannot be `Hold['a]`: the body hands a reference to a function value next to a `A` argument, and `Hold['a]` can keep it in a `&mut` place or a pending Future that outlives the referent
+  --> main.kg:74:5
+   |
+74 |     foldVoid(Hold { r: &mut fs }, pushRd) //~ ERROR type parameter `A` of `foldVoid` cannot be `Hold['a]`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+  --> main.kg:17:5
+   |
+17 |     step(init, &first)
+   |     ^^^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `B` of `chain` cannot be `Hold['a]`: the body hands a reference to a function value next to a `B` argument, and `Hold['a]` can keep it in a `&mut` place or a pending Future that outlives the referent
+  --> main.kg:76:5
+   |
+76 |     chain(Hold { r: &mut gs }, pushRd) //~ ERROR type parameter `B` of `chain` cannot be `Hold['a]`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+  --> main.kg:17:5
+   |
+17 |     step(init, &first)
+   |     ^^^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `A` of `foldMut` cannot be `Hold['a]`: the body hands a reference to a function value next to a `A` argument, and `Hold['a]` can keep it in a `&mut` place or a pending Future that outlives the referent
+  --> main.kg:78:13
+   |
+78 |     let n = foldMut(Hold { r: &mut hs }, pushB) //~ ERROR type parameter `A` of `foldMut` cannot be `Hold['a]`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+  --> main.kg:22:5
+   |
+22 |     step(init, &mut n)
+   |     ^^^^^^^^^^^^^^^^^
+
+error[E2329]: type parameter `T` of `twice` names the result of a callback taking a reference, and `Hold['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main.kg:87:13
+   |
+87 |     let t = twice(Hold { r: &mut fs }, &mut b, keepH) //~ ERROR type parameter `T` of `twice` names the result of a callback
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2329]: type parameter `M` of `handBack` names the result of a callback taking a reference, and `Hold['a]` keeps a borrow a callback signature cannot relate to that reference
+  --> main.kg:88:13
+   |
+88 |     let h = handBack(swapH, Array.of(1), Hold { r: &mut fs }) //~ ERROR type parameter `M` of `handBack` names the result of a callback //~ ERROR type parameter `M` of `handBack` cannot be
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`
+
+error[E2345]: type parameter `M` of `handBack` cannot be `Hold['a]`: the body hands a reference to a function value next to a `M` argument, and `Hold['a]` can keep it in a `&mut` place or a pending Future that outlives the referent
+  --> main.kg:88:13
+   |
+88 |     let h = handBack(swapH, Array.of(1), Hold { r: &mut fs }) //~ ERROR type parameter `M` of `handBack` names the result of a callback //~ ERROR type parameter `M` of `handBack` cannot be
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+  --> main.kg:49:5
+   |
+49 |     f(&mut buf, msg)
+   |     ^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `H` of `midFn` cannot be `Hold['a]`: the body hands a reference to a function value next to a `H` argument, and `Hold['a]` can keep it in a `&mut` place or a pending Future that outlives the referent
+  --> main.kg:93:13
+   |
+93 |     let n = midFn(outH, Hold { r: &mut a }) //~ ERROR type parameter `H` of `midFn` cannot be `Hold['a]`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+  --> main.kg:28:5
+   |
+28 |     w(mut1, &mut c, h)
+   |     ^^^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `H` of `midFn` cannot be `Src`: the body hands a reference to a function value next to a `H` argument, and `Src` can keep it in a `&mut` place or a pending Future that outlives the referent
+   --> main.kg:146:13
+    |
+146 |     let n = midFn(outQ, k) //~ ERROR type parameter `H` of `midFn` cannot be `Src`
+    |             ^^^^^^^^^^^^^
+    = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+   --> main.kg:28:5
+    |
+ 28 |     w(mut1, &mut c, h)
+    |     ^^^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `H` of `midFn` cannot be `closure fn(Future[usize]) -> Void`: the body hands a reference to a function value next to a `H` argument, and `closure fn(Future[usize]) -> Void` can keep it in a `&mut` place or a pending Future that outlives the referent
+   --> main.kg:160:13
+    |
+160 |     let n = midFn(outF, (f: Future[usize]) => { sh2.set(Some(f)) }) //~ ERROR type parameter `H` of `midFn` cannot be
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+   --> main.kg:28:5
+    |
+ 28 |     w(mut1, &mut c, h)
+    |     ^^^^^^^^^^^^^^^^^
+
+error[E2345]: type parameter `H` of `midFn` cannot be `Sink`: the body hands a reference to a function value next to a `H` argument, and `Sink` can keep it in a `&mut` place or a pending Future that outlives the referent
+   --> main.kg:166:13
+    |
+166 |     let n = midFn(outS, k) //~ ERROR type parameter `H` of `midFn` cannot be `Sink`
+    |             ^^^^^^^^^^^^^
+    = help: use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference
+note: the reference is handed to this call
+   --> main.kg:28:5
+    |
+ 28 |     w(mut1, &mut c, h)
+    |     ^^^^^^^^^^^^^^^^^
+

@@ -1,0 +1,92 @@
+-- src --
+import task from std/task
+
+type Acc['a] = { pub out &'a mut Array[Int] }
+type Msg = | Inc | Later(Future[usize])
+type Counter = { pub mut n Int }
+type App[Mo, M] = { pub update fn(&mut Mo, M) -> Void }
+
+async fn one() -> usize { 1 }
+
+fn runApp[Mo, M](app: App[Mo, M], mut model: Mo, msgs: Array[M]) -> Mo {
+    for m in move msgs {
+        (app.update)(&mut model, m)
+    }
+    model
+}
+
+type View['a] = { pub s &'a String }
+
+fn viewOnly['a](v: View['a], x: &Array[String]) -> usize {
+    v.s.len() + x.len()
+}
+
+fn foldVoid[A](init: A, step: fn(A, &Array[String]) -> Void) {
+    let first = Array.of("p", "q")
+    step(init, &first)
+}
+
+fn foldView['a](init: View['a], step: fn(View['a], &Array[String]) -> usize) -> usize {
+    let first = Array.of("p", "q")
+    step(init, &first)
+}
+
+fn foldMut[A](init: A, step: fn(A, &mut Int) -> Void) -> Int {
+    let mut n = 7
+    step(init, &mut n)
+    n
+}
+
+fn chain[B](b: B, step: fn(B, &Array[String]) -> Void) {
+    foldVoid(b, step)
+}
+
+fn thenPush[A](x: A, buf: &mut Array[Int], g: fn(A, &mut Array[Int]) -> Void) {
+    g(x, buf)
+    buf.push(2)
+}
+
+fn twice[T](x: T, buf: &mut Array[Int], g: fn(T, &mut Array[Int]) -> T) -> T {
+    let y = g(x, buf)
+    g(y, buf)
+}
+
+fn handBack[M](f: fn(&mut Array[Int], M) -> M, mut buf: Array[Int], msg: M) -> M {
+    f(&mut buf, msg)
+}
+
+fn main() {
+    foldVoid(1, (n: Int, a: &Array[String]) => { print "void ${n}${a.len()}" })
+    print "mut ${foldMut("s", (s: String, n: &mut Int) => { *n = *n + 5})}"
+    chain(2, (n: Int, a: &Array[String]) => { print "chain ${n}${a.len()}" })
+    let mut b = Array.of(1)
+    thenPush(3, &mut b, (n: Int, a: &mut Array[Int]) => { a.push(n) })
+    print "push ${b.len()}"
+    print "twice ${twice(5, &mut b, (n: Int, a: &mut Array[Int]) => n + 1)}"
+    print "back ${handBack((a: &mut Array[Int], n: Int) => n * 2, Array.of(1), 4)}"
+    let name = "nm"
+    print "view ${foldView(View { s: &name }, viewOnly)}"
+    let mut sink = Array.empty[Int]()
+    let kept = Array.of(1, 2).fold(Acc { out: &mut sink }, (a: Acc['a], x: &Int) => a)
+    kept.out.push(9)
+    print "fold ${sink.len()}"
+    foldVoid(one(), (f: Future[usize], a: &Array[String]) => { print "future ${a.len()}" })
+    let app = App { update: (m: &mut Counter, x: Msg) => {
+        m.n = m.n + 1
+        if x is Later(f) { print "later ${task.currentThreadExecutor().runToCompletion(f)}" }
+    } }
+    let c = runApp(app, Counter { n: 0 }, Array.of(Msg.Inc, Msg.Later(one())))
+    print "app ${c.n}"
+}
+-- stdout --
+void 12
+mut 12
+chain 22
+push 3
+twice 7
+back 8
+view 4
+fold 1
+future 2
+later 1
+app 2

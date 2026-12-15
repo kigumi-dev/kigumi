@@ -1,0 +1,85 @@
+-- src --
+type Element[M] = { label String, onClick M? }
+type Msg = Click | Other
+type Model = { mut label String }
+type App[Mo, M] = { view fn(&Mo) -> Element[M], update fn(&mut Mo, M) -> Void }
+type Note['a] = { pub text &'a String }
+
+fn hitOf[M](e: Element[M]) -> M? { e.onClick }
+
+fn stepConcreteMsg[Mo](app: &App[Mo, Msg], mut model: Mo) -> Mo {
+    let hit = hitOf((app.view)(&model))
+    if hit is Some(msg) {
+        (app.update)(&mut model, msg)
+    }
+    model
+}
+
+fn stepConcreteModel[M](app: &App[Model, M], mut model: Model) -> Model {
+    let hit = hitOf((app.view)(&model))
+    if hit is Some(msg) {
+        (app.update)(&mut model, msg)
+    }
+    model
+}
+
+fn stepBoth[Mo, M](app: &App[Mo, M], mut model: Mo) -> Mo {
+    let hit = hitOf((app.view)(&model))
+    if hit is Some(msg) {
+        (app.update)(&mut model, msg)
+    }
+    model
+}
+
+fn stepMake[Mo, M](f: fn(&mut Mo, M) -> Mo, mut model: Mo, msg: M) -> Mo {
+    f(&mut model, msg)
+}
+
+fn stepBare[M](f: fn(&mut Model, M) -> Void, mut model: Model, msg: M) -> Model {
+    f(&mut model, msg)
+    model
+}
+
+fn stepNote['a, M](f: fn(&mut Model, M) -> Void, mut model: Model, msg: M, note: Note['a]) -> Model {
+    f(&mut model, msg)
+    model.label = "${model.label}${note.text}"
+    model
+}
+
+fn stepNamed['a](f: fn(&mut Model, Note['a]) -> Void, mut model: Model, note: Note['a]) -> Model {
+    f(&mut model, note)
+    model
+}
+
+fn setNote['a](m: &mut Model, n: Note['a]) {
+    m.label = "${m.label}${n.text}"
+}
+
+fn stepNoteGeneric['a](text: &'a String) -> Model {
+    stepBare(setNote, Model { label: "n:" }, Note { text: text })
+}
+
+fn main() {
+    let app = App {
+        view: (m: &Model) => Element { label: m.label, onClick: Some(Msg.Click) },
+        update: (m: &mut Model, msg: Msg) => { m.label = "${m.label}!" },
+    }
+    print stepConcreteMsg(&app, Model { label: "a" }).label
+    print stepConcreteModel(&app, Model { label: "b" }).label
+    print stepBoth(&app, Model { label: "c" }).label
+    print stepMake((m: &mut Model, d: Int) => Model { label: "${m.label}${d}" }, Model { label: "d" }, 7).label
+    print stepBare((m: &mut Model, d: Int) => { m.label = "${m.label}${d}" }, Model { label: "e" }, 8).label
+    let text = "-note"
+    print stepNote((m: &mut Model, d: Int) => { m.label = "${m.label}${d}" }, Model { label: "f" }, 9, Note { text: &text }).label
+    print stepNamed(setNote, Model { label: "g" }, Note { text: &text }).label
+    print stepNoteGeneric(&text).label
+}
+-- stdout --
+a!
+b!
+c!
+d7
+e8
+f9-note
+g-note
+n:-note

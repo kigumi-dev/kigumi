@@ -84,6 +84,8 @@ var addedAfterBaseline = map[string]bool{
 	"fixed_array_eq_hash.txtar":                     true,
 	"fixed_array_by_value_loop.txtar":               true,
 	"fixed_array_lent_rf2.txtar":                    true,
+	"generic_fn_value_mut_args.txtar":               true,
+	"generic_fn_value_holder_ok.txtar":              true,
 	"fixed_array_lent_rf1.txtar":                    true,
 	"fixed_array_lent_wf.txtar":                     true,
 	"fixed_array_lent_d4.txtar":                     true,

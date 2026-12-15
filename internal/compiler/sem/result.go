@@ -175,6 +175,7 @@ type Result struct {
 	// lifetimeEscapeSeen dedupes an escaping (carrier, arg) pair.
 	lifetimeEscapeSeen map[lifetimeEscapeKey]bool
 	borrowArgs         borrowArgState
+	holders            holderState
 	taskEscapeSeen     map[taskEscapeKey]bool
 	taskFutureUse      map[taskEscapeKey]uint8
 	taskHidden         []hiddenTaskSite

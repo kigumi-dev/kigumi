@@ -172,6 +172,7 @@ func (r *Result) checkBodies() {
 			r.checkTestBody(EntityID(id))
 		}
 	}
+	r.checkOpaqueHolders()
 	r.bodiesChecked = true
 }
 

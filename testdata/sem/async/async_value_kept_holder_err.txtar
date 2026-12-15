@@ -181,7 +181,7 @@ fn pushRd['a](h: Hold['a], x: &Array[String]) {
 
 fn foldVoid[A](init: A, step: fn(A, &Array[String]) -> Void) {
     let first = Array.of("p", "q")
-    step(init, &first) //~ ERROR a borrow cannot be stored into `A`
+    step(init, &first)
 }
 
 fn viaBound() -> usize {
@@ -216,12 +216,12 @@ type Rec = { pub mut n Int }
 
 fn twice[T](x: T, buf: &mut Array[Int], g: fn(T, &mut Array[Int]) -> T) -> T {
     let y = g(x, buf)
-    g(y, buf) //~ ERROR `buf` is exclusively borrowed and cannot be used here
+    g(y, buf)
 }
 
 fn thenPush[T](x: T, buf: &mut Array[Int], g: fn(T, &mut Array[Int]) -> T) -> T {
     let y = g(x, buf)
-    buf.push(2) //~ ERROR `buf` is exclusively borrowed and cannot be used here
+    buf.push(2)
     y
 }
 
@@ -232,7 +232,7 @@ fn twiceShow(x: Show, buf: &mut Array[Int], g: fn(Show, &mut Array[Int]) -> Show
 
 fn upd[T](x: T, r: &mut Rec, h: fn(T, &mut Rec) -> T) -> T {
     let y = h(x, r)
-    h(y, r) //~ ERROR `r` is exclusively borrowed and cannot be used here
+    h(y, r)
 }
 
 type Pair2['a] = { pub n usize, pub h Hold['a] }
@@ -1052,12 +1052,6 @@ error[E2160]: a borrow cannot be stored into `H`: the checker does not track whe
 170 |     outI(mut1, &mut c, h) //~ ERROR a borrow cannot be stored into `H`
     |     ^^^^^^^^^^^^^^^^^^^^
 
-error[E2160]: a borrow cannot be stored into `A`: the checker does not track where its contents borrow from; it follows writes only into an array, fixed array, map, record or variant held in a local, a `&mut` parameter, or a reference bound once to one of those, so write through that local or store a value it can own
-   --> main.kg:181:5
-    |
-181 |     step(init, &first) //~ ERROR a borrow cannot be stored into `A`
-    |     ^^^^^^^^^^^^^^^^^
-
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:188:5
     |
@@ -1116,30 +1110,6 @@ error[E2330]: `c` is borrowed and cannot be moved or dropped here
     = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
 
 error[E2198]: `buf` is exclusively borrowed and cannot be used here
-   --> main.kg:216:5
-    |
-216 |     g(y, buf) //~ ERROR `buf` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^^
-    = help: end the borrow first or use a copy
-note: `buf` is borrowed here
-   --> main.kg:215:13
-    |
-215 |     let y = g(x, buf)
-    |             ^^^^^^^^
-
-error[E2198]: `buf` is exclusively borrowed and cannot be used here
-   --> main.kg:221:5
-    |
-221 |     buf.push(2) //~ ERROR `buf` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^^^^
-    = help: end the borrow first or use a copy
-note: `buf` is borrowed here
-   --> main.kg:220:13
-    |
-220 |     let y = g(x, buf)
-    |             ^^^^^^^^
-
-error[E2198]: `buf` is exclusively borrowed and cannot be used here
    --> main.kg:227:5
     |
 227 |     g(y, buf) //~ ERROR `buf` is exclusively borrowed and cannot be used here
@@ -1150,18 +1120,6 @@ note: `buf` is borrowed here
     |
 226 |     let y = g(x, buf)
     |             ^^^^^^^^
-
-error[E2198]: `r` is exclusively borrowed and cannot be used here
-   --> main.kg:232:5
-    |
-232 |     h(y, r) //~ ERROR `r` is exclusively borrowed and cannot be used here
-    |     ^^^^^^
-    = help: end the borrow first or use a copy
-note: `r` is borrowed here
-   --> main.kg:231:13
-    |
-231 |     let y = h(x, r)
-    |             ^^^^^^
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:276:5

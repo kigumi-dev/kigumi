@@ -135,6 +135,7 @@ var (
 	cLifetimeEscapes      = defineCode("E1020", "lifetime-escapes", "`{type}` carries a borrow and cannot be stored in {where}")
 	cBorrowTypeArg        = defineCode("E2328", "borrow-type-arg", "type parameter `{param}` of `{host}` cannot be `{type}`: it holds an anonymous borrow, and a type parameter never does; pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant")
 	cBorrowCallbackResult = defineCode("E2329", "borrow-callback-result", "type parameter `{param}` of `{host}` names the result of a callback taking a reference, and `{type}` keeps a borrow a callback signature cannot relate to that reference; return an owned value from the callback, or give its parameter the lifetime its result names, as in `fn(&View['a]) -> View['a]`")
+	cBorrowOpaqueHolder   = defineCode("E2345", "borrow-opaque-holder", "type parameter `{param}` of `{host}` cannot be `{type}`: the body hands a reference to a function value next to a `{param}` argument, and `{type}` can keep it in a `&mut` place or a pending Future that outlives the referent; use a type that keeps no `&mut` or Future (an interface value counts: it may box a type holding a named-lifetime borrow or a Future), or hand the callee an owned value instead of a reference")
 
 	// E1040/E1041 are raised by the MIR borrow checker, not here; declared in this
 	// catalog so `kigumi explain` and the code range stay centralized.

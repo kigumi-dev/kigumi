@@ -217,7 +217,7 @@ fn foldFirst[A](items: &Array[Int], init: A, step: fn(A, &Int) -> A, show: fn(A)
     let mut acc = init
     for i in 0..2 {
         let first = items[0]
-        acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A`
+        acc = step(acc, &first)
     }
     show(acc)
 }
@@ -286,10 +286,4 @@ error[E2331]: a borrow of a value this function owns cannot be stored through `o
 148 |     *out = mkV(&t) //~ ERROR cannot be stored through `out`
     |      ^^^
     = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
-
-error[E2160]: a borrow cannot be stored into `A`: the checker does not track where its contents borrow from; it follows writes only into an array, fixed array, map, record or variant held in a local, a `&mut` parameter, or a reference bound once to one of those, so write through that local or store a value it can own
-   --> main.kg:217:15
-    |
-217 |         acc = step(acc, &first) //~ ERROR a borrow cannot be stored into `A`
-    |               ^^^^^^^^^^^^^^^^
 

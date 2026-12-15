@@ -83,6 +83,9 @@ func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 			}
 			c.info.Calls[n] = call
 			c.checkInstSite(n, call.Kind, stored)
+			if call.Kind == CallFnValue {
+				c.noteOpaqueArgs(n)
+			}
 			c.r.checkLifetimeEscapeType(c.f, n, c.info.Types[n], map[TypeID]bool{})
 			c.r.checkTaskEscapeCall(c.f, n, call)
 			c.r.noteSpawnArgs(c.f, n, call)
@@ -121,6 +124,7 @@ func (c *checker) drainSites(final bool) {
 			c.deferred = append(c.deferred, d)
 			continue
 		}
+		c.r.noteHolderSite(c.f, c.fn, d.n, d.site)
 		c.r.checkBorrowInst(c.f, d.n, d.site, d.strict, d.call)
 	}
 }

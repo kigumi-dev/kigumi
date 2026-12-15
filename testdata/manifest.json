@@ -12458,6 +12458,28 @@
       ]
     },
     {
+      "id": "run/generic_fn_value_holder_ok",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/generic_fn_value_holder_ok.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/generic_fn_value_mut_args",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/generic_fn_value_mut_args.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/generic_move_self_builder",
       "kind": "run",
       "group": "language",
@@ -24251,6 +24273,16 @@
       ]
     },
     {
+      "id": "sem/fn_value_holder_inst",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/fn_value_holder_inst.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/fn_value_keep_async_err",
       "kind": "sem",
       "group": "types",
@@ -24286,6 +24318,16 @@
       "group": "types",
       "stage": "planned",
       "path": "testdata/sem/types/fn_value_keep_view_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/fn_value_mut_store",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/fn_value_mut_store.txtar",
       "mode": [
         "check"
       ]

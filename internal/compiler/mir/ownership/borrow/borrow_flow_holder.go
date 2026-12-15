@@ -16,7 +16,12 @@ func (c *borrowCheck) mayHoldPlace(g *midir.Func, a midir.LocalID) bool {
 	return c.mutHolder(g.Locals[a].Type) || c.hidesLayout(g.Locals[a].Type)
 }
 
-func (c *borrowCheck) hidesLayout(t sem.TypeID) bool {
+func (c *borrowCheck) hidesLayout(t sem.TypeID) bool { return c.hides(t, true) }
+
+// hidesBeyondParams is hidesLayout without type parameters, which hold no anonymous borrow and take no write of one.
+func (c *borrowCheck) hidesBeyondParams(t sem.TypeID) bool { return c.hides(t, false) }
+
+func (c *borrowCheck) hides(t sem.TypeID, params bool) bool {
 	tt := c.p.R.Types
 	return c.valueHolds(t, func(u sem.TypeID) bool {
 		switch n := tt.Node(u); n.Kind {
@@ -25,7 +30,7 @@ func (c *borrowCheck) hidesLayout(t sem.TypeID) bool {
 		case sem.KRef:
 			return tt.Kind(n.Elem) == sem.KIface
 		case sem.KParam:
-			return !c.p.R.TypeParam(n.Ent).IsLifetime
+			return params && !c.p.R.TypeParam(n.Ent).IsLifetime
 		}
 		return false
 	}, func(u sem.TypeID) bool { k := tt.Kind(u); return k == sem.KFn || k == sem.KClosure || k == sem.KRef })
