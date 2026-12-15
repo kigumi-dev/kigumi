@@ -132,7 +132,7 @@ func (r *Result) reportNoallocBreaks(id EntityID, before []bool) {
 		}
 		why := r.violationText(e.Target, EffNoalloc)
 		if r.Entities[e.Target].Kind == EntClosure {
-			r.errAt(e.File, e.Node, cClosureContract, modName(EffNoalloc), why)
+			r.closureContractErr(e, modName(EffNoalloc), why)
 		} else {
 			r.errAt(e.File, e.Node, cFnItemContract, r.Entities[e.Target].Name, modName(EffNoalloc), why)
 		}

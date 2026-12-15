@@ -1,0 +1,447 @@
+-- src --
+import alloc from std/alloc
+import time from std/time
+
+type Cnt = { pub mut n Int }
+
+interface Runner {
+    fn run(self, out: &mut Int, f: fn(&mut Int) -> Void)
+}
+
+@impl(Runner)
+type Impl = { pub n Int }
+
+fn Impl.run(self, out: &mut Int, f: fn(&mut Int) -> Void) {
+    f(out)
+}
+
+static mut counter: Int = 0
+
+fn app2(out: &mut Int, f: fn(&mut Int) -> Void) {
+    f(out)
+}
+
+fn app3(out: &mut Int, f: pure fn(&mut Int) -> Void) {
+    f(out)
+}
+
+fn forward(out: &mut Int, f: fn(&mut Int) -> Void) {
+    app2(out, f)
+}
+
+fn callTwice(out: &mut Int, f: fn(&mut Int) -> Void) {
+    let mut t = 0
+    f(&mut t)
+    app2(out, f)
+}
+
+fn Cnt.apply(mut self, f: fn(&mut Int) -> Void) {
+    f(&mut self.n)
+}
+
+pure fn throughParam(g: &mut Int) {
+    app2(g, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn throughParamReceiver(xs: &mut Array[Int]) {
+    let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+}
+
+pure fn throughRefLocal(g: &mut Int) {
+    let r = g
+    app2(r, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn throughPureSlot() {
+    let mut x = 0
+    app3(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn throughForward() {
+    let mut x = 0
+    forward(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn throughCalledTwice() {
+    let mut x = 0
+    callTwice(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn Cnt.throughMutSelf(mut self) {
+    self.apply((v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn throughParamMethod(c: &mut Cnt) {
+    c.apply((v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+}
+
+pure fn captured(g: &mut Int, mut xs: Array[Int]) {
+    let _ = xs.withMut(0, (v: &mut Int) => { *g = 1 }) //~ ERROR closure is not `pure`
+}
+
+pure fn alsoImpure(mut xs: Array[Int]) {
+    let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 //~ ERROR closure is not `pure`
+        let _ = time.now() })
+}
+
+pure fn erased(mut xs: Array[Int]) {
+    let f: pure fn(&mut Int) -> Void = (v: &mut Int) => { *v = 1 } //~ ERROR closure is not `pure`
+    let _ = xs.withMut(0, f)
+}
+
+pure fn calledDirectly() {
+    let f = (v: &mut Int) => { *v = 1 }
+    let mut x = 0
+    f(&mut x) //~ ERROR `f` is not `pure`
+}
+
+pure fn throughStatic() {
+    unsafe { app2(&mut counter, (v: &mut Int) => { *v = 2 }) } //~ ERROR closure is not `pure` //~ ERROR `unsafe` blocks are not `pure` //~ ERROR cannot be taken of a `static mut`
+}
+
+pure fn throughInterface[R: Runner](r: R) {
+    let mut x = 0
+    r.run(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR requirement `run` of `Runner` is not `pure`
+}
+
+pure fn throughFnValue(h: fn(&mut Int, fn(&mut Int) -> Void) -> Void) {
+    let mut x = 0
+    h(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR `h` may be impure
+}
+
+pure fn throughShared() {
+    let s = alloc.Shared.new(0) //~ ERROR `new` is not `pure`
+    s.withMut((v: &mut Int) => { *v = 1 }) //~ ERROR `withMut` is not `pure` //~ ERROR closure is not `pure`
+}
+
+fn appA(out: &mut Array[Int], f: fn(&mut Array[Int]) -> Void) {
+    f(out)
+}
+
+fn appT[T](out: &mut T, f: fn(&mut T) -> Void) {
+    f(out)
+}
+
+fn bump(x: &mut Int) {
+    *x = *x + 1
+}
+
+pure fn pushThroughParamReceiver(xs: &mut Array[Array[Int]]) {
+    let _ = xs.withMut(0, (v: &mut Array[Int]) => { v.push(1) }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+}
+
+pure fn pushThroughParamCallee(g: &mut Array[Int]) {
+    appA(g, (v: &mut Array[Int]) => { v.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn forwardThroughParam(g: &mut Int) {
+    app2(g, (v: &mut Int) => { bump(v) }) //~ ERROR closure is not `pure`
+}
+
+pure fn genericPlace[T](mut x: T, mut y: T) {
+    appT(&mut x, (v: &mut T) => { *v = y }) //~ ERROR closure is not `pure`
+}
+
+type Holder['a] = { pub mut r &'a mut Array[Int] }
+
+fn viaMap(o: Option[&mut Int], f: fn(&mut Int) -> Void) {
+    let _ = o.map(f)
+}
+
+fn mid[T](out: &mut T, f: fn(&mut T) -> Void) {
+    appT(out, f)
+}
+
+pure fn optionMap(o: Option[&mut Int]) {
+    let _ = o.map((r: &mut Int) => { *r = 42 }) //~ ERROR closure is not `pure`
+}
+
+pure fn optionAndThen(o: Option[&mut Int]) {
+    let _ = o.andThen((r: &mut Int) => { *r = 42 //~ ERROR closure is not `pure`
+        Some(1) })
+}
+
+pure fn resultMap(o: Result[&mut Int, Int]) {
+    let _ = o.map((r: &mut Int) => { *r = 42 }) //~ ERROR closure is not `pure`
+}
+
+pure fn resultAndThen(o: Result[&mut Int, Int]) {
+    let _ = o.andThen((r: &mut Int) => { *r = 42 //~ ERROR closure is not `pure`
+        Ok(1) })
+}
+
+pure fn optionMapPush(o: Option[&mut Array[Int]]) {
+    let _ = o.map((r: &mut Array[Int]) => { r.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn holderToGenericCallee['a](g: &mut Array[Int]) {
+    let mut h = Holder { r: g }
+    appT(&mut h, (v: &mut Holder['a]) => { v.r.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn holderOverLocalToGenericCallee['a]() {
+    let mut own: Array[Int] = Array.tryEmpty().unwrap()
+    let mut h = Holder { r: &mut own }
+    appT(&mut h, (v: &mut Holder['a]) => { v.r.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn forwardedOptionMap(o: Option[&mut Int]) {
+    viaMap(o, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+}
+
+pure fn nestedGenericCallee(g: &mut Int) {
+    mid(g, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+}
+
+pure fn nestedGenericLocal() {
+    let mut x = 0
+    mid(&mut x, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+}
+-- expect --
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:42:13
+   |
+42 |     app2(g, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E904]: `pure fn` cannot mutate caller storage (`xs.withMut`)
+  --> main/main.kg:46:13
+   |
+46 |     let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:46:27
+   |
+46 |     let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:51:13
+   |
+51 |     app2(r, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:56:18
+   |
+56 |     app3(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:61:21
+   |
+61 |     forward(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:66:23
+   |
+66 |     callTwice(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:70:16
+   |
+70 |     self.apply((v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:74:13
+   |
+74 |     c.apply((v: &mut Int) => { *v = 2 }) //~ ERROR closure is not `pure`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `g`)
+  --> main/main.kg:78:27
+   |
+78 |     let _ = xs.withMut(0, (v: &mut Int) => { *g = 1 }) //~ ERROR closure is not `pure`
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:82:27
+   |
+82 |     let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 //~ ERROR closure is not `pure`
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:87:40
+   |
+87 |     let f: pure fn(&mut Int) -> Void = (v: &mut Int) => { *v = 1 } //~ ERROR closure is not `pure`
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E900]: `f` is not `pure`
+  --> main/main.kg:94:5
+   |
+94 |     f(&mut x) //~ ERROR `f` is not `pure`
+   |     ^^^^^^^^
+
+error[E905]: `unsafe` blocks are not `pure`
+  --> main/main.kg:98:5
+   |
+98 |     unsafe { app2(&mut counter, (v: &mut Int) => { *v = 2 }) } //~ ERROR closure is not `pure` //~ ERROR `unsafe` blocks are not `pure` //~ ERROR cannot be taken of a `static mut`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E1197]: an ordinary `&counter`/`&mut counter` cannot be taken of a `static mut`, even inside `unsafe`
+  --> main/main.kg:98:19
+   |
+98 |     unsafe { app2(&mut counter, (v: &mut Int) => { *v = 2 }) } //~ ERROR closure is not `pure` //~ ERROR `unsafe` blocks are not `pure` //~ ERROR cannot be taken of a `static mut`
+   |                   ^^^^^^^^^^^^
+   = help: use an explicit raw pointer operation instead
+
+error[E422]: closure is not `pure` (mutates `v`)
+  --> main/main.kg:98:33
+   |
+98 |     unsafe { app2(&mut counter, (v: &mut Int) => { *v = 2 }) } //~ ERROR closure is not `pure` //~ ERROR `unsafe` blocks are not `pure` //~ ERROR cannot be taken of a `static mut`
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E902]: requirement `run` of `Runner` is not `pure`
+   --> main/main.kg:103:5
+    |
+103 |     r.run(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR requirement `run` of `Runner` is not `pure`
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E901]: `h` may be impure
+   --> main/main.kg:108:5
+    |
+108 |     h(&mut x, (v: &mut Int) => { *v = 2 }) //~ ERROR `h` may be impure
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: declare it `pure fn(...)`
+
+error[E900]: `new` is not `pure`
+   --> main/main.kg:112:13
+    |
+112 |     let s = alloc.Shared.new(0) //~ ERROR `new` is not `pure`
+    |             ^^^^^^^^^^^^^^^^^^
+
+error[E900]: `withMut` is not `pure`
+   --> main/main.kg:113:5
+    |
+113 |     s.withMut((v: &mut Int) => { *v = 1 }) //~ ERROR `withMut` is not `pure` //~ ERROR closure is not `pure`
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E422]: closure is not `pure` (mutates `v`)
+   --> main/main.kg:113:15
+    |
+113 |     s.withMut((v: &mut Int) => { *v = 1 }) //~ ERROR `withMut` is not `pure` //~ ERROR closure is not `pure`
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E904]: `pure fn` cannot mutate caller storage (`xs.withMut`)
+   --> main/main.kg:129:13
+    |
+129 |     let _ = xs.withMut(0, (v: &mut Array[Int]) => { v.push(1) }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E422]: closure is not `pure` (calls `push`)
+   --> main/main.kg:129:27
+    |
+129 |     let _ = xs.withMut(0, (v: &mut Array[Int]) => { v.push(1) }) //~ ERROR cannot mutate caller storage //~ ERROR closure is not `pure`
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+   --> main/main.kg:133:13
+    |
+133 |     appA(g, (v: &mut Array[Int]) => { v.push(1) }) //~ ERROR closure is not `pure`
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `bump`)
+   --> main/main.kg:137:13
+    |
+137 |     app2(g, (v: &mut Int) => { bump(v) }) //~ ERROR closure is not `pure`
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+   --> main/main.kg:141:18
+    |
+141 |     appT(&mut x, (v: &mut T) => { *v = y }) //~ ERROR closure is not `pure`
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `r`)
+   --> main/main.kg:155:19
+    |
+155 |     let _ = o.map((r: &mut Int) => { *r = 42 }) //~ ERROR closure is not `pure`
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `r`)
+   --> main/main.kg:159:23
+    |
+159 |     let _ = o.andThen((r: &mut Int) => { *r = 42 //~ ERROR closure is not `pure`
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `r`)
+   --> main/main.kg:164:19
+    |
+164 |     let _ = o.map((r: &mut Int) => { *r = 42 }) //~ ERROR closure is not `pure`
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `r`)
+   --> main/main.kg:168:23
+    |
+168 |     let _ = o.andThen((r: &mut Int) => { *r = 42 //~ ERROR closure is not `pure`
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+   --> main/main.kg:173:19
+    |
+173 |     let _ = o.map((r: &mut Array[Int]) => { r.push(1) }) //~ ERROR closure is not `pure`
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+   --> main/main.kg:178:18
+    |
+178 |     appT(&mut h, (v: &mut Holder['a]) => { v.r.push(1) }) //~ ERROR closure is not `pure`
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+   --> main/main.kg:184:18
+    |
+184 |     appT(&mut h, (v: &mut Holder['a]) => { v.r.push(1) }) //~ ERROR closure is not `pure`
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+   --> main/main.kg:188:15
+    |
+188 |     viaMap(o, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+   --> main/main.kg:192:12
+    |
+192 |     mid(g, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `v`)
+   --> main/main.kg:197:17
+    |
+197 |     mid(&mut x, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure`
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+

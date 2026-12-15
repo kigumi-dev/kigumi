@@ -145,7 +145,7 @@ func (c *checker) noteHeldArgSite(a syntax.NodeID, others []syntax.NodeID) {
 		return
 	}
 	var start []lentRef
-	for _, from := range c.leafSources(expr, 0, true, 0) {
+	for _, from := range c.leafSources(expr, 0, true) {
 		if from.root != 0 && (c.r.Entities[from.root].Kind == EntLocal || c.r.Entities[from.root].Kind == EntParam) {
 			start = append(start, from)
 		}

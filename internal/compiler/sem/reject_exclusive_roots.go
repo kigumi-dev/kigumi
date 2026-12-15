@@ -58,7 +58,7 @@ func (c *checker) rootsFrom(start []lentRef) ([]EntityID, map[EntityID]EntityID)
 	for _, from := range start {
 		add(from)
 	}
-	for i := 0; i < len(roots) && len(roots) < 16; i++ {
+	for i := 0; i < len(roots); i++ {
 		for _, from := range c.aliasSources(roots[i], lent[roots[i]]) {
 			if from.root == 0 {
 				continue
@@ -73,8 +73,8 @@ func (c *checker) rootsFrom(start []lentRef) ([]EntityID, map[EntityID]EntityID)
 }
 
 // aliasLeaves lists every expression an initializer can evaluate to.
-func (c *checker) aliasLeaves(n syntax.NodeID, depth int) []syntax.NodeID {
-	if n == 0 || depth > 16 {
+func (c *checker) aliasLeaves(n syntax.NodeID) []syntax.NodeID {
+	if n == 0 {
 		return nil
 	}
 	n = c.t.Unparen(n)
@@ -99,7 +99,7 @@ func (c *checker) aliasLeaves(n syntax.NodeID, depth int) []syntax.NodeID {
 	}
 	var out []syntax.NodeID
 	for _, p := range parts {
-		out = append(out, c.aliasLeaves(p, depth+1)...)
+		out = append(out, c.aliasLeaves(p)...)
 	}
 	return out
 }

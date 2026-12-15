@@ -1,6 +1,6 @@
 -- src --
 pure fn viaWithMut(mut xs: Array[Int]) -> Array[Int] {
-    let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure` (mutates `v`)
+    let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 })
     xs
 }
 
@@ -9,9 +9,3 @@ pure fn viaIndex(mut xs: Array[Int]) -> Array[Int] {
     xs
 }
 -- expect --
-error[E422]: closure is not `pure` (mutates `v`)
- --> main/main.kg:2:27
-  |
-2 |     let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 }) //~ ERROR closure is not `pure` (mutates `v`)
-  |                           ^^^^^^^^^^^^^^^^^^^^^^^^^
-

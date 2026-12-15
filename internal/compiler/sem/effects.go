@@ -1,10 +1,6 @@
 package sem
 
-import (
-	"slices"
-
-	"kigumi/internal/compiler/syntax"
-)
+import "slices"
 
 // Effect summaries: a node that declares `pure`/`noalloc` or has
 // no body is fixed by its modifiers; every other body starts pure and
@@ -148,6 +144,7 @@ func (r *Result) inferSummaries(nodes []EntityID) {
 			pure, noalloc := true, true
 			mutSelf, mutParams := r.signatureMutations(id)
 			mutOther := false
+			var ownMut uint64
 			for _, e := range r.edgesOf(id) {
 				r.deferredClaims = r.deferredClaims || e.Kind == EdgeAlloc && demotableWhy(e.Why)
 				noalloc = noalloc && r.edgeAllows(e, EffNoalloc)
@@ -158,16 +155,19 @@ func (r *Result) inferSummaries(nodes []EntityID) {
 						if !self {
 							mutParams |= bit
 						}
+					} else if bit, ok := r.closureOwnParam(id, e.Target); ok {
+						ownMut |= bit
 					} else {
 						mutOther = true
 					}
 				case EdgeCall, EdgeWitness:
 					ts := r.summary(e.Target)
 					if ts.MutOnly {
-						ms, mp, other := r.callMutations(e, ts)
+						ms, mp, own, other := r.callMutations(e, ts)
 						mutSelf = mutSelf || ms
 						mutParams |= mp
-						mutOther = mutOther || other
+						ownMut |= own
+						mutOther = mutOther || other || own != 0 && r.Entities[id].Kind != EntClosure
 						continue
 					}
 					if ts.Pure {
@@ -181,9 +181,17 @@ func (r *Result) inferSummaries(nodes []EntityID) {
 					}
 				}
 			}
-			pure = pure && !mutSelf && mutParams == 0 && !mutOther
+			ownMutOnly := ownMut != 0 && !mutSelf && mutParams == 0 && !mutOther
+			pure = pure && ownMut == 0 && !mutSelf && mutParams == 0 && !mutOther
 			pure = pure || r.derivedInferred(id)
 			mutOnly := !pure && !mutOther && (mutSelf || mutParams != 0)
+			if r.Entities[id].Kind == EntClosure {
+				ci := r.closure(id)
+				if ci.OwnMut != ownMut || ci.OwnMutOnly != ownMutOnly {
+					ci.OwnMut, ci.OwnMutOnly = ownMut, ownMutOnly
+					changed = true
+				}
+			}
 			if pure != s.Pure || noalloc != s.Noalloc || mutSelf != s.MutSelf || mutParams != s.MutParams || mutOnly != s.MutOnly {
 				s.Pure, s.Noalloc = pure, noalloc
 				s.MutSelf, s.MutParams, s.MutOnly = mutSelf, mutParams, mutOnly
@@ -198,6 +206,8 @@ const (
 	argRootLocal   int16 = -1
 	argRootUnknown int16 = -2
 	argRootSelf    int16 = -3
+	// Roots at or below argRootOwnBase name the enclosing closure's own parameters, counted down from it.
+	argRootOwnBase int16 = -16
 )
 
 // ownMutation names where a write inside id lands: the receiver, an explicit
@@ -214,6 +224,17 @@ func (r *Result) ownMutation(id, target EntityID) (self bool, bit uint64, ok boo
 		return false, 1 << uint(i), true
 	}
 	return false, 0, false
+}
+
+// closureOwnParam names which of a closure's own parameters a write lands in.
+func (r *Result) closureOwnParam(id, target EntityID) (bit uint64, ok bool) {
+	if target == 0 || r.Entities[id].Kind != EntClosure {
+		return 0, false
+	}
+	if i := slices.Index(r.closure(id).Params, target); i >= 0 && i < 64 {
+		return 1 << uint(i), true
+	}
+	return 0, false
 }
 
 // signatureMutations reads a std API's declared mutability: `mut self` writes
@@ -242,14 +263,16 @@ func (r *Result) signatureMutations(id EntityID) (self bool, params uint64) {
 // callMutations maps a mut-only callee's mutation positions onto the caller:
 // the receiver and arguments rooted in caller storage become this body's
 // mutation, a fresh local stays internal, and an unknown origin is unsafe.
-func (r *Result) callMutations(e EffectEdge, ts EffectSummary) (self bool, params uint64, other bool) {
+func (r *Result) callMutations(e EffectEdge, ts EffectSummary) (self bool, params, own uint64, other bool) {
 	add := func(root int16) {
-		switch root {
-		case argRootLocal:
-		case argRootSelf:
+		switch {
+		case root == argRootLocal:
+		case root == argRootSelf:
 			self = true
-		case argRootUnknown:
+		case root == argRootUnknown:
 			other = true
+		case root <= argRootOwnBase && argRootOwnBase-root < 64:
+			own |= 1 << uint(argRootOwnBase-root)
 		default:
 			if root >= 0 && root < 64 {
 				params |= 1 << uint(root)
@@ -275,7 +298,7 @@ func (r *Result) callMutations(e EffectEdge, ts EffectSummary) (self bool, param
 		}
 		add(e.ArgRoots[i])
 	}
-	return self, params, other
+	return self, params, own, other
 }
 
 func (r *Result) edgeAllows(e EffectEdge, mod Effects) bool {
@@ -286,8 +309,8 @@ func (r *Result) edgeAllows(e EffectEdge, mod Effects) bool {
 			return s.Noalloc
 		}
 		if s.MutOnly {
-			self, params, other := r.callMutations(e, s)
-			return !other && !self && params == 0
+			self, params, own, other := r.callMutations(e, s)
+			return !other && !self && params == 0 && own == 0
 		}
 		return s.Pure
 	case EdgeCallback:
@@ -295,7 +318,7 @@ func (r *Result) edgeAllows(e EffectEdge, mod Effects) bool {
 			return true
 		}
 		if e.Target != 0 {
-			return allows(r.summary(e.Target), mod)
+			return allows(r.summary(e.Target), mod) || mod == EffPure && r.writesOnlyLocalLends(e)
 		}
 		return e.Mods&mod != 0
 	case EdgeParamCall, EdgeWitnessCall:
@@ -324,89 +347,4 @@ func modName(mod Effects) string {
 		return "pure"
 	}
 	return "noalloc"
-}
-
-// argRoot traces an argument or receiver expression to the storage it names:
-// a parameter of the enclosing body, a fresh local, or an unknown origin.
-func (c *checker) argRoot(a syntax.NodeID) int16 {
-	a = c.t.Unparen(a)
-	for c.t.Kind(a) == syntax.BorrowExpr {
-		a = c.t.View(a).AsBorrow().Operand().ID()
-	}
-	p, ok := c.buildPlace(a)
-	if !ok {
-		return argRootUnknown
-	}
-	ent := c.r.Entities[p.Root]
-	switch ent.Kind {
-	case EntParam:
-		if ent.Parent != c.fn {
-			return argRootUnknown
-		}
-		if p.Root == c.r.Fn(c.fn).SelfParam && ent.Flags&EfMut != 0 {
-			return argRootSelf
-		}
-		if c.paramBackedByCaller(p.Root, a) {
-			if i := slices.Index(c.r.Fn(c.fn).Params, p.Root); i >= 0 && i < 64 {
-				return int16(i)
-			}
-			return argRootUnknown
-		}
-		return argRootLocal
-	case EntLocal:
-		// A reference local may point into caller storage; treating it as
-		// fresh would let a pure body mutate the caller through it.
-		if c.r.Types.Kind(ent.Type) == KRef {
-			return argRootUnknown
-		}
-		return argRootLocal
-	}
-	return argRootUnknown
-}
-
-// paramBackedByCaller reports whether writing through p reaches storage the
-// caller owns: a `&mut` parameter, or a by-value parameter whose field path
-// opens a mutable reference. A plain `mut` by-value parameter is a local copy.
-func (c *checker) paramBackedByCaller(p EntityID, n syntax.NodeID) bool {
-	t := c.vars.resolve(c.r.Entities[p].Type)
-	if c.r.Types.Kind(t) == KRef && c.r.Types.RefMut(t) {
-		return true
-	}
-	if t := c.vars.resolve(c.info.Types[n]); c.r.Types.Kind(t) == KRef && c.r.Types.RefMut(t) {
-		return true
-	}
-	for i := 0; n != 0 && i < 64; i++ {
-		switch c.t.Kind(n) {
-		case syntax.MemberExpr, syntax.BracketExpr:
-			n = c.t.View(n).Base().ID()
-			bt := c.vars.resolve(c.info.Types[n])
-			if c.r.Types.Kind(bt) == KRef && c.r.Types.RefMut(bt) {
-				return true
-			}
-		default:
-			return false
-		}
-	}
-	return false
-}
-
-// setCallOrigins records each argument's storage origin on the EdgeCall, so
-// effect inference can tell a caller-visible mutation from a local one.
-func (c *checker) setCallOrigins(from int, args []syntax.NodeID, recv syntax.NodeID) {
-	edges := *c.edges
-	if from < 0 || from >= len(edges) || edges[from].Kind != EdgeCall {
-		return
-	}
-	e := &edges[from]
-	if recv != 0 {
-		e.RecvRoot, e.RecvKnown = c.argRoot(recv), true
-	}
-	if len(args) > len(e.ArgRoots) {
-		e.ArgCount = 0
-		return
-	}
-	e.ArgCount = uint8(len(args))
-	for i, a := range args {
-		e.ArgRoots[i] = c.argRoot(a)
-	}
 }

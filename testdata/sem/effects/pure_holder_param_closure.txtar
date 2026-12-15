@@ -1,0 +1,108 @@
+-- src --
+type H['a] = { pub mut r &'a mut Array[Int] }
+type E['a] = | One(H['a]) | Empty
+type Rec['a] = { pub mut r &'a mut Array[Int], pub mut next Array[Rec['a]] }
+
+fn call2(f: fn(Option[&mut Int]) -> Void) {
+    let mut x = 0
+    let o = Some(&mut x)
+    f(o)
+}
+
+fn callT(f: fn((&mut Int, Int)) -> Void) {
+    let mut x = 0
+    let t = (&mut x, 1)
+    f(t)
+}
+
+fn callE['a](f: fn(E['a]) -> Void) {
+    let mut own: Array[Int] = Array.tryEmpty().unwrap()
+    let e = One(H { r: &mut own })
+    f(e)
+}
+
+fn apR['a](mut x: Rec['a], f: fn(&mut Rec['a]) -> Void) { f(&mut x) }
+
+pure fn nestedOptionHolder(o: Option[Option[&mut Int]]) {
+    let _ = o.map((r: Option[&mut Int]) => { if let Some(q) = r { *q = 1 } }) //~ ERROR closure is not `pure`
+}
+
+pure fn tupleHolder(o: Option[(&mut Int, Int)]) {
+    let _ = o.map((p: (&mut Int, Int)) => { let (a, b) = p //~ ERROR closure is not `pure`
+        *a = b })
+}
+
+pure fn enumHolder['a](o: Option[E['a]]) {
+    let _ = o.map((e: E['a]) => { match e { One(h) -> { h.r.push(1) } //~ ERROR closure is not `pure`
+        Empty -> {} } })
+}
+
+pure fn recordHolder['a](o: Option[H['a]]) {
+    let _ = o.map((h: H['a]) => { h.r.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn directMatch['a](e: E['a]) {
+    match e { One(h) -> { h.r.push(1) } //~ ERROR cannot mutate caller storage
+        Empty -> {} }
+}
+
+pure fn recursiveHolder['a](x: Rec['a]) {
+    apR(x, (r: &mut Rec['a]) => { r.r.push(1) }) //~ ERROR closure is not `pure`
+}
+
+pure fn optionHolderLocal() {
+    call2((r: Option[&mut Int]) => { if let Some(q) = r { *q = 1 } })
+}
+
+pure fn tupleHolderLocal() {
+    callT((p: (&mut Int, Int)) => { let (a, b) = p
+        *a = b })
+}
+
+pure fn enumHolderLocal['a]() {
+    callE((e: E['a]) => { match e { One(h) -> { h.r.push(1) }
+        Empty -> {} } })
+}
+-- expect --
+error[E422]: closure is not `pure` (mutates `q`)
+  --> main/main.kg:26:19
+   |
+26 |     let _ = o.map((r: Option[&mut Int]) => { if let Some(q) = r { *q = 1 } }) //~ ERROR closure is not `pure`
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (mutates `a`)
+  --> main/main.kg:30:19
+   |
+30 |     let _ = o.map((p: (&mut Int, Int)) => { let (a, b) = p //~ ERROR closure is not `pure`
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+  --> main/main.kg:35:19
+   |
+35 |     let _ = o.map((e: E['a]) => { match e { One(h) -> { h.r.push(1) } //~ ERROR closure is not `pure`
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E422]: closure is not `pure` (calls `push`)
+  --> main/main.kg:40:19
+   |
+40 |     let _ = o.map((h: H['a]) => { h.r.push(1) }) //~ ERROR closure is not `pure`
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+
+error[E904]: `pure fn` cannot mutate caller storage (`h.r.push`)
+  --> main/main.kg:44:27
+   |
+44 |     match e { One(h) -> { h.r.push(1) } //~ ERROR cannot mutate caller storage
+   |                           ^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E422]: closure is not `pure` (calls `push`)
+  --> main/main.kg:49:12
+   |
+49 |     apR(x, (r: &mut Rec['a]) => { r.r.push(1) }) //~ ERROR closure is not `pure`
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
+

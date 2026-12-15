@@ -87,6 +87,9 @@ func (c *checker) noteCaptureWrite(n syntax.NodeID, ent EntityID, selfCall bool)
 	if c.r.Entities[ent].Kind == EntLocal && c.localReachesCaller(ent, n) {
 		c.edge(EffectEdge{Kind: EdgeMutateCaller, Target: ent, Node: n})
 	}
+	if root := c.heldLambdaParam(ent); root != 0 {
+		c.edge(EffectEdge{Kind: EdgeMutateCaller, Target: root, Node: n})
+	}
 	// A write through a borrow changes the referent, not the local.
 	if c.r.Types.Kind(c.r.Entities[ent].Type) == KRef {
 		return
@@ -117,11 +120,25 @@ func (c *checker) localReachesCaller(ent EntityID, n syntax.NodeID) bool {
 		if e.Kind != EntParam || e.Parent != c.fn {
 			continue
 		}
-		if c.paramBackedByCaller(root, n) {
+		if c.paramLends(root) {
 			return true
 		}
 	}
 	return false
+}
+
+// heldLambdaParam is the innermost closure's own parameter whose `&mut` a write through local ent reaches, or 0.
+func (c *checker) heldLambdaParam(ent EntityID) EntityID {
+	if c.r.Entities[ent].Kind != EntLocal || len(c.lambdas) == 0 || !c.holdsLentRef(c.r.Entities[ent].Type) {
+		return 0
+	}
+	roots, _ := c.exclusiveRoots(ent, 0)
+	for _, root := range roots {
+		if root != ent && c.ownLambdaParam(root) >= 0 && c.paramLends(root) {
+			return root
+		}
+	}
+	return 0
 }
 
 // markImmediate records a lambda passed to a verified non-escaping parameter; only then may its

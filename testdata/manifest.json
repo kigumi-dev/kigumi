@@ -15766,6 +15766,17 @@
       ]
     },
     {
+      "id": "run/pure_local_callback_write",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/pure_local_callback_write.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/pure_param_erase",
       "kind": "run",
       "group": "compiler",
@@ -26428,6 +26439,56 @@
       "group": "modules",
       "stage": "check",
       "path": "testdata/sem/modules/pub_bound_private_iface_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_caller_callback_write",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_caller_callback_write.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_holder_deep_type",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_holder_deep_type.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_holder_param_closure",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_holder_param_closure.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_holder_root",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_holder_root.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_local_callback_write",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_local_callback_write.txtar",
       "mode": [
         "check"
       ]

@@ -181,13 +181,24 @@ type EffectEdge struct {
 	// Offloaded marks an EdgeCallback whose target runs on a bounded blocking provider's worker, not the
 	// caller's own frame; op_summary_infer merges the target's facts as Offloaded regardless of their own cause.
 	Offloaded bool
-	// ArgRoots and RecvRoot follow caller storage through a call: each entry
-	// is a caller parameter index, argRootLocal for a fresh local, or
-	// argRootUnknown. RecvKnown says RecvRoot was recorded.
+	CallOrigins
+	// Callee and Lends tie an EdgeCallback to the call whose argument it is:
+	// the callee, and the roots that call's own arguments had.
+	Callee EntityID
+	Lends  *CallOrigins
+}
+
+// CallOrigins follow caller storage through a call: a caller parameter index, argRootLocal or argRootUnknown
+// per operand; RecvKnown says RecvRoot was recorded.
+type CallOrigins struct {
 	ArgRoots  [8]int16
 	ArgCount  uint8
 	RecvRoot  int16
 	RecvKnown bool
+	// Generic has bit i set when argument i is a place of a type-parameter type, and bit 15 for the receiver; what it holds is untraceable.
+	Generic uint16
+	// Lent has the same bits for places whose contents hold a `&mut`, which may point into storage the caller lent.
+	Lent uint16
 }
 
 type BodyRef struct {

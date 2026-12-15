@@ -15,59 +15,54 @@ func (c *checker) aliasSources(ent, field EntityID) []lentRef {
 	if !ok {
 		return out
 	}
-	out = append(out, c.leafSources(init, field, true, 0)...)
+	out = append(out, c.leafSources(init, field, true)...)
 	for _, v := range c.held.holderAssigns[ent] {
 		if !c.rebindReaches(ent, v) {
 			continue
 		}
-		out = append(out, c.leafSources(v, field, true, 0)...)
+		out = append(out, c.leafSources(v, field, true)...)
 	}
 	return out
 }
 
 // holdsLentRef reports whether a value of t can carry a `&mut`, in a type argument or a declared field.
 func (c *checker) holdsLentRef(t TypeID) bool {
-	return c.carriesLentRef(t, 0)
+	return c.carries(t, map[EntityID]bool{}, 0, func(t TypeID) bool { return c.r.Types.RefMut(t) })
 }
 
-func (c *checker) carriesLentRef(t TypeID, depth int) bool {
+// maxTypeWalk only guards against a malformed type; a walk that reaches it answers "yes", never "no".
+const maxTypeWalk = 256
+
+// carries walks t, once per named type, and reports whether some part satisfies direct.
+func (c *checker) carries(t TypeID, seen map[EntityID]bool, depth int, direct func(TypeID) bool) bool {
 	t = c.vars.resolve(t)
-	if c.r.Types.RefMut(t) {
+	if direct(t) || depth >= maxTypeWalk {
 		return true
-	}
-	if depth >= 8 {
-		return false
 	}
 	n := c.r.Types.Node(t)
-	if slices.ContainsFunc(n.Args, func(a TypeID) bool { return c.carriesLentRef(a, depth+1) }) {
+	if slices.ContainsFunc(n.Args, func(a TypeID) bool { return c.carries(a, seen, depth+1, direct) }) {
 		return true
 	}
-	if n.Kind != KNamed || c.r.Entities[n.Ent].Kind != EntType {
+	if n.Kind != KNamed || c.r.Entities[n.Ent].Kind != EntType || seen[n.Ent] {
 		return false
 	}
-	return slices.ContainsFunc(c.r.typeDecl(n.Ent).Fields, func(f EntityID) bool { return c.carriesLentRef(c.r.Entities[f].Type, depth+1) })
+	seen[n.Ent] = true
+	decl := c.r.typeDecl(n.Ent)
+	if decl.Form == FormDefined && c.carries(decl.Underlying, seen, depth+1, direct) {
+		return true
+	}
+	for _, v := range decl.Variants {
+		if slices.ContainsFunc(c.r.variant(v).Payload, func(p TypeID) bool { return c.carries(p, seen, depth+1, direct) }) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(decl.Fields, func(f EntityID) bool { return c.carries(c.r.Entities[f].Type, seen, depth+1, direct) })
 }
 
 func (c *checker) holdsLentHolder(t TypeID) bool {
-	return c.carriesLentHolder(t, 0)
-}
-
-func (c *checker) carriesLentHolder(t TypeID, depth int) bool {
-	t = c.vars.resolve(t)
-	n := c.r.Types.Node(t)
-	if c.r.Types.RefMut(t) {
-		return c.holdsLentRef(n.Elem)
-	}
-	if depth >= 8 {
-		return false
-	}
-	if slices.ContainsFunc(n.Args, func(a TypeID) bool { return c.carriesLentHolder(a, depth+1) }) {
-		return true
-	}
-	if n.Kind != KNamed || c.r.Entities[n.Ent].Kind != EntType {
-		return false
-	}
-	return slices.ContainsFunc(c.r.typeDecl(n.Ent).Fields, func(f EntityID) bool { return c.carriesLentHolder(c.r.Entities[f].Type, depth+1) })
+	return c.carries(t, map[EntityID]bool{}, 0, func(t TypeID) bool {
+		return c.r.Types.RefMut(t) && c.holdsLentRef(c.r.Types.Node(t).Elem)
+	})
 }
 
 // A `let mut` holder rebound later may hold what each assigned value lends.
@@ -87,9 +82,9 @@ func (c *checker) noteHolderAssign(lhs, rhs syntax.NodeID) {
 }
 
 // top marks the initializer's own leaves; a borrow found inside a literal does not inherit the holder's field.
-func (c *checker) leafSources(init syntax.NodeID, field EntityID, top bool, depth int) []lentRef {
+func (c *checker) leafSources(init syntax.NodeID, field EntityID, top bool) []lentRef {
 	var out []lentRef
-	for _, leaf := range c.aliasLeaves(init, 0) {
+	for _, leaf := range c.aliasLeaves(init) {
 		switch c.t.Kind(leaf) {
 		case syntax.BorrowExpr:
 			root, f := c.placeRoot(c.t.View(leaf).AsBorrow().Operand().ID())
@@ -103,9 +98,9 @@ func (c *checker) leafSources(init syntax.NodeID, field EntityID, top bool, dept
 				out = append(out, lentRef{root, f}.within(field))
 			}
 		default:
-			if parts, ok := c.containerParts(leaf, field); ok && depth < 8 {
+			if parts, ok := c.containerParts(leaf, field); ok {
 				for _, p := range parts {
-					out = append(out, c.leafSources(p, 0, false, depth+1)...)
+					out = append(out, c.leafSources(p, 0, false)...)
 				}
 			}
 		}

@@ -114,4 +114,5 @@ error[E422]: closure is not `pure` (performs I/O)
    |
 47 |     applyPure((x: Int) => { //~ ERROR closure is not `pure`
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
 

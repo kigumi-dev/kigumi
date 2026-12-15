@@ -1,0 +1,118 @@
+-- src --
+import alloc from std/alloc
+
+type Cnt = { pub mut n Int }
+
+fn app2(out: &mut Int, f: fn(&mut Int) -> Void) {
+    f(out)
+}
+
+fn viaTemp(f: fn(&mut Int) -> Void) {
+    let mut t = 0
+    f(&mut t)
+}
+
+fn gen[F: FnMut[fn(&mut Int) -> Void]](out: &mut Int, f: F) {
+    f(out)
+}
+
+fn Cnt.apply(mut self, f: fn(&mut Int) -> Void) {
+    f(&mut self.n)
+}
+
+fn bumpLocal() -> Int {
+    let mut x = 0
+    app2(&mut x, (v: &mut Int) => { *v = 3 })
+    x
+}
+
+pure fn withLocalArray(mut xs: Array[Int]) -> Array[Int] {
+    let _ = xs.withMut(0, (v: &mut Int) => { *v = 1 })
+    xs
+}
+
+pure fn withBoundClosure(mut xs: Array[Int]) -> Array[Int] {
+    let f = (v: &mut Int) => { *v = 1 }
+    let _ = xs.withMut(0, f)
+    xs
+}
+
+pure fn withLocalFixed() -> [Int; 2] {
+    let mut a = [0, 0]
+    let _ = a.withMut(0, (v: &mut Int) => { *v = 1 })
+    a
+}
+
+pure fn withLocalBox(mut b: alloc.Box[Int]) -> alloc.Box[Int] {
+    b.withMut((v: &mut Int) => { *v = 1 })
+    b
+}
+
+pure fn throughUserFn() -> Int {
+    let mut x = 0
+    app2(&mut x, (v: &mut Int) => { *v = 2 })
+    x
+}
+
+pure fn throughCalleeTemp() {
+    viaTemp((v: &mut Int) => { *v = 2 })
+}
+
+pure fn throughGenericCallee() -> Int {
+    let mut x = 0
+    gen(&mut x, (v: &mut Int) => { *v = 2 })
+    x
+}
+
+pure fn throughMethod() -> Int {
+    let mut c = Cnt { n: 0 }
+    c.apply((v: &mut Int) => { *v = 2 })
+    c.n
+}
+
+pure fn throughByValueReceiver(mut c: Cnt) -> Cnt {
+    c.apply((v: &mut Int) => { *v = 2 })
+    c
+}
+
+pure fn throughInferred() -> Int {
+    bumpLocal()
+}
+
+fn bump(x: &mut Int) {
+    *x = *x + 1
+}
+
+fn peek(x: &mut Int) -> Int {
+    *x
+}
+
+fn appT[T](out: &mut T, f: fn(&mut T) -> Void) {
+    f(out)
+}
+
+pure fn pushOnOwnParam(mut xs: Array[Array[Int]]) -> Array[Array[Int]] {
+    let _ = xs.withMut(0, (v: &mut Array[Int]) => { v.push(1) })
+    xs
+}
+
+pure fn forwardOwnParam(mut xs: Array[Int]) -> Array[Int] {
+    let _ = xs.withMut(0, (v: &mut Int) => { bump(v) })
+    xs
+}
+
+pure fn readOnlyOwnParam(mut xs: Array[Int]) -> Array[Int] {
+    let _ = xs.withMut(0, (v: &mut Int) => { let _ = peek(v) })
+    xs
+}
+
+pure fn genericCalleeLocalRoot() -> Int {
+    let mut x = 1
+    appT(&mut x, (v: &mut Int) => { *v = 5 })
+    x
+}
+
+pure fn optionMapPlainValue(o: Option[Int]) -> Option[Int] {
+    o.map((r: Int) => { r + 1 })
+}
+-- expect --

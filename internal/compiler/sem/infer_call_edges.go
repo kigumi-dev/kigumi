@@ -8,7 +8,7 @@ import (
 
 // Each fn-typed arg contributes its own effects; a named edge only counts
 // once the callee body is known to call that parameter.
-func (c *checker) callbackEdges(n syntax.NodeID, fn EntityID, sig TypeID, args []syntax.NodeID, subst map[EntityID]TypeID) {
+func (c *checker) callbackEdges(n syntax.NodeID, from int, fn EntityID, sig TypeID, args []syntax.NodeID, subst map[EntityID]TypeID) {
 	tt := c.r.Types
 	params := tt.Node(sig).Args
 	info := c.r.Fn(fn)
@@ -47,12 +47,12 @@ func (c *checker) callbackEdges(n syntax.NodeID, fn EntityID, sig TypeID, args [
 			c.fnBoundContract(a, tgt, need)
 		case tt.Kind(at) == KClosure:
 			tgt := tt.Node(at).Ent
-			c.edge(EffectEdge{Kind: EdgeCallback, Target: tgt, Param: param, Node: a, Offloaded: offloaded})
+			c.edge(c.callbackLends(from, fn, EffectEdge{Kind: EdgeCallback, Target: tgt, Param: param, Node: a, Offloaded: offloaded}))
 			c.fnBoundArgEdge(n, tgt, param)
 			c.fnBoundContract(a, tgt, need)
 		case c.localKnownFns(a) != nil:
 			for _, tgt := range c.localKnownFns(a) {
-				c.edge(EffectEdge{Kind: EdgeCallback, Target: tgt, Param: param, Node: a, Offloaded: offloaded})
+				c.edge(c.callbackLends(from, fn, EffectEdge{Kind: EdgeCallback, Target: tgt, Param: param, Node: a, Offloaded: offloaded}))
 				c.fnBoundArgEdge(n, tgt, param)
 				c.fnBoundContract(a, tgt, need)
 			}
@@ -100,6 +100,8 @@ func (c *checker) callbackEdge(n, expr syntax.NodeID, mods Effects, param Entity
 		c.fnBoundArgEdge(n, p, param)
 		if invoked {
 			c.rejectUnfixedSlot(expr, p)
+		} else {
+			c.noteOpaqueLend(p)
 		}
 		return
 	}

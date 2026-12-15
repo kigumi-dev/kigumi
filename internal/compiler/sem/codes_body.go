@@ -24,7 +24,7 @@ var (
 	cIntrinsicNotValue   = defineCode("E419", "intrinsic-not-value", "`{name}` is a compiler intrinsic, not a value")
 	cOverloadValueAmbig  = defineCode("E420", "overload-value-ambiguous", "`{name}` is overloaded; name the overload's type: annotate the parameter or use a typed `let`")
 	cFnValueEffects      = defineCode("E421", "fn-value-effects", "`{actual}` cannot be used as `{expected}`: it is not declared `{mod}`")
-	cClosureContract     = defineCode("E422", "closure-contract", "closure is not `{mod}` ({why})")
+	cClosureContract     = defineCode("E422", "closure-contract", "closure is not `{mod}` ({why}); under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type")
 	cFnItemContract      = defineCode("E423", "fn-item-contract", "`{name}` is not `{mod}` ({why})")
 	cVariantCtorValue    = defineCode("E424", "variant-ctor-value", "`{name}` needs a payload; write `(x) => {name}(x)`")
 	cErrorNotConform     = defineCode("E425", "error-not-conform", "`{type}` does not conform to `Error` (no `fn message(self) -> String`)")

@@ -87,6 +87,7 @@ func (c *checker) callValue(n, callee syntax.NodeID, ft TypeID, args []syntax.No
 		effArgs = plan.placed()
 	}
 	c.recordCallArgs(n, effArgs)
+	c.noteCallLend(callee, effArgs)
 	switch {
 	case closure != 0:
 		c.crossScalarArgs(effArgs, whyClosureScalar)

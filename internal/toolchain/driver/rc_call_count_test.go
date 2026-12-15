@@ -289,6 +289,7 @@ var addedAfterBaseline = map[string]bool{
 	"defer_reserved_paths.txtar":                    true,
 	"defer_second_binding.txtar":                    true,
 	"exclusive_access_accepted.txtar":               true,
+	"pure_local_callback_write.txtar":               true,
 	"timer_run_to_completion.txtar":                 true,
 	"driver_storage.txtar":                          true,
 	"driver_stalled_deadline.txtar":                 true,

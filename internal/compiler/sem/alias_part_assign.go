@@ -65,7 +65,7 @@ func (c *checker) pointee(t TypeID) TypeID {
 }
 
 func (c *checker) crossesRef(place syntax.NodeID, self bool) bool {
-	for n, i := c.t.Unparen(place), 0; n != 0 && i < 64; i++ {
+	for n, i := c.t.Unparen(place), 0; n != 0; i++ {
 		if (self || i > 0) && c.refMutPlace(n) {
 			return true
 		}
@@ -87,7 +87,7 @@ func (c *checker) refMutPlace(n syntax.NodeID) bool {
 
 func (c *checker) storeTargets(starts []lentRef, reach storeReach) []lentRef {
 	out := slices.Clone(starts)
-	for i := 0; i < len(out) && len(out) < 16; i++ {
+	for i := 0; i < len(out); i++ {
 		at, how := out[i], reachHeld
 		if i < len(starts) {
 			how = reach
@@ -126,7 +126,7 @@ func (c *checker) mutAliasTargets(ent EntityID) []lentRef {
 		return []lentRef{from}
 	}
 	if init, ok := c.aliasInit(ent); ok {
-		return c.leafSources(init, 0, true, 0)
+		return c.leafSources(init, 0, true)
 	}
 	return nil
 }
@@ -135,7 +135,7 @@ func (c *checker) partAssignSources(ent, field EntityID) []lentRef {
 	var out []lentRef
 	for _, a := range c.held.partAssigns[ent] {
 		if (field == 0 || a.field == 0 || a.field == field) && c.rebindReaches(ent, a.value) {
-			out = append(out, c.leafSources(a.value, 0, false, 0)...)
+			out = append(out, c.leafSources(a.value, 0, false)...)
 		}
 	}
 	return out

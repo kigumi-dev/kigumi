@@ -164,12 +164,14 @@ error[E904]: `pure fn` cannot mutate caller storage (`self.n`)
    |
 13 |     self.n += 1 //~ ERROR cannot mutate caller storage
    |     ^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
 
 error[E904]: `pure fn` cannot mutate caller storage (`c.inc`)
   --> lib/eff.kg:17:5
    |
 17 |     c.inc() //~ ERROR cannot mutate caller storage
    |     ^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
 
 error[E900]: `write` is not `pure`
   --> lib/eff.kg:31:5
@@ -195,12 +197,14 @@ error[E422]: closure is not `pure` (calls `remove`)
    |
 51 |     cb((x) => { //~ ERROR closure is not `pure` (calls `remove`)
    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
 
 error[E422]: closure is not `pure` (calls `remove`)
   --> lib/eff.kg:62:15
    |
 62 |     cbForward((x) => { //~ ERROR closure is not `pure` (calls `remove`)
    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
 
 error[E901]: `f` may be impure
   --> lib/eff.kg:82:5
@@ -232,6 +236,7 @@ error[E422]: closure is not `pure` (calls `remove`)
     |
 119 |     xs.map((x) => { //~ ERROR closure is not `pure` (calls `remove`)
     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: under `pure`, a closure may write its own `&mut` parameter, or a `&mut` held inside its parameter, only when the call it is passed to lends a local of the enclosing fn, and neither that local nor the call's receiver and arguments may hold a `&mut` or be a place of a type-parameter type
 
 error[E900]: `remove` is not `pure`
    --> lib/eff.kg:155:13

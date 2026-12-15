@@ -36,9 +36,13 @@ type ClosureInfo struct {
 	Sig      TypeID
 	Captures []Capture
 	Summary  EffectSummary
-	Ops      OpSummary
-	Edges    []EffectEdge
-	Copy     bool
+	// OwnMut has bit i set when the body writes through its own `&mut` parameter i; OwnMutOnly says
+	// that is the only thing keeping the body from being pure.
+	OwnMut     uint64
+	OwnMutOnly bool
+	Ops        OpSummary
+	Edges      []EffectEdge
+	Copy       bool
 	// Once names a captured place the body consumes, so the closure can be called only once.
 	Once string
 	// Immediate marks a lambda written as a call argument: its borrowed

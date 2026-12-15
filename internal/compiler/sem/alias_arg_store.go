@@ -80,7 +80,7 @@ func (c *checker) lendsShared(s callSlot) bool {
 
 func (c *checker) localSources(expr syntax.NodeID) []lentRef {
 	var out []lentRef
-	for _, from := range c.leafSources(expr, 0, true, 0) {
+	for _, from := range c.leafSources(expr, 0, true) {
 		if from.root != 0 && (c.r.Entities[from.root].Kind == EntLocal || c.r.Entities[from.root].Kind == EntParam) {
 			out = append(out, from)
 		}
@@ -97,11 +97,11 @@ func (r *Result) mayStore(to, from EntityID) bool {
 	if n := r.Types.Node(target); n.Kind == KRef {
 		target = n.Elem
 	}
-	src := r.typeParamsIn(r.Entities[from].Type, nil, 0)
+	src := r.typeParamsIn(r.Entities[from].Type, nil)
 	if lt := r.local(from).Lifetime; lt != 0 {
 		src = append(src, lt)
 	}
-	return slices.ContainsFunc(r.typeParamsIn(target, nil, 0), func(p EntityID) bool { return slices.Contains(src, p) })
+	return slices.ContainsFunc(r.typeParamsIn(target, nil), func(p EntityID) bool { return slices.Contains(src, p) })
 }
 
 func (r *Result) opaqueSelf(p EntityID) bool {
@@ -116,19 +116,16 @@ func paramAt(r *Result, declParams []EntityID, i int) EntityID {
 	return entAt(declParams, i)
 }
 
-func (r *Result) typeParamsIn(t TypeID, out []EntityID, depth int) []EntityID {
+func (r *Result) typeParamsIn(t TypeID, out []EntityID) []EntityID {
 	n := r.Types.Node(t)
 	if n.Kind == KParam {
 		return append(out, n.Ent)
 	}
-	if depth >= 8 {
-		return out
-	}
 	if n.Elem != 0 {
-		out = r.typeParamsIn(n.Elem, out, depth+1)
+		out = r.typeParamsIn(n.Elem, out)
 	}
 	for _, a := range n.Args {
-		out = r.typeParamsIn(a, out, depth+1)
+		out = r.typeParamsIn(a, out)
 	}
 	return out
 }

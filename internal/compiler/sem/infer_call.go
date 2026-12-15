@@ -61,7 +61,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	}
 	c.setCallOrigins(from, effArgs, recvBase)
 	subst := c.calleeUse(fn, inst, recv)
-	c.callbackEdges(n, fn, sig, effArgs, subst)
+	c.callbackEdges(n, from, fn, sig, effArgs, subst)
 	c.argContracts(effArgs, info.Sig, subst, fn, recvBase)
 	c.fieldCallbackEdges(fn, effArgs)
 	c.knownFieldCallEdges(n, fn, effArgs, recvBase)

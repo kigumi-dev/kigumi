@@ -1,0 +1,109 @@
+-- src --
+type H['a] = { pub mut r &'a mut Array[Int] }
+type T['a] = { pub mut a &'a mut Array[Int], pub n Int }
+type Pair['a] = { pub mut r &'a mut Array[Int], pub mut other Int }
+
+fn push1['a](h: &mut H['a]) {
+    h.r.push(1)
+}
+
+pure fn viaHolderMethod(g: &mut Array[Int]) {
+    let mut h = H { r: g }
+    h.r.push(1) //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaHolderIndex(g: &mut Array[Int]) {
+    let mut h = H { r: g }
+    h.r[0] = 1 //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaSecondField(g: &mut Array[Int]) {
+    let mut t = T { a: g, n: 1 }
+    t.a.push(1) //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaRebind(g: &mut Array[Int]) {
+    let h = H { r: g }
+    let mut h2 = h
+    h2.r.push(1) //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaHelper(g: &mut Array[Int]) {
+    let mut h = H { r: g }
+    push1(&mut h) //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaByValueHolder['a](mut h: H['a]) {
+    push1(&mut h) //~ ERROR cannot mutate caller storage
+}
+
+pure fn viaBranch(g: &mut Array[Int], c: Bool) {
+    let mut own: Array[Int] = Array.tryEmpty().unwrap()
+    let mut h = if c { H { r: g } } else { H { r: &mut own } }
+    h.r.push(1) //~ ERROR cannot mutate caller storage
+}
+
+pure fn ownLocal() -> Array[Int] {
+    let mut a: Array[Int] = Array.tryEmpty().unwrap()
+    let mut h = H { r: &mut a }
+    h.r.push(1)
+    push1(&mut h)
+    a
+}
+
+pure fn ownByValue(mut xs: Array[Int]) -> Array[Int] {
+    let mut h = H { r: &mut xs }
+    h.r.push(1)
+    push1(&mut h)
+    xs
+}
+-- expect --
+error[E904]: `pure fn` cannot mutate caller storage (`h.r.push`)
+  --> main/main.kg:11:5
+   |
+11 |     h.r.push(1) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`h.r[0`)
+  --> main/main.kg:16:5
+   |
+16 |     h.r[0] = 1 //~ ERROR cannot mutate caller storage
+   |     ^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`t.a.push`)
+  --> main/main.kg:21:5
+   |
+21 |     t.a.push(1) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`h2.r.push`)
+  --> main/main.kg:27:5
+   |
+27 |     h2.r.push(1) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`push1`)
+  --> main/main.kg:32:5
+   |
+32 |     push1(&mut h) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`push1`)
+  --> main/main.kg:36:5
+   |
+36 |     push1(&mut h) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+
+error[E904]: `pure fn` cannot mutate caller storage (`h.r.push`)
+  --> main/main.kg:42:5
+   |
+42 |     h.r.push(1) //~ ERROR cannot mutate caller storage
+   |     ^^^^^^^^^^
+   = help: a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static
+

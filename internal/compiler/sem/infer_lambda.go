@@ -5,6 +5,7 @@ import "kigumi/internal/compiler/syntax"
 // lambdaCtx: one lambda body under check.
 type lambdaCtx struct {
 	ent      EntityID
+	params   []EntityID
 	scope    ScopeID
 	captured map[EntityID]int
 	list     []Capture
@@ -42,6 +43,7 @@ func (c *checker) synthLambda(n syntax.NodeID, want TypeID) TypeID {
 	ctx := &lambdaCtx{ent: id, scope: c.scope, captured: map[EntityID]int{}, immediate: c.argLambda[n], later: c.laterArgs[n]}
 	c.lambdas = append(c.lambdas, ctx)
 	ptypes, pents, bad := c.lambdaParams(id, params, target)
+	ctx.params = pents
 	ret := TypeID(0)
 	if target != 0 {
 		ret = tt.Node(target).Elem

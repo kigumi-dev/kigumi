@@ -34,7 +34,7 @@ var (
 	cImpureCallback          = defineCode("E901", "impure-callback", "`{name}` may be impure; declare it `pure fn(...)`")
 	cImpureWitness           = defineCode("E902", "impure-witness", "requirement `{name}` of `{iface}` is not `pure`")
 	cImpureIO                = defineCode("E903", "impure-io", "`{name}` performs I/O")
-	cImpureMutation          = defineCode("E904", "impure-mutation", "`pure fn` cannot mutate caller storage (`{place}`)")
+	cImpureMutation          = defineCode("E904", "impure-mutation", "`pure fn` cannot mutate caller storage (`{place}`); a `pure fn` may write its own locals and the contents of its by-value parameters unless they hold a `&mut`, not storage reached through a `&mut` parameter, `mut self`, a capture or a static")
 	cImpureUnsafe            = defineCode("E905", "impure-unsafe", "`unsafe` blocks are not `pure`")
 	cImpureDrop              = defineCode("E906", "impure-drop", "dropping `{type}` is not `pure`")
 	cAllocCall               = defineCode("E907", "alloc-call", "`{name}` is not `noalloc`")

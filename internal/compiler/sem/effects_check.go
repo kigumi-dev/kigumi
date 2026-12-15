@@ -57,7 +57,7 @@ func (r *Result) checkContractEdge(e EffectEdge, only Effects) {
 		}
 		why := r.violationText(target, mod)
 		if r.Entities[target].Kind == EntClosure {
-			r.errAt(e.File, e.Node, cClosureContract, modName(mod), why)
+			r.closureContractErr(e, modName(mod), why)
 		} else {
 			r.errAt(e.File, e.Node, cFnItemContract, r.Entities[target].Name, modName(mod), why)
 		}
@@ -141,7 +141,7 @@ func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
 	case EdgeCallback:
 		switch {
 		case e.Target != 0 && r.Entities[e.Target].Kind == EntClosure:
-			r.errAt(e.File, e.Node, cClosureContract, modName(mod), r.violationText(e.Target, mod))
+			r.closureContractErr(e, modName(mod), r.violationText(e.Target, mod))
 		case e.Target != 0:
 			r.errAt(e.File, e.Node, cFnItemContract, r.Entities[e.Target].Name, modName(mod), r.violationText(e.Target, mod))
 		case pure:
@@ -231,4 +231,16 @@ func (r *Result) pureIsMutationContract(id EntityID, e EffectEdge) bool {
 		return r.summary(e.Target).MutOnly
 	}
 	return false
+}
+
+// closureContractErr drops the pure-only help from a closure contract error of another modifier.
+func (r *Result) closureContractErr(e EffectEdge, mod, why any) {
+	d, ok := r.diagAt(e.File, e.Node, cClosureContract, mod, why)
+	if !ok {
+		return
+	}
+	if mod != modName(EffPure) {
+		d.Help = nil
+	}
+	r.emitDiag(e.File, d)
 }

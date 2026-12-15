@@ -77,6 +77,8 @@ type FnInfo struct {
 	// CalledParams are the fn-typed parameters the body calls; callers add
 	// the effects of the matching arguments.
 	CalledParams []EntityID
+	// CallLends are the argument roots of each direct call of a fn-typed parameter.
+	CallLends []CallLend
 	// CalledFieldParams are `pure?` fields read through a parameter
 	// (`app.view(...)`); callers add the argument's field effect.
 	CalledFieldParams []FieldParamKey
