@@ -95,6 +95,9 @@ func (r *Result) constBinary(f FileID, n syntax.NodeID, op token.Kind, a, b cons
 		}
 	}
 	if (a.Kind == constString && b.Kind == constString) || (a.Kind == constBytes && b.Kind == constBytes) {
+		if a.Kind == constString && op == token.Plus {
+			return constValue{Kind: constString, Str: a.Str + b.Str}, true
+		}
 		// String and Bytes order by their bytes, as `compareTo` does at runtime; Go's string
 		// comparison is the same unsigned lexicographic order.
 		if compareOp(op) {

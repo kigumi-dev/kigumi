@@ -170,6 +170,10 @@ func (c *checker) compoundAssign(n, lhs, rhs syntax.NodeID, target TypeID) {
 	if target == TyPoison || r == TyPoison {
 		return
 	}
+	if op == token.Plus && target == TyString && r == TyString {
+		c.stringConcat(n, lhs, rhs)
+		return
+	}
 	var result TypeID
 	if tt.Kind(target) == KNamed || tt.Kind(r) == KNamed {
 		result = c.userOperator(n, opText, []TypeID{target, r}, []syntax.NodeID{lhs, rhs})

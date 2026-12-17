@@ -92,7 +92,7 @@ func (c *checker) synthComptime(n syntax.NodeID) TypeID {
 	if !ok {
 		return TyPoison
 	}
-	if v.Kind == constInt || v.Kind == constFloat || v.Kind == constBool {
+	if v.Kind == constInt || v.Kind == constFloat || v.Kind == constBool || v.Kind == constString {
 		c.info.Literals[n] = v
 		c.info.Literals[inner] = v
 	}

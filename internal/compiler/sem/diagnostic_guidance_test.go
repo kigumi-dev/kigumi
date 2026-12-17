@@ -97,11 +97,9 @@ func TestMainSignatureKeepsIndependentErrors(t *testing.T) {
 	}
 }
 
-func TestStringAndDisplayDiagnosticHelp(t *testing.T) {
+func TestDisplayDiagnosticHelp(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct{ name, src, code, help string }{
-		{"concat", `fn f(a: String, b: String) -> String { a + b }`, "E600", `"${left}${right}"`},
-		{"compound_concat", `fn f(mut a: String, b: String) { a += b }`, "E600", "left.concat(right)"},
 		{"display", `fn f(n: Int) -> String { n.display() }`, "E510", `"${value}"`},
 		{"to_string", `fn f(n: Int) -> String { n.toString() }`, "E510", `"${value}"`},
 	} {

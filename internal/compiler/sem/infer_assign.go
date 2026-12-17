@@ -59,6 +59,7 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 	c.invalidatePlace(lhs)
 	c.rejectAsyncSelfAssign(lhs)
 	c.noteWholeSelfAssign(lhs)
+	c.noteWholeRefAssign(lhs)
 	if op.IsCompoundAssign() {
 		if t := c.vars.resolve(target); c.r.Types.Kind(t) == KRef && c.isIdentPlace(lhs) {
 			target = c.r.Types.Node(t).Elem
@@ -69,7 +70,6 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 		}
 		return
 	}
-	c.noteWholeRefAssign(lhs)
 	if elem, ok := c.r.MutRefElem(target); ok && c.isIdentPlace(lhs) {
 		target = elem
 	} else if ent, ok := c.identPlaceEnt(lhs); ok && c.t.Kind(lhs) == syntax.Ident && !c.capturedHere(ent) {
