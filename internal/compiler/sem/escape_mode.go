@@ -87,8 +87,9 @@ var nonEscapingIntrinsics = map[string]bool{
 	// calls f once with a borrow of the fixed array's element at index.
 	"std/prelude:FixedArray.withMut": true,
 	// calls f once with a pointer valid only for the call.
-	"std/ffi:withAddress":      true,
-	"std/ffi:withAddressConst": true,
+	"std/ffi:withAddress":         true,
+	"std/ffi:withAddressConst":    true,
+	"std/prelude:String.withUtf8": true,
 	// calls order with borrows of two elements and keeps only the sorted copy.
 	"std/array:trySortedBy": true,
 }

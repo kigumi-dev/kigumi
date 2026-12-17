@@ -57,6 +57,16 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_STRING_BYTES)
     case OP_STRING_BYTES: return bytes_val(a0->u.s.data, a0->u.s.len);
 #endif
+#if defined(KIGUMI_OP_STRING_WITH_UTF8)
+    case OP_STRING_WITH_UTF8: {
+        val pointer = rt_ptr((void*)a0->u.s.data);
+        UNWIND_PUSH(u, unwind_release_out, NULL, pointer, 0);
+        val count = rt_int(a0->u.s.len, (int)(8 * sizeof(void*)));
+        UNWIND_POP(u);
+        val args[2] = {pointer, count};
+        return rt_callv(a1, 2, args);
+    }
+#endif
 #if defined(KIGUMI_OP_BYTES_TRY_ZEROS)
     case OP_BYTES_TRY_ZEROS: {
         int64_t n2 = a0->u.i;
@@ -822,7 +832,6 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_WAKER_WAKE)
     case OP_WAKER_WAKE: rt_waker_wake(a0); return rt_unit();
- rt_waker_wake(a0); return rt_unit();
 #endif
 #if defined(KIGUMI_OP_CHANNEL_SEND_WAIT)
     case OP_CHANNEL_SEND_WAIT: return rt_channel_send_wait(a0, a1);

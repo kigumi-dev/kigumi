@@ -37,6 +37,15 @@
  return rt_display(a0);
 @op STRING_BYTES
  return bytes_val(a0->u.s.data, a0->u.s.len);
+@op STRING_WITH_UTF8
+ {
+        val pointer = rt_ptr((void*)a0->u.s.data);
+        UNWIND_PUSH(u, unwind_release_out, NULL, pointer, 0);
+        val count = rt_int(a0->u.s.len, (int)(8 * sizeof(void*)));
+        UNWIND_POP(u);
+        val args[2] = {pointer, count};
+        return rt_callv(a1, 2, args);
+    }
 @op BYTES_TRY_ZEROS
  {
         int64_t n2 = a0->u.i;
@@ -601,7 +610,6 @@
 @arm DRIVER_WAKER
  return rt_driver_waker(a0);
 @arm WAKER_WAKE
- rt_waker_wake(a0); return rt_unit();
  rt_waker_wake(a0); return rt_unit();
 @arm CHANNEL_SEND_WAIT
  return rt_channel_send_wait(a0, a1);

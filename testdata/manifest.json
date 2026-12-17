@@ -17951,6 +17951,30 @@
       ]
     },
     {
+      "id": "run/string_utf8_callback",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/string_utf8_callback.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/string_utf8_native",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/string_utf8_native.txtar",
+      "mode": [
+        "native"
+      ],
+      "skip": {
+        "vm": "native-only"
+      }
+    },
+    {
       "id": "run/strings_edge",
       "kind": "run",
       "group": "std",

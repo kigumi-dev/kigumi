@@ -53,7 +53,7 @@ func (r *Result) mayContainFn(t TypeID, visited map[TypeID]bool) bool {
 }
 
 // mayContainPtr reports whether t could structurally hold a raw pointer
-// anywhere in its by-value layout; ffiAddressLeaseCheck uses it to catch a lease pointer smuggled out in a record.
+// anywhere in its by-value layout; checkPointerLease uses it to catch a lease pointer smuggled out in a record.
 func (r *Result) mayContainPtr(t TypeID, visited map[TypeID]bool) bool {
 	if t == 0 || visited[t] {
 		return false

@@ -43,7 +43,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	c.taintRecvResult(n, ret, recvBase)
 	c.crossRecv(n, fn, recv, recvBase)
 	c.ffiCValueCheck(n, fn, inst, recv)
-	c.ffiAddressLeaseCheck(n, fn, inst)
+	c.checkPointerLease(n, fn, inst)
 	c.ffiCastCheck(n, fn, inst)
 	c.ffiLeaseCapture(fn, args)
 	c.errorAsCheck(n, fn, inst)

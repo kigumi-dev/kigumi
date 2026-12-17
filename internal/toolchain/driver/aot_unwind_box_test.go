@@ -44,6 +44,8 @@ type boxLeakShape struct {
 var boxLeakShapes = []boxLeakShape{
 	{"direct", boxLeakArray, `xs.tryMap((x: &Int) => if x == 2 { explode() } else { x + k })`, `explode()`},
 	{"method value", boxLeakTable, `callW(table.with, &h, k)`, `explode()`},
+	{"utf8", `    let s = "temporary".concat(" text")
+`, `s.withUtf8((p, n) => explode())`, `explode()`},
 }
 
 func boxLeakSrc(s boxLeakShape, call string, async bool) string {

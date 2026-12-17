@@ -5,6 +5,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"kigumi/internal/compiler/sem"
 )
 
 // std runs a bodiless std function by its runtime key; arguments are lent
@@ -77,6 +79,8 @@ func (m *Machine) std(key string, a []*obj) *obj {
 		return mkInt(int64(len(a0.str())), 64)
 	case "prelude.String.toBytes", "prelude.String.bytes":
 		return mkBytes(append([]byte{}, a0.str()...))
+	case "prelude.String.withUtf8":
+		return m.callValue(a1, []*obj{mkOpaque("Ptr", a0), mkInt(int64(len(a0.str())), m.numKind(sem.TyUsize))})
 	case "prelude.String.fromBytes":
 		if !utf8.Valid(a0.str()) {
 			return m.errMsg("invalid UTF-8")

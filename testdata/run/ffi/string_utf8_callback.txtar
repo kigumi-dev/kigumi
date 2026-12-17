@@ -1,0 +1,30 @@
+-- src --
+import ffi from std/ffi
+
+fn size(s: String, calls: &mut Int) -> usize {
+    s.withUtf8((p, n) => {
+        *calls = calls + 1
+        if ffi.isNull(p) { 999 } else { n }
+    })
+}
+
+let mut calls = 0
+print "empty ${size("", &mut calls)}"
+print "ascii ${size("hello", &mut calls)}"
+print "utf8 ${size("木組み", &mut calls)}"
+print "nul ${size("a\u{0}b", &mut calls)}"
+let s = "temporary".concat(" text")
+let bound = s.withUtf8[usize]
+print "bound ${bound((p, n) => n)}"
+print "nested ${s.withUtf8((p, n) => "inner".withUtf8((q, m) => n + m))}"
+print "identity ${s.withUtf8((p, n) => s.withUtf8((q, m) => p == q))}"
+print "calls ${calls}"
+-- stdout --
+empty 0
+ascii 5
+utf8 9
+nul 3
+bound 14
+nested 19
+identity true
+calls 4

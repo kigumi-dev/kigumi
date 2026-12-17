@@ -727,3 +727,6 @@ key sync.Sender.sendWait
 op 231 CHANNEL_RECV_WAIT provider (named) -> named
 cap task.executor
 key sync.Receiver.recvWait
+op 232 STRING_WITH_UTF8 primitive (string, fn) -> any
+callback 1
+key prelude.String.withUtf8

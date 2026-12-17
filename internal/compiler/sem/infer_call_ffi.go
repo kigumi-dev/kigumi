@@ -15,7 +15,8 @@ type ffiValueCheck struct {
 
 // A function value's type arguments are known only once inference settles, so its gates run then.
 func (c *checker) deferFFIValueCheck(n syntax.NodeID, fn EntityID, inst []TypeID, recv TypeID) {
-	if path := c.r.Packages[c.r.Entities[fn].Pkg].Path; path == "std/ffi" || path == "std/mem" {
+	_, lease := c.r.leaseCallbackIndex(fn)
+	if path := c.r.Packages[c.r.Entities[fn].Pkg].Path; path == "std/ffi" || path == "std/mem" || lease {
 		c.ffiValues = append(c.ffiValues, ffiValueCheck{n, fn, inst, recv})
 	}
 }
@@ -25,7 +26,7 @@ func (c *checker) runFFIValueChecks() {
 	c.ffiValues = nil
 	for _, v := range pending {
 		c.ffiCValueCheck(v.node, v.fn, v.inst, v.recv)
-		c.ffiAddressLeaseCheck(v.node, v.fn, v.inst)
+		c.checkPointerLease(v.node, v.fn, v.inst)
 		c.ffiCastCheck(v.node, v.fn, v.inst)
 		c.memValueCheck(v)
 	}
@@ -73,28 +74,6 @@ func (c *checker) ffiCValueCheck(n syntax.NodeID, fn EntityID, inst []TypeID, re
 		return
 	}
 	c.errAt(n, cFFILayoutType, c.r.TypeString(t), e.Name)
-}
-
-// ffiAddressLeaseCheck rejects a withAddress(Const) call whose callback
-// could hand its own lease pointer back as R, letting it outlive the call.
-func (c *checker) ffiAddressLeaseCheck(n syntax.NodeID, fn EntityID, inst []TypeID) {
-	e := &c.r.Entities[fn]
-	if c.r.Packages[e.Pkg].Path != "std/ffi" || (e.Name != "withAddress" && e.Name != "withAddressConst") {
-		return
-	}
-	if len(inst) < 2 {
-		return
-	}
-	t := c.vars.resolve(inst[0])
-	if t != TyPoison && t != 0 && !c.cValueScalar(t) {
-		c.errAt(n, c.r.abiCode(t, cAddressLeaseType), c.r.TypeString(t), e.Name)
-		return
-	}
-	ret := c.vars.resolve(inst[1])
-	if !c.r.mayContainPtr(ret, map[TypeID]bool{}) && !c.r.mayContainFn(ret, map[TypeID]bool{}) {
-		return
-	}
-	c.errAt(n, cCarrierLeaseEscape, e.Name, c.r.TypeString(ret))
 }
 
 // Int and Float are aliases already covered by IsNumeric; no separate check needed.

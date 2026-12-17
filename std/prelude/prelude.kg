@@ -470,6 +470,10 @@ pub pure noalloc fn String.isEmpty(self) -> Bool {
 /// The UTF-8 bytes of the string.
 pub pure fn String.bytes(self) -> Bytes
 
+/// Calls f with the existing UTF-8 bytes and their byte count; the read-only pointer is valid only during f and may not escape.
+/// The count includes embedded NUL bytes and excludes the trailing terminator.
+pub fn String.withUtf8[R](self, f: fn(*const u8, usize) -> R) -> R
+
 /// The Unicode scalar values of the string, in order.
 pub pure fn String.chars(self) -> Array[Char] {
     self.tryChars() || panic("out of memory")

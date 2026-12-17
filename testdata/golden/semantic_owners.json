@@ -25005,6 +25005,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.String.withUtf8",
+    "signature": "fn(fn(*const u8, usize) -\u003e R) -\u003e R",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.Void.compareTo",
     "signature": "pure noalloc fn(\u0026Void) -\u003e Ordering",
     "has_body": false,

@@ -15,10 +15,11 @@ type leaseWalk struct {
 
 func (c *checker) ffiLeaseCapture(fn EntityID, args []syntax.NodeID) {
 	e := &c.r.Entities[fn]
-	if c.r.Packages[e.Pkg].Path != "std/ffi" || (e.Name != "withAddress" && e.Name != "withAddressConst") || len(args) != 2 {
+	index, ok := c.r.leaseCallbackIndex(fn)
+	if !ok || len(args) <= index {
 		return
 	}
-	lam := c.t.View(args[1]).ArgValue().ID()
+	lam := c.t.View(args[index]).ArgValue().ID()
 	for c.t.Kind(lam) == syntax.Paren {
 		lam = c.t.View(lam).AsParen().Inner().ID()
 	}
@@ -27,7 +28,7 @@ func (c *checker) ffiLeaseCapture(fn EntityID, args []syntax.NodeID) {
 		return
 	}
 	info := c.r.closure(ent)
-	if len(info.Params) != 1 {
+	if len(info.Params) == 0 {
 		return
 	}
 	w := &leaseWalk{c: c, fn: e.Name, captured: map[EntityID]bool{}, tainted: map[EntityID]bool{info.Params[0]: true}}
