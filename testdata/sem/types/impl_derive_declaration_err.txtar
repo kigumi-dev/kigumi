@@ -5,8 +5,8 @@ type F = { pub f fn() -> Int }
 @impl(Eq) //~ ERROR its field `v` of type `T` has no `Eq`
 type G[T] = { pub v T }
 
-@impl(Hash) //~ ERROR a payload of `Fn` of type `fn() -> Int` has no `Hash`
-type V = Plain(Int) | Fn(fn() -> Int)
+@impl(Hash) //~ ERROR a payload of `Callback` of type `fn() -> Int` has no `Hash`
+type V = Plain(Int) | Callback(fn() -> Int)
 
 @impl(Eq) //~ ERROR a resource has no structural `Eq`
 type R = resource { pub id Int }
@@ -43,10 +43,10 @@ error[E305]: `G` does not implement `Eq` for every `T`: its field `v` of type `T
 4 | @impl(Eq) //~ ERROR its field `v` of type `T` has no `Eq`
   |       ^^
 
-error[E304]: `V` does not implement `Hash`: a payload of `Fn` of type `fn() -> Int` has no `Hash`
+error[E304]: `V` does not implement `Hash`: a payload of `Callback` of type `fn() -> Int` has no `Hash`
  --> main/main.kg:7:7
   |
-7 | @impl(Hash) //~ ERROR a payload of `Fn` of type `fn() -> Int` has no `Hash`
+7 | @impl(Hash) //~ ERROR a payload of `Callback` of type `fn() -> Int` has no `Hash`
   |       ^^^^
 
 error[E304]: `R` does not implement `Eq`: a resource has no structural `Eq`
