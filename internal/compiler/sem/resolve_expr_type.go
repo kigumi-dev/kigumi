@@ -14,7 +14,7 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 			return 0, nil, false
 		}
 		if b.Ent == 0 {
-			r.errAt(f, n, cUnresolvedName, node.Tok().Text())
+			r.errAt(f, n, cNotAType, node.Tok().Text(), "a function")
 			return 0, nil, false
 		}
 		ent := r.follow(b.Ent)
@@ -33,8 +33,12 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 		r.Entities[b.Ent].Flags |= EfUsed
 		pkg := r.Entities[r.Entities[b.Ent].Target].Pkg
 		member, ok := r.Scopes[r.Packages[pkg].Scope].Names[node.Tok().Text()]
-		if !ok || member.Ent == 0 {
+		if !ok {
 			r.errUnresolvedMember(f, n, pkg, node.Tok().Text())
+			return 0, nil, false
+		}
+		if member.Ent == 0 {
+			r.errAt(f, n, cNotAType, node.Tok().Text(), "a function")
 			return 0, nil, false
 		}
 		ent := r.follow(member.Ent)
