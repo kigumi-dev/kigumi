@@ -69,6 +69,9 @@ func (r *Result) ScalarRefElem(t TypeID) (TypeID, bool) {
 	}
 	elem := tt.Node(t).Elem
 	repr := r.underlyingRepr(elem)
+	if tt.Kind(repr) == KPtr {
+		return elem, true
+	}
 	if tt.Kind(repr) != KPrim {
 		return 0, false
 	}

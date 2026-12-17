@@ -67,10 +67,15 @@ static int scalar_lease_bytes(val v) {
     case K_FLOAT: return (v->nk & 255) == 32 ? 4 : 8;
     case K_BOOL: return 1;
     case K_CHAR: return 4;
+    case K_PTR: return sizeof(void*);
     default: return 0;
     }
 }
 static void scalar_lease_load(val v, void* buf) {
+    if (v->kind == K_PTR) {
+        *(void**)buf = v->u.p;
+        return;
+    }
     switch (scalar_lease_bytes(v)) {
     case 1: *(uint8_t*)buf = v->kind == K_BOOL ? (uint8_t)v->u.b : (uint8_t)v->u.i; break;
     case 2: *(uint16_t*)buf = (uint16_t)v->u.i; break;
@@ -90,6 +95,7 @@ static val scalar_lease_store(val v, const void* buf) {
     case K_BOOL: return rt_bool(*(const uint8_t*)buf != 0);
     case K_CHAR: return rt_char(*(const uint32_t*)buf);
     case K_FLOAT: return rt_float(scalar_lease_bytes(v) == 4 ? (double)*(const float*)buf : *(const double*)buf, v->nk);
+    case K_PTR: return rt_ptr(*(void* const*)buf);
     default: break;
     }
     switch (scalar_lease_bytes(v)) {
