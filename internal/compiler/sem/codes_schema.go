@@ -11,4 +11,6 @@ var (
 	cMetadataWrongTarget       = defineCode("E1356", "metadata-wrong-target", "metadata `{name}` targets {target}, not {position}")
 	cMetadataUnsupportedTarget = defineCode("E1357", "metadata-unsupported-target", "metadata `{name}` is not supported on {position}")
 	cMetadataOverloaded        = defineCode("E1358", "metadata-overloaded", "metadata function `{name}` has multiple overloads")
+	cProvidesWrongTarget       = defineCode("E1359", "provides-wrong-target", "`@provides` applies to concrete type declarations only")
+	cMetadataArgument          = defineCode("E1360", "metadata-argument", "metadata arguments must be constant values")
 )

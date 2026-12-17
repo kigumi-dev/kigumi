@@ -1,6 +1,9 @@
 package schema
 
-import "encoding/json"
+import (
+	"bytes"
+	"encoding/json"
+)
 
 // ProjectJSON renders mod; byte-identical input renders byte-identical
 // output.
@@ -14,7 +17,9 @@ func DecodeModule(data []byte) (*Module, error) {
 		return nil, err
 	}
 	var mod Module
-	if err := json.Unmarshal(data, &mod); err != nil {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&mod); err != nil {
 		return nil, err
 	}
 	return &mod, nil

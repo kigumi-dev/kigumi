@@ -13,15 +13,17 @@ import (
 )
 
 func TestSchemaVariantMetadata(t *testing.T) {
-	for _, tc := range []struct{ name, schema, call, diagnostic string }{
-		{"resolved", "@schema(false, false, \"variant\")", "tag", ""},
-		{"wrong_target", "@schema(false, false, \"field\")", "tag", "E1356"},
-		{"not_schema", "", "tag", "E254"},
-		{"unresolved", "@schema", "missing", "E100"},
+	for _, tc := range []struct{ name, schema, call, args, diagnostic string }{
+		{"resolved", "@schema(false, false, \"variant\")", "tag", `"idle"`, ""},
+		{"wrong_target", "@schema(false, false, \"field\")", "tag", `"idle"`, "E1356"},
+		{"not_schema", "", "tag", `"idle"`, "E254"},
+		{"wrong_type", "@schema", "tag", "12", "E400"},
+		{"wrong_arity", "@schema", "tag", "", "E501"},
+		{"unresolved", "@schema", "missing", `"idle"`, "E100"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
-			src := tc.schema + "\ntype Mark = { value String }\npure fn tag(value: String) -> Mark { Mark { value: value } }\ntype Event = | Idle { " + tc.call + "(\"idle\") }\n"
+			src := tc.schema + "\ntype Mark = { value String }\npure fn tag(value: String) -> Mark { Mark { value: value } }\ntype Event = | Idle { " + tc.call + "(" + tc.args + ") }\n"
 			if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644); err != nil {
 				t.Fatal(err)
 			}

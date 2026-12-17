@@ -23,7 +23,7 @@ var declSchema = []kindSchema{
 	{Variant, "Variant", layLR, "Name", []slot{olst("Fields", set(VariantField)), och("Metadata", set(Metadata))}},
 	{VariantField, "VariantField", layFlagR, "Name", []slot{num("Flags"), ch("Type", typeSet)}},
 	{Metadata, "Metadata", layList, "Open", []slot{items(set(MetaItem))}},
-	{MetaItem, "MetaItem", layLR, "Head", []slot{ch("Path", set(Path)), olst("Args", exprSet)}},
+	{MetaItem, "MetaItem", layLR, "Head", []slot{ch("Path", set(Path)), olst("Args", argSet)}},
 	{InterfaceDecl, "InterfaceDecl", layRec, "Kw", []slot{
 		otk("Doc"), olst("Attrs", set(Attr, UnsafeGuarantee)), och("Vis", set(Visibility)), tk("Name"),
 		olst("Generics", set(GenericParam)), lst("Members", declOrStmt),

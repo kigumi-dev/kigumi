@@ -113,8 +113,8 @@ func TestMetadataUnsupportedPositions(t *testing.T) {
 		"interface R { fn use(self, @tags.tag() value: Int) }",
 	} {
 		r := checkMetadata(t, "@schema\npub type Mark = {}\npub pure fn tag() -> Mark { Mark {} }", src)
-		if !r.HasErrors() {
-			t.Fatalf("metadata was ignored: %s", src)
+		if !strings.Contains(r.Render(), "error[E1357]") || strings.Contains(r.Render(), "error[E209]") {
+			t.Fatalf("wrong unsupported metadata diagnostic: %s\n%s", src, r.Render())
 		}
 	}
 }

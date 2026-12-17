@@ -53,7 +53,7 @@ func Build(m ModuleScope, res *sem.Result, opt Options) (*Module, map[sem.Entity
 
 func hasMetadata(items []Metadata, name string) bool {
 	for _, m := range items {
-		if m.Name == name {
+		if m.Name == name || m.CanonicalName == name || m.SchemaID == name {
 			return true
 		}
 	}

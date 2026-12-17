@@ -30,6 +30,7 @@ type TypeDeclInfo struct {
 	// Schema marks the type `@schema`: a function returning it is a schema,
 	// not any type merely named the same.
 	Schema           bool
+	SchemaInvalid    bool
 	SchemaRepeatable bool
 	SchemaOrdered    bool
 	SchemaTarget     string

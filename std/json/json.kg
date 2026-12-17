@@ -11,7 +11,7 @@ pub pure fn name(n: String) -> Metadata {
     Metadata { key: n }
 }
 
-/// Leaves the field out of the output when its value is None.
+/// Leaves an Option field out of the output when its value is None; decoding is unchanged.
 pub pure fn omitNone() -> Metadata {
     Metadata { key: "" }
 }

@@ -1,10 +1,13 @@
 package doc_test
 
 import (
+	"math"
+	"math/big"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/tooling/doc"
 )
@@ -39,7 +42,7 @@ const schemaIRProbeGolden = `{
   "envelope": {
     "format": "kigumi.schema",
     "major": 1,
-    "minor": 5,
+    "minor": 6,
     "compiler": "0.1",
     "target": "x86_64-linux",
     "scope": [
@@ -201,8 +204,6 @@ func TestSchemaIRJSONStable(t *testing.T) {
 	}
 }
 
-// TestSchemaIRJSONErrorsOnUnencodableMetadata checks the error SchemaIRJSON
-// returns rather than panicking: a metadata float that overflows float64 renders +Inf, which encoding/json refuses.
 func TestSchemaIRJSONErrorsOnUnencodableMetadata(t *testing.T) {
 	src := `@schema
 pub type Meta = {
@@ -214,7 +215,7 @@ pub fn huge(f: Float) -> Meta {
 }
 
 pub type Point = {
-    pub x Int { huge(1e400) }
+    pub x Int { huge(1.0) }
 }
 `
 	m := loadSchemaIRProbe(t, src)
@@ -224,6 +225,11 @@ pub type Point = {
 	}
 	if res.HasErrors() {
 		t.Fatalf("check errors:\n%s", res.Render())
+	}
+	for id, e := range res.Entities {
+		if e.Kind == sem.EntField && e.Name == "x" {
+			res.Field(sem.EntityID(id)).Metadata[0].Args[0].Float = big.NewFloat(math.Inf(1))
+		}
 	}
 	if _, err := doc.SchemaIRJSON(m, res, "", "x86_64-linux", ""); err == nil {
 		t.Fatal("expected an error for a +Inf metadata argument")

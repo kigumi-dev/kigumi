@@ -117,19 +117,16 @@ type Variant struct {
 	Payload  []*Member  `json:"payload,omitempty"`
 }
 
-// Metadata is one item (`json.name("id")`); SchemaID is the resolved
-// schema's stable identity, never re-derived from Name. Unresolved marks an
-// item the checker could not attribute to a `@schema` function: SchemaID is
-// then empty and a generator must not treat the item as declared metadata.
+// SchemaID follows resolution, never Name; unresolved items cannot be applied by generators.
 type Metadata struct {
-	SchemaID   string `json:"schemaId"`
-	Name       string `json:"name"`
-	Args       []any  `json:"args,omitempty"`
-	Unresolved bool   `json:"unresolved,omitempty"`
+	SchemaID      string          `json:"schemaId"`
+	CanonicalName string          `json:"canonicalName,omitempty"`
+	Arguments     []MetadataValue `json:"arguments,omitempty"`
+	Name          string          `json:"name"`
+	Args          []any           `json:"args,omitempty"`
+	Unresolved    bool            `json:"unresolved,omitempty"`
 }
 
-// SchemaDecl marks a type declared `@schema`: the identity other
-// declarations' Metadata.SchemaID points at.
 type SchemaDecl struct {
 	Repeatable bool   `json:"repeatable"`
 	Ordered    bool   `json:"ordered"`
@@ -141,4 +138,12 @@ type Origin struct {
 	File      string `json:"file"`
 	Line      int    `json:"line"`
 	Generated bool   `json:"generated"`
+}
+
+// Type is the constructor parameter type; Kind and Value retain the constant without JSON number rounding.
+type MetadataValue struct {
+	Kind   string          `json:"kind"`
+	Value  string          `json:"value"`
+	Type   *TypeRef        `json:"type,omitempty"`
+	Fields []MetadataValue `json:"fields,omitempty"`
 }

@@ -26,7 +26,7 @@ func (r *Result) metaAttrs(f FileID, list syntax.NodeID, onType bool, target str
 			// Target and argument validation is resolveLinkSection's job.
 		case name == "provides":
 			if !onType {
-				r.errAt(f, a, cAttrWrongTarget)
+				r.rejectProvides(f, a)
 			}
 		case name == "schema":
 			if !onType {
@@ -42,27 +42,6 @@ func (r *Result) metaAttrs(f FileID, list syntax.NodeID, onType bool, target str
 	return r.checkSchemas(f, r.resolveMetadata(f, t.AddList(syntax.Metadata, t.View(dotted[0]).Tok().Index(), dotted)), target)
 }
 
-func (r *Result) rejectAttrs(f FileID, list syntax.NodeID) {
-	if list == 0 {
-		return
-	}
-	t := r.tree(f)
-	for a := range t.List(list).IDs() {
-		if t.Kind(a) == syntax.UnsafeGuarantee {
-			continue
-		}
-		name := t.View(a).AsAttr().Path().Join(".")
-		switch name {
-		case "impl", "provides":
-			r.errAt(f, a, cAttrWrongTarget)
-		case "derivable":
-			// declareNominalAttrs already applied this.
-		default:
-			r.errAt(f, a, cAttrUnknown, name)
-		}
-	}
-}
-
 func (r *Result) resolveMetadata(f FileID, meta syntax.NodeID) []MetaRef {
 	if meta == 0 {
 		return nil
@@ -74,12 +53,6 @@ func (r *Result) resolveMetadata(f FileID, meta syntax.NodeID) []MetaRef {
 		path := mi.Path().ID()
 		head := r.resolveValueName(f, r.fileScopes[f], path)
 		ref := MetaRef{Head: head, Node: item, Unresolved: head == 0}
-		for a := range mi.Args().IDs() {
-			if v, ok := r.evalConst(f, a); ok {
-				lit, _ := v.literal()
-				ref.Args = append(ref.Args, lit)
-			}
-		}
 		if head != 0 {
 			r.Files[f].Uses[item] = head
 		}

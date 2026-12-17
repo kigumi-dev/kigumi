@@ -39,7 +39,11 @@ func run(io session.IO, opts options) error {
 		}
 	}
 	if !opts.ir {
-		fmt.Fprint(io.Out, doc.SchemaJSON(doc.Declarations(m, res, opts.attr)))
+		out, err := doc.SchemaJSON(doc.Declarations(m, res, opts.attr))
+		if err != nil {
+			return errors.WrapErr(err, "build schema JSON")
+		}
+		fmt.Fprintln(io.Out, string(out))
 		return nil
 	}
 	tgt, err := opts.session.Target()

@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"strconv"
+
 	"kigumi/internal/base/platform"
 	"kigumi/internal/compiler/sem"
 	"kigumi/internal/compiler/syntax"
@@ -30,10 +32,10 @@ func buildDeclaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID, pkg stri
 		buildType(res, t, ent, decl)
 	case sem.EntConst:
 		decl.Kind = KindConst
-		decl.Metadata = metadataOf(res, t, res.Const(ent).Metadata)
+		decl.Metadata = MetadataOf(res, t, res.Const(ent).Metadata)
 	case sem.EntStatic:
 		decl.Kind = KindStatic
-		decl.Metadata = metadataOf(res, t, res.Static(ent).Metadata)
+		decl.Metadata = MetadataOf(res, t, res.Static(ent).Metadata)
 		decl.StaticType = typeRef(res, e.Type)
 	case sem.EntInterface:
 		decl.Kind = KindInterface
@@ -51,7 +53,7 @@ func buildFn(res *sem.Result, t *syntax.Tree, ent sem.EntityID, decl *Declaratio
 	if info.Owner != 0 {
 		decl.Kind = KindMethod
 	}
-	decl.Metadata = metadataOf(res, t, info.Metadata)
+	decl.Metadata = MetadataOf(res, t, info.Metadata)
 	decl.Contracts = contractsOf(res, ent)
 	decl.ABI = abiOf(res, ent)
 	if sig := res.Types.Node(info.Sig); info.Sig != 0 && sig.Kind == sem.KFn {
@@ -86,7 +88,7 @@ func cVariadic(res *sem.Result, sig sem.TypeID) bool {
 func buildType(res *sem.Result, t *syntax.Tree, ent sem.EntityID, decl *Declaration) {
 	info := res.TypeDecl(ent)
 	decl.Kind = KindType
-	decl.Metadata = metadataOf(res, t, info.Metadata)
+	decl.Metadata = MetadataOf(res, t, info.Metadata)
 	decl.SchemaDecl = schemaDeclOf(res, ent)
 	decl.Form = typeFormName(info.Form)
 	decl.Layout, decl.Align = info.Layout, info.Align
@@ -108,20 +110,24 @@ func buildType(res *sem.Result, t *syntax.Tree, ent sem.EntityID, decl *Declarat
 
 func buildMember(res *sem.Result, t *syntax.Tree, ent sem.EntityID, meta []sem.MetaRef) *Member {
 	e := res.Entity(ent)
-	return &Member{ID: memberID(declRefOf(res, e.Parent).ID, e.Name), Name: e.Name, Type: typeRef(res, e.Type), Metadata: metadataOf(res, t, meta),
+	return &Member{ID: memberID(declRefOf(res, e.Parent).ID, e.Name), Name: e.Name, Type: typeRef(res, e.Type), Metadata: MetadataOf(res, t, meta),
 		Escaping: e.Kind == sem.EntParam && e.Flags&sem.EfEscaping != 0}
 }
 
 func buildVariant(res *sem.Result, t *syntax.Tree, v sem.EntityID) *Variant {
 	info := res.Variant(v)
 	name := res.Entity(v).Name
-	variant := &Variant{ID: memberID(declRefOf(res, res.Entity(v).Parent).ID, name), Name: name, Metadata: metadataOf(res, t, info.Metadata)}
+	variant := &Variant{ID: memberID(declRefOf(res, res.Entity(v).Parent).ID, name), Name: name, Metadata: MetadataOf(res, t, info.Metadata)}
 	for i, pt := range info.Payload {
 		pname := ""
 		if i < len(info.Names) {
 			pname = info.Names[i]
 		}
-		variant.Payload = append(variant.Payload, &Member{ID: memberID(variant.ID, pname), Name: pname, Type: typeRef(res, pt), Metadata: []Metadata{}, Copy: res.IsCopy(pt)})
+		id := memberID(variant.ID, pname)
+		if pname == "" {
+			id = variant.ID + ".[" + strconv.Itoa(i) + "]"
+		}
+		variant.Payload = append(variant.Payload, &Member{ID: id, Name: pname, Type: typeRef(res, pt), Metadata: []Metadata{}, Copy: res.IsCopy(pt)})
 	}
 	return variant
 }

@@ -34,6 +34,7 @@ func (r *Result) phases() []func() {
 		r.checkConstStaticVisibility,
 		r.checkContextProviders,
 		r.checkImpls,
+		r.checkMetadataArguments,
 		r.closeFieldParamForwarding,
 		r.planLazyBodies,
 		r.checkBodies,

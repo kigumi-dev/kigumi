@@ -20,12 +20,15 @@ func (r *Result) checkSchemas(f FileID, refs []MetaRef, target string) []MetaRef
 				m.Unresolved = true
 				continue
 			}
-			if want := r.schemaTarget(m.Head); want != "" && want != target {
+			if want := r.schemaTarget(m.Head); r.schemaInvalid(m.Head) {
+				m.Unresolved = true
+			} else if want != "" && want != target {
 				r.schemaError(f, m.Node, cMetadataWrongTarget, "attach `"+key+"` to a "+want+", or use a schema declared for "+target, key, want, target)
 				m.Unresolved = true
 			}
 			if seen[m.Head] && !r.schemaRepeatable(m.Head) {
 				r.errAt(f, m.Node, cMetadataDuplicate, key)
+				m.Unresolved = true
 			}
 		}
 		seen[m.Head] = true
@@ -62,6 +65,12 @@ func (r *Result) schemaAttr(id EntityID, f FileID, a syntax.NodeID) {
 		r.errAt(f, a, cSchemaWrongTarget)
 		return
 	}
+	before := r.metadataDiagnosticCount()
+	defer func() {
+		if r.metadataDiagnosticCount() != before {
+			r.typeDecl(id).SchemaInvalid = true
+		}
+	}()
 	info := r.typeDecl(id)
 	if info.Schema {
 		r.errAt(f, a, cSchemaDuplicate)
@@ -100,6 +109,7 @@ func (r *Result) schemaAttr(id EntityID, f FileID, a syntax.NodeID) {
 		case "", "declaration", "parameter", "field", "variant":
 		default:
 			r.schemaError(f, a, cSchemaUnknownTarget, `use "declaration", "parameter", "field", or "variant"; omit the target to allow all metadata positions`, info.SchemaTarget)
+			info.SchemaInvalid = true
 		}
 	} else if len(lits) > 2 {
 		r.errAt(f, a, cSchemaBadArg)

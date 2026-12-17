@@ -38,8 +38,11 @@ type Variant struct {
 }
 
 type Attribute struct {
-	Name string `json:"name"`
-	Args []any  `json:"args"`
+	Name          string                 `json:"name"`
+	Args          []any                  `json:"args"`
+	SchemaID      string                 `json:"schemaId,omitempty"`
+	CanonicalName string                 `json:"canonicalName,omitempty"`
+	Arguments     []schema.MetadataValue `json:"arguments,omitempty"`
 }
 
 type Member struct {
@@ -61,10 +64,19 @@ func Declarations(m *driver.Module, res *sem.Result, attr string) []Declaration 
 			continue
 		}
 		for _, t := range p.Files {
-			for d := range t.List(t.Root).IDs() {
+			appendDecl := func(d syntax.NodeID) {
 				if decl, ok := declaration(res, t, d); ok && (attr == "" || decl.hasAttribute(attr)) {
 					decl.Package = path
 					out = append(out, decl)
+				}
+			}
+			for d := range t.List(t.Root).IDs() {
+				if t.Kind(d) == syntax.AbiBlock {
+					for item := range t.View(d).AsAbiBlock().Decls().IDs() {
+						appendDecl(item)
+					}
+				} else {
+					appendDecl(d)
 				}
 			}
 		}
@@ -89,7 +101,7 @@ func (d Declaration) hasAttribute(name string) bool {
 
 func hasAttr(attrs []Attribute, name string) bool {
 	for _, a := range attrs {
-		if a.Name == name {
+		if a.Name == name || a.CanonicalName == name || a.SchemaID == name {
 			return true
 		}
 	}
@@ -111,19 +123,19 @@ func declaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID) (Declaration,
 			decl.Kind = "method"
 			decl.Name = res.DisplayName(info.Owner) + "." + e.Name
 		}
-		decl.Attributes, decl.UnresolvedAttributes = attributes(t, info.Metadata)
+		decl.Attributes, decl.UnresolvedAttributes = attributes(res, t, info.Metadata)
 		for _, p := range info.Params {
 			pe := res.Entity(p)
-			attrs, unresolved := attributes(t, res.Local(p).Metadata)
+			attrs, unresolved := attributes(res, t, res.Local(p).Metadata)
 			decl.Params = append(decl.Params, Member{Name: pe.Name, Type: res.ParamTypeString(p), Attributes: attrs, UnresolvedAttributes: unresolved})
 		}
 	case sem.EntType:
 		info := res.TypeDecl(ent)
 		decl.Kind = "type"
-		decl.Attributes, decl.UnresolvedAttributes = attributes(t, info.Metadata)
+		decl.Attributes, decl.UnresolvedAttributes = attributes(res, t, info.Metadata)
 		for _, f := range info.Fields {
 			fe := res.Entity(f)
-			attrs, unresolved := attributes(t, res.Field(f).Metadata)
+			attrs, unresolved := attributes(res, t, res.Field(f).Metadata)
 			decl.Fields = append(decl.Fields, Member{Name: fe.Name, Type: res.TypeString(fe.Type), Attributes: attrs, UnresolvedAttributes: unresolved})
 		}
 		for _, v := range info.Variants {
@@ -136,18 +148,18 @@ func declaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID) (Declaration,
 				}
 				payload = append(payload, Member{Name: name, Type: res.TypeString(pt), Attributes: []Attribute{}})
 			}
-			attrs, unresolved := attributes(t, vi.Metadata)
+			attrs, unresolved := attributes(res, t, vi.Metadata)
 			decl.Variants = append(decl.Variants, Variant{Name: res.Entity(v).Name, Payload: payload, Attributes: attrs, UnresolvedAttributes: unresolved})
 		}
 	case sem.EntConst:
 		decl.Kind = "const"
-		decl.Attributes, decl.UnresolvedAttributes = attributes(t, res.Const(ent).Metadata)
+		decl.Attributes, decl.UnresolvedAttributes = attributes(res, t, res.Const(ent).Metadata)
 	case sem.EntStatic:
 		decl.Kind = "static"
 		if res.Static(ent).Mut {
 			decl.Kind = "static mut"
 		}
-		decl.Attributes, decl.UnresolvedAttributes = attributes(t, res.Static(ent).Metadata)
+		decl.Attributes, decl.UnresolvedAttributes = attributes(res, t, res.Static(ent).Metadata)
 	case sem.EntInterface:
 		decl.Kind = "interface"
 	default:
@@ -160,40 +172,21 @@ func declaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID) (Declaration,
 // the ones the checker could not attribute to a `@schema` function. The
 // unresolved names stay visible so `--allow-errors` output never reads as
 // "this declaration has no metadata" while its signature still shows `@...`.
-func attributes(t *syntax.Tree, refs []sem.MetaRef) ([]Attribute, []string) {
+func attributes(res *sem.Result, t *syntax.Tree, refs []sem.MetaRef) ([]Attribute, []string) {
 	out := []Attribute{}
 	var unresolved []string
-	for _, m := range refs {
-		name := t.View(m.Node).AsMetaItem().Path().Join(".")
+	for _, m := range schema.MetadataOf(res, t, refs) {
 		if m.Unresolved {
-			unresolved = append(unresolved, name)
+			unresolved = append(unresolved, m.Name)
 			continue
 		}
-		a := Attribute{Name: name, Args: []any{}}
-		for _, lit := range m.Args {
-			a.Args = append(a.Args, literalJSON(lit))
+		args := m.Args
+		if args == nil {
+			args = []any{}
 		}
-		out = append(out, a)
+		out = append(out, Attribute{Name: m.Name, Args: args, SchemaID: m.SchemaID, CanonicalName: m.CanonicalName, Arguments: m.Arguments})
 	}
 	return out, unresolved
-}
-
-func literalJSON(lit sem.Literal) any {
-	switch lit.Kind {
-	case sem.LitInt:
-		if lit.Int.IsInt64() {
-			return lit.Int.Int64()
-		}
-		return lit.Int.String()
-	case sem.LitFloat:
-		f, _ := lit.Float.Float64()
-		return f
-	case sem.LitBool:
-		return lit.Bool
-	case sem.LitChar:
-		return string(lit.Char)
-	}
-	return lit.Str
 }
 
 // SchemaIRJSON renders m's versioned typed Schema IR, stamping the given
@@ -204,12 +197,11 @@ func SchemaIRJSON(m *driver.Module, res *sem.Result, attr, target, profile strin
 }
 
 // SchemaJSON renders the declarations for tools.
-func SchemaJSON(decls []Declaration) string {
+func SchemaJSON(decls []Declaration) ([]byte, error) {
 	wrapped := struct {
 		FormatVersion int                `json:"formatVersion"`
 		Toolchain     version.Provenance `json:"toolchain"`
 		Declarations  []Declaration      `json:"declarations"`
 	}{FormatVersion: version.SchemaFormatVersion, Toolchain: version.Current(), Declarations: decls}
-	out, _ := json.MarshalIndent(wrapped, "", "  ")
-	return string(out) + "\n"
+	return json.MarshalIndent(wrapped, "", "  ")
 }

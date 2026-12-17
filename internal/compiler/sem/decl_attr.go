@@ -69,13 +69,15 @@ func (r *Result) declareAttrs() {
 		case EntFn:
 			s := fnDecl(t, e.Node)
 			if r.Entities[e.Parent].Kind == EntInterface {
-				r.rejectMetadataAttrs(e.File, s.Attrs, "interface requirements")
+				r.rejectDeclarationAttrs(e.File, s.Attrs, "interface requirements", false)
 				r.rejectGuarantee(e.File, s.Attrs)
 				r.resolveLinkSection(e.File, s.Attrs, false, false)
 				r.resolveBlocking(e.File, s.Attrs, false)
 				if s.Params != 0 {
 					for p := range t.List(s.Params).IDs() {
-						r.rejectMetadataAttrs(e.File, param(t, p).Attrs, "interface requirement parameters")
+						r.rejectDeclarationAttrs(e.File, param(t, p).Attrs, "interface requirement parameters", false)
+						r.resolveLinkSection(e.File, param(t, p).Attrs, false, false)
+						r.resolveBlocking(e.File, param(t, p).Attrs, false)
 						r.rejectGuarantee(e.File, param(t, p).Attrs)
 					}
 				}
@@ -95,7 +97,9 @@ func (r *Result) declareAttrs() {
 				r.resolveBlocking(e.File, pAttrs, false)
 			}
 		case EntInterface:
-			r.rejectAttrs(e.File, ifaceDecl(t, e.Node).Attrs)
+			r.rejectDeclarationAttrs(e.File, ifaceDecl(t, e.Node).Attrs, "interfaces", true)
+			r.resolveLinkSection(e.File, ifaceDecl(t, e.Node).Attrs, false, false)
+			r.resolveBlocking(e.File, ifaceDecl(t, e.Node).Attrs, false)
 			r.rejectGuarantee(e.File, ifaceDecl(t, e.Node).Attrs)
 		case EntConst:
 			s := constDecl(t, e.Node)
@@ -104,11 +108,16 @@ func (r *Result) declareAttrs() {
 			r.resolveLinkSection(e.File, s.Attrs, false, false)
 			r.resolveBlocking(e.File, s.Attrs, false)
 		case EntContextKey:
-			r.rejectMetadataAttrs(e.File, contextKeyDecl(t, e.Node).Attrs, "context keys")
+			attrs := contextKeyDecl(t, e.Node).Attrs
+			r.rejectDeclarationAttrs(e.File, attrs, "context keys", false)
+			r.rejectGuarantee(e.File, attrs)
+			r.resolveLinkSection(e.File, attrs, false, false)
+			r.resolveBlocking(e.File, attrs, false)
 		case EntStatic:
 			s := staticDecl(t, e.Node)
 			info := r.Static(EntityID(id))
 			info.Metadata = r.metaAttrs(e.File, s.Attrs, false, "declaration")
+			r.rejectGuarantee(e.File, s.Attrs)
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Owner != StaticOwned, info.Owner != StaticExtern)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
 			r.resolveBlocking(e.File, s.Attrs, false)
@@ -134,7 +143,9 @@ func (r *Result) implAttrs(id EntityID, list syntax.NodeID) {
 			continue
 		}
 		if name == "provides" {
-			// checkContextProviders resolves this once context keys have types.
+			if e.Kind != EntType {
+				r.rejectProvides(f, a)
+			}
 			continue
 		}
 		if name == "schema" {

@@ -17,14 +17,12 @@ type FieldInfo struct {
 	Lifetime EntityID
 }
 
-// MetaRef is one metadata attribute: the schema function it names and
-// its constant arguments. Unresolved marks an item the checker could not
-// attribute to a `@schema` function (E254, or a name lookup that found
-// nothing); tooling reports it instead of silently dropping the attribute.
+// Unresolved prevents consumers from applying invalid or unbound metadata.
 type MetaRef struct {
 	Head       EntityID
 	Node       syntax.NodeID
 	Args       []Literal
+	ArgTypes   []TypeID
 	Unresolved bool
 }
 

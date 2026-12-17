@@ -130,12 +130,18 @@ func (r *Result) declareVariants(f FileID, owner EntityID, scope ScopeID, body s
 		r.Files[f].Defs[v] = id
 		vi := VariantInfo{Index: i, Metadata: r.resolveMetadata(f, variant.Metadata().ID())}
 		named, positional := 0, 0
+		payloadNames := map[string]bool{}
 		if list := variant.Fields(); list.Valid() {
 			for vfv := range list.Views() {
 				vn := vfv.AsVariantField()
 				vi.Payload = append(vi.Payload, r.resolveType(f, scope, vn.Type().ID(), posPayload))
 				if vn.Flags()&syntax.FlagNamed != 0 {
-					vi.Names = append(vi.Names, vn.Name().Text())
+					pname := vn.Name().Text()
+					if payloadNames[pname] {
+						r.schemaError(f, vfv.ID(), cDuplicateField, "give each named variant payload a distinct name", pname)
+					}
+					payloadNames[pname] = true
+					vi.Names = append(vi.Names, pname)
 					named++
 				} else {
 					vi.Names = append(vi.Names, "")
