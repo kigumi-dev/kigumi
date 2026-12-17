@@ -134,6 +134,8 @@ func (lx *lexer) scanEscape(pos int) int {
 	switch lx.src[pos] {
 	case 'n', 't', 'r', '0', '\\', '"', '\'', '$':
 		return pos + 1
+	case 'x':
+		return lx.scanASCIIEscape(start)
 	case 'u':
 		if pos+1 < lx.end && lx.src[pos+1] == '{' {
 			digStart := pos + 2
@@ -156,6 +158,25 @@ func (lx *lexer) scanEscape(pos int) int {
 	}
 	lx.errorf(start, min(pos+1, lx.end), "invalid escape sequence")
 	return min(pos+1, lx.end)
+}
+
+func (lx *lexer) scanASCIIEscape(start int) int {
+	end := start + 2
+	for end < min(start+4, lx.end) && isHexDigit(lx.src[end]) {
+		end++
+	}
+	span := token.Span{Start: token.Pos(start), End: token.Pos(end)}
+	if end != start+4 {
+		lx.diags.Add(syntaxError(span, "invalid hex escape (need two hex digits after \\x)").
+			WithHelp("write two hex digits, as in `\\x1b`"))
+		return end
+	}
+	v, _ := strconv.ParseUint(string(lx.src[start+2:end]), 16, 8)
+	if v > 0x7f {
+		lx.diags.Add(syntaxError(span, "hex escape in a string or character must be ASCII (00 through 7F)").
+			WithHelp("use `\\u{" + strconv.FormatUint(v, 16) + "}` for Unicode or `b\"" + string(lx.src[start:end]) + "\"` for bytes"))
+	}
+	return end
 }
 
 // lexChar lexes `'x'` and also, since Rust-style lifetimes share the quote

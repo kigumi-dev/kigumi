@@ -32,6 +32,8 @@ func shellCharAt(src []byte, pos, end int) (rune, int, bool) {
 		if j < end && src[j] == '}' {
 			n = j + 1 - pos
 		}
+	} else if src[pos+1] == 'x' && pos+3 < end && isHexDigit(src[pos+2]) && isHexDigit(src[pos+3]) {
+		n = 4
 	}
 	d := DecodeString(string(src[pos : pos+n]))
 	if c, size := utf8.DecodeRuneInString(d); size == len(d) {

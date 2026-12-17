@@ -18,6 +18,8 @@ func charLiteralLen(src []byte, pos, end int) int {
 			for j < end && src[j] != '}' {
 				j++
 			}
+		} else if src[j] == 'x' && j+2 < end && isHexDigit(src[j+1]) && isHexDigit(src[j+2]) {
+			j += 2
 		}
 		j++
 	case c == '\'' || c == '\n':

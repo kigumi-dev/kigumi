@@ -33,6 +33,15 @@ func DecodeString(raw string) string {
 			sb.WriteByte(0)
 		case '\\', '"', '\'', '$':
 			sb.WriteByte(raw[i])
+		case 'x':
+			if i+2 < len(raw) {
+				if v, err := strconv.ParseUint(raw[i+1:i+3], 16, 8); err == nil && v <= 0x7f {
+					sb.WriteByte(byte(v))
+					i += 2
+					continue
+				}
+			}
+			sb.WriteString("\\x")
 		case 'u':
 			end := strings.IndexByte(raw[i:], '}')
 			if i+1 < len(raw) && raw[i+1] == '{' && end > 0 {
