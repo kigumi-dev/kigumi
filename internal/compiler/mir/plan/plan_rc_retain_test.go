@@ -83,6 +83,7 @@ func retainsOf(p *mir.Program, f *midir.Func) (retains, copies int) {
 }
 
 func TestPlanRetainsWhatNothingWrites(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, retainSrc)
 	sum := mirfixture.FuncNamed(t, p, "main.sum")
 	for _, blk := range sum.Blocks {
@@ -98,6 +99,7 @@ func TestPlanRetainsWhatNothingWrites(t *testing.T) {
 }
 
 func TestPlanRetainsAnArgumentTheCalleeOnlyReads(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, retainSrc)
 	reads := mirfixture.FuncNamed(t, p, "main.reads")
 	if r, c := retainsOf(p, reads); r == 0 || c != 0 {
@@ -106,6 +108,7 @@ func TestPlanRetainsAnArgumentTheCalleeOnlyReads(t *testing.T) {
 }
 
 func TestPlanCopiesWhatACalleeKeeps(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, retainSrc)
 	copies := 0
 	for _, name := range []string{"main.keeps", "main.keepN"} {
@@ -118,6 +121,7 @@ func TestPlanCopiesWhatACalleeKeeps(t *testing.T) {
 }
 
 func TestPlanCopiesALoopIterableTheBodyWrites(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, retainSrc)
 	f := mirfixture.FuncNamed(t, p, "main.writesLoop")
 	if _, c := retainsOf(p, f); c == 0 {

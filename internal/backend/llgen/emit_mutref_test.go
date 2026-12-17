@@ -43,6 +43,7 @@ fn main() -> Void! {}
 
 // The lent cell lives in the caller's frame; the callee stores through it.
 func TestMutRefArgWritesBackThroughCell(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, mutRefSrc)
 	callee := bodyOf(t, ir, `define ptr @"main.reset"(`)
 	if !strings.Contains(callee, "@rt_cellset(") {
@@ -57,6 +58,7 @@ func TestMutRefArgWritesBackThroughCell(t *testing.T) {
 
 // Wrapping a forwarded borrow again would write the new value back into a temporary instead of the caller's cell.
 func TestMutRefForwardsTheSameCell(t *testing.T) {
+	t.Parallel()
 	body := bodyOf(t, emitIR(t, mutRefSrc), `define ptr @"main.forward"(`)
 	if strings.Contains(body, "@rt_cell_init(") || strings.Contains(body, "@rt_cell(") {
 		t.Errorf("forwarding a lent borrow builds a second cell:\n%s", body)
@@ -64,6 +66,7 @@ func TestMutRefForwardsTheSameCell(t *testing.T) {
 }
 
 func TestReadOnlyMutRefBuildsNoCell(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, mutRefSrc)
 	for _, fn := range []string{"main.readOnly", "main.readLocal"} {
 		body := fnBody(t, ir, fn)

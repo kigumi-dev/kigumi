@@ -29,6 +29,7 @@ fn main() -> Void! {
 `
 
 func TestUnwindFollowsDropHooksWithoutATaskExecutor(t *testing.T) {
+	t.Parallel()
 	hooks := plannedProgram(t, dropHookSrc)
 	out := llgen.EmitProgram(hooks, llgen.EmitOptions{Catch: true, Reachable: mirreach.Reachable(hooks.R, hooks.Entry, hooks.Funcs, hooks.ByEnt)})
 	if !out.Unwind {

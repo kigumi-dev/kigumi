@@ -151,3 +151,12 @@ func TestShardPathsBalancesBytes(t *testing.T) {
 		t.Errorf("shard byte loads %v are not balanced", loads)
 	}
 }
+
+func TestShardPathsStartsSlowFixturesFirst(t *testing.T) {
+	t.Setenv("KIGUMI_TEST_SHARD", "")
+	paths := []string{"testdata/run/a.txtar", "testdata/run/crypto_aes_bulk.txtar", "testdata/run/b.txtar", "testdata/sem/crypto_aes_bulk.txtar"}
+	want := []string{"testdata/run/crypto_aes_bulk.txtar", "testdata/run/a.txtar", "testdata/run/b.txtar", "testdata/sem/crypto_aes_bulk.txtar"}
+	if got := ShardPaths(paths); !slices.Equal(got, want) {
+		t.Errorf("ShardPaths = %v, want %v", got, want)
+	}
+}

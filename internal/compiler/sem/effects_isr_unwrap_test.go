@@ -6,11 +6,13 @@ import (
 )
 
 func TestInterruptHandlerUnwrapMayPanic(t *testing.T) {
+	t.Parallel()
 	for name, body := range map[string]string{
 		"unwrap": "o.unwrap()",
 		"expect": `o.expect("present")`,
 	} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			res := checkIsr(t, `
 fn pick(o: Option[Int]) -> Int {
     `+body+`

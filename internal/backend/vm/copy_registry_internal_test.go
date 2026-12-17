@@ -14,6 +14,7 @@ import (
 )
 
 func TestNativeCopyPrimitivesUsePlans(t *testing.T) {
+	t.Parallel()
 	funcs, cases := copyPrimitiveBodies(t)
 	keys := map[string][]string{}
 	for _, op := range opdef.Registry.Ops {

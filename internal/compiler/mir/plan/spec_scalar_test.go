@@ -40,6 +40,7 @@ fn main() -> Void! {}
 // A scalar instance builds the aggregate it returns unboxed, and passes a returned scalar (or a noalloc
 // generic's scalar parameter) in a register; a function value keeps the shared body.
 func TestSpecializeAScalarInstanceThatGains(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specScalarSrc)
 	got := strings.Join(instances(p), " ")
 	for _, want := range []string{"main.wrap[Int]", "main.firstOf[Int]", "main.pair[Int]", "main.orElse[Int]", "main.sinkNoalloc[Int]"} {

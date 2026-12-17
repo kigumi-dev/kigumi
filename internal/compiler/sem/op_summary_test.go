@@ -34,6 +34,7 @@ func findFn(t *testing.T, r *sem.Result, name string) sem.EntityID {
 }
 
 func TestOpSummaryFormula(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, `
 type Box = { n String }
 
@@ -83,6 +84,7 @@ let n = 1
 }
 
 func TestOpSummaryFixpointOrderIndependent(t *testing.T) {
+	t.Parallel()
 	before := checkOp(t, `
 type Box = { n String }
 
@@ -143,6 +145,7 @@ let n = 1
 }
 
 func TestOpSummaryBlockCauseOrderIndependent(t *testing.T) {
+	t.Parallel()
 	offloadedFirst := checkOp(t, `
 import fs from std/fs
 import {Path} from std/path
@@ -181,6 +184,7 @@ let n = 1
 }
 
 func TestOpSummaryBlockOffloadedThroughPoolClosure(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, `
 import fs from std/fs
 import {Path} from std/path
@@ -203,6 +207,7 @@ let n = 1
 }
 
 func TestOpSummaryProvenance(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, `
 type Box = { n String }
 
@@ -238,6 +243,7 @@ let n = 1
 // TestOpSummaryReleaseAndSuspend checks the two facts with no `noalloc`-era
 // equivalent: a Shared drop releases, an `await` point suspends.
 func TestOpSummaryReleaseAndSuspend(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, `
 import {Shared} from std/alloc
 
@@ -267,6 +273,7 @@ let n = 1
 // TestOpSummaryArtifactDeterministic stands in for cross-package determinism
 // until an artifact cache exists: two checks of the same source must agree.
 func TestOpSummaryArtifactDeterministic(t *testing.T) {
+	t.Parallel()
 	src := `
 type Box = { n String }
 

@@ -137,6 +137,7 @@ func requireSameOutputs(t *testing.T, what, ir1, mir1, ir2, mir2 string) {
 }
 
 func TestStableIdentityAcrossRootsAndEnumeration(t *testing.T) {
+	t.Parallel()
 	r1, r2 := t.TempDir(), filepath.Join(t.TempDir(), "other", "root")
 	ir1, mir1 := stableOutputs(t, r1, stableFiles, false)
 	ir2, mir2 := stableOutputs(t, r2, stableFiles, true)
@@ -151,6 +152,7 @@ var ordinalSymbols = regexp.MustCompile(`kg\.static\.\d|\.type\.prim\d|[A-Za-z]#
 
 // Moving a declaration to another file or position must not rename it.
 func TestStableIdentityIgnoresDeclarationPlacement(t *testing.T) {
+	t.Parallel()
 	moved := maps.Clone(stableFiles)
 	moved["main.kg"], moved["helpers.kg"] = stableFiles["helpers.kg"], stableFiles["main.kg"]
 	moved["lib/util/a.kg"], moved["lib/util/b.kg"] = stableFiles["lib/util/b.kg"], stableFiles["lib/util/a.kg"]
@@ -178,6 +180,7 @@ func definedSymbols(ir string) []string {
 }
 
 func TestStableIdentityAcrossProcesses(t *testing.T) {
+	t.Parallel()
 	if dir := os.Getenv("KIGUMI_STABLE_CHILD"); dir != "" {
 		ir, mirText := stableOutputs(t, t.TempDir(), stableFiles, false)
 		os.WriteFile(filepath.Join(dir, "ir"), []byte(ir), 0o644)

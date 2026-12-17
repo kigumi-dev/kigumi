@@ -29,6 +29,7 @@ fn main() -> Void! {
 
 // An unsuffixed integer literal in a C variadic position is a C int when it fits, so printf("%d %s", 42, p) reads the same 32 bits on every target.
 func TestCVariadicLiteralDefaultsToCInt(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, printfLiterals)
 	call := regexp.MustCompile(`call i32 \(ptr, \.\.\.\) @printf\(ptr [^,]+, (i\d+) [^,]+, ptr [^)]+\)`)
 	for fn, want := range map[string]string{"main.small": "i32", "main.wide": "i64", "main.typed": "i64"} {

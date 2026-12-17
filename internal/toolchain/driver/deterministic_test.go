@@ -93,6 +93,7 @@ func TestDeterministicCOFFArchive(t *testing.T) {
 // two different roots, and expects identical IR with no entity numbers in
 // the symbols the object file would carry.
 func TestDeterministicIR(t *testing.T) {
+	t.Parallel()
 	src := `type Shape = Dot | Box(Int, Int)
 
 type Counter = resource {

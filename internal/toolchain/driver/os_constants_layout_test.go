@@ -16,6 +16,7 @@ import (
 // constants against the headers the driver's own zig toolchain ships
 // (libc/include/<target>/...).
 func TestSockoptConstants(t *testing.T) {
+	t.Parallel()
 	type row struct {
 		fn   string
 		want int64
@@ -78,6 +79,7 @@ func TestSockoptConstants(t *testing.T) {
 	for os, rows := range cases {
 		os, rows := os, rows
 		t.Run(os, func(t *testing.T) {
+			t.Parallel()
 			src := platformFile(t, "platform", "sockopt_"+os+".kg")
 			for _, r := range rows {
 				got, ok := fnLiteralInt(src, r.fn)
@@ -96,6 +98,7 @@ func TestSockoptConstants(t *testing.T) {
 // TestShellOpenFlagsConstants pins std/platform/open_flags_<os>.kg's OpenFlags
 // against the same headers.
 func TestShellOpenFlagsConstants(t *testing.T) {
+	t.Parallel()
 	type want struct{ creat, trunc, append, wronly int64 }
 	cases := map[string]want{
 		"darwin":  {512, 1024, 8, 1},
@@ -114,6 +117,7 @@ func TestShellOpenFlagsConstants(t *testing.T) {
 	for os, w := range cases {
 		os, w := os, w
 		t.Run(os, func(t *testing.T) {
+			t.Parallel()
 			src := platformFile(t, "platform", "open_flags_"+os+".kg")
 			fields := map[string]int64{"creat": w.creat, "trunc": w.trunc, "append": w.append, "wronly": w.wronly}
 			for name, want := range fields {
@@ -146,6 +150,7 @@ func TestShellOpenFlagsConstants(t *testing.T) {
 //		struct addrinfo *ai_next;
 //	};
 func TestOpenbsdAddrInfoLayout(t *testing.T) {
+	t.Parallel()
 	src := platformFile(t, "platform", "addrinfo_openbsd.kg")
 	fields := parseLayoutCFields(t, src, "AddrInfo")
 	wantOrder := []string{"flags", "family", "socktype", "protocol", "addrlen", "addr", "canonname", "next"}
@@ -173,6 +178,7 @@ func TestOpenbsdAddrInfoLayout(t *testing.T) {
 // constants (eexist/eintr) that std/fs, std/os, std/shell and std/entropy
 // consume against the same zig-shipped headers.
 func TestFsOsShellErrnoConstants(t *testing.T) {
+	t.Parallel()
 	// generic-{freebsd,netbsd,openbsd}/sys/errno.h, any-darwin-any/sys/
 	// errno.h, any-windows-any/errno.h, generic-musl/bits/errno.h: EINTR=4,
 	// EEXIST=17 on every one of these. wasm-wasi-musl/__errno_values.h maps
@@ -191,12 +197,14 @@ func TestFsOsShellErrnoConstants(t *testing.T) {
 	for os, want := range eintr {
 		os, want := os, want
 		t.Run("platform_eintr_"+os, func(t *testing.T) {
+			t.Parallel()
 			checkFnLiteral(t, "platform", "errno_"+os+".kg", "eintr", want)
 		})
 	}
 	for os, want := range eexist {
 		os, want := os, want
 		t.Run("platform_eexist_"+os, func(t *testing.T) {
+			t.Parallel()
 			checkFnLiteral(t, "platform", "errno_"+os+".kg", "eexist", want)
 		})
 	}
@@ -211,12 +219,14 @@ func TestFsOsShellErrnoConstants(t *testing.T) {
 	for os, want := range enoent {
 		os, want := os, want
 		t.Run("platform_enoent_"+os, func(t *testing.T) {
+			t.Parallel()
 			checkFnLiteral(t, "platform", "errno_"+os+".kg", "enoent", want)
 		})
 	}
 	for os, want := range eloop {
 		os, want := os, want
 		t.Run("platform_eloop_"+os, func(t *testing.T) {
+			t.Parallel()
 			checkFnLiteral(t, "platform", "errno_"+os+".kg", "eloop", want)
 		})
 	}
@@ -239,6 +249,7 @@ func checkFnLiteral(t *testing.T, pkg, file, fn string, want int64) {
 // a layout(C) or arity mistake in a wasi platform file is a normal compile
 // error rather than something only a real wasm32-wasi run would surface.
 func TestWasi32PlatformFilesCheck(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"wasichk\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import net from std/net\nimport shell from std/shell\nimport entropy from std/entropy\nimport fs from std/fs\nimport os from std/os\nprint \"ok\"\n"), 0o644)

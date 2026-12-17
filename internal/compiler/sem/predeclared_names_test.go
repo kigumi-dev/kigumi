@@ -11,6 +11,7 @@ import (
 
 // The universe list and the names the checker declares are the same set, both ways.
 func TestUniverseNamesMatchDeclarations(t *testing.T) {
+	t.Parallel()
 	res := sem.CheckWith(&sem.Module{}, schema.GenerateDerive)
 	names := universe.Names()
 	for _, n := range names {

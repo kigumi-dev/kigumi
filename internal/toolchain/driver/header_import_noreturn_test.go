@@ -15,6 +15,7 @@ import (
 // result type. A skipped declaration only surfaces as the E994 warning that
 // names it, which is what this fixture would regress into.
 func TestHeaderImportNoreturnResults(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}

@@ -7,6 +7,7 @@ import (
 
 // The retired name of `[T; N]` is not an alias: it stays undefined, with a help naming the bracket form.
 func TestLegacyArrayNameGetsTheBracketHelp(t *testing.T) {
+	t.Parallel()
 	cases := []struct{ src, help string }{
 		{"fn f(a: FixedArray[u8, 4]) -> usize { a.len() }\n", "the fixed-size array type is written `[u8; 4]`"},
 		{"fn f(a: FixedArray[Thing[u8], N]) {}\n", "the fixed-size array type is written `[T; N]`"},

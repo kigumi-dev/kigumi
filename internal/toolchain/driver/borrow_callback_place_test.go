@@ -12,6 +12,7 @@ import (
 // A plain fn(T) -> T callback may receive a place read through &mut, but it
 // must not be modeled as returning a fresh own borrow of the caller's place.
 func TestCallbackPlaceReadDoesNotPinBorrow(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	const src = `type Ops[T: Copy] = {
     g fn(T) -> T,

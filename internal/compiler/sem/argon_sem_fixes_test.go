@@ -25,6 +25,7 @@ func checkArgon(t *testing.T, src string) *sem.Result {
 // ARG3-2: parentheses around the callee change no dispatch, so `(saved.push)(p)`
 // must trip the lease-store check exactly like `saved.push(p)`.
 func TestParenthesizedCalleeKeepsLeaseChecks(t *testing.T) {
+	t.Parallel()
 	const stored = `import ffi from std/ffi
 
 fn leak() -> *mut i32 {
@@ -72,6 +73,7 @@ fn write() {
 // ARG2-5: a record holding `&mut` moved into a local keeps reaching the caller's
 // storage, so a pure body must not write through it.
 func TestPureFnCallerMutationThroughCopiedHolder(t *testing.T) {
+	t.Parallel()
 	const bad = `type R = { pub mut v Int }
 type Holder['a] = { pub mut r &'a mut R }
 
@@ -112,6 +114,7 @@ pure fn bumpCopy(r0: R) -> Int {
 // pointer to the *boxed* record, so a computed scalar stored through it takes a
 // box. E2125 is the sound diagnostic; the same holds for a `mut self` receiver.
 func TestLentDirectFieldStoreStillBoxes(t *testing.T) {
+	t.Parallel()
 	const free = `type Counter = { pub mut hits Int }
 
 noalloc fn bumpFree(w: &mut Counter) {

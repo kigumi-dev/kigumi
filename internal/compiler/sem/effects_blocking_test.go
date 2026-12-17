@@ -35,6 +35,7 @@ func checkBlocking(t *testing.T, profile, src string) *sem.Result {
 }
 
 func TestAsyncDirectBlockStrictRejected(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", blockingAsyncSrc)
 	out := res.Render()
 	if !res.HasErrors() || !strings.Contains(out, "E1320") {
@@ -46,6 +47,7 @@ func TestAsyncDirectBlockStrictRejected(t *testing.T) {
 }
 
 func TestAsyncDirectBlockHostedWarns(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "", blockingAsyncSrc)
 	out := res.Render()
 	if res.HasErrors() {
@@ -57,6 +59,7 @@ func TestAsyncDirectBlockHostedWarns(t *testing.T) {
 }
 
 func TestAsyncDirectBlockMixedOffloadedThenDirect(t *testing.T) {
+	t.Parallel()
 	const src = `
 import fs from std/fs
 import {Path} from std/path
@@ -77,6 +80,7 @@ async fn mixed() -> String! {
 }
 
 func TestAsyncDirectBlockOffloadedQuiet(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", `
 import task from std/task
 

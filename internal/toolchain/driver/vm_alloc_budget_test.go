@@ -19,6 +19,7 @@ print "${zeros is Err(AllocError.OutOfMemory)} ${filled is Err(AllocError.OutOfM
 
 // Go's out-of-memory error is fatal, so every size-taking primitive must refuse a 2^37 request itself.
 func TestVMHugeSizesReturnErr(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)

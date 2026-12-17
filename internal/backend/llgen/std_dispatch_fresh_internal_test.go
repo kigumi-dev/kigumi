@@ -11,6 +11,7 @@ const stdDispatchPath = "runtimegen/runtime/rt_std_dispatch.inc"
 
 // TestStdDispatchFresh regenerates rt_std_dispatch.inc with UPDATE=1 and otherwise fails when it is stale.
 func TestStdDispatchFresh(t *testing.T) {
+	t.Parallel()
 	want, err := StdDispatch(opdef.Registry)
 	if err != nil {
 		t.Fatal(err)

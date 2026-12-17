@@ -11,6 +11,7 @@ import (
 )
 
 func TestApplyVerifiesOnceUnlessAskedPerPass(t *testing.T) {
+	t.Parallel()
 	mirplan.SetVerifyEachPass(false)
 	t.Cleanup(func() { mirplan.SetVerifyEachPass(true) })
 	breakEntry := mirplan.Transform{Name: "break", Run: func(p *mir.Program) error {

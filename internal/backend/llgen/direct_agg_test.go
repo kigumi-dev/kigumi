@@ -46,6 +46,7 @@ fn main() -> Void! {}
 `
 
 func TestDirectAggregateNeverAllocates(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, directAggSrc)
 	for _, fn := range []string{`@"main.area"(`, `@"main.grow"(`, `@"main.roundTrip"(`, `@"main.swap"(`} {
 		body := bodyOf(t, ir, fn)
@@ -59,6 +60,7 @@ func TestDirectAggregateNeverAllocates(t *testing.T) {
 }
 
 func TestCarrierFieldRecordStaysBoxed(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, directAggSrc)
 	if strings.Contains(ir, `%"kg.agg.main.Named"`) {
 		t.Error("a record with a String field was laid out as a direct aggregate")
@@ -71,6 +73,7 @@ func TestCarrierFieldRecordStaysBoxed(t *testing.T) {
 // Two machine words travel in registers; anything larger travels through
 // caller storage, so the frame is the only place a big one lives.
 func TestDirectAggregateCallingConvention(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, directAggSrc)
 	if !strings.Contains(ir, `define %"kg.agg.main.Point" @"main.mk"(`) {
 		t.Error("a 16-byte result is not returned in registers")
@@ -88,6 +91,7 @@ func TestDirectAggregateCallingConvention(t *testing.T) {
 
 // A direct value reaching a carrier slot is one named call, not a silent fallback.
 func TestDirectAggregateBoxesExplicitlyAtCarriers(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Point = {
     pub x Int
@@ -127,6 +131,7 @@ fn main() -> Void! {
 // A plain `self` is a value the callee may hold as a copy, so the direct
 // signature covers it like any other by-value parameter.
 func TestPlainReceiverCrossesNothing(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, lentReceiverSrc)
 	want := `@"main.Point.combine"(%"kg.agg.main.Point" %p0, %"kg.agg.main.Point" %p1)`
 	if !strings.Contains(ir, want) {
@@ -167,6 +172,7 @@ fn main() -> Void! {
 `
 
 func TestDirectAdtBuildsAndMatchesInline(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, directAdtIRSrc)
 	if !strings.Contains(ir, `%"kg.adt.Option[main.Point]" = type { i32, [2 x i64] }`) {
 		t.Fatalf("no inline type for an Option of a direct record:\n%s", ir)
@@ -183,6 +189,7 @@ func TestDirectAdtBuildsAndMatchesInline(t *testing.T) {
 
 // 24 bytes outgrows the by-value window, so the result travels through caller storage like a record of that size.
 func TestDirectAdtFollowsTheSizeThreshold(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, directAdtIRSrc)
 	if !strings.Contains(ir, `define void @"main.find"(ptr %sret, i64 %p0)`) {
 		t.Errorf("an ADT over the by-value size is not returned through caller storage:\n%s", ir)
@@ -190,6 +197,7 @@ func TestDirectAdtFollowsTheSizeThreshold(t *testing.T) {
 }
 
 func TestDirectAdtCrossesIntoAnArray(t *testing.T) {
+	t.Parallel()
 	body := bodyOf(t, emitIR(t, directAdtIRSrc), `@"main.stash"(`)
 	if !strings.Contains(body, `call ptr @"kg.box.Option[main.Point]"(`) {
 		t.Errorf("storing an inline ADT into an Array does not go through the boxing helper:\n%s", body)

@@ -13,6 +13,7 @@ import (
 // `strlen` through the generated declaration; native
 // only, per the same FFI convention as TestAotFFI.
 func TestAotHeaderImportLibc(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

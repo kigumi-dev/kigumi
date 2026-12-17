@@ -28,6 +28,7 @@ func elideOps(t *testing.T, locals []midir.Local, insts []midir.Inst) []midir.Op
 func arg(l midir.LocalID) []midir.LocalID { return []midir.LocalID{l} }
 
 func TestElideRCImmortalCounts(t *testing.T) {
+	t.Parallel()
 	locals := []midir.Local{{Name: "b", Type: sem.TyBool}, {Name: "c", Type: sem.TyBool}, {Name: "u", Type: sem.TyUnit}}
 	got := elideOps(t, locals, []midir.Inst{
 		{Op: midir.OpShare, Dst: 1, Args: arg(0)},
@@ -41,6 +42,7 @@ func TestElideRCImmortalCounts(t *testing.T) {
 }
 
 func TestElideRCRetainThenReleaseSource(t *testing.T) {
+	t.Parallel()
 	locals := []midir.Local{{Name: "t0", Type: sem.TyString}, {Name: "t1", Type: sem.TyString}}
 	got := elideOps(t, locals, []midir.Inst{
 		{Op: midir.OpShare, Dst: 1, Args: arg(0)},
@@ -52,6 +54,7 @@ func TestElideRCRetainThenReleaseSource(t *testing.T) {
 }
 
 func TestElideRCRetainThenReleaseCopy(t *testing.T) {
+	t.Parallel()
 	locals := []midir.Local{{Name: "t0", Type: sem.TyString}, {Name: "t1", Type: sem.TyString}}
 	got := elideOps(t, locals, []midir.Inst{
 		{Op: midir.OpShare, Dst: 1, Args: arg(0)},
@@ -63,6 +66,7 @@ func TestElideRCRetainThenReleaseCopy(t *testing.T) {
 }
 
 func TestElideRCKeepsWhatItCannotProve(t *testing.T) {
+	t.Parallel()
 	str := sem.TyString
 	cases := map[string]struct {
 		locals []midir.Local
@@ -103,6 +107,7 @@ func TestElideRCKeepsWhatItCannotProve(t *testing.T) {
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			if got := elideOps(t, c.locals, c.insts); len(got) != len(c.insts) {
 				t.Errorf("ops = %v, want all %d kept", got, len(c.insts))
 			}
@@ -111,6 +116,7 @@ func TestElideRCKeepsWhatItCannotProve(t *testing.T) {
 }
 
 func TestElideRCMovesTheSourceThatDiesAtTheShare(t *testing.T) {
+	t.Parallel()
 	str, num := sem.TyString, sem.TyI64
 	cases := map[string]struct {
 		locals []midir.Local
@@ -145,6 +151,7 @@ func TestElideRCMovesTheSourceThatDiesAtTheShare(t *testing.T) {
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			if got := elideOps(t, c.locals, c.insts); !slices.Equal(got, c.want) {
 				t.Errorf("ops = %v, want %v", got, c.want)
 			}

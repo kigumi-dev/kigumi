@@ -58,12 +58,14 @@ fn main() -> Void! {
 }
 
 func TestCoseHeaderValidation(t *testing.T) {
+	t.Parallel()
 	root, want := coseHeaderProgram(t)
 	for _, engine := range []struct {
 		name string
 		run  func(*testing.T, string) (string, string, int)
 	}{{"vm", runFixtureVM}, {"native", runFixtureNative}} {
 		t.Run(engine.name, func(t *testing.T) {
+			t.Parallel()
 			if engine.name == "native" && testCompiler().CCompiler() == nil {
 				t.Skip("no C compiler")
 			}

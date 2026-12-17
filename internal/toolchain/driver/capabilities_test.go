@@ -31,6 +31,7 @@ func loadForCapabilities(t *testing.T, main string) *driver.Analysis {
 }
 
 func TestCapabilitiesEmptyForPlainProgram(t *testing.T) {
+	t.Parallel()
 	a := loadForCapabilities(t, "print \"hello\"\n")
 	if caps := driver.Capabilities(a); len(caps) != 0 {
 		t.Errorf("Capabilities(plain program) = %v, want none", caps)
@@ -38,6 +39,7 @@ func TestCapabilitiesEmptyForPlainProgram(t *testing.T) {
 }
 
 func TestCapabilitiesAndReasonGraphNameCString(t *testing.T) {
+	t.Parallel()
 	a := loadForCapabilities(t, "import ffi from std/ffi\n\nlet s = \"hi\"\nlet c = ffi.CString.new(&s).unwrap()\nprint \"ok\"\n")
 	caps := driver.Capabilities(a)
 	if len(caps) != 1 || caps[0] != "ffi.cstring" {
@@ -50,6 +52,7 @@ func TestCapabilitiesAndReasonGraphNameCString(t *testing.T) {
 }
 
 func TestCapabilityReasonsNameWithheldCapabilityPerTarget(t *testing.T) {
+	t.Parallel()
 	a := loadForCapabilities(t, "let args = host.args()\nprint \"${args.len()}\"\n")
 	wasi, err := buildconfig.ParseTarget(testCompiler(), "wasm32-wasi", "")
 	if err != nil {
@@ -73,6 +76,7 @@ func TestCapabilityReasonsNameWithheldCapabilityPerTarget(t *testing.T) {
 }
 
 func TestCapabilityReasonsImplyThreadPoolNeeds(t *testing.T) {
+	t.Parallel()
 	a := loadForCapabilities(t, "import task from std/task\n\nasync fn leaf(n: Int) -> Int {\n    n\n}\n\nlet pool = task.threadPoolExecutor(2)\nprint \"${pool.runToCompletion(leaf(1))}\"\n")
 	var threads, implied bool
 	for _, r := range driver.CapabilityReasons(a, buildconfig.HostTarget()) {
@@ -88,6 +92,7 @@ func TestCapabilityReasonsImplyThreadPoolNeeds(t *testing.T) {
 }
 
 func TestCapabilityReasonsListEveryReachingSite(t *testing.T) {
+	t.Parallel()
 	a := loadForCapabilities(t, `import ffi from std/ffi
 
 fn one() -> Bool {
@@ -124,6 +129,7 @@ print "${one()} ${two()}"
 
 // A program's capability set must not depend on the target.
 func TestSha256CapabilitiesAreTheSameOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	const src = "import sha256 from std/crypto/sha256\n\nlet d = sha256.sum(b\"abc\")\nprint \"${d.len()}\"\n"
 	var sets [][]string
 	for _, triple := range []string{"x86_64-linux-musl", "aarch64-linux-musl"} {

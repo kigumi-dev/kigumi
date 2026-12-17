@@ -38,6 +38,7 @@ func withCopy(t *testing.T, p *mir.Program, name string) {
 }
 
 func TestVerifyRejectsAnUnchargedCopyInADeclaredNoallocBody(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, declaredCopySrc)
 	withCopy(t, p, "main.declared")
 	err := mirverify.Program(p)
@@ -48,6 +49,7 @@ func TestVerifyRejectsAnUnchargedCopyInADeclaredNoallocBody(t *testing.T) {
 }
 
 func TestVerifyAcceptsADeclaredNoallocBodyWithoutCopies(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, declaredCopySrc)
 	if err := mirverify.Program(p); err != nil {
 		t.Fatal(err)

@@ -23,6 +23,7 @@ fn mkPair(x: Int) -> Pair { Pair { a: x, b: x } }
 `
 
 func TestVerifyDirectSignature(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"signature of too few parameters", "main.area", "direct", "direct signature of 0 parameters for a function of 1", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.DSig.Params = nil
@@ -37,6 +38,7 @@ func TestVerifyDirectSignature(t *testing.T) {
 }
 
 func TestVerifyCrossLocals(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"crossing flag on a parameter", "main.area", "direct", "the crossing local %p", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.Locals[f.Params[0]].Cross = true
@@ -45,6 +47,7 @@ func TestVerifyCrossLocals(t *testing.T) {
 }
 
 func TestVerifyFixedBox(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"fixed box of a computed value", "main.intoArray", "direct", "as fixed, but it is not a constant", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpBoxDirect, 0).Fixed = true
@@ -66,6 +69,7 @@ func entityType(t *testing.T, p *mir.Program, name string) sem.TypeID {
 }
 
 func TestVerifyDirectForms(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"parameter in the wrong form", "main.mkPoint", "direct", "in the form this position does not take", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.Direct[f.Params[0]] = true
@@ -91,6 +95,7 @@ func TestVerifyDirectForms(t *testing.T) {
 }
 
 func TestVerifyEnvSignature(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, mirfixture.ClosureEnvSrc, true, []ruleCase{
 		{"closure body without its signature", "main.local.closure1", "direct", "has no direct signature", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.DSig = nil
@@ -104,6 +109,7 @@ func TestVerifyEnvSignature(t *testing.T) {
 }
 
 func TestVerifyAsyncDirectSignature(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, asyncRulesSrc, true, []ruleCase{
 		{"signature on an async body", "main.twice", "direct", "passes everything boxed", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.DSig = &midir.DirectSig{Params: make([]sem.TypeID, len(f.Params))}

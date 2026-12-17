@@ -12,6 +12,7 @@ import (
 // A local held through a live `&mut` may not be borrowed mutably again: the
 // second callee could write it while the first holder still reads it.
 func TestVerifyRejectsAliasedMutBorrows(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(sem.TyI64, true)
 	locals := []midir.Local{
@@ -36,6 +37,7 @@ func TestVerifyRejectsAliasedMutBorrows(t *testing.T) {
 // borrows of one local end with the reference, and two field borrows name two
 // different locals.
 func TestVerifyAllowsSequentialAndDisjointMutBorrows(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, `
 type P = { pub mut a Int, pub mut b Int }
 fn bump(k: &mut Int) { *k = k + 1 }
@@ -62,6 +64,7 @@ print "${n} ${r}"
 // A borrow carried across a block edge conflicts while its reference is still
 // live there, even though the second borrow is in a later block.
 func TestVerifyRejectsMutBorrowLiveAcrossBlocks(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(sem.TyI64, true)
 	locals := []midir.Local{{Name: "x", Type: sem.TyI64}, {Name: "r", Type: ref}, {Name: "s", Type: ref}}
@@ -79,6 +82,7 @@ func TestVerifyRejectsMutBorrowLiveAcrossBlocks(t *testing.T) {
 // A `&mut` nothing reads ends with its block, so a loop that borrows the same
 // local again on the next iteration does not overlap with it.
 func TestVerifyAllowsUnreadMutBorrowAcrossALoop(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(sem.TyI64, true)
 	locals := []midir.Local{{Name: "x", Type: sem.TyI64}, {Name: "r", Type: ref}, {Name: "s", Type: ref}, {Name: "u", Type: sem.TyUnit}}

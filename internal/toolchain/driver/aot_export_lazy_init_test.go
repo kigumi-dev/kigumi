@@ -82,6 +82,7 @@ int main(int argc, char** argv) {
 
 // An archive with no entry, wrapped into a shared library by hand, has no caller of main to initialize it: the first export(C) call does.
 func TestExportInitializesEntrylessArchive(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	if runtime.GOOS != "linux" {
 		t.Skip("needs dlopen and ELF shared objects")
@@ -146,6 +147,7 @@ int main(int argc, char** argv) {
 
 // Two entry-less libraries in one symbol scope each initialize themselves: the once state belongs to the artifact.
 func TestExportInitializesEachEntrylessLibrary(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	if runtime.GOOS != "linux" {
 		t.Skip("needs dlopen and ELF shared objects")
@@ -249,6 +251,7 @@ int main(int argc, char** argv) {
 
 // A thread that loses the first-call race waits for a slow initializer instead of running on a half-built runtime.
 func TestExportWaitsForSlowInit(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	if runtime.GOOS != "linux" {
 		t.Skip("needs dlopen and ELF shared objects")

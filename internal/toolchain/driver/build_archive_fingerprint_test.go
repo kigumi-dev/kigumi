@@ -20,6 +20,7 @@ import (
 // TestBuildArchiveFingerprint: a bare build writes a matching sidecar, and a
 // stale one from a different ABI revision is reported, never silently overwritten.
 func TestBuildArchiveFingerprint(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

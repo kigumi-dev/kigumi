@@ -22,6 +22,7 @@ let _ = total(1, 2)
 `
 
 func TestVerifyAsync(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, fragment string
 		edit           func(t *testing.T, p *mir.Program, f *midir.Func)
@@ -63,12 +64,14 @@ func TestVerifyAsync(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			p := mirfixture.Planned(t, asyncRulesSrc)
 			c.edit(t, p, mirfixture.FuncNamed(t, p, "main.total"))
 			mirfixture.WantRule(t, p, "async", c.fragment)
 		})
 	}
 	t.Run("completion outside async", func(t *testing.T) {
+		t.Parallel()
 		p := mirfixture.Built(t, rulesSrc)
 		f := mirfixture.FuncNamed(t, p, "main.add")
 		appendInst(f, midir.Inst{Op: midir.OpFutureDone, Args: []midir.LocalID{0}})
@@ -77,6 +80,7 @@ func TestVerifyAsync(t *testing.T) {
 }
 
 func TestVerifyParams(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, rulesSrc)
 	f := mirfixture.FuncNamed(t, p, "main.add")
 	f.Params[0], f.Params[1] = f.Params[1], f.Params[0]
@@ -87,6 +91,7 @@ func TestVerifyParams(t *testing.T) {
 }
 
 func TestVerifyEntities(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, fragment string
 		edit           func(t *testing.T, p *mir.Program, f *midir.Func)
@@ -116,6 +121,7 @@ func TestVerifyEntities(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			p := mirfixture.Built(t, rulesSrc)
 			name := map[string]string{"call of a type": "main", "variant test of a type": "main.area", "record of too few fields": "main.shift", "closure of a function": "main.counter", "negative field": "main.shift"}[c.name]
 			if name == "" {
@@ -128,6 +134,7 @@ func TestVerifyEntities(t *testing.T) {
 }
 
 func TestVerifyCalls(t *testing.T) {
+	t.Parallel()
 	str := func(f *midir.Func) midir.LocalID {
 		s := addLocal(f, "s", sem.TyString)
 		f.Blocks[0].Insts = append([]midir.Inst{{Op: midir.OpConst, Dst: s, Type: sem.TyString, Lit: sem.Literal{Kind: sem.LitString}}}, f.Blocks[0].Insts...)
@@ -172,18 +179,21 @@ func TestVerifyCalls(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			p := mirfixture.Built(t, rulesSrc)
 			c.edit(t, p, mirfixture.FuncNamed(t, p, c.fn))
 			mirfixture.WantRule(t, p, "calls", c.fragment)
 		})
 	}
 	t.Run("primitive of too few arguments", func(t *testing.T) {
+		t.Parallel()
 		p := mirfixture.Program(t)
 		sqrt := primitiveOf(t, p, sem.TyF64, sem.TyF64)
 		f := mirfixture.Fn("prim", sem.TyF64, []midir.Local{{Name: "t0", Type: sem.TyF64}}, midir.Block{Insts: []midir.Inst{{Op: midir.OpCall, Ent: sqrt, Dst: 0}}, Term: mirfixture.Ret(0)})
 		expectRule(t, p, f, "calls", "passes 0 values to sqrt, which takes 1")
 	})
 	t.Run("future of the wrong arity", func(t *testing.T) {
+		t.Parallel()
 		p := mirfixture.Planned(t, asyncRulesSrc)
 		f := mirfixture.FuncNamed(t, p, "main")
 		in := nth(t, f, midir.OpFutureNew, 0)

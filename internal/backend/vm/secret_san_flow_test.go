@@ -146,6 +146,7 @@ fn main() {
 // TestSecretSanFlows pins the flows outside plain operators: a variant test branches on the scrutinee's tag, a loop
 // element, an equality and a hash carry the value's label, and a static, MMIO or cell slot keeps the stored label.
 func TestSecretSanFlows(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanFlowSrc)
 	tests := []struct {
 		fn   string
@@ -171,6 +172,7 @@ func TestSecretSanFlows(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.fn, func(t *testing.T) {
+			t.Parallel()
 			sh, err := vm.SecretSanRun(prog, vm.Options{}, tc.fn, []int64{300}, []bool{true}, nil, nil)
 			if tc.sink != "" {
 				if err == nil || !strings.Contains(err.Error(), "SecretSan: secret value reaches "+tc.sink) {

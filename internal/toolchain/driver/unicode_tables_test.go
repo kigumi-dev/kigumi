@@ -14,6 +14,7 @@ import (
 // them; pinning the UCD version and content catches a hand edit or a partial
 // regeneration. Update both pins in the same change that ships new UCD data.
 func TestUnicodeTablesArePinned(t *testing.T) {
+	t.Parallel()
 	const ucd = "UCD 18.0.0"
 	want := map[string]string{
 		"unicode_tables.kg": "c7ebbc9d164a8603b81925f662b2e8ef011a7b701fcad2f804411efcd4f806c0",

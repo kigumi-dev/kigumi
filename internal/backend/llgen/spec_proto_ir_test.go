@@ -24,6 +24,7 @@ print "${same(Point { x: 1, y: 2.5 }, Point { x: 1, y: 2.5 })} ${fingerprint(Poi
 `
 
 func TestDirectComparisonAndHashNeverBox(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, protoProbe)
 	for _, c := range []struct{ fn, call string }{
 		{"main.same", `call i1 @"kg.eq.main.Point"(`},

@@ -22,6 +22,7 @@ func TestTdxConformance(t *testing.T) {
 }
 
 func TestTdxFixtureGeneration(t *testing.T) {
+	t.Parallel()
 	cmd := exec.Command("go", "run", "./testdata/conformance/tdx", "--check")
 	cmd.Dir = "../../.."
 	if out, err := cmd.CombinedOutput(); err != nil {

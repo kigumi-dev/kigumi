@@ -27,6 +27,7 @@ func memberNamed(r *sem.Result, owner sem.EntityID, name string) sem.EntityID {
 }
 
 func TestSpecializeDescriptorBodiesPerInstance(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `import simd from std/simd
 interface Eval { fn value(self) -> Int }
 type Wrap[const N: usize] = { pub v simd.Vec[i32, N] }
@@ -78,6 +79,7 @@ fn main() {
 }
 
 func TestBoxOfAParameterComposesItsRuntimeType(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `type Fault[T] = { pub value T }
 fn Fault[T].message(self) -> String { "fault" }
 fn mk[T: Send](v: T) -> Error { Fault { value: v } }

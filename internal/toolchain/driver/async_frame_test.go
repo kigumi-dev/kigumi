@@ -22,6 +22,7 @@ func asyncFunc(t *testing.T, p *mir.Program, name string) *midir.Func {
 // A frame holds what a resume reads and nothing else, and the cleanup list
 // of a suspension point names what an abandoned frame releases.
 func TestAsyncFramePlan(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_cancel_await.txtar")
 	w := asyncFunc(t, p, "main.worker")
 	if !w.Async || w.Suspends != 1 {
@@ -45,6 +46,7 @@ func TestAsyncFramePlan(t *testing.T) {
 }
 
 func TestAsyncMobility(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_cancel_await.txtar")
 	bound := p.R.Fn(asyncFunc(t, p, "main.worker").Ent)
 	if bound.Mobility != sem.MobilityExecutorBound || bound.BoundBy == "" {
@@ -60,6 +62,7 @@ func TestAsyncMobility(t *testing.T) {
 // A body with no suspension point still hands its parameters over at spawn
 // and its result back at the await, so a resource in either place pins it.
 func TestAsyncMobilityInitialFrameAndResult(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_thread_resource_frame.txtar")
 	for _, name := range []string{"main.takes", "main.gives"} {
 		info := p.R.Fn(asyncFunc(t, p, name).Ent)
@@ -72,6 +75,7 @@ func TestAsyncMobilityInitialFrameAndResult(t *testing.T) {
 // An awaited operand parks in the awaiter's frame, so an executor-bound body
 // awaited directly pins its awaiter; one reached through a Task does not.
 func TestAsyncMobilityFollowsAwaitedOperand(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_thread_drop.txtar")
 	free := p.R.Fn(asyncFunc(t, p, "main.chain").Ent)
 	if free.Mobility != sem.MobilityMigratable {
@@ -90,6 +94,7 @@ func TestAsyncMobilityFollowsAwaitedOperand(t *testing.T) {
 
 // Executor is Send, so a body holding one can be handed to another executor.
 func TestAsyncMobilityExecutorIsMigratable(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_thread_handoff.txtar")
 	root := p.R.Fn(asyncFunc(t, p, "main.root").Ent)
 	if root.Mobility != sem.MobilityMigratable || root.BoundBy != "" {
@@ -98,6 +103,7 @@ func TestAsyncMobilityExecutorIsMigratable(t *testing.T) {
 }
 
 func TestAsyncPanicDropPlan(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_task_panic_unwind.txtar")
 	for fn, want := range map[string][]string{
 		"main.inner": {"r", "t", "v", "n"},

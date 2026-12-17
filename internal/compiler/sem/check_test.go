@@ -71,6 +71,7 @@ func TestSemCorpus(t *testing.T) {
 
 // TestStdStubs checks the shared stubs alone: they must be clean.
 func TestStdStubs(t *testing.T) {
+	t.Parallel()
 	mod := &sem.Module{Packages: semfixture.LoadStd(t, "../../../std")}
 	res := sem.CheckWith(mod, schema.GenerateDerive)
 	if out := res.Render(); out != "" {

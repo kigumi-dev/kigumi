@@ -13,6 +13,7 @@ func liveKids(p *task) []*task {
 }
 
 func TestDetachedKidLeavesScopeOnceFinished(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	ex := m.newExecutor(0)
 	parent := &task{ex: ex, state: taskSuspended}

@@ -16,6 +16,7 @@ import (
 // bare-statement script: buildArtifact's scriptUnder must find it, like
 // Module.defaultEntry does.
 func TestBuildProgramExplicitMainArtifact(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

@@ -80,6 +80,7 @@ func needLinuxZig(t *testing.T) {
 // BUFSIZ, FOPEN_MAX and sizeof(regmatch_t) differ between musl and glibc and regexec writes through the imported
 // layout, so each link form, and --emit-llvm under the same options, must see the headers of the C library it links.
 func TestHeaderImportFollowsLinkedLibc(t *testing.T) {
+	t.Parallel()
 	needLinuxZig(t)
 	root := headerModule(t, "#include <stdio.h>\n#include <stdlib.h>\n#include <regex.h>\n", libcFormMain)
 	const musl, glibc = "1024 1000 16 0 0 2 3\n", "8192 16 8 0 0 2 3\n"
@@ -154,6 +155,7 @@ func muslTarget(t *testing.T) buildconfig.Target {
 
 // A header musl's headers cannot translate keeps the build on the host C library and says so; --link static refuses it.
 func TestHeaderImportGlibcOnlyHeaderStaysDynamic(t *testing.T) {
+	t.Parallel()
 	needLinuxZig(t)
 	if _, err := os.Stat("/usr/include/gnu/libc-version.h"); err != nil {
 		t.Skip("the host has no glibc headers")

@@ -18,6 +18,7 @@ import (
 // TestArchCpuidAndRdtsc runs the x86-64 inline-assembly primitives natively; rdrand must yield two
 // distinct values where CPUID reports it and None elsewhere.
 func TestArchCpuidAndRdtsc(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("std/arch's inline assembly is asserted for x86-64 Linux only")
 	}
@@ -57,6 +58,7 @@ fn main() {
 }
 
 func TestArchHasShaNi(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("std/arch's inline assembly is asserted for x86-64 Linux only")
 	}
@@ -87,6 +89,7 @@ func TestArchHasShaNi(t *testing.T) {
 // TestArchPrivilegedPrimitivesCompile checks that the privileged asm bodies
 // lower and link; they cannot be executed in user space.
 func TestArchPrivilegedPrimitivesCompile(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("std/arch's privileged primitives are assembled for x86-64 Linux only")
 	}

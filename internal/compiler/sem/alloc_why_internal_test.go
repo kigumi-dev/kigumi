@@ -3,6 +3,7 @@ package sem
 import "testing"
 
 func TestAllocReasonsAreDistinct(t *testing.T) {
+	t.Parallel()
 	seen := map[uint8]string{}
 	for name, why := range map[string]uint8{
 		"build": whyBuild, "sharedValue": whySharedValue, "directCross": whyDirectCross,

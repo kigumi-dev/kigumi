@@ -6,6 +6,7 @@ import (
 )
 
 func TestFillCodeRepeatsAnEarlierHoleOfTheSameName(t *testing.T) {
+	t.Parallel()
 	str := func(a any) string { return fmt.Sprint(a) }
 	cases := []struct {
 		code      Code

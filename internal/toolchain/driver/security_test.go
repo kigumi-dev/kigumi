@@ -16,6 +16,7 @@ import (
 // the root module takes effect, however the dependency itself was reached
 // (a real fetch, or the root's own override).
 func TestReplaceIgnoredBeyondRoot(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	mid := filepath.Join(root, "mid")
@@ -221,11 +222,13 @@ func TestBuildSurfacesCCompilerDiagnostics(t *testing.T) {
 // a symlink inside the tree points elsewhere: the manifest's lexical check
 // is repeated on the resolved path, for a file and for a directory entry.
 func TestNativeSymlinkEscapeRejected(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ name, source, link string }{
 		{"file", "vendored.c", "vendored.c"},
 		{"dir", "csrc", "csrc/evil.c"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			root := t.TempDir()
 			app := filepath.Join(root, "app")
 			dep := filepath.Join(root, "dep")

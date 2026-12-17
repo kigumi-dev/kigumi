@@ -32,6 +32,7 @@ func mintedFor(r *sem.Result, prefix string) int {
 }
 
 func TestSpecializeStopsAFanOutAtItsBudget(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, fanOut(12))
 	if n := mintedFor(p.R, "g"); n > 257 {
 		t.Errorf("minted %d instantiations, want at most 257", n)
@@ -48,6 +49,7 @@ func TestSpecializeStopsAFanOutAtItsBudget(t *testing.T) {
 }
 
 func TestSpecializeKeepsAFanOutWithinItsBudget(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, fanOut(6))
 	if len(p.Diags) != 0 {
 		t.Fatalf("diagnostics = %+v, want none", p.Diags)

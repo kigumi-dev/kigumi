@@ -14,6 +14,7 @@ import (
 
 // TestBuiltinTableCoversBuiltins gives every builtin the VM runs a label rule, and names no other.
 func TestBuiltinTableCoversBuiltins(t *testing.T) {
+	t.Parallel()
 	for _, name := range opdef.BuiltinNames() {
 		if spec, _ := opdef.BuiltinFor(name); spec.VM {
 			if _, ok := builtinTable[name]; !ok {
@@ -46,6 +47,7 @@ type vmDecl struct {
 // TestPrimitivesEnterThroughOneEntry keeps every primitive behind callPrim (a drop hook takes only the resource) and
 // every builtin behind callBuiltin, counting method values, any receiver, host-table ranges and package-level literals.
 func TestPrimitivesEnterThroughOneEntry(t *testing.T) {
+	t.Parallel()
 	decls := vmDecls(t)
 	var std *ast.FuncDecl
 	for _, d := range decls {

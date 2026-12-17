@@ -8,6 +8,7 @@ import (
 // A layout or ABI change the program's own code depends on must move the pinned IR, even outside any
 // function body.
 func TestPinnedIRSeesLayoutAndSignatureChanges(t *testing.T) {
+	t.Parallel()
 	irs := map[string]string{}
 	for _, m := range []struct{ fixture, name, old, new string }{
 		{"f32_native_c_call", "record layout", `%"kg.agg.golden.Pair" = type { float, float }`, `%"kg.agg.golden.Pair" = type { double, float }`},

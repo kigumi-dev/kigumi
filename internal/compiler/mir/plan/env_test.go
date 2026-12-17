@@ -46,6 +46,7 @@ func funcNamed(t *testing.T, p *mir.Program, name string) *midir.Func {
 }
 
 func TestEnvGoesOnlyToBodiesThatComposeRuntimeTypes(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, envSrc)
 	for name, want := range map[string]bool{"nest": true, "same": true, "step": true, "later": true, "sum": false} {
 		if got := funcNamed(t, p, name).HasEnv; got != want {
@@ -58,6 +59,7 @@ func TestEnvGoesOnlyToBodiesThatComposeRuntimeTypes(t *testing.T) {
 }
 
 func TestEnvRunsPolymorphicRecursionOnTheSharedBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, envSrc)
 	if len(p.Diags) != 0 {
 		t.Errorf("diagnostics = %+v, want none", p.Diags)
@@ -76,6 +78,7 @@ func TestEnvRunsPolymorphicRecursionOnTheSharedBody(t *testing.T) {
 }
 
 func TestEnvReachesALambdaAsACapture(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, envSrc)
 	later := funcNamed(t, p, "later")
 	var made *midir.Inst
@@ -104,6 +107,7 @@ func TestEnvReachesALambdaAsACapture(t *testing.T) {
 }
 
 func TestEnvKeepsRuntimeTypesUncounted(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, envSrc)
 	for _, f := range p.Funcs {
 		for _, blk := range f.Blocks {
@@ -118,6 +122,7 @@ func TestEnvKeepsRuntimeTypesUncounted(t *testing.T) {
 }
 
 func TestEnvSizesTheFrameOfAnAsyncBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `import task from std/task
 interface Show { fn show(self) -> String }
 type W[T] = { pub n Int }
@@ -139,6 +144,7 @@ print "${ex.runToCompletion(root())}"
 }
 
 func TestEnvStandsForItsOwnType(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, envSrc)
 	for _, name := range []string{"same", "step"} {
 		for _, blk := range funcNamed(t, p, name).Blocks {
@@ -152,6 +158,7 @@ func TestEnvStandsForItsOwnType(t *testing.T) {
 }
 
 func TestEnvRetypesValuesHoldingALambda(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `interface Show { fn show(self) -> String }
 type W[T] = { pub n Int }
 fn W[T].show(self) -> String { "w" }

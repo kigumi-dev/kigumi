@@ -62,6 +62,7 @@ func paramOf(p *mir.Program, ent midir.Inst, i int) string {
 // The hook lists exactly the scalar boxes fill's emitted body makes for call arguments: computed values, a phi of
 // constants, a reassigned local and a loop-carried one, into bodies and a bodiless primitive alike.
 func TestScalarBoxSitesMatchTheEmittedBoxes(t *testing.T) {
+	t.Parallel()
 	p := plannedProgram(t, argBoxSrc)
 	opts := llgen.EmitOptions{Reachable: mirreach.Reachable(p.R, p.Entry, p.Funcs, p.ByEnt)}
 	var fill *midir.Func

@@ -46,6 +46,7 @@ export(interrupt, naked) {
 }
 
 func TestInterruptNakedVerified(t *testing.T) {
+	t.Parallel()
 	res := checkIsrArch(t, "amd64", "linux", nakedIsr(`            "push rbx"
             "xor ebx, ebx"
             "call {f}"
@@ -58,6 +59,7 @@ func TestInterruptNakedVerified(t *testing.T) {
 }
 
 func TestInterruptNakedRejected(t *testing.T) {
+	t.Parallel()
 	cases := []struct{ name, body, want string }{
 		{"extern sym", "\"push rbx\"\n\"call {f}\"\n\"pop rbx\"\n\"ret\"\nf: sym raw", "calls `raw`, which has no body the compiler can check and no reviewed interrupt contract"},
 		{"export(C) wrapper", "\"jmp {f}\"\nf: sym wrapped", "names `wrapped`, whose export(C) wrapper may box its arguments"},
@@ -77,6 +79,7 @@ func TestInterruptNakedRejected(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			out := checkIsrArch(t, "amd64", "linux", nakedIsr(c.body, "")).Render()
 			if !strings.Contains(out, "handler `isr`") || !strings.Contains(out, c.want) {
 				t.Fatalf("want a rejection mentioning %q:\n%s", c.want, out)
@@ -87,6 +90,7 @@ func TestInterruptNakedRejected(t *testing.T) {
 
 // A zero-argument Void export(C) wrapper boxes nothing, so a naked handler may reach it.
 func TestInterruptNakedPlainExportC(t *testing.T) {
+	t.Parallel()
 	res := checkIsrArch(t, "amd64", "linux", nakedIsr("\"jmp {f}\"\nf: sym plain", ""))
 	if res.HasErrors() {
 		t.Fatalf("jmp to a trivial export(C) fn must pass:\n%s", res.Render())
@@ -94,6 +98,7 @@ func TestInterruptNakedPlainExportC(t *testing.T) {
 }
 
 func TestInterruptNakedUnsupportedTarget(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ arch, os, want string }{
 		{"arm64", "linux", "asm for arm64 cannot be verified yet"},
 		{"amd64", "windows", "Microsoft x64 ABI"},
@@ -106,6 +111,7 @@ func TestInterruptNakedUnsupportedTarget(t *testing.T) {
 }
 
 func TestInterruptInlineAsm(t *testing.T) {
+	t.Parallel()
 	ok := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {

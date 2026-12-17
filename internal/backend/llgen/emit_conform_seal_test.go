@@ -64,6 +64,7 @@ fn main() -> Void! {
 
 // A late conformance query would mean a pair resolveRefCells sealed the witness table without ever seeing.
 func TestNoConformanceQueryAfterSeal(t *testing.T) {
+	t.Parallel()
 	main := &sem.Package{Path: "main"}
 	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte(conformSealSrc)))
 	main.Files = []*syntax.Tree{main.Entry}

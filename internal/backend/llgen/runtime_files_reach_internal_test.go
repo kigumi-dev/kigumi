@@ -9,6 +9,7 @@ import (
 // TestRuntimeFilesSignalGatingMatchesReach keeps the runtime's POSIX signal OS
 // set in step with the capability layer's copy of it.
 func TestRuntimeFilesSignalGatingMatchesReach(t *testing.T) {
+	t.Parallel()
 	for _, os := range []string{"linux", "darwin", "freebsd", "netbsd", "openbsd", "wasi", "windows", "freestanding", "uefi", "android", "plan9"} {
 		has := false
 		for _, f := range RuntimeFiles("posix", os) {
@@ -26,6 +27,7 @@ func TestRuntimeFilesSignalGatingMatchesReach(t *testing.T) {
 // builds that cannot use them: no FS TU on a bare target, and no guard TU on a
 // POSIX OS where it would compile only empty stubs.
 func TestRuntimeFilesTargetGating(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		sys, os string
 		fs      bool

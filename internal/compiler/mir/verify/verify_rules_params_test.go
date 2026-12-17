@@ -23,6 +23,7 @@ print "${bump(v)} ${plain(v)}"
 `
 
 func TestVerifyParamsOfCapturedMut(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, paramRulesSrc)
 	bump := mirfixture.FuncNamed(t, p, "main.bump")
 	if bump.Locals[bump.Params[0]].Ent == p.R.Fn(bump.Ent).Params[0] {

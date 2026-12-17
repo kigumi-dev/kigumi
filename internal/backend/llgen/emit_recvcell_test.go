@@ -8,6 +8,7 @@ import (
 // A `mut self` call lends its receiver a cell in the caller's frame, so a
 // loop of such calls reaches no allocator and grows no stack per iteration.
 func TestMutSelfLoopBuildsNoCell(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Counter = {
     pub mut n Int
@@ -47,6 +48,7 @@ fn main() -> Void! {}
 // A whole-value `self = ...` stores through that same cell, so the caller
 // takes the new value back out of it.
 func TestWholeSelfAssignWritesBackThroughCell(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Shape = Circle(label: String) | Dot
 

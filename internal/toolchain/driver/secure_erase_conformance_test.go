@@ -57,6 +57,7 @@ func asmFunc(asm, label string) string {
 // Compiles rt_secure_zero into a dead-store-shaped probe and checks -O2
 // keeps its stores; a non-volatile control confirms -O2 would elide an unprotected one.
 func TestSecureEraseSurvivesO2DeadStoreElimination(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -129,6 +130,7 @@ func branchAfterSecretLoad(asm string) bool {
 // Compiles the real subtle_constant_time_eq and checks -O2 kept it branch-free
 // on a loaded secret byte; a naive early-exit comparison is the control.
 func TestSubtleConstantTimeEqHasNoSecretDependentBranch(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

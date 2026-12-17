@@ -11,6 +11,7 @@ import (
 
 // TestSourceDirectoryPermissionErrorFailsLoad checks that a Source directory ReadDir can't list fails the module load with the module and path named.
 func TestSourceDirectoryPermissionErrorFailsLoad(t *testing.T) {
+	t.Parallel()
 	if os.Getuid() == 0 {
 		t.Skip("root ignores directory permissions")
 	}

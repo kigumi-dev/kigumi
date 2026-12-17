@@ -127,6 +127,7 @@ func sharesOf(f *midir.Func, op midir.Opcode, own bool) int {
 }
 
 func TestPlanDirectMovesAValueLeftBehind(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, lastSrc)
 	swap := mirfixture.FuncNamed(t, p, "main.swap")
 	if n := sharesOf(swap, midir.OpShare, false) + sharesOf(swap, midir.OpShare, true); n != 0 {
@@ -144,6 +145,7 @@ func TestPlanDirectMovesAValueLeftBehind(t *testing.T) {
 }
 
 func TestPlanRCCopiesWhatACallWrites(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, lastSrc)
 	for name, want := range map[string]int{"main.viaClosure": 1, "main.viaNested": 1, "main.viaHolder": 1, "main.viaOtherRoot": 0, "main.viaShared": 1, "main.viaMut": 1, "main.viaOwned": 0, "main.viaReader": 0, "main.viaWriter": 1} {
 		if got := sharesOf(mirfixture.FuncNamed(t, p, name), midir.OpShare, true); got != want {

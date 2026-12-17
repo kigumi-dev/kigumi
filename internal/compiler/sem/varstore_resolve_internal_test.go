@@ -10,6 +10,7 @@ func testVarStore() *varStore {
 }
 
 func TestResolveBindingsAndRollback(t *testing.T) {
+	t.Parallel()
 	v := testVarStore()
 	tt := v.r.Types
 	a, b := v.fresh(0, "a"), v.fresh(0, "b")
@@ -48,6 +49,7 @@ func TestResolveBindingsAndRollback(t *testing.T) {
 }
 
 func TestResolveReferenceLifetimeAndEscaping(t *testing.T) {
+	t.Parallel()
 	v := testVarStore()
 	tt := v.r.Types
 	a, b := v.fresh(0, "type"), v.fresh(0, "lifetime")
@@ -73,6 +75,7 @@ func TestResolveReferenceLifetimeAndEscaping(t *testing.T) {
 }
 
 func TestResolveSettledDefaults(t *testing.T) {
+	t.Parallel()
 	v := testVarStore()
 	tt := v.r.Types
 	a, b, lifetime := v.fresh(0, "int"), v.fresh(0, "float"), v.fresh(0, "lifetime")
@@ -87,6 +90,7 @@ func TestResolveSettledDefaults(t *testing.T) {
 }
 
 func TestResolveMatchesUncachedAcrossBindingChanges(t *testing.T) {
+	t.Parallel()
 	v := testVarStore()
 	tt := v.r.Types
 	var variables []TypeID

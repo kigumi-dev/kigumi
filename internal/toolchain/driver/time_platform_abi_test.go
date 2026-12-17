@@ -96,6 +96,7 @@ func TestTimeReadsClockThroughPlatform(t *testing.T) {
 // monotonic reading, a 120 ms sleep and the wall clock must all work where
 // the old isize pair made monotonic() trap and sleep() return at once.
 func TestTime32CrossBuildRuns(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("needs an amd64 Linux kernel to run an i386 binary")
 	}

@@ -37,6 +37,7 @@ func checkDerivableEq(t *testing.T, gen sem.DeriveGenerator) *sem.Result {
 }
 
 func TestDeriveGeneratorFailedReachesE1430(t *testing.T) {
+	t.Parallel()
 	res := checkDerivableEq(t, func(*sem.Result, sem.DeriveRequest) (string, error) {
 		return "", errors.New("boom")
 	})
@@ -47,6 +48,7 @@ func TestDeriveGeneratorFailedReachesE1430(t *testing.T) {
 }
 
 func TestDeriveGeneratorOtherKindsReachE1430(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"failed", "no-schema", "nondeterministic"} {
 		res := checkDerivableEq(t, func(*sem.Result, sem.DeriveRequest) (string, error) {
 			return "", &fakeGenError{kind: kind}
@@ -58,6 +60,7 @@ func TestDeriveGeneratorOtherKindsReachE1430(t *testing.T) {
 }
 
 func TestDeriveGeneratorUnsupportedReachesE1432(t *testing.T) {
+	t.Parallel()
 	res := checkDerivableEq(t, func(*sem.Result, sem.DeriveRequest) (string, error) {
 		return "", &fakeGenError{kind: "unsupported"}
 	})

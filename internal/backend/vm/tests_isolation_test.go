@@ -27,6 +27,7 @@ test "second bump" {
 `
 
 func TestRunTestsResetsStaticMutBetweenTests(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, staticIsolationSrc)
 	var out, errOut bytes.Buffer
 	failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{}, &out, &errOut)
@@ -41,6 +42,7 @@ func TestRunTestsResetsStaticMutBetweenTests(t *testing.T) {
 }
 
 func TestRunTestsLegacyResetsStaticMutBetweenTests(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, staticIsolationSrc)
 	var out, errOut bytes.Buffer
 	failed, err := vm.RunTests(prog, vm.Options{}, &out, &errOut)
@@ -50,6 +52,7 @@ func TestRunTestsLegacyResetsStaticMutBetweenTests(t *testing.T) {
 }
 
 func TestRunTestsReportingJSONWrapsTestOutput(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `import test from std/test
 
 print "entry"
@@ -86,6 +89,7 @@ test "talker" {
 }
 
 func TestRunTestsReportingContinuesPastUnsupportedTest(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `import test from std/test
 
 extern(C) {

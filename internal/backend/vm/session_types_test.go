@@ -22,6 +22,7 @@ print "types"
 `
 
 func TestSessionAcceptsUnchangedStructuredTypes(t *testing.T) {
+	t.Parallel()
 	base := buildSessionProgram(t, sessionTypesSrc)
 	s := newSession(t, base)
 	defer s.Close()
@@ -32,6 +33,7 @@ func TestSessionAcceptsUnchangedStructuredTypes(t *testing.T) {
 }
 
 func TestSessionAcceptsOverloadsOfOneName(t *testing.T) {
+	t.Parallel()
 	cases := map[string][2]string{
 		"parameter types": {"fn f(x: Int) -> Int { x }\n", "fn f(x: Float) -> Float { x }\n"},
 		"arity":           {"fn f() -> Int { 0 }\n", "fn f(x: Int) -> Int { x }\n"},
@@ -41,6 +43,7 @@ func TestSessionAcceptsOverloadsOfOneName(t *testing.T) {
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			s := newSession(t, buildSessionProgram(t, c[0]+"print \"a\"\n"))
 			defer s.Close()
 			both := c[0] + c[1] + "print \"a\"\n"

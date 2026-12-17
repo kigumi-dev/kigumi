@@ -20,6 +20,7 @@ print "${helper(1)}"
 `
 
 func TestArchiveHidesEverythingButItsPublicSymbols(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, visibilitySrc)
 	ir := llgen.EmitWith(prog, llgen.EmitOptions{Freestanding: true})
 	for _, l := range strings.Split(ir, "\n") {
@@ -42,6 +43,7 @@ func TestArchiveHidesEverythingButItsPublicSymbols(t *testing.T) {
 }
 
 func TestHostedExecutableKeepsDefaultVisibility(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, visibilitySrc)
 	if strings.Contains(ir, "define hidden") {
 		t.Errorf("a hosted executable must not hide definitions:\n%s", ir)

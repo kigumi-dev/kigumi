@@ -9,6 +9,7 @@ import (
 
 // The record copy lists its fields by hand, so this fills every field reach has and expects each one back under its name.
 func TestCapabilityRecordKeepsEveryField(t *testing.T) {
+	t.Parallel()
 	var r mirreach.CapabilityReason
 	fillDistinct(reflect.ValueOf(&r).Elem(), "r")
 	sameFields(t, "CapabilityReason", reflect.ValueOf(r), reflect.ValueOf(capabilityRecord(r)))

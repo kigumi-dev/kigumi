@@ -69,6 +69,7 @@ func callFromTick(t *testing.T, prog *mir.Program, callee string) {
 }
 
 func TestInterruptLoweringCallbackPrimitives(t *testing.T) {
+	t.Parallel()
 	cases := []struct{ callee, want string }{
 		{"withInert", ""},
 		{"withMutInert", ""},
@@ -93,6 +94,7 @@ func TestInterruptLoweringCallbackPrimitives(t *testing.T) {
 }
 
 func TestInterruptLoweringCallbackHasNoPositionalInertArgs(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, isrCallbackSrc)
 	f := mirfixture.FuncNamed(t, prog, "main.withInert")
 	var call midir.Inst

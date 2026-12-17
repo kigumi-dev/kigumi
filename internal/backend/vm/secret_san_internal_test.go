@@ -5,6 +5,7 @@ import "testing"
 // TestSecretSanSelectShadow pins the public select rule: a secret mask leaves a bit where both arms agree
 // unshadowed, while a bit where the arms differ follows the mask.
 func TestSecretSanSelectShadow(t *testing.T) {
+	t.Parallel()
 	m := &Machine{opts: Options{SecretSan: true}, sh: newShared()}
 	pub := func(v int64) *obj {
 		n := newObj(kInt)

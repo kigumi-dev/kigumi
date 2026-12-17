@@ -30,6 +30,7 @@ fn main() {
 
 // Extension attributes follow clang per target; export parameters carry none, so the callee re-extends them itself.
 func TestNarrowCIntegersCarryExtensionAttributes(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, narrowCSrc)
 	cases := []struct {
 		arch, os string

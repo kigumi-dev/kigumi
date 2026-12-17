@@ -19,6 +19,7 @@ let p = Point { x: 1, y: 2 }
 `
 
 func TestCountedAggTakesOptionAndResultOfReferences(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, countedSrc)
 	tt := res.Types
 	alloc := res.PackageMember(res.PackageByPath("std/prelude"), "AllocError")
@@ -47,6 +48,7 @@ func TestCountedAggTakesOptionAndResultOfReferences(t *testing.T) {
 }
 
 func TestCountedAggLeavesOtherShapesAlone(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, countedSrc)
 	tt := res.Types
 	for name, ty := range map[string]sem.TypeID{
@@ -73,6 +75,7 @@ func TestCountedAggLeavesOtherShapesAlone(t *testing.T) {
 }
 
 func TestCountedAggTakesArraysOfReferences(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, countedSrc)
 	tt := res.Types
 	fixed := res.LangItem("FixedArray")

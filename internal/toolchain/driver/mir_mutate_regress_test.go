@@ -69,6 +69,7 @@ func TestRecipeReplaysTheSeed(t *testing.T) {
 }
 
 func TestRecipeGoesStaleLoudly(t *testing.T) {
+	t.Parallel()
 	base := analyzeFixture(t, fixtureFile("adt"))
 	m := newMutator(base)
 	for name, text := range map[string]string{
@@ -83,6 +84,7 @@ func TestRecipeGoesStaleLoudly(t *testing.T) {
 		"unknown edit":   `jiggle "main.Point.bump" b0/0 cellget`,
 	} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			rec, err := parseRecipe(text)
 			if err != nil {
 				t.Fatal(err)

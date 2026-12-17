@@ -79,6 +79,7 @@ func TestAesAsksTheCPUOnlyOnAHostedTarget(t *testing.T) {
 }
 
 func TestAesSelectsTheInstructionPathWhereTheCPUHasIt(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("the instruction path is x86-64 Linux here")
 	}
@@ -119,6 +120,7 @@ func TestAesSizeMinDropsTheInstructionPath(t *testing.T) {
 
 // The capability set is the same on every target: the asm kernels' buffer operands add no raw pointer, so erasing the key is the only one.
 func TestAesCapabilitiesAreTheSameOnEveryTarget(t *testing.T) {
+	t.Parallel()
 	var sets [][]string
 	for _, triple := range []string{"x86_64-linux-musl", "aarch64-linux-musl"} {
 		root := t.TempDir()

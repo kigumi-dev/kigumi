@@ -19,6 +19,7 @@ match make(&"hi") {
 `
 
 func TestStdFunctionValueAdaptersOwnTheirStackSlots(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, stdValueProbe)
 	adapter := bodyOf(t, ir, `define ptr @"std/ffi.CString.new$stdbound0$`)
 	defined := map[string]bool{}
@@ -36,6 +37,7 @@ func TestStdFunctionValueAdaptersOwnTheirStackSlots(t *testing.T) {
 }
 
 func TestGenericStdFunctionValueIsExpandedPerInstantiation(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, stdValueProbe)
 	if !strings.Contains(ir, `define ptr @"std/ffi.sizeOf$stdbound0$pure fn(&Int)->usize`) {
 		t.Errorf("sizeOf[i64] as a value has no adapter of its own instantiation:\n%s", ir)
@@ -43,6 +45,7 @@ func TestGenericStdFunctionValueIsExpandedPerInstantiation(t *testing.T) {
 }
 
 func TestMethodValueAdapterBorrowsALentReceiver(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, `type P = {
     a Int
 }

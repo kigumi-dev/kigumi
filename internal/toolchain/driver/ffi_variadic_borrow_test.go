@@ -12,6 +12,7 @@ import (
 // A C variadic slot has no fixed parameter type to coerce a borrow through.
 // Passing &x as ... must not silently turn into the referent or a C string.
 func TestCVariadicRejectsBorrow(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"va\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
 		t.Fatal(err)

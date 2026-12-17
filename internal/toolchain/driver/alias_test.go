@@ -35,6 +35,7 @@ func runModule(t *testing.T, m *driver.Module, args []string) (string, string, i
 // TestAliasImportPaths builds one module name at two versions behind two
 // aliases and imports both through their alias prefixes.
 func TestAliasImportPaths(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "lib1"), "mod.kg", manifest("github.com/acme/lib", ""))
 	writeFile(t, filepath.Join(root, "lib1"), "lib.kg", []byte("pub fn one() -> Int {\n    1\n}\n"))
@@ -76,6 +77,7 @@ func TestAliasImportPaths(t *testing.T) {
 // TestAliasDependencyInternalImports checks that a module imported through an
 // alias can still spell its own internal imports with its real name.
 func TestAliasDependencyInternalImports(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	dep := filepath.Join(root, "dep")
 	writeFile(t, dep, "mod.kg", manifest("github.com/acme/lib", ""))
@@ -165,6 +167,7 @@ func TestAliasCacheAndLock(t *testing.T) {
 // name without aliases still converges to one selected version and one
 // package prefix.
 func TestNoAliasVersionSelectionIsUnchanged(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	dep := filepath.Join(root, "dep")
 	writeFile(t, dep, "mod.kg", manifest("github.com/acme/lib", ""))

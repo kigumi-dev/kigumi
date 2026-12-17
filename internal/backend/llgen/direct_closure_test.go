@@ -30,6 +30,7 @@ fn main() -> Void! {}
 `
 
 func TestDirectClosureLoopAllocatesNothing(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, closureLoopSrc)
 	body := fnBody(t, ir, "main.run")
 	checkNoHeap(t, "main.run", body)
@@ -42,6 +43,7 @@ func TestDirectClosureLoopAllocatesNothing(t *testing.T) {
 }
 
 func TestDirectClosureBodyTakesItsEnvironment(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, closureLoopSrc)
 	body := bodyOf(t, ir, `define ptr @"main.run.closure1"(ptr %env, ptr %p4)`)
 	if !strings.Contains(body, `getelementptr %"kg.clo.main.run.closure1", ptr %env, i32 0, i32 2`) {

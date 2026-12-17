@@ -120,6 +120,7 @@ let _ = add(1, 2)
 `
 
 func TestVerifyStructureMore(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	unit := []midir.Local{{Name: "t0", Type: sem.TyUnit}}
 	one := midir.Block{Insts: []midir.Inst{{Op: midir.OpUnit, Dst: 0}}}
@@ -141,6 +142,7 @@ func TestVerifyStructureMore(t *testing.T) {
 }
 
 func TestVerifyShapeMore(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyString}}
 	body := func(in midir.Inst) *midir.Func {
@@ -160,6 +162,7 @@ func TestVerifyShapeMore(t *testing.T) {
 }
 
 func TestVerifyTypesMore(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, rulesSrc)
 	tt := p.R.Types
 	area := mirfixture.FuncNamed(t, p, "main.area")
@@ -174,6 +177,7 @@ func TestVerifyTypesMore(t *testing.T) {
 	}
 	check := func(name string, ls []midir.Local, ret sem.TypeID, rule, fragment string, insts ...midir.Inst) {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			expectRule(t, p, mirfixture.Fn(name, ret, ls, midir.Block{Insts: insts, Term: midir.Term{Op: midir.TermReturn, Args: []midir.LocalID{0}}}), rule, fragment)
 		})
 	}

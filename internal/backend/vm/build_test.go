@@ -36,6 +36,7 @@ func evalBuild(t *testing.T, src string, flags []string) (*buildgraph.Graph, err
 // TestEvalBuild records artifacts, files, a tool step and links from a
 // configure body without touching the file system.
 func TestEvalBuild(t *testing.T) {
+	t.Parallel()
 	src := `import build from std/build
 
 fn configure(b: build.Builder) -> Void! {
@@ -79,6 +80,7 @@ fn configure(b: build.Builder) -> Void! {
 // TestEvalBuildRefusals: configure fails on a path outside the sandbox and
 // on host effects.
 func TestEvalBuildRefusals(t *testing.T) {
+	t.Parallel()
 	_, err := evalBuild(t, "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let f = b.file(\"../escape.c\")?\n    let app = b.executable(\"app\", \"cmd\", b.request().target())?\n    app.addSource(f)\n}\n", nil)
 	if err == nil || !strings.Contains(err.Error(), "outside") {
 		t.Fatalf("expected a sandbox refusal, got %v", err)
@@ -96,6 +98,7 @@ func TestEvalBuildRefusals(t *testing.T) {
 }
 
 func TestEvalBuildArtifactDirRefusesParentSegments(t *testing.T) {
+	t.Parallel()
 	for _, dir := range []string{"..", "../x", "cmd/../..", "cmd/../../x", "a/.."} {
 		_, err := evalBuild(t, "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"app\", \""+dir+"\", b.request().target())?\n}\n", nil)
 		if err == nil || !strings.Contains(err.Error(), "root-relative") {
@@ -108,6 +111,7 @@ func TestEvalBuildArtifactDirRefusesParentSegments(t *testing.T) {
 // name of "." or ".." would resolve to the output directory itself or
 // its parent once joined, so declaration must reject it up front.
 func TestEvalBuildOutputNameRefusals(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{".", ".."} {
 		_, err := evalBuild(t, "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let f = b.write(\""+name+"\", \"x\")?\n}\n", nil)
 		if err == nil || !strings.Contains(err.Error(), "bare file name") {
@@ -125,6 +129,7 @@ func TestEvalBuildOutputNameRefusals(t *testing.T) {
 }
 
 func TestEvalBuildPanicNamesTheLineInBuildKg(t *testing.T) {
+	t.Parallel()
 	src := `import build from std/build
 
 fn configure(b: build.Builder) -> Void! {

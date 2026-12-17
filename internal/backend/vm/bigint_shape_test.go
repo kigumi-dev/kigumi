@@ -68,6 +68,7 @@ fn main() {
 // steps each time. A secret-dependent branch, early exit or variable-length
 // loop in mul/pow/inv/add/sub would show up as a different count.
 func TestBigintKernelsHaveFixedShape(t *testing.T) {
+	t.Parallel()
 	pkgs := map[string]*sem.Package{}
 	for _, p := range semfixture.LoadStd(t, "../../../std") {
 		pkgs[p.Path] = p

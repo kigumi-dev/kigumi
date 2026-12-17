@@ -8,6 +8,7 @@ import (
 )
 
 func TestSecretSanBitMoves(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `
 fn add(s: u64) -> Bool { ((s & 1).wrappingAdd(1) & 2) != 0 }
 fn rotate(s: u64) -> Bool { ((s & 1).rotateLeft(3) & 8) != 0 }
@@ -42,6 +43,7 @@ fn main() {
 		{"addBranch", 1}, {"rotateBranch", 1}, {"extendBranch", -1}, {"shiftBranch", -1}, {"wideShiftBranch", -1}, {"narrowBranch", 300},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			_, err := vm.SecretSanRun(prog, vm.Options{}, tc.name, []int64{tc.arg}, []bool{true}, nil, nil)
 			if err == nil || !strings.Contains(err.Error(), "SecretSan: secret value reaches a conditional branch") {
 				t.Fatalf("branch: %v", err)

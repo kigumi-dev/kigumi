@@ -26,6 +26,7 @@ print "${unsafe { f(21) }} ${applyTwice(twice, 5)}"
 `
 
 func TestVerifyCCallContract(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, cCallSrc, false, []ruleCase{
 		{"too many values", "main.applyTwice", "calls", "passes 2 values to a C function of 1", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := nth(t, f, midir.OpCallC, 0)
@@ -66,6 +67,7 @@ let Out { value: sh } = shifted(5)
 `
 
 func TestVerifyAsmContract(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, asmSrc, false, []ruleCase{
 		{"too many inputs", "main.shifted", "calls", "passes 2 values to a block of 1 inputs", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := nth(t, f, midir.OpAsm, 0)
@@ -84,6 +86,7 @@ func TestVerifyAsmContract(t *testing.T) {
 }
 
 func TestVerifyBuiltinContracts(t *testing.T) {
+	t.Parallel()
 	builtin := func(name string, dst sem.TypeID, args ...func(*midir.Func) midir.LocalID) func(*testing.T, *mir.Program, *midir.Func) {
 		return func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := midir.Inst{Op: midir.OpBuiltin, Str: name, Dst: addLocal(f, "x", dst)}
@@ -107,6 +110,7 @@ func TestVerifyBuiltinContracts(t *testing.T) {
 }
 
 func TestVerifyPrimitiveReceiver(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"receiver of another object type", "main.pick", "types", "receiver wants", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpCall, 0).Args[0] = newString(f)
@@ -119,6 +123,7 @@ func TestVerifyPrimitiveReceiver(t *testing.T) {
 }
 
 func TestReceiverOfAnInterfaceOrTypeParameterOwner(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, rulesSrc)
 	tt := p.R.Types
 	show := entityNamed(t, p, sem.EntInterface, "Show")
@@ -139,6 +144,7 @@ func TestReceiverOfAnInterfaceOrTypeParameterOwner(t *testing.T) {
 		{"concrete owner to an interface", sem.TyString, iface, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			if msg := mirverify.ReceiverMismatch(p, c.owner, c.got); (msg == "") != c.ok {
 				t.Fatalf("receiver %s for owner %s: %q", p.R.TypeString(c.got), p.R.TypeString(c.owner), msg)
 			}
@@ -147,6 +153,7 @@ func TestReceiverOfAnInterfaceOrTypeParameterOwner(t *testing.T) {
 }
 
 func TestVerifyFieldWriteOnADirectSumType(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, true, []ruleCase{
 		{"write into a sum type", "main.area", "aggregates", "names a field of Shape, a sum type", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			if !f.IsDirect(f.Params[0]) {

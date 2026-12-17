@@ -26,6 +26,7 @@ fn main() -> Void! {
 `
 
 func TestWideIntegersStayInRegisters(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, wideLoop)
 	body := fnBody(t, ir, "main.mac")
 	for _, want := range []string{"@llvm.uadd.with.overflow.i128", "@kg.umulo128(", "mul i128", "add i128", "lshr i128"} {
@@ -46,6 +47,7 @@ func TestWideIntegersStayInRegisters(t *testing.T) {
 }
 
 func TestInt128RuntimeIsAskedForOnlyWhenUsed(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, "fn main() -> Void! {\n    let x: u64 = 5\n    print \"${x * 2}\"\n}\n")
 	plain := llgen.EmitProgram(prog, llgen.EmitOptions{Reachable: mirreach.Reachable(prog.R, prog.Entry, prog.Funcs, prog.ByEnt)})
 	if plain.Int128 {
@@ -64,6 +66,7 @@ func TestInt128RuntimeIsAskedForOnlyWhenUsed(t *testing.T) {
 // A static's literal is built in kg_init_immortals even when no function local
 // mentions the type, so the flag must consider the static's type too.
 func TestStaticOnlyInt128AsksForTheRuntime(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, "static big: i128 = 1\n\nfn main() -> Void! {\n    print \"ok\"\n}\n")
 	out := llgen.EmitProgram(prog, llgen.EmitOptions{Reachable: mirreach.Reachable(prog.R, prog.Entry, prog.Funcs, prog.ByEnt)})
 	if !out.Int128 {
@@ -75,6 +78,7 @@ func TestStaticOnlyInt128AsksForTheRuntime(t *testing.T) {
 }
 
 func TestWideLiteralsReachTheRuntimeAsWords(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn main() -> Void! {
     let big: u128 = 340282366920938463463374607431768211455

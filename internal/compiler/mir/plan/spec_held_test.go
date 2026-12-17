@@ -20,6 +20,7 @@ func phantomFan(levels int, root string) string {
 }
 
 func TestSpecializeKeepsWhatAHeldRootReaches(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, root string
 		want       int
@@ -30,6 +31,7 @@ func TestSpecializeKeepsWhatAHeldRootReaches(t *testing.T) {
 		{"plain", "fn run(n: Int) -> Int { g0[Int](n) }", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			p := specialized(t, phantomFan(6, tc.root))
 			if len(p.Diags) != 0 {
 				t.Fatalf("diagnostics = %+v, want none", p.Diags)
@@ -42,6 +44,7 @@ func TestSpecializeKeepsWhatAHeldRootReaches(t *testing.T) {
 }
 
 func TestSpecializeHoldsANoallocRootPastTheBudget(t *testing.T) {
+	t.Parallel()
 	var src strings.Builder
 	for i := range 300 {
 		fmt.Fprintf(&src, "noalloc fn leaf%d[T: Copy](a: &Array[T]) -> T? { a.last() }\n", i)
@@ -61,6 +64,7 @@ func TestSpecializeHoldsANoallocRootPastTheBudget(t *testing.T) {
 }
 
 func TestSpecializeReportsTheHeldLimit(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, phantomFan(16, "noalloc fn run(n: Int) -> Int { g0[Int](n) }"))
 	if len(p.Diags) != 1 || p.Diags[0].Diag.Code != "E2269" || p.Diags[0].Diag.Severity != diag.Error {
 		t.Fatalf("diagnostics = %+v, want one E2269 error", p.Diags)
@@ -74,6 +78,7 @@ func TestSpecializeReportsTheHeldLimit(t *testing.T) {
 }
 
 func TestSpecializeCountsAnInstanceAHeldRootAdopts(t *testing.T) {
+	t.Parallel()
 	root := "fn plain(n: Int) -> Int { g0[Int](n) }\n\nnoalloc fn run(n: Int) -> Int { g0[Int](n) }"
 	p := specialized(t, phantomFan(14, root))
 	if len(p.Diags) != 1 || p.Diags[0].Diag.Code != "E2269" {

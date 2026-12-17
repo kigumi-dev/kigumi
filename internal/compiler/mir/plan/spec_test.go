@@ -81,6 +81,7 @@ fn main() -> Void! {}
 `
 
 func TestSpecializeGivesADirectRecordItsOwnBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specPointSrc)
 	spec := mirfixture.FuncNamed(t, p, "main.identity[main.Point]")
 	point := spec.Locals[spec.Params[0]].Type
@@ -97,6 +98,7 @@ func TestSpecializeGivesADirectRecordItsOwnBody(t *testing.T) {
 }
 
 func TestSpecializeGivesAReturnedScalarItsOwnBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specPointSrc)
 	if got := strings.Join(instances(p), " "); got != "main.identity[main.Point] main.identity[Int]" {
 		t.Errorf("instantiations = %q, want the record one and the Int one", got)
@@ -107,6 +109,7 @@ func TestSpecializeGivesAReturnedScalarItsOwnBody(t *testing.T) {
 }
 
 func TestSpecializeKeepsTheSharedBodyWhereTheBoxWouldMoveIn(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specPointSrc)
 	keep := mirfixture.FuncNamed(t, p, "main.keep")
 	if f := calleeOf(t, p, keep, "store"); f.Name != "main.store" {
@@ -118,6 +121,7 @@ func TestSpecializeKeepsTheSharedBodyWhereTheBoxWouldMoveIn(t *testing.T) {
 }
 
 func TestSpecializeCallsTheWitnessImplementation(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 interface Measured {
     fn size(self) -> Int
@@ -149,6 +153,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeRevertsACallThatWouldBoxTheResult(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Tag = Up(n: Int) | Flat
 
@@ -170,6 +175,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeRecursionSharesOneBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Point = {
     pub x Int
@@ -191,6 +197,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeWarnsOnRunawayGrowth(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Box[T] = {
     pub v T
@@ -213,6 +220,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeFollowsALongChainOfGenerics(t *testing.T) {
+	t.Parallel()
 	const steps = 80
 	var src strings.Builder
 	src.WriteString("type Point = {\n    pub x Int\n    pub y Int\n}\n\n")
@@ -232,6 +240,7 @@ func TestSpecializeFollowsALongChainOfGenerics(t *testing.T) {
 }
 
 func TestSpecializeRevertsSitesCopiedFromTheGenericBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Point = {
     pub x Int
@@ -257,6 +266,7 @@ fn main() -> Void! {}
 }
 
 func TestVerifyRejectsACallToAnInstantiationWithoutABody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specPointSrc)
 	delete(p.ByEnt, mirfixture.FuncNamed(t, p, "main.identity[main.Point]").Ent)
 	ve, ok := mirverify.Program(p).(*mirverify.Error)
@@ -266,6 +276,7 @@ func TestVerifyRejectsACallToAnInstantiationWithoutABody(t *testing.T) {
 }
 
 func TestBuildSkipsMintedInstantiations(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specPointSrc)
 	again := mirbuild.Program(p.R)
 	for _, f := range again.Funcs {
@@ -279,6 +290,7 @@ func TestBuildSkipsMintedInstantiations(t *testing.T) {
 }
 
 func TestSpecializeKeepsAWideRecursionShared(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Wide = {
     pub a Int
@@ -321,6 +333,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeKeepsAWideRecursionForANoallocCaller(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Wide = {
     pub a Int
@@ -375,6 +388,7 @@ func fnItemTargets(p *mir.Program, f *midir.Func) []string {
 }
 
 func TestSpecializeFollowsAGenericFnValue(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Point = {
     pub x Int

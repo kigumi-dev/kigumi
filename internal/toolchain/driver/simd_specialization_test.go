@@ -47,6 +47,7 @@ print "${f(simd.Vec.splat[i32, 4](3)).lane(0)}"
 `
 
 func TestSimdShapeInClosureRejectsInvalidInstance(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{"main.kg": `import simd from std/simd
 fn make[const N: usize]() -> Int {
@@ -68,6 +69,7 @@ print "${make[3]()}"
 }
 
 func TestSimdShapeKeepsNoallocCopyDiagnostic(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{"main.kg": `import simd from std/simd
 noalloc fn strict[T: Copy, const N: usize](xs: &Array[T], v: simd.Vec[i32, N]) -> T? {

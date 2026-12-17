@@ -88,6 +88,7 @@ func TestBuildFreestandingTargetsPassAudit(t *testing.T) {
 }
 
 func TestParseTargetRejectsWasmUEFI(t *testing.T) {
+	t.Parallel()
 	if _, err := buildconfig.ParseTarget(testCompiler(), "wasm32-uefi", ""); err == nil || !strings.Contains(err.Error(), "wasm32 has no UEFI") {
 		t.Fatalf("want a wasm32 UEFI rejection, got %v", err)
 	}

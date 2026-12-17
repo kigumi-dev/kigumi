@@ -10,6 +10,7 @@ import (
 
 // A libc call the runtime makes is a name export(C) must not redefine, unless it is one of the rt_sys_* points an embedder overrides.
 func TestExportRejectedLibcNamesCoverRuntimeCalls(t *testing.T) {
+	t.Parallel()
 	libc := sem.LibcSymbols()
 	for name := range llgen.FreestandingSymbols() {
 		if strings.HasPrefix(name, "_") || strings.HasPrefix(name, "rt_") {

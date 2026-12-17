@@ -51,6 +51,7 @@ func TestSgxLazyStdMatchesEager(t *testing.T) {
 }
 
 func TestSgxFixtureGeneration(t *testing.T) {
+	t.Parallel()
 	cmd := exec.Command("go", "run", "./testdata/conformance/sgx", "--check")
 	cmd.Dir = "../../.."
 	if out, err := cmd.CombinedOutput(); err != nil {

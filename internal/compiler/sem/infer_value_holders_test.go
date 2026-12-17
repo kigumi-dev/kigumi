@@ -26,6 +26,7 @@ fn Hn.measure[R: Sized2](self, r: R) -> usize { r.size() }
 // TestHolderProofScale pins that a holder's calls are proved once per method, not per value it can hold, so the proof
 // count grows linearly with reassignments and with an alias chain instead of with their product.
 func TestHolderProofScale(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		body func(n int) string
@@ -51,6 +52,7 @@ func TestHolderProofScale(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			const n = 200
 			src := holderPrelude + "fn probe['a](hn: Hn, xs: &'a Array[Int]) -> usize {\n" +
 				"    let ra: R2[fn(&'a Array[Int]) -> usize] = R2 { cb: blen }\n    let mut x: usize = 0\n" +

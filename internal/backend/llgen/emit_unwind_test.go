@@ -30,6 +30,7 @@ fn main() -> Void! {}
 `
 
 func TestCatchBuildsRegisterFrameRecords(t *testing.T) {
+	t.Parallel()
 	p := plannedProgram(t, unwindSrc)
 	ir := llgen.EmitWith(p, llgen.EmitOptions{Catch: true})
 	body := fnBody(t, ir, "main.owner")
@@ -49,6 +50,7 @@ func TestCatchBuildsRegisterFrameRecords(t *testing.T) {
 }
 
 func TestCatchOffEmitsNoFrameRecords(t *testing.T) {
+	t.Parallel()
 	ir := llgen.EmitWith(plannedProgram(t, unwindSrc), llgen.EmitOptions{})
 	if strings.Contains(fnBody(t, ir, "main.owner"), "rt_unwind") {
 		t.Error("a build without task catch registers frame records")
@@ -95,6 +97,7 @@ fn main() -> Void! {}
 `
 
 func TestAsyncTemporariesRegisterARecordOverTheFrame(t *testing.T) {
+	t.Parallel()
 	ir := llgen.EmitWith(plannedProgram(t, unwindTempsSrc), llgen.EmitOptions{Catch: true})
 	body := fnBody(t, ir, "main.boom")
 	for _, want := range []string{"@rt_unwind_enter_slots(", "@rt_unwind_leave(", "%umask = alloca"} {
@@ -108,6 +111,7 @@ func TestAsyncTemporariesRegisterARecordOverTheFrame(t *testing.T) {
 }
 
 func TestFaultingDropsOutsideATaskSweepTheFrame(t *testing.T) {
+	t.Parallel()
 	ir := llgen.EmitWith(plannedProgram(t, unwindTempsSrc), llgen.EmitOptions{Catch: true})
 	body := fnBody(t, ir, "main.scope")
 	for _, want := range []string{"@rt_release_outer(", "@rt_sweep_release(", "@rt_outer_fatal("} {

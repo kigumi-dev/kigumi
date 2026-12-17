@@ -22,6 +22,7 @@ func fixedCalls(p *mir.Program, f *midir.Func) int {
 }
 
 func TestPlanDirectKeepsAClosureInline(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.ClosureEnvSrc)
 	f := mirfixture.FuncNamed(t, p, "main.local")
 	clo, ok := mirfixture.FirstOp(f, midir.OpClosure)
@@ -42,6 +43,7 @@ func TestPlanDirectKeepsAClosureInline(t *testing.T) {
 }
 
 func TestPlanDirectBoxesAClosureAtErasure(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.ClosureEnvSrc)
 	f := mirfixture.FuncNamed(t, p, "main.erases")
 	box, ok := mirfixture.FirstOp(f, midir.OpBoxDirect)
@@ -51,6 +53,7 @@ func TestPlanDirectBoxesAClosureAtErasure(t *testing.T) {
 }
 
 func TestPlanDirectBoxesALentCaptureOnEntry(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.ClosureEnvSrc)
 	body := mirfixture.FuncNamed(t, p, "main.lends.closure1")
 	first := body.Blocks[0].Insts[0]
@@ -89,6 +92,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectKeepsAFixedArrayInline(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, fixedSrc)
 	f := mirfixture.FuncNamed(t, p, "main.inPlace")
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect) + fixedCalls(p, f); n != 0 {
@@ -103,6 +107,7 @@ func TestPlanDirectKeepsAFixedArrayInline(t *testing.T) {
 }
 
 func TestPlanDirectBoxesAnArrayWrittenThroughAView(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, fixedSrc)
 	f := mirfixture.FuncNamed(t, p, "main.viewWrite")
 	set, ok := mirfixture.FirstOp(f, midir.OpSetField)

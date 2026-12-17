@@ -40,6 +40,7 @@ func TestRunExplicitMainNoExplicitEntry(t *testing.T) {
 // sibling script: main.kg is the conventional entry even when both files have
 // top-level statements.
 func TestDefaultEntryPrefersMainKg(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
 		"main.kg":  "print \"main\"\n",
@@ -68,6 +69,7 @@ func TestDefaultEntryPrefersMainKg(t *testing.T) {
 // loop must give a cmd/ package written as an explicit `fn main` its own
 // entry too, not only script-shaped ones.
 func TestCheckExplicitMainCmdPackage(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
 		"mod.kg":               "Module {\n    name: \"cmdmain\"\n    kigumi: \"0.1\"\n}\n",
@@ -89,6 +91,7 @@ func TestCheckExplicitMainCmdPackage(t *testing.T) {
 }
 
 func TestExplicitEntryDoesNotPromoteSiblingCmdScript(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
 		"cmd/app/main.kg":  "print \"main\"\n",
@@ -133,6 +136,7 @@ func TestExplicitMainInSelectedEntryWins(t *testing.T) {
 }
 
 func TestDefaultEntryIgnoresMainPackageUnderManifest(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
 		"mod.kg":       "Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n",

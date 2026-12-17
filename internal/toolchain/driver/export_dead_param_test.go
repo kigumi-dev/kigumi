@@ -14,6 +14,7 @@ import (
 // An export(C) wrapper must reach its body with no allocator call, so a signal handler stays
 // async-signal-safe: a dead record parameter lowers to rt_unit(), a scalar one crosses in a register.
 func TestExportDeadParamNeedsNoBox(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"w\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	src := `pub type Point layout(C) = {

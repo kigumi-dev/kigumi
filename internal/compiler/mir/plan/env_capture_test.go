@@ -63,8 +63,10 @@ var runtimeTypeFixtures = []string{
 // TestEnvCapturesWhatSemCharged holds the environment pass to sem's prediction: a lambda captures a runtime type
 // exactly when sem charged it for one, so no allocation appears that sem's effect summaries missed.
 func TestEnvCapturesWhatSemCharged(t *testing.T) {
+	t.Parallel()
 	for _, name := range runtimeTypeFixtures {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			path, err := devfixture.Find("../../../..", "run/"+name)
 			if err != nil {
 				t.Fatal(err)

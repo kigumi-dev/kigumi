@@ -8,6 +8,7 @@ import (
 )
 
 func TestManifestStderrMatchersAreAnchored(t *testing.T) {
+	t.Parallel()
 	for _, fx := range loadManifest(t).Fixtures {
 		if fx.Stderr == nil || fx.Stderr.Type != "regex" {
 			continue
@@ -19,6 +20,7 @@ func TestManifestStderrMatchersAreAnchored(t *testing.T) {
 }
 
 func TestStackOverflowStderrMatcherRejectsExtraLines(t *testing.T) {
+	t.Parallel()
 	for _, bad := range []string{"warning: x\npanic: stack overflow in main.f\n", "panic: stack overflow in main.f\npanic: again\n"} {
 		if err := checkStackOverflowStderr(bad); err == nil {
 			t.Errorf("accepted %q", bad)

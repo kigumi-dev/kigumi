@@ -104,6 +104,7 @@ func copies(f *midir.Func) [][2]midir.Inst {
 }
 
 func TestPlanRCCopiesABindingAWriteCanReach(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, ownSrc)
 	for name, want := range map[string]int{"main.written": 1, "main.readOnly": 0, "main.rootWritten": 1, "main.getter": 1} {
 		f := mirfixture.FuncNamed(t, prog, name)
@@ -120,6 +121,7 @@ func TestPlanRCCopiesABindingAWriteCanReach(t *testing.T) {
 }
 
 func TestPlanRCCopiesAValueAPrimitiveMayKeep(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, ownSrc)
 	for name, want := range map[string]int{"main.pushThenWrite": 1, "main.pushOnly": 0} {
 		f := mirfixture.FuncNamed(t, prog, name)
@@ -146,6 +148,7 @@ func TestPlanRCCopiesAValueAPrimitiveMayKeep(t *testing.T) {
 }
 
 func TestPlanRCCopiesAnArgumentTheCalleeWrites(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, ownSrc)
 	f := mirfixture.FuncNamed(t, prog, "main.passes")
 	got := map[string]bool{}
@@ -178,6 +181,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanRCCopiesATypeParameterOnlyIfWritable(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, repeatSrc)
 	f := mirfixture.FuncNamed(t, prog, "main.repeat")
 	for _, blk := range f.Blocks {
@@ -221,6 +225,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanRCCopiesAnOptionHoldingAWritableRecord(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, insideSrc)
 	for name, want := range map[string]bool{"main.kept": true, "main.dead": false} {
 		f := mirfixture.FuncNamed(t, prog, name)

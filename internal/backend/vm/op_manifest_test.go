@@ -75,6 +75,7 @@ var vmDispatcherFamilies = []string{"collection", "tryFamily", "tryText", "prelu
 // other through the registry, so a new op, key or body cannot land without both.
 // std: every op must keep a key, suffix or prefix, so a std function resolves to it.
 func TestRuntimeOpsImplemented(t *testing.T) {
+	t.Parallel()
 	ops := llgen.RuntimeOps(opdef.Registry)
 	res := checkSource(t, "print \"x\"\n")
 	if res.HasErrors() {

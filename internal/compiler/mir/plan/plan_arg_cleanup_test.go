@@ -78,6 +78,7 @@ func releaseRuns(f *midir.Func, members map[midir.LocalID]bool) []releaseRun {
 }
 
 func TestArgumentCleanupReleasesInReverseCreationOrder(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, argCleanupSrc)
 	for _, tc := range []struct {
 		name   string
@@ -89,6 +90,7 @@ func TestArgumentCleanupReleasesInReverseCreationOrder(t *testing.T) {
 		{"main.success", "collectOk"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			f := mirfixture.FuncNamed(t, p, tc.name)
 			made := callResults(p, f, "make", 1)
 			if len(made) != 2 {
@@ -169,6 +171,7 @@ func resourceReleaseBlocks(p *mir.Program, f *midir.Func) []midir.BlockID {
 // once: the plan decides the edge cleanup into the merge and the cleanup at
 // the end of every iteration.
 func TestArgumentCleanupSurvivesJoinAndLoop(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, argCleanupSrc+`
 fn pair(a: &Item, b: &Item) { print "${a.label}/${b.label}" }
 
@@ -186,6 +189,7 @@ fn looped(times: Int) -> Void! {
 `)
 	for _, fname := range []string{"main.joined", "main.looped"} {
 		t.Run(fname, func(t *testing.T) {
+			t.Parallel()
 			f := mirfixture.FuncNamed(t, p, fname)
 			released := releasedLocals(f)
 			for id, n := range released {

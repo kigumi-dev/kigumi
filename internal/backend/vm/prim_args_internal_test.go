@@ -13,6 +13,7 @@ import (
 // TestPrimArgTableCoversContainerPrimitives enumerates the primitives the VM answers in Go (bodiless std functions and
 // host functions) that touch a container: every integer argument needs a role, and every callback one of the two callback roles.
 func TestPrimArgTableCoversContainerPrimitives(t *testing.T) {
+	t.Parallel()
 	r := sem.CheckWith(&sem.Module{Packages: semfixture.LoadStd(t, "../../../std")}, schema.GenerateDerive)
 	m := &Machine{sh: newShared()}
 	m.registerAll()

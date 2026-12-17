@@ -104,6 +104,7 @@ func buildRsaShapeProgram(t *testing.T, src string) *mir.Program {
 // TestRsaDecryptionHasFixedShape requires the same interpreter step count for two keys and two ciphertexts,
 // so a key- or message-dependent branch or loop anywhere in the private-key path changes the count.
 func TestRsaDecryptionHasFixedShape(t *testing.T) {
+	t.Parallel()
 	var want int64
 	for ki, src := range rsaShapeSources {
 		prog := buildRsaShapeProgram(t, src)

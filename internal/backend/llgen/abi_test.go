@@ -12,6 +12,7 @@ import (
 )
 
 func TestRuntimeLayoutCoversTheSharedStructs(t *testing.T) {
+	t.Parallel()
 	layout, err := llgen.RuntimeLayout()
 	if err != nil {
 		t.Fatal(err)
@@ -27,6 +28,7 @@ func TestRuntimeLayoutCoversTheSharedStructs(t *testing.T) {
 }
 
 func TestAbiFingerprintInputs(t *testing.T) {
+	t.Parallel()
 	layout, _ := llgen.RuntimeLayout()
 	base := llgen.AbiFingerprint(opdef.Registry, layout, version.AbiRevision, []string{"KIGUMI_UNWIND", "KIGUMI_CAP_TASK_THREADS"})
 	if got := llgen.AbiFingerprint(opdef.Registry, layout, version.AbiRevision, []string{"KIGUMI_CAP_TASK_THREADS", "KIGUMI_UNWIND", "KIGUMI_UNWIND"}); got != base {
@@ -46,6 +48,7 @@ func TestAbiFingerprintInputs(t *testing.T) {
 }
 
 func TestEmitAbiCheckIsOptIn(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, "print \"x\"\n")
 	if ir := llgen.EmitWith(prog, llgen.EmitOptions{}); strings.Contains(ir, "call void @rt_abi_check") {
 		t.Error("an emit without AbiCheck calls rt_abi_check")
@@ -72,6 +75,7 @@ func TestEmitAbiCheckIsOptIn(t *testing.T) {
 // A new thread-creating call anywhere but rt_thread_pool_new would need its own capability, or the single-threaded runtime would race on plain refcounts.
 // A blocking job's thread is the exception: it starts only under a thread-pool executor, whose capability already made the counts atomic.
 func TestOnlyThreadPoolCreatesThreads(t *testing.T) {
+	t.Parallel()
 	re := regexp.MustCompile(`(?:pthread_create|spawn_thread)\(`)
 	for _, f := range llgen.RuntimeFiles("posix", "linux") {
 		for _, loc := range re.FindAllStringIndex(f.Src, -1) {

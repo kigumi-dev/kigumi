@@ -34,6 +34,7 @@ fn main() -> Void! {}
 `
 
 func TestAsyncFrameKeepsADirectLocalInline(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, asyncFrameSrc)
 	var walk *midir.Func
 	for _, f := range prog.Funcs {

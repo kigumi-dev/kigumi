@@ -114,6 +114,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanRCLendsAFieldToAReader(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, pathSrc)
 	for name, want := range map[string]int{"main.viaRead": 0, "main.viaKeep": 0, "main.viaSet": 1} {
 		if got := len(copies(mirfixture.FuncNamed(t, prog, name))); got != want {
@@ -123,6 +124,7 @@ func TestPlanRCLendsAFieldToAReader(t *testing.T) {
 }
 
 func TestPlanRCCopiesOnlyWhatAWriteReaches(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, pathSrc)
 	for name, want := range map[string]int{
 		"main.sibling": 0, "main.sameField": 1, "main.siblingPoke": 0, "main.samePoke": 1,

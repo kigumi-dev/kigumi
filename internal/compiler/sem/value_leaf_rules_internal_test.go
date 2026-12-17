@@ -53,6 +53,7 @@ var leafExamples = map[syntax.NodeKind]string{
 // TestLeafRulesCoverEveryKind: every node kind has exactly one leaf rule, and every kind a value can
 // be or open through has an example that parses to it, so the table and the examples stay in step.
 func TestLeafRulesCoverEveryKind(t *testing.T) {
+	t.Parallel()
 	seen := map[syntax.NodeKind]int{}
 	for _, kinds := range leafKinds {
 		for _, k := range kinds {
@@ -109,6 +110,7 @@ func checkLeafExample(t *testing.T, k syntax.NodeKind, rule leafRule, src string
 
 // TestLeafRulesHaveNoDepthLimit: a deep chain still yields its innermost leaves.
 func TestLeafRulesHaveNoDepthLimit(t *testing.T) {
+	t.Parallel()
 	chain := "if k == 0 { x }"
 	for i := 1; i < 40; i++ {
 		chain += " else if k == " + strconv.Itoa(i) + " { x }"

@@ -26,8 +26,10 @@ var stdUseCases = map[string]string{
 }
 
 func TestStdOpMacrosCoverTheIR(t *testing.T) {
+	t.Parallel()
 	for name, src := range stdUseCases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			out := llgen.EmitProgram(plannedProgram(t, src), llgen.EmitOptions{})
 			if len(out.StdOps) == 0 || out.StdOps[0] != "KIGUMI_OP_SELECT" {
 				t.Fatalf("StdOps = %v, want KIGUMI_OP_SELECT first", out.StdOps)
@@ -51,6 +53,7 @@ func TestStdOpMacrosCoverTheIR(t *testing.T) {
 }
 
 func TestStdOpOfMatchesSuffixesOnlyAfterADot(t *testing.T) {
+	t.Parallel()
 	h := llgen.StdOpHeader(opdef.Registry)
 	guard := strings.Index(h, "    if (dot) {\n")
 	if guard < 0 {

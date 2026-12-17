@@ -62,7 +62,7 @@ func ShardPaths(paths []string) []string {
 	}
 	shard, count, ok := shardSpec()
 	if !ok || count <= 1 {
-		return paths
+		return slowFirst(paths)
 	}
 	type item struct {
 		pos    int
@@ -76,6 +76,9 @@ func ShardPaths(paths []string) []string {
 		weight := int64(1)
 		if info, err := os.Stat(path); err == nil && info.Size() > 0 {
 			weight = info.Size()
+		}
+		if slowFixtures[id] {
+			weight = max(weight, slowWeight)
 		}
 		items[pos] = item{pos: pos, id: id, weight: weight, hash: sha256.Sum256([]byte(id))}
 	}
@@ -106,7 +109,36 @@ func ShardPaths(paths []string) []string {
 			out = append(out, path)
 		}
 	}
+	return slowFirst(out)
+}
+
+// slowFixtures take minutes on the VM, far more than their size says. Starting them first keeps
+// their tail inside a parallel corpus run, and the weight spreads them over the shards.
+var slowFixtures = map[string]bool{
+	"run/crypto_aes_bulk": true, "run/crypto_fndsa_keygen": true, "run/tee_sev_verify": true,
+	"run/crypto_rsa_oaep_blinding": true, "run/crypto_rsa_oaep_2048": true, "run/crypto_rsa_oaep_exponent": true,
+	"run/crypto_rsa_private": true, "run/tls_handshake": true, "run/crypto_rsa_oaep_padding": true,
+	"run/tls_resumption": true, "run/crypto_sha256_mib": true,
+}
+
+const slowWeight = 64 << 10
+
+// IsSlow reports whether the fixture is one of slowFixtures.
+func IsSlow(path string) bool { return slowFixtures[IDFromPath(path)] }
+
+func slowFirst(paths []string) []string {
+	out := slices.Clone(paths)
+	slices.SortStableFunc(out, func(a, b string) int {
+		return cmp.Compare(boolRank(slowFixtures[IDFromPath(b)]), boolRank(slowFixtures[IDFromPath(a)]))
+	})
 	return out
+}
+
+func boolRank(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }
 
 // ShardShare is the share of a whole-corpus minimum that one shard should still find. A

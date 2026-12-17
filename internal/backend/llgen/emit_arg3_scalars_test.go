@@ -8,6 +8,7 @@ import (
 // A CValue of a defined Bool/Char must move its value through a slot of the
 // type's real C width, not through `ptr` (ARG3-1).
 func TestCValueDefinedScalarKeepsItsCWidth(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 import ffi from std/ffi
 
@@ -49,6 +50,7 @@ fn main() {
 // An export(C) narrow integer keeps its full value in the LLVM global even
 // when it does not fit in 64 bits (ARG3-5).
 func TestExportWideStaticInitializerKeepsFullWidth(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 export(C) {
     @linkName("kigumi_mask")
@@ -75,6 +77,7 @@ fn main() {
 // A store to a non-direct foreign static consumes its argument box, so it
 // must release it instead of leaking one object per assignment (ARG3-12).
 func TestForeignStaticStoreReleasesItsBox(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 import ffi from std/ffi
 

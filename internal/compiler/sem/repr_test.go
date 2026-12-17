@@ -41,6 +41,7 @@ func fieldType(t *testing.T, res *sem.Result, owner sem.EntityID, name string) s
 }
 
 func TestReprScalarsAndRefsAreDirect(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Pair = { x: Int, y: Int }
 let p = Pair { x: 1, y: 2 }
@@ -59,6 +60,7 @@ let p = Pair { x: 1, y: 2 }
 }
 
 func TestReprCarriers(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 let s: String = "x"
 `)
@@ -74,6 +76,7 @@ let s: String = "x"
 }
 
 func TestReprOrdinaryAdtIsDirect(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Shape = Circle(r: Int) | Square(side: Int)
 let s = Circle(1)
@@ -84,6 +87,7 @@ let s = Circle(1)
 }
 
 func TestReprRecordWithCarrierFieldStaysDirect(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Named = { tag: String, n: Int }
 let v = Named { tag: "x", n: 1 }
@@ -110,6 +114,7 @@ func checkReprRejects(t *testing.T, src string) {
 }
 
 func TestReprByValueRecursionThroughTupleIsRejected(t *testing.T) {
+	t.Parallel()
 	checkReprRejects(t, `
 type NodeTuple = LeafC(v: Int) | BranchC(kid: (Int, NodeTuple))
 `)
@@ -119,6 +124,7 @@ type RecTuple = { next (Int, RecTuple) }
 }
 
 func TestReprByValueRecursionThroughDefinedIsRejected(t *testing.T) {
+	t.Parallel()
 	checkReprRejects(t, `
 type Newtype = (Int, Newtype)
 `)

@@ -6,6 +6,7 @@ import (
 )
 
 func TestBlockingTerminalPrimitivesRejected(t *testing.T) {
+	t.Parallel()
 	cases := map[string]string{
 		"remove":     "async fn run(files: fs.Files, path: Path) -> Void! { files.remove(path) }",
 		"removeDir":  "async fn run(files: fs.Files, path: Path) -> Void! { files.removeDir(path) }",
@@ -28,6 +29,7 @@ func TestBlockingTerminalPrimitivesRejected(t *testing.T) {
 }
 
 func TestCallbackCalleeReachesOperationSummary(t *testing.T) {
+	t.Parallel()
 	const callers = `
 fn invoke(f: fn() -> Bool) -> Bool { f() }
 fn identity(f: escaping fn() -> Bool) -> fn() -> Bool { f }
@@ -58,6 +60,7 @@ fn makeResult(f: escaping fn() -> Bool) -> Holder! { Holder { call: f } }
 }
 
 func TestDropSummaryTracksDestructorFixpoint(t *testing.T) {
+	t.Parallel()
 	for _, layout := range []string{
 		"type Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = self.files.exists(Path.fromString(\"/tmp\").unwrap()) }",
 		"fn helper() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }\nfn early() -> Bool { helper() }\ntype Guard = resource { files fs.Files }\nfn Guard.drop(move self) { _ = early() }",
@@ -72,6 +75,7 @@ func TestDropSummaryTracksDestructorFixpoint(t *testing.T) {
 }
 
 func TestPureCallerMutationContract(t *testing.T) {
+	t.Parallel()
 	reject := map[string]string{
 		"scalar":  "pure fn bump(n: &mut Int) { *n += 1 }\nlet mut n = 0\nbump(&mut n)",
 		"array":   "pure fn change(a: &mut Array[Int]) { a.push(7) }\nlet mut a = Array.empty[Int]()\nchange(&mut a)",
@@ -97,6 +101,7 @@ func TestPureCallerMutationContract(t *testing.T) {
 }
 
 func TestConstPatternKeysByValue(t *testing.T) {
+	t.Parallel()
 	const src = `
 const T: Bool = true
 const F: Bool = false
@@ -111,6 +116,7 @@ fn main() -> Void { print "${f(true)} ${f(false)}" }
 }
 
 func TestConstPatternMissingCaseStillRejected(t *testing.T) {
+	t.Parallel()
 	const src = `
 const T: Bool = true
 fn f(b: Bool) -> Int {
@@ -124,6 +130,7 @@ fn main() -> Void { print "${f(false)}" }
 }
 
 func TestConstPatternOverlapIsRedundant(t *testing.T) {
+	t.Parallel()
 	const src = `
 const T: Bool = true
 fn f(b: Bool) -> Int {
@@ -137,6 +144,7 @@ fn main() -> Void { print "${f(true)}" }
 }
 
 func TestHTTPHandlerCallbackReachesServe(t *testing.T) {
+	t.Parallel()
 	const src = `
 import fs from std/fs
 import {Path} from std/path
@@ -165,6 +173,7 @@ async fn serve(listener: net.Listener, stop: http.Shutdown) -> Void! {
 }
 
 func TestConditionEffectsInvalidateNarrowing(t *testing.T) {
+	t.Parallel()
 	cases := map[string]string{
 		"and": `type K = A | B | C
 fn main() -> Void {
@@ -204,6 +213,7 @@ fn main() -> Void {
 // existential receiver must both report the blocking operation their concrete
 // implementation reaches, and a known non-blocking implementation must stay quiet.
 func TestBlockingReachesInterfaceDispatch(t *testing.T) {
+	t.Parallel()
 	const decls = `
 import fs from std/fs
 import {Path} from std/path

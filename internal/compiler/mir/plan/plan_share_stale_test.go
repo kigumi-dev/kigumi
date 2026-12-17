@@ -59,6 +59,7 @@ func copiesBeforeWrites(f *midir.Func) (before, between int) {
 }
 
 func TestPlanCopiesAnArgumentBeforeALaterOneWritesIt(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, staleSrc)
 	if before, between := copiesBeforeWrites(mirfixture.FuncNamed(t, p, "main.written")); before != 1 || between != 1 {
 		t.Errorf("written copies %d before the first write and %d between the writes, want 1 and 1:\n%s", before, between, p.Dump())
@@ -72,6 +73,7 @@ func TestPlanCopiesAnArgumentBeforeALaterOneWritesIt(t *testing.T) {
 }
 
 func TestPlanLeavesAnArgumentNoWriteReachesToTheCall(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, staleSrc)
 	f := mirfixture.FuncNamed(t, p, "main.quiet")
 	for _, blk := range f.Blocks {
@@ -87,6 +89,7 @@ func TestPlanLeavesAnArgumentNoWriteReachesToTheCall(t *testing.T) {
 }
 
 func TestPlanReleasesTheProjectionItCopiedEarly(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, staleSrc)
 	f := mirfixture.FuncNamed(t, p, "main.projected")
 	for _, blk := range f.Blocks {

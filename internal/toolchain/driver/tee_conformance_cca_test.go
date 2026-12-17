@@ -22,6 +22,7 @@ func TestCcaConformance(t *testing.T) {
 }
 
 func TestCcaFixtureGeneration(t *testing.T) {
+	t.Parallel()
 	cmd := exec.Command("go", "run", "./testdata/conformance/cca", "--check")
 	cmd.Dir = "../../.."
 	if out, err := cmd.CombinedOutput(); err != nil {

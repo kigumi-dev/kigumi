@@ -7,6 +7,7 @@ import (
 )
 
 func TestJoinAliasesSettles(t *testing.T) {
+	t.Parallel()
 	some := variantSet{list: []sem.EntityID{1}, all: 2}
 	named := vplace{root: 1}
 	a := newFacts(3)
@@ -22,6 +23,7 @@ func TestJoinAliasesSettles(t *testing.T) {
 }
 
 func TestJoinKeepsFactsLearnedThroughAnotherName(t *testing.T) {
+	t.Parallel()
 	some := variantSet{list: []sem.EntityID{1}, all: 2}
 	temp, slot := vplace{root: 1}, vplace{root: 2}
 	a, b := newFacts(3), newFacts(3)

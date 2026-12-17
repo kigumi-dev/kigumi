@@ -26,6 +26,7 @@ fn main() -> Void! {}
 `
 
 func TestNativeScalarReleasesTheBoxesItReplaces(t *testing.T) {
+	t.Parallel()
 	body := fnBody(t, emitIR(t, scalarBoxesSrc), "main.work")
 	if !strings.Contains(body, "@rt_iter_at_int(") || strings.Contains(body, "@rt_builtin(") {
 		t.Fatalf("the loop variable should be read into a register without an element box:\n%s", body)
@@ -42,6 +43,7 @@ func TestNativeScalarReleasesTheBoxesItReplaces(t *testing.T) {
 }
 
 func TestTypeParameterCopyAsksTheRuntime(t *testing.T) {
+	t.Parallel()
 	body := bodyOf(t, emitIR(t, `
 fn repeat[T: Copy](value: T, n: Int) -> Array[T] {
     let mut out: Array[T] = Array.empty()
@@ -61,6 +63,7 @@ fn main() -> Void! {}
 }
 
 func TestNativeScalarBorrowKeepsItsBoxUntilTheCall(t *testing.T) {
+	t.Parallel()
 	body := fnBody(t, emitIR(t, `
 fn same[T: Eq](a: &T, b: &T) -> Bool {
     a.equals(b)

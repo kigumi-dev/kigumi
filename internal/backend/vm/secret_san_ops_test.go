@@ -127,6 +127,7 @@ fn main() {
 // TestSecretSanOperatorsAndCallbacks: operators keep a coarse label; shift counts, map keys, predicates and comparators
 // are sinks; a fallible allocation keeps its Result tag public; a Result crossing a call keeps its tag's label.
 func TestSecretSanOperatorsAndCallbacks(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanOpsSrc)
 	tests := []struct {
 		fn   string
@@ -156,6 +157,7 @@ func TestSecretSanOperatorsAndCallbacks(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.fn, func(t *testing.T) {
+			t.Parallel()
 			sh, err := vm.SecretSanRun(prog, vm.Options{}, tc.fn, []int64{7}, []bool{false}, nil, nil)
 			if tc.sink != "" {
 				if err == nil || !strings.Contains(err.Error(), "SecretSan: secret value reaches "+tc.sink) {

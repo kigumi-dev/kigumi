@@ -21,6 +21,7 @@ func checkNoDefault(t *testing.T, src string) *sem.Result {
 
 // TestNoDefaultAllocator checks the `allocator = none` profile.
 func TestNoDefaultAllocator(t *testing.T) {
+	t.Parallel()
 	ok := checkNoDefault(t, "noalloc fn add(a: Int, b: Int) -> Int {\n    a + b\n}\n\nlet n = add(1, 2)\n")
 	if ok.HasErrors() {
 		t.Fatalf("a noalloc entry must pass:\n%s", ok.Render())

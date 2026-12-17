@@ -78,6 +78,7 @@ type planCapabilities struct {
 }
 
 func TestPlanPrintsCapabilityReasons(t *testing.T) {
+	t.Parallel()
 	plan, _ := planFor(t)
 	var got planCapabilities
 	if err := json.Unmarshal([]byte(plan), &got); err != nil {
@@ -115,6 +116,7 @@ func TestPlanPrintsCapabilityReasons(t *testing.T) {
 }
 
 func TestPlanReusesAnalysisAcrossTargets(t *testing.T) {
+	t.Parallel()
 	_, stats := planFor(t)
 	if stats.Analyses != 3 || stats.Reused != 1 {
 		t.Errorf("plan stats = %+v, want 3 analyses (linux, wasi, tool) and 1 reuse (the gnu twin of the musl artifact)", stats)

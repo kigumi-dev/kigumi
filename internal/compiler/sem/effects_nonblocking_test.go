@@ -6,6 +6,7 @@ import (
 )
 
 func TestAsyncNonBlockingSocketsQuiet(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", `
 import net from std/net
 import task from std/task
@@ -30,6 +31,7 @@ async fn pump(l: net.Listener) -> Void! {
 }
 
 func TestAsyncBlockingSocketReadStillRejected(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", `
 import net from std/net
 
@@ -45,6 +47,7 @@ async fn pull(c: net.Conn) -> usize! {
 }
 
 func TestAsyncHTTPServerQuiet(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", `
 import http from std/net/http
 import net from std/net
@@ -68,6 +71,7 @@ async fn serve(l: net.Listener) -> Void! {
 }
 
 func TestAsyncHTTPClientConnectBlocksWithoutWorkers(t *testing.T) {
+	t.Parallel()
 	res := checkBlocking(t, "single-thread-event-loop", `
 import http from std/net/http
 import net from std/net

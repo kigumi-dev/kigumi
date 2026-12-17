@@ -13,6 +13,7 @@ import (
 // TestPlanJSONPerArtifactProvenance covers build --plan deriving one
 // artifact's own provenance (its module needs Eq) while build.kg's module (which does not) stays empty, without compiling the artifact.
 func TestPlanJSONPerArtifactProvenance(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	write := func(rel, body string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
@@ -62,6 +63,7 @@ func TestPlanJSONPerArtifactProvenance(t *testing.T) {
 // TestPlanJSONPerArtifactProvenanceScoped covers two cmd/* artifacts in one
 // module, only one of which derives Eq: each artifact's own provenance must stay scoped to its own entry, never union in a sibling's.
 func TestPlanJSONPerArtifactProvenanceScoped(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	write := func(rel, body string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
@@ -110,6 +112,7 @@ func TestPlanJSONPerArtifactProvenanceScoped(t *testing.T) {
 
 // TestPlanJSONProvenanceSurvivesAFailedArtifactCheck covers one artifact that fails its check beside one that does not: the plan still lists both, the sound one with its provenance and the failing one with none.
 func TestPlanJSONProvenanceSurvivesAFailedArtifactCheck(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	write := func(rel, body string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
@@ -158,6 +161,7 @@ func TestPlanJSONProvenanceSurvivesAFailedArtifactCheck(t *testing.T) {
 
 // TestPlanJSONProvenanceOfOneEntryForTwoTargets covers one entry built for two targets: both artifacts are listed and carry the entry's provenance; it cannot tell the targets apart because the entry has no target-dependent code.
 func TestPlanJSONProvenanceOfOneEntryForTwoTargets(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	write := func(rel, body string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
@@ -204,6 +208,7 @@ func TestPlanJSONProvenanceOfOneEntryForTwoTargets(t *testing.T) {
 }
 
 func TestPlanReportsAnArtifactWithoutAnEntryFile(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	write := func(rel, body string) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)

@@ -32,6 +32,7 @@ func nameSpecs(res *sem.Result, order []string) []string {
 }
 
 func TestInstanceNamesDifferingInWitnessesDoNotDependOnOrder(t *testing.T) {
+	t.Parallel()
 	main := &sem.Package{Path: "main"}
 	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte("fn f() -> Int { 1 }\nfn g() -> Int { 2 }\n")))
 	main.Files = []*syntax.Tree{main.Entry}

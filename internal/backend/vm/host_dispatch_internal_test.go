@@ -9,6 +9,7 @@ import (
 
 // TestHostForBuildKeysStayDistinct checks hostFor doesn't let hostByOp conflate build.* keys, which all share one BUILD_ONLY id.
 func TestHostForBuildKeysStayDistinct(t *testing.T) {
+	t.Parallel()
 	m := &Machine{host: map[string]hostFn{}}
 	m.registerAll()
 

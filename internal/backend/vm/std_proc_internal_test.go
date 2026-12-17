@@ -16,6 +16,7 @@ import (
 // in the child and the child exits 127, so the VM must return the same handle
 // and exit status instead of surfacing Go's Start error.
 func TestSpawnMissingExecutableReports127(t *testing.T) {
+	t.Parallel()
 	src := "fn main() {\n" +
 		"    let p = host.processes()\n" +
 		"    match p.spawn(\"kigumi_no_such_command_aud16\", Array.empty[String]()) {\n" +

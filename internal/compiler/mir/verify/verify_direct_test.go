@@ -11,6 +11,7 @@ import (
 )
 
 func TestVerifyDirectRejectsAMissingPart(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.DirectPointSrc)
 	f := mirfixture.FuncNamed(t, p, "main.local")
 	for bi := range f.Blocks {
@@ -28,6 +29,7 @@ func TestVerifyDirectRejectsAMissingPart(t *testing.T) {
 }
 
 func TestVerifyDirectRejectsCallingARecord(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.ClosureEnvSrc)
 	f := mirfixture.FuncNamed(t, p, "main.local")
 	call, ok := mirfixture.FirstOp(f, midir.OpCallValue)
@@ -51,6 +53,7 @@ func TestVerifyDirectRejectsCallingARecord(t *testing.T) {
 }
 
 func TestVerifyDirectRejectsAPrimitiveOperandItDoesNotTake(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 fn widen(n: i32, s: String) -> Int {
     let w: Int = n.toInt()
@@ -78,6 +81,7 @@ fn main() -> Void! {}
 
 // llgen copies an aggregate at parameters, call arguments and results, so each must match the signature.
 func TestVerifyDirectRejectsAParameterInTheWrongForm(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	f := mirfixture.FuncNamed(t, p, "main.take")
 	if f.DSig.Param(0) == 0 || !f.IsDirect(f.Params[0]) {
@@ -88,6 +92,7 @@ func TestVerifyDirectRejectsAParameterInTheWrongForm(t *testing.T) {
 }
 
 func TestVerifyDirectRejectsASignatureOfAnotherType(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	f := mirfixture.FuncNamed(t, p, "main.take")
 	f.DSig.Params[0] = p.R.Types.Option(f.DSig.Params[0])
@@ -95,6 +100,7 @@ func TestVerifyDirectRejectsASignatureOfAnotherType(t *testing.T) {
 }
 
 func TestVerifyDirectRejectsAResultInTheWrongForm(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	f := mirfixture.FuncNamed(t, p, "main.mk")
 	f.DSig.Ret = 0
@@ -102,6 +108,7 @@ func TestVerifyDirectRejectsAResultInTheWrongForm(t *testing.T) {
 }
 
 func TestVerifyDirectRejectsAnArgumentInTheWrongForm(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	f := mirfixture.FuncNamed(t, p, "main.use")
 	call, ok := mirfixture.FirstOp(f, midir.OpCall)

@@ -71,6 +71,7 @@ func checkNoHeap(t *testing.T, what, body string) {
 }
 
 func TestNullaryVariantBuildsWithoutAllocating(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Color = Red | Green | Tinted(name: String)
 
@@ -95,6 +96,7 @@ fn main() -> Void! {}
 }
 
 func TestCaptureFreeFunctionValueBuildsWithoutAllocating(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn twice(x: Int) -> Int { x + x }
 
@@ -121,6 +123,7 @@ fn main() -> Void! {}
 // An interrupt handler may construct any immortal, so every one of them is
 // filled before the entry runs rather than at its first construction.
 func TestImmortalsBuiltBeforeEntry(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn twice(x: Int) -> Int { x + x }
 
@@ -149,6 +152,7 @@ fn main() -> Void! {
 // The runtime must not build an immortal at its first construction: a
 // handler can preempt the constructor between the sentinel and the payload.
 func TestRuntimeBuildsNoImmortalOnFirstUse(t *testing.T) {
+	t.Parallel()
 	src := []byte(llgen.RuntimeSource())
 	for _, header := range []string{"val rt_nullary(rt_vdesc* d) {", "void rt_fnitem_init(void* slot, adapter_fn fn, int async) {"} {
 		if body := cBody(t, string(src), header); strings.Contains(body, "rc ==") {
@@ -174,6 +178,7 @@ func cBody(t *testing.T, src, header string) string {
 }
 
 func TestErasedClosureBoxesAtTheCrossing(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn apply(f: fn(Int) -> Int) -> Int { f(1) }
 
@@ -194,6 +199,7 @@ fn main() -> Void! {}
 // `self = Dot` writes the caller's storage through the receiver cell, not
 // the Dot it was handed, so that type's variants still share one immortal.
 func TestWholeSelfAssignKeepsVariantsShared(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Shape = Circle(label: String) | Dot
 

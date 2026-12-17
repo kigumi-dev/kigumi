@@ -24,6 +24,7 @@ func discardedFanOut(wasters int) string {
 }
 
 func TestSpecializeBudgetIgnoresInstantiationsItDiscarded(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, discardedFanOut(300))
 	if len(p.Diags) != 0 {
 		t.Fatalf("diagnostics = %+v, want none: every candidate over the limit was discarded", p.Diags)
@@ -51,6 +52,7 @@ type Wide = {
 `
 
 func TestSpecializeKeepsARecursionThroughAFunctionValueShared(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, wideRecordSrc+`
 fn viaValue[T](x: T, n: Int) -> T {
     if n == 0 { x } else {
@@ -69,6 +71,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeKeepsARecursionThroughAClosureShared(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, wideRecordSrc+`
 fn viaClosure[T: Copy](x: T, n: Int) -> T {
     if n == 0 { x } else {
@@ -87,6 +90,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeSharesInstantiationsThatDifferOnlyInLifetime(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Tag['a] = {
     pub n Int
@@ -115,6 +119,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeRefusesAHashHolderThatOwnsAString(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 type Plain = {
     pub x Int

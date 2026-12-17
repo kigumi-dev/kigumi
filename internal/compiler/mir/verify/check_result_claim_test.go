@@ -36,6 +36,7 @@ func withValueOf(t *testing.T, p *mir.Program, name, fn string) {
 }
 
 func TestAllocClaimsReportAValueWhoseEntryBoxes(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, resultClaimSrc)
 	if !p.R.Summary(mirfixture.FuncNamed(t, p, "main.peek").Ent).Noalloc {
 		t.Fatal("peek should be inferred noalloc")
@@ -52,6 +53,7 @@ func TestAllocClaimsReportAValueWhoseEntryBoxes(t *testing.T) {
 }
 
 func TestAllocClaimsIgnoreAValueWhoseEntryBoxesNothing(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, resultClaimSrc)
 	withValueOf(t, p, "main.declared", "main.peek")
 	if claims := mirverify.CheckAllocClaims(p); len(claims) != 0 {

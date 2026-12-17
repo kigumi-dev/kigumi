@@ -14,6 +14,7 @@ fn mk(n: Int) -> fn() -> Int { () => n }
 `
 
 func TestCtorKeyIgnoresNumbering(t *testing.T) {
+	t.Parallel()
 	plain := checkRepr(t, ctorKeySrc)
 	padded := checkRepr(t, "type Pad1 = { pub a Int }\ntype Pad2 = { pub b Pad1 }\nfn pad() -> Int { let f = () => 1; f() }\n"+ctorKeySrc)
 	type pick func(*testing.T, *sem.Result) sem.TypeID

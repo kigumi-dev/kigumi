@@ -13,6 +13,7 @@ import (
 // TestReplEntityIDsStayStable is the REPL session gate: appending a declaration
 // must not renumber or retype the declarations a held value was compiled against.
 func TestReplEntityIDsStayStable(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(name, src string) {
 		t.Helper()
@@ -76,6 +77,7 @@ func intString(n int) string {
 // TestTwoTopLevelStatementFiles is the F11 guard the REPL's synthetic entry
 // design depends on: a non-entry file may not carry its own top-level script.
 func TestTwoTopLevelStatementFiles(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"probe\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let a = 1\n"), 0o644)

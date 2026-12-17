@@ -27,6 +27,7 @@ func runtimeSources() string {
 }
 
 func TestRuntimeGuardsAreTheVocabulary(t *testing.T) {
+	t.Parallel()
 	src := runtimeSources()
 	want := map[string]bool{}
 	for _, c := range opdef.Vocabulary() {
@@ -47,6 +48,7 @@ func TestRuntimeGuardsAreTheVocabulary(t *testing.T) {
 }
 
 func TestRuntimeFragmentsAreTheVocabulary(t *testing.T) {
+	t.Parallel()
 	var got, want []string
 	for _, f := range RuntimeFiles("posix", "linux") {
 		if strings.HasPrefix(f.Name, "rt_cap_") {
@@ -70,6 +72,7 @@ var namedTypeRe = regexp.MustCompile(`(?:rt_make_record|rt_find_type)\("(?:std/[
 
 // Tuple2 is built for a Map element, whose loop variable's own type keeps it.
 func TestRuntimeNamedTypesAreReachabilityRoots(t *testing.T) {
+	t.Parallel()
 	named := opdef.RuntimeNamedTypes()
 	used := map[string]bool{}
 	for _, m := range namedTypeRe.FindAllStringSubmatch(RuntimeSource(), -1) {

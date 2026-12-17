@@ -75,6 +75,7 @@ func fakeZigIndexServer(t *testing.T, version string) (indexURL, publicKey strin
 }
 
 func TestResolveZigFetchesOnDemand(t *testing.T) {
+	t.Parallel()
 	indexURL, pubKey, cleanup := fakeZigIndexServer(t, "9.5.1")
 	defer cleanup()
 
@@ -95,6 +96,7 @@ func TestResolveZigFetchesOnDemand(t *testing.T) {
 }
 
 func TestResolveZigFetchFailureReportsE1564(t *testing.T) {
+	t.Parallel()
 	deadServer := httptest.NewServer(http.NotFoundHandler())
 	deadServer.Close()
 

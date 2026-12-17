@@ -11,6 +11,7 @@ import (
 )
 
 func TestNoCompilerErrorNamesTheUnpinnedStore(t *testing.T) {
+	t.Parallel()
 	o := testCompilerAt(t.TempDir())
 	o.PathDirs = nil
 	o.Home = t.TempDir()

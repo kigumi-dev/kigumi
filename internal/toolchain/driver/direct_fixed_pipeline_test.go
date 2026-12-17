@@ -57,6 +57,7 @@ fn main() -> Void! { print "${work(1)}" }
 `
 
 func TestFixedArrayStaysInlineThroughTheDriverPipeline(t *testing.T) {
+	t.Parallel()
 	body := irBody(t, pipelineIR(t, fixedPipelineSrc), "probe/main.work")
 	for _, bad := range []string{"@rt_index(", "@rt_setindex(", "@rt_builtin(", `@"kg.box.`, `@"kg.unbox.`} {
 		if strings.Contains(body, bad) {

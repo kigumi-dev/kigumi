@@ -52,6 +52,7 @@ func profiledProgram(t *testing.T, mod sem.Module, src string) *mir.Program {
 
 // The profile accepts the generic call on the promise an instance takes the Option unboxed; without one, the box is reported.
 func TestProfileClaimsReportACrossingTheProfileTrusted(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		mod  sem.Module
 		code string
@@ -72,6 +73,7 @@ func TestProfileClaimsReportACrossingTheProfileTrusted(t *testing.T) {
 
 // Without the native lowering's boxes a profile check would pass a computed Int handed to a boxed parameter.
 func TestProfileClaimsRefuseToRunWithoutTheNativeBoxes(t *testing.T) {
+	t.Parallel()
 	prog := profiledProgram(t, sem.Module{RecoverableOnly: true}, profileCrossSrc)
 	defer func() {
 		if recover() == nil {

@@ -20,6 +20,7 @@ func shapeFanoutSource(levels int) string {
 }
 
 func TestSpecializeSimdSharesUnrelatedTypeArguments(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, shapeFanoutSource(10))
 	if len(p.Diags) != 0 {
 		t.Fatalf("diagnostics: %+v", p.Diags)
@@ -33,6 +34,7 @@ func TestSpecializeSimdSharesUnrelatedTypeArguments(t *testing.T) {
 }
 
 func TestSpecializeSimdChainPastOptimizationBudget(t *testing.T) {
+	t.Parallel()
 	var src strings.Builder
 	src.WriteString("import simd from std/simd\n")
 	for i := 0; i < 299; i++ {

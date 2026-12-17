@@ -37,6 +37,7 @@ func randWide(r *mathrand.Rand) wide {
 }
 
 func TestWideArithmeticAgainstBig(t *testing.T) {
+	t.Parallel()
 	r := mathrand.New(mathrand.NewSource(7))
 	for range 20000 {
 		a, b := randWide(r), randWide(r)
@@ -99,6 +100,7 @@ func TestWideArithmeticAgainstBig(t *testing.T) {
 }
 
 func TestWideFloatConversionRoundsLikeHardware(t *testing.T) {
+	t.Parallel()
 	r := mathrand.New(mathrand.NewSource(11))
 	for range 20000 {
 		a := randWide(r)
@@ -115,6 +117,7 @@ func TestWideFloatConversionRoundsLikeHardware(t *testing.T) {
 }
 
 func TestWideFromFloatTruncates(t *testing.T) {
+	t.Parallel()
 	for _, f := range []float64{0, 0.5, -0.5, 1.9, -1.9, 1e19, -1e19, 1.5e30, -1.5e38, 3.4e38, 1e38} {
 		neg, mag, ok := floatToWide(f)
 		if !ok {

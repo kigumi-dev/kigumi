@@ -27,6 +27,7 @@ let t = (1, 2)
 `
 
 func TestDirectAggAcceptsScalarRecordsAndTuples(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, aggSrc)
 	for _, name := range []string{"Point", "Box", "Shape", "Wrap", "Thin"} {
 		if !res.DirectAgg(mainType(t, res, name)) {
@@ -46,6 +47,7 @@ func TestDirectAggAcceptsScalarRecordsAndTuples(t *testing.T) {
 }
 
 func TestDirectAggRejectsCarriersAndLayoutContracts(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, aggSrc)
 	for _, name := range []string{"Named", "Empty", "CHeader", "Tagged"} {
 		if res.DirectAgg(mainType(t, res, name)) {
@@ -60,6 +62,7 @@ func TestDirectAggRejectsCarriersAndLayoutContracts(t *testing.T) {
 }
 
 func TestDirectAdtNamesItsVariantsAndPayloads(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, aggSrc)
 	wrap := mainType(t, res, "Wrap")
 	if !res.DirectAdt(wrap) || res.DirectAdt(mainType(t, res, "Point")) {
@@ -78,6 +81,7 @@ func TestDirectAdtNamesItsVariantsAndPayloads(t *testing.T) {
 }
 
 func TestRegScalarMatchesTheRegisterSet(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, aggSrc)
 	for _, ty := range []sem.TypeID{sem.TyBool, sem.TyChar, sem.TyF32, sem.TyF64, sem.TyI64, sem.TyU8, sem.TyIsize} {
 		if !res.RegScalar(ty) {
@@ -92,6 +96,7 @@ func TestRegScalarMatchesTheRegisterSet(t *testing.T) {
 }
 
 func TestDirectAggHoldsWideIntegersWithoutMakingThemRegisterScalars(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, aggSrc)
 	for _, name := range []string{"Wide", "WideShape"} {
 		if !res.DirectAgg(mainType(t, res, name)) {

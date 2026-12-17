@@ -19,6 +19,7 @@ func entryOps(f *midir.Func) []midir.Opcode {
 }
 
 func TestPlanDirectWritesTheBoxedEntryCrossings(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	take, mk := mirfixture.FuncNamed(t, p, "main.take"), mirfixture.FuncNamed(t, p, "main.mk")
 	if take.Entry == nil || mk.Entry == nil || take.Entry.Wraps != take {
@@ -36,6 +37,7 @@ func TestPlanDirectWritesTheBoxedEntryCrossings(t *testing.T) {
 }
 
 func TestPlanDirectRebuildsAClosureEnvironmentInItsEntry(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.ClosureEnvSrc)
 	for _, f := range p.Funcs {
 		if !p.EnvABI(f) {
@@ -55,12 +57,14 @@ func TestPlanDirectRebuildsAClosureEnvironmentInItsEntry(t *testing.T) {
 }
 
 func TestVerifyRejectsADirectSignatureWithoutAnEntry(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	mirfixture.FuncNamed(t, p, "main.mk").Entry = nil
 	mirfixture.DirectRule(t, p, "no boxed entry")
 }
 
 func TestVerifyRejectsAnEntryTakingAnUnboxedParameter(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	e := mirfixture.FuncNamed(t, p, "main.take").Entry
 	e.Direct[e.Params[0]] = true
@@ -68,6 +72,7 @@ func TestVerifyRejectsAnEntryTakingAnUnboxedParameter(t *testing.T) {
 }
 
 func TestVerifyRejectsAnEntryOfAnotherFunction(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.CrossingSrc)
 	mirfixture.FuncNamed(t, p, "main.mk").Entry.Wraps = mirfixture.FuncNamed(t, p, "main.take")
 	mirfixture.DirectRule(t, p, "does not name")

@@ -42,6 +42,7 @@ fn main() {
 // TestSimdLowersToVectorInstructions pins the 128-bit path: one insertelement
 // per splat lane, vector loads and stores, and one add/mul/sub per operation.
 func TestSimdLowersToVectorInstructions(t *testing.T) {
+	t.Parallel()
 	body := bodyOf(t, emitIR(t, simdSrc), `@"main.lanes"(`)
 	for _, want := range []string{
 		"load <4 x i32>, ptr", "add <4 x i32>", "mul <4 x i32>", "sub <4 x i32>",
@@ -71,6 +72,7 @@ func TestSimdLowersToVectorInstructions(t *testing.T) {
 // TestSimdScalarFallback keeps the same program correct on a target without
 // 128-bit vectors: the lanes are touched one at a time, never as <N x T>.
 func TestSimdScalarFallback(t *testing.T) {
+	t.Parallel()
 	ir := llgen.EmitWith(plannedProgram(t, simdSrc), llgen.EmitOptions{Layout: target.ForArch("linux", "riscv64")})
 	body := bodyOf(t, ir, `@"main.lanes"(`)
 	if strings.Contains(body, "<4 x i32>") {
@@ -136,6 +138,7 @@ func plannedProgramSpecialized(t *testing.T, src string) *mir.Program {
 // The shared body, which still names Vec[T, N], is unreachable and never
 // emitted, so it cannot trip the "no vector shape" check.
 func TestSimdGenericWrapperIsInstantiated(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgramSpecialized(t, simdGenericSrc)
 	instantiated := map[string]bool{}
 	for _, f := range prog.Funcs {

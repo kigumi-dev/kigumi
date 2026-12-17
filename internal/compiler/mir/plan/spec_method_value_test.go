@@ -43,6 +43,7 @@ fn main() -> Void! {}
 `
 
 func TestSpecializeMintsAMethodValueOverATypeParameter(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specMethodValueSrc)
 	body := mirfixture.FuncNamed(t, p, "main.viaParam[main.Res,main.Point]")
 	built, ok := mirfixture.FirstOp(body, midir.OpClosure)

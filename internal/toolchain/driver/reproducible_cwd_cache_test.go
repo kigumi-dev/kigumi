@@ -15,6 +15,7 @@ import (
 // cwds and two dependency-cache roots and requires one byte-identical output:
 // the embedded module and cache paths must not leak into the binary.
 func TestReproducibleIndependentOfCwdAndCache(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

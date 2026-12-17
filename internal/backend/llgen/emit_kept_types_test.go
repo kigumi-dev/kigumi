@@ -33,6 +33,7 @@ func namedType(t *testing.T, r *sem.Result, name string) sem.EntityID {
 }
 
 func TestEmitKeepsOnlyReachableDescriptors(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, keptTypeSrc)
 	rs := mirreach.Reachable(prog.R, prog.Entry, prog.Funcs, prog.ByEnt)
 	ir := llgen.EmitWith(prog, llgen.EmitOptions{Reachable: rs})
@@ -45,6 +46,7 @@ func TestEmitKeepsOnlyReachableDescriptors(t *testing.T) {
 }
 
 func TestEmitRefusesDescriptorOfUnkeptType(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, keptTypeSrc)
 	rs := mirreach.Reachable(prog.R, prog.Entry, prog.Funcs, prog.ByEnt)
 	delete(rs.Types, namedType(t, prog.R, "Used"))

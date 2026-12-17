@@ -12,6 +12,7 @@ import (
 // CheckBuildFile parses and checks build.kg the way `kigumi build` would,
 // without running configure, and reports only diagnostics bound to build.kg.
 func TestCheckBuildFileDiagnostics(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bf\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
@@ -68,6 +69,7 @@ func TestCheckBuildFileDiagnostics(t *testing.T) {
 
 // A module without build.kg reports ok=false and no diagnostics.
 func TestCheckBuildFileAbsent(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"nobf\"\n    kigumi: \"0.1\"\n}\n"), 0o644)

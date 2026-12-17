@@ -43,6 +43,7 @@ fn main() {
 // TestSecretSanTwoRunTrace: a constant-time function traces identically with two secret inputs,
 // while a branch, index or allocation that depends on one makes the traces differ.
 func TestSecretSanTwoRunTrace(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanTraceSrc)
 
 	if err := vm.CompareTraces(prog, vm.Options{}, "ct_trace", []int64{1, 2}, []int64{1, 3}, nil, nil); err != nil {

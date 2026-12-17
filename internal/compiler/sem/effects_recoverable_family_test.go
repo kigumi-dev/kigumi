@@ -67,8 +67,10 @@ var familyCases = []struct{ name, setup, try, plain string }{
 }
 
 func TestRecoverableOnlyFamilyIsUniform(t *testing.T) {
+	t.Parallel()
 	for _, c := range familyCases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			if got := checkRecoverableOnly(t, c.setup+c.try+"\n"); strings.Contains(got.Render(), "recoverable-only") {
 				t.Errorf("the try form is rejected under recoverable-only:\n%s", got.Render())
 			} else if got.HasErrors() {
@@ -83,6 +85,7 @@ func TestRecoverableOnlyFamilyIsUniform(t *testing.T) {
 
 // A callback handing back a computed scalar boxes it on native, so its tryMap can still die on a refused allocation.
 func TestRecoverableOnlyRejectsBoxedScalarCallbackResult(t *testing.T) {
+	t.Parallel()
 	got := checkRecoverableOnly(t, "let mut a = Array.tryEmpty[Int]().unwrap()\n_ = a.tryMap((x: &Int) => x * 2 + 1)\n")
 	if !strings.Contains(got.Render(), "recoverable-only") {
 		t.Fatalf("a scalar-boxing callback must be rejected under recoverable-only:\n%s", got.Render())
@@ -101,6 +104,7 @@ var standaloneTry = map[string]bool{
 
 // A new try* function must come with its plain form (or be listed above), so the family stays uniform.
 func TestEveryTryFunctionHasAPlainForm(t *testing.T) {
+	t.Parallel()
 	res := sem.CheckWith(&sem.Module{Packages: semfixture.LoadStd(t, "../../../std")}, schema.GenerateDerive)
 	names := map[string]bool{}
 	var tries []string
@@ -129,6 +133,7 @@ func TestEveryTryFunctionHasAPlainForm(t *testing.T) {
 
 // A closure handing back a payload-free variant boxes an immortal, so it passes the profile; one with a payload allocates its box.
 func TestRecoverableOnlyClosureResultBox(t *testing.T) {
+	t.Parallel()
 	setup := "let a = Array.tryEmpty[Int]().unwrap()\n"
 	if got := checkRecoverableOnly(t, setup+"_ = a.tryMap((x: &Int) => Ordering.Equal)\n"); got.HasErrors() {
 		t.Errorf("a closure returning a payload-free variant is rejected:\n%s", got.Render())
@@ -140,6 +145,7 @@ func TestRecoverableOnlyClosureResultBox(t *testing.T) {
 
 // The help line names the try sibling of the std convenience that was called.
 func TestRecoverableOnlyHelpNamesTrySibling(t *testing.T) {
+	t.Parallel()
 	got := checkRecoverableOnly(t, "let mut a = Array.tryEmpty[Int]().unwrap()\na.push(1)\n").Render()
 	if !strings.Contains(got, "use the fallible form `tryPush` instead") {
 		t.Errorf("the help does not name tryPush:\n%s", got)

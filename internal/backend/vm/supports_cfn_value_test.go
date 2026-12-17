@@ -8,6 +8,7 @@ import (
 )
 
 func TestSupportsRefusesForeignFunctionValues(t *testing.T) {
+	t.Parallel()
 	cases := map[string]string{
 		"direct value": `extern(C) {
     fn abs(x: i32) -> i32
@@ -35,6 +36,7 @@ print "${unsafe { g(-21) }}"
 	}
 	for name, src := range cases {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			prog := buildRunnableProgram(t, src)
 			ok, why := vm.Supports(prog)
 			if ok || !strings.Contains(why, "foreign function abs") {

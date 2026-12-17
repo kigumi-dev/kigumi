@@ -11,6 +11,7 @@ func fixedInts(n int) []*obj {
 }
 
 func TestPackedFixedReadsWritesAndCopiesInPlace(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	a := m.pack(mkFixed(fixedInts(packMin)))
 	if !a.isPacked() || len(a.fields) != 0 || len(a.fixed().raw) != packMin {
@@ -34,6 +35,7 @@ func TestPackedFixedReadsWritesAndCopiesInPlace(t *testing.T) {
 }
 
 func TestPackedFixedExpandsOnAStoreOfAnotherShape(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	a := m.pack(mkFixed(fixedInts(packMin)))
 	m.setIndexCore(a, mkInt(1, 0), mkInt(5, 8))
@@ -47,6 +49,7 @@ func TestPackedFixedExpandsOnAStoreOfAnotherShape(t *testing.T) {
 }
 
 func TestSmallFixedStaysItsOwnKind(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	a := m.pack(mkFixed(fixedInts(packMin - 1)))
 	if a.k != kFixed || a.isPacked() || !a.isItems() {
@@ -63,6 +66,7 @@ func TestSmallFixedStaysItsOwnKind(t *testing.T) {
 }
 
 func TestFillPackedBuildsLongScalarRunsWithoutElementObjects(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	a := m.fillPacked(mkInt(7, 0), int64(packMin)*1000)
 	if a == nil || !a.isPacked() || len(a.fields) != 0 || len(a.fixed().raw) != packMin*1000 || a.fixed().raw[packMin*999] != 7 {

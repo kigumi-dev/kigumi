@@ -27,6 +27,7 @@ fn main() {
 `
 
 func TestSpecializeSimdFunctionValues(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, simdValueSrc)
 	main := mirfixture.FuncNamed(t, p, "main.main")
 	values := 0

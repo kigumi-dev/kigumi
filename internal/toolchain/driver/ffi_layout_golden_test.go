@@ -118,6 +118,7 @@ func goldenLine(sizes [][2]int) string {
 // TestFFILayoutGolden runs the FFI layout probe in the interpreter for every
 // target in the corpus and compares it with the golden values.
 func TestFFILayoutGolden(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ffi\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -131,6 +132,7 @@ func TestFFILayoutGolden(t *testing.T) {
 	}
 	for _, c := range ffiGolden {
 		t.Run(c.triple, func(t *testing.T) {
+			t.Parallel()
 			tg, err := buildconfig.ParseTarget(testCompiler(), c.triple, "")
 			if err != nil {
 				t.Fatal(err)
@@ -161,12 +163,14 @@ func TestFFILayoutGolden(t *testing.T) {
 // the same records declared in C must have exactly those sizes and
 // alignments. A triple the compiler cannot target is skipped by name.
 func TestFFILayoutGoldenMatchesC(t *testing.T) {
+	t.Parallel()
 	cc := testCompiler().CCompiler()
 	if cc == nil {
 		t.Skip("needs a C compiler")
 	}
 	for _, c := range ffiGolden {
 		t.Run(c.triple, func(t *testing.T) {
+			t.Parallel()
 			parsed, err := buildconfig.ParseTarget(testCompiler(), c.triple, "")
 			if err != nil {
 				t.Fatal(err)
@@ -194,9 +198,11 @@ func TestFFILayoutGoldenMatchesC(t *testing.T) {
 // constants out of the IR, so the AOT backend's cLayoutOf agrees with the
 // golden values as well as the interpreter does.
 func TestFFILayoutGoldenNative(t *testing.T) {
+	t.Parallel()
 	rtInt := regexp.MustCompile(`call ptr @rt_int\(i64 (-?\d+), i32 \d+\)`)
 	for _, c := range ffiGolden {
 		t.Run(c.triple, func(t *testing.T) {
+			t.Parallel()
 			ir := compileTriple(t, c.triple, ffiLayoutSrc)
 			var got []string
 			for _, m := range rtInt.FindAllStringSubmatch(ir, -1) {

@@ -51,6 +51,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectChargesAPlannedCopy(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, chargeSrc)
 	for name, want := range map[string]bool{"main.written": false, "main.readOnly": true, "main.hand": true, "main.handKept": false} {
 		if got := p.R.Summary(mirfixture.FuncNamed(t, p, name).Ent).Noalloc; got != want {
@@ -60,6 +61,7 @@ func TestPlanDirectChargesAPlannedCopy(t *testing.T) {
 }
 
 func TestVerifyAllocClaimRejectsAnUnchargedCopy(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, chargeSrc)
 	f := mirfixture.FuncNamed(t, p, "main.readOnly")
 	if !p.R.Summary(f.Ent).Noalloc {

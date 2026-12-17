@@ -168,6 +168,7 @@ func exitCodeOf(err error) int {
 // TestFaultInjectionSweepVM sweeps Options.FaultInjectAt over the same
 // program on the VM backend, rerunning the analyzed program directly to skip driver.RunWith's checker pass.
 func TestFaultInjectionSweepVM(t *testing.T) {
+	t.Parallel()
 	m := loadFaultSweepModule(t)
 	a, err := driver.Analyze(m)
 	if err != nil {

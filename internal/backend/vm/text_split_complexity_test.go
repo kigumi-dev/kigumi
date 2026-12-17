@@ -7,6 +7,7 @@ import (
 )
 
 func TestSplitSearchStaysWithinLinearBudget(t *testing.T) {
+	t.Parallel()
 	_, stderr, code := buildAndRun(t, `
 import test from std/test
 let s = "a".repeat(4000)

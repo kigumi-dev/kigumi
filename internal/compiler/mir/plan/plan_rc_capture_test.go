@@ -24,6 +24,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanReleasesTheCopyAClosureRetains(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, captureSrc)
 	f := mirfixture.FuncNamed(t, p, "main.nested")
 	released := map[midir.LocalID]bool{}

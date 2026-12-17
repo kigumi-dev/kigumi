@@ -10,6 +10,7 @@ import (
 )
 
 func TestFixedPayloadVariantBuildsWithoutAllocating(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Tag = Lit(name: String) | Plain
 
@@ -39,6 +40,7 @@ fn main() -> Void! {}
 }
 
 func TestUnitTailOkBuildsInline(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn side(n: Int) {}
 
@@ -56,6 +58,7 @@ fn main() -> Void! {}
 }
 
 func TestAllocErrorBuildsInline(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn fails(bad: Bool) -> Result[Void, AllocError] {
     if bad {
@@ -73,6 +76,7 @@ fn main() -> Void! {}
 }
 
 func TestFixedPayloadSharedWithoutOptionTake(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Mark = Cold | Named(s: String)
 
@@ -86,6 +90,7 @@ fn main() -> Void! {}
 
 // take() empties the receiver through its write-back cell, so a program that calls it still builds its Some in the frame.
 func TestOptionTakeSharesSome(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Mark = Cold | Named(s: String)
 
@@ -105,6 +110,7 @@ var varRewrite = regexp.MustCompile(`(?m)^\s*(a[0-9]->u\.var\.[a-z]+ = [^;]*;)`)
 // Sharing one value per construction site is only sound while no runtime
 // op rewrites a variant in place.
 func TestVariantRewriteInventory(t *testing.T) {
+	t.Parallel()
 	src := []byte(llgen.RuntimeSource())
 	var got []string
 	for _, m := range varRewrite.FindAllStringSubmatch(string(src), -1) {
@@ -121,6 +127,7 @@ func TestVariantRewriteInventory(t *testing.T) {
 // A closure call used to build a heap array for its arguments, which made
 // calling one in an ISR handler or a `noalloc` body allocate unseen.
 func TestInvokeBuildsNoArgumentArray(t *testing.T) {
+	t.Parallel()
 	src := []byte(llgen.RuntimeSource())
 	body := cBody(t, string(src), "val rt_invoke(adapter_fn fn, val env, int n, val* args) {")
 	if strings.Contains(body, "rt_array(") {
@@ -131,6 +138,7 @@ func TestInvokeBuildsNoArgumentArray(t *testing.T) {
 // Reporting a failed allocation must not need one, and must not race a
 // handler that preempted a first-use initializer.
 func TestAllocErrorBuiltInRtInit(t *testing.T) {
+	t.Parallel()
 	src := []byte(llgen.RuntimeSource())
 	if body := cBody(t, string(src), "static val alloc_error(void) {"); strings.Contains(body, "ready") {
 		t.Errorf("alloc_error still builds its value on first use:\n%s", body)
@@ -143,6 +151,7 @@ func TestAllocErrorBuiltInRtInit(t *testing.T) {
 // An artifact with no entry is started once, by an embedder's call to main or by its first export(C) call;
 // without rt_init there, the variant table stays empty.
 func TestEntrylessArtifactInitializesRuntime(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 export(C) {
     pub fn poke(n: Int) -> Int { n + 1 }
@@ -161,6 +170,7 @@ export(C) {
 
 // Every export(C) wrapper of an entry-less artifact checks the once state before its body, and opens and closes the termination frame.
 func TestEntrylessExportGuardsInitAndFrames(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 export(C) {
     pub fn poke(n: Int) -> Int { n + 1 }
@@ -183,6 +193,7 @@ export(C) {
 
 // An executable's entry runs the init, so its exports carry the frame but no guard.
 func TestEntryExportHasNoInitGuard(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 export(C) {
     pub fn poke(n: Int) -> Int { n + 1 }
@@ -202,6 +213,7 @@ print "x"
 }
 
 func TestEntrySymbolNamesTheHostedEntry(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, "print \"hi\"\n")
 	ir := llgen.EmitWith(prog, llgen.EmitOptions{EntrySymbol: "__main_argc_argv"})
 	if !strings.Contains(ir, "define i32 @__main_argc_argv(") || strings.Contains(ir, "define i32 @main(") {

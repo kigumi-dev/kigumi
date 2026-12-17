@@ -9,6 +9,7 @@ import (
 )
 
 func TestDeepGenericInferenceResolvesEachLevelOnce(t *testing.T) {
+	t.Parallel()
 	misses := map[int]int{}
 	for _, depth := range []int{600, 2400} {
 		src := "fn wrap[T](x: T) -> Option[T] { Some(x) }\nfn work() -> Int {\nlet v = " + strings.Repeat("wrap(", depth) + "1" + strings.Repeat(")", depth) + "\n0\n}\nprint \"${work()}\"\n"

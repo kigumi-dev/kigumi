@@ -24,6 +24,7 @@ fn main() -> Void! { print "${value(Up(2))}" }
 `
 
 func TestFieldWriteOnADirectSumTypeIsRefused(t *testing.T) {
+	t.Parallel()
 	prog := plannedProgram(t, directTickSrc)
 	var f *midir.Func
 	for _, c := range prog.Funcs {

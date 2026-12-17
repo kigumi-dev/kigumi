@@ -26,6 +26,7 @@ func chargeUntilAbort(t *testing.T, m *Machine) (n int) {
 }
 
 func TestStepBudgetIsSharedAcrossLanes(t *testing.T) {
+	t.Parallel()
 	const limit, lanes = 10_000, 8
 	m := &Machine{sh: newShared(), opts: Options{Sandbox: true, StepLimit: limit}}
 	var wg sync.WaitGroup
@@ -47,6 +48,7 @@ func TestStepBudgetIsSharedAcrossLanes(t *testing.T) {
 }
 
 func TestStepBudgetAbortsOnFirstStepPastLimit(t *testing.T) {
+	t.Parallel()
 	for _, limit := range []int{1, stepBatch - 1, stepBatch, stepBatch + 1, 1000, 5_000} {
 		m := &Machine{sh: newShared(), opts: Options{Sandbox: true, StepLimit: limit}}
 		if n := chargeUntilAbort(t, m); n != limit {

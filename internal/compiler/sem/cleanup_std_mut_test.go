@@ -20,6 +20,7 @@ var bodilessStdMutSelf = []string{
 }
 
 func TestBodilessStdMutSelfClassified(t *testing.T) {
+	t.Parallel()
 	r := sem.CheckWith(&sem.Module{Packages: semfixture.LoadStd(t, "../../../std")}, schema.GenerateDerive)
 	var got []string
 	for id := range r.Entities {

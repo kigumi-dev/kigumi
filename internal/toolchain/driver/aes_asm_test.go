@@ -151,6 +151,7 @@ func rvCheck(lines []string, i int, line string, addr map[string]bool) string {
 }
 
 func TestAesAddressMatchers(t *testing.T) {
+	t.Parallel()
 	bad := map[string]string{
 		"x86_64-linux-musl":  "\tmovq 8(%rdi,%rax,8), %rcx\n",
 		"aarch64-linux-musl": "\tldr x8, [x9, x10, lsl #3]\n",

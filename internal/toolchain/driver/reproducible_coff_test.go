@@ -15,6 +15,7 @@ import (
 
 // A --reproducible UEFI archive holds the plain build's objects with only StripCOFFDebug applied.
 func TestReproducibleUEFIArchiveIsTheStrippedPlainBuild(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()

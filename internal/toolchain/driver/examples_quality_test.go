@@ -49,6 +49,7 @@ func countKigumiLines(t *testing.T, dir string) int {
 // padded past the planned total, or when the median is too low to make the
 // examples worth reading.
 func TestExampleDensity(t *testing.T) {
+	t.Parallel()
 	root, _ := filepath.Abs("../../../examples")
 	_, names, err := driver.LoadExampleCatalog(root)
 	if err != nil {
@@ -85,6 +86,7 @@ func TestExampleDensity(t *testing.T) {
 // required tag is demonstrated by at least one example, a blocked tag is never
 // claimed (no faking), and unknown tags are failures.
 func TestExampleCoverage(t *testing.T) {
+	t.Parallel()
 	root, _ := filepath.Abs("../../../examples")
 	catalog, names, err := driver.LoadExampleCatalog(root)
 	if err != nil {
@@ -127,6 +129,7 @@ func TestExampleCoverage(t *testing.T) {
 // would otherwise have to fake. `pub(in ...)` parses but is rejected with E133,
 // so no example may claim module.visibility.pub-in.
 func TestBlockedExampleFeatures(t *testing.T) {
+	t.Parallel()
 	root, _ := filepath.Abs("../../../examples")
 	_, blocked, err := driver.LoadExampleFeatures(root)
 	if err != nil {

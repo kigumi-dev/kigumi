@@ -55,6 +55,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectTakesADirectResultFromAPrimitive(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, directPrimSrc)
 	cases := []struct {
 		fn   string
@@ -79,6 +80,7 @@ func TestPlanDirectTakesADirectResultFromAPrimitive(t *testing.T) {
 }
 
 func TestPlanDirectKeepsAnElementThatIsNotALeafBoxed(t *testing.T) {
+	t.Parallel()
 	f := mirfixture.FuncNamed(t, mirfixture.Planned(t, directPrimSrc), "main.viaRef")
 	if got := dprims(f); len(got) != 0 {
 		t.Errorf("an Option of a String is no leaf, yet calls took a direct result: %v", got)
@@ -86,6 +88,7 @@ func TestPlanDirectKeepsAnElementThatIsNotALeafBoxed(t *testing.T) {
 }
 
 func TestStdOpResultABI(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"BYTES_GET", "ARRAY_GET", "CHAR_FROM_INT", "TEXT_PARSE_FLOAT", "LEN", "ARRAY_LEN"} {
 		id, ok := opdef.StdOpIdOf(name)
 		if !ok || id.ResultABI() != opdef.ResultDirect {
@@ -129,6 +132,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectKeepsABoxedResultWhereTheOptionWouldBeBoxedAgain(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, capturedPrimSrc)
 	for _, name := range []string{"main.viaCell.closure1", "main.viaGeneric"} {
 		f := mirfixture.FuncNamed(t, p, name)

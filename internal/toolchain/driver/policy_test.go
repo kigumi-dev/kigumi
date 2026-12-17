@@ -22,6 +22,7 @@ func writeDepModule(t *testing.T, dir, name string) {
 // TestLocalReplaceReleasePolicy checks that a mod.local.kg replacement is a warning
 // under Development and a build error under Release, even matching the locked tree.
 func TestLocalReplaceReleasePolicy(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	dep := filepath.Join(root, "dep")
@@ -91,6 +92,7 @@ func TestUnlockedScriptReleasePolicy(t *testing.T) {
 // A dependency's Link search path that no longer exists on disk is a
 // warning under Development and a build error under Release.
 func TestNativeLinkUnresolvedReleasePolicy(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nLink { library: \"foo\", search: \"libs\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)

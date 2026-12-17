@@ -4,6 +4,7 @@ import "testing"
 
 // Joining, not signalling: a pool whose handle is still held is joined by nothing else.
 func TestDrainPoolsJoinsHeldPool(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	e := m.newExecutor(3)
 	m.startWorkers(e)
@@ -18,6 +19,7 @@ func TestDrainPoolsJoinsHeldPool(t *testing.T) {
 }
 
 func TestStopPoolsLeavesPoolRegistered(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	e := m.newExecutor(2)
 	m.startWorkers(e)

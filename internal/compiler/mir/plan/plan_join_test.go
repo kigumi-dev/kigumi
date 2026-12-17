@@ -20,6 +20,7 @@ func releasedLocals(f *midir.Func) map[midir.LocalID]int {
 }
 
 func TestPlanReleasesATemporaryReadInTheBlockWhereBranchesJoin(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 fn pick(v: Int) -> Bool {
     let n = (v.toUsize() || 0) + 1
@@ -40,6 +41,7 @@ fn main() -> Void! {}
 }
 
 func TestPlanReleasesTheIndexOfASetIndexAfterIt(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 fn put() {
     let mut a = [0; 3]
@@ -60,6 +62,7 @@ fn main() -> Void! {}
 }
 
 func TestSpecializeDropsTheWitnessBindsOfAnInlinedDerivedEquals(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, `
 fn same(a: Int?, b: Int?) -> Bool { a == b }
 

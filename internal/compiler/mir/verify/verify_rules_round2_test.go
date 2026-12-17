@@ -10,6 +10,7 @@ import (
 )
 
 func TestVerifyReleaseOnOnePath(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc+`
 fn Point.choose(self, a: Point, b: Point) -> Point {
     if self.x > self.y { a } else { b }
@@ -27,6 +28,7 @@ let _ = Point { x: 1, y: 2 }.choose(Point { x: 5, y: 6 }, Point { x: 7, y: 8 })
 }
 
 func TestVerifyWitnessedValue(t *testing.T) {
+	t.Parallel()
 	src := rulesSrc + "\nfn forward[T: Show](x: T) -> String { both(x) }\n"
 	runRuleCases(t, src, false, []ruleCase{
 		{"value for a parameter its witness is for", "main.forward", "calls", "with a witness for T, not of type String", func(t *testing.T, p *mir.Program, f *midir.Func) {
@@ -41,6 +43,7 @@ func TestVerifyWitnessedValue(t *testing.T) {
 }
 
 func TestVerifyMutReceiverIsACell(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, cellRulesSrc+"\nfn peek(p: &mut Point) -> Int { p.y }\n", false, []ruleCase{
 		{"borrow of a reference that is no cell", "main.peek", "cellops", "which is no cell, to a mut receiver", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			ref := addLocal(f, "r", p.R.Types.Ref(f.Locals[f.Params[0]].Type, true))
@@ -65,6 +68,7 @@ func callOf(t *testing.T, p *mir.Program, f *midir.Func, name string) *midir.Ins
 }
 
 func TestVerifyVariantsKeepNarrowingThroughReassignment(t *testing.T) {
+	t.Parallel()
 	for name, src := range map[string]string{
 		"test then clear": `
 let mut slot: String? = Some("a")
@@ -109,12 +113,14 @@ let _ = m()
 `,
 	} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			mirfixture.Planned(t, src)
 		})
 	}
 }
 
 func TestVerifyClosureSignature(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc+`
 fn twin() -> Int {
     let a = () => 1
@@ -134,6 +140,7 @@ let _ = twin()
 }
 
 func TestVerifyIndexOperands(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc+`
 fn first(a: Array[Int], k: Int) -> Int { a[0] }
 
@@ -175,6 +182,7 @@ let _ = run()
 `
 
 func TestVerifyCrossingOfATemporary(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, crossSrc)
 	f := mirfixture.FuncNamed(t, p, "main.run")
 	f.Locals[mirfixture.LocalNamed(t, f, "p")].Ent = 0
@@ -182,6 +190,7 @@ func TestVerifyCrossingOfATemporary(t *testing.T) {
 }
 
 func TestVerifyArrayBuilds(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyString}}
 	body := mirfixture.Fn("build", sem.TyI64, locals, midir.Block{Insts: []midir.Inst{{Op: midir.OpArray, Dst: 1, Args: []midir.LocalID{0}}}, Term: mirfixture.Ret(0)})
@@ -189,6 +198,7 @@ func TestVerifyArrayBuilds(t *testing.T) {
 }
 
 func TestVerifyCellParameters(t *testing.T) {
+	t.Parallel()
 	src := `
 import task from std/task
 
@@ -212,6 +222,7 @@ let got = task.currentThreadExecutor().runToCompletion(c.bumpLater(10))
 }
 
 func TestVerifySymbolCallKeepsItsArity(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc+"\nlet mut xs = Array.of(1)\nxs.push(2)\n", false, []ruleCase{
 		{"extra argument of a primitive that returns Void", "main", "calls", "which takes", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := nth(t, f, midir.OpCall, 1)
@@ -221,6 +232,7 @@ func TestVerifySymbolCallKeepsItsArity(t *testing.T) {
 }
 
 func TestVerifyCellIsOnlySetToACell(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, cellRulesSrc, false, []ruleCase{
 		{"cell parameter set to a value", "main.Point.bump", "cellops", "sets the cell %self to a value that is no cell", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpAlias, Dst: f.Params[0], Args: []midir.LocalID{nth(t, f, midir.OpCellGet, 0).Dst}})
@@ -229,6 +241,7 @@ func TestVerifyCellIsOnlySetToACell(t *testing.T) {
 }
 
 func TestVerifyDropInsideALoopOfAnOuterValue(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, `
 fn count(n: Int) -> Int {
     let mut out = Array.of(0)
@@ -254,6 +267,7 @@ let _ = count(3)
 }
 
 func TestVerifyEntryTakesNoParameters(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, rulesSrc)
 	if p.Entry == nil {
 		t.Fatal("no entry")

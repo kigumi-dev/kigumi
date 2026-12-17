@@ -46,6 +46,7 @@ func freshStrings(f *midir.Func) map[midir.LocalID]bool {
 }
 
 func TestPlanReleasesCallResultsOnEveryPath(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, liveCallsSrc)
 	for _, name := range []string{"main.merged", "main.run"} {
 		f := mirfixture.FuncNamed(t, p, name)

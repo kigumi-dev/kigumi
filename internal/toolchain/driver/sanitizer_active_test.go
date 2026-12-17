@@ -13,6 +13,7 @@ import (
 // runtime when KIGUMI_CFLAGS asks for one. A compiler that drops the flag would let the corpus pass
 // with no instrumentation, which is worse than not running the sanitizer step at all.
 func TestSanitizerRuntimeIsActive(t *testing.T) {
+	t.Parallel()
 	want := slices.ContainsFunc(strings.Fields(os.Getenv("KIGUMI_CFLAGS")), func(f string) bool {
 		return strings.HasPrefix(f, "-fsanitize=") && strings.Contains(f, "address")
 	})

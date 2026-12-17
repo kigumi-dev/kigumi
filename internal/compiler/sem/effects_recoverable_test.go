@@ -20,6 +20,7 @@ func checkRecoverableOnly(t *testing.T, src string) *sem.Result {
 }
 
 func TestRecoverableOnlyRejectsFatalConvenience(t *testing.T) {
+	t.Parallel()
 	bad := checkRecoverableOnly(t, "let mut xs = Array.tryEmpty[Int]().unwrap()\nxs.push(1)\n")
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Array.push must be rejected under recoverable-only:\n%s", bad.Render())
@@ -32,6 +33,7 @@ func TestRecoverableOnlyRejectsFatalConvenience(t *testing.T) {
 
 // TestRecoverableOnlyRejectsSharedNew checks the bodiless-primitive registry, not just the EdgeAlloc case.
 func TestRecoverableOnlyRejectsSharedNew(t *testing.T) {
+	t.Parallel()
 	bad := checkRecoverableOnly(t, "import {Shared} from std/alloc\n\nlet c = Shared.new(1)\n")
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Shared.new must be rejected under recoverable-only:\n%s", bad.Render())
@@ -43,6 +45,7 @@ func TestRecoverableOnlyRejectsSharedNew(t *testing.T) {
 }
 
 func TestRecoverableOnlyRejectsBoxNew(t *testing.T) {
+	t.Parallel()
 	bad := checkRecoverableOnly(t, "import {Box} from std/alloc\n\nlet c = Box.new(1)\n")
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("Box.new must be rejected under recoverable-only:\n%s", bad.Render())
@@ -54,6 +57,7 @@ func TestRecoverableOnlyRejectsBoxNew(t *testing.T) {
 }
 
 func TestRecoverableOnlyAcceptsTrustedWrapper(t *testing.T) {
+	t.Parallel()
 	good := checkRecoverableOnly(t, "let mut xs = Array.tryEmpty[Int]().unwrap()\n_ = xs.tryPush(1)\n_ = xs.tryReserve(4)\nlet n = xs.len()\n")
 	if good.HasErrors() {
 		t.Fatalf("Array.tryPush/tryReserve must pass under recoverable-only:\n%s", good.Render())
@@ -61,6 +65,7 @@ func TestRecoverableOnlyAcceptsTrustedWrapper(t *testing.T) {
 }
 
 func TestRecoverableOnlyAcceptsSecureErase(t *testing.T) {
+	t.Parallel()
 	good := checkRecoverableOnly(t, "import mem from std/mem\n\nlet mut b = Array.tryWithCapacity[u8](4).unwrap()\nmem.secureErase(&mut b)\n")
 	if good.HasErrors() {
 		t.Fatalf("mem.secureErase on an owned Array allocates nothing, so it must pass under recoverable-only:\n%s", good.Render())
@@ -69,6 +74,7 @@ func TestRecoverableOnlyAcceptsSecureErase(t *testing.T) {
 
 // TestRecoverableOnlyRejectsCompilerGeneratedAlloc checks a record literal is rejected too, same as a bodiless fatal convenience.
 func TestRecoverableOnlyRejectsCompilerGeneratedAlloc(t *testing.T) {
+	t.Parallel()
 	bad := checkRecoverableOnly(t, "type P = { x String }\n\nlet p = P { x: \"s\" }\n")
 	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
 		t.Fatalf("a record literal must be rejected under recoverable-only:\n%s", bad.Render())
@@ -80,6 +86,7 @@ func TestRecoverableOnlyRejectsCompilerGeneratedAlloc(t *testing.T) {
 }
 
 func TestRecoverableOnlyAcceptsADirectVariant(t *testing.T) {
+	t.Parallel()
 	ok := checkRecoverableOnly(t, "type Tick = Up(n: Int) | Flat\n\nfn pick(n: Int) -> Tick { if n > 0 { Up(n) } else { Flat } }\n\nlet _: Result[Int, Int] = Ok(if pick(1) is Up(v) { v } else { 0 })\nlet s = Some(2)\nlet n = s || 0\n")
 	if ok.HasErrors() {
 		t.Fatalf("a direct variant must pass under recoverable-only:\n%s", ok.Render())
@@ -92,6 +99,7 @@ func TestRecoverableOnlyAcceptsADirectVariant(t *testing.T) {
 
 // TestRecoverableOnlyJudgesMapKeyImpl runs sem alone: a planned build of Map.trySet with a derived record key stops in MIR.
 func TestRecoverableOnlyJudgesMapKeyImpl(t *testing.T) {
+	t.Parallel()
 	src := "import map from std/map\n\ntype Id = { pub n Int }\n\npure fn Id.hash(self) -> u64 {\n    let s = \"${self.n}\"\n    1\n}\n\n" +
 		"if map.tryEmpty[Id, Int]() is Ok(m0) {\n    let mut m = m0\n    let _ = m.trySet(Id { n: 1 }, 2)\n}\n"
 	bad := checkRecoverableOnly(t, src)

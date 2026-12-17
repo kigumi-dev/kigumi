@@ -56,6 +56,7 @@ func declIDs(t *testing.T, src string) []string {
 }
 
 func TestDeclIDIgnoresDeclarationOrder(t *testing.T) {
+	t.Parallel()
 	a, b := declIDs(t, declSrcA), declIDs(t, declSrcB)
 	if !slices.Equal(a, b) {
 		t.Fatalf("DeclIDs depend on declaration order:\n%v\n%v", a, b)
@@ -71,6 +72,7 @@ func TestDeclIDIgnoresDeclarationOrder(t *testing.T) {
 }
 
 func TestClosureOrdinalFollowsSourceOrder(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, declSrcB)
 	pkg := res.PackageByPath("main")
 	tok := map[string]uint32{}
@@ -86,6 +88,7 @@ func TestClosureOrdinalFollowsSourceOrder(t *testing.T) {
 }
 
 func TestTypeKeyAndWitnessID(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, declSrcA)
 	point := mainType(t, res, "Point")
 	arr := res.Types.Named(res.EntityOfName("Array"), []sem.TypeID{point})
@@ -122,6 +125,7 @@ fn h(x: String) -> Int {
 `
 
 func TestDeclIDSeparatesOverloadsByBoundsAndClosureParent(t *testing.T) {
+	t.Parallel()
 	ids := declIDs(t, declSrcOverloads)
 	seen := map[string]bool{}
 	for _, id := range ids {
@@ -145,6 +149,7 @@ func TestDeclIDSeparatesOverloadsByBoundsAndClosureParent(t *testing.T) {
 }
 
 func TestReceiverAndMethodTypeParamsKeepOverloadsApart(t *testing.T) {
+	t.Parallel()
 	ids := declIDs(t, `
 type Box[T] = { pub v: T }
 fn Box[T].put[U](self, a: T, b: U) -> Int { 1 }

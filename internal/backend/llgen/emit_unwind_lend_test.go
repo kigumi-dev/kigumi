@@ -38,6 +38,7 @@ fn main() -> Void! {}
 `
 
 func TestLentCaptureIsBorrowedFromTheEnvironment(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, lentCaptureSrc)
 	adapter := bodyOf(t, ir, `define ptr @"main.viaBorrow.closure1$adapter"(`)
 	if !strings.Contains(adapter, "@rt_iter_at(ptr %env, i64 0, i32 1)") {
@@ -49,6 +50,7 @@ func TestLentCaptureIsBorrowedFromTheEnvironment(t *testing.T) {
 }
 
 func TestMethodValueBorrowsItsReceiver(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, lentCaptureSrc)
 	adapter := bodyOf(t, ir, `define ptr @"main.Pt.read$methodvalue"(`)
 	if !strings.Contains(adapter, "@rt_iter_at(ptr %env, i64 0, i32 1)") || strings.Contains(adapter, "@rt_release(") {

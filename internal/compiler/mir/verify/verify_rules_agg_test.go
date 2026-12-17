@@ -37,6 +37,7 @@ func newString(f *midir.Func) midir.LocalID {
 }
 
 func TestVerifyAggregates(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"field of a scalar", "main.add", "aggregates", "names a field of Int, which has none", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpField, Dst: addLocal(f, "x", sem.TyI64), Args: []midir.LocalID{0}})
@@ -107,6 +108,7 @@ func TestVerifyAggregates(t *testing.T) {
 }
 
 func TestVerifyCellOpsAndBuiltins(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"cell read through a scalar", "main.add", "cellops", "which is no cell", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpCellGet, Dst: addLocal(f, "x", sem.TyI64), Args: []midir.LocalID{0}})

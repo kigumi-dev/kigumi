@@ -20,6 +20,7 @@ print "${f(&pa.Rec { a: 1 })} ${g(&pb.Rec { a: 1, b: 2 })}"
 `
 
 func TestAotStdValueSameNamedTypesKeepTheirOwnAdapters(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

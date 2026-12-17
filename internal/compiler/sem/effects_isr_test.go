@@ -66,6 +66,7 @@ func checkIsrWith(t *testing.T, source, src string, contracts sem.IsrContracts, 
 }
 
 func TestInterruptHandlerOK(t *testing.T) {
+	t.Parallel()
 	ok := checkIsr(t, `
 noalloc fn poke() {}
 
@@ -81,6 +82,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerRecordConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Pair = { pub x String, pub y Int }
 
@@ -100,6 +102,7 @@ export(interrupt) {
 // A record of register-wide fields never reaches the allocator, so a
 // handler may build one.
 func TestInterruptHandlerDirectRecordConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Pair = { pub x Int, pub y Int }
 
@@ -116,6 +119,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerVariantConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Pair = A(x: String) | B(y: Int)
 
@@ -135,6 +139,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerDirectVariantConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Pair = A(x: Int) | B(y: Int)
 
@@ -153,6 +158,7 @@ export(interrupt) {
 // A payload-free variant holds nothing and is built in its descriptor, so
 // a handler may construct one.
 func TestInterruptHandlerNullaryVariantAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Mark = Cold | Hot
 
@@ -169,6 +175,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerOptionNoneAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -184,6 +191,7 @@ export(interrupt) {
 
 // `self = ...` writes through the receiver cell, not the value handed in, so a payload-free variant stays shareable.
 func TestInterruptHandlerWholeAssignedVariantConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Slot = Free | Busy(id: Int)
 
@@ -204,6 +212,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerQualifiedNullaryVariantAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Box = Empty | Full(x: Int)
 
@@ -220,6 +229,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerTupleConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -236,6 +246,7 @@ export(interrupt) {
 
 // A literal's type is known only once inference settles, so the tuple is judged there.
 func TestInterruptHandlerDirectTupleAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -252,6 +263,7 @@ export(interrupt) {
 // A capture-free closure has an empty environment and is built in place;
 // capturing anything still needs one.
 func TestInterruptHandlerCapturelessClosureAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -266,6 +278,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerCapturingClosureConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -282,6 +295,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerDirectClosureConstruct(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -297,6 +311,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerAlloc(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -312,6 +327,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerPanic(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 fn divideBy(d: Int) -> Int {
     10 / d
@@ -333,6 +349,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerBlocking(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {
@@ -347,6 +364,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerSuspend(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 async fn fetch() -> Int {
     1
@@ -372,6 +390,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerUnvettedExtern(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 extern(C) {
     fn raw_op()
@@ -392,6 +411,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Buf = resource {
     pub tag String
@@ -450,6 +470,7 @@ pub fn Buf.release(move self) {
 
 // TestInterruptHandlerDropOnlyArgs checks Option[Buf]'s drop glue recurses into the generic argument to catch the handler.
 func TestInterruptHandlerDropOnlyArgs(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -471,6 +492,7 @@ export(interrupt) {
 
 // TestInterruptHandlerDropOnlyVariants is TestInterruptHandlerDropOnlyArgs for a sum type's variant payload instead of a generic arg.
 func TestInterruptHandlerDropOnlyVariants(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -492,6 +514,7 @@ export(interrupt) {
 
 // TestInterruptHandlerImplicitLocalDrop checks an unused `let` binding's implicit scope-exit drop is rejected too, not just an explicit discard.
 func TestInterruptHandlerImplicitLocalDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -509,6 +532,7 @@ export(interrupt) {
 
 // TestInterruptHandlerImplicitParamDrop checks an unread parameter still drops at the callee's return, rejecting the handler reaching it.
 func TestInterruptHandlerImplicitParamDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -529,6 +553,7 @@ export(interrupt) {
 
 // TestInterruptHandlerWildcardParamDrop checks a parameter named `_` is still a real by-value binding, not a no-op placeholder.
 func TestInterruptHandlerWildcardParamDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -548,6 +573,7 @@ export(interrupt) {
 
 // TestInterruptHandlerLetWildcardDrop checks `let _ = ...`: a wildcard declares no entity, so the drop edge must come from the let itself.
 func TestInterruptHandlerLetWildcardDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -565,6 +591,7 @@ export(interrupt) {
 
 // TestInterruptHandlerTypeTestStillDrops checks a bare `is` tag test doesn't account for x's drop: it leaves x's value, and its drop, in place.
 func TestInterruptHandlerTypeTestStillDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -587,6 +614,7 @@ export(interrupt) {
 
 // TestInterruptHandlerIsBindingConsumes checks `is Some(v)` moves the payload into v, so x itself is not left to drop (unlike a bare tag test).
 func TestInterruptHandlerIsBindingConsumes(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -607,6 +635,7 @@ export(interrupt) {
 
 // TestInterruptHandlerPassThroughParamNotDropped checks a fn returning its own by-value param isn't blamed for dropping it.
 func TestInterruptHandlerPassThroughParamNotDropped(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -629,6 +658,7 @@ export(interrupt) {
 
 // TestInterruptHandlerConsumedParamStillDropsInCallee checks consuming a param into a callee that drops it still rejects the handler.
 func TestInterruptHandlerConsumedParamStillDropsInCallee(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -648,6 +678,7 @@ export(interrupt) {
 
 // TestInterruptHandlerSelfAssignStillDrops checks `b = b` doesn't erase b's own drop: b still owns the value afterward.
 func TestInterruptHandlerSelfAssignStillDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -666,6 +697,7 @@ export(interrupt) {
 
 // TestInterruptHandlerReassignFromHelperStillDrops checks `b = identity(b)` leaves b owning a fresh value that still needs dropping.
 func TestInterruptHandlerReassignFromHelperStillDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -684,6 +716,7 @@ export(interrupt) {
 
 // TestInterruptHandlerMoveSelfReceiverConsumes checks a move-self method call consumes its receiver, so the drop is blamed on the callee, not duplicated at the caller.
 func TestInterruptHandlerMoveSelfReceiverConsumes(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -703,6 +736,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerRecursiveAdtDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Node = Text(s: String) | Wrap(kid: Node)
 
@@ -720,6 +754,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerRecursiveGenericAdtDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Boxed[M] = Leaf(v: M) | Nest(kid: Boxed[M])
 
@@ -738,6 +773,7 @@ export(interrupt) {
 
 // TestInterruptHandlerGenericParamDrop checks an unconstrained generic param isn't assumed drop-safe just because it's a bare type parameter.
 func TestInterruptHandlerGenericParamDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -760,6 +796,7 @@ export(interrupt) {
 
 // TestInterruptHandlerFieldReadDrops checks `x.tag` only inspects a field, not a use that discharges x's own drop.
 func TestInterruptHandlerFieldReadDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -779,6 +816,7 @@ export(interrupt) {
 
 // TestInterruptHandlerParamFieldReadDrops is TestInterruptHandlerFieldReadDrops through a parameter instead of a local.
 func TestInterruptHandlerParamFieldReadDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -801,6 +839,7 @@ export(interrupt) {
 
 // TestInterruptHandlerMatchBindingFieldReadDrops is TestInterruptHandlerFieldReadDrops through a match-arm binding.
 func TestInterruptHandlerMatchBindingFieldReadDrops(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, bufLibSrc, `
 import source from buflib
 
@@ -824,6 +863,7 @@ export(interrupt) {
 
 // TestInterruptHandlerIfaceDrop is TestInterruptHandlerGenericParamDrop for a dynamic interface value instead.
 func TestInterruptHandlerIfaceDrop(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, `
 pub interface Greeter {
     fn hello(self)
@@ -847,6 +887,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerFnValue(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 fn other() {}
 
@@ -865,6 +906,7 @@ export(interrupt) {
 
 // TestInterruptHandlerRecursionBeforePanic checks a self-call's cycle doesn't pre-empt a panic finding sitting right after it in the edge list.
 func TestInterruptHandlerRecursionBeforePanic(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 noalloc fn countdown(n: Int) {
     if n <= 0 {
@@ -889,6 +931,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerArgsAndReturn(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 export(interrupt) {
     pub fn tick(x: Int) -> Int {
@@ -906,6 +949,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerSelfReceiver(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 type Board = {
     pub id Int
@@ -922,6 +966,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerNaked(t *testing.T) {
+	t.Parallel()
 	ok := checkIsr(t, `
 export(interrupt, naked) {
     pub fn isr() -> Never {
@@ -938,6 +983,7 @@ export(interrupt, naked) {
 }
 
 func TestInterruptExtern(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 extern(interrupt) {
     fn tick()
@@ -951,6 +997,7 @@ extern(interrupt) {
 
 // A bodiless noalloc declaration is no interrupt contract on its own; only a reviewed one makes it callable.
 func TestInterruptHandlerBodilessNoallocCallee(t *testing.T) {
+	t.Parallel()
 	const lib = `
 pub noalloc fn raw_op()
 `
@@ -973,6 +1020,7 @@ export(interrupt) {
 }
 
 func TestInterruptHandlerBodilessPureNoallocCallee(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWith(t, `
 pub pure noalloc fn raw_op()
 `, `

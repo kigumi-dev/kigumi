@@ -12,8 +12,10 @@ import (
 
 // A declaration's place in the file must not change what is reported in it.
 func TestRootBridgeDeclarationOrder(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"async_root_bridge_flow", "async_root_bridge_value", "async_root_bridge_scope"} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			fx := parseFixture(t, semFixture(t, name))
 			idx := -1
 			for i, s := range fx.sections {

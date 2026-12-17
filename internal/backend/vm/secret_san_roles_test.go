@@ -75,6 +75,7 @@ var sinkText = map[string]string{"index": "an index", "size": "an allocation siz
 // TestSinkRolesHaveProbes feeds a secret to every index, size, address and branching-callback argument the tables
 // name: dropping a role from a table fails its probe, and a role without a probe fails here.
 func TestSinkRolesHaveProbes(t *testing.T) {
+	t.Parallel()
 	var src strings.Builder
 	src.WriteString("import alloc from std/alloc\nimport mem from std/mem\nimport sort from std/sort\nimport task from std/task\n\ntype Cell = {\n    pub mut v u64\n}\n\n")
 	src.WriteString("fn cells() -> Array[Cell] {\n    Array.of(Cell { v: 1 }, Cell { v: 2 })\n}\n\n")

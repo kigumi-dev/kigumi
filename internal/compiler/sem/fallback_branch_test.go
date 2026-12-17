@@ -8,6 +8,7 @@ import (
 // Custom `||` must validate the branch method it lowers, not leave the
 // mismatch to the MIR verifier or a wrong-arity OpCall.
 func TestFallbackBranchValidation(t *testing.T) {
+	t.Parallel()
 	const header = `
 type Boxed = { pub v Int }
 `
@@ -74,6 +75,7 @@ fn use(b: Boxed) -> Int { b || 0 }
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			res := checkBlocking(t, "", tc.src)
 			out := res.Render()
 			if !res.HasErrors() || !strings.Contains(out, tc.code) {
@@ -84,6 +86,7 @@ fn use(b: Boxed) -> Int { b || 0 }
 }
 
 func TestFallbackBranchAcceptsBranchAndOption(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{
 		`
 type Boxed = { pub v Int }

@@ -8,6 +8,7 @@ import (
 )
 
 func TestZeroBytesOverwritesTheSlice(t *testing.T) {
+	t.Parallel()
 	b := []byte("super-secret-value")
 	zeroBytes(b)
 	for i, c := range b {
@@ -20,6 +21,7 @@ func TestZeroBytesOverwritesTheSlice(t *testing.T) {
 // A handle opened before wipeAndRemove's unlink still reaches the same
 // inode on POSIX, so it can see whether the overwrite landed before removal.
 func TestWipeAndRemoveOverwritesBeforeUnlinking(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(t.TempDir(), "kigumi-secret-probe")
 	secret := []byte("super-secret-value")
 	if err := os.WriteFile(path, secret, 0o600); err != nil {

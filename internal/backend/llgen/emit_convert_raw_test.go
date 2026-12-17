@@ -18,6 +18,7 @@ fn main() -> Void! {
 `
 
 func TestToFloatInACallbackComputesOnRegisters(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, toFloatSrc)
 	for name, want := range map[string]string{
 		"main.scaled.closure1":  "sitofp i64",

@@ -25,6 +25,7 @@ fn main() -> Void! {
 `
 
 func TestGenericComparisonKeepsItsNaNGuardOnlyInTheSharedBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specCompareSrc)
 	shared := mirfixture.FuncNamed(t, p, "main.same")
 	if _, ok := builtinNamed(shared, "cmp.unordered"); !ok {
@@ -55,6 +56,7 @@ func TestGenericComparisonKeepsItsNaNGuardOnlyInTheSharedBody(t *testing.T) {
 }
 
 func TestGenericComparisonBuiltinsAreRegistered(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"cmp.unordered", "cmp.guard"} {
 		if _, ok := opdef.BuiltinFor(name); !ok {
 			t.Errorf("no registry entry for %s", name)

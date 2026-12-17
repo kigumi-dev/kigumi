@@ -8,6 +8,7 @@ import (
 )
 
 func TestChargeCopiesReportsWhatItBreaks(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 fn quiet(n: Int) -> Int {
     n

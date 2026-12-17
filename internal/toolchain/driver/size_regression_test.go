@@ -84,6 +84,7 @@ func TestExecutableSizeRegression(t *testing.T) {
 			name += "/size-min"
 		}
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			root, _, _, _ := loadRunFixture(t, fixturePath(t, "run/"+p.fixture))
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", SizeMin: p.sizeMin})
 			if err != nil {
@@ -107,6 +108,7 @@ func TestExecutableSizeRegression(t *testing.T) {
 			name += "/size-min"
 		}
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			root, _, _, _ := loadRunFixture(t, fixturePath(t, "run/"+p.fixture))
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", SizeMin: p.sizeMin})
 			if err != nil {

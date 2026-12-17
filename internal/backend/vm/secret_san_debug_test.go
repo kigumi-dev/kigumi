@@ -43,9 +43,11 @@ fn main() {
 // TestSecretSanDebugPoisonsHostOutput: redaction hides a secret's value but the rendered text still carries the
 // label, so printing it is a host I/O sink on both a nominal secret and a container that holds one.
 func TestSecretSanDebugPoisonsHostOutput(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanDebugSrc)
 	for _, fn := range []string{"nominal", "container", "record"} {
 		t.Run(fn, func(t *testing.T) {
+			t.Parallel()
 			sh, err := vm.SecretSanRun(prog, vm.Options{}, fn, []int64{7}, []bool{true}, nil, nil)
 			if err != nil {
 				t.Fatalf("%s: debug of a secret needs no sink of its own: %v", fn, err)
@@ -67,6 +69,7 @@ func TestSecretSanDebugPoisonsHostOutput(t *testing.T) {
 // TestSecretSanDebugRedaction checks the plain rendering the sinks see: a nominal secret's value never appears in
 // the text, so the only way out is the poisoned result, not the string itself.
 func TestSecretSanDebugRedaction(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `import secret from std/secret
 
 fn main() {

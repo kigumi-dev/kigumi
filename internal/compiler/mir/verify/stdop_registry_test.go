@@ -12,6 +12,7 @@ import (
 )
 
 func TestOpDescriptorChecksOperandsAndResult(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	id, _ := opdef.StdOpIdOf("ARRAY_LEN")
 	locals := []midir.Local{{Name: "s", Type: sem.TyString}, {Name: "f", Type: sem.TyF64}}

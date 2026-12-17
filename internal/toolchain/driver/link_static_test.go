@@ -69,6 +69,7 @@ func runExe(t *testing.T, exe string) string {
 
 // The host default is one static binary; --link dynamic keeps glibc and links libm only when the program reaches it.
 func TestHostLinkForms(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("needs a Linux host")
 	}
@@ -76,6 +77,7 @@ func TestHostLinkForms(t *testing.T) {
 	const plain = "print \"hello\"\n"
 	const libm = "extern(C) {\n    fn nextafter(x: f64, y: f64) -> f64\n}\n\nlet x = 1.0\nlet r = unsafe {\n    nextafter(x, 2.0)\n}\nprint \"${r}\"\n"
 	t.Run("default", func(t *testing.T) {
+		t.Parallel()
 		var r driver.BuildReport
 		exe := buildSrcWith(t, plain, driver.BuildOptions{Report: &r})
 		if facts := readELF(t, exe); facts.interp || len(facts.libs) != 0 {
@@ -89,6 +91,7 @@ func TestHostLinkForms(t *testing.T) {
 		}
 	})
 	t.Run("dynamic without libm", func(t *testing.T) {
+		t.Parallel()
 		exe := buildSrcWith(t, plain, driver.BuildOptions{Link: driver.LinkDynamic})
 		facts := readELF(t, exe)
 		if !facts.interp || slices.Contains(facts.libs, "libm.so.6") {
@@ -96,6 +99,7 @@ func TestHostLinkForms(t *testing.T) {
 		}
 	})
 	t.Run("dynamic with libm", func(t *testing.T) {
+		t.Parallel()
 		exe := buildSrcWith(t, libm, driver.BuildOptions{Link: driver.LinkDynamic})
 		if facts := readELF(t, exe); !slices.Contains(facts.libs, "libm.so.6") {
 			t.Errorf("a nextafter call built --link dynamic needs libm: %+v", facts)
@@ -105,6 +109,7 @@ func TestHostLinkForms(t *testing.T) {
 		}
 	})
 	t.Run("size-min", func(t *testing.T) {
+		t.Parallel()
 		exe := buildSrcWith(t, plain, driver.BuildOptions{SizeMin: true})
 		if facts := readELF(t, exe); facts.interp || facts.symtab {
 			t.Errorf("--size-min hello: %+v, want static and stripped", facts)
@@ -114,6 +119,7 @@ func TestHostLinkForms(t *testing.T) {
 		}
 	})
 	t.Run("extern dlopen stays dynamic", func(t *testing.T) {
+		t.Parallel()
 		const src = "import ffi from std/ffi\n\nextern(C) {\n    fn dlopen(name: *const u8, flags: i32) -> *mut u8\n}\n\n" +
 			"let lib = \"libm.so.6\"\nlet name = ffi.CString.new(&lib)?\nlet h = unsafe {\n    dlopen(name.ptr(), 2)\n}\nprint \"null=${ffi.isNull(ffi.toConst(h))}\"\n"
 		var r driver.BuildReport
@@ -126,6 +132,7 @@ func TestHostLinkForms(t *testing.T) {
 		}
 	})
 	t.Run("glibc-only symbol names --link dynamic", func(t *testing.T) {
+		t.Parallel()
 		root := t.TempDir()
 		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"linkform\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 		os.WriteFile(filepath.Join(root, "main.kg"), []byte("extern(C) {\n    fn gnu_get_libc_version() -> *const u8\n}\n\nlet v = unsafe {\n    gnu_get_libc_version()\n}\n"), 0o644)

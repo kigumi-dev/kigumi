@@ -36,6 +36,7 @@ func writeScriptTree(t *testing.T, files map[string]string) *driver.Module {
 // A manifest-less script owns only its entry: a sibling's top-level statement and parse error are not package
 // diagnostics, and the sibling is not indexed at all.
 func TestScriptOnlyIgnoresSiblingScripts(t *testing.T) {
+	t.Parallel()
 	m := writeScriptTree(t, map[string]string{
 		"main.kg":    "print \"entry\"\n",
 		"other.kg":   "pub fn helper() -> Int { 1 }\nprint \"sibling\"\n",
@@ -73,6 +74,7 @@ func TestScriptOnlyIgnoresSiblingScripts(t *testing.T) {
 
 // A name declared only in a sibling is not visible from the script, so lookup reports E100 instead of finding it.
 func TestScriptOnlySiblingNameIsNotVisible(t *testing.T) {
+	t.Parallel()
 	m := writeScriptTree(t, map[string]string{
 		"main.kg":  "print \"${helper()}\"\n",
 		"other.kg": "fn helper() -> Int { 1 }\n",
@@ -90,6 +92,7 @@ func TestScriptOnlySiblingNameIsNotVisible(t *testing.T) {
 // The script-only rule is manifest-less only: a mod.kg module still compiles its directory as one package even
 // when a caller asks for ScriptOnly, so a non-entry sibling's top-level statement is E915 as before.
 func TestModuleStillCompilesSiblings(t *testing.T) {
+	t.Parallel()
 	m := moduleOf(t, "sibling", map[string]string{
 		"main.kg":    "print 1\n",
 		"other.kg":   "let x = 2\n",

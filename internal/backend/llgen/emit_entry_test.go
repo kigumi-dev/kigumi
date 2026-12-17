@@ -8,6 +8,7 @@ import (
 )
 
 func TestVoidResultMainIsCalledDirectly(t *testing.T) {
+	t.Parallel()
 	ir := llgen.EmitWith(plannedProgram(t, "fn main() -> Void! {}\n"), llgen.EmitOptions{})
 	main := bodyOf(t, ir, "define i32 @main")
 	if strings.Contains(ir, "main.main$boxed") {

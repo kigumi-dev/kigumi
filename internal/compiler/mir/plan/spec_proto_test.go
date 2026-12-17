@@ -43,6 +43,7 @@ func builtinNamed(f *midir.Func, name string) (midir.Inst, bool) {
 }
 
 func TestSpecializeTurnsADerivedEqualsIntoTheDirectComparison(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specProtoSrc)
 	same := mirfixture.FuncNamed(t, p, "main.same")
 	in, ok := builtinNamed(same, "direct.eq")
@@ -65,6 +66,7 @@ func TestSpecializeTurnsADerivedEqualsIntoTheDirectComparison(t *testing.T) {
 }
 
 func TestSpecializeTurnsTheHashOfARecordIntoTheDirectHash(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specProtoSrc)
 	f := mirfixture.FuncNamed(t, p, "main.fingerprint")
 	if _, ok := builtinNamed(f, "direct.hash"); !ok || mirfixture.CountOp(f, midir.OpCall) != 0 || mirfixture.CountOp(f, midir.OpBoxDirect) != 0 {
@@ -73,6 +75,7 @@ func TestSpecializeTurnsTheHashOfARecordIntoTheDirectHash(t *testing.T) {
 }
 
 func TestSpecializeGivesATupleOfScalarsItsOwnComparison(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specProtoSrc)
 	f := mirfixture.FuncNamed(t, p, "main.sameTuple")
 	if _, ok := builtinNamed(f, "direct.eq"); !ok || mirfixture.CountOp(f, midir.OpCall) != 0 {
@@ -88,6 +91,7 @@ func TestSpecializeGivesATupleOfScalarsItsOwnComparison(t *testing.T) {
 }
 
 func TestSpecializeLeavesARecordWithAStringAlone(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specProtoSrc)
 	f := mirfixture.FuncNamed(t, p, "main.sameNamed")
 	if _, ok := builtinNamed(f, "direct.eq"); ok || mirfixture.CountOp(f, midir.OpCall) == 0 {
@@ -99,6 +103,7 @@ func TestSpecializeLeavesARecordWithAStringAlone(t *testing.T) {
 }
 
 func TestVerifyRejectsAComparisonOfAnotherType(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specProtoSrc)
 	same := mirfixture.FuncNamed(t, p, "main.same")
 	for bi := range same.Blocks {

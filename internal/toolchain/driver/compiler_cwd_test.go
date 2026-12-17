@@ -48,6 +48,7 @@ func openBuiltELF(t *testing.T, path string) *elf.File {
 }
 
 func TestBuildResolvesOutputAgainstCompilerCwd(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -70,6 +71,7 @@ func TestBuildResolvesOutputAgainstCompilerCwd(t *testing.T) {
 }
 
 func TestBuildFindsToolsOnlyInCompilerPathDirs(t *testing.T) {
+	t.Parallel()
 	m := cwdModule(t, func() buildconfig.CompilerOptions { o := testCompilerAt(t.TempDir()); o.PathDirs = nil; return o }())
 	ok, err := driver.BuildWith(m, "prog", &bytes.Buffer{}, driver.BuildOptions{})
 	if ok || err == nil || !strings.Contains(err.Error(), "no C compiler found") {
@@ -99,6 +101,7 @@ func TestLoadModuleResolvesRelativeRootAgainstCompilerCwd(t *testing.T) {
 }
 
 func TestBuildResolvesLinkerScriptAgainstCompilerCwd(t *testing.T) {
+	t.Parallel()
 	requireZig(t) // GNU ld rejects the script lld accepts here
 	cwd := t.TempDir()
 	os.WriteFile(filepath.Join(cwd, "ls.ld"), []byte("kigumi_script_marker = 0x1234;\n"), 0o644)

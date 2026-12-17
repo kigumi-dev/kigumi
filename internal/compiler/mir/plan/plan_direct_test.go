@@ -17,6 +17,7 @@ import (
 // A direct aggregate built and read in one body never meets the boxed
 // model, so the plan has no crossing to make explicit.
 func TestPlanDirectLeavesLocalUseAlone(t *testing.T) {
+	t.Parallel()
 	f := mirfixture.FuncNamed(t, mirfixture.Planned(t, mirfixture.DirectPointSrc), "main.local")
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect); n != 0 {
 		t.Errorf("a record built and read locally boxes %d times:\n%s", n, f.Name)
@@ -34,6 +35,7 @@ func TestPlanDirectLeavesLocalUseAlone(t *testing.T) {
 
 // Handing the value to an Array element slot is one explicit crossing.
 func TestPlanDirectBoxesAtTheCarrier(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.DirectPointSrc)
 	f := mirfixture.FuncNamed(t, p, "main.intoArray")
 	if mirfixture.CountOp(f, midir.OpBoxDirect) == 0 {
@@ -57,6 +59,7 @@ func TestPlanDirectBoxesAtTheCarrier(t *testing.T) {
 // A signature that carries the aggregate returns it unboxed; a body whose
 // signature cannot (a closure) boxes once on the way out.
 func TestPlanDirectReturnFollowsTheSignature(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Point = {
     pub x Int
@@ -147,6 +150,7 @@ func TestPlanDirectCorpus(t *testing.T) {
 // A function whose signature carries the aggregate agrees with its callers
 // on every parameter, or the two sides disagree about the ABI.
 func TestPlanDirectSignatureIsStable(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, mirfixture.DirectPointSrc+`
 fn area(p: Point) -> Int { p.x * p.y }
 `)
@@ -165,6 +169,7 @@ fn area(p: Point) -> Int { p.x * p.y }
 // A value a body only ever hands to reference slots gains nothing unboxed,
 // so the plan leaves it boxed instead of paying a box at every use.
 func TestPlanDirectDropsAnAggregateNothingReadsDirectly(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 fn count(n: usize) -> usize {
     let mut total: usize = 0
@@ -187,6 +192,7 @@ fn main() -> Void! {
 // A plain `self` is a value the callee may hold as a copy, so the signature
 // carries it; a `mut self` receiver is the caller's write-back cell.
 func TestPlanDirectCarriesAPlainReceiver(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Point = {
     pub x Int
@@ -215,6 +221,7 @@ fn main() -> Void! {
 }
 
 func TestPlanDirectBoxesAMutReceiver(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Point = {
     pub x Int
@@ -276,6 +283,7 @@ fn store(n: Int, mut xs: Array[Shape]) {
 `
 
 func TestPlanDirectBuildsAndMatchesAnAdtInPlace(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, directAdtSrc)
 	f := mirfixture.FuncNamed(t, p, "main.area")
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect) + mirfixture.CountOp(f, midir.OpUnboxDirect); n != 0 {
@@ -293,6 +301,7 @@ func TestPlanDirectBuildsAndMatchesAnAdtInPlace(t *testing.T) {
 }
 
 func TestPlanDirectBoxesAnAdtAtTheCarrier(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, directAdtSrc)
 	f := mirfixture.FuncNamed(t, p, "main.store")
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect); n != 1 {
@@ -324,6 +333,7 @@ fn sumAll(xs: &Array[Point]) -> Int {
 `
 
 func TestPlanDirectMatchesACarrierInPlace(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, carrierMatchSrc)
 	f := mirfixture.FuncNamed(t, p, "main.copyAll")
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect) + mirfixture.CountOp(f, midir.OpUnboxDirect); n != 0 {
@@ -372,6 +382,7 @@ func boxFlags(f *midir.Func) (fixed, fresh int) {
 }
 
 func TestPlanDirectMarksAFixedCrossing(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, fixedCrossSrc)
 	for _, name := range []string{"main.fixed", "main.nested"} {
 		if fixed, fresh := boxFlags(mirfixture.FuncNamed(t, p, name)); fixed != 1 || fresh != 0 {
@@ -405,6 +416,7 @@ fn marked(n: Int) -> Int {
 
 // sem must charge both crossings or the alloc-claim check rejects the plan.
 func TestPlanDirectChargesADefinedWrapAndAMutStore(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, definedOverRecordSrc)
 	for _, name := range []string{"main.marked", "main.bump"} {
 		if n := mirfixture.CountOp(mirfixture.FuncNamed(t, p, name), midir.OpBoxDirect); n != 1 {

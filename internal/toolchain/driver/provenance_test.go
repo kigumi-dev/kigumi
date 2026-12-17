@@ -41,6 +41,7 @@ func loadAnalysis(t *testing.T, main string) *driver.Analysis {
 }
 
 func TestAnalyzeProvenanceEmptyForPlainProgram(t *testing.T) {
+	t.Parallel()
 	a := loadAnalysis(t, "print \"hello\"\n")
 	if len(a.Provenance) != 0 {
 		t.Errorf("Provenance = %+v, want none", a.Provenance)
@@ -48,6 +49,7 @@ func TestAnalyzeProvenanceEmptyForPlainProgram(t *testing.T) {
 }
 
 func TestAnalyzeProvenanceRecordsDerivedEq(t *testing.T) {
+	t.Parallel()
 	a1 := loadAnalysis(t, derivableEqProgram)
 	if len(a1.Provenance) == 0 {
 		t.Fatal("expected derive provenance for a type using generated Eq")
@@ -76,6 +78,7 @@ func TestAnalyzeProvenanceRecordsDerivedEq(t *testing.T) {
 }
 
 func TestAnalyzeProvenanceRecordsSynthesizedType(t *testing.T) {
+	t.Parallel()
 	a := loadAnalysis(t, "let x: i64? = Some(5)\nprint \"${hash(&x)}\"\n")
 	var hash string
 	var found bool

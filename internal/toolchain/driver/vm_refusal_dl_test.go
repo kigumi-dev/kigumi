@@ -12,6 +12,7 @@ import (
 
 // TestVMRefusalHostDL checks host.dl() refuses as native-only.
 func TestVMRefusalHostDL(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"dlrefusal\"\n    kigumi: \"0.1\"\n}\n"), 0o644)

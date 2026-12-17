@@ -13,6 +13,7 @@ fn main() { print "${table[8]()} ${table[3]()}" }
 // A comptime block that reads a const generic parameter folds per
 // instantiation: each call's copy carries the value its argument fixed.
 func TestSpecializeFoldsConstComptimePerInstance(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specComptimeConstSrc)
 	if len(p.Diags) != 0 {
 		t.Fatalf("diagnostics: %+v", p.Diags)

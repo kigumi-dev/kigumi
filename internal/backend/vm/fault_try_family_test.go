@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"kigumi/internal/backend/vm"
@@ -14,7 +15,7 @@ import (
 )
 
 // A refused allocation inside a try* call returns Err, and the Err run frees everything the unfaulted run does: the same live-object count at exit.
-// Runs share the global live counters, so they go one after another.
+// Runs share the global live counters, so only the checking and planning go in parallel.
 func TestFaultInjectionTryFamilyLeavesNothingLive(t *testing.T) {
 	files, err := devfixture.Corpus("../../..", "oom")
 	if err != nil {
@@ -24,9 +25,11 @@ func TestFaultInjectionTryFamilyLeavesNothingLive(t *testing.T) {
 		t.Fatalf("found %d programs", len(files))
 	}
 	quiesce()
+	var tracked sync.Mutex
 	for _, path := range devfixture.ShardPaths(files) {
 		name := strings.TrimSuffix(filepath.Base(path), ".kg")
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			src, err := os.ReadFile(path)
 			if err != nil {
 				t.Fatal(err)
@@ -40,6 +43,8 @@ func TestFaultInjectionTryFamilyLeavesNothingLive(t *testing.T) {
 			if err := mirplan.Apply(prog, plans...); err != nil {
 				t.Fatal(err)
 			}
+			tracked.Lock()
+			defer tracked.Unlock()
 			run := func(failAt int64) (stdout string, live int64) {
 				var out, errOut bytes.Buffer
 				vm.TrackLive(true)

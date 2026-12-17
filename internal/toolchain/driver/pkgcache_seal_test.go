@@ -80,6 +80,7 @@ func TestPackageCacheTightensSharedDirectory(t *testing.T) {
 // TestPackageCacheWriteWalksNothingUnderLimit: a write keeps the store's size in its own account, so unrelated files in the cache
 // directory — someone else's junk, or a much older cache — cost nothing: the walk that knows their size only runs over the limit.
 func TestPackageCacheWriteWalksNothingUnderLimit(t *testing.T) {
+	t.Parallel()
 	// The walk counter is a package variable, so this test must not run beside another one using the cache.
 	dir := filepath.Join(t.TempDir(), "pkg")
 	shard := filepath.Join(dir, "pkg", "zz")

@@ -8,6 +8,7 @@ import (
 // A const generic parameter is a compile-time constant, so a comptime block
 // in the function's own body may read it.
 func TestComptimeReadsConstGenericParameter(t *testing.T) {
+	t.Parallel()
 	const src = `fn table[const N: usize]() -> usize {
     comptime { N * 2 }
 }
@@ -24,6 +25,7 @@ fn main() {
 // A block in a lambda is lowered as part of the closure, where the parameter
 // is captured as an ordinary runtime local again.
 func TestComptimeConstParameterInLambdaIsRuntime(t *testing.T) {
+	t.Parallel()
 	const src = `fn table[const N: usize]() -> usize {
     let f = () => comptime { N }
     f()

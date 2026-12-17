@@ -23,6 +23,7 @@ func simdClaims(prog *mir.Program) []mirverify.AllocClaim {
 }
 
 func TestCheckSimdShapesNamesTheSharedBody(t *testing.T) {
+	t.Parallel()
 	claims := simdClaims(mirfixture.Planned(t, simdSharedSrc))
 	if len(claims) != 1 {
 		t.Fatalf("claims = %+v, want one", claims)
@@ -41,6 +42,7 @@ func TestCheckSimdShapesNamesTheSharedBody(t *testing.T) {
 }
 
 func TestCheckSimdShapesAcceptsTheSpecializedProgram(t *testing.T) {
+	t.Parallel()
 	prog := mirbuild.Program(mirfixture.CheckSourceMir(t, simdSharedSrc))
 	passes := []mirplan.Transform{{Name: "plan-rc", Run: mirplan.RC}, {Name: "specialize", Run: mirplan.Specialize}, {Name: "plan-direct", Run: mirplan.PlanDirect}}
 	if err := mirplan.Apply(prog, passes...); err != nil {

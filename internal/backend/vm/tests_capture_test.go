@@ -15,6 +15,7 @@ import (
 // A test's writes to stdout and stderr are replayed in the order it made them, so a run that captures both keeps the
 // interleaving instead of collecting one stream after the other.
 func TestRunTestsReportingKeepsWriteOrderAcrossStreams(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `import test from std/test
 
 test "streams" {
@@ -35,6 +36,7 @@ test "streams" {
 // A timed-out test still reports what it wrote and the panic it raised before the interpreter was stopped: the timeout is
 // a verdict about the deadline, not permission to drop the diagnosis.
 func TestRunTestsReportingTimeoutReportsOutputAndPanic(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `import test from std/test
 import time from std/time
 
@@ -109,6 +111,7 @@ test "late writer" {
 
 // Every JSON event type carries a fixed key set: a zero counter or duration is written as 0 instead of being omitted.
 func TestRunTestsReportingJSONHasFixedKeysPerType(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `print "no tests here"
 `)
 	var out, errOut bytes.Buffer

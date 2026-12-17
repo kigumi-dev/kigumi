@@ -33,6 +33,7 @@ fn main() -> Void! {
 // `?` snapshot is a reference this frame does not own, so plan-rc must not
 // release it (a release the verifier reports as a droplent ICE).
 func TestPlanKeepsASnapshotOfABorrowedArgumentUnowned(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, droplentSnapshotSrc)
 	h := mirfixture.FuncNamed(t, p, "main.h")
 	if n := aliasReleases(h); n != 0 {
@@ -53,6 +54,7 @@ func TestPlanKeepsASnapshotOfABorrowedArgumentUnowned(t *testing.T) {
 // TestPlanReleasesNoMoveOfABorrowedTemp: a move out of a lent reference, or
 // out of a temporary only borrowing one, holds no count either.
 func TestPlanReleasesNoMoveOfABorrowedTemp(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	ref := p.R.Types.Ref(sem.TyI64, false)
@@ -72,6 +74,7 @@ func TestPlanReleasesNoMoveOfABorrowedTemp(t *testing.T) {
 // TestPlanReleasesNoLentUnbox: unboxing out of a borrowed reference is lent,
 // so the verifier treats its result as unowned and plan-rc must agree.
 func TestPlanReleasesNoLentUnbox(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	ref := p.R.Types.Ref(sem.TyI64, false)

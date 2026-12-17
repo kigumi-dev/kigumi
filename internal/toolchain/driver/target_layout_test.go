@@ -60,6 +60,7 @@ func TestTargetLayout(t *testing.T) {
 // emit calloc sized to the target's usize width, not a hardcoded i64,
 // since libc's calloc takes size_t = i32 on a 32 bit target.
 func TestTargetLayoutCValueCalloc(t *testing.T) {
+	t.Parallel()
 	if buildconfig.HostTarget().Layout().PtrBits != 64 {
 		t.Skip("host is not 64 bit")
 	}

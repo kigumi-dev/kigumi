@@ -31,27 +31,68 @@ func quiesce() {
 	}
 }
 
-// liveGate keeps comptime folding out of a tracking window: the fold takes the write side with counting paused, runs hold the read side.
+// Folds and runs each share the gate, but exclude each other while live counting is off for folds.
 type liveGate struct {
-	mu sync.RWMutex
-	on bool
+	mu    sync.Mutex
+	cond  *sync.Cond
+	on    bool
+	count [2]int
+	wait  [2]int
+	turn  int
+}
+
+const (
+	gateRun = iota
+	gateFold
+)
+
+func newLiveGate(on bool) *liveGate {
+	g := &liveGate{on: on}
+	g.cond = sync.NewCond(&g.mu)
+	return g
+}
+
+func (g *liveGate) enter(kind int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.wait[kind]++
+	for g.count[1-kind] > 0 || (g.wait[1-kind] > 0 && g.turn != kind) {
+		g.cond.Wait()
+	}
+	g.wait[kind]--
+	g.count[kind]++
+	if kind == gateFold && g.count[kind] == 1 {
+		vm.PauseLive(false)
+	}
+}
+
+func (g *liveGate) leave(kind int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.count[kind]--
+	if g.count[kind] > 0 {
+		return
+	}
+	if kind == gateFold {
+		vm.PauseLive(g.on)
+	}
+	g.turn = 1 - kind
+	g.cond.Broadcast()
 }
 
 func (g *liveGate) fold(prog *mir.Program) []vm.ComptimeError {
 	if g == nil || len(prog.Comptime) == 0 {
 		return vm.FoldComptime(prog)
 	}
-	g.mu.Lock()
-	defer g.mu.Unlock()
-	vm.PauseLive(false)
-	defer vm.PauseLive(g.on)
+	g.enter(gateFold)
+	defer g.leave(gateFold)
 	return vm.FoldComptime(prog)
 }
 
 func (g *liveGate) run(t *testing.T, prog *mir.Program) (string, int, error) {
 	if g != nil {
-		g.mu.RLock()
-		defer g.mu.RUnlock()
+		g.enter(gateRun)
+		defer g.leave(gateRun)
 	}
 	type outcome struct {
 		out  string
@@ -145,9 +186,31 @@ func runCorpusFixture(t *testing.T, path string, gate *liveGate, unsupported *at
 // the live counters.
 func TestRunCorpusOnVM(t *testing.T) {
 	zero, _ := corpusFixtures(t)
+	var fast []string
+	for _, path := range zero {
+		if !devfixture.IsSlow(path) {
+			fast = append(fast, path)
+		}
+	}
+	runLiveWindow(t, fast)
+}
+
+// Slow fixtures run separately so they cannot block folds in the main window.
+func TestRunCorpusOnVMSlow(t *testing.T) {
+	zero, _ := corpusFixtures(t)
+	var slow []string
+	for _, path := range zero {
+		if devfixture.IsSlow(path) {
+			slow = append(slow, path)
+		}
+	}
+	runLiveWindow(t, slow)
+}
+
+func runLiveWindow(t *testing.T, paths []string) {
 	var unsupported atomic.Int64
 	quiesce()
-	gate := &liveGate{on: true}
+	gate := newLiveGate(true)
 	vm.TrackLive(true)
 	t.Cleanup(func() {
 		quiesce()
@@ -164,7 +227,7 @@ func TestRunCorpusOnVM(t *testing.T) {
 			t.Errorf("%d releases reached an object that was already freed", freedUses)
 		}
 	})
-	for _, path := range zero {
+	for _, path := range paths {
 		t.Run(filepath.Base(path), func(t *testing.T) { runCorpusFixture(t, path, gate, &unsupported) })
 	}
 }

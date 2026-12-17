@@ -30,6 +30,7 @@ fn main() -> Void! {
 `
 
 func TestAdtPayloadSlotsAreSharedByPositionAndScalarsStayInRegisters(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, payloadSlotsProbe)
 	if !strings.Contains(ir, `%"kg.adt.main.Mixed" = type { i32, [3 x i64] }`) {
 		t.Errorf("slot 0 must fit the widest first payload (Point, 16 bytes) and slot 1 the widest second (Int), after the tag:\n%s", ir)

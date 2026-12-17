@@ -46,6 +46,7 @@ func withBox(t *testing.T, p *mir.Program, name string) {
 }
 
 func TestAllocClaimsReportABoxInAnInferredNoallocBody(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, inferredNoallocSrc)
 	if !p.R.Summary(mirfixture.FuncNamed(t, p, "main.peek").Ent).Noalloc {
 		t.Fatal("peek should be inferred noalloc")
@@ -62,6 +63,7 @@ func TestAllocClaimsReportABoxInAnInferredNoallocBody(t *testing.T) {
 
 // A payload-free variant's box is one immortal the runtime shares, so a closure returning it allocates nothing.
 func TestAllocClaimsAcceptAnImmortalVariantBox(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Kind = | A | B
 type Item = { pub kind Kind }
@@ -79,6 +81,7 @@ fn main() -> Void! {}
 
 // A box that does allocate is still reported; an instruction with no node of its own falls back to its owner's site.
 func TestAllocClaimsReportAnAllocatingBoxAtItsSite(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Val = | V(Int) | W
 
@@ -115,6 +118,7 @@ fn main() -> Void! {}
 }
 
 func TestAllocClaimsKeepTheDeclaredCode(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, inferredNoallocSrc)
 	withBox(t, p, "main.declared")
 	claims := mirverify.CheckAllocClaims(p)
@@ -124,6 +128,7 @@ func TestAllocClaimsKeepTheDeclaredCode(t *testing.T) {
 }
 
 func TestAllocClaimsAcceptABodyThatMayAllocate(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Point = {
     pub x Int

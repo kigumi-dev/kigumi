@@ -10,6 +10,7 @@ import (
 // An unlisted package reads as LayerFoundation, so neither `--sys none` nor a
 // layer ceiling would reject importing it.
 func TestStdLayerListsEveryPackage(t *testing.T) {
+	t.Parallel()
 	root := "../../../std"
 	seen := map[string]bool{}
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {

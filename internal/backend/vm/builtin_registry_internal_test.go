@@ -12,6 +12,7 @@ import (
 )
 
 func TestBuiltinCasesMatchTheRegistry(t *testing.T) {
+	t.Parallel()
 	file, err := parser.ParseFile(gotoken.NewFileSet(), "builtins.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)

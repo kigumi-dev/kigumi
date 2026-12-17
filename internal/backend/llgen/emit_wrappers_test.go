@@ -47,6 +47,7 @@ func defines(ir, sym string) bool {
 }
 
 func TestUnreferencedFunctionsHaveNoWrappers(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, wrapperSrc)
 	for _, fn := range []string{"main.plain", "main.Circle.area", "main.apply", "main.twice"} {
 		if !defines(ir, fn) {
@@ -64,6 +65,7 @@ func TestUnreferencedFunctionsHaveNoWrappers(t *testing.T) {
 }
 
 func TestReferencedWrappersAreDefined(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, wrapperSrc)
 	for _, sym := range []string{"main.twice$adapter", "main.Square.area$adapter", "main.Square.area$bind"} {
 		if !defines(ir, sym) {
@@ -73,6 +75,7 @@ func TestReferencedWrappersAreDefined(t *testing.T) {
 }
 
 func TestEveryWrapperReferenceIsDefined(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, wrapperSrc)
 	refs := 0
 	for _, kind := range []string{"$adapter", "$bind", "$methodvalue"} {

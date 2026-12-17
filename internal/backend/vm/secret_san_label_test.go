@@ -95,6 +95,7 @@ fn main() {
 // TestSecretSanLabelJoins pins the label model: a write joins into the content and never clears it, the shape
 // (a length, a variant tag) stays public unless a primitive decided it on a secret, and the shared unit stays unlabelled.
 func TestSecretSanLabelJoins(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanLabelSrc)
 	tests := []struct {
 		fn      string
@@ -113,6 +114,7 @@ func TestSecretSanLabelJoins(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.fn, func(t *testing.T) {
+			t.Parallel()
 			sh, err := vm.SecretSanRun(prog, vm.Options{}, tc.fn, []int64{40}, []bool{true}, nil, nil)
 			if err != nil {
 				t.Fatalf("SecretSanRun: %v", err)
@@ -126,6 +128,7 @@ func TestSecretSanLabelJoins(t *testing.T) {
 
 // TestSecretSanUnitStaysShared runs the classify form of the unit case: a later public branch must pass.
 func TestSecretSanUnitStaysShared(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `import secret from std/secret
 
 type P = {
@@ -155,6 +158,7 @@ fn main() {
 // TestSecretSanKeepsWrites checks that labelling a container read through a secret record does not copy it,
 // so the program prints the same with the checker on.
 func TestSecretSanKeepsWrites(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `import secret from std/secret
 
 type R = {
@@ -184,6 +188,7 @@ fn main() {
 
 // TestSecretSanStoreLaunders is the reported program: a store into a container must not clear its label.
 func TestSecretSanStoreLaunders(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `import secret from std/secret
 
 fn main() {

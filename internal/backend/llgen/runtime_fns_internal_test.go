@@ -62,6 +62,7 @@ func cTypeMatches(t Type, c string) bool {
 // TestRuntimeFnsMatchC cross-checks the runtimeFns table against the C
 // runtime it declares, wherever the family fragment defines it.
 func TestRuntimeFnsMatchC(t *testing.T) {
+	t.Parallel()
 	defs := parseCDefs(RuntimeSource())
 	if len(defs) < len(runtimeFns) {
 		t.Fatalf("only parsed %d C definitions for %d table entries; regex drifted from the runtime source", len(defs), len(runtimeFns))
@@ -90,6 +91,7 @@ func TestRuntimeFnsMatchC(t *testing.T) {
 // TestObjSlotMatchesC keeps the reserved immortal storage in step with the
 // bound rt.h asserts struct obj against.
 func TestObjSlotMatchesC(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("runtimegen/runtime/rt.h")
 	if err != nil {
 		t.Fatal(err)
@@ -115,6 +117,7 @@ func TestObjSlotMatchesC(t *testing.T) {
 // The literal slots kg_init_immortals fills name their object kind by
 // number, so the enum rt.h declares fixes these.
 func TestObjectKindsMatchC(t *testing.T) {
+	t.Parallel()
 	src, err := os.ReadFile("runtimegen/runtime/rt.h")
 	if err != nil {
 		t.Fatal(err)

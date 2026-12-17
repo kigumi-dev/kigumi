@@ -48,16 +48,19 @@ func requireReason(t *testing.T, out, capability, op string) {
 }
 
 func TestSidecarRecordsCapabilityReasonsForHostedBuild(t *testing.T) {
+	t.Parallel()
 	out := buildWithTarget(t, buildconfig.HostTarget(), hostArgsSrc, driver.BuildOptions{})
 	requireReason(t, out, "host.args", "HOST_ARGS")
 }
 
 func TestSidecarRecordsCapabilityReasonsForReproducibleBuild(t *testing.T) {
+	t.Parallel()
 	out := buildWithTarget(t, buildconfig.HostTarget(), hostArgsSrc, driver.BuildOptions{Reproducible: true, Env: os.Environ()})
 	requireReason(t, out, "host.args", "HOST_ARGS")
 }
 
 func TestSidecarRecordsCapabilityReasonsForBareArchive(t *testing.T) {
+	t.Parallel()
 	const src = "import ffi from std/ffi\nimport {Arena} from std/alloc\n\n" +
 		"let h = Arena.create().unwrap()\nallocator h.scope() {\n    let s = \"hi\"\n    let _ = ffi.CString.new(&s).unwrap()\n}\n"
 	out := buildWithTarget(t, mustTarget(t, "x86_64-freestanding", ""), src, driver.BuildOptions{})

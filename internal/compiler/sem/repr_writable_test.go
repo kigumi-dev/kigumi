@@ -45,6 +45,7 @@ let b = Box { v: 1 }
 `
 
 func TestWritableInsideLooksThroughWrappers(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, writableSrc)
 	for name, want := range map[string]bool{
 		"Named": true, "Frozen": true, "Shape": true, "Tree": true, "Grid": true,
@@ -77,6 +78,7 @@ func TestWritableInsideLooksThroughWrappers(t *testing.T) {
 }
 
 func TestWritableInsideRestsOnATypeParameter(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, writableSrc)
 	box := res.PackageMember(res.PackageByPath("main"), "Box")
 	param := res.Types.Param(res.TypeDecl(box).Params[0])

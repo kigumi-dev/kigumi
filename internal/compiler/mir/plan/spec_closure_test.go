@@ -51,6 +51,7 @@ func closureFuncs(p *mir.Program, prefix string) []*midir.Func {
 }
 
 func TestSpecializeCopiesAClosureBuiltInTheBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specClosureSrc)
 	body := mirfixture.FuncNamed(t, p, "main.hold[main.Point]")
 	clo := mirfixture.FuncNamed(t, p, "main.hold.closure1[main.Point]")
@@ -79,6 +80,7 @@ func TestSpecializeCopiesAClosureBuiltInTheBody(t *testing.T) {
 }
 
 func TestSpecializeKeepsTheSharedClosureBody(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specClosureSrc)
 	if shared := mirfixture.FuncNamed(t, p, "main.hold.closure1"); mirfixture.CountOp(shared, midir.OpBoxDirect) != 0 {
 		t.Errorf("the shared closure body changed:\n%s", p.Dump())
@@ -91,6 +93,7 @@ func TestSpecializeKeepsTheSharedClosureBody(t *testing.T) {
 }
 
 func TestSpecializeCopiesAClosureThatCapturesAClosure(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specClosureSrc)
 	first := mirfixture.FuncNamed(t, p, "main.twice.closure1[main.Point]")
 	second := mirfixture.FuncNamed(t, p, "main.twice.closure2[main.Point]")
@@ -105,6 +108,7 @@ func TestSpecializeCopiesAClosureThatCapturesAClosure(t *testing.T) {
 
 // Leaving as a plain fn value boxes the environment, so the instantiation would not pay.
 func TestSpecializeLeavesAnEscapingClosureShared(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, specClosureSrc)
 	for _, name := range instances(p) {
 		if strings.Contains(name, "later") {

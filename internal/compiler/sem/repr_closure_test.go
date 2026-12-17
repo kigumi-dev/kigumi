@@ -19,6 +19,7 @@ func mainClosures(res *sem.Result) []sem.TypeID {
 }
 
 func TestDirectClosureNeedsAnInlineEnvironment(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Point = { x: Int, y: Int }
 fn run(p: Point, s: String) -> Int {
@@ -50,6 +51,7 @@ fn run(p: Point, s: String) -> Int {
 }
 
 func TestDirectFixedArrayFollowsItsElement(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Point = { x: Int, y: Int }
 let a = [0; 4]
@@ -95,6 +97,7 @@ let a = [0; 4]
 }
 
 func TestRecursionThroughFixedArrayStaysBoxed(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Tree = Leaf(v: Int) | Node(kids: [Tree; 2])
 type Rose = { tag Int, kids [Rose; 2] }
@@ -107,6 +110,7 @@ type Rose = { tag Int, kids [Rose; 2] }
 }
 
 func TestDirectAggFollowsALateCellCapture(t *testing.T) {
+	t.Parallel()
 	res := checkRepr(t, `
 type Holder[F] = { f: F, tag: Int }
 fn id[T](x: T) -> T { x }

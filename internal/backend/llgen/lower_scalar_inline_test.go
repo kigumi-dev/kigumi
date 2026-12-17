@@ -47,6 +47,7 @@ fn main() -> Void! {}
 var runtimeCall = regexp.MustCompile(`call [^@]*@(rt_[a-z0-9_]+)\(`)
 
 func TestScalarArithmeticLowersToInlineIR(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, inlineScalarSrc)
 	for _, fn := range []string{"main.small", "main.word", "main.wide", "main.conv", "main.letter", "main.root", "main.big", "main.ubig"} {
 		body := fnBody(t, ir, fn)
@@ -75,6 +76,7 @@ func TestScalarArithmeticLowersToInlineIR(t *testing.T) {
 }
 
 func TestIntrinsicsAreDeclaredOnlyWhenCalled(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, "fn add(a: u16, b: u16) -> u16 {\n    a + b\n}\n\nfn main() -> Void! {}\n")
 	if !strings.Contains(ir, "declare { i16, i1 } @llvm.uadd.with.overflow.i16(i16, i16)") {
 		t.Error("the u16 add's intrinsic is not declared")

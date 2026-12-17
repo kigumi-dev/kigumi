@@ -179,6 +179,7 @@ func parseLLCall(line string) (string, string, []string, bool) {
 // A call site stating a type its callee does not take is how an i1 reaches
 // a runtime parameter the C side writes as `int`.
 func TestEmittedCallsMatchDeclarations(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{boolAggSrc, directAggSrc} {
 		ir := emitIR(t, src)
 		sigs := moduleSigs(ir)
@@ -218,6 +219,7 @@ func TestEmittedCallsMatchDeclarations(t *testing.T) {
 // Boxing a direct aggregate widens its Bool fields, the way the scalar
 // path does: rt_bool is written as taking an `int`.
 func TestDirectAggregateBoxWidensBool(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, boolAggSrc)
 	if strings.Contains(ir, "@rt_bool(i1 ") {
 		t.Error("a Bool reaches rt_bool as an i1")

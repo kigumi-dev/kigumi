@@ -101,10 +101,12 @@ func checkWideArgsMatchNarrow(t *testing.T, run func(string) string) {
 
 // A std function value called with more arguments than the stack buffer holds must give its argument region back when the primitive panics.
 func TestWideStdCallPanicFreesItsArgumentRegionNative(t *testing.T) {
+	t.Parallel()
 	checkWideArgsMatchNarrow(t, buildWideHarness(t, wideArgsHarness))
 }
 
 // A requirement slot called with more arguments than the stack buffer holds must give its argument region back when the callee panics.
 func TestWideSlotCallPanicFreesItsArgumentRegionNative(t *testing.T) {
+	t.Parallel()
 	checkWideArgsMatchNarrow(t, buildWideHarness(t, wideSlotHarness))
 }

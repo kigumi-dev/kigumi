@@ -42,6 +42,7 @@ fn main() { discard(Count { limit: 1 }) }
 // item; both drops must reach the effects pass, so a `pure fn` cannot run a
 // side-effecting destructor silently.
 func TestProtocolIteratorDropEffects(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, src, typ string
 	}{
@@ -49,6 +50,7 @@ func TestProtocolIteratorDropEffects(t *testing.T) {
 		{"wildcard item", iterWildcardDropSrc, "Res"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			res := checkBlocking(t, "", tc.src)
 			out := res.Render()
 			if !res.HasErrors() || !strings.Contains(out, "E906") || !strings.Contains(out, "dropping `"+tc.typ+"` is not `pure`") {

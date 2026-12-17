@@ -17,6 +17,7 @@ import (
 // align(N) annotations zig translate-c emits for them) and named
 // function-pointer parameters. The imported layouts match C's sizeof/alignof.
 func TestHeaderImportABIShapes(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}

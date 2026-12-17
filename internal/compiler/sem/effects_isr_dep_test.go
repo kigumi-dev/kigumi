@@ -42,6 +42,7 @@ func depRecord(handlers map[string][]string) sem.DepInterrupt {
 }
 
 func TestInterruptDependencyNarrowsItsHandler(t *testing.T) {
+	t.Parallel()
 	root := isr.Config{Root: []string{isrAck, isrNotify}}
 	if out := checkIsrDeps(t, root).Render(); strings.Contains(out, "E10") {
 		t.Fatalf("both handlers use the root common configuration:\n%s", out)
@@ -59,6 +60,7 @@ func TestInterruptDependencyNarrowsItsHandler(t *testing.T) {
 }
 
 func TestInterruptDependencyCannotWidenRoot(t *testing.T) {
+	t.Parallel()
 	root := isr.Config{Root: []string{isrNotify}}
 	out := checkIsrDeps(t, root, depRecord(map[string][]string{"deplib.uart": {isrAck}})).Render()
 	for _, want := range []string{"E1091", "the `Interrupt` record of dependency `deplib` for handler `deplib.uart` names `" + isrAck + "`, which is outside the root limit", "E1088", "handler `uart` reaches `" + isrAck + "`"} {
@@ -73,6 +75,7 @@ func TestInterruptDependencyCannotWidenRoot(t *testing.T) {
 }
 
 func TestInterruptDependencyRootRecordCannotLoosen(t *testing.T) {
+	t.Parallel()
 	root := isr.Config{Root: []string{isrAck, isrNotify}, Handlers: map[string][]string{"deplib.uart": {isrAck, isrNotify}}}
 	out := checkIsrDeps(t, root, depRecord(map[string][]string{"deplib.uart": {isrNotify}})).Render()
 	if !strings.Contains(out, "E1088") || !strings.Contains(out, "handler `uart` reaches `"+isrAck+"`") {
@@ -81,6 +84,7 @@ func TestInterruptDependencyRootRecordCannotLoosen(t *testing.T) {
 }
 
 func TestInterruptDependencyRecordShape(t *testing.T) {
+	t.Parallel()
 	root := isr.Config{Root: []string{isrAck, isrNotify}}
 	common := sem.DepInterrupt{Module: "deplib", Config: isr.Config{Root: []string{isrAck}}}
 	out := checkIsrDeps(t, root, common).Render()
@@ -98,6 +102,7 @@ func TestInterruptDependencyRecordShape(t *testing.T) {
 }
 
 func TestInterruptConfigWithoutMatchingHandler(t *testing.T) {
+	t.Parallel()
 	out := checkIsrWith(t, "", "", isrDeviceContracts, isr.Config{Root: []string{"mmio nope.op"}}).Render()
 	if !strings.Contains(out, "E1091") || !strings.Contains(out, "the root `Interrupt` record names `mmio nope.op`, which matches no reviewed contract") {
 		t.Fatalf("a root permission matching no contract must be reported even with no handler:\n%s", out)

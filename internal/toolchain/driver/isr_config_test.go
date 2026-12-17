@@ -86,6 +86,7 @@ func TestInterruptManifestConfig(t *testing.T) {
 }
 
 func TestInterruptManifestRecords(t *testing.T) {
+	t.Parallel()
 	cases := []struct{ text, want string }{
 		{"Interrupt { allow: \"sync q width=32\" }", "names its width= and impl="},
 		{"Interrupt { allow: \"inert\" }", "ordinary computation needs no permission"},

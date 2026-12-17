@@ -8,6 +8,7 @@ import (
 )
 
 func TestReleaseSocketClosesOnce(t *testing.T) {
+	t.Parallel()
 	fd, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_STREAM, 0)
 	if err != nil {
 		t.Skip(err)

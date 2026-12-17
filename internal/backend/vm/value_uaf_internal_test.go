@@ -22,6 +22,7 @@ func TestStaleReleaseOnTheUnwindPathIsCounted(t *testing.T) {
 }
 
 func TestWriteThroughAStalePointerIsSeenOnReuse(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	v := mkInt(100001, 0)
 	stale := v

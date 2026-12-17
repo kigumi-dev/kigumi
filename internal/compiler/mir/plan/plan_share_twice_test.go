@@ -62,6 +62,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanRCCopiesAReadSunkTwice(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, twiceSrc)
 	for name, want := range map[string]int{
 		"main.twice": 1, "main.apart": 0, "main.carried": 1, "main.rebound": 0,
@@ -73,6 +74,7 @@ func TestPlanRCCopiesAReadSunkTwice(t *testing.T) {
 }
 
 func TestPlanRCMovesAFieldStoredOver(t *testing.T) {
+	t.Parallel()
 	prog := rcPlanned(t, twiceSrc)
 	for name, want := range map[string]int{"main.swap": 0, "main.readBetween": 1} {
 		if got := ownCopies(mirfixture.FuncNamed(t, prog, name)); got != want {

@@ -57,6 +57,7 @@ export(interrupt) {
 `
 
 func TestInterruptPermissionPerHandler(t *testing.T) {
+	t.Parallel()
 	cfg := isr.Config{Root: []string{isrNotify}, Handlers: map[string][]string{"main.timer": nil}}
 	res := checkIsrWith(t, isrDeviceLib, isrTwoHandlers, isrDeviceContracts, cfg)
 	out := res.Render()
@@ -71,6 +72,7 @@ func TestInterruptPermissionPerHandler(t *testing.T) {
 }
 
 func TestInterruptPermissionKeepsFacts(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWith(t, isrDeviceLib, isrTwoHandlers, isrDeviceContracts, isr.Config{Root: []string{isrNotify}})
 	if res.HasErrors() {
 		t.Fatalf("both handlers inherit the permitted sync:\n%s", res.Render())
@@ -86,6 +88,7 @@ func TestInterruptPermissionKeepsFacts(t *testing.T) {
 }
 
 func TestInterruptPermissionRootLimit(t *testing.T) {
+	t.Parallel()
 	cfg := isr.Config{Handlers: map[string][]string{"main.uart": {isrNotify}, "main.gone": nil}}
 	out := checkIsrWith(t, isrDeviceLib, isrTwoHandlers, isrDeviceContracts, cfg).Render()
 	for _, want := range []string{"E1091", "the `Interrupt` record for handler `main.uart` names `" + isrNotify + "`, which is outside the root limit", "E1092", "names handler `main.gone`", "handler `uart` reaches `" + isrNotify + "`"} {
@@ -103,6 +106,7 @@ func TestInterruptPermissionRootLimit(t *testing.T) {
 }
 
 func TestInterruptPermissionNearMiss(t *testing.T) {
+	t.Parallel()
 	contracts := isrDeviceContracts
 	contracts.contracts = map[string]isr.Contract{"buflib.notify": {Kind: isr.Sync, ID: isrNotify}, "buflib.quiet": {Kind: isr.Inert}, "buflib.wide": {Kind: isr.Sync, ID: "sync queue.notify width=64 impl=cas"}}
 	cfg := isr.Config{Root: []string{"sync queue.notify width=64 impl=cas"}}
@@ -113,6 +117,7 @@ func TestInterruptPermissionNearMiss(t *testing.T) {
 }
 
 func TestInterruptPermissionDropMMIO(t *testing.T) {
+	t.Parallel()
 	const src = `
 import {port} from buflib
 
@@ -135,6 +140,7 @@ export(interrupt) {
 }
 
 func TestInterruptPermissionCallback(t *testing.T) {
+	t.Parallel()
 	const src = `
 import {notify} from buflib
 
@@ -155,6 +161,7 @@ export(interrupt) {
 }
 
 func TestInterruptWrappingAndCheckedOps(t *testing.T) {
+	t.Parallel()
 	ok := checkIsr(t, `
 export(interrupt) {
     pub fn tick() {

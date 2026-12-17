@@ -40,6 +40,7 @@ fn main() -> Void! {
 `
 
 func TestStaticScalarReadStaysUnboxed(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, staticScalarProbe)
 	body := bodyOf(t, ir, "define i64 @\"main.get\"(")
 	for _, bad := range []string{"@rt_int(", "@rt_box", "@rt_ptr("} {
@@ -50,6 +51,7 @@ func TestStaticScalarReadStaysUnboxed(t *testing.T) {
 }
 
 func TestVolatileScalarReadStaysUnboxed(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, volatileScalarProbe)
 	body := bodyOf(t, ir, "define i64 @\"main.read\"(")
 	if !strings.Contains(body, "load volatile i64") {
@@ -63,6 +65,7 @@ func TestVolatileScalarReadStaysUnboxed(t *testing.T) {
 }
 
 func TestInlineAsmRecordStaysDirect(t *testing.T) {
+	t.Parallel()
 	const src = `
 type Regs = {
     pub eax u32

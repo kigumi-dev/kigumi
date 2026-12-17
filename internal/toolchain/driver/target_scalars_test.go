@@ -53,6 +53,7 @@ func cScalarSource(l target.Layout) string {
 // compiler disagrees with fails to compile. A target this compiler cannot
 // cross-compile to is skipped by name.
 func TestTargetScalarModelMatchesCompiler(t *testing.T) {
+	t.Parallel()
 	cc := testCompiler().CCompiler()
 	if cc == nil {
 		t.Skip("needs a C compiler")
@@ -88,6 +89,7 @@ func TestTargetScalarModelMatchesCompiler(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			checkCScalarSource(t, cc, c.triple, cScalarSource(c.layout))
 		})
 	}

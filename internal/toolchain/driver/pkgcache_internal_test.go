@@ -15,6 +15,7 @@ import (
 )
 
 func TestPackageSCCsCollapseCyclesDependenciesFirst(t *testing.T) {
+	t.Parallel()
 	deps := map[string][]string{"a": {"b"}, "b": {"a"}, "c": {"a"}, "d": nil}
 	got := packageSCCs([]string{"c", "a", "d", "b"}, deps)
 	want := [][]string{{"a", "b"}, {"c"}, {"d"}}
@@ -29,6 +30,7 @@ func TestPackageSCCsCollapseCyclesDependenciesFirst(t *testing.T) {
 }
 
 func TestCacheEnvCoversTargetAndFeatureFlags(t *testing.T) {
+	t.Parallel()
 	base := func() *Module { return &Module{target: buildconfig.HostTarget()} }
 	want := base().cacheEnv()
 	if base().cacheEnv() != want {
@@ -57,6 +59,7 @@ func TestCacheEnvCoversTargetAndFeatureFlags(t *testing.T) {
 }
 
 func TestCacheEnvMovesWithCompilerAndRuntimeAbi(t *testing.T) {
+	t.Parallel()
 	m := &Module{target: buildconfig.HostTarget()}
 	base := m.cacheEnv()
 	defer func(c func() version.Provenance, a func() string, e func() (string, error)) {
@@ -126,6 +129,7 @@ func TestPackageCachePrunesOldestOnceOverLimit(t *testing.T) {
 }
 
 func TestPackageCacheKeepsStoreUnderLimit(t *testing.T) {
+	t.Parallel()
 	c := newPackageCache(t.TempDir())
 	c.limit = 6000
 	for i := range 200 {

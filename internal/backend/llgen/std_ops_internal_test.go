@@ -67,6 +67,7 @@ func exclusive(a, b []ppFrame) bool {
 // TestStdOpsMatchC checks the generated `enum std_op` carries the registry's
 // ids in order, and that rt_std_id has one case per live op (real, or a capability-guarded panic stub) across every runtime file, none per retired op.
 func TestStdOpsMatchC(t *testing.T) {
+	t.Parallel()
 	src := []byte(RuntimeSource())
 	block := enumBlockRe.FindSubmatch(src)
 	if block == nil {
@@ -153,6 +154,7 @@ func commentRuns(src string) []string {
 
 // TestRuntimeCapFileCommentRuns fails on a capability file's 3+-line comment run.
 func TestRuntimeCapFileCommentRuns(t *testing.T) {
+	t.Parallel()
 	for _, f := range RuntimeFiles("posix", "linux") {
 		if !strings.HasPrefix(f.Name, "rt_cap_") {
 			continue
@@ -164,6 +166,7 @@ func TestRuntimeCapFileCommentRuns(t *testing.T) {
 }
 
 func TestLlgenGoSourceCommentRuns(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"std_ops_internal_test.go", "runtime_embed.go"} {
 		src, err := os.ReadFile(name)
 		if err != nil {

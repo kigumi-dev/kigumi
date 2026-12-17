@@ -95,6 +95,7 @@ func planRC(t *testing.T, f *midir.Func, p *mir.Program) {
 // TestPlanRCAlias: copying a temporary (never a named local) is a pure
 // alias, no runtime call.
 func TestPlanRCAlias(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := rcLocals(sem.TyI64, 0, false, false)
 	f := mirfixture.Fn("alias", sem.TyI64, locals,
@@ -111,6 +112,7 @@ func TestPlanRCAlias(t *testing.T) {
 // TestPlanRCShareFlag: an OpCopy built with Share (a match arm's own
 // reference) always becomes an eager OpShare.
 func TestPlanRCShareFlag(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := rcLocals(sem.TyI64, 0, false, false)
 	f := mirfixture.Fn("shareflag", sem.TyI64, locals,
@@ -128,6 +130,7 @@ func TestPlanRCShareFlag(t *testing.T) {
 // TestPlanRCShareDefault: copying a named, move-only local into another
 // named local shares by retaining (not duplicating) it.
 func TestPlanRCShareDefault(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	res := mirfixture.Resource(p)
 	ent := p.R.Types.ErrorEnt()
@@ -145,6 +148,7 @@ func TestPlanRCShareDefault(t *testing.T) {
 // TestPlanRCBorrowNoShare: copying a value produced by a borrow is a pure
 // alias even though the borrow's own destination is named.
 func TestPlanRCBorrowNoShare(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	ref := p.R.Types.Ref(sem.TyI64, false)
@@ -161,6 +165,7 @@ func TestPlanRCBorrowNoShare(t *testing.T) {
 }
 
 func TestPlanRCArgShare(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	locals := rcLocals(sem.TyI64, ent, true, false, false)
@@ -189,6 +194,7 @@ func TestPlanRCArgShare(t *testing.T) {
 // TestPlanRCReturnShare: returning a named local the scope still owns
 // takes its own reference; returning a temporary does not.
 func TestPlanRCReturnShare(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	locals := rcLocals(sem.TyI64, ent, true)
@@ -215,6 +221,7 @@ func TestPlanRCReturnShare(t *testing.T) {
 
 // A chain of two OpAlias steps must still resolve to the named local, not just one.
 func TestPlanRCAliasChainReturnShare(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ent := p.R.Types.ErrorEnt()
 	ref := p.R.Types.Ref(sem.TyF64, false)
@@ -236,6 +243,7 @@ func TestPlanRCAliasChainReturnShare(t *testing.T) {
 }
 
 func TestPlanRCReleasesWhatASharedCopyAndAClosureLeave(t *testing.T) {
+	t.Parallel()
 	prog := mirbuild.Program(mirfixture.CheckSourceMir(t, `
 type Pt = {
     mut x Int

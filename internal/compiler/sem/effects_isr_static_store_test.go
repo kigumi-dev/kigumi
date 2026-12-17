@@ -10,6 +10,7 @@ import (
 // call the handler's own value drops are (E1087/E1080). The four store shapes
 // all reach the same drop: the whole static, a field, an element, a helper.
 func TestIsrStaticStoreReleasesOldValue(t *testing.T) {
+	t.Parallel()
 	for name, src := range map[string]string{
 		"whole_static": `static mut name: String = "x"
 
@@ -42,6 +43,7 @@ export(interrupt) {
 `,
 	} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			res := checkIsr(t, src)
 			out := res.Render()
 			if !res.HasErrors() || (!strings.Contains(out, "E1087") && !strings.Contains(out, "E1080")) {
@@ -57,6 +59,7 @@ export(interrupt) {
 // The same store outside a handler is ordinary code: the ISR rule is what
 // makes it illegal, not the store itself.
 func TestNonIsrStaticStoreIsAccepted(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `static mut name: String = "x"
 
 fn ren() {

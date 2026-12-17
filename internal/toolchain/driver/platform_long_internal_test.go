@@ -11,6 +11,7 @@ import (
 
 // The std file that defines c_long is picked by the same function every target goes through, and agrees with the C long the header importer assumes.
 func TestPlatformFileLongMatchesImporterLayout(t *testing.T) {
+	t.Parallel()
 	triples := []string{
 		"x86_64-linux-musl", "x86_64-linux-gnu", "aarch64-linux-musl", "riscv64-linux-musl", "x86-linux-musl", "arm-linux-musl",
 		"x86_64-macos", "aarch64-macos", "x86_64-freebsd", "x86_64-netbsd", "x86_64-openbsd",
@@ -45,6 +46,7 @@ func oracleCharUnsigned(os, arch string) bool {
 
 // The c_char alias a target gets, the C model's plain char and the header importer's c_char each agree with the ABI documents, so a wrong entry in any one of them fails.
 func TestPlatformFileCharMatchesImporterLayout(t *testing.T) {
+	t.Parallel()
 	for os := range platform.OS {
 		for arch := range platform.Arch {
 			want := oracleCharUnsigned(os, arch)

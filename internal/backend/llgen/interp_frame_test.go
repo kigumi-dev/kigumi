@@ -27,6 +27,7 @@ fn main() -> Void! {}
 
 // A payload read is raw, so interpolation formats it from a frame immortal instead of boxing it.
 func TestInterpolationFormatsARawScalarFromTheFrame(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, interpFrameSrc)
 	for _, name := range []string{"show", "fshow"} {
 		body := bodyOf(t, ir, `define ptr @"main.`+name+`"(`)

@@ -46,6 +46,7 @@ fn main() -> Void! {}
 `
 
 func TestPrimitiveResultsComeBackWithoutABox(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, primSrc)
 	cases := []struct{ fn, call string }{
 		{"main.narrow", "icmp ule i64"},
@@ -72,6 +73,7 @@ func TestPrimitiveResultsComeBackWithoutABox(t *testing.T) {
 }
 
 func TestPrimitiveWithAnyOtherResultKeepsTheBoxedCall(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn names(xs: &Array[String], i: usize) -> String? {
     xs.get(i)
@@ -87,6 +89,7 @@ fn main() -> Void! {}
 
 // Every Map lookup reads the hash seed, so the read must not box the random u64.
 func TestMapSeedComesBackWithoutABox(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 import map from std/map
 

@@ -135,6 +135,7 @@ func cloneSet(s map[midir.LocalID]bool) map[midir.LocalID]bool {
 }
 
 func TestPlanReleasesEveryPathExactlyOnce(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, liveJoinSrc)
 	for _, name := range []string{"main.shape", "main.pick", "main.firstLarge"} {
 		f := mirfixture.FuncNamed(t, p, name)

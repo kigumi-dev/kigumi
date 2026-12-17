@@ -56,6 +56,7 @@ func findFn2(r *sem.Result, name string) sem.EntityID {
 }
 
 func TestCallbackPrimitivesComposeCallbackFacts(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, callbackWrapperSrc)
 	clean := []string{"boxPure", "boxMutPure"}
 	for _, name := range clean {
@@ -90,6 +91,7 @@ func TestCallbackPrimitivesComposeCallbackFacts(t *testing.T) {
 }
 
 func TestCallbackPrimitiveOwnPanic(t *testing.T) {
+	t.Parallel()
 	r := checkOp(t, callbackWrapperSrc)
 	for _, name := range []string{"sharedPure", "sharedMutPure", "tablePure"} {
 		if !opFact(r, name, sem.FactPanic) {
@@ -104,6 +106,7 @@ func TestCallbackPrimitiveOwnPanic(t *testing.T) {
 }
 
 func TestInterruptHandlerSharedWithBlockingCallback(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, `
 import {Shared} from std/alloc
 import fs from std/fs

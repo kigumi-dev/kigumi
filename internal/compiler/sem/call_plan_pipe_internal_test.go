@@ -8,6 +8,7 @@ import (
 )
 
 func TestPipedFirstKeepsTheSlot(t *testing.T) {
+	t.Parallel()
 	plan := newCallPlan([]syntax.NodeID{10, 20, 30}, []int{0, 1, 2})
 	got := plan.pipedFirst(20)
 	if want := []syntax.NodeID{20, 10, 30}; !slices.Equal(got.Eval, want) {

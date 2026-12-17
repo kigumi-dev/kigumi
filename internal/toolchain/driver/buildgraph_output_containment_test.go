@@ -76,6 +76,7 @@ func TestBuildToolOutputDirectory(t *testing.T) {
 // build.kg from a fetched dependency should not produce a graph that only
 // breaks once someone runs it on Windows.
 func TestBuildOutputReservedDeviceName(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc4\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	for _, name := range []string{"nul", "NUL", "Con.txt", "com1", "lpt9"} {
@@ -111,6 +112,7 @@ func TestBuildOutputReservedDeviceName(t *testing.T) {
 // function of the graph, so a slot a previous run (or a user) left
 // chmod'd must not survive into the freshly generated content.
 func TestBuildGraphGeneratedOutputIgnoresStaleMode(t *testing.T) {
+	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc5\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +

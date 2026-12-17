@@ -9,6 +9,7 @@ import (
 )
 
 func TestCallableReferenceQualifierSubstitution(t *testing.T) {
+	t.Parallel()
 	fx := fixture{sections: []section{{name: "src", body: `pub fn qualified['a, 'b](x: &'a String, y: &'b String) {}`}}}
 	r := sem.CheckWith(buildModule(t, fx), schema.GenerateDerive)
 	if r.HasErrors() {

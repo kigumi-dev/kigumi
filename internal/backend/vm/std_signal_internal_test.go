@@ -13,6 +13,7 @@ import (
 // the last drop stops it, so an inner scope ending never un-watches an outer
 // one, exactly as rt_signal_hosted.c refcounts the installed disposition.
 func TestSignalWatchDepthSurvivesInnerDrop(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared(), opts: Options{}}
 	outer := m.signalChan("WindowChange")
 	inner := m.signalChan("WindowChange")

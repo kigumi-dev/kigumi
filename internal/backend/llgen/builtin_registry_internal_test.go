@@ -11,6 +11,7 @@ import (
 var builtinCompare = regexp.MustCompile(`!strcmp\(name, "([^"]+)"\)`)
 
 func TestRuntimeBuiltinsMatchTheRegistry(t *testing.T) {
+	t.Parallel()
 	src := RuntimeSource()
 	start := regexp.MustCompile(`val rt_builtin\(`).FindStringIndex(src)
 	if start == nil {

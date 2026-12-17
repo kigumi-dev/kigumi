@@ -23,6 +23,7 @@ fn main() -> Void! {}
 `
 
 func TestCountedFixedArrayKeepsItsReferencesInline(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, countedFixedSrc)
 	if !strings.Contains(ir, `%"kg.arr.std/prelude.FixedArray[String,3]" = type { [3 x i64] }`) {
 		t.Fatalf("[String; 3] is not an inline array of references:\n%s", ir)
@@ -41,6 +42,7 @@ func TestCountedFixedArrayKeepsItsReferencesInline(t *testing.T) {
 }
 
 func TestLargeFrameProbesTheStack(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, countedFixedSrc)
 	if !strings.Contains(ir, `define i64 @"main.big"() "probe-stack"="inline-asm" {`) {
 		t.Errorf("a function with a 32 KiB local must probe its frame")

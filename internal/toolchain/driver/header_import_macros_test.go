@@ -13,6 +13,7 @@ import (
 
 // INT16_MIN is -32768, not -32767; macros that cannot be computed are skipped under E994.
 func TestHeaderImportMacroValues(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}

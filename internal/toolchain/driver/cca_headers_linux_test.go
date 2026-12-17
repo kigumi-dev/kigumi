@@ -11,12 +11,14 @@ import (
 )
 
 func TestCoseHeaderValidation32(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	for _, target := range []struct{ triple, arch, qemu string }{
 		{"x86-linux", "386", "qemu-i386"},
 		{"arm-linux", "arm", "qemu-arm"},
 	} {
 		t.Run(target.triple, func(t *testing.T) {
+			t.Parallel()
 			runner := target32Runner(t, target.arch, target.qemu)
 			root, want := coseHeaderProgram(t)
 			config, err := buildconfig.ParseTarget(testCompiler(), target.triple, "")

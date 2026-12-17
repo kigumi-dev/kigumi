@@ -10,6 +10,7 @@ import (
 
 // A changed interrupt permission must re-key both the package cache and the analysis memo, so the handler is re-checked.
 func TestInterruptConfigEntersKeys(t *testing.T) {
+	t.Parallel()
 	m := &Module{target: buildconfig.HostTarget()}
 	mod := &sem.Module{}
 	env, analysis := m.cacheEnv(), analysisKey(m, mod)
@@ -27,6 +28,7 @@ func TestInterruptConfigEntersKeys(t *testing.T) {
 }
 
 func TestDependencyInterruptEntersKeys(t *testing.T) {
+	t.Parallel()
 	m := &Module{target: buildconfig.HostTarget()}
 	mod := &sem.Module{}
 	env, analysis := m.cacheEnv(), analysisKey(m, mod)

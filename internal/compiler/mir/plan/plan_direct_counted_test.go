@@ -37,6 +37,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectKeepsCountedResultsInline(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, countedSrc)
 	for _, name := range []string{"main.grab", "main.take", "main.half", "main.quarter", "std/alloc.Box.new"} {
 		f := mirfixture.FuncNamed(t, p, name)
@@ -77,6 +78,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectBoxesCountedValuesInAsyncFrames(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, countedAsyncSrc)
 	f := mirfixture.FuncNamed(t, p, "main.later")
 	for i := range f.Locals {
@@ -103,6 +105,7 @@ fn main() {
 `
 
 func TestPlanDirectMovesCountedClosureParamsOut(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, countedClosureSrc)
 	for _, name := range []string{"main.main.closure1", "main.main.closure2"} {
 		if n := mirfixture.CountOp(mirfixture.FuncNamed(t, p, name), midir.OpUnboxDirect); n != 1 {

@@ -62,6 +62,7 @@ fn main() -> Void! {
 // words) or under the Microsoft x64 convention (8-byte aggregates) it
 // travels by pointer.
 func TestDirectAggregateLimitFollowsTarget(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		name    string
 		layout  target.Layout
@@ -75,6 +76,7 @@ func TestDirectAggregateLimitFollowsTarget(t *testing.T) {
 		{"x86_64-windows", target.ForArch("windows", "amd64"), false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			prog := plannedProgramFor(t, c.layout, aggLimitSrc)
 			ir := llgen.EmitWith(prog, llgen.EmitOptions{Layout: c.layout})
 			body := bodyOf(t, ir, `@"main.take"(`)

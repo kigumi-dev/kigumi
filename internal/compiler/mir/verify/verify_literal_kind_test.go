@@ -10,6 +10,7 @@ import (
 )
 
 func TestVerifyConstantKindFitsType(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, `fn one() -> Int { 1 }`)
 	f := mirfixture.FuncNamed(t, p, "main.one")
 	nth(t, f, midir.OpConst, 0).Lit.Kind = sem.LitBytes

@@ -8,6 +8,7 @@ import (
 // CAND-12: code a constant condition proves unreachable never runs, so its
 // constant folding must stay lazy instead of rejecting e.g. division by zero.
 func TestDeadBranchSkipsConstantFoldFailures(t *testing.T) {
+	t.Parallel()
 	accept := map[string]string{
 		"and-rhs":         `fn main() -> Void { let a = false && (1/0 == 0) }`,
 		"or-rhs":          `fn main() -> Void { let a = true || (1/0 == 0) }`,
@@ -31,6 +32,7 @@ func TestDeadBranchSkipsConstantFoldFailures(t *testing.T) {
 // A context that demands a compile-time value still evaluates it: reachable
 // code, a const item, and an explicit comptime block.
 func TestReachableConstantDivisionStillRejected(t *testing.T) {
+	t.Parallel()
 	reject := map[string]string{
 		"plain":            `fn main() -> Void { let a = 1/0 }`,
 		"annotated":        `fn main() -> Void { let a: Int = 1/0 }`,
@@ -50,6 +52,7 @@ func TestReachableConstantDivisionStillRejected(t *testing.T) {
 
 // Laziness covers evaluation only: a dead branch is still type-checked.
 func TestDeadBranchStillTypeChecks(t *testing.T) {
+	t.Parallel()
 	src := `fn main() -> Void { if false { let b = 1 + true } }`
 	if out := checkBlocking(t, "", src).Render(); !strings.Contains(out, "E400") {
 		t.Errorf("dead branch must still be typed, got:\n%s", out)

@@ -14,6 +14,7 @@ import (
 // looks like the consumer's cmd/: it stays a library package, and a top-level
 // statement there is still E915.
 func TestDependencyPackageUnderConsumerCmdIsNotAnEntry(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name, body string) {
 		if err := os.MkdirAll(filepath.Join(root, dir), 0o755); err != nil {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestCountlessRefsFollowWhereTheReferenceWasMade(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(sem.TyI64, false)
 	locals := []midir.Local{

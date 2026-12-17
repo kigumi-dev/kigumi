@@ -10,6 +10,7 @@ import (
 // A duplicate code number would make `--explain` and the docs ambiguous,
 // so every defineCode number must be unique.
 func TestCodeNumbersUnique(t *testing.T) {
+	t.Parallel()
 	re := regexp.MustCompile(`defineCode\("(E\d+)", "([a-z0-9-]+)"`)
 	seen := map[string]string{}
 	files, _ := filepath.Glob("*.go")
@@ -28,6 +29,7 @@ func TestCodeNumbersUnique(t *testing.T) {
 }
 
 func TestCodesListErrorsFirstByNumber(t *testing.T) {
+	t.Parallel()
 	list := Codes()
 	if len(list) != len(codes) {
 		t.Fatalf("Codes lists %d of %d codes", len(list), len(codes))

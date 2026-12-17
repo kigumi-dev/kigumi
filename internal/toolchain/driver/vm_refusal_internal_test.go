@@ -6,6 +6,7 @@ import (
 )
 
 func TestNativeOnlyRefusal(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		why        string
 		nativeOnly bool
@@ -27,6 +28,7 @@ func TestNativeOnlyRefusal(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.why, func(t *testing.T) {
+			t.Parallel()
 			if got := nativeOnlyRefusal(c.why); got != c.nativeOnly {
 				t.Errorf("nativeOnlyRefusal(%q) = %v, want %v", c.why, got, c.nativeOnly)
 			}

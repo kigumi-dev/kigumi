@@ -7,6 +7,7 @@ func queued(e *executor) int { return len(e.pool.q) + len(e.lane[0].q) }
 // A producer wakes without knowing the task's state; several wakes before
 // the task runs again must mean one more poll, not several.
 func TestWakeCoalesces(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	ex := m.newExecutor(0)
 	w := &task{ex: ex, state: taskSuspended}
@@ -36,6 +37,7 @@ func TestWakeCoalesces(t *testing.T) {
 }
 
 func TestCancelIsStickyAndReachesChildren(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	ex := m.newExecutor(0)
 	parent := &task{ex: ex, state: taskSuspended}
@@ -59,6 +61,7 @@ func TestCancelIsStickyAndReachesChildren(t *testing.T) {
 // A pool keeps a pinned task on the lane that created it: the pool-wide
 // queue a worker steals from must never hold one.
 func TestPinnedTaskStaysOnItsLane(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	ex := m.newExecutor(2)
 	bound := &task{ex: ex, lane: 2, state: taskSuspended}

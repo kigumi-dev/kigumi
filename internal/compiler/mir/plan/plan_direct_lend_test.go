@@ -48,6 +48,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectLendsAReadOnlyReferenceByValue(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, lendSrc)
 	for _, name := range []string{"main.peek", "main.forward", "main.weigh"} {
 		f := mirfixture.FuncNamed(t, p, name)

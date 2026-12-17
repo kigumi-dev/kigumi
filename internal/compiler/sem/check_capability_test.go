@@ -13,6 +13,7 @@ import (
 
 // This package cannot import MIR to build a CapabilityUse, so the test builds one directly.
 func TestCheckCapabilityProvisionReportsE1370(t *testing.T) {
+	t.Parallel()
 	main := &sem.Package{Path: "main"}
 	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte("let n = 1\n")))
 	main.Files = []*syntax.Tree{main.Entry}

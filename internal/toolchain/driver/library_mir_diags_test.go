@@ -12,6 +12,7 @@ import (
 
 // A library has no entry to reach its functions from, yet `kigumi check` still lowers every body of it and reports their MIR-level diagnostics.
 func TestLibraryCheckKeepsMIRDiagnostics(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		fixture, allocator, test string
 		codes                    []string
@@ -23,6 +24,7 @@ func TestLibraryCheckKeepsMIRDiagnostics(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.fixture, func(t *testing.T) {
+			t.Parallel()
 			lib := libraryOf(t, fixturePath(t, "sem/"+c.fixture))
 			check := func(lowerAll bool) string {
 				root := t.TempDir()

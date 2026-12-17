@@ -4,6 +4,7 @@ import "testing"
 
 // mirrors internal/toolchain/driver's E994 template (HeaderImportSkipped) rather than a hand-duplicated string.
 func TestFillTemplate(t *testing.T) {
+	t.Parallel()
 	got := FillTemplate("importing `{path}` skipped {n} declaration{s}: {list}", "h.h", 3, Plural(3), "a; b; c")
 	want := "importing `h.h` skipped 3 declaration" + "s" + ": a; b; c"
 	if got != want {
@@ -20,6 +21,7 @@ func TestFillTemplate(t *testing.T) {
 // E1430 and E1432's call site in derive_gen.go always passes (Name, iface, detail);
 // each template's placeholders must appear in that same order.
 func TestDeriveGeneratorCodeTemplateArgOrder(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name string
 		want string

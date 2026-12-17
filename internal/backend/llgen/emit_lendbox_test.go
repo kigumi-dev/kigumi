@@ -6,6 +6,7 @@ import (
 )
 
 func TestBorrowedExistentialLendsWithoutAllocatingOrRetaining(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 interface Counter {
     fn bump(mut self, by: Int)
@@ -67,6 +68,7 @@ fn main() -> Void! {
 }
 
 func TestAsyncBodyBuildsItsViewInTheFutureFrame(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 import task from std/task
 

@@ -3,6 +3,7 @@ package driver
 import "testing"
 
 func TestDeclChunkAtFollowsJoinedLines(t *testing.T) {
+	t.Parallel()
 	chunks := []replDeclChunk{
 		{src: "fn a() {\n}\n", origin: "prelude"},
 		{src: "fn b() {}", origin: "cell 1"},

@@ -78,6 +78,7 @@ func TestCLayoutFollowsTargetAlignment(t *testing.T) {
 // The datalayout table agrees with the C compiler on PATH for each triple it can target; a triple it
 // rejects is skipped by name.
 func TestTargetDataLayoutMatchesCompiler(t *testing.T) {
+	t.Parallel()
 	cc := testCompiler().CCompiler()
 	if cc == nil {
 		t.Skip("needs a C compiler")
@@ -88,6 +89,7 @@ func TestTargetDataLayoutMatchesCompiler(t *testing.T) {
 	os.WriteFile(src, []byte("int x;\n"), 0o644)
 	for _, triple := range triples {
 		t.Run(triple, func(t *testing.T) {
+			t.Parallel()
 			parsed, err := buildconfig.ParseTarget(testCompiler(), triple, "")
 			if err != nil {
 				t.Fatal(err)

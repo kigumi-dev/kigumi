@@ -17,6 +17,7 @@ func sharedAliasSource(depth int) string {
 // TestSharedTypeDAGFiniteSizeWalkStaysLinear pins the finite-size check to one visit per type node. Walking every
 // path of the shared DAG instead costs 2^depth visits: depth 24 takes minutes and allocates gigabytes.
 func TestSharedTypeDAGFiniteSizeWalkStaysLinear(t *testing.T) {
+	t.Parallel()
 	steps := map[int]int{}
 	for _, depth := range []int{12, 24} {
 		r := sem.CheckWith(buildModule(t, fixture{sections: []section{{name: "src", body: sharedAliasSource(depth)}}}), schema.GenerateDerive)
@@ -49,6 +50,7 @@ func nestedPairDiagnostic(t *testing.T, depth int) string {
 // TestDeepTypeDiagnosticIsClipped pins one E400 naming a shared nested type to a bounded spelling. Expanding the
 // DAG per path instead prints 2^depth paths: depth 20 writes 7 MB of stderr for a 227-byte source.
 func TestDeepTypeDiagnosticIsClipped(t *testing.T) {
+	t.Parallel()
 	const budget = 8 << 10
 	shallow := nestedPairDiagnostic(t, 10)
 	deep := nestedPairDiagnostic(t, 20)

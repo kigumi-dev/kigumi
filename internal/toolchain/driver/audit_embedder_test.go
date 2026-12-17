@@ -48,6 +48,7 @@ func TestAuditAcceptsEmbedderSymbols(t *testing.T) {
 }
 
 func TestEmbedderRecordParses(t *testing.T) {
+	t.Parallel()
 	parse := func(src string) (module.ModFile, []diag.Diagnostic) {
 		return module.ParseModFile(token.NewFile("mod.kg", []byte("Module { name: \"a\", kigumi: \"0.1\" }\n"+src)))
 	}

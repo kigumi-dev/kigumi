@@ -27,6 +27,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectKeepsAMutatedUnwrappedPayloadUnboxed(t *testing.T) {
+	t.Parallel()
 	p := specialized(t, unwrapSrc)
 	if n := mirfixture.CountOp(mirfixture.FuncNamed(t, p, "main.fresh"), midir.OpBoxDirect); n != 0 {
 		t.Errorf("unwrapping a call's Result into a mutable local boxes %d times:\n%s", n, p.Dump())

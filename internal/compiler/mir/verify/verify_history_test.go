@@ -17,6 +17,7 @@ print "${pick(Some(2))}"
 `
 
 func TestUnchangedBodyKeepsItsVerifiedFlow(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, weakDefsSource)
 	f := mirfixture.FuncNamed(t, p, "main.pick")
 	var s mirverify.Session
@@ -46,6 +47,7 @@ func TestUnchangedBodyKeepsItsVerifiedFlow(t *testing.T) {
 }
 
 func TestDroppedFuncLeavesTheHistory(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, weakDefsSource)
 	var s mirverify.Session
 	if err := s.Run(p); err != nil {

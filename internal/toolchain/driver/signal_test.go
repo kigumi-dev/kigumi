@@ -181,6 +181,7 @@ test "no signal handler was installed" {
 // runner's own Ctrl-C handling for the rest of the invocation.
 // Signals.watch must refuse instead of installing anything.
 func TestSignalDeniedUnderKigumiTest(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
@@ -192,6 +193,7 @@ func TestSignalDeniedUnderKigumiTest(t *testing.T) {
 	}
 
 	t.Run("vm", func(t *testing.T) {
+		t.Parallel()
 		var out, errOut bytes.Buffer
 		code, err := driver.RunTestsWith(m, driver.RunOptions{}, &out, &errOut)
 		if err != nil {

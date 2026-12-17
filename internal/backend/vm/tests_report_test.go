@@ -46,6 +46,7 @@ func buildTestsProgram(t *testing.T) *mir.Program {
 }
 
 func TestRunTestsReportingList(t *testing.T) {
+	t.Parallel()
 	prog := buildTestsProgram(t)
 	var out, errOut bytes.Buffer
 	failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{Module: "app", List: true}, &out, &errOut)
@@ -60,6 +61,7 @@ func TestRunTestsReportingList(t *testing.T) {
 }
 
 func TestRunTestsReportingFilter(t *testing.T) {
+	t.Parallel()
 	prog := buildTestsProgram(t)
 	var out, errOut bytes.Buffer
 	failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{Module: "app", Filter: "first"}, &out, &errOut)
@@ -78,6 +80,7 @@ func TestRunTestsReportingFilter(t *testing.T) {
 }
 
 func TestRunTestsReportingJSON(t *testing.T) {
+	t.Parallel()
 	prog := buildTestsProgram(t)
 	var out, errOut bytes.Buffer
 	failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{JSON: true}, &out, &errOut)
@@ -114,6 +117,7 @@ func TestRunTestsReportingJSON(t *testing.T) {
 
 // TestRunTestsReportingPanicCarriesSite checks a panicking test's testFail event names the panic's own file:line, not just the test declaration's.
 func TestRunTestsReportingPanicCarriesSite(t *testing.T) {
+	t.Parallel()
 	src := `import test from std/test
 
 test "divides by zero" {
@@ -160,6 +164,7 @@ test "divides by zero" {
 
 // TestRunTestsReportingTimeoutDoesNotRaceNextTest guards against the abandoned timed-out goroutine racing the next test on the shared out/errOut writers.
 func TestRunTestsReportingTimeoutDoesNotRaceNextTest(t *testing.T) {
+	t.Parallel()
 	src := `import test from std/test
 
 test "spins and prints" {
@@ -186,6 +191,7 @@ test "quick" {
 }
 
 func TestRunTestsReportingPerTestTimeout(t *testing.T) {
+	t.Parallel()
 	src := `import test from std/test
 
 test "spins forever" {
@@ -210,6 +216,7 @@ test "spins forever" {
 }
 
 func TestRunTestsReportingStdPanicReportsTheCallingLine(t *testing.T) {
+	t.Parallel()
 	src := `import test from std/test
 
 test "asserts" {

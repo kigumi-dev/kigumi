@@ -14,6 +14,7 @@ import (
 // must round-trip through the same small C slot its layout allocates; the
 // old `ptr` path truncated the flag to an empty String (ARG3-1).
 func TestAotCValueDefinedScalarRoundTrip(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -53,6 +54,7 @@ fn main() {
 // TestAotExportWideStaticKeepsFullValue: a u128/i128 export(C) initializer
 // beyond 64 bits must reach the native global intact (ARG3-5).
 func TestAotExportWideStaticKeepsFullValue(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

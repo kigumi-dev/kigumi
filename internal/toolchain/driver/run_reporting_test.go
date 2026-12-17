@@ -35,6 +35,7 @@ test "bad one" {
 }
 
 func TestRunTestsReportingWithList(t *testing.T) {
+	t.Parallel()
 	m := loadReportingFixture(t)
 	var out, errOut bytes.Buffer
 	code, err := driver.RunTestsReportingWith(m, driver.TestRunOptions{List: true}, &out, &errOut)
@@ -47,6 +48,7 @@ func TestRunTestsReportingWithList(t *testing.T) {
 }
 
 func TestRunTestsReportingWithFilterAndFailure(t *testing.T) {
+	t.Parallel()
 	m := loadReportingFixture(t)
 	var out, errOut bytes.Buffer
 	code, err := driver.RunTestsReportingWith(m, driver.TestRunOptions{Filter: "bad"}, &out, &errOut)
@@ -62,6 +64,7 @@ func TestRunTestsReportingWithFilterAndFailure(t *testing.T) {
 }
 
 func TestRunTestsReportingWithSuiteTimeoutSkipsRest(t *testing.T) {
+	t.Parallel()
 	m := loadReportingFixture(t)
 	var out, errOut bytes.Buffer
 	code, err := driver.RunTestsReportingWith(m, driver.TestRunOptions{SuiteTimeout: time.Nanosecond}, &out, &errOut)

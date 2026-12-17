@@ -32,6 +32,7 @@ fn main() -> Void! {
 
 // A try form writes its Result in the frame: the op hands the payload back bare and nothing wraps it in Ok.
 func TestCountedResultBuildsInline(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, countedIRSrc)
 	box := bodyOf(t, ir, `define ptr @"std/alloc.Box.new`)
 	if !strings.Contains(box, "@rt_d_try(") || strings.Contains(box, "@rt_std_id(") {

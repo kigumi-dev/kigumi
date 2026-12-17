@@ -11,6 +11,7 @@ import (
 // A literal's value is fixed before the program starts, so building one
 // must not reach the allocator, in an ISR handler or anywhere else.
 func TestLiteralsBuildWithoutAllocating(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn takes(s: String, n: Int, c: Char, f: Float) -> usize { s.len() }
 
@@ -43,6 +44,7 @@ fn main() -> Void! {}
 
 // A literal reaching a parameter the callee keeps boxed is the immortal, not a fresh box.
 func TestScalarLiteralArgumentUsesImmortal(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn step(n: Int) -> Int {
     let xs = Array.of(n, 2)
@@ -67,6 +69,7 @@ fn main() -> Void! {}
 
 // Forwarding the Result a `?` took apart costs nothing, and the Result holding a Fault is built in the frame.
 func TestTryForwardsErrWithoutRebuilding(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 type Fault = Low | Named(why: String)
 
@@ -90,6 +93,7 @@ var scalarRewrite = regexp.MustCompile(`(?m)^\s*((\S+)->u\.(?:i|f|c|b|s\.[a-z]+)
 // Sharing one immortal per literal is only sound while no runtime op rewrites a scalar or
 // String payload through the object it was built in; the Bytes rewrite is why b".." is not shared.
 func TestScalarRewriteInventory(t *testing.T) {
+	t.Parallel()
 	src := []byte(llgen.RuntimeSource())
 	for _, m := range scalarRewrite.FindAllStringSubmatch(string(src), -1) {
 		switch {
@@ -104,6 +108,7 @@ func TestScalarRewriteInventory(t *testing.T) {
 // A generic call passes one witness per requirement; building those as
 // closures allocated twice per call before any work was done.
 func TestCaptureFreeWitnessIsStatic(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 fn largest[T: Ord](xs: &Array[T]) -> usize {
     let mut best: usize = 0

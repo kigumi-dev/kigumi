@@ -47,6 +47,7 @@ func linkedSymbols(t *testing.T, fixture string) []string {
 }
 
 func TestExportFrameLinkedOnlyWithExports(t *testing.T) {
+	t.Parallel()
 	plain := linkedSymbols(t, "run/hello")
 	for _, name := range foreignSymbols {
 		if slices.Contains(plain, name) {

@@ -32,6 +32,7 @@ func callSets(p *mir.Program, f *midir.Func) map[string][]string {
 }
 
 func TestUnwindPlanNamesWhatEachCallLeavesOwned(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_task_panic_sync_deep.txtar")
 	b := callSets(p, asyncFunc(t, p, "main.b"))
 	if got := b["c"]; !slices.Equal(got, []string{"r"}) {
@@ -44,6 +45,7 @@ func TestUnwindPlanNamesWhatEachCallLeavesOwned(t *testing.T) {
 }
 
 func TestUnwindPlanOfAsyncBodiesNamesFrameTemporaries(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_task_panic_temps_await.txtar")
 	f := asyncFunc(t, p, "main.inner")
 	checkAsyncTemporaries(t, p, f, true)
@@ -75,6 +77,7 @@ func checkAsyncTemporaries(t *testing.T, p *mir.Program, f *midir.Func, want boo
 }
 
 func TestUnwindPlanSkipsLocalsThatOwnNothing(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_task_panic_sync_deep.txtar")
 	for _, f := range p.Funcs {
 		for _, set := range p.UnwindPlanOf(f).Sets {
@@ -88,6 +91,7 @@ func TestUnwindPlanSkipsLocalsThatOwnNothing(t *testing.T) {
 }
 
 func TestUnwindPlanLeavesALentReceiverToItsCaller(t *testing.T) {
+	t.Parallel()
 	p := analyzeFixture(t, "async_task_panic_lent_receiver.txtar")
 	got := callSets(p, asyncFunc(t, p, "main.Bag.scan"))["explode"]
 	if !slices.Contains(got, "mine") || slices.Contains(got, "self") {

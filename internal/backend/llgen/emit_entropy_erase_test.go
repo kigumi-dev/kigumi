@@ -19,6 +19,7 @@ func entropyMethod(t *testing.T, name string) (*midir.Func, func(midir.Inst) str
 }
 
 func TestEntropyScratchBufferErasedBeforeFree(t *testing.T) {
+	t.Parallel()
 	for _, name := range []string{"bytes", "u64"} {
 		body, callee := entropyMethod(t, name)
 		erased, frees := 0, 0
@@ -48,6 +49,7 @@ func TestEntropyScratchBufferErasedBeforeFree(t *testing.T) {
 }
 
 func TestEntropyU64BuildsNoBytes(t *testing.T) {
+	t.Parallel()
 	body, callee := entropyMethod(t, "u64")
 	for _, blk := range body.Blocks {
 		for _, in := range blk.Insts {

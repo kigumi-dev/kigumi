@@ -16,6 +16,7 @@ print hex.encode(sha256.sum(b"abc"))
 const abcDigest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\n"
 
 func TestSha256RunsOnVMWithoutTheInstructionPath(t *testing.T) {
+	t.Parallel()
 	res := checkSource(t, sha256Source)
 	if res.HasErrors() {
 		t.Fatalf("check errors:\n%s", res.Render())

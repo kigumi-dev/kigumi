@@ -11,6 +11,7 @@ import (
 )
 
 func TestResolveLinkage(t *testing.T) {
+	t.Parallel()
 	host := buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "posix"}
 	dl := compiled{Output: llgen.Output{Capabilities: []string{opdef.CapHostDL.Macro()}}}
 	externDL := compiled{Output: llgen.Output{Foreign: []string{"dlopen", "printf"}}}
@@ -65,6 +66,7 @@ func TestResolveLinkage(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			got, link, err := resolveLinkage(&c.m, c.t, c.mode, !c.notZig, c.code, c.cflags, nil)
 			if c.failing != "" {
 				if err == nil || !strings.Contains(err.Error(), c.failing) {
@@ -89,6 +91,7 @@ func TestResolveLinkage(t *testing.T) {
 }
 
 func TestLinkageAndSizeLines(t *testing.T) {
+	t.Parallel()
 	static := Linkage{Static: true, Triple: "x86_64-linux-musl", Reason: "nothing reached needs the dynamic loader"}
 	if got := static.String(); got != "static single binary (x86_64-linux-musl): nothing reached needs the dynamic loader" {
 		t.Errorf("static line = %q", got)
@@ -120,6 +123,7 @@ func TestLinkageAndSizeLines(t *testing.T) {
 }
 
 func TestArtifactLink(t *testing.T) {
+	t.Parallel()
 	host := buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "posix"}
 	bare := buildconfig.Target{OS: "freestanding", Arch: "amd64", Sys: "none"}
 	musl := buildconfig.Target{Triple: "x86_64-linux-musl", OS: "linux", Arch: "amd64", Sys: "posix"}
@@ -139,6 +143,7 @@ func TestArtifactLink(t *testing.T) {
 }
 
 func TestNeedsLibdlByTarget(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		os   string
 		want bool
@@ -166,6 +171,7 @@ func TestNeedsLibdlByTarget(t *testing.T) {
 // from its own Triple and Sys. Mutating only Triple used to keep the host's
 // verified Tier even where the new triple is unverified (arm-linux-musleabihf).
 func TestResolveLinkageMintsConsistentTarget(t *testing.T) {
+	t.Parallel()
 	options := buildconfig.CompilerOptions{}
 	// The reverse map that names the static triple must agree with the
 	// forward parse the constructor applies to that triple.
@@ -180,6 +186,7 @@ func TestResolveLinkageMintsConsistentTarget(t *testing.T) {
 	}
 	for _, arch := range []string{"amd64", "arm64", "riscv64", "386", "arm"} {
 		t.Run(arch, func(t *testing.T) {
+			t.Parallel()
 			host := buildconfig.Target{OS: "linux", Arch: arch, Sys: "posix"}
 			got, link, err := resolveLinkage(&Module{}, host, LinkAuto, true, compiled{}, nil, nil)
 			if err != nil {

@@ -23,6 +23,7 @@ print "${run(3)}"
 `
 
 func TestClosureOverARecordInAGenericBodyKeepsItInline(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, closureProbe)
 	hold := bodyOf(t, ir, `define %"kg.agg.main.Point" @"main.hold[main.Point]"(%"kg.agg.main.Point" %p0)`)
 	clo := bodyOf(t, ir, `define %"kg.agg.main.Point" @"main.hold.closure1[main.Point]"(ptr %env)`)

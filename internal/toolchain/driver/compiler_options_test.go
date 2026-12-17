@@ -11,6 +11,7 @@ import (
 )
 
 func TestCompilerOptionsHostDecidesTheDefaultTarget(t *testing.T) {
+	t.Parallel()
 	darwin := buildconfig.CompilerOptions{Host: buildconfig.Target{OS: "darwin", Arch: "arm64", Sys: "posix"}}
 	got, err := buildconfig.ParseTarget(darwin, "", "")
 	if err != nil || got.OS != "darwin" || got.Arch != "arm64" {
@@ -38,6 +39,7 @@ func TestCompilerOptionsHostDecidesTheDefaultTarget(t *testing.T) {
 }
 
 func TestZeroCompilerOptionsReadsNothingFromTheProcess(t *testing.T) {
+	t.Parallel()
 	var zero buildconfig.CompilerOptions
 	if _, err := zero.Abs("rel"); err == nil {
 		t.Error("Abs of a relative path with an empty Cwd must fail")
@@ -71,6 +73,7 @@ func TestZeroCompilerOptionsReadsNothingFromTheProcess(t *testing.T) {
 }
 
 func TestCompilerOptionsCacheDirIsExplicit(t *testing.T) {
+	t.Parallel()
 	cache := t.TempDir()
 	got, err := module.CacheDir(buildconfig.CompilerOptions{CacheDir: cache}, module.Require{Name: "example.com/a", Version: "v1.0.0"})
 	if err != nil {

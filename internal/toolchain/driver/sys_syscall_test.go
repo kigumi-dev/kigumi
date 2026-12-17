@@ -10,6 +10,7 @@ import (
 // TestSysSyscallWrappers exercises the std/sys libc syscall bridge on the one
 // ABI whose getpid number this test can name: x86-64 Linux.
 func TestSysSyscallWrappers(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("getpid's syscall number is asserted for x86-64 Linux only")
 	}

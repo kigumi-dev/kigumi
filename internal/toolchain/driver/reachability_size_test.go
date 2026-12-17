@@ -61,6 +61,7 @@ func wideRuntimeSymbols(t *testing.T, exe string) []string {
 
 // An import nothing reaches must not make the hosted binary larger; the slack covers the temp path length each binary embeds.
 func TestHostedBinaryOmitsUnusedImport(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -80,6 +81,7 @@ func TestHostedBinaryOmitsUnusedImport(t *testing.T) {
 // A program that never reaches task.spawn/currentThreadExecutor must not
 // pay for rt_core.c's executor/worker-thread machinery.
 func TestHostedBinarySizeOmitsUnreachableCapability(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -92,6 +94,7 @@ func TestHostedBinarySizeOmitsUnreachableCapability(t *testing.T) {
 
 // A program without 128-bit integers must link none of the w128 runtime.
 func TestHostedBinaryOmitsInt128Runtime(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -108,6 +111,7 @@ func TestHostedBinaryOmitsInt128Runtime(t *testing.T) {
 // A static's i128 literal is built by the runtime initializer, so the link
 // must pull in rt_const_int128 even when no function uses the type.
 func TestHostedBinaryLinksStaticOnlyInt128(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

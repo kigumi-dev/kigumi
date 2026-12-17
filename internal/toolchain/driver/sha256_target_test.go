@@ -62,6 +62,7 @@ func TestSha256AsksTheCPUOnlyOnAHostedTarget(t *testing.T) {
 }
 
 func TestSha256SelectsTheInstructionPathWhereTheCPUHasIt(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("the instruction path is x86-64 Linux here")
 	}

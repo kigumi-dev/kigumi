@@ -9,6 +9,7 @@ import (
 )
 
 func TestFFIShimsKeepLongSignaturesDistinct(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

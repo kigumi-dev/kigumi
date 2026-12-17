@@ -50,6 +50,7 @@ func evalOneComptimeLimited(t *testing.T, src string, memoryLimit int64) (sem.Li
 // A non-terminating comptime block is a bounded compiler error, not a hang:
 // the sandbox blocks host effects, and the step budget bounds CPU.
 func TestComptimeInfiniteLoopFailsInstead(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    let mut i = 0\n    for true {\n        i = i + 1\n    }\n    i\n}\nprint \"${x}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "step limit") {
 		t.Fatalf("err = %v, want a step-budget diagnostic", err)
@@ -59,6 +60,7 @@ func TestComptimeInfiniteLoopFailsInstead(t *testing.T) {
 // A comptime block that recurses too deep gets a diagnostic, not a Go
 // stack overflow.
 func TestComptimeDeepRecursionFailsInstead(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "fn rec(n: Int) -> Int { if n <= 0 { 0 } else { 1 + rec(n - 1) } }\nlet n = comptime { rec(2000000) }\nprint \"n ${n}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "call depth limit") {
 		t.Fatalf("err = %v, want a recursion-depth diagnostic", err)
@@ -69,6 +71,7 @@ func TestComptimeDeepRecursionFailsInstead(t *testing.T) {
 // error, not host RAM exhaustion: the memory budget is separate from the
 // step budget above, and this loop is short on steps but grows without bound.
 func TestComptimeMemoryLimitFailsInstead(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    let mut s = \"x\"\n    for _ in 0..40 {\n        s = \"${s}${s}\"\n    }\n    s\n}\nprint \"${x}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "memory limit") {
 		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
@@ -78,6 +81,7 @@ func TestComptimeMemoryLimitFailsInstead(t *testing.T) {
 // String.repeat builds its result by doubling through tryConcat, whose payload sits inside a Result:
 // the budget must still see it before the next doubling allocates.
 func TestComptimeStringRepeatFailsInstead(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    \"a\".repeat(1000000000000)\n}\nprint \"${x}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "memory limit") {
 		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
@@ -89,6 +93,7 @@ func TestComptimeStringRepeatFailsInstead(t *testing.T) {
 // not the cumulative volume ever allocated, so this stays cheap no matter
 // how many iterations run.
 func TestComptimeMemoryLimitTracksLiveNotCumulative(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "type Pair = {\n    pub a Int\n    pub b Int\n}\nlet x = comptime {\n    let mut count = 0\n    for i in 0..2000000 {\n        let r = Pair { a: i, b: i }\n        count = count + r.a\n    }\n    count\n}\nprint \"${x}\"\n")
 	if err != nil {
 		t.Fatalf("err = %v, want success (transient allocations must not accumulate)", err)
@@ -100,6 +105,7 @@ func TestComptimeMemoryLimitTracksLiveNotCumulative(t *testing.T) {
 // must not trip the memory budget: retaining an already-charged object must
 // not double-charge it at the call-boundary site (calls.go).
 func TestComptimeMemoryLimitIgnoresRetainedPassThrough(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    let mut total = 0\n    for i in 0..2000000 {\n        let a = Array.of(i)\n        total = total + i\n    }\n    total\n}\nprint \"${x}\"\n")
 	if err != nil {
 		t.Fatalf("err = %v, want success (retain pass-through must not double-charge)", err)
@@ -111,6 +117,7 @@ func TestComptimeMemoryLimitIgnoresRetainedPassThrough(t *testing.T) {
 // so only its own chargeMemory(receiver) call (builtins.go) ever bills the
 // growth.
 func TestComptimeMemoryLimitCatchesArrayPushGrowth(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    let mut a = Array.empty[Int]()\n    for i in 0..9000000 {\n        a.push(i)\n    }\n    a.len()\n}\nprint \"${x}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "memory limit") {
 		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
@@ -122,6 +129,7 @@ func TestComptimeMemoryLimitCatchesArrayPushGrowth(t *testing.T) {
 // block that fits in 128 bytes per element must be refused a budget of 8 or
 // 16 (MEM-3 billed only the slot and let ~4x the named limit through).
 func TestComptimeArrayChargeCoversBoxedCells(t *testing.T) {
+	t.Parallel()
 	const elems = 512
 	src := `let x = comptime {
     let mut a = Array.empty[u8]()
@@ -197,6 +205,7 @@ func nestedCopySource(depth int) string {
 // (value_life.go) charges every nested record's own approxSize, not just
 // the outermost value's shallow size.
 func TestComptimeMemoryLimitCatchesNestedStructuralCopy(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, nestedCopySource(8))
 	if err == nil || !strings.Contains(err.Error(), "memory limit") {
 		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
@@ -208,6 +217,7 @@ func TestComptimeMemoryLimitCatchesNestedStructuralCopy(t *testing.T) {
 // charged, must still succeed: charging nested copies must not make an
 // ordinary small aggregate look bigger than it is.
 func TestComptimeMemoryLimitAllowsSmallNestedStructuralCopy(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, nestedCopySource(5))
 	if err != nil {
 		t.Fatalf("err = %v, want success (a small nested copy must stay under budget)", err)
@@ -219,6 +229,7 @@ func TestComptimeMemoryLimitAllowsSmallNestedStructuralCopy(t *testing.T) {
 // backing buffer for the slice, which must be charged like any other
 // allocation.
 func TestComptimeMemoryLimitCatchesSliceGrowth(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "let x = comptime {\n    let mut big = Array.empty[Int]()\n    for i in 0..300000 {\n        big.push(i)\n    }\n    let mut store = Array.empty[Array[Int]]()\n    for _ in 0..40 {\n        let piece = big[0..300000]\n        store.push(piece)\n    }\n    store.len()\n}\nprint \"${x}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "memory limit") {
 		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
@@ -228,6 +239,7 @@ func TestComptimeMemoryLimitCatchesSliceGrowth(t *testing.T) {
 // The sandbox refuses the clock: time.sleep is not fs/os/net but
 // still reaches the host.
 func TestComptimeSandboxBlocksClock(t *testing.T) {
+	t.Parallel()
 	_, err := evalOneComptime(t, "import time from std/time\nlet leaked = comptime {\n    let epoch = time.fromUnixMillis(0)\n    time.sleep(time.Duration.millis(1))\n    epoch.elapsed().asMillis()\n}\nprint \"${leaked}\"\n")
 	if err == nil || !strings.Contains(err.Error(), "time.sleep") || !strings.Contains(err.Error(), "not available at compile time") {
 		t.Fatalf("err = %v, want a `time.sleep is not available at compile time` error", err)
@@ -237,6 +249,7 @@ func TestComptimeSandboxBlocksClock(t *testing.T) {
 // Pure std/time functions only transform a value already held and stay
 // usable at compile time.
 func TestComptimePureTimeStillWorks(t *testing.T) {
+	t.Parallel()
 	lit, err := evalOneComptime(t, "import time from std/time\nlet v = comptime {\n    time.fromUnixMillis(1000).unixMillis()\n}\nprint \"${v}\"\n")
 	if err != nil {
 		t.Fatal(err)

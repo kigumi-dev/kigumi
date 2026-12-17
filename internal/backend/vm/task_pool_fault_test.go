@@ -98,6 +98,7 @@ print "total ${ex.runToCompletion(root())}"
 }
 
 func TestWorkerPanicDropsOwnedResource(t *testing.T) {
+	t.Parallel()
 	src := `import task from std/task
 
 type Res = resource {
@@ -251,6 +252,7 @@ print "total ${ex.runToCompletion(root())}"
 
 // Thread pools are unreachable under Sandbox, so no Kigumi program can split the step budget.
 func TestSandboxRejectsThreadPool(t *testing.T) {
+	t.Parallel()
 	src := `import task from std/task
 
 fn main() -> Void! {
@@ -268,6 +270,7 @@ fn main() -> Void! {
 }
 
 func TestSandboxStepBudgetSameDiagnosticWithoutAPool(t *testing.T) {
+	t.Parallel()
 	src := `fn spin() -> Int {
     let mut i = 0
     for i < 100000000 {

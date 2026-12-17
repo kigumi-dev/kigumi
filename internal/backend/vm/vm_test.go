@@ -87,6 +87,7 @@ func checkSource(t *testing.T, src string) *sem.Result {
 // AOT corpus prints for the same source; the HIR dump pins what the
 // checker decided.
 func TestScalarSlice(t *testing.T) {
+	t.Parallel()
 	fx := readFixture(t, runFixturePath(t, "hir_scalar"))
 	res := checkSource(t, fx.src)
 	if res.HasErrors() {

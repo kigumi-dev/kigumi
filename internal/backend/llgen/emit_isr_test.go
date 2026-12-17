@@ -7,6 +7,7 @@ import (
 
 // TestExportInterruptWrapperNoAlloc checks the export(interrupt) wrapper and handler body never allocate.
 func TestExportInterruptWrapperNoAlloc(t *testing.T) {
+	t.Parallel()
 	src := `
 noalloc fn poke() {}
 
@@ -88,6 +89,7 @@ export(interrupt) {
 
 // TestExportInterruptNoTrapLeavesNoPanicPath checks the unreachable match fall-through and the guarded counter step compile to nothing.
 func TestExportInterruptNoTrapLeavesNoPanicPath(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, isrNoTrapSrc)
 	handler := bodyOf(t, ir, `define ptr @"main.tick$kg"(`)
 	for name, body := range map[string]string{"handler": handler, "pick": fnBody(t, ir, "main.pick")} {
@@ -105,6 +107,7 @@ func TestExportInterruptNoTrapLeavesNoPanicPath(t *testing.T) {
 }
 
 func TestInterruptStaticScalarStoreIsPlain(t *testing.T) {
+	t.Parallel()
 	src := `
 static mut ticks: u32 = 0
 static mut armed: Bool = false

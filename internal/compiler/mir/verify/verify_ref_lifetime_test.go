@@ -25,6 +25,7 @@ print "${viaLet()} ${retLocal().len()}"
 
 // A container coercion that only erases reference lifetimes lowers to a plain copy or return, with no conversion step.
 func TestVerifierTakesTypesDifferingOnlyInRefLifetimesAsOne(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, lifetimeOnlySrc)
 	f := mirfixture.FuncNamed(t, p, "main.viaLet")
 	var from, to sem.TypeID

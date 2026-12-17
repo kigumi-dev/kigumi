@@ -10,6 +10,7 @@ import (
 )
 
 func TestRootBridgeForwardBindingsIsolateCallSites(t *testing.T) {
+	t.Parallel()
 	const prelude = `import task from std/task
 async fn tick() -> Int { 1 }
 fn drive() -> Int { task.currentThreadExecutor().runToCompletion(tick()) }
@@ -22,6 +23,7 @@ fn split(f: escaping fn() -> Int, g: escaping fn() -> Int) -> Int { leaf(f) + le
 		blocked       bool
 	}{{"safe", "safe", false}, {"safe", "drive", true}, {"drive", "safe", true}, {"drive", "drive", true}} {
 		t.Run(tc.first+"_"+tc.second, func(t *testing.T) {
+			t.Parallel()
 			body := prelude + fmt.Sprintf("async fn work() -> Int { split(%s, %s) }\n", tc.first, tc.second)
 			fx := fixture{sections: []section{{name: "src", body: body}}}
 			r := sem.CheckWith(buildModule(t, fx), schema.GenerateDerive)
@@ -43,6 +45,7 @@ func duplicatedHelperChain(depth int) string {
 }
 
 func TestRootBridgeForwardFramesGrowLinearlyOnDuplicatedHelpers(t *testing.T) {
+	t.Parallel()
 	frames := map[int]int{}
 	for _, depth := range []int{10, 20} {
 		r := sem.CheckWith(buildModule(t, fixture{sections: []section{{name: "src", body: duplicatedHelperChain(depth)}}}), schema.GenerateDerive)

@@ -13,6 +13,7 @@ import (
 // rendering. A record wider than the native descriptor's one-word mask hides every field, which is the only
 // thing the runtime can do there and is what the VM does as well.
 func TestDebugRedactionHidesEveryPrivateField(t *testing.T) {
+	t.Parallel()
 	var fields, inits strings.Builder
 	for i := range 65 {
 		if i > 0 {

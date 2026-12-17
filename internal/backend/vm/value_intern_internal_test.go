@@ -7,6 +7,7 @@ import (
 )
 
 func TestSmallIntsAreSharedImmortals(t *testing.T) {
+	t.Parallel()
 	a, b := mkInt(7, 64|256), mkInt(7, 64|256)
 	if a != b || a.rc >= 0 {
 		t.Fatalf("small ints should be one immortal object, got %p rc %d and %p rc %d", a, a.rc, b, b.rc)
@@ -20,6 +21,7 @@ func TestSmallIntsAreSharedImmortals(t *testing.T) {
 }
 
 func TestRewriteIntLeavesSharedImmortalAlone(t *testing.T) {
+	t.Parallel()
 	shared := mkInt(3, 64|256)
 	r := mkRecord(0, []*obj{shared})
 	rewriteInt(r, 0, 0)
@@ -38,6 +40,7 @@ func TestRewriteIntLeavesSharedImmortalAlone(t *testing.T) {
 }
 
 func TestFreedScalarIsReused(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	v := m.newInt(1<<20, 64|256)
 	m.release(v)
@@ -64,6 +67,7 @@ func TestFreedScalarCountsBalance(t *testing.T) {
 }
 
 func TestFramesRecycleWithClearedLocals(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	fr := m.newFrame(testFunc(4), nil)
 	fr.locals[3] = mkInt(1<<20, 0)

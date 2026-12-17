@@ -20,6 +20,7 @@ func manifest(name, rest string) []byte {
 // Requires lib at two versions through two paths, rejects overlapping names, and
 // checks the longest-match attribution of nested module names.
 func TestDependencyConflict(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name string, body []byte) {
 		os.MkdirAll(filepath.Join(root, dir), 0o755)
@@ -73,6 +74,7 @@ func TestDependencyConflict(t *testing.T) {
 // A monorepo example nested under its own library loads and builds, while a real
 // package-path collision is still rejected.
 func TestModuleNamePrefixNotOverlap(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name string, body []byte) {
 		os.MkdirAll(filepath.Join(root, dir), 0o755)
@@ -108,6 +110,7 @@ func TestModuleNamePrefixNotOverlap(t *testing.T) {
 // A dependency with no package file in its own root directory must not be rejected
 // merely because its bare name coincides with a package path the root already owns.
 func TestDependencyEmptyRootNotOverlap(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name string, body []byte) {
 		os.MkdirAll(filepath.Join(root, dir), 0o755)
@@ -192,6 +195,7 @@ func TestVersionSelection(t *testing.T) {
 // A dependency's build.kg is its build program, not a package file: its
 // declarations and errors never leak into the consumer's check.
 func TestDependencyBuildProgramNotAPackage(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name, body string) {
 		t.Helper()
@@ -226,6 +230,7 @@ func TestDependencyBuildProgramNotAPackage(t *testing.T) {
 // already owns: they load once, keep one identity, and report each
 // diagnostic once.
 func TestReplaceInsideModuleRootLoadsOnce(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	write := func(dir, name, body string) {
 		t.Helper()

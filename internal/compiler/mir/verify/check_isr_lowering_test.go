@@ -26,6 +26,7 @@ export(interrupt) {
 
 // A backend lowering that boxed a value the checker proved unboxed must still be caught after lowering.
 func TestInterruptLoweringCatchesReintroducedBox(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, isrPairSrc)
 	if claims := mirverify.CheckInterruptLowering(prog); len(claims) != 0 {
 		t.Fatalf("the clean handler must pass: %v", claims[0].Diag.Msg)
@@ -46,6 +47,7 @@ func TestInterruptLoweringCatchesReintroducedBox(t *testing.T) {
 }
 
 func TestInterruptLoweringFollowsCallees(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, isrPairSrc)
 	poke := mirfixture.FuncNamed(t, prog, "main.poke")
 	poke.Blocks[0].Insts = append(poke.Blocks[0].Insts, midir.Inst{Op: midir.OpPanic, Str: "lowered trap"})
@@ -70,6 +72,7 @@ export(interrupt) {
 
 // A parameter's release is inert only while the handler's call path feeds it an immortal value.
 func TestInterruptLoweringParamFromCaller(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, isrMeasureSrc)
 	if claims := mirverify.CheckInterruptLowering(prog); len(claims) != 0 {
 		t.Fatalf("a literal argument must keep the callee's release inert: %v", claims[0].Diag.Msg)
@@ -111,6 +114,7 @@ export(interrupt) {
 
 // A release of a type that cannot hold anything is inert; one that may own a heap value or a resource stays forbidden.
 func TestInterruptLoweringReleaseByType(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		param  string
 		reject bool

@@ -13,6 +13,7 @@ import (
 const dlSrc = "import dl from std/ffi/dl\n\nfn run() -> Void! {\n    let lib = host.dl().open(\"libm.so.6\")?\n    _ = lib\n}\n\nrun() || (e) => print \"failed\"\n"
 
 func TestEmitLLVMLinkageMatchesBuild(t *testing.T) {
+	t.Parallel()
 	zig := testCompiler().CCompiler()
 	if len(zig) != 2 || filepath.Base(zig[0]) != "zig" {
 		t.Skip("needs zig")
@@ -40,6 +41,7 @@ func TestEmitLLVMLinkageMatchesBuild(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			root := t.TempDir()
 			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"p\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(c.src), 0o644)

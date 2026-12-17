@@ -17,6 +17,7 @@ fn pairSum(x: (Int, Int?)) -> Int {
 `
 
 func TestVerifyVariantsUnderField(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, fieldSrc, false, []ruleCase{
 		{"payload under a field on the wrong edge", "main.pairSum", "variants", "which may hold None with 0", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			read := -1

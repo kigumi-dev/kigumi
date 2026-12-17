@@ -10,6 +10,7 @@ import (
 // sit at any byte offset: the access must not claim the value's natural
 // alignment.
 func TestVolatileAtClaimsNoAlignment(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, `
 import mem from std/mem
 

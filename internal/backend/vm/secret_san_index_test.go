@@ -91,12 +91,14 @@ fn main() {
 // TestSecretSanIndexPrimitives runs every library index primitive with a secret index: the shadow mode
 // must refuse it and the two-run trace must tell index 0 from index 2.
 func TestSecretSanIndexPrimitives(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanIndexSrc)
 	for _, fn := range []string{
 		"at_get", "at_bytes", "at_with", "at_with_mut", "at_take", "at_insert",
 		"at_slice", "at_bytes_slice", "at_string_slice", "at_take_prefix", "at_buffer",
 	} {
 		t.Run(fn, func(t *testing.T) {
+			t.Parallel()
 			if _, err := vm.SecretSanRun(prog, vm.Options{}, fn, []int64{2}, []bool{true}, nil, nil); err == nil || !strings.Contains(err.Error(), "reaches an index") {
 				t.Errorf("shadow mode: %v", err)
 			}

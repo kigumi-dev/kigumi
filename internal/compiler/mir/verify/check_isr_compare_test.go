@@ -11,6 +11,7 @@ import (
 )
 
 func TestInterruptLoweringAcceptsComparisonBuiltins(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, isrPairSrc)
 	tick := mirfixture.FuncNamed(t, prog, "main.tick")
 	flag := func() midir.LocalID {

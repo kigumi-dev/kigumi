@@ -8,6 +8,7 @@ import (
 )
 
 func TestCodegenFlagsPerBuildMode(t *testing.T) {
+	t.Parallel()
 	host := buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "posix"}
 	armBare := buildconfig.Target{OS: "freestanding", Arch: "arm", Sys: "none"}
 	for _, tc := range []struct {

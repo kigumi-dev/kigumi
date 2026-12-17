@@ -21,6 +21,7 @@ pub fn Buf.finish(move self) {}
 `
 
 func TestInterruptHandlerMoveSelfReceiverDropsInCallee(t *testing.T) {
+	t.Parallel()
 	res := checkIsrWithSource(t, finishLibSrc, `
 import source from buflib
 

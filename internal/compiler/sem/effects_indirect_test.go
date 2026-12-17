@@ -72,6 +72,7 @@ fn main() -> Void {
 }
 
 func TestPureRejectsIndirectSlotCalls(t *testing.T) {
+	t.Parallel()
 	for name, tc := range indirectRejects {
 		out := checkBlocking(t, "", tc.src).Render()
 		if !strings.Contains(out, tc.code) {
@@ -84,6 +85,7 @@ func TestPureRejectsIndirectSlotCalls(t *testing.T) {
 // uninvoked slot, a forwarded slot, std's own trusted accessors, and fresh
 // locals that carry their own value.
 func TestPureKeepsFixedIndirectCalls(t *testing.T) {
+	t.Parallel()
 	cases := map[string]string{
 		"pureParam": `pure fn apply(f: pure fn() -> Int) -> Int { f() }
 fn main() -> Void {

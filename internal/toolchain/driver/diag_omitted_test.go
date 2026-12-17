@@ -9,6 +9,7 @@ import (
 
 // TestFormatReportsOmittedDiagnostics checks that exceeding the bag's limit reports how many diagnostics were dropped, not a silent truncation.
 func TestFormatReportsOmittedDiagnostics(t *testing.T) {
+	t.Parallel()
 	var sb strings.Builder
 	for range 150 {
 		sb.WriteString("`\n")

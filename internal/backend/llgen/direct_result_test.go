@@ -42,6 +42,7 @@ fn main() -> Void! {
 `
 
 func TestResultOfDirectPayloadsIsReturnedUnboxed(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, resultProbe)
 	for _, header := range []string{
 		`define %"kg.adt.Result[Int,Int]" @"main.half"(`,

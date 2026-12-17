@@ -14,6 +14,7 @@ import (
 // function, an extern variable) imports nothing, but LoadModule still
 // surfaces one E994 diagnostic naming every one of them.
 func TestHeaderImportUnsupportedOnly(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}
@@ -58,6 +59,7 @@ func TestHeaderImportUnsupportedOnly(t *testing.T) {
 // where the entry's own import graph never reaches the header's generated
 // c/onlyunsupported package.
 func TestHeaderImportUnsupportedOnlyUnreachable(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}
@@ -89,6 +91,7 @@ func TestHeaderImportUnsupportedOnlyUnreachable(t *testing.T) {
 // (cli/shared) prints a module's diagnostics once, and build.go's compile
 // must not print the same *Module's diagnostics again.
 func TestBuildDiagnosticsNotDuplicated(t *testing.T) {
+	t.Parallel()
 	if _, err := exec.LookPath("zig"); err != nil {
 		t.Skip("no zig")
 	}

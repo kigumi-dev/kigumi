@@ -46,6 +46,7 @@ func TestStdMemberUnavailableOnTarget(t *testing.T) {
 }
 
 func TestStdMemberAvailableOnTarget(t *testing.T) {
+	t.Parallel()
 	src := "import arch from std/arch\nimport sys from std/sys\nexport(C) {\n    pub fn f() -> u64 {\n        let _ = sys.call0(39)\n        arch.rdtsc()\n    }\n}\n"
 	if out := checkOnTarget(t, "x86_64-linux-musl", "", src); strings.Contains(out, "error") {
 		t.Fatalf("a target that declares the members must check cleanly:\n%s", out)

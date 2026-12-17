@@ -9,6 +9,7 @@ import (
 // found missing: a discarded temporary in a match wildcard, a field read
 // from a temporary record, a destructuring let, and a `||` miss payload.
 func TestPureTemporaryDropsReported(t *testing.T) {
+	t.Parallel()
 	const decls = `
 type Guard = resource { pub tag String }
 fn Guard.drop(move self) { print "IMPURE DROP ${self.tag}" }
@@ -59,6 +60,7 @@ fn makeErr() -> Result[Int, Guard] { fail Guard { tag: "fallback" } }
 // TestPureTemporaryDropsNegativeControls keeps values a binding or the caller
 // takes from being reported as dropped.
 func TestPureTemporaryDropsNegativeControls(t *testing.T) {
+	t.Parallel()
 	const decls = `
 type Guard = resource { pub tag String }
 fn Guard.drop(move self) { print "IMPURE DROP ${self.tag}" }
@@ -94,6 +96,7 @@ fn makeOpt() -> Int? { Some(3) }
 // TestDuplicateVariantResolvedByScrutinee covers ARG2-9's same-package
 // duplicate variant names in both pattern and expression positions.
 func TestDuplicateVariantResolvedByScrutinee(t *testing.T) {
+	t.Parallel()
 	const src = `
 type A = Text(String) | Num(Int)
 type B = Text(String) | Other
@@ -126,6 +129,7 @@ fn annotated() -> B {
 // TestDuplicateVariantUnconstrainedStillAmbiguous keeps E129 for a bare
 // variant name the scrutinee does not decide.
 func TestDuplicateVariantUnconstrainedStillAmbiguous(t *testing.T) {
+	t.Parallel()
 	const src = `
 type A = Text(String) | Num(Int)
 type B = Text(String) | Other
@@ -143,6 +147,7 @@ fn f(n: Int) -> Int {
 // TestOrPatternNarrowsScrutinee covers ARG2-9's `A | B` narrowing in both
 // match arms and `is` conditions.
 func TestOrPatternNarrowsScrutinee(t *testing.T) {
+	t.Parallel()
 	const src = `
 type K = A | B | C
 
@@ -169,6 +174,7 @@ fn viaIs(k: K) -> Int {
 // TestOrPatternNarrowingStaysSound keeps an inner match exhaustive only when
 // the union really covers it.
 func TestOrPatternNarrowingStaysSound(t *testing.T) {
+	t.Parallel()
 	missing := `
 type K = A | B | C
 

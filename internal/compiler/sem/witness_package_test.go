@@ -10,6 +10,7 @@ import (
 )
 
 func TestWitnessPrefersInterfacePackage(t *testing.T) {
+	t.Parallel()
 	fx := parseFixture(t, semFixture(t, "witness_interface_package"))
 	res := sem.CheckWith(buildModule(t, fx), schema.GenerateDerive)
 	got := map[string][]string{}

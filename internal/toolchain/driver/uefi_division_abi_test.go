@@ -10,6 +10,7 @@ import (
 )
 
 func TestUEFIDivisionHelperABI(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	source, err := os.ReadFile("../../backend/llgen/runtimegen/runtime/rt_number.inc")
 	if err != nil {

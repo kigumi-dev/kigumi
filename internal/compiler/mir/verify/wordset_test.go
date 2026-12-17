@@ -6,6 +6,7 @@ import (
 )
 
 func TestWordSetOperationsAgreeWithMaps(t *testing.T) {
+	t.Parallel()
 	rng := rand.New(rand.NewSource(7))
 	pick := func() ([]int32, wordSet, map[int32]bool) {
 		var ids []int32

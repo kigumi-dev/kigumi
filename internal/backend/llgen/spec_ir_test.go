@@ -52,6 +52,7 @@ print "${run(3)}"
 `
 
 func TestIdentityOfARecordNeverBoxes(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, identityProbe)
 	spec := bodyOf(t, ir, `define %"kg.agg.main.Point" @"main.identity[main.Point]"(%"kg.agg.main.Point" %p0)`)
 	run := fnBody(t, ir, "main.run")
@@ -71,6 +72,7 @@ func TestIdentityOfARecordNeverBoxes(t *testing.T) {
 }
 
 func TestWitnessOfARecordIsADirectCall(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, `interface Measured {
     fn size(self) -> Int
 }
@@ -98,6 +100,7 @@ print "${measure(Point { x: 1, y: 2 })}"
 }
 
 func TestUnreachedInstantiationIsNotEmitted(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, `type Point = {
     pub x Int
     pub y Int

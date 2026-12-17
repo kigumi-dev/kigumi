@@ -28,6 +28,7 @@ func expectRule(t *testing.T, p *mir.Program, f *midir.Func, rule, fragment stri
 }
 
 func TestVerifyStructure(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	unit := []midir.Local{{Name: "t0", Type: sem.TyUnit}}
 	expectRule(t, p, mirfixture.Fn("noterm", sem.TyUnit, unit, midir.Block{Insts: []midir.Inst{{Op: midir.OpUnit, Dst: 0}}}), "structure", "missing terminator")
@@ -37,6 +38,7 @@ func TestVerifyStructure(t *testing.T) {
 }
 
 func TestVerifyShape(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyI64}}
 	expectRule(t, p, mirfixture.Fn("arity", sem.TyI64, locals, midir.Block{Insts: []midir.Inst{{Op: midir.OpBinary, Dst: 0, Str: "+", Args: []midir.LocalID{1}}}, Term: mirfixture.Ret(0)}), "shape", "takes 2 arguments")
@@ -46,6 +48,7 @@ func TestVerifyShape(t *testing.T) {
 }
 
 func TestVerifyTypes(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyBool}, {Name: "t2", Type: sem.TyString}}
 	boolConst := midir.Inst{Op: midir.OpConst, Dst: 1, Type: sem.TyBool, Lit: sem.Literal{Kind: sem.LitBool}}
@@ -69,6 +72,7 @@ func TestVerifyTypes(t *testing.T) {
 
 // Purity is the effects pass's job, so copying a plain fn value into a `pure`/`noalloc` fn slot verifies.
 func TestVerifyFnPurityErasure(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	tt := p.R.Types
 	plain := tt.Fn([]sem.TypeID{sem.TyI64}, sem.TyI64, 0, false)
@@ -83,6 +87,7 @@ func TestVerifyFnPurityErasure(t *testing.T) {
 }
 
 func TestVerifyDefs(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyBool}, {Name: "t1", Type: sem.TyI64}, {Name: "t2", Type: sem.TyI64}}
 	// t1 is assigned on one branch only, then read at the join.
@@ -96,6 +101,7 @@ func TestVerifyDefs(t *testing.T) {
 // A block nothing targets was never attached to the CFG: nothing defines any
 // local for it, so a read there has to define its own operand first.
 func TestVerifyRejectsUndefInUnreachableBlock(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "undef", Type: sem.TyI64}}
 	f := mirfixture.Fn("dead", sem.TyI64, locals,
@@ -105,6 +111,7 @@ func TestVerifyRejectsUndefInUnreachableBlock(t *testing.T) {
 }
 
 func TestVerifyOwnership(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	res := mirfixture.Resource(p)
 	ent := p.R.Types.ErrorEnt()
@@ -128,6 +135,7 @@ func TestVerifyOwnership(t *testing.T) {
 }
 
 func TestVerifyDropOwned(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(mirfixture.Resource(p), true)
 	locals := []midir.Local{{Name: "b", Type: mirfixture.Resource(p), Ent: p.R.Types.ErrorEnt()}, {Name: "t1", Type: ref}, {Name: "t2", Type: sem.TyUnit}}
@@ -144,6 +152,7 @@ func TestVerifyDropOwned(t *testing.T) {
 
 // TestVerifyDropOwnedAfterDirectMutation checks a second Verify call recomputes unownedRefs instead of reusing the first call's cache.
 func TestVerifyDropOwnedAfterDirectMutation(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	ref := p.R.Types.Ref(mirfixture.Resource(p), true)
 	locals := []midir.Local{{Name: "b", Type: mirfixture.Resource(p), Ent: p.R.Types.ErrorEnt()}, {Name: "t1", Type: ref, Ent: p.R.Types.ErrorEnt()}, {Name: "t2", Type: sem.TyUnit}}
@@ -168,6 +177,7 @@ func TestVerifyDropOwnedAfterDirectMutation(t *testing.T) {
 }
 
 func TestVerifyCellCaptures(t *testing.T) {
+	t.Parallel()
 	res := mirfixture.CheckSourceMir(t, `
 fn bump() -> Int {
     let mut n = 0
@@ -211,6 +221,7 @@ let _ = bump()
 
 // Lowering never rewraps a forwarded capture, so the trace back to the outer OpNewCell crosses both closures.
 func TestVerifyCellCapturesNested(t *testing.T) {
+	t.Parallel()
 	res := mirfixture.CheckSourceMir(t, `
 type Counter = {
     pub mut n Int

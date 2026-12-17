@@ -40,6 +40,7 @@ let _ = swapIn(1, 2)
 `
 
 func TestVerifyCellTakeInCopyInstance(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, genericCellSrc)
 	passes := []mirplan.Transform{{Name: "plan-rc", Run: mirplan.RC}, {Name: "specialize", Run: mirplan.Specialize}}
 	if err := mirplan.Apply(p, passes...); err != nil {
@@ -65,6 +66,7 @@ fn count() -> Int {
 `
 
 func TestVerifyCellTakeWhileHeld(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, heldCellSrc, false, []ruleCase{
 		{"take before the holding closure runs", "main.count", "cellops", "celltake empties %n while %bump, a closure holding it, may still run", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			insertBefore(t, f, func(in midir.Inst) bool { return in.Op == midir.OpCallValue }, takeOf(t, f, "n"))

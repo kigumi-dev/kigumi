@@ -197,6 +197,7 @@ func runCell(t *testing.T, s *vm.Session, f *midir.Func) vm.Value {
 
 // Two cells on one Machine share the program's static and host state.
 func TestSessionKeepsMachineStateAcrossCells(t *testing.T) {
+	t.Parallel()
 	prog := buildSessionProgram(t, sessionBaseSrc)
 	s := newSession(t, prog)
 	defer s.Close()
@@ -290,6 +291,7 @@ func TestSessionIntAndBoolConstructors(t *testing.T) {
 // A cell result's Ok/Err tag and error message are readable without
 // assuming a field layout; released and zero Values are safe.
 func TestSessionValueResult(t *testing.T) {
+	t.Parallel()
 	prog := buildSessionProgram(t, sessionCellsSrc)
 	s := newSession(t, prog)
 	defer s.Close()
@@ -416,6 +418,7 @@ func TestSessionCancelStopsCell(t *testing.T) {
 
 // host.exit surfaces as a typed SessionExit instead of ending the process.
 func TestSessionExitIsTyped(t *testing.T) {
+	t.Parallel()
 	prog := buildSessionProgram(t, sessionCellsSrc)
 	s := newSession(t, prog)
 	defer s.Close()
@@ -439,6 +442,7 @@ func TestSessionExitIsTyped(t *testing.T) {
 // UseProgram accepts a superset program, keeps globals, clears per-program
 // tables, and rejects a program that changes the session's entity prefix.
 func TestSessionUseProgram(t *testing.T) {
+	t.Parallel()
 	base := buildSessionProgram(t, sessionBaseSrc)
 	s := newSession(t, base)
 	defer s.Close()
@@ -488,6 +492,7 @@ func TestSessionUseProgram(t *testing.T) {
 }
 
 func TestSessionRejectsClippedTypeChange(t *testing.T) {
+	t.Parallel()
 	var params []string
 	for i := range 419 {
 		params = append(params, fmt.Sprintf("p%d: Int", i))
@@ -548,6 +553,7 @@ func TestSessionValueFieldsAndTakeFields(t *testing.T) {
 
 // Close is safe to call twice and right after a panicking cell.
 func TestSessionCloseAfterPanic(t *testing.T) {
+	t.Parallel()
 	prog := buildSessionProgram(t, sessionCellsSrc)
 	s := newSession(t, prog)
 	boom := sessionFunc(t, prog, "boom")

@@ -8,6 +8,7 @@ import (
 )
 
 func TestTypeIntern(t *testing.T) {
+	t.Parallel()
 	res := sem.CheckWith(&sem.Module{}, schema.GenerateDerive)
 	tt := res.Types
 	a := tt.Fn([]sem.TypeID{sem.TyI64}, sem.TyI64, 0, false)
@@ -43,6 +44,7 @@ func TestTypeIntern(t *testing.T) {
 }
 
 func TestSubst(t *testing.T) {
+	t.Parallel()
 	res := sem.CheckWith(&sem.Module{}, schema.GenerateDerive)
 	tt := res.Types
 	arr := res.EntityOfName("Array")

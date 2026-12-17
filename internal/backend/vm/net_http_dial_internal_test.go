@@ -7,6 +7,7 @@ import (
 )
 
 func TestDialErrorUsesNativeWording(t *testing.T) {
+	t.Parallel()
 	tests := []struct {
 		name string
 		err  error
@@ -20,6 +21,7 @@ func TestDialErrorUsesNativeWording(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			if got := dialError(tc.err); got.Error() != tc.want {
 				t.Fatalf("dialError = %q, want %q", got, tc.want)
 			}
@@ -28,6 +30,7 @@ func TestDialErrorUsesNativeWording(t *testing.T) {
 }
 
 func TestDialErrorOfARefusedConnection(t *testing.T) {
+	t.Parallel()
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Skip(err)

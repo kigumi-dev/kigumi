@@ -17,6 +17,7 @@ import (
 // its own fresh build dirs and compiler caches and still produces the
 // archive at out.
 func TestReproducibleFreestandingArchive(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -87,6 +88,7 @@ func TestReproducibleHostedExecutable(t *testing.T) {
 // timing, and checks that BuildWith reports the mismatch and never writes
 // to out.
 func TestReproducibleFailureLeavesNoOutput(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -117,6 +119,7 @@ func TestReproducibleFailureLeavesNoOutput(t *testing.T) {
 // buildReproducible's own final write: a symlink pre-planted at out must
 // not be followed to write the compiled artifact outside the sandbox.
 func TestReproducibleOutputSymlinkEscape(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

@@ -25,6 +25,7 @@ let _ = both(Point { x: 1, y: 2 })
 `
 
 func TestVerifyCellValues(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, cellRulesSrc, false, []ruleCase{
 		{"take of a received cell", "main.Point.bump", "cellops", "celltake empties %self, a cell this frame did not make", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpCellGet, 0).Op = midir.OpCellTake
@@ -45,6 +46,7 @@ func TestVerifyCellValues(t *testing.T) {
 }
 
 func TestVerifyFutureRules(t *testing.T) {
+	t.Parallel()
 	future := func(p *mir.Program, ret sem.TypeID) sem.TypeID {
 		return p.R.Types.Named(p.R.Types.FutureEnt(), []sem.TypeID{ret})
 	}
@@ -60,6 +62,7 @@ func TestVerifyFutureRules(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			p := mirfixture.Planned(t, asyncRulesSrc)
 			f := mirfixture.FuncNamed(t, p, "main")
 			c.edit(p, f, nth(t, f, midir.OpFutureNew, 0))
@@ -77,6 +80,7 @@ fn absolute(x: i64) -> i64 { unsafe { labs(x) } }
 `
 
 func TestVerifyDeclaredCalls(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, declaredSrc, false, []ruleCase{
 		{"extra argument", "main.absolute", "calls", "passes 2 values to labs, which takes 1", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := nth(t, f, midir.OpCall, 0)
@@ -92,6 +96,7 @@ func TestVerifyDeclaredCalls(t *testing.T) {
 }
 
 func TestVerifyBind(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, fragment string
 		edit           func(t *testing.T, p *mir.Program, f *midir.Func, in *midir.Inst)
@@ -108,6 +113,7 @@ func TestVerifyBind(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			p := mirfixture.Built(t, cellRulesSrc)
 			f := mirfixture.FuncNamed(t, p, "main")
 			c.edit(t, p, f, nth(t, f, midir.OpBind, 0))
@@ -117,6 +123,7 @@ func TestVerifyBind(t *testing.T) {
 }
 
 func TestVerifyBindingAfterLeaving(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"binding read after its drop", "main.pick", "variants", "which is not assigned on every path that reaches it", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			v := mirfixture.LocalNamed(t, f, "v")
@@ -130,6 +137,7 @@ func TestVerifyBindingAfterLeaving(t *testing.T) {
 }
 
 func TestVerifyLentOnOnePath(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, true, []ruleCase{
 		{"lent receiver returned through a join", "main.Point.moved", "droplent", "returns %r, a reference the caller still owns", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			r := addLocal(f, "r", f.Locals[f.Params[0]].Type)
@@ -142,6 +150,7 @@ func TestVerifyLentOnOnePath(t *testing.T) {
 }
 
 func TestVerifyShapeAndTypeText(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyString}}
 	body := func(in midir.Inst) *midir.Func {
@@ -154,6 +163,7 @@ func TestVerifyShapeAndTypeText(t *testing.T) {
 }
 
 func TestVerifyLentWrapped(t *testing.T) {
+	t.Parallel()
 	prog := mirbuild.Program(mirfixture.CheckSourceMir(t, rulesSrc))
 	if err := mirplan.Apply(prog, mirplan.Transform{Name: "plan-rc", Run: mirplan.RC}); err != nil {
 		t.Fatal(err)
@@ -167,6 +177,7 @@ func TestVerifyLentWrapped(t *testing.T) {
 }
 
 func TestVerifyDirectReturns(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"return of a crossing local", "main.intoArray", "direct", "terminator reads the crossing local", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.Locals[f.Blocks[len(f.Blocks)-1].Term.Args[0]].Cross = true
@@ -178,12 +189,14 @@ func TestVerifyDirectReturns(t *testing.T) {
 }
 
 func TestVerifyStructureBeforeCalls(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Built(t, rulesSrc)
 	mirfixture.FuncNamed(t, p, "main.add").Params = []midir.LocalID{99}
 	mirfixture.WantRule(t, p, "structure", "parameter 99 out of range")
 }
 
 func TestVerifyCrossingSource(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, directRulesSrc, true, []ruleCase{
 		{"source read after its crossing was consumed", "main.intoArray", "refs", "alias reads %t3 after its value was released", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpAlias, Dst: addLocal(f, "u", f.Locals[nth(t, f, midir.OpRecord, 0).Dst].Type), Args: []midir.LocalID{nth(t, f, midir.OpRecord, 0).Dst}})
@@ -192,6 +205,7 @@ func TestVerifyCrossingSource(t *testing.T) {
 }
 
 func TestVerifyOperandsAndTags(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyI64}, {Name: "t2", Type: sem.TyString}}
 	body := func(in midir.Inst) *midir.Func {
@@ -212,6 +226,7 @@ func TestVerifyOperandsAndTags(t *testing.T) {
 }
 
 func TestVerifyAwaitConsumes(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, asyncRulesSrc)
 	f := mirfixture.FuncNamed(t, p, "main.total")
 	fut := nth(t, f, midir.OpAwait, 0).Args[0]
@@ -220,6 +235,7 @@ func TestVerifyAwaitConsumes(t *testing.T) {
 }
 
 func TestVerifyGenericCallerArguments(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc+"\nfn forward[T: Show](x: T) -> String { both(x) }\n", false, []ruleCase{
 		{"type parameter where a function goes", "main.forward", "calls", "as argument 1 of main.both, which takes fn() -> String", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			in := nth(t, f, midir.OpCall, 0)
@@ -229,6 +245,7 @@ func TestVerifyGenericCallerArguments(t *testing.T) {
 }
 
 func TestVerifyAsyncMark(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"closure marked async", "main.counter", "entities", "is marked async true", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpClosure, 0).Async = true
@@ -242,6 +259,7 @@ func TestVerifyAsyncMark(t *testing.T) {
 }
 
 func TestVerifyBorrowOutlivesOwner(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, true, []ruleCase{
 		{"borrow read after its local was released", "main.keep", "refs", "reads %t4 after its value was released", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			b := nth(t, f, midir.OpBorrow, 0)
@@ -259,6 +277,7 @@ func TestVerifyBorrowOutlivesOwner(t *testing.T) {
 }
 
 func TestVerifyFunctionValueResult(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"function value result of another type", "main.run", "calls", "takes String from a function of type fn(Int) -> Int", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpCallValue, 0).Dst = addLocal(f, "s", sem.TyString)
@@ -267,6 +286,7 @@ func TestVerifyFunctionValueResult(t *testing.T) {
 }
 
 func TestVerifyScalarFieldInRef(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"scalar field read into a reference", "main.shift", "aggregates", "reads a field of Int into &Int", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			f.Locals[nth(t, f, midir.OpField, 0).Dst].Type = p.R.Types.Ref(sem.TyI64, false)

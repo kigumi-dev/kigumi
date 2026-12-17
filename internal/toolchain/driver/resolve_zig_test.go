@@ -66,6 +66,7 @@ func loadPinnedOpts(t *testing.T, zigPin, zigPath string, extra driver.LoadOptio
 }
 
 func TestResolveZigMatch(t *testing.T) {
+	t.Parallel()
 	zig := fakeZigReporting(t, "0.17.0")
 	m, err := loadPinned(t, "0.17.0", zig)
 	if err != nil {
@@ -78,6 +79,7 @@ func TestResolveZigMatch(t *testing.T) {
 }
 
 func TestResolveZigMismatch(t *testing.T) {
+	t.Parallel()
 	zig := fakeZigReporting(t, "0.16.0-dev.2287+eb3f16db5")
 	m, err := loadPinned(t, "0.17.0", zig)
 	if err != nil {
@@ -93,6 +95,7 @@ func TestResolveZigMismatch(t *testing.T) {
 }
 
 func TestResolveZigVersionUnknown(t *testing.T) {
+	t.Parallel()
 	zig := fakeZigFailing(t)
 	m, err := loadPinned(t, "0.17.0", zig)
 	if err != nil {
@@ -115,6 +118,7 @@ func TestResolveZigVersionUnknown(t *testing.T) {
 }
 
 func TestResolveZigMissingWithPin(t *testing.T) {
+	t.Parallel()
 	missing := filepath.Join(t.TempDir(), "does-not-exist")
 	m, err := loadPinned(t, "0.17.0", missing)
 	if err != nil {
@@ -127,6 +131,7 @@ func TestResolveZigMissingWithPin(t *testing.T) {
 }
 
 func TestResolveZigOfflineDiagnosticNamesInstallCommand(t *testing.T) {
+	t.Parallel()
 	missing := filepath.Join(t.TempDir(), "does-not-exist")
 	m, err := loadPinned(t, "0.17.0", missing)
 	if err != nil {
@@ -164,6 +169,7 @@ func TestResolveZigUnpinnedNeedsNoZig(t *testing.T) {
 }
 
 func TestCCompilerForRefusesWrongZig(t *testing.T) {
+	t.Parallel()
 	zig := fakeZigReporting(t, "0.16.0-dev.2287+eb3f16db5")
 	m, err := loadPinned(t, "0.17.0", zig)
 	if err != nil {

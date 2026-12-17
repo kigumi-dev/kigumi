@@ -10,6 +10,7 @@ import (
 )
 
 func TestLinkIdentityViolationsReleaseOnly(t *testing.T) {
+	t.Parallel()
 	m := &driver.Module{Name: "app", Links: []module.Link{{Library: "kigumi_test_definitely_missing_xyz"}}}
 	vs := driver.LinkIdentityViolations(m, buildconfig.Target{})
 	if len(vs) != 1 || vs[0].ID != "release-native-link-identity-unknown" {

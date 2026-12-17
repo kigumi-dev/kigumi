@@ -30,6 +30,7 @@ fn main() -> Void! {}
 `
 
 func TestFixedArrayRunsInPlace(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, fixedWorkSrc)
 	if !strings.Contains(ir, `%"kg.arr.std/prelude.FixedArray[Int,4]" = type { [4 x i64] }`) {
 		t.Fatalf("[Int; 4] is not an inline array:\n%s", ir)
@@ -63,6 +64,7 @@ fn main() -> Void! {}
 `
 
 func TestFixedArrayParameterCopiesInOnlyToWrite(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, fixedWriteSrc)
 	bump := bodyOf(t, ir, `define i64 @"main.bump"(ptr %p0)`)
 	if !strings.Contains(bump, "@llvm.memcpy.p0.p0.i64(ptr %l0, ptr %p0,") {
@@ -81,6 +83,7 @@ func TestFixedArrayParameterCopiesInOnlyToWrite(t *testing.T) {
 }
 
 func TestFixedArrayCrossesIntoAGenericBody(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, fixedWorkSrc)
 	sum3 := bodyOf(t, ir, `define i64 @"main.sum3"(ptr %p0)`)
 	if !strings.Contains(sum3, "%l0 = getelementptr i8, ptr %p0, i64 0") || strings.Contains(sum3, "@llvm.memcpy") || strings.Contains(sum3, "@rt_index(") {
@@ -104,6 +107,7 @@ func TestFixedArrayCrossesIntoAGenericBody(t *testing.T) {
 }
 
 func TestFixedArrayDescriptorBoxesAndStoresOneSlot(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, fixedWorkSrc)
 	desc := `@"kg.felem.std/prelude.FixedArray[Int,3]" = internal constant { i32, ptr, ptr } { i32 8, ptr @"kg.felem.box.std/prelude.FixedArray[Int,3]", ptr @"kg.felem.store.std/prelude.FixedArray[Int,3]" }`
 	if !strings.Contains(ir, desc) {
@@ -120,6 +124,7 @@ func TestFixedArrayDescriptorBoxesAndStoresOneSlot(t *testing.T) {
 }
 
 func TestFixedArrayUnboxCopiesRawPayloadOrReadsElements(t *testing.T) {
+	t.Parallel()
 	ir := emitIR(t, fixedWorkSrc)
 	unbox := bodyOf(t, ir, `define internal void @"kg.unbox.std/prelude.FixedArray[Int,3]"(`)
 	for _, want := range []string{"@rt_fixed_data(ptr %b)", "@llvm.memcpy.p0.p0.i64(ptr %d, ptr %raw", "@rt_fixed_at(ptr %b"} {
@@ -149,6 +154,7 @@ fn main() -> Void! {
 `
 
 func TestFixedArrayFieldComparesAndHashesInPlace(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, fixedProtoSrc)
 	body := fnBody(t, ir, "main.same")
 	checkNoHeap(t, "main.same", body)

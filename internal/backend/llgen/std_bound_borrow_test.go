@@ -9,6 +9,7 @@ import (
 )
 
 func TestStdAdapterReadsBoundValuesInPlace(t *testing.T) {
+	t.Parallel()
 	ir := specializedIR(t, `let n: Int = 5
 let f = n.toFloat
 print "${f()}"
@@ -38,6 +39,7 @@ print "${callW(table.with, &h)}"
 `
 
 func TestStdAdapterRegistersItsOwnedArgumentsForAPanic(t *testing.T) {
+	t.Parallel()
 	adapterBody := func(ir string) string {
 		header := regexp.MustCompile(`define ptr @"[^"]*\$stdbound1\$[^"]*"`).FindString(ir)
 		if header == "" {

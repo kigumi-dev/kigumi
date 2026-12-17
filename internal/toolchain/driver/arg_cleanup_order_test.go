@@ -54,6 +54,7 @@ func runArgCleanup(t *testing.T, src string) string {
 }
 
 func TestArgumentFailureCleanupOrder(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name     string
 		scenario string
@@ -135,6 +136,7 @@ fn run() -> Void! {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			got := runArgCleanup(t, argCleanupProgram(tc.scenario))
 			if got != tc.want {
 				t.Errorf("output:\n%s\nwant:\n%s", got, tc.want)

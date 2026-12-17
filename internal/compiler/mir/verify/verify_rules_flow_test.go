@@ -10,6 +10,7 @@ import (
 )
 
 func TestVerifyRefs(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, true, []ruleCase{
 		{"read of a dropped local", "main.greet", "refs", "alias reads %n after its value was released or moved out", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpAlias, Dst: addLocal(f, "u", sem.TyString), Args: []midir.LocalID{f.Params[0]}})
@@ -30,6 +31,7 @@ func TestVerifyRefs(t *testing.T) {
 }
 
 func TestVerifyReturnOwned(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, true, []ruleCase{
 		{"return of a lent receiver", "main.Point.moved", "droplent", "returns %self, a reference the caller still owns", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			for bi := range f.Blocks {
@@ -42,6 +44,7 @@ func TestVerifyReturnOwned(t *testing.T) {
 }
 
 func TestVerifyVariantsFlow(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, rulesSrc, false, []ruleCase{
 		{"payload on the wrong edge", "main.area", "variants", "which may hold Dot with 0", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			for bi := range f.Blocks {
@@ -90,6 +93,7 @@ func TestVerifyVariantsFlow(t *testing.T) {
 }
 
 func TestVerifyDefsMore(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyI64}, {Name: "t1", Type: sem.TyI64}}
 	f := mirfixture.Fn("termread", sem.TyI64, locals, midir.Block{Insts: []midir.Inst{{Op: midir.OpConst, Dst: 0, Type: sem.TyI64, Lit: sem.Literal{Kind: sem.LitInt}}}, Term: mirfixture.Ret(1)})

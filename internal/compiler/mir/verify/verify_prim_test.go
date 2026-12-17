@@ -26,6 +26,7 @@ func primitiveOf(t *testing.T, p *mir.Program, arg, result sem.TypeID) sem.Entit
 }
 
 func TestVerifyPrimitiveOperandKinds(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Program(t)
 	sqrt := primitiveOf(t, p, sem.TyF64, sem.TyF64)
 	locals := []midir.Local{{Name: "t0", Type: sem.TyF64}, {Name: "t1", Type: sem.TyString}, {Name: "t2", Type: sem.TyI64}}

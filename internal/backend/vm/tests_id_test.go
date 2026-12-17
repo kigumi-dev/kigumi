@@ -11,6 +11,7 @@ import (
 // A module root that is also the only package must not repeat its name: `iso/iso::` reads as two different things when
 // it is one, and the help text promises `<package>::<name>`.
 func TestTestIDString(t *testing.T) {
+	t.Parallel()
 	cases := []vm.TestID{
 		{Module: "iso", Package: "iso", Name: `"a bump"`},
 		{Module: "iso", Package: "iso/sub", Name: `"a bump"`},
@@ -35,6 +36,7 @@ func TestTestIDString(t *testing.T) {
 // A --filter matches a test id, and the name is part of it, so filtering by name keeps working after the module segment
 // is dropped.
 func TestRunTestsReportingFilterByName(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `import test from std/test
 
 test "first bump" {
@@ -61,6 +63,7 @@ test "second bump" {
 // A print the process cannot write is a failed run, not a silent success: print/eprint have no error channel to report
 // it through.
 func TestRunReportsLostOutput(t *testing.T) {
+	t.Parallel()
 	prog := buildRunnableProgram(t, `fn main() {
     print "lost"
 }

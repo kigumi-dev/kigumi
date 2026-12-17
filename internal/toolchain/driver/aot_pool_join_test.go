@@ -14,6 +14,7 @@ import (
 
 // A worker left running at exit is a thread leak under ThreadSanitizer.
 func TestAotAbortedRootJoinsOrphanedPool(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil || runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
 		t.Skip("needs a C compiler and ThreadSanitizer on linux/amd64")
 	}
@@ -23,7 +24,10 @@ func TestAotAbortedRootJoinsOrphanedPool(t *testing.T) {
 		"async_thread_fault_cancels_siblings": "panic: boom",
 		"async_thread_cancel_live_pool":       "panic: the root task was cancelled",
 	} {
-		t.Run(fixture, func(t *testing.T) { runJoinCheck(t, fixture, panicText) })
+		t.Run(fixture, func(t *testing.T) {
+			t.Parallel()
+			runJoinCheck(t, fixture, panicText)
+		})
 	}
 }
 
@@ -63,6 +67,7 @@ static inline int kg_counted_join(pthread_t t, void** r) {
 `
 
 func TestAotAbortedRootJoinsEveryWorker(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil || runtime.GOOS != "linux" {
 		t.Skip("needs a C compiler and pthreads")
 	}
@@ -76,6 +81,7 @@ func TestAotAbortedRootJoinsEveryWorker(t *testing.T) {
 		{"async_thread_cancel_live_pool", "panic: the root task was cancelled", 3},
 	} {
 		t.Run(c.fixture, func(t *testing.T) {
+			t.Parallel()
 			root, _, _, _ := loadRunFixture(t, fixturePath(t, "run/"+c.fixture))
 			hook := filepath.Join(root, "join_hook.h")
 			if err := os.WriteFile(hook, []byte(joinCountHook), 0o644); err != nil {

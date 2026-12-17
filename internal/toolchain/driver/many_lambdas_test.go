@@ -12,6 +12,7 @@ import (
 )
 
 func TestRunProgramWithManyLambdas(t *testing.T) {
+	t.Parallel()
 	const n = 1500
 	var src strings.Builder
 	for i := 0; i < n; i++ {

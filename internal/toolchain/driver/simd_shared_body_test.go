@@ -11,6 +11,7 @@ import (
 // A SIMD body that runs shared, here behind a type test that opens its lane type, is a diagnostic on both backends,
 // never an llgen internal error.
 func TestSimdSharedBodyIsADiagnosticOnBothBackends(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{"main.kg": `import simd from std/simd
 interface Sh { fn run(self) -> Int }

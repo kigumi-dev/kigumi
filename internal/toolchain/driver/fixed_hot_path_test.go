@@ -27,6 +27,7 @@ const fixedHotPathSrc = `fn main() {
 
 // The plain Array accessors must keep one kind compare for a FixedArray, not a call per element.
 func TestFixedArrayReadsStayInlineInArrayAccessors(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}

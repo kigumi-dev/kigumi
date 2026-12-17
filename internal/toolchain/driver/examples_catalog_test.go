@@ -28,6 +28,7 @@ func writeModDir(t *testing.T, root, name string) {
 }
 
 func TestLoadExampleCatalog(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeModDir(t, root, "hello")
 	writeCatalog(t, root, `{"examples":[{"name":"hello","kind":"tutorial","order":1,"level":"beginner","oracle":"run-output","backends":["vm","native"],"features":["lang.entry"],"shows":"says hi"}]}`)
@@ -42,6 +43,7 @@ func TestLoadExampleCatalog(t *testing.T) {
 
 // TestLoadExampleCatalogRejectsUndeclaredExample checks that an undeclared example directory fails loudly instead of passing silently.
 func TestLoadExampleCatalogRejectsUndeclaredExample(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeModDir(t, root, "hello")
 	writeModDir(t, root, "mystery")
@@ -52,6 +54,7 @@ func TestLoadExampleCatalogRejectsUndeclaredExample(t *testing.T) {
 }
 
 func TestLoadExampleCatalogRejectsEntryWithoutDirectory(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeCatalog(t, root, `{"examples":[{"name":"ghost","kind":"tutorial","order":1,"level":"beginner","oracle":"run-output","backends":["vm","native"],"features":["lang.entry"],"shows":"x"}]}`)
 	if _, _, err := driver.LoadExampleCatalog(root); err == nil {
@@ -60,6 +63,7 @@ func TestLoadExampleCatalogRejectsEntryWithoutDirectory(t *testing.T) {
 }
 
 func TestLoadExampleCatalogRejectsMissingReason(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeModDir(t, root, "hello")
 	writeCatalog(t, root, `{"examples":[{"name":"hello","kind":"tutorial","order":1,"level":"beginner","oracle":"test-only","backends":["vm"],"features":["lang.entry"],"shows":"x"}]}`)
@@ -72,6 +76,7 @@ func TestLoadExampleCatalogRejectsMissingReason(t *testing.T) {
 // exactly the catalog rendered in reading order: no missing, extra or stale
 // row, and the Covers column matches the catalog's features.
 func TestExamplesReadmeMatchesCatalog(t *testing.T) {
+	t.Parallel()
 	root, _ := filepath.Abs("../../../examples")
 	catalog, names, err := driver.LoadExampleCatalog(root)
 	if err != nil {
@@ -97,6 +102,7 @@ func TestExamplesReadmeMatchesCatalog(t *testing.T) {
 }
 
 func TestLoadExampleCatalogRejectsUnknownKind(t *testing.T) {
+	t.Parallel()
 	root := t.TempDir()
 	writeModDir(t, root, "hello")
 	writeCatalog(t, root, `{"examples":[{"name":"hello","kind":"mystery","order":1,"level":"beginner","oracle":"run-output","backends":["vm"],"features":["lang.entry"],"shows":"x"}]}`)

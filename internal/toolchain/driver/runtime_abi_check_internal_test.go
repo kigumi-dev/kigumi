@@ -10,6 +10,7 @@ import (
 )
 
 func TestCorruptRuntimeABISidecarFailsClosed(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	lib := filepath.Join(dir, "libprobe.a")
 	if err := os.WriteFile(lib, []byte("archive"), 0o644); err != nil {

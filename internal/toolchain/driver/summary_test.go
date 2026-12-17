@@ -10,6 +10,7 @@ import (
 )
 
 func TestSummaryRender(t *testing.T) {
+	t.Parallel()
 	s := driver.Summary{
 		Policy:       policy.Development(),
 		Dependencies: []string{"greet v1.0.0"},
@@ -45,6 +46,7 @@ func TestSummaryRender(t *testing.T) {
 }
 
 func TestSummaryRenderDeriveProvenance(t *testing.T) {
+	t.Parallel()
 	s := driver.Summary{
 		Policy: policy.Development(),
 		DeriveProvenance: []schema.GeneratedArtifact{

@@ -39,6 +39,7 @@ fn main() -> Void! {}
 `
 
 func TestPlanDirectKeepsAnAsyncLocalInline(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, asyncFrameSrc)
 	f := mirfixture.FuncNamed(t, prog, "main.walk")
 	want := map[string]int64{"p": 16, "s": 24, "grid": 8, "label": 8}
@@ -79,6 +80,7 @@ func TestPlanDirectKeepsAnAsyncLocalInline(t *testing.T) {
 }
 
 func TestAggLayoutMatchesTheNativeLayout(t *testing.T) {
+	t.Parallel()
 	prog := mirfixture.Planned(t, `
 type Flags = {
     pub on Bool

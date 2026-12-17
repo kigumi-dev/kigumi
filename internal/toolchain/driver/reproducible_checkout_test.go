@@ -41,6 +41,7 @@ func buildFromCheckout(t *testing.T, checkout string, target buildconfig.Target)
 }
 
 func TestReproducibleAcrossCheckouts(t *testing.T) {
+	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
@@ -50,6 +51,7 @@ func TestReproducibleAcrossCheckouts(t *testing.T) {
 	}
 	for name, target := range map[string]buildconfig.Target{"hosted": {}, "freestanding": freestanding} {
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			if name == "freestanding" {
 				requireZig(t)
 			}

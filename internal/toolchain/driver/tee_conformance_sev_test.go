@@ -23,6 +23,7 @@ func TestSevConformance(t *testing.T) {
 }
 
 func TestSevFixtureGeneration(t *testing.T) {
+	t.Parallel()
 	cmd := exec.Command("go", "run", "./testdata/conformance/sev", "--check")
 	cmd.Dir = "../../.."
 	if out, err := cmd.CombinedOutput(); err != nil {

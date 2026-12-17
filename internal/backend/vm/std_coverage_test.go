@@ -24,6 +24,7 @@ var vmGaps = map[string]bool{
 // TestStdPrimitives pins the contract between std and the VM: every
 // bodiless std function has an implementation, except the listed gaps.
 func TestStdPrimitives(t *testing.T) {
+	t.Parallel()
 	res := checkSource(t, "print \"x\"\n")
 	if res.HasErrors() {
 		t.Fatalf("check errors:\n%s", res.Render())

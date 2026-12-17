@@ -6,6 +6,7 @@ import (
 )
 
 func TestNegatedShortCircuitDoesNotLeakFacts(t *testing.T) {
+	t.Parallel()
 	const src = `type K = A(Int) | B
 
 fn main() {
@@ -22,6 +23,7 @@ fn main() {
 }
 
 func TestMatchGuardInvocationDropsEntryFacts(t *testing.T) {
+	t.Parallel()
 	const src = `type K = A(Int) | B
 
 fn main() {

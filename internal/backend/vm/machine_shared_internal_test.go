@@ -12,6 +12,7 @@ import (
 // Several lanes hand the same value around, so the count has to survive
 // concurrent retains and releases and free exactly once.
 func TestConcurrentRetainAndReleaseFreeOnce(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	const lanes, rounds = 8, 2000
 	v := newObj(kInt)
@@ -41,6 +42,7 @@ func TestConcurrentRetainAndReleaseFreeOnce(t *testing.T) {
 // A worker runs on its own Machine: the interpreter state starts empty and
 // the shared tables stay the same ones.
 func TestLaneStartsCleanAndKeepsSharedState(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared(), host: map[string]hostFn{}}
 	m.stack = []*midir.Func{{Name: "caller"}}
 	m.depth, m.stepsLeft = 3, 9
@@ -62,6 +64,7 @@ func TestLaneStartsCleanAndKeepsSharedState(t *testing.T) {
 
 // Every lane charges the same budget, so the live total must not lose updates.
 func TestMemoryChargeIsSharedAcrossLanes(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared(), opts: Options{Sandbox: true, MemoryLimit: 1 << 40}}
 	const lanes, each = 8, 500
 	var wg sync.WaitGroup

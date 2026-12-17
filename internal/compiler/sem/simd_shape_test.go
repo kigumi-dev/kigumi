@@ -23,6 +23,7 @@ func checkSimd(t *testing.T, src string) *sem.Result {
 // no target vector holds is rejected where it is instantiated, not by a
 // backend failing later.
 func TestSimdRejectsUnsupportedVectorShapes(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name, src, want string
 	}{
@@ -36,6 +37,7 @@ func TestSimdRejectsUnsupportedVectorShapes(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
 			res := checkSimd(t, "import simd from std/simd\n\nfn main() {\n    let _ = "+c.src+"\n}\n")
 			out := res.Render()
 			if !res.HasErrors() || !strings.Contains(out, "E976") || !strings.Contains(out, c.want) {
@@ -47,6 +49,7 @@ func TestSimdRejectsUnsupportedVectorShapes(t *testing.T) {
 
 // The four widths and both float lanes a 128-bit register holds are accepted.
 func TestSimdAccepts128BitVectors(t *testing.T) {
+	t.Parallel()
 	for _, src := range []string{
 		"simd.Vec.splat[i8, 16](1)",
 		"simd.Vec.splat[u16, 8](1)",
@@ -56,6 +59,7 @@ func TestSimdAccepts128BitVectors(t *testing.T) {
 		"simd.Vec.splat[f64, 2](1.0)",
 	} {
 		t.Run(src, func(t *testing.T) {
+			t.Parallel()
 			res := checkSimd(t, "import simd from std/simd\n\nfn main() {\n    let _ = "+src+"\n}\n")
 			if res.HasErrors() {
 				t.Fatalf("check rejected %s:\n%s", src, res.Render())

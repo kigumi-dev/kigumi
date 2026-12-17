@@ -39,6 +39,7 @@ let _ = walk(Some(4))
 `
 
 func TestVerifyVariantsReassignedParameter(t *testing.T) {
+	t.Parallel()
 	p := mirbuild.Program(mirfixture.CheckSourceMir(t, reassignedParameterSrc))
 	if p.HasErrors() {
 		t.Fatal(p.Render())
@@ -52,6 +53,7 @@ func TestVerifyVariantsReassignedParameter(t *testing.T) {
 }
 
 func TestVerifyVariantsReassignedParameterWrongEdge(t *testing.T) {
+	t.Parallel()
 	runRuleCases(t, reassignedParameterSrc, false, []ruleCase{
 		{"payload on the wrong parameter edge", "main.fromValue", "variants", "which may hold None with 0", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			for i := range f.Blocks {

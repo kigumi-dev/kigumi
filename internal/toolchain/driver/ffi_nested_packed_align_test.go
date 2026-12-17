@@ -18,6 +18,7 @@ import (
 // x86-64 at -O1 (the host tolerates the misaligned access), so this
 // inspects the generated LLVM IR align annotations directly.
 func TestFFINestedPackedAlign(t *testing.T) {
+	t.Parallel()
 	src := `import ffi from std/ffi
 
 type Inner layout(C) = {

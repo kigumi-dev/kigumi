@@ -8,6 +8,7 @@ import (
 
 // A static mut's old value must be released like OpSetField's, not just overwritten.
 func TestStoreGlobalReleasesPreviousValue(t *testing.T) {
+	t.Parallel()
 	m := &Machine{sh: newShared()}
 	const ent sem.EntityID = 1
 	old := mkInt(1<<20, 0)

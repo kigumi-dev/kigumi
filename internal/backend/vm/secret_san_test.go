@@ -61,6 +61,7 @@ fn main() {
 // TestSecretSanPositiveConstantTime is the positive control: the CT shape
 // passes the sinks and the value declassify returns carries no label.
 func TestSecretSanPositiveConstantTime(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanPositiveSrc)
 
 	var out, errOut bytes.Buffer
@@ -95,6 +96,7 @@ fn main() { and_zero(1) }
 // TestSecretSanBitRules pins the bit-precise labels: AND with a public zero clears them, OR keeps them,
 // shifts move them with the value, and arithmetic is conservative.
 func TestSecretSanBitRules(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, secretSanBitsSrc)
 	full := ^uint64(0)
 	tests := []struct {
@@ -112,6 +114,7 @@ func TestSecretSanBitRules(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.fn, func(t *testing.T) {
+			t.Parallel()
 			sh, err := vm.SecretSanRun(prog, vm.Options{}, tc.fn, []int64{0x0F0F0F0F0F0F0F0F}, []bool{true}, nil, nil)
 			if err != nil {
 				t.Fatalf("SecretSanRun: %v", err)
@@ -126,6 +129,7 @@ func TestSecretSanBitRules(t *testing.T) {
 // TestSecretSanSinks feeds a secret argument into each sink and expects the diagnostic naming it;
 // the same call with a public argument succeeds.
 func TestSecretSanSinks(t *testing.T) {
+	t.Parallel()
 	const src = `fn leak_branch(s: u64) -> u64 {
     if s > 3 { 1 } else { 2 }
 }
@@ -191,6 +195,7 @@ fn main() {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			_, err := vm.SecretSanRun(prog, vm.Options{}, tc.fn, []int64{tc.arg}, []bool{true}, nil, nil)
 			if err == nil {
 				t.Fatalf("%s: secret input reached a sink without a diagnostic", tc.fn)
@@ -210,6 +215,7 @@ fn main() {
 // TestSecretSanOffByDefault runs a leaking function through the ordinary
 // entry with SecretSan off: the mode must change nothing.
 func TestSecretSanOffByDefault(t *testing.T) {
+	t.Parallel()
 	prog := secretSanProgram(t, `fn main() {
     let mut x: u64 = 0
     let xs = Array.of[u64](10, 20, 30)

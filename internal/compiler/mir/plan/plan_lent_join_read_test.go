@@ -59,6 +59,7 @@ func aliasReleases(f *midir.Func) int {
 }
 
 func TestPlanReleasesNothingReadThroughALentJoin(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, lentJoinReadSrc)
 	for _, name := range []string{"main.named", "main.nested", "main.arms"} {
 		if n := aliasReleases(mirfixture.FuncNamed(t, p, name)); n != 0 {
@@ -71,6 +72,7 @@ func TestPlanReleasesNothingReadThroughALentJoin(t *testing.T) {
 }
 
 func TestVerifyReleaseReadThroughALentCrossing(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, lentJoinReadSrc)
 	f := mirfixture.FuncNamed(t, p, "main.named")
 	for bi := range f.Blocks {

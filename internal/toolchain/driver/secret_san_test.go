@@ -14,6 +14,7 @@ import (
 // TestSecretSanThroughDriver runs the SecretSan hooks on a module the driver loaded and analyzed,
 // the program the CLI would run.
 func TestSecretSanThroughDriver(t *testing.T) {
+	t.Parallel()
 	const src = `import secret from std/secret
 
 // classify -> ctLt/select -> declassify: the constant-time shape.
@@ -79,6 +80,7 @@ fn main() {
 // TestSecretSanRefusesNativeOnlyPrograms keeps --secret-san from being answered with `kigumi build`: the secret
 // labels live only in the VM, so a program it cannot run is unchecked and the check must fail closed instead.
 func TestSecretSanRefusesNativeOnlyPrograms(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	mod := "Module {\n    name: \"secretsanasm\"\n    kigumi: \"0.1\"\n}\n"

@@ -11,6 +11,7 @@ import (
 )
 
 func TestRunTestsHostExitFailsTheTest(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	dir := t.TempDir()
 	os.MkdirAll(filepath.Join(dir, "main"), 0o755)

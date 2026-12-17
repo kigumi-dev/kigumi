@@ -43,6 +43,7 @@ export(interrupt) {
 `
 
 func TestInterruptCallbackPrimitiveSummaries(t *testing.T) {
+	t.Parallel()
 	res := checkIsr(t, isrCallbackSrc)
 	if res.HasErrors() {
 		t.Fatalf("source must check:\n%s", res.Render())

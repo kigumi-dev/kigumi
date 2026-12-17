@@ -27,6 +27,7 @@ test "the next test still runs" {
 
 // A runaway recursion must fail its own test like any panic, not take the runner down.
 func TestStackOverflowFailsOnlyItsTest(t *testing.T) {
+	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)

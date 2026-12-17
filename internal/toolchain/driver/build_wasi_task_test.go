@@ -25,6 +25,7 @@ print "${ex.runToCompletion(root())}"
 `
 
 func TestBuildWasiTaskProgram(t *testing.T) {
+	t.Parallel()
 	requireZig(t)
 	target, err := buildconfig.ParseTarget(testCompiler(), "wasm32-wasi", "")
 	if err != nil {

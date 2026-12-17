@@ -33,6 +33,7 @@ fn main() -> Void! {
 `
 
 func TestDirectCrossingsKeepTheLiveTotalFlat(t *testing.T) {
+	t.Parallel()
 	res := checkSource(t, crossLoopSrc)
 	if res.HasErrors() {
 		t.Fatalf("check errors:\n%s", res.Render())

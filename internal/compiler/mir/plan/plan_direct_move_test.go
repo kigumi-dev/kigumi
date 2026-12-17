@@ -80,12 +80,14 @@ func movesBeforeCrossing(t *testing.T, p *mir.Program, f *midir.Func, name strin
 
 // The closure's boxed parameter is moved on one branch and dropped where the branches join.
 func TestPlanDirectMovesANamedLocalBeforeItCrosses(t *testing.T) {
+	t.Parallel()
 	p := mirfixture.Planned(t, moveClosureSrc)
 	movesBeforeCrossing(t, p, mirfixture.FuncNamed(t, p, "main.run.closure1"), "a")
 }
 
 // The profile specializes trySet; a key that is found is dropped at the join the inserting path moved it on.
 func TestPlanDirectMovesTheKeyOfASpecializedTrySet(t *testing.T) {
+	t.Parallel()
 	main := &sem.Package{Path: "main"}
 	main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte(moveMapKeySrc)))
 	main.Files = []*syntax.Tree{main.Entry}
