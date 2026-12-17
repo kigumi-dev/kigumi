@@ -7,7 +7,7 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "https://github.com/Hayao0819/kigumi.git",
+        "url": "https://github.com/kigumi-dev/kigumi.git",
         "directory": "editors/vscode"
     },
     "private": true,
@@ -24,7 +24,16 @@
     "capabilities": {
         "untrustedWorkspaces": {
             "supported": "limited",
-            "description": "In an untrusted workspace, kigumi.serverPath and kigumi.stdRoot are ignored and the server runs as plain \"kigumi\" from PATH, so a workspace cannot point the extension at an arbitrary executable."
+            "description": "In an untrusted workspace kigumi.serverPath, kigumi.stdRoot and kigumi.toolchain.indexUrl are ignored and workspace-level toolchain settings and mod.kg are not read, so a workspace cannot point the extension at an arbitrary executable. Toolchains installed by the extension and kigumi on PATH remain usable.",
+            "restrictedConfigurations": [
+                "kigumi.serverPath",
+                "kigumi.stdRoot",
+                "kigumi.toolchain.autoUpdate",
+                "kigumi.toolchain.channel",
+                "kigumi.toolchain.indexUrl",
+                "kigumi.toolchain.mode",
+                "kigumi.toolchain.version"
+            ]
         }
     },
     "main": "./out/extension.js",
@@ -54,13 +63,72 @@
             "properties": {
                 "kigumi.serverPath": {
                     "type": "string",
-                    "default": "kigumi",
-                    "description": "Path to the kigumi executable; the extension runs `kigumi lsp`."
+                    "default": "",
+                    "scope": "machine-overridable",
+                    "markdownDescription": "Path to a kigumi executable; the extension runs `kigumi lsp`. When set it always wins over the toolchain settings. Empty means use the toolchain resolution (`kigumi.toolchain.*`)."
                 },
                 "kigumi.stdRoot": {
                     "type": "string",
                     "default": "",
                     "description": "The std directory (the one holding prelude/, array/, ...). Empty means $KIGUMI_STD, <workspace>/std, or the std directory next to the executable."
+                },
+                "kigumi.toolchain.mode": {
+                    "type": "string",
+                    "enum": [
+                        "auto",
+                        "managed",
+                        "path"
+                    ],
+                    "default": "auto",
+                    "scope": "machine-overridable",
+                    "enumDescriptions": [
+                        "Use a matching `kigumi` on PATH, otherwise a toolchain installed by the extension.",
+                        "Always use a toolchain installed by the extension.",
+                        "Use `kigumi` from PATH only; never download."
+                    ],
+                    "description": "Where the extension gets the kigumi compiler from."
+                },
+                "kigumi.toolchain.channel": {
+                    "type": "string",
+                    "enum": [
+                        "builds",
+                        "releases"
+                    ],
+                    "default": "builds",
+                    "scope": "machine-overridable",
+                    "enumDescriptions": [
+                        "Every published build.",
+                        "Only builds that carry a release tag."
+                    ],
+                    "description": "Which published builds the extension follows."
+                },
+                "kigumi.toolchain.autoUpdate": {
+                    "type": "string",
+                    "enum": [
+                        "prompt",
+                        "auto",
+                        "off"
+                    ],
+                    "default": "prompt",
+                    "scope": "machine-overridable",
+                    "enumDescriptions": [
+                        "Ask before updating.",
+                        "Update without asking.",
+                        "Never check for updates."
+                    ],
+                    "description": "What to do when a newer build is published. Ignored while a build is pinned. Enable \"auto\" only once builds are signed: until then an unattended update trusts whoever controls the index host."
+                },
+                "kigumi.toolchain.version": {
+                    "type": "string",
+                    "default": "latest",
+                    "scope": "resource",
+                    "markdownDescription": "`latest`, or a commit hash (at least 4 hex digits) to pin a build. A pinned build is never updated."
+                },
+                "kigumi.toolchain.indexUrl": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "machine",
+                    "markdownDescription": "URL of the build index (`index.json`). Empty means the official index. Ignored in an untrusted workspace."
                 },
                 "kigumi.trace.server": {
                     "type": "string",
@@ -82,6 +150,34 @@
             {
                 "command": "kigumi.showServerLog",
                 "title": "Kigumi: Show Language Server Log"
+            },
+            {
+                "command": "kigumi.installToolchain",
+                "title": "Kigumi: Install Toolchain"
+            },
+            {
+                "command": "kigumi.updateToolchain",
+                "title": "Kigumi: Update Toolchain"
+            },
+            {
+                "command": "kigumi.selectToolchainVersion",
+                "title": "Kigumi: Select Toolchain Version"
+            },
+            {
+                "command": "kigumi.uninstallToolchainVersion",
+                "title": "Kigumi: Uninstall Toolchain Version"
+            },
+            {
+                "command": "kigumi.showToolchain",
+                "title": "Kigumi: Show Toolchain"
+            },
+            {
+                "command": "kigumi.clearToolchainSkipList",
+                "title": "Kigumi: Clear Toolchain Skip List"
+            },
+            {
+                "command": "kigumi.resetToolchainIndexState",
+                "title": "Kigumi: Reset Toolchain Index State"
             }
         ],
         "configurationDefaults": {
@@ -95,7 +191,8 @@
         "vscode:prepublish": "pnpm run compile",
         "compile": "tsc --noEmit -p ./ && esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
         "watch": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
-        "package": "cp ../../LICENSE LICENSE && vsce package --no-dependencies"
+        "package": "node scripts/guard.mjs && cp ../../LICENSE LICENSE && vsce package --no-dependencies",
+        "test": "esbuild src/test/*.test.ts --bundle --outdir=out/test --platform=node --format=cjs --alias:vscode=./src/test/support/vscode.ts --log-level=warning && node --test \"out/test/*.test.js\""
     },
     "dependencies": {
         "vscode-languageclient": "^9.0.1"

@@ -498,6 +498,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -506,6 +509,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      - run: pnpm test
+        working-directory: editors/vscode
       - run: pnpm package
         working-directory: editors/vscode
 
