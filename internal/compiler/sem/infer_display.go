@@ -14,11 +14,10 @@ func (c *checker) requestDisplay(t TypeID) bool {
 	return c.r.requestDerive(t, c.r.Types.Iface(b.Ent, nil))
 }
 
-// noteDerivedDisplayUse counts the file's `std/fmt` import as used when m is a generated `display`.
 func (c *checker) importsFmt() bool {
 	for i := range c.r.Entities {
 		e := &c.r.Entities[i]
-		if e.Kind == EntImport && e.File == c.f && e.Target != 0 && c.r.Entities[e.Target].Kind == EntPackage && c.r.Packages[c.r.Entities[e.Target].Pkg].Path == "std/fmt" {
+		if c.isDisplayImport(e) {
 			return true
 		}
 	}
@@ -53,7 +52,7 @@ func (c *checker) noteDerivedDisplayUse(m EntityID) {
 	}
 	for i := range c.r.Entities {
 		e := &c.r.Entities[i]
-		if e.Kind == EntImport && e.File == c.f && e.Target != 0 && c.r.Entities[e.Target].Kind == EntPackage && c.r.Packages[c.r.Entities[e.Target].Pkg].Path == "std/fmt" {
+		if c.isDisplayImport(e) {
 			e.Flags |= EfUsed
 		}
 	}
@@ -65,4 +64,13 @@ func (c *checker) displayHelp(t TypeID) string {
 		return "call `.display()`"
 	}
 	return ""
+}
+
+func (c *checker) isDisplayImport(e *Entity) bool {
+	if e.Kind != EntImport || e.File != c.f || e.Target == 0 {
+		return false
+	}
+	target := c.r.Entities[e.Target]
+	return c.r.Packages[target.Pkg].Path == "std/fmt" &&
+		(target.Kind == EntPackage || target.Kind == EntInterface && target.Name == "Display")
 }
