@@ -2770,7 +2770,8 @@
       ],
       "pair": "oom/map_try_empty_twice",
       "covers": [
-        "map.tryEmpty"
+        "map.tryEmpty",
+        "map.Map.tryEmpty"
       ]
     },
     {

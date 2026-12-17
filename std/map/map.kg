@@ -66,6 +66,16 @@ pub pure fn empty[K: Eq + Hash, V]() -> Map[K, V] {
 /// Creates an empty map, or AllocError when the allocator refuses (empty panics instead).
 pub pure fn tryEmpty[K: Eq + Hash, V]() -> Result[Map[K, V], AllocError]
 
+/// Creates an empty map.
+pub pure fn Map.empty[K: Eq + Hash, V]() -> Map[K, V] {
+    empty[K, V]()
+}
+
+/// Creates an empty map, or AllocError when the allocator refuses (empty panics instead).
+pub pure fn Map.tryEmpty[K: Eq + Hash, V]() -> Result[Map[K, V], AllocError] {
+    tryEmpty[K, V]()
+}
+
 /// The per-process hash seed.
 pure noalloc fn seed() -> u64
 

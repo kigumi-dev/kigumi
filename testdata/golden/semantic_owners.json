@@ -17144,6 +17144,16 @@
     "status": "ok"
   },
   {
+    "key": "map.Map.empty",
+    "signature": "pure fn() -\u003e Map[K, V]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "map.Map.entries",
     "signature": "pure fn() -\u003e Array[Entry[K, V]]",
     "has_body": true,
@@ -17290,6 +17300,16 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "map.Map.tryEmpty",
+    "signature": "pure fn() -\u003e Result[Map[K, V], AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },

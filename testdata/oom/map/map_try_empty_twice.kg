@@ -6,8 +6,8 @@ fn run() {
     m.set(2, 20)
     let before = m.len()
     eprint "go"
-    let r1 = map.tryEmpty[Int, String]()
-    let r = map.tryEmpty[Int, String]()
+    let r1 = map.Map.tryEmpty[Int, String]()
+    let r = map.Map.tryEmpty[Int, String]()
     if r is Err(_) || r1 is Err(_) {
         if m.len() == before && m.contains(&1) && m.contains(&2) {
             print "err"
