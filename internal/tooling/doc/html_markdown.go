@@ -13,11 +13,11 @@ import (
 // contents.
 func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry) {
 	var sb strings.Builder
-	lines := strings.Split(md, "\n")
+	lines := markdownLines(md)
 	inCode, inList, inPara := false, false, false
 	var codeLang string
 	var codeMark byte
-	var codeWidth int
+	var codeWidth, codeIndent int
 	var codeLines []string
 	var toc []tocEntry
 	seen := map[string]int{"kg-content": 1}
@@ -45,11 +45,12 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 			flushCode()
 			inCode = false
 		case inCode:
-			codeLines = append(codeLines, line)
+			codeLines = append(codeLines, stripFenceIndent(line, codeIndent))
 		case width > 0 && (mark != '`' || !strings.ContainsRune(info, '`')):
 			closePara()
 			closeList()
 			codeLang, codeMark, codeWidth = info, mark, width
+			codeIndent = leadingSpaces(line)
 			sb.WriteString(`<div class="code-block" data-lang="` + html.EscapeString(codeLang) + `"><pre><code` + langClass(codeLang) + `>`)
 			inCode = true
 		case strings.HasPrefix(line, "#"):
@@ -102,10 +103,11 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 }
 
 func langClass(lang string) string {
-	if lang == "" {
+	words := strings.Fields(lang)
+	if len(words) == 0 {
 		return ""
 	}
-	return " class=\"language-" + html.EscapeString(lang) + "\""
+	return " class=\"language-" + html.EscapeString(words[0]) + "\""
 }
 
 func writeCodeBody(sb *strings.Builder, lang, body string) {

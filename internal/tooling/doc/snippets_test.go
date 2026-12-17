@@ -61,3 +61,40 @@ func TestHTMLSnippetFenceRendering(t *testing.T) {
 		t.Fatalf("snippet fences rendered incorrectly:\n%s", page)
 	}
 }
+
+func TestSnippetFenceWhitespace(t *testing.T) {
+	for _, ending := range []string{"\n", "\r\n", "\r"} {
+		for indent := 0; indent <= 3; indent++ {
+			pad := strings.Repeat(" ", indent)
+			text := pad + "```kigumi run\n" + pad + "print \"ok\"\n" + pad + "```\n" +
+				pad + "```text stdout\n" + pad + "ok\n" + pad + "```\n"
+			text = strings.ReplaceAll(text, "\n", ending)
+			got, err := snippets(map[string]string{"example": text})
+			if err != nil || len(got) != 1 || got[0].source != "print \"ok\"\n" || got[0].output != "ok\n" {
+				t.Fatalf("ending %q, indent %d: %#v, %v", ending, indent, got, err)
+			}
+			page, _ := markdownPage(text, "", nil)
+			if !strings.Contains(page, `class="language-kigumi"`) || strings.Contains(page, "\r") ||
+				!strings.Contains(page, "<code class=\"language-text\">ok\n</code>") {
+				t.Fatalf("ending %q, indent %d: %s", ending, indent, page)
+			}
+		}
+	}
+	blocks, err := codeFences("  ```text\n one\n    two\n\n  ```\n")
+	if err != nil || len(blocks) != 1 || blocks[0].body != "one\n  two\n\n" {
+		t.Fatalf("partially indented body: %#v, %v", blocks, err)
+	}
+}
+
+func TestSnippetRejectsUnsupportedPlacement(t *testing.T) {
+	for _, prefix := range []string{"    ", "\t", "> ", "- ", "1. ", "> - "} {
+		_, err := snippets(map[string]string{"example": prefix + "```kigumi compile\nlet x = 1\n```\n"})
+		if err == nil || !strings.Contains(err.Error(), "top-level fences") {
+			t.Fatalf("prefix %q: %v", prefix, err)
+		}
+	}
+	got, err := snippets(map[string]string{"example": "````text\n> ```kigumi compile\n````\n"})
+	if err != nil || len(got) != 0 {
+		t.Fatalf("display-only fence: %#v, %v", got, err)
+	}
+}

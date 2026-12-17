@@ -22,6 +22,7 @@ func New() *cobra.Command {
 Snippets import public APIs explicitly and use the module's dependencies and
 selected target. Run snippets deny host effects and allow at most 1,000,000 VM
 steps, 256 calls, 16 MiB of VM allocations and 64 KiB per output stream.
+Annotated snippets use top-level fences indented by at most three spaces.
 Unannotated fences are display-only. Parse and dependency errors never satisfy
 compile-fail. --allow-incomplete cannot be combined with --check-snippets.`,
 		Args: cobra.ExactArgs(1),

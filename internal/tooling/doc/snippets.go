@@ -82,14 +82,18 @@ func (s snippet) errorf(format string, args ...any) error {
 }
 
 func codeFences(md string) ([]codeFence, error) {
-	lines := strings.Split(md, "\n")
+	lines := markdownLines(md)
 	var out []codeFence
 	for i := 0; i < len(lines); i++ {
 		mark, width, info := fenceLine(lines[i])
+		if width == 0 && nestedSnippetFence(lines[i]) {
+			return nil, fmt.Errorf("line %d: annotated snippets must use top-level fences indented by at most three spaces", i+1)
+		}
 		if width == 0 || mark == '`' && strings.ContainsRune(info, '`') {
 			continue
 		}
 		b := codeFence{info: info, line: i + 1}
+		indent := leadingSpaces(lines[i])
 		var body strings.Builder
 		closed := false
 		for i++; i < len(lines); i++ {
@@ -98,7 +102,7 @@ func codeFences(md string) ([]codeFence, error) {
 				closed = true
 				break
 			}
-			body.WriteString(lines[i])
+			body.WriteString(stripFenceIndent(lines[i], indent))
 			body.WriteByte('\n')
 		}
 		infoWords := strings.Fields(b.info)

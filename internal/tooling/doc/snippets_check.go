@@ -38,6 +38,9 @@ func checkSnippet(m *driver.Module, s snippet) error {
 		found := map[string]bool{}
 		for _, d := range res.DiagnosticsAll() {
 			if d.Severity == diag.Error {
+				if d.Code == "E102" {
+					return fmt.Errorf("snippet dependency could not be loaded:\n%s", res.Render())
+				}
 				file := res.Source(d.Loc.Source)
 				if file == nil || file.Name != n.Entry {
 					return fmt.Errorf("error outside the snippet:\n%s", res.Render())

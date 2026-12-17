@@ -45,6 +45,7 @@ func TestDocSnippetFailurePreservesPublishedSite(t *testing.T) {
 		{"unexpected-success", "compile-fail E400", "let value: Int = 42", "expected exactly errors"},
 		{"wrong-error", "compile-fail E100", "let value: Int = \"wrong\"", "expected exactly errors"},
 		{"extra-error", "compile-fail E400", "let value: Int = \"wrong\"\nlet other = missing", "expected exactly errors"},
+		{"dependency", "compile-fail E102", "import missing from example/missing", "dependency could not be loaded"},
 		{"parse-error", "compile-fail E2199", "fn broken(", "must parse"},
 		{"stdout", "run", "print \"actual\"", "stdout mismatch"},
 		{"host", "run", "print host.cwd()", "not available at compile time"},
