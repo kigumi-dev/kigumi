@@ -409,7 +409,7 @@ jobs:
       # emulator for the AOT smoke test that executes what it cross-built.
       - if: matrix.driver == 'yes'
         run: |
-          for i in 1 2 3; do
+          for _ in 1 2 3; do
             sudo apt-get -o Acquire::Retries=5 update &&
               sudo apt-get -o Acquire::Retries=5 install -y qemu-user && break
             sleep 15
@@ -452,7 +452,7 @@ jobs:
       - run: go run . zig install ${{ needs.zig-version.outputs.version }}
       - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
       - run: |
-          for i in 1 2 3; do
+          for _ in 1 2 3; do
             sudo apt-get -o Acquire::Retries=5 update &&
               sudo apt-get -o Acquire::Retries=5 install -y qemu-system-x86 ovmf && break
             sleep 15
