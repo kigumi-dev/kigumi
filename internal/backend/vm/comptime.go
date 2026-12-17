@@ -29,15 +29,15 @@ const (
 // the file system, processes, the network, the clock, entropy, foreign
 // memory or the dynamic loader.
 func hostEffect(key string) bool {
-	for _, p := range []string{"fs.", "os.", "net.", "shell.", "dl.", "ffi."} {
+	for _, p := range []string{"fs.", "os.", "net.", "proc.", "shell.", "dl.", "ffi."} {
 		if strings.HasPrefix(key, p) {
 			return true
 		}
 	}
 	switch key {
-	case "time.now", "time.systemTime", "time.sleep", "random/clock.fromClock":
+	case "time.now", "time.systemTime", "time.sleep", "time/core.monotonicNanos", "random/clock.fromClock":
 		return true
-	case "task.BlockingPool.new", "task.BlockingPool.run":
+	case "task.BlockingPool.new", "task.BlockingPool.run", "task.sleepFuture":
 		return true
 	}
 	return false
