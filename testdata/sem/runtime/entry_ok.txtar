@@ -72,6 +72,7 @@ error[E100]: undefined name `n`
    |
 16 |     x + n //~ ERROR undefined name `n` //~ NOTE `n` is a script-local `let` of `main`
    |         ^
+   = help: pass `n` as a parameter; use `&mut` if the function must update it
 note: `n` is a script-local `let` of `main`; pass it as a parameter
   --> cmd/app/main.kg:16:9
    |

@@ -11,7 +11,7 @@ func (r *Result) resolveTypeName(f FileID, scope ScopeID, path syntax.NodeID) En
 		if first == "Self" {
 			r.errAt(f, path, cSelfOutsideInterface)
 		} else {
-			r.errAt(f, path, cUnresolvedName, first)
+			r.errUnresolvedName(f, path, first)
 		}
 		return 0
 	}

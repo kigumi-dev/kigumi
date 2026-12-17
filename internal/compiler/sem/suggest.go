@@ -92,8 +92,16 @@ func (c *checker) errSuggestHelp(n syntax.NodeID, code Code, name string, candid
 	if help != "" {
 		d = d.WithHelp(help)
 	}
-	if name == "display" && code.Num == cMemberNotFound.Num {
-		d = d.WithHelp(c.displayMissingHelp(args))
+	if code.Num == cMemberNotFound.Num {
+		switch name {
+		case "display":
+			d = d.WithHelp(c.displayMissingHelp(args))
+		case "toString":
+			if help := c.interpolationMethodHelp(args); help != "" {
+				c.r.emitDiag(c.f, d.WithHelp(help))
+				return
+			}
+		}
 	}
 	if alt := suggest(name, candidates); alt != "" {
 		d = d.WithHelp("did you mean `" + alt + "`?")

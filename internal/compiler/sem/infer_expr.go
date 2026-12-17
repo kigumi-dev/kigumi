@@ -118,6 +118,9 @@ func (c *checker) unresolved(n syntax.NodeID, name string) TypeID {
 	default:
 		if hint := c.scriptLocalHint(name); hint != "" {
 			d = d.WithNote(c.loc(n), hint)
+			d = d.WithHelp("pass `" + name + "` as a parameter; use `&mut` if the function must update it")
+		} else if help := unresolvedNameHelp(name); help != "" {
+			d = d.WithHelp(help)
 		} else if alt := suggest(name, c.visibleNames()); alt != "" {
 			d = d.WithHelp("did you mean `" + alt + "`?")
 			d.Fixes = append(d.Fixes, c.r.replaceFix(c.f, n, "replace with `"+alt+"`", alt))
@@ -127,9 +130,8 @@ func (c *checker) unresolved(n syntax.NodeID, name string) TypeID {
 	return TyPoison
 }
 
-// scriptLocalHint names the script-local form in the hint.
 func (c *checker) scriptLocalHint(name string) string {
-	for id := 1; id < len(c.r.Entities); id++ {
+	for id := len(c.r.Entities) - 1; id > 0; id-- {
 		e := &c.r.Entities[id]
 		if e.Kind == EntLocal && e.File == c.f && e.Flags&EfScript != 0 && e.Name == name {
 			return "`" + name + "` is a script-local `let` of `main`; pass it as a parameter"

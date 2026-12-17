@@ -116,12 +116,18 @@ func (r *Result) checkMain(id EntityID) {
 	}
 	info := r.Fn(id)
 	sig := r.Types.Node(info.Sig)
-	ok := (sig.Elem == TyUnit || sig.Elem == r.unitResult()) && info.Recv == RecvNone && len(info.TypeParams) == 0
+	ret := sig.Elem
+	if value, failure, result := r.Types.IsResult(ret); result && failure == r.Types.errorType() {
+		ret = value
+	}
+	ok := (ret == TyPoison || ret == TyUnit) && info.Recv == RecvNone && len(info.TypeParams) == 0
 	switch len(sig.Args) {
 	case 0:
 	case 1:
-		host := r.langItem(e.File, e.Node, "Host")
-		ok = ok && host != 0 && sig.Args[0] == r.Types.Named(host, nil)
+		if sig.Args[0] != TyPoison {
+			host := r.langItem(e.File, e.Node, "Host")
+			ok = ok && host != 0 && sig.Args[0] == r.Types.Named(host, nil)
+		}
 	default:
 		ok = false
 	}
@@ -138,7 +144,7 @@ func (r *Result) resolveValueName(f FileID, scope ScopeID, path syntax.NodeID) E
 	first := segs.At(0).Text()
 	b, _, ok := r.lookup(scope, first)
 	if !ok {
-		r.errAt(f, path, cUnresolvedName, first)
+		r.errUnresolvedName(f, path, first)
 		return 0
 	}
 	cur := b

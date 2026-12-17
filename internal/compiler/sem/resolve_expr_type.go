@@ -9,7 +9,11 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 	switch node.Kind() {
 	case syntax.Ident:
 		b, _, ok := r.lookup(scope, node.Tok().Text())
-		if !ok || b.Ent == 0 {
+		if !ok {
+			r.errUnresolvedName(f, n, node.Tok().Text())
+			return 0, nil, false
+		}
+		if b.Ent == 0 {
 			r.errAt(f, n, cUnresolvedName, node.Tok().Text())
 			return 0, nil, false
 		}

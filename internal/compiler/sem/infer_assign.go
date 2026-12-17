@@ -24,6 +24,10 @@ func (c *checker) assignStmt(n syntax.NodeID) {
 	}
 	target := c.synthPlace(lhs)
 	unmark()
+	if c.vars.resolve(target) == TyPoison {
+		c.synth(rhs)
+		return
+	}
 	if c.rejectCtxKeyWrite(lhs, "") {
 		c.check(rhs, target)
 		return

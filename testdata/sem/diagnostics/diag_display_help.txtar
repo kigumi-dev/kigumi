@@ -15,7 +15,7 @@ error[E510]: `Int` has no field or method `display`
   |
 3 |     let b = a.display() //~ ERROR `Int` has no field or method `display`
   |             ^^^^^^^^^
-  = help: a type gets a derived `display` once `std/fmt` is imported: `import fmt from std/fmt`
+  = help: `std/fmt` derives `display` for records and enums only; interpolate a built-in value as `"${value}"`
 
 warning[W100]: unused import `fmt`
  --> main/main.kg:1:8

@@ -25,14 +25,24 @@ func (c *checker) importsFmt() bool {
 	return false
 }
 
+func (c *checker) interpolationMethodHelp(args []any) string {
+	if len(args) > 0 {
+		if t, ok := args[0].(TypeID); ok {
+			t = c.readThrough(c.vars.resolve(t))
+			if t == TyString || t == TyChar || t == TyBool || c.r.Types.IsNumeric(t) {
+				return "interpolate a built-in value as `\"${value}\"`"
+			}
+		}
+	}
+	return ""
+}
+
 func (c *checker) displayMissingHelp(args []any) string {
+	if help := c.interpolationMethodHelp(args); help != "" {
+		return "`std/fmt` derives `display` for records and enums only; " + help
+	}
 	if !c.importsFmt() {
 		return "a type gets a derived `display` once `std/fmt` is imported: `import fmt from std/fmt`"
-	}
-	if len(args) > 0 {
-		if t, ok := args[0].(TypeID); ok && c.r.Types.Kind(t) == KPrim {
-			return "`std/fmt` derives `display` for records and enums only; interpolate a built-in value as `\"${value}\"`"
-		}
 	}
 	return "`std/fmt` is imported, but this type has no derivable `display`; define `fn Type.display(self) -> String` or print it with `debug`"
 }

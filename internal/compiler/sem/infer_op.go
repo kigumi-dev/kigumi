@@ -105,6 +105,8 @@ func (c *checker) builtinOp(n syntax.NodeID, op token.Kind, result TypeID) TypeI
 func (c *checker) operandMismatch(n, rhs syntax.NodeID, op string, l, r TypeID) TypeID {
 	tt := c.r.Types
 	switch {
+	case op == "+" && l == TyString && r == TyString:
+		c.errAtHelp(n, "concatenate with `\"${left}${right}\"` or `left.concat(right)`", cOperatorUndefined, op, "String, String")
 	case c.isMethodValue(rhs):
 		c.mismatch(rhs, l, r)
 	case tt.IsNumeric(l) && tt.IsNumeric(r) && l != r:

@@ -14,6 +14,7 @@ error[E100]: undefined name `top`
   |
 8 |     top || 0 //~ ERROR
   |     ^^^
+  = help: pass `top` as a parameter; use `&mut` if the function must update it
 note: `top` is a script-local `let` of `main`; pass it as a parameter
  --> main/main.kg:8:5
   |
