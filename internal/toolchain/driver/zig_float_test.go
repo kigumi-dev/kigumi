@@ -4,17 +4,25 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"kigumi/internal/toolchain/version"
+	"kigumi/internal/toolchain/zig"
 )
 
-// buildZigFloatObject compiles the runtime's Zig float module into an object
-// the C harnesses link beside their C sources, exactly as buildOnce does.
-// The module is freestanding Zig source, so a toolchain without zig cannot
-// build it and the caller skips.
 func buildZigFloatObject(t *testing.T, dir string) string {
 	t.Helper()
-	zig, err := testCompiler().LookTool("zig")
+	compiler := testCompiler()
+	root, err := compiler.ZigStoreRoot("")
 	if err != nil {
+		t.Fatal(err)
+	}
+	// Sanitizer runs keep zig off PATH so clang instruments the C runtime.
+	resolved := zig.ForModule(compiler.ToolLookup(), root, "", version.Zig)
+	if resolved.Path == "" {
 		t.Skip("needs zig to compile the Zig float runtime")
+	}
+	if resolved.Err != nil || resolved.Mismatch {
+		t.Fatalf("resolve zig %s: version=%s error=%v", version.Zig, resolved.Version, resolved.Err)
 	}
 	src, err := filepath.Abs("../../backend/llgen/runtimegen/runtime/zig/rt_float.zig")
 	if err != nil {
@@ -22,7 +30,7 @@ func buildZigFloatObject(t *testing.T, dir string) string {
 	}
 	out := filepath.Join(dir, "rt_float.o")
 	args := []string{"build-obj", "-OReleaseSafe", "-fno-compiler-rt", "-fno-stack-check", "-fstrip", "-fPIC", "-femit-bin=" + out, src}
-	if out, err := exec.Command(zig, args...).CombinedOutput(); err != nil {
+	if out, err := exec.Command(resolved.Path, args...).CombinedOutput(); err != nil {
 		t.Fatalf("build the Zig float runtime: %v\n%s", err, out)
 	}
 	return out

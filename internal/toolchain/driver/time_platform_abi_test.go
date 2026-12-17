@@ -70,9 +70,7 @@ func TestTimePlatformABI(t *testing.T) {
 	}
 }
 
-// TestTimeReadsClockThroughPlatform keeps the libc call in std/platform: the
-// clock ids, the time64 symbol redirection and wasi-libc's pointer clockid_t
-// belong to the target's <time.h>, not to std/time.
+// The target's libc owns clock ids and time64 redirection; monotonic readings use time/core.
 func TestTimeReadsClockThroughPlatform(t *testing.T) {
 	t.Parallel()
 	src, err := os.ReadFile("../../../std/time/time_hosted.kg")
@@ -80,7 +78,7 @@ func TestTimeReadsClockThroughPlatform(t *testing.T) {
 		t.Fatal(err)
 	}
 	text := string(src)
-	for _, want := range []string{"platform.clockRealtime()", "platform.clockMonotonic()", "platform.clockGettime(", "platform.nanosleep("} {
+	for _, want := range []string{"platform.clockRealtime()", "platform.clockGettime(", "platform.nanosleep("} {
 		if !strings.Contains(text, want) {
 			t.Errorf("std/time/time_hosted.kg does not use %s", want)
 		}
