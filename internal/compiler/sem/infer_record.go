@@ -66,7 +66,7 @@ func (c *checker) synthRecord(n syntax.NodeID, want TypeID) TypeID {
 		name := en.Tok().Text()
 		fld := c.r.findField(ent, name)
 		if fld == 0 {
-			c.errSuggest(entry, cUnknownField, name, c.r.memberNames(ent), e.Name, name)
+			c.errSuggest(entry, cUnknownField, name, c.memberNames(ent, recordField), e.Name, name)
 			c.synth(value)
 			bad = true
 			continue

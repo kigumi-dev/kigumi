@@ -62,21 +62,49 @@ func (c *checker) visibleNames() []string {
 	return out
 }
 
-func (r *Result) memberNames(ent EntityID) []string {
+type memberUse uint8
+
+const (
+	valueMember memberUse = iota
+	associatedMember
+	recordField
+)
+
+func (c *checker) memberNames(ent EntityID, use memberUse) []string {
+	r := c.r
 	if ent == 0 || r.Entities[ent].Kind != EntType {
 		return nil
 	}
 	info := r.typeDecl(ent)
 	var out []string
-	for name := range info.Members {
-		out = append(out, name)
+	visible := func(id EntityID) bool {
+		e := r.Entities[id]
+		return e.Pkg == 0 || r.visibleFrom(e.Vis, r.packageOf(c.f))
 	}
-	for _, f := range info.Fields {
-		out = append(out, r.Entities[f].Name)
+	if use != recordField {
+		for name, set := range info.Members {
+			for _, m := range c.visibleMembers(set) {
+				if visible(m) && (r.Fn(m).Recv == RecvNone) == (use == associatedMember) {
+					out = append(out, name)
+					break
+				}
+			}
+		}
 	}
-	for _, v := range info.Variants {
-		out = append(out, r.Entities[v].Name)
+	if use != associatedMember {
+		for _, f := range info.Fields {
+			if visible(f) {
+				out = append(out, r.Entities[f].Name)
+			}
+		}
+	} else {
+		for _, v := range info.Variants {
+			if visible(v) {
+				out = append(out, r.Entities[v].Name)
+			}
+		}
 	}
+	slices.Sort(out)
 	return slices.Compact(out)
 }
 
@@ -111,7 +139,12 @@ func (c *checker) errSuggestHelp(n syntax.NodeID, code Code, name string, candid
 }
 
 func (r *Result) replaceFix(f FileID, n syntax.NodeID, title, text string) diag.Fix {
-	return diag.Fix{Title: title, Loc: r.loc(f, r.Files[f].span(n)), NewText: text}
+	span := r.Files[f].span(n)
+	node := r.tree(f).View(n)
+	if node.Kind() == syntax.MemberExpr || node.Kind() == syntax.FieldInit {
+		span = node.Tok().Span()
+	}
+	return diag.Fix{Title: title, Loc: r.loc(f, span), NewText: text}
 }
 
 func (r *Result) namedEnt(t TypeID) EntityID {
