@@ -2,6 +2,7 @@ package doc
 
 import (
 	"fmt"
+	"os"
 	"sort"
 	"strings"
 
@@ -14,11 +15,28 @@ import (
 
 func run(io session.IO, opts options) error {
 	gen := docgen.Options{All: opts.all, Std: opts.target == "std"}
-	m, err := load(io, opts.session, opts.target, gen.Std)
+	m, cleanup, err := load(io, opts.session, opts.target, gen.Std)
 	if err != nil {
 		return err
 	}
+	defer cleanup()
+	res, err := driver.Check(m)
+	if err != nil {
+		return errors.WrapErr(err, "check documentation source")
+	}
+	fmt.Fprint(io.Err, res.Render())
+	if res.HasErrors() && !opts.allowIncomplete {
+		fmt.Fprintln(io.Err, "help: fix the semantic errors, or use --allow-incomplete to render unfinished declarations")
+		return exit.Code(1)
+	}
 	pages := docgen.Module(m, gen)
+	if opts.checkSnippets {
+		count, err := docgen.CheckSnippets(m, pages)
+		if err != nil {
+			return errors.WrapErr(err, "check documentation snippets")
+		}
+		fmt.Fprintf(io.Err, "checked %d documentation snippets\n", count)
+	}
 	if opts.html {
 		if opts.outDir == "" {
 			return &exit.UsageError{Err: errors.NewErrf("--html needs -o <dir>")}
@@ -64,14 +82,30 @@ func run(io session.IO, opts options) error {
 	return nil
 }
 
-func load(io session.IO, s session.Session, target string, std bool) (*driver.Module, error) {
+func load(io session.IO, s session.Session, target string, std bool) (*driver.Module, func(), error) {
 	if !std {
-		return s.LoadWhole(target, false, io.Err)
+		m, err := s.LoadWhole(target, false, io.Err)
+		return m, func() {}, err
 	}
 	stdRoot := s.StdRoot()
-	m, err := driver.LoadModule(stdRoot, driver.LoadOptions{StdRoot: stdRoot, Compiler: session.CompilerOptions()})
+	root, err := os.MkdirTemp("", "kigumi-doc-")
 	if err != nil {
-		return nil, errors.WrapErr(err, "load std")
+		return nil, nil, errors.WrapErr(err, "create documentation context")
 	}
-	return m, nil
+	cleanup := func() { os.RemoveAll(root) }
+	tgt, err := s.Target()
+	if err != nil {
+		cleanup()
+		return nil, nil, &exit.ValueError{Err: err}
+	}
+	m, err := driver.LoadModule(root, driver.LoadOptions{StdRoot: stdRoot, Target: tgt, Compiler: session.CompilerOptions()})
+	if err != nil {
+		cleanup()
+		return nil, nil, errors.WrapErr(err, "load std")
+	}
+	if m.ReportDiagnostics(io.Err) {
+		cleanup()
+		return nil, nil, exit.Code(1)
+	}
+	return m, cleanup, nil
 }

@@ -16,6 +16,8 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 	lines := strings.Split(md, "\n")
 	inCode, inList, inPara := false, false, false
 	var codeLang string
+	var codeMark byte
+	var codeWidth int
 	var codeLines []string
 	var toc []tocEntry
 	seen := map[string]int{"kg-content": 1}
@@ -37,19 +39,19 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 		codeLines = nil
 	}
 	for _, line := range lines {
+		mark, width, info := fenceLine(line)
 		switch {
-		case strings.HasPrefix(line, "```"):
-			closePara()
-			closeList()
-			if inCode {
-				flushCode()
-			} else {
-				codeLang = strings.TrimSpace(strings.TrimPrefix(line, "```"))
-				sb.WriteString(`<div class="code-block" data-lang="` + html.EscapeString(codeLang) + `"><pre><code` + langClass(codeLang) + `>`)
-			}
-			inCode = !inCode
+		case inCode && mark == codeMark && width >= codeWidth && info == "":
+			flushCode()
+			inCode = false
 		case inCode:
 			codeLines = append(codeLines, line)
+		case width > 0 && (mark != '`' || !strings.ContainsRune(info, '`')):
+			closePara()
+			closeList()
+			codeLang, codeMark, codeWidth = info, mark, width
+			sb.WriteString(`<div class="code-block" data-lang="` + html.EscapeString(codeLang) + `"><pre><code` + langClass(codeLang) + `>`)
+			inCode = true
 		case strings.HasPrefix(line, "#"):
 			closePara()
 			closeList()
@@ -110,7 +112,8 @@ func writeCodeBody(sb *strings.Builder, lang, body string) {
 	if body != "" {
 		body += "\n"
 	}
-	if lang == "kigumi" {
+	words := strings.Fields(lang)
+	if len(words) > 0 && words[0] == "kigumi" {
 		sb.WriteString(highlightKigumi(body))
 	} else {
 		sb.WriteString(html.EscapeString(body))

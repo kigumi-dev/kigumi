@@ -7,11 +7,13 @@ import (
 )
 
 type options struct {
-	session session.Session
-	target  string
-	outDir  string
-	all     bool
-	html    bool
+	session         session.Session
+	target          string
+	outDir          string
+	all             bool
+	html            bool
+	allowIncomplete bool
+	checkSnippets   bool
 }
 
 func parseOptions(cmd *cobra.Command, args []string) (options, error) {
@@ -19,6 +21,8 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	opts.outDir, _ = cmd.Flags().GetString("output")
 	opts.all, _ = cmd.Flags().GetBool("all")
 	opts.html, _ = cmd.Flags().GetBool("html")
+	opts.allowIncomplete, _ = cmd.Flags().GetBool("allow-incomplete")
+	opts.checkSnippets, _ = cmd.Flags().GetBool("check-snippets")
 	return opts, nil
 }
 

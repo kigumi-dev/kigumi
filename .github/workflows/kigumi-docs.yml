@@ -33,7 +33,7 @@ jobs:
       - uses: kigumi-org/kigumi/.github/actions/setup-kigumi@master
         with:
           version: ${{ inputs.kigumi-version }}
-      - run: kigumi doc --html ${{ inputs.all && '--all' || '' }} -o _site "${{ inputs.module-root }}"
+      - run: kigumi doc --check-snippets --html ${{ inputs.all && '--all' || '' }} -o _site "${{ inputs.module-root }}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
