@@ -22,7 +22,7 @@ const (
 )
 
 type futureFact map[futureSource]bool
-type futureTrace []futureFact
+type futureTrace map[midir.LocalID]futureFact
 
 var unknownFuture = futureFact{{kind: futureUnknown}: true}
 
@@ -61,14 +61,18 @@ func (t futureTrace) note(in midir.Inst, unpinned func(sem.EntityID) bool) {
 			value = futureFact{{kind: futureUnpinned}: true}
 		}
 	}
-	t[in.Dst] = value
+	if value == nil {
+		delete(t, in.Dst)
+	} else {
+		t[in.Dst] = value
+	}
 }
 
 func (t futureTrace) clone() futureTrace {
 	if t == nil {
 		return nil
 	}
-	return slices.Clone(t)
+	return maps.Clone(t)
 }
 
 func futureBlockInputs(f *midir.Func, unpinned func(sem.EntityID) bool) []futureTrace {
@@ -76,7 +80,8 @@ func futureBlockInputs(f *midir.Func, unpinned func(sem.EntityID) bool) []future
 	if len(inputs) == 0 {
 		return inputs
 	}
-	inputs[0] = make(futureTrace, len(f.Locals))
+	live := futureLiveInputs(f)
+	inputs[0] = futureTrace{}
 	work := []midir.BlockID{0}
 	queued := make([]bool, len(inputs))
 	queued[0] = true
@@ -91,23 +96,27 @@ func futureBlockInputs(f *midir.Func, unpinned func(sem.EntityID) bool) []future
 		for _, next := range f.Blocks[b].Term.Targets {
 			changed := false
 			if inputs[next] == nil {
-				inputs[next], changed = out.clone(), true
+				inputs[next], changed = futureTrace{}, true
+				for l := range live[next] {
+					if fact := out[l]; fact != nil {
+						inputs[next][l] = fact
+					}
+				}
 			} else {
-				for l, fact := range out {
-					if fact == nil {
-						fact = unknownFuture
-					}
-					previous := inputs[next].fact(midir.LocalID(l))
-					if maps.Equal(previous, fact) {
-						continue
-					}
-					merged := maps.Clone(previous)
-					for source := range fact {
-						if !merged[source] {
-							merged[source], changed = true, true
+				for l := range live[next] {
+					previous := inputs[next].fact(l)
+					var merged futureFact
+					for source := range out.fact(l) {
+						if !previous[source] {
+							if merged == nil {
+								merged = maps.Clone(previous)
+							}
+							merged[source] = true
 						}
 					}
-					inputs[next][l] = merged
+					if merged != nil {
+						inputs[next][l], changed = merged, true
+					}
 				}
 			}
 			if changed && !queued[next] {
