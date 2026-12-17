@@ -376,7 +376,7 @@ jobs:
             # sanitizer's own frames change the depth). Everything else runs instrumented.
             cmd: >-
               go test -timeout 120m
-              -run 'TestSanitizerRuntimeIsActive|TestRuntimeCUnitContracts|TestAotCorpus|TestAotFFI|TestAotDL|TestAotAsm'
+              -run 'TestSanitizerRuntimeIsActive|TestRuntimeCUnitContracts|TestRuntimeChannelCleanupContracts|TestAotCorpus|TestAotFFI|TestAotDL|TestAotAsm'
               -skip '^TestAotCorpus/(alloc_error|alloc_huge_requests|array_bulk|entropy_bytes_huge|entropy_bytes_huge_size|std_net_conn_read_huge|stack_overflow_panic|stack_overflow_task_alloc|stack_overflow_task_drop|stack_overflow_task_map)\.txtar$'
               ./internal/toolchain/driver/
           # The zig-only tests outside the driver (internal/cli, internal/devkit/bench and the object
