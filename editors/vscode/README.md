@@ -27,7 +27,11 @@ To build the extension from the repository root: `pnpm install && pnpm build`
 `node_modules`). Then open `editors/vscode` in VS Code and press F5, or run
 `pnpm package` and install the `.vsix` with `code --install-extension`.
 `pnpm test` in `editors/vscode` runs the unit tests and the release metadata
-contract test, which also needs Go 1.26.
+contract test, which also needs Go 1.26. For an actual extension host, set
+`KIGUMI_TEST_COMPILER` to an absolute compiler path and run `pnpm test:integration`.
+`KIGUMI_VSCODE_TEST_VERSION` selects the VS Code version (default `1.85.2`);
+Linux needs a display or `xvfb-run -a`. The test uses a temporary profile and
+workspace and covers activation, symbols, concurrent restarts and diagnostics.
 
 ## Toolchain
 

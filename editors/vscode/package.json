@@ -192,7 +192,8 @@
         "compile": "tsc --noEmit -p ./ && esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --sourcemap",
         "watch": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
         "package": "node scripts/guard.mjs && cp ../../LICENSE LICENSE && vsce package --no-dependencies",
-        "test": "esbuild src/test/*.test.ts --bundle --outdir=out/test --platform=node --format=cjs --alias:vscode=./src/test/support/vscode.ts --log-level=warning && node --test \"out/test/*.test.js\""
+        "test": "esbuild src/test/*.test.ts --bundle --outdir=out/test --platform=node --format=cjs --alias:vscode=./src/test/support/vscode.ts --log-level=warning && node --test \"out/test/*.test.js\"",
+        "test:integration": "pnpm run compile && esbuild src/integration/index.ts --bundle --platform=node --format=cjs --external:vscode --outfile=out/integration/index.js && node scripts/run-integration.mjs"
     },
     "dependencies": {
         "vscode-languageclient": "^9.0.1"
@@ -200,6 +201,7 @@
     "devDependencies": {
         "@types/node": "^24.0.0",
         "@types/vscode": "^1.85.0",
+        "@vscode/test-electron": "^3.1.0",
         "@vscode/vsce": "^3.0.0",
         "esbuild": "^0.28.2",
         "typescript": "^5.9.0"

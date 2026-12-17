@@ -514,6 +514,36 @@ jobs:
       - run: pnpm package
         working-directory: editors/vscode
 
+  editor-integration:
+    name: VS Code host (${{ matrix.os }}, ${{ matrix.version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+        version: ["1.85.2", stable]
+    env:
+      KIGUMI_TEST_COMPILER: ${{ github.workspace }}/kigumi-test${{ matrix.os == 'windows-latest' && '.exe' || '' }}
+      KIGUMI_VSCODE_TEST_VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: go build -o "$KIGUMI_TEST_COMPILER" .
+        shell: bash
+      - run: xvfb-run -a pnpm --filter kigumi-vscode test:integration
+        if: runner.os == 'Linux'
+      - run: pnpm --filter kigumi-vscode test:integration
+        if: runner.os == 'Windows'
+
   # The reusable workflow other Kigumi repositories call, exercised on an
   # example module with the toolchain built from this checkout.
   module:
