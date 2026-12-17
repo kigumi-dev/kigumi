@@ -40,7 +40,7 @@ func (p *parser) startsAdtAfterNewlines() bool {
 	case token.Pipe:
 		return true
 	case token.Ident:
-		if j := p.nextSignificant(i + 1); int(j) < len(p.toks) && p.toks[j].Kind == token.LParen {
+		if j := p.nextSignificant(i + 1); int(j) < len(p.toks) && (p.toks[j].Kind == token.LParen || p.toks[j].Kind == token.LBrace) {
 			return true
 		}
 		j := p.blankEnd(i + 1)
@@ -88,7 +88,7 @@ func (p *parser) typeBody() NodeID {
 	case p.atIdent("alias"):
 		tok := p.advance()
 		return p.node1(AliasBody, tok, p.typ())
-	case p.at(token.Ident) && (p.peek(1) == token.LParen || p.peek(1) == token.Pipe ||
+	case p.at(token.Ident) && (p.peek(1) == token.LParen || p.peek(1) == token.LBrace || p.peek(1) == token.Pipe ||
 		(p.peek(1) == token.Newline && p.peekPastNewlinesFrom(p.pos+2, true) == token.Pipe)):
 		return p.adtBody()
 	case p.at(token.Pipe):
@@ -187,5 +187,9 @@ func (p *parser) variant() NodeID {
 		})
 		fields = p.tree.addList(List, tok, items)
 	}
-	return p.node1(Variant, name, fields)
+	var meta NodeID
+	if p.at(token.LBrace) {
+		meta = p.metadata()
+	}
+	return p.node2(Variant, name, fields, meta)
 }

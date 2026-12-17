@@ -111,9 +111,10 @@ type Member struct {
 
 // Variant is one ADT constructor and its named payload.
 type Variant struct {
-	ID      string    `json:"id"`
-	Name    string    `json:"name"`
-	Payload []*Member `json:"payload,omitempty"`
+	Metadata []Metadata `json:"metadata,omitempty"`
+	ID       string     `json:"id"`
+	Name     string     `json:"name"`
+	Payload  []*Member  `json:"payload,omitempty"`
 }
 
 // Metadata is one item (`json.name("id")`); SchemaID is the resolved

@@ -2,27 +2,33 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
-// checkSchemas re-validates and re-checks duplicates for field metadata
-// once signatures are known (resolveMetadata ran before they existed). It
-// returns refs with Unresolved set on the items that are not schema calls.
-func (r *Result) checkSchemas(f FileID, refs []MetaRef) []MetaRef {
+func (r *Result) checkSchemas(f FileID, refs []MetaRef, target string) []MetaRef {
 	t := r.tree(f)
-	seen := map[string]bool{}
+	seen := map[EntityID]bool{}
 	for i := range refs {
 		m := &refs[i]
 		path := t.View(m.Node).AsMetaItem().Path()
 		key := path.Join(".")
 		if m.Head != 0 {
+			if r.Entities[m.Head].Kind == EntFn && len(r.Overloads[r.Fn(m.Head).Set].Members) > 1 {
+				r.schemaError(f, path.ID(), cMetadataOverloaded, "give each metadata constructor a distinct name, such as `fieldTag` and `declarationTag`", key)
+				m.Unresolved = true
+				continue
+			}
 			if !r.isSchema(m.Head) {
 				r.errAt(f, path.ID(), cAttrNotSchema, key)
 				m.Unresolved = true
 				continue
 			}
-			if seen[key] && !r.schemaRepeatable(m.Head) {
+			if want := r.schemaTarget(m.Head); want != "" && want != target {
+				r.schemaError(f, m.Node, cMetadataWrongTarget, "attach `"+key+"` to a "+want+", or use a schema declared for "+target, key, want, target)
+				m.Unresolved = true
+			}
+			if seen[m.Head] && !r.schemaRepeatable(m.Head) {
 				r.errAt(f, m.Node, cMetadataDuplicate, key)
 			}
 		}
-		seen[key] = true
+		seen[m.Head] = true
 	}
 	return refs
 }
@@ -90,6 +96,11 @@ func (r *Result) schemaAttr(id EntityID, f FileID, a syntax.NodeID) {
 	}
 	if len(lits) > 2 && lits[2].Kind == LitString {
 		info.SchemaTarget = lits[2].Str
+		switch info.SchemaTarget {
+		case "", "declaration", "parameter", "field", "variant":
+		default:
+			r.schemaError(f, a, cSchemaUnknownTarget, `use "declaration", "parameter", "field", or "variant"; omit the target to allow all metadata positions`, info.SchemaTarget)
+		}
 	} else if len(lits) > 2 {
 		r.errAt(f, a, cSchemaBadArg)
 	}

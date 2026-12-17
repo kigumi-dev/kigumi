@@ -1,12 +1,12 @@
 import map from std/map
 
-/// Field metadata read by encode and decode; attach it in a field's `{ ... }` block, e.g. `pub id Int { json.name("user_id") }`.
+/// Metadata for JSON fields and ADT variants, attached in their trailing `{ ... }` block.
 @schema
 pub type Metadata = {
     key String
 }
 
-/// Uses n as the JSON key of the field instead of its Kigumi name.
+/// Uses n as the JSON field key or ADT variant tag instead of its Kigumi name.
 pub pure fn name(n: String) -> Metadata {
     Metadata { key: n }
 }

@@ -33,7 +33,7 @@ const (
 	// SchemaIRFormatMajor/Minor version internal/toolchain/contract/schema's envelope; a minor
 	// bump only adds fields or node kinds an older reader can ignore.
 	SchemaIRFormatMajor = 1
-	SchemaIRFormatMinor = 4
+	SchemaIRFormatMinor = 5
 )
 
 // CanonicalABIVersion names the WASI release whose Canonical ABI the Schema

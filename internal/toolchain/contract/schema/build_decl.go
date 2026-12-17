@@ -115,7 +115,7 @@ func buildMember(res *sem.Result, t *syntax.Tree, ent sem.EntityID, meta []sem.M
 func buildVariant(res *sem.Result, t *syntax.Tree, v sem.EntityID) *Variant {
 	info := res.Variant(v)
 	name := res.Entity(v).Name
-	variant := &Variant{ID: memberID(declRefOf(res, res.Entity(v).Parent).ID, name), Name: name}
+	variant := &Variant{ID: memberID(declRefOf(res, res.Entity(v).Parent).ID, name), Name: name, Metadata: metadataOf(res, t, info.Metadata)}
 	for i, pt := range info.Payload {
 		pname := ""
 		if i < len(info.Names) {

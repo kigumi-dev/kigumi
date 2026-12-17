@@ -51,14 +51,18 @@ var (
 )
 
 func jsonKey(f *Member) string {
-	for _, m := range f.Metadata {
-		if m.SchemaID == jsonNameID && len(m.Args) == 1 {
+	return jsonName(f.Name, f.Metadata)
+}
+
+func jsonName(name string, metadata []Metadata) string {
+	for _, m := range metadata {
+		if !m.Unresolved && m.SchemaID == jsonNameID && len(m.Args) == 1 {
 			if s, ok := m.Args[0].(string); ok {
 				return s
 			}
 		}
 	}
-	return f.Name
+	return name
 }
 
 func jsonOmitNone(f *Member) bool {
@@ -109,7 +113,7 @@ func jsonEncodeAdt(decl *Declaration, binder string) string {
 	for _, v := range decl.Variants {
 		n := len(v.Payload)
 		if n == 0 {
-			fmt.Fprintf(&sb, "        %s.%s -> json.tag(%q)\n", name, v.Name, v.Name)
+			fmt.Fprintf(&sb, "        %s.%s -> json.tag(%s)\n", name, v.Name, kigumiQuote(jsonName(v.Name, v.Metadata)))
 			continue
 		}
 		var binds, encoded []string
@@ -117,7 +121,7 @@ func jsonEncodeAdt(decl *Declaration, binder string) string {
 			binds = append(binds, fmt.Sprintf("p%d", i))
 			encoded = append(encoded, fmt.Sprintf("p%d.toJson()", i))
 		}
-		fmt.Fprintf(&sb, "        %s.%s(%s) -> json.tagged(%q, Array.of(%s))\n", name, v.Name, strings.Join(binds, ", "), v.Name, strings.Join(encoded, ", "))
+		fmt.Fprintf(&sb, "        %s.%s(%s) -> json.tagged(%s, Array.of(%s))\n", name, v.Name, strings.Join(binds, ", "), kigumiQuote(jsonName(v.Name, v.Metadata)), strings.Join(encoded, ", "))
 	}
 	sb.WriteString("    }\n}\n")
 	return sb.String()
@@ -131,14 +135,14 @@ func jsonDecodeAdt(decl *Declaration, binder string) string {
 	for _, v := range decl.Variants {
 		n := len(v.Payload)
 		if n == 0 {
-			fmt.Fprintf(&sb, "    if t.name == %q {\n        t.arity(0)?\n        return Ok(%s.%s)\n    }\n", v.Name, name, v.Name)
+			fmt.Fprintf(&sb, "    if t.name == %s {\n        t.arity(0)?\n        return Ok(%s.%s)\n    }\n", kigumiQuote(jsonName(v.Name, v.Metadata)), name, v.Name)
 			continue
 		}
 		var reads []string
 		for range n {
 			reads = append(reads, "t.next()?")
 		}
-		fmt.Fprintf(&sb, "    if t.name == %q {\n        t.arity(%d)?\n        return Ok(%s.%s(%s))\n    }\n", v.Name, n, name, v.Name, strings.Join(reads, ", "))
+		fmt.Fprintf(&sb, "    if t.name == %s {\n        t.arity(%d)?\n        return Ok(%s.%s(%s))\n    }\n", kigumiQuote(jsonName(v.Name, v.Metadata)), n, name, v.Name, strings.Join(reads, ", "))
 	}
 	sb.WriteString("    t.unknown()\n}\n")
 	return sb.String()

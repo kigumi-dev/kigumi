@@ -4,9 +4,10 @@ package syntax
 
 type VariantView struct{ View }
 
-func (v View) AsVariant() VariantView  { return VariantView{v} }
-func (v VariantView) Name() TokenRef   { return v.Tok() }
-func (v VariantView) Fields() ListView { return ListView{v.at(v.lhs())} }
+func (v View) AsVariant() VariantView        { return VariantView{v} }
+func (v VariantView) Name() TokenRef         { return v.Tok() }
+func (v VariantView) Fields() ListView       { return ListView{v.at(v.lhs())} }
+func (v VariantView) Metadata() MetadataView { return v.at(v.rhs()).AsMetadata() }
 
 type VariantFieldView struct{ View }
 

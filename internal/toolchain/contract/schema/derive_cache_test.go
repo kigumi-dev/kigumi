@@ -30,7 +30,7 @@ print render(Point { x: 1, y: 2 })
 func generatedOutputDigest(t *testing.T) string {
 	t.Helper()
 	h := sha256.New()
-	for _, src := range []string{deriveParitySrc, deriveDisplaySrc} {
+	for _, src := range []string{deriveParitySrc, deriveDisplaySrc, variantMetadataSrc} {
 		m, _ := loadModule(t, src)
 		a, err := driver.Analyze(m)
 		if err != nil || a.Res.HasErrors() {

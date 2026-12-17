@@ -50,38 +50,46 @@ func (r *Result) declareAttrs() {
 			ug := r.extractGuarantee(e.File, s.Attrs)
 			if e.Kind == EntType {
 				info := r.typeDecl(EntityID(id))
-				info.Metadata = r.metaAttrs(e.File, s.Attrs, true)
+				info.Metadata = r.metaAttrs(e.File, s.Attrs, true, "declaration")
 				for _, fld := range info.Fields {
-					r.field(fld).Metadata = r.checkSchemas(e.File, r.field(fld).Metadata)
+					r.field(fld).Metadata = r.checkSchemas(e.File, r.field(fld).Metadata, "field")
+				}
+				for _, v := range info.Variants {
+					r.variant(v).Metadata = r.checkSchemas(e.File, r.variant(v).Metadata, "variant")
 				}
 				r.declareGuarantee(EntityID(id), ug)
-			} else if ug != 0 {
-				r.errAt(e.File, ug, cUnsafeGuaranteeWrongTarget)
+			} else {
+				r.rejectMetadataAttrs(e.File, s.Attrs, "type aliases")
+				if ug != 0 {
+					r.errAt(e.File, ug, cUnsafeGuaranteeWrongTarget)
+				}
 			}
 			r.resolveLinkSection(e.File, s.Attrs, false, false)
 			r.resolveBlocking(e.File, s.Attrs, false)
 		case EntFn:
 			s := fnDecl(t, e.Node)
 			if r.Entities[e.Parent].Kind == EntInterface {
+				r.rejectMetadataAttrs(e.File, s.Attrs, "interface requirements")
 				r.rejectGuarantee(e.File, s.Attrs)
 				r.resolveLinkSection(e.File, s.Attrs, false, false)
 				r.resolveBlocking(e.File, s.Attrs, false)
 				if s.Params != 0 {
 					for p := range t.List(s.Params).IDs() {
+						r.rejectMetadataAttrs(e.File, param(t, p).Attrs, "interface requirement parameters")
 						r.rejectGuarantee(e.File, param(t, p).Attrs)
 					}
 				}
 				continue
 			}
 			info := r.Fn(EntityID(id))
-			info.Metadata = r.metaAttrs(e.File, s.Attrs, false)
+			info.Metadata = r.metaAttrs(e.File, s.Attrs, false, "declaration")
 			r.declareFnGuarantee(EntityID(id), s.Attrs)
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Abi != "" || info.Export != "", s.Body != 0)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
 			info.Blocking = r.resolveBlocking(e.File, s.Attrs, info.Abi != "" && s.Body == 0)
 			for _, p := range info.Params {
 				pAttrs := param(t, r.Entities[p].Node).Attrs
-				r.local(p).Metadata = r.metaAttrs(e.File, pAttrs, false)
+				r.local(p).Metadata = r.metaAttrs(e.File, pAttrs, false, "parameter")
 				r.rejectGuarantee(e.File, pAttrs)
 				r.resolveLinkSection(e.File, pAttrs, false, false)
 				r.resolveBlocking(e.File, pAttrs, false)
@@ -91,13 +99,16 @@ func (r *Result) declareAttrs() {
 			r.rejectGuarantee(e.File, ifaceDecl(t, e.Node).Attrs)
 		case EntConst:
 			s := constDecl(t, e.Node)
-			r.constInfo(EntityID(id)).Metadata = r.metaAttrs(e.File, s.Attrs, false)
+			r.constInfo(EntityID(id)).Metadata = r.metaAttrs(e.File, s.Attrs, false, "declaration")
 			r.rejectGuarantee(e.File, s.Attrs)
 			r.resolveLinkSection(e.File, s.Attrs, false, false)
 			r.resolveBlocking(e.File, s.Attrs, false)
+		case EntContextKey:
+			r.rejectMetadataAttrs(e.File, contextKeyDecl(t, e.Node).Attrs, "context keys")
 		case EntStatic:
 			s := staticDecl(t, e.Node)
 			info := r.Static(EntityID(id))
+			info.Metadata = r.metaAttrs(e.File, s.Attrs, false, "declaration")
 			ls := r.resolveLinkSection(e.File, s.Attrs, info.Owner != StaticOwned, info.Owner != StaticExtern)
 			info.LinkName, info.Section = ls.LinkName, ls.Section
 			r.resolveBlocking(e.File, s.Attrs, false)

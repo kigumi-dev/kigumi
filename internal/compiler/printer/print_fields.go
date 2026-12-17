@@ -54,18 +54,21 @@ func (p *printer) commentsOrEmpty(open, closing uint32) {
 
 func (p *printer) metadata(meta syntax.MetadataView) {
 	p.write("{")
-	p.newline()
+	p.openBraceComment(meta.Open().Index())
 	p.indent++
 	for iv := range meta.Views() {
 		item := iv.AsMetaItem()
+		p.flushComments(p.firstTok(item.ID()))
 		p.write(item.Path().Join("."))
 		if args := item.Args(); args.Valid() {
 			p.write("(")
 			p.exprList(args.ID())
 			p.write(")")
 		}
+		p.trailing(p.lastTok(item.ID()), true)
 		p.newline()
 	}
+	p.flushComments(p.lastTok(meta.ID()))
 	p.indent--
 	p.write("}")
 }

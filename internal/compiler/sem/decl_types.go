@@ -106,7 +106,7 @@ func (r *Result) declareFields(f FileID, owner EntityID, scope ScopeID, body syn
 		r.Entities[id].Type = typ
 		lt := r.explicitLifetimeOf(f, scope, s.Type)
 		r.checkFieldLifetimeEscape(f, s.Type, owner, typ, lt)
-		r.Entities[id].Detail = r.addField(FieldInfo{Index: i, Type: typ, Metadata: r.resolveMetadata(f, fld, s.Metadata), Lifetime: lt})
+		r.Entities[id].Detail = r.addField(FieldInfo{Index: i, Type: typ, Metadata: r.resolveMetadata(f, s.Metadata), Lifetime: lt})
 		switch {
 		case name == "nil":
 			r.errAt(f, fld, cNilName)
@@ -128,7 +128,7 @@ func (r *Result) declareVariants(f FileID, owner EntityID, scope ScopeID, body s
 		name := variant.Name().Text()
 		id := r.newEntity(Entity{Kind: EntVariant, Name: name, Pkg: pkg, File: f, Node: v, Tok: variant.Name().Index(), Parent: owner, Vis: r.Entities[owner].Vis})
 		r.Files[f].Defs[v] = id
-		vi := VariantInfo{Index: i}
+		vi := VariantInfo{Index: i, Metadata: r.resolveMetadata(f, variant.Metadata().ID())}
 		named, positional := 0, 0
 		if list := variant.Fields(); list.Valid() {
 			for vfv := range list.Views() {

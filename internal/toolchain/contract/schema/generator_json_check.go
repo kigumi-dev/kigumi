@@ -15,6 +15,14 @@ func jsonShapeError(id GeneratorID, decl *Declaration, encode bool) error {
 			return genFailure(id, decl, fmt.Sprintf("`json.omitNone` on field `%s` needs an Option type", f.Name))
 		}
 	}
+	seen = map[string]string{}
+	for _, v := range decl.Variants {
+		key := jsonName(v.Name, v.Metadata)
+		if first, dup := seen[key]; dup {
+			return genFailure(id, decl, fmt.Sprintf("variants `%s` and `%s` share the JSON tag %q", first, v.Name, key))
+		}
+		seen[key] = v.Name
+	}
 	return nil
 }
 

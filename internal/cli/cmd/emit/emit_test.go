@@ -160,8 +160,8 @@ func TestEmitSchema(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &doc); err != nil {
 		t.Fatalf("emit-schema JSON: %v\n%s", err, out)
 	}
-	if doc.SchemaVersion != "1.4" || doc.CanonicalABIVersion != "0.3" {
-		t.Errorf("versions = %q/%q, want 1.4/0.3", doc.SchemaVersion, doc.CanonicalABIVersion)
+	if doc.SchemaVersion != "1.5" || doc.CanonicalABIVersion != "0.3" {
+		t.Errorf("versions = %q/%q, want 1.5/0.3", doc.SchemaVersion, doc.CanonicalABIVersion)
 	}
 	var open bool
 	for _, d := range doc.Declarations {

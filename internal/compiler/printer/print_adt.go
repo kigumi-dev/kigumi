@@ -8,6 +8,9 @@ import (
 func (p *printer) variants(body syntax.NodeID) {
 	vs := p.t.List(body)
 	multi := vs.Len() > 3 || p.multiline(body)
+	for vv := range vs.Views() {
+		multi = multi || vv.AsVariant().Metadata().Valid()
+	}
 	for i, vv := range vs.Enumerate() {
 		switch {
 		case multi:
@@ -28,7 +31,13 @@ func (p *printer) variants(body syntax.NodeID) {
 		v := vv.AsVariant()
 		p.write(v.Name().Text())
 		if fields := v.Fields(); fields.Valid() {
-			p.variantFields(v.Name().Index(), p.lastTok(vv.ID()), fields)
+			p.variantFields(v.Name().Index(), p.lastTok(fields.ID()), fields)
+		}
+		if meta := v.Metadata(); meta.Valid() {
+			p.write(" ")
+			p.indent++
+			p.metadata(meta)
+			p.indent--
 		}
 		if multi {
 			p.trailing(p.lastTok(vv.ID()), false)

@@ -31,8 +31,10 @@ type Declaration struct {
 
 // Variant is one constructor of an ADT with its named payload.
 type Variant struct {
-	Name    string   `json:"name"`
-	Payload []Member `json:"payload"`
+	Attributes           []Attribute `json:"attributes"`
+	UnresolvedAttributes []string    `json:"unresolvedAttributes,omitempty"`
+	Name                 string      `json:"name"`
+	Payload              []Member    `json:"payload"`
 }
 
 type Attribute struct {
@@ -134,7 +136,8 @@ func declaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID) (Declaration,
 				}
 				payload = append(payload, Member{Name: name, Type: res.TypeString(pt), Attributes: []Attribute{}})
 			}
-			decl.Variants = append(decl.Variants, Variant{Name: res.Entity(v).Name, Payload: payload})
+			attrs, unresolved := attributes(t, vi.Metadata)
+			decl.Variants = append(decl.Variants, Variant{Name: res.Entity(v).Name, Payload: payload, Attributes: attrs, UnresolvedAttributes: unresolved})
 		}
 	case sem.EntConst:
 		decl.Kind = "const"

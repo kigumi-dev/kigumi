@@ -29,7 +29,8 @@ type MetaRef struct {
 }
 
 type VariantInfo struct {
-	Index   int
-	Payload []TypeID
-	Names   []string
+	Metadata []MetaRef
+	Index    int
+	Payload  []TypeID
+	Names    []string
 }
