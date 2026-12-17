@@ -110,6 +110,7 @@ const STRING_EMPTY_GT: Bool = "" > "a"
 const STRING_UTF8_GT_ASCII: Bool = "é" > "z"
 const STRING_UTF8_LT_ASCII: Bool = "z" < "é"
 const STRING_EQ: Bool = "abc" == "abc"
+const STRING_CONCAT_EQ: Bool = "a" + "b" == "ab"
 const STRING_NE: Bool = "abc" != "abc"
 const STRING_LEFT: String = "abc"
 const STRING_RIGHT: String = "abd"
@@ -154,6 +155,7 @@ print "${STRING_LT}"
 		"STRING_UTF8_GT_ASCII": true,
 		"STRING_UTF8_LT_ASCII": true,
 		"STRING_EQ":            true,
+		"STRING_CONCAT_EQ":     true,
 		"STRING_NE":            false,
 		"STRING_CONST_LT":      true,
 		"STRING_CONST_GE":      false,
@@ -185,13 +187,11 @@ print "${STRING_LT}"
 	}
 }
 
-// Ordering comparisons still reject mixed String/Bytes operands and other
-// operators on them with E238.
 func TestConstStringAndBytesOrderingRejectsInvalidOperands(t *testing.T) {
 	t.Parallel()
 	src := `const MIXED_LT: Bool = "a" < b"a"
 const MIXED_GE: Bool = b"a" >= "a"
-const CONCAT: Bool = "a" + "b" == "ab"
+const BYTES_CONCAT: Bool = b"a" + b"b" == b"ab"
 print "${MIXED_LT}"
 `
 	main := &sem.Package{Path: "main"}
