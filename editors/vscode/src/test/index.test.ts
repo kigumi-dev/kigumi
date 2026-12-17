@@ -109,8 +109,8 @@ test("pickLatest honors platform, channel and compat", () => {
         platform: linux,
         compat: "0.1",
     });
-    assert.equal(compat.build?.commit, h("bbbb2222"));
-    assert.ok(compat.headIncompatible);
+    assert.equal(compat.build?.commit, h("cccc3333"));
+    assert.equal(compat.headIncompatible, false);
     const rel = pickLatest(i, { channel: "releases", platform: linux });
     assert.equal(rel.build?.commit, h("aaaa1111"));
     assert.equal(filterChannel(i.builds, "releases").length, 1);

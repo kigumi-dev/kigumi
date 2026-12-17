@@ -7,6 +7,7 @@ import {
     validCommit,
     validCommitTime,
 } from "./buildid";
+import { satisfiesCompat } from "./compat";
 import { checkUrl, type Get, readCapped } from "./net";
 import type { Platform } from "./platform";
 
@@ -224,7 +225,7 @@ export function filterChannel(
 export interface Pick {
     build?: IndexBuild;
     // The newest build for this channel and platform exists but its compat
-    // differs from the one the workspace asks for.
+    // does not meet the workspace minimum.
     headIncompatible: boolean;
 }
 
@@ -243,8 +244,11 @@ export function pickLatest(
     if (!opts.compat) {
         return { build: usable[0], headIncompatible: false };
     }
-    const hit = usable.find((b) => b.compat === opts.compat);
-    return { build: hit, headIncompatible: usable[0].compat !== opts.compat };
+    const hit = usable.find((b) => satisfiesCompat(b.compat, opts.compat));
+    return {
+        build: hit,
+        headIncompatible: !satisfiesCompat(usable[0].compat, opts.compat),
+    };
 }
 
 export type PinPick =

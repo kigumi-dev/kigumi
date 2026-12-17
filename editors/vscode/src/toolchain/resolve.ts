@@ -1,4 +1,5 @@
 import { type BuildId, compare, matchesPrefix } from "./buildid";
+import { satisfiesCompat } from "./compat";
 import type { InstalledBuild } from "./store";
 import { infoBuild, type Probe, type VersionInfo } from "./version";
 
@@ -171,7 +172,7 @@ function pathSatisfies(
             return false;
         }
     }
-    return !modCompat || probe.info.compat === modCompat;
+    return satisfiesCompat(probe.info.compat, modCompat);
 }
 
 async function isExternal(env: ResolveEnv, command: string): Promise<boolean> {
@@ -220,18 +221,30 @@ async function fromStore(
             };
         }
         if (hits.length === 1) {
-            return managed(hits[0], `pinned to ${pin}`);
+            const hit = hits[0];
+            if (
+                input.excluded?.includes(hit.id) ||
+                !satisfiesCompat(hit.compat, modCompat)
+            ) {
+                return {
+                    kind: "error",
+                    message: `Pinned build ${pin} cannot be used: it failed to start or does not meet mod.kg requirements. Change the pin or clear its failure status before retrying.`,
+                    reason: `pinned build ${pin} is unavailable`,
+                };
+            }
+            return managed(hit, `pinned to ${pin}`);
         }
         return {
             kind: "install",
             pin,
+            compat: modCompat,
             reason: `pinned build ${pin} is not installed`,
             note,
         };
     }
     const usable = installed.filter(
         (b) =>
-            (!modCompat || b.compat === modCompat) &&
+            satisfiesCompat(b.compat, modCompat) &&
             !input.excluded?.includes(b.id),
     );
     if (usable.length === 0) {

@@ -2,6 +2,7 @@ import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { type BuildId, display } from "./buildid";
+import { satisfiesCompat } from "./compat";
 import {
     type Index,
     type IndexBuild,
@@ -340,6 +341,12 @@ export class ToolchainManager implements vscode.Disposable {
         if (pin) {
             const hit = pickPin(index, pin);
             if (hit.kind === "found") {
+                if (!satisfiesCompat(hit.build.compat, compat)) {
+                    void vscode.window.showErrorMessage(
+                        `Kigumi: pinned build ${pin} does not meet kigumi "${compat}".`,
+                    );
+                    return undefined;
+                }
                 return hit.build;
             }
             const why =

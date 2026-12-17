@@ -138,10 +138,38 @@ test("a hash pin picks the installed build or asks to install it", async () => {
     assert.equal(clash.kind, "error");
 });
 
+test("an excluded or incompatible pinned build reports an error", async () => {
+    const env = mkEnv({ installed: [abc, def] });
+    for (const input of [{ excluded: [abc.id] }, { modCompat: "0.2" }]) {
+        const r = await run(
+            { mode: "managed", version: "abc1", ...input },
+            env,
+        );
+        assert.equal(r.kind, "error");
+    }
+    const missing = await run(
+        { mode: "managed", version: "9999", modCompat: "0.2" },
+        env,
+    );
+    assert.ok(missing.kind === "install" && missing.compat === "0.2");
+});
+
+test("auto rejects a PATH build older than the module minimum", async () => {
+    const r = await run(
+        { modCompat: "0.2" },
+        mkEnv({
+            onPath: "/usr/bin/kigumi",
+            probes: { "/usr/bin/kigumi": probeOf("1111aaaa", "0.1") },
+            installed: [def],
+        }),
+    );
+    assert.ok(r.kind === "binary" && r.source === "managed");
+});
+
 test("mod.kg compat selects a compatible installed build", async () => {
     const env = mkEnv({ installed: [abc, def] });
     const r = await run({ mode: "managed", modCompat: "0.1" }, env);
-    assert.ok(r.kind === "binary" && r.command === abc.bin);
+    assert.ok(r.kind === "binary" && r.command === def.bin);
     const none = await run({ mode: "managed", modCompat: "0.9" }, env);
     assert.ok(none.kind === "install" && none.compat === "0.9");
 });
@@ -156,14 +184,14 @@ test("auto accepts a PATH build with no pin", async () => {
     assert.ok(r.kind === "binary" && r.source === "path");
 });
 
-test("auto skips a PATH build whose compat differs from mod.kg", async () => {
+test("auto accepts a PATH build newer than the mod.kg minimum", async () => {
     const env = mkEnv({
         onPath: "/usr/bin/kigumi",
         probes: { "/usr/bin/kigumi": probeOf("1111aaaa", "0.2") },
         installed: [abc],
     });
     const r = await run({ modCompat: "0.1" }, env);
-    assert.ok(r.kind === "binary" && r.source === "managed");
+    assert.ok(r.kind === "binary" && r.source === "path");
 });
 
 test("auto uses PATH only when its hash satisfies the pin", async () => {

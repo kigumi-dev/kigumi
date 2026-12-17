@@ -84,7 +84,7 @@ test("decideUpdate respects skipped builds and mod.kg compat", () => {
         undefined,
     );
     assert.equal(
-        decideUpdate({ ...base, skipped: [], compat: "0.1" }),
+        decideUpdate({ ...base, skipped: [], compat: "0.3" }),
         undefined,
     );
 });
@@ -96,7 +96,7 @@ test("checks are due after 24 hours", () => {
 });
 
 test("mod.kg compat", () => {
-    assert.equal(parseModCompat('module x\nkigumi: "0.1"\n'), "0.1");
+    assert.equal(parseModCompat('Module { name: "x", kigumi: "0.1" }'), "0.1");
     assert.equal(parseModCompat("module x"), undefined);
     assert.equal(parseModCompat('kigumi: ""'), undefined);
 });
