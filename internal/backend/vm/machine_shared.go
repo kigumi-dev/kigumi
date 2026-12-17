@@ -42,12 +42,12 @@ type shared struct {
 	typeValues map[sem.TypeID]*obj
 	constVals  map[sem.TypeID]*obj
 	envs       map[envKey]sem.TypeID
-	// store covers the tables a program's own values index into; what one entry
-	// holds belongs to a move-only resource, so only the table itself is shared.
+	// store covers globals and foreign-value handles shared by lanes.
 	store        sync.Mutex
 	globals      map[sem.EntityID]*obj
 	mmio         map[uint64]*obj
 	cvalues      []*obj
+	utf8Leases   map[*obj]utf8Lease
 	handleTables []*handleTableState
 	sigWatch     map[string]*sigWatch
 	// procMu guards procs, the live OS processes std/proc spawned, and

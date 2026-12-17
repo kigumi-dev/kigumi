@@ -80,8 +80,8 @@ func (m *Machine) std(key string, a []*obj) *obj {
 	case "prelude.String.toBytes", "prelude.String.bytes":
 		return mkBytes(append([]byte{}, a0.str()...))
 	case "prelude.String.withUtf8":
-		hd := m.addCValue(retain(a0))
-		defer func() { m.release(m.takeCValue(hd)) }()
+		hd := m.borrowUTF8(a0)
+		defer m.releaseUTF8(a0)
 		return m.callValue(a1, []*obj{mkOpaque("Ptr", hd), mkInt(int64(len(a0.str())), m.numKind(sem.TyUsize))})
 	case "prelude.String.fromBytes":
 		if !utf8.Valid(a0.str()) {

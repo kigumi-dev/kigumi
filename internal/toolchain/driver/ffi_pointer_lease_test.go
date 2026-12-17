@@ -43,7 +43,10 @@ let s = "hello"
 let same = s.withUtf8((p: *const u8, n: usize) => {
     let address = ffi.ptrToInt(p)
     let restored = unsafe { ffi.intToPtr[u8](address) }
-    address != 0 && p == ffi.toConst(restored) && n == 5
+    let nested = s.withUtf8((q: *const u8, m: usize) => {
+        p == q && address == ffi.ptrToInt(q) && m == n
+    })
+    address != 0 && p == ffi.toConst(restored) && n == 5 && nested
 })
 print "${same}"
 `
