@@ -118,7 +118,12 @@ func (p *parser) matchExpr() NodeID {
 		if p.eat(token.KwIf) {
 			guard = p.condition()
 		}
-		p.expect(token.Arrow)
+		if p.at(token.FatArrow) {
+			p.errorHelp(p.tok().Span, "use `->` for a match arm: `Some(v) -> v`", "expected ->, found =>")
+			p.advance()
+		} else {
+			p.expect(token.Arrow)
+		}
 		p.skipNewlines()
 		body := p.expr()
 		p.armAssignment()
