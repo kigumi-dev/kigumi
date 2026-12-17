@@ -183,6 +183,8 @@ type Result struct {
 	taskConversions    []taskConversion
 	taskInsts          map[EntityID][]taskInst
 	taskContainerNeeds map[EntityID]map[EntityID]string
+	leaseReturns       []leaseReturn
+	leaseCaptures      []leaseCapture
 	taskHolds          map[TypeID]bool
 	taskHoldings       map[TypeID]taskHolding
 	driverHolds        map[TypeID]bool

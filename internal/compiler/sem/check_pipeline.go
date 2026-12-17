@@ -43,6 +43,8 @@ func (r *Result) phases() []func() {
 		r.resolveRefCells,
 		r.checkTaskContainerInsts,
 		r.reportHiddenTasks,
+		r.checkLeaseReturns,
+		r.checkLeaseCaptures,
 		r.checkAccelKeys,
 		r.resolvePendingWitnessCallbacks,
 		// Must precede checkEffects: late field edges add the concrete callee a

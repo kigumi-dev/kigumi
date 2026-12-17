@@ -100,5 +100,6 @@ func (c *checker) callValue(n, callee syntax.NodeID, ft TypeID, args []syntax.No
 			c.recordBorrowFieldCallSites(n, tgt, effArgs)
 		}
 	}
+	c.r.leaseCaptures = append(c.r.leaseCaptures, leaseCapture{f: c.f, callee: callee, args: effArgs})
 	return ret
 }

@@ -18,6 +18,9 @@ func (r *Result) mayContainFn(t TypeID, visited map[TypeID]bool) bool {
 	case KNamed:
 		visited[t] = true
 		n := r.Types.Node(t)
+		if stored := r.ffiStoredType(t); stored != 0 && r.mayContainFn(stored, visited) {
+			return true
+		}
 		decl := r.typeDecl(n.Ent)
 		subst := instSubst(decl.Params, n.Args)
 		switch decl.Form {
@@ -66,6 +69,9 @@ func (r *Result) mayContainPtr(t TypeID, visited map[TypeID]bool) bool {
 	case KNamed:
 		visited[t] = true
 		n := r.Types.Node(t)
+		if stored := r.ffiStoredType(t); stored != 0 && r.mayContainPtr(stored, visited) {
+			return true
+		}
 		decl := r.typeDecl(n.Ent)
 		subst := instSubst(decl.Params, n.Args)
 		switch decl.Form {

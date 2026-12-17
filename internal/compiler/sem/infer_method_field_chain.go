@@ -32,6 +32,10 @@ func (r *Result) chainKnownFnRefs(file FileID, expr syntax.NodeID) []EntityID {
 		}
 		return nil
 	case syntax.BracketExpr:
+		base := t.Unparen(t.View(expr).AsBracket().Base().ID())
+		if call, ok := r.Files[file].Calls[base]; ok && call.Kind == CallMethodValue {
+			return []EntityID{call.Callee}
+		}
 		if ent := r.Files[file].Uses[expr]; ent != 0 && r.Entities[ent].Kind == EntFn {
 			return []EntityID{ent}
 		}

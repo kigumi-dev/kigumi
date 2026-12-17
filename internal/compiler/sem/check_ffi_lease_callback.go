@@ -4,7 +4,7 @@ import "kigumi/internal/compiler/syntax"
 
 func (w *leaseWalk) taintCallback(n syntax.NodeID) {
 	t := w.c.t
-	if typ := w.c.vars.resolve(w.c.info.Types[n]); w.c.r.Types.Kind(typ) == KClosure {
+	if typ := w.c.info.Types[n]; w.c.r.Types.Kind(typ) == KClosure {
 		ent := w.c.r.Types.Node(typ).Ent
 		info := w.c.r.closure(ent)
 		if info.IsMethodValue() || w.c.r.Entities[ent].File != w.c.f {
@@ -37,7 +37,9 @@ func (w *leaseWalk) taintCallback(n syntax.NodeID) {
 }
 
 func (w *leaseWalk) callable(n syntax.NodeID) bool {
-	t := w.c.vars.resolve(w.c.info.Types[n])
-	k := w.c.r.Types.Kind(t)
-	return k == KFn || k == KClosure
+	t := w.c.info.Types[n]
+	if w.c.r.Types.Kind(t) == KRef {
+		t = w.c.r.Types.Node(t).Elem
+	}
+	return w.c.r.Types.Kind(t) == KClosure || w.c.r.fnShapeOf(t) != 0
 }

@@ -13,31 +13,6 @@ type leaseWalk struct {
 	tainted  map[EntityID]bool
 }
 
-func (c *checker) ffiLeaseCapture(fn EntityID, args []syntax.NodeID) {
-	e := &c.r.Entities[fn]
-	index, ok := c.r.leaseCallbackIndex(fn)
-	if !ok || len(args) <= index {
-		return
-	}
-	lam := c.t.View(args[index]).ArgValue().ID()
-	for c.t.Kind(lam) == syntax.Paren {
-		lam = c.t.View(lam).AsParen().Inner().ID()
-	}
-	ent := c.info.Defs[lam]
-	if c.t.Kind(lam) != syntax.Lambda || ent == 0 {
-		return
-	}
-	info := c.r.closure(ent)
-	if len(info.Params) == 0 {
-		return
-	}
-	w := &leaseWalk{c: c, fn: e.Name, captured: map[EntityID]bool{}, tainted: map[EntityID]bool{info.Params[0]: true}}
-	for _, cap := range info.Captures {
-		w.captured[cap.Local] = true
-	}
-	w.walk(c.t.View(lam).AsLambda().Body().ID())
-}
-
 func (w *leaseWalk) walk(n syntax.NodeID) {
 	t := w.c.t
 	switch t.Kind(n) {
@@ -46,6 +21,11 @@ func (w *leaseWalk) walk(n syntax.NodeID) {
 	case syntax.AssignStmt:
 		a := t.View(n).AsAssign()
 		w.store(n, a.Target().ID(), a.Value().ID())
+	case syntax.ForExpr:
+		loop := forExpr(t, n)
+		if loop.Pattern != 0 && w.mentions(loop.Head) {
+			w.taintDefs(loop.Pattern)
+		}
 	case syntax.MatchExpr:
 		if w.mentions(t.View(n).AsMatch().Scrutinee().ID()) {
 			for arm := range t.View(n).AsMatch().Arms().IDs() {
@@ -57,6 +37,10 @@ func (w *leaseWalk) walk(n syntax.NodeID) {
 			w.taintDefs(s.Pattern)
 		}
 	case syntax.LetStmt:
+		let := t.View(n).AsLet()
+		if _, ok := w.capturedRoot(let.Init().ID()); ok && w.sharedStorage(w.c.info.Types[let.Init().ID()], map[TypeID]bool{}) {
+			w.captureDefs(let.Pattern().ID())
+		}
 		if init := t.View(n).AsLet().Init().ID(); init != 0 && w.mentions(init) {
 			w.taintDefs(t.View(n).AsLet().Pattern().ID())
 		}
@@ -79,6 +63,16 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 	}
 	// Parentheses change no dispatch, so `(saved.push)(p)` carries what `saved.push(p)` does.
 	callee = t.Unparen(callee)
+	if t.Kind(callee) == syntax.MemberExpr {
+		if _, ok := w.capturedRoot(t.View(callee).AsMember().Base().ID()); ok {
+			call := w.c.info.Calls[n]
+			if call.Callee != 0 && nonEscapingIntrinsics[w.c.r.intrinsicKey(call.Callee, w.c.r.Fn(call.Callee))] {
+				for _, a := range args {
+					w.captureCallback(t.View(a).ArgValue().ID())
+				}
+			}
+		}
+	}
 	carries := false
 	if t.Kind(callee) == syntax.MemberExpr {
 		carries = w.mentions(t.View(callee).AsMember().Base().ID())
@@ -95,6 +89,9 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 		return
 	}
 	if feeds {
+		if t.Kind(callee) == syntax.Lambda {
+			w.taintCallback(callee)
+		}
 		for _, a := range args {
 			w.taintCallback(t.View(a).ArgValue().ID())
 		}
@@ -126,7 +123,7 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 func (w *leaseWalk) retainingCallee(callee syntax.NodeID) (string, bool) {
 	ent := w.c.info.Uses[callee]
 	if ent == 0 {
-		return "", false
+		return "this function value", w.c.t.Kind(callee) != syntax.Lambda && w.callable(callee)
 	}
 	e := &w.c.r.Entities[ent]
 	switch e.Kind {
@@ -182,11 +179,11 @@ func (w *leaseWalk) mentions(n syntax.NodeID) bool {
 }
 
 func (w *leaseWalk) canCarry(n syntax.NodeID) bool {
-	ty := w.c.vars.resolve(w.c.info.Types[n])
+	ty := w.c.info.Types[n]
 	if ty == 0 {
 		return true
 	}
-	return w.c.r.mayContainPtr(ty, map[TypeID]bool{}) || w.c.r.mayContainFn(ty, map[TypeID]bool{})
+	return w.c.r.leaseCarrier(ty) || len(w.c.r.leaseInterfaces(ty)) > 0
 }
 
 func (w *leaseWalk) rootEnt(n syntax.NodeID) EntityID {

@@ -21,7 +21,10 @@ func (c *checker) checkPointerLease(n syntax.NodeID, fn EntityID, inst []TypeID)
 		}
 	}
 	ret := c.vars.resolve(inst[len(inst)-1])
-	if !c.r.mayContainPtr(ret, map[TypeID]bool{}) && !c.r.mayContainFn(ret, map[TypeID]bool{}) {
+	if !c.r.leaseCarrier(ret) {
+		if len(c.r.leaseInterfaces(ret)) > 0 {
+			c.r.leaseReturns = append(c.r.leaseReturns, leaseReturn{c.f, n, fn, ret})
+		}
 		return
 	}
 	c.errAt(n, cCarrierLeaseEscape, e.Name, c.r.TypeString(ret))
