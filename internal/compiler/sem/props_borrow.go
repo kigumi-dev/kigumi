@@ -4,6 +4,15 @@ import "slices"
 
 // A borrow named by a lifetime parameter is tracked through instantiation, so only anonymous ones count here.
 func (r *Result) HoldsBorrow(t TypeID) bool {
+	return r.borrowIn(t, &borrowWalk{seen: map[TypeID]bool{}})
+}
+
+type borrowWalk struct {
+	seen    map[TypeID]bool
+	dynamic bool
+}
+
+func (r *Result) borrowIn(t TypeID, walk *borrowWalk) bool {
 	if t == 0 {
 		return false
 	}
@@ -11,8 +20,13 @@ func (r *Result) HoldsBorrow(t TypeID) bool {
 	if p.borrow != 0 {
 		return p.borrow > 0
 	}
-	res := r.holdsBorrow(t)
-	if r.Types.Kind(t) == KClosure {
+	if walk.seen[t] {
+		return false
+	}
+	walk.seen[t] = true
+	res := r.holdsBorrow(t, walk)
+	// Closure captures can change between queries, including inside type arguments.
+	if walk.dynamic {
 		return res
 	}
 	p = &r.Types.props[t]
@@ -23,31 +37,32 @@ func (r *Result) HoldsBorrow(t TypeID) bool {
 	return res
 }
 
-func (r *Result) holdsBorrow(t TypeID) bool {
+func (r *Result) holdsBorrow(t TypeID, walk *borrowWalk) bool {
 	n := r.Types.Node(t)
 	switch n.Kind {
 	case KRef:
 		return true
 	case KClosure:
-		return r.closureHoldsBorrow(n)
+		walk.dynamic = true
+		return r.closureHoldsBorrow(n, walk)
 	case KFn, KPtr, KParam, KPrim, KUntyped, KVar, KPoison, KConst, KRtType:
 		return false
 	case KNamed, KIface:
 		if n.Kind == KNamed && r.Entities[n.Ent].Kind == EntType {
-			return r.namedArgsHoldBorrow(n)
+			return r.namedArgsHoldBorrow(n, walk)
 		}
 	}
-	return r.HoldsBorrow(n.Elem) || slices.ContainsFunc(n.Args, r.HoldsBorrow)
+	return r.borrowIn(n.Elem, walk) || slices.ContainsFunc(n.Args, func(a TypeID) bool { return r.borrowIn(a, walk) })
 }
 
 // A lifetime argument names a borrow the fields already track.
-func (r *Result) namedArgsHoldBorrow(n typeNode) bool {
+func (r *Result) namedArgsHoldBorrow(n typeNode, walk *borrowWalk) bool {
 	params := r.typeDecl(n.Ent).Params
 	for i, a := range n.Args {
 		if i < len(params) && r.typeParam(params[i]).IsLifetime {
 			continue
 		}
-		if r.HoldsBorrow(a) {
+		if r.borrowIn(a, walk) {
 			return true
 		}
 	}
@@ -55,12 +70,12 @@ func (r *Result) namedArgsHoldBorrow(n typeNode) bool {
 }
 
 // A lambda bounded by its call keeps nothing; a closure keeps what it captured by value.
-func (r *Result) closureHoldsBorrow(n typeNode) bool {
+func (r *Result) closureHoldsBorrow(n typeNode, walk *borrowWalk) bool {
 	if n.Ent == 0 || r.closure(n.Ent).Immediate {
 		return false
 	}
 	return slices.ContainsFunc(r.closure(n.Ent).Captures, func(c Capture) bool {
-		return c.Mode != CapBorrow && c.Mode != CapRead && r.HoldsBorrow(r.Entities[c.Local].Type)
+		return c.Mode != CapBorrow && c.Mode != CapRead && r.borrowIn(r.Entities[c.Local].Type, walk)
 	})
 }
 
