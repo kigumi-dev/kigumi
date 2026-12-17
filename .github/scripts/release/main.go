@@ -32,6 +32,10 @@ func main() {
 		err = runGenerate(args)
 	case "verify":
 		err = runVerify(args)
+	case "toolchain-manifest":
+		err = runToolchainManifest(args)
+	case "toolchain-index":
+		err = runToolchainIndex(args)
 	case "-h", "--help", "help":
 		usage()
 		return
@@ -55,6 +59,8 @@ usage:
   release provenance --out <file> --repository <owner/repo> --ref <ref> --commit <sha> --workflow <ref> [--run-id <id>] [--run-attempt <n>] --version <v> --targets-file <file>
   release generate   --dir <dist> --root <repo> --version <v> --tag <v> --commit <sha> --go-version <go> --targets-file <file> [--repository <owner/repo>]
   release verify     --dir <dist> --root <repo> --version <v> --tag <v> --commit <sha> --targets-file <file>
+  release toolchain-manifest --dir <dist> --root <repo> --commit <full-sha1> --commit-time <UTC-rfc3339> --targets-file <file> --out <file> [--tag <v>]
+  release toolchain-index --manifest <file> --manifest-url <https-url> --out <file> [--previous <index>]
 `)
 }
 
