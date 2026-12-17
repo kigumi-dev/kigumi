@@ -43,7 +43,6 @@ func (r *Result) entryScope(f FileID) {
 	scope := r.newScope(ScopeEntry, r.fileScopes[f], f, r.tree(f).Root)
 	r.fileScopes[f] = scope
 	r.Files[f].Scopes[r.tree(f).Root] = scope
-	r.Files[f].Scopes[r.tree(f).Root] = scope
 	for _, name := range r.entryOnlyNames() {
 		id := r.newEntity(Entity{Kind: EntIntrinsic, Name: name, File: f, Flags: EfEntryOnly, Vis: Visibility{Level: VisPub}})
 		r.define(scope, name, Binding{Ent: id})

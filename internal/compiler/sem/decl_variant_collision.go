@@ -2,8 +2,6 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
-// checkVariantPreludeCollision reports a variant name that collides with a
-// predeclared, prelude, imported, or package-level type, fn, or const.
 func (r *Result) checkVariantPreludeCollision(f FileID, v syntax.NodeID, name string) {
 	if k := r.Entities[r.lookupUniverse(name)].Kind; isCollisionEntity(k) {
 		r.errAt(f, v, cVariantPreludeCollision, name, "predeclared", collisionNoun(k), name)
@@ -12,15 +10,8 @@ func (r *Result) checkVariantPreludeCollision(f FileID, v syntax.NodeID, name st
 	if b, ok := r.Scopes[r.prelude].Names[name]; ok && r.reportScopeCollision(f, v, name, b, "prelude") {
 		return
 	}
-	// resolveImports (pass 2) already resolved every selected import's Target
-	// by now, so this sees the real entity, not a pending import.
-	if b, ok := r.Scopes[r.fileScopes[f]].Names[name]; ok {
-		if target := r.resolveAlias(b.Ent); !r.poisoned(target) {
-			if k := r.Entities[target].Kind; isCollisionEntity(k) {
-				r.errAt(f, v, cVariantPreludeCollision, name, "imported", collisionNoun(k), name)
-				return
-			}
-		}
+	if b, ok := r.Scopes[r.fileScopes[f]].Names[name]; ok && r.reportScopeCollision(f, v, name, b, "imported") {
+		return
 	}
 	// Variants are never bound in the package scope (declareVariants only
 	// records them in r.variantNames), so this can't fire on a sibling
@@ -37,8 +28,12 @@ func (r *Result) reportScopeCollision(f FileID, v syntax.NodeID, name string, b 
 		r.errAt(f, v, cVariantPreludeCollision, name, what, collisionNoun(EntFn), name)
 		return true
 	}
-	if !r.poisoned(b.Ent) {
-		if k := r.Entities[b.Ent].Kind; isCollisionEntity(k) {
+	target := r.resolveAlias(b.Ent)
+	if r.Entities[target].Kind == EntImport {
+		target = r.Entities[target].Target
+	}
+	if !r.poisoned(target) {
+		if k := r.Entities[target].Kind; isCollisionEntity(k) {
 			r.errAt(f, v, cVariantPreludeCollision, name, what, collisionNoun(k), name)
 			return true
 		}
@@ -51,18 +46,16 @@ func isTypeLikeEntity(k EntityKind) bool {
 }
 
 func isCollisionEntity(k EntityKind) bool {
-	return isTypeLikeEntity(k) || k == EntVariant || k == EntFn || k == EntConst
+	switch k {
+	case EntType, EntAlias, EntInterface, EntConstraint, EntVariant, EntFn, EntConst, EntStatic, EntContextKey, EntIntrinsic, EntPackage:
+		return true
+	}
+	return false
 }
 
 func collisionNoun(k EntityKind) string {
-	switch k {
-	case EntVariant:
-		return "variant"
-	case EntFn:
-		return "function"
-	case EntConst:
-		return "const"
-	default:
+	if isTypeLikeEntity(k) {
 		return "type"
 	}
+	return k.String()
 }

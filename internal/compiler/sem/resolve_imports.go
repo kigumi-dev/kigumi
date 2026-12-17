@@ -1,6 +1,7 @@
 package sem
 
 import (
+	"slices"
 	"strings"
 
 	"kigumi/internal/compiler/syntax"
@@ -94,6 +95,10 @@ func (r *Result) translateImport(from PackageID, path string) string {
 func (r *Result) bindImport(f FileID, node syntax.NodeID, from, target PackageID, name string, vis Visibility, reexport, selected bool, origName string, origNode syntax.NodeID) {
 	if r.lookupUniverse(name) != 0 || r.lookupPrelude(name) != 0 {
 		r.errAt(f, node, cImportPreludeName, name)
+		return
+	}
+	if r.Packages[from].Entry != 0 && slices.Contains(r.entryOnlyNames(), name) {
+		r.errAt(f, node, cEntryNameRedeclared, name)
 		return
 	}
 	e := Entity{Kind: EntImport, Name: name, Pkg: from, File: f, Node: node, Tok: r.tree(f).View(node).Tok().Index(), Vis: vis}
