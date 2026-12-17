@@ -89,6 +89,7 @@ var allowed = map[string][]string{
 	"cli/cmd/lsp":                   {"cli/session", "base/errors", "tooling/lsp"},
 	"cli/cmd/doc":                   {"cli/session", "cli/exit", "tooling/doc", "toolchain/driver", "base/errors"},
 	"cli/cmd/schema":                {"cli/session", "cli/exit", "tooling/doc", "toolchain/driver", "base/errors", "toolchain/catalog"},
+	"cli/cmd/version":               {"cli/session", "toolchain/version"},
 	"cli/cmd/doctor":                {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/zig", "toolchain/module", "toolchain/catalog"},
 	"cli/cmd/explain":               {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "compiler/sem", "toolchain/artifact"},
 	"cli/cmd/get":                   {"cli/session", "cli/exit", "base/errors", "toolchain/module", "toolchain/module/vcs"},
@@ -99,7 +100,7 @@ var allowed = map[string][]string{
 	"cli/cmd/emit":                  {"cli/session", "cli/exit", "toolchain/driver", "toolchain/contract/schema", "toolchain/version", "compiler/sem", "base/errors"},
 	"toolchain/contract/schema":     {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "toolchain/version", "base/platform"},
 	"tooling/doc":                   {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/contract/schema", "base/fsx"},
-	"cli":                           {"toolchain/version", "cli/cmd/build", "cli/cmd/check", "cli/cmd/doc", "cli/cmd/doctor", "cli/cmd/fmt", "cli/cmd/get", "cli/cmd/lsp", "cli/cmd/mod", "cli/cmd/parse", "cli/cmd/run", "cli/cmd/repl", "cli/cmd/schema", "cli/cmd/test", "cli/exit", "base/errors", "cli/cmd/explain", "cli/session", "lang/diag", "cli/cmd/zig", "cli/cmd/expand", "cli/cmd/emit", "cli/cmd/lint"},
+	"cli":                           {"toolchain/version", "cli/cmd/build", "cli/cmd/check", "cli/cmd/doc", "cli/cmd/doctor", "cli/cmd/fmt", "cli/cmd/get", "cli/cmd/lsp", "cli/cmd/mod", "cli/cmd/parse", "cli/cmd/run", "cli/cmd/repl", "cli/cmd/schema", "cli/cmd/test", "cli/exit", "base/errors", "cli/cmd/explain", "cli/session", "lang/diag", "cli/cmd/zig", "cli/cmd/expand", "cli/cmd/emit", "cli/cmd/lint", "cli/cmd/version"},
 }
 
 func TestDependencyDAG(t *testing.T) {

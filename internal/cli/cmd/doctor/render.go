@@ -8,6 +8,7 @@ import (
 func renderText(w io.Writer, r report) {
 	fmt.Fprintf(w, "release:    %s\n", r.Release)
 	fmt.Fprintf(w, "commit:     %s%s\n", r.Commit, dirtySuffix(r.Dirty))
+	fmt.Fprintf(w, "build:      %s (compat %s)\n", r.Label(), r.Compat)
 	fmt.Fprintf(w, "go:         %s\n", r.GoVersion)
 	printField(w, "module", r.Module.field)
 	printField(w, "std", r.Std)

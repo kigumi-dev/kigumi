@@ -2,7 +2,10 @@
 // prints, plus the fuller build provenance `kigumi doctor` and JSON commands report.
 package version
 
-import "runtime/debug"
+import (
+	"runtime/debug"
+	"time"
+)
 
 // Toolchain is compared with `Module { kigumi }`, separate from Release below.
 const Toolchain = "0.1"
@@ -67,6 +70,30 @@ type Provenance struct {
 	Commit    string `json:"commit"`
 	Dirty     bool   `json:"dirty"`
 	GoVersion string `json:"goVersion"`
+	// Compat and Tag stay out of envelopes that already carry the toolchain identity.
+	CommitTime time.Time `json:"commitTime,omitzero"`
+	Compat     string    `json:"-"`
+	Tag        string    `json:"-"`
+}
+
+// Label is the build's name for humans and editors: <yyyy-mm-dd>-<12 hex>[-dirty],
+// or the short commit alone when the build has no commit time.
+func (p Provenance) Label() string {
+	commit := p.Commit
+	if commit == "" || commit == "unknown" {
+		return "unknown"
+	}
+	if len(commit) > 12 {
+		commit = commit[:12]
+	}
+	out := commit
+	if !p.CommitTime.IsZero() {
+		out = p.CommitTime.UTC().Format("2006-01-02") + "-" + commit
+	}
+	if p.Dirty {
+		out += "-dirty"
+	}
+	return out
 }
 
 // Envelope is the common shape of a versioned JSON output: kind names the
@@ -87,18 +114,32 @@ func Wrap(kind string, formatVersion int, data any) Envelope {
 // Current reads the running binary's embedded module and VCS info; fields
 // Go could not determine stay at their zero value ("unknown" for Commit).
 func Current() Provenance {
-	p := Provenance{Release: Release, Commit: "unknown"}
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
+		return fromBuildInfo(nil)
+	}
+	return fromBuildInfo(info)
+}
+
+func fromBuildInfo(info *debug.BuildInfo) Provenance {
+	p := Provenance{Release: Release, Commit: "unknown", Compat: Toolchain}
+	if info == nil {
 		return p
 	}
 	p.GoVersion = info.GoVersion
+	if v := info.Main.Version; v != "" && v != "(devel)" {
+		p.Tag = v
+	}
 	for _, s := range info.Settings {
 		switch s.Key {
 		case "vcs.revision":
 			p.Commit = s.Value
 		case "vcs.modified":
 			p.Dirty = s.Value == "true"
+		case "vcs.time":
+			if t, err := time.Parse(time.RFC3339, s.Value); err == nil {
+				p.CommitTime = t.UTC()
+			}
 		}
 	}
 	return p
