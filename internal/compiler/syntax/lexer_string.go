@@ -184,6 +184,7 @@ func (lx *lexer) scanASCIIEscape(start int) int {
 // closed by another `'` is a lifetime, matching how rustc disambiguates them.
 func (lx *lexer) lexChar() {
 	start := lx.pos
+	errors := lx.diags.Len() + lx.diags.Dropped()
 	if p := lx.pos + 1; p < lx.end && isIdentStart(lx.src[p]) {
 		end := p
 		for end < lx.end && isIdentContinueByte(lx.src[end]) {
@@ -210,7 +211,15 @@ func (lx *lexer) lexChar() {
 		lx.emit(token.Char, start, lx.pos)
 		return
 	}
+	for pos < lx.end && lx.src[pos] != '\'' && lx.src[pos] != '\n' && lx.src[pos] != '\r' && lx.src[pos] != ';' {
+		pos++
+	}
+	if pos < lx.end && lx.src[pos] == '\'' {
+		pos++
+	}
 	lx.pos = pos
-	lx.errorf(start, lx.pos, "invalid character literal")
+	if lx.diags.Len()+lx.diags.Dropped() == errors {
+		lx.errorf(start, lx.pos, "invalid character literal")
+	}
 	lx.emit(token.Char, start, lx.pos)
 }
