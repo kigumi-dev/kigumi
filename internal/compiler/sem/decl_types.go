@@ -159,8 +159,9 @@ func (r *Result) declareVariants(f FileID, owner EntityID, scope ScopeID, body s
 			r.errAt(f, v, cDuplicateVariant, name)
 		}
 		seen[name] = true
-		r.checkVariantPreludeCollision(f, v, name)
-		r.checkVariantEntryCollision(f, v, name)
+		if !r.checkVariantEntryCollision(f, v, name) {
+			r.checkVariantPreludeCollision(f, v, name)
+		}
 		r.Entities[id].Detail = r.addVariant(vi)
 		info.Variants = append(info.Variants, id)
 		if r.variantNames[pkg] == nil {

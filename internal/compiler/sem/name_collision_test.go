@@ -38,3 +38,12 @@ func TestVariantCollisionsCoverAllBindings(t *testing.T) {
 		}
 	}
 }
+
+func TestEntryVariantCollisionReportedOnce(t *testing.T) {
+	for _, name := range []string{"print", "eprint", "host"} {
+		res := checkDiagnosticPackages(t, "", "type R = "+name+" | Other")
+		if out := res.Render(); strings.Count(out, "error[") != 1 || !strings.Contains(out, "error[E256]") {
+			t.Fatalf("expected one entry collision:\n%s", out)
+		}
+	}
+}
