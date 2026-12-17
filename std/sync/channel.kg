@@ -22,6 +22,7 @@ pub type TrySendError[T] = Full(T) | Closed(T)
 pub const maxCapacity: usize = 1099511627776
 
 /// A channel that holds up to capacity values (1 to `maxCapacity`; anything else panics), and the two handles to it. Values are moved through it, never copied.
+/// Queued values are reference-counted; cycles through a channel are not collected.
 /// Make it in a function or block that ends before anyone waits for the close, and let a producer that wants to say "no more" return from its scope.
 pub fn channel[T: Send](capacity: usize) -> (Sender[T], Receiver[T]) {
     if capacity == 0 {

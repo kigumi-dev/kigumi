@@ -12,7 +12,7 @@ const (
 
 // chanState is shared by the Sender, the Receiver and their wait Futures; every field belongs to the scheduler lock.
 type chanState struct {
-	cap                                      int
+	cap                                      int64
 	queue                                    []*obj
 	receiverTaken, receiverGone, sendersGone bool
 	recvWaiters, sendWaiters                 []*chanWait
@@ -22,7 +22,7 @@ func chanReserve(c *chanState) int {
 	if c.receiverGone {
 		return chanClosed
 	}
-	if len(c.queue) == c.cap {
+	if int64(len(c.queue)) >= c.cap {
 		return chanFull
 	}
 	return chanStored
@@ -54,7 +54,7 @@ func (m *Machine) channelStd(key string, a0, a1 *obj) *obj {
 			m.abort("a channel holds at most 1099511627776 values")
 		}
 		m.allocHeader()
-		return mkOpaque("ChanSender", &chanState{cap: int(a0.i)})
+		return mkOpaque("ChanSender", &chanState{cap: a0.i})
 	case "sync.Sender.receiver":
 		c := chanOf(a0)
 		m.sh.sched.Lock()

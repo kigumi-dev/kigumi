@@ -33,21 +33,18 @@ struct kg_chanwait {
 enum { CHAN_STORED, CHAN_FULL, CHAN_CLOSED };
 #define CHAN_MAX_CAPACITY ((int64_t)1 << 40)
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
-// A waiter whose wake was taken from it goes back to the front, so the order waiters began to wait in holds.
-static void waiters_add_locked(kg_waiters* w, kgtask* t, kg_chanwait* cw, int front) {
-    if (w->head + w->n == w->cap || (front && !w->head)) {
+static void waiters_add_locked(kg_waiters* w, kgtask* t, kg_chanwait* cw) {
+    if (w->head + w->n == w->cap) {
         if (w->n == w->cap) {
             w->cap = w->cap ? w->cap * 2 : 4;
             w->items = realloc(w->items, (size_t)w->cap * sizeof(kg_waiter));
             if (!w->items) rt_fatal("out of memory");
         }
-        int at = front ? 1 : 0;
-        memmove(w->items + at, w->items + w->head, (size_t)w->n * sizeof(kg_waiter));
-        w->head = at;
+        memmove(w->items, w->items + w->head, (size_t)w->n * sizeof(kg_waiter));
+        w->head = 0;
     }
     KG_INC(t->refs);
-    if (front) w->items[--w->head] = (kg_waiter){t, cw};
-    else w->items[w->head + w->n] = (kg_waiter){t, cw};
+    w->items[w->head + w->n] = (kg_waiter){t, cw};
     w->n++;
     cw->registered = w;
 }
@@ -64,21 +61,25 @@ static void waiters_remove_locked(kg_chanwait* cw) {
         }
 }
 static void waiter_wake_locked(kg_waiter x) {
-    x.wait->registered = NULL;
     x.wait->signaled = 1;
     task_wake(x.task);
-    task_unref(x.task);
 }
 // A freed slot or a stored value is for the first waiter alone; a woken waiter that is dropped before it takes it passes the wake on.
 static void waiters_wake_one_locked(kg_waiters* w) {
-    if (!w->n) return;
-    kg_waiter x = w->items[w->head++];
-    if (!--w->n) w->head = 0;
-    waiter_wake_locked(x);
+    for (int i = 0; i < w->n; i++) {
+        kg_waiter x = w->items[w->head + i];
+        if (!x.wait->signaled) {
+            waiter_wake_locked(x);
+            return;
+        }
+    }
 }
 static void waiters_wake_all_locked(kg_waiters* w) {
     for (int i = 0; i < w->n; i++) waiter_wake_locked(w->items[w->head + i]);
-    w->n = w->head = 0;
+}
+static int chan_wait_first(kg_chanwait* w) {
+    kg_waiters* list = w->recv ? &w->ch->recv_w : &w->ch->send_w;
+    return !list->n || list->items[list->head].wait == w;
 }
 #define CHAN_WAKE_ONE(w) waiters_wake_one_locked(&(w))
 #define CHAN_WAKE_ALL(w) waiters_wake_all_locked(&(w))
@@ -162,13 +163,22 @@ static val rt_channel_store(val sender, val v) {
     sched_flush();
     return rt_int(outcome, 64);
 }
+static val chan_result(val value) {
+    if (!value) return rt_none();
+    val result = rt_variant_try(V_Some, 1, &value);
+    if (!result) {
+        rt_release(value);
+        rt_panic("out of memory");
+    }
+    return result;
+}
 static val rt_channel_try_recv(val receiver) {
     kg_chan* c = chan_of(receiver);
     SCHED_LOCK();
     val v = c->len ? chan_take_locked(c) : NULL;
     SCHED_UNLOCK();
     sched_flush();
-    return v ? rt_some(v) : rt_none();
+    return chan_result(v);
 }
 static void chan_sender_free(kg_chan* c) {
     SCHED_LOCK();
@@ -210,32 +220,40 @@ static val poll_chan_wait(kg_chanwait* w) {
     if (!g_cur_task) rt_panic("a channel wait needs a running task");
     kg_chan* c = w->ch;
     SCHED_LOCK();
-    int woken = w->signaled;
     w->signaled = 0;
-    val r = NULL;
+    val value = NULL;
+    int ready = 0;
     if (w->recv) {
-        if (c->receiver_gone || (!c->len && c->senders_gone)) r = rt_none();
-        else if (c->len) r = rt_some(chan_take_locked(c));
+        if (c->receiver_gone || (!c->len && c->senders_gone)) ready = 1;
+        else if (c->len && chan_wait_first(w)) {
+            value = chan_take_locked(c);
+            ready = 1;
+        }
     } else if (c->receiver_gone) {
-        r = rt_some(w->value);
+        value = w->value;
         w->value = NULL;
-    } else if (chan_reserve_locked(c) == CHAN_STORED) {
+        ready = 1;
+    } else if (chan_wait_first(w) && chan_reserve_locked(c) == CHAN_STORED) {
         chan_put_locked(c, w->value);
         w->value = NULL;
-        r = rt_none();
+        ready = 1;
     }
-    if (r) waiters_remove_locked(w);
-    else if (!w->registered) waiters_add_locked(w->recv ? &c->recv_w : &c->send_w, g_cur_task, w, woken);
+    if (ready) {
+        waiters_remove_locked(w);
+        if (w->recv ? c->len > 0 : !c->receiver_gone && c->len < c->cap)
+            waiters_wake_one_locked(w->recv ? &c->recv_w : &c->send_w);
+    } else if (!w->registered) waiters_add_locked(w->recv ? &c->recv_w : &c->send_w, g_cur_task, w);
     SCHED_UNLOCK();
     sched_flush();
-    return r;
+    return ready ? chan_result(value) : NULL;
 }
 #endif
 static void chan_wait_free(kg_chanwait* w) {
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
     SCHED_LOCK();
+    int pass_wake = w->signaled || chan_wait_first(w);
     waiters_remove_locked(w);
-    if (w->signaled) waiters_wake_one_locked(w->recv ? &w->ch->recv_w : &w->ch->send_w);
+    if (pass_wake) waiters_wake_one_locked(w->recv ? &w->ch->recv_w : &w->ch->send_w);
     SCHED_UNLOCK();
     sched_flush();
 #endif

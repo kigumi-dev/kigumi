@@ -541,6 +541,8 @@ static int free_runs_user_code(val v) {
         return child_may_run_drop(v->u.clo.env);
     case K_CELL:
         return child_may_run_drop(v->u.cell.v);
+    case K_OPAQUE:
+        return opaque_class(v) == OPAQUE_SHARED || opaque_class(v) == OPAQUE_CHANNEL;
     }
     return 0;
 }

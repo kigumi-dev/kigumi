@@ -109,7 +109,7 @@ func TestRsaDecryptionHasFixedShape(t *testing.T) {
 	for ki, src := range rsaShapeSources {
 		prog := buildRsaShapeProgram(t, src)
 		for ai, v := range []int64{9, 10} {
-			m, f, args, err := runFunction(prog, Options{Sandbox: true, StepLimit: 1 << 40, DepthLimit: 1 << 20}, "shape", []int64{v}, nil, io.Discard, io.Discard)
+			m, f, args, err := runFunction(prog, Options{Sandbox: true, StepLimit: int(^uint(0) >> 1), DepthLimit: 1 << 20}, "shape", []int64{v}, nil, io.Discard, io.Discard)
 			if err != nil {
 				t.Fatal(err)
 			}

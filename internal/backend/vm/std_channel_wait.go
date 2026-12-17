@@ -18,15 +18,15 @@ func (c *chanState) waiters(recv bool) *[]*chanWait {
 	return &c.sendWaiters
 }
 
-// link queues the wait; one whose wake was taken from it goes back to the front, so the order waiters began to wait in holds.
-func (w *chanWait) link(t *task, front bool) {
+func (w *chanWait) link(t *task) {
 	w.task = t
 	w.waiters = w.ch.waiters(w.recv)
-	if front {
-		*w.waiters = append([]*chanWait{w}, *w.waiters...)
-		return
-	}
 	*w.waiters = append(*w.waiters, w)
+}
+
+func (w *chanWait) first() bool {
+	list := *w.ch.waiters(w.recv)
+	return len(list) == 0 || list[0] == w
 }
 
 func (w *chanWait) unlink() {
@@ -37,6 +37,7 @@ func (w *chanWait) unlink() {
 	for i, x := range list {
 		if x == w {
 			*w.waiters = append(list[:i], list[i+1:]...)
+			list[len(list)-1] = nil
 			break
 		}
 	}
@@ -45,25 +46,23 @@ func (w *chanWait) unlink() {
 
 func (m *Machine) wakeWaiter(w *chanWait) {
 	m.wake(w.task)
-	w.waiters, w.task, w.signaled = nil, nil, true
+	w.signaled = true
 }
 
 // wakeOne gives a freed slot or a stored value to the first waiter alone.
 func (m *Machine) wakeOne(list *[]*chanWait) {
-	if len(*list) == 0 {
-		return
+	for _, w := range *list {
+		if !w.signaled {
+			m.wakeWaiter(w)
+			return
+		}
 	}
-	w := (*list)[0]
-	(*list)[0] = nil
-	*list = (*list)[1:]
-	m.wakeWaiter(w)
 }
 
 func (m *Machine) wakeAll(list *[]*chanWait) {
 	for _, w := range *list {
 		m.wakeWaiter(w)
 	}
-	*list = nil
 }
 
 func (m *Machine) chanWaitFuture(h, v *obj, recv bool) *obj {
@@ -85,15 +84,14 @@ func (m *Machine) pollChanWait(fu *future) (*obj, polled) {
 	var taken, back *obj
 	var again bool
 	m.sh.sched.Lock()
-	woken := w.signaled
 	w.signaled = false
 	switch {
 	case w.recv && c.receiverGone, w.recv && len(c.queue) == 0 && c.sendersGone:
-	case w.recv && len(c.queue) > 0:
+	case w.recv && len(c.queue) > 0 && w.first():
 		taken = m.chanTake(c)
 	case !w.recv && c.receiverGone:
 		back, w.value = w.value, nil
-	case !w.recv && chanReserve(c) == chanStored:
+	case !w.recv && w.first() && chanReserve(c) == chanStored:
 		m.chanPut(c, w.value)
 		w.value = nil
 	default:
@@ -101,10 +99,13 @@ func (m *Machine) pollChanWait(fu *future) (*obj, polled) {
 	}
 	if again {
 		if w.waiters == nil {
-			w.link(m.cur, woken)
+			w.link(m.cur)
 		}
 	} else {
 		w.unlink()
+		if w.recv && len(c.queue) > 0 || !w.recv && chanReserve(c) == chanStored {
+			m.wakeOne(c.waiters(w.recv))
+		}
 	}
 	m.chanUnlock()
 	if again {
@@ -124,8 +125,9 @@ func (m *Machine) freeChanWait(fu *future) {
 	w := fu.chanWait
 	fu.chanWait = nil
 	m.sh.sched.Lock()
+	passWake := w.signaled || w.first()
 	w.unlink()
-	if w.signaled {
+	if passWake {
 		m.wakeOne(w.ch.waiters(w.recv))
 	}
 	m.chanUnlock()
