@@ -10,8 +10,14 @@ func (m *Machine) borrowUTF8(v *obj) int64 {
 	defer m.sh.store.Unlock()
 	lease := m.sh.utf8Leases[v]
 	if lease.users == 0 {
-		m.sh.cvalues = append(m.sh.cvalues, retain(v))
-		lease.handle = int64(len(m.sh.cvalues))
+		if n := len(m.sh.utf8Free); n > 0 {
+			lease.handle = m.sh.utf8Free[n-1]
+			m.sh.utf8Free = m.sh.utf8Free[:n-1]
+			m.sh.cvalues[lease.handle-1] = retain(v)
+		} else {
+			m.sh.cvalues = append(m.sh.cvalues, retain(v))
+			lease.handle = int64(len(m.sh.cvalues))
+		}
 		if m.sh.utf8Leases == nil {
 			m.sh.utf8Leases = map[*obj]utf8Lease{}
 		}
@@ -33,6 +39,7 @@ func (m *Machine) releaseUTF8(v *obj) {
 	delete(m.sh.utf8Leases, v)
 	held := m.sh.cvalues[lease.handle-1]
 	m.sh.cvalues[lease.handle-1] = nil
+	m.sh.utf8Free = append(m.sh.utf8Free, lease.handle)
 	m.sh.store.Unlock()
 	m.release(held)
 }

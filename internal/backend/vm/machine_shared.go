@@ -48,6 +48,7 @@ type shared struct {
 	mmio         map[uint64]*obj
 	cvalues      []*obj
 	utf8Leases   map[*obj]utf8Lease
+	utf8Free     []int64
 	handleTables []*handleTableState
 	sigWatch     map[string]*sigWatch
 	// procMu guards procs, the live OS processes std/proc spawned, and
