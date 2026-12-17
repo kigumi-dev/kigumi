@@ -182,6 +182,7 @@ pub fn Pin.new[T](value: T) -> Pin[T]
 pub fn Pin[T].ptr(self) -> *mut u8
 
 /// Runs f once on the value behind a userdata pointer that came from a live Pin[T]; f is not kept.
+/// For mutable callback state, pin Shared[T] and use Shared.withMut; overlapping access to the same cell panics.
 pub unsafe fn Pin.with[T, R](p: *mut u8, f: fn(&T) -> R) -> R
 
 /// Releases the value.

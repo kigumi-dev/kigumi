@@ -168,7 +168,7 @@ pub fn DriverError.message(self) -> String {
 /// onWake runs, on any thread, whenever a task of the driver becomes runnable from another thread (a finished `BlockingPool` job) and in `Waker.wake`.
 /// The hook may run on any thread and spuriously: the host must treat it only as "call `poll` soon". It captures Copy and Send values only, and must not panic.
 /// Only a `currentThreadExecutor` takes a driver: the tasks of a `threadPoolExecutor` run on its worker threads, out of the host loop's reach, so `driver` panics there and says so.
-/// One executor has one driver, shared by every window of a host loop; a second `driver`, or `runToCompletion`, on it panics.
+/// One executor has one driver; a second `driver`, or `runToCompletion`, on it panics. Independent windows may each own an executor and driver.
 /// The host creates it, outside any task.
 /// The driver is the parent of every task spawned through it; leaving its scope closes it, and a close that cannot finish panics.
 /// A `BlockingPool` job started by a driver's task runs on a thread of its own.
@@ -179,7 +179,8 @@ pub fn Executor.driver[F: Fn[fn() -> Void] + Send + Sync](self, onWake: escaping
 pub fn Driver.spawn(self, future: Future[Void])
 
 /// Runs ready tasks until none can progress (Stalled or Done), or a task that already ran in this call is next (Ready).
-/// It never blocks and cannot run inside a task or from within itself; a child panic is the only panic it raises.
+/// It never blocks; calling it inside a task or reentrantly panics, as does a child panic.
+/// Synchronous foreign callbacks must queue events separately instead of reborrowing the state surrounding this poll.
 pub fn Driver.poll(self) -> Poll {
     let code = self.pollCode()
     if code == 0 {
