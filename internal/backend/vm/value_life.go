@@ -108,7 +108,13 @@ func (m *Machine) freeAt(v *obj, d int) {
 	case kClosure:
 		fault = m.releaseChildAt(v.cenv(), fault, d)
 	case kOpaque:
-		m.freeOpaqueAt(v, d)
+		if queue, ok := m.closeReceiver(v); ok {
+			for _, c := range queue {
+				fault = m.releaseChildAt(c, fault, d)
+			}
+		} else {
+			m.freeOpaqueAt(v, d)
+		}
 	}
 	dropExtension(v)
 	// A freed object is poisoned so a later use is caught, like -DKIGUMI_RC_CHECK.

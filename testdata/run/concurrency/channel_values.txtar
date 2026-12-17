@@ -1,0 +1,80 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+type Request = {
+    name String
+    numbers Array[Int]
+    reply sync.Sender[String]
+}
+
+async fn serve(mut requests: sync.Receiver[Request]) -> Int {
+    let mut served = 0
+    for {
+        match await requests.recv() {
+            Some(req) -> {
+                let mut numbers = move req.numbers
+                numbers.push(served)
+                _ = await req.reply.send("${req.name}: ${numbers.len()} numbers, last ${numbers[numbers.len() - 1]}")
+                served = served + 1
+            }
+            None -> return served
+        }
+    }
+}
+
+async fn ask(requests: sync.Sender[Request], name: String, count: Int) -> String {
+    let (replyTx, replyRx) = sync.channel[String](1)
+    let mut numbers: Array[Int] = Array.empty()
+    for i in 0..count {
+        numbers.push(i)
+    }
+    _ = await requests.send(Request { name: name, numbers: numbers, reply: replyTx })
+    let mut inbox = replyRx
+    (await inbox.recv()) || "no reply"
+}
+
+fn wire() -> (task.Task[Int], sync.Sender[Request]) {
+    let (tx, rx) = sync.channel[Request](2)
+    (task.spawn(serve(rx)), tx)
+}
+
+// A receiver is a value like any other and moves through a channel; its channel stays open until the new owner is done.
+async fn handOver() -> Void {
+    let (carrier, carrierRx) = sync.channel[sync.Receiver[Int]](1)
+    let (tx, rx) = sync.channel[Int](2)
+    _ = tx.trySend(7)
+    _ = tx.trySend(8)
+    _ = await carrier.send(rx)
+    let mut incoming = carrierRx
+    match await incoming.recv() {
+        Some(inner) -> {
+            let mut inner = inner
+            print "inner got ${(await inner.recv()) || -1} and ${(await inner.recv()) || -1}"
+        }
+        None -> print "no receiver arrived"
+    }
+}
+
+async fn root() -> Void {
+    let server = {
+        let (server, tx) = wire()
+        print "${await ask(tx, "first", 3)}"
+        print "${await ask(tx, "second", 0)}"
+        server
+    }
+    print "served ${await server}"
+    await handOver()
+}
+
+task.currentThreadExecutor().runToCompletion(root())
+task.threadPoolExecutor(2).runToCompletion(root())
+-- stdout --
+first: 4 numbers, last 0
+second: 1 numbers, last 1
+served 2
+inner got 7 and 8
+first: 4 numbers, last 0
+second: 1 numbers, last 1
+served 2
+inner got 7 and 8

@@ -234,5 +234,7 @@ func (m *Machine) freeOpaqueAt(v *obj, d int) {
 		m.detachTask(v.opaqueData().(*task))
 	case "Driver":
 		m.dropDriver(v.opaqueData().(*driver))
+	case "ChanSender":
+		m.closeSender(chanOf(v))
 	}
 }

@@ -1,0 +1,10 @@
+-- src --
+import sync from std/sync
+
+let (tx, rx) = sync.channel[String](sync.maxCapacity + 1)
+print "unreachable"
+-- stdout --
+-- stderr --
+panic: a channel holds at most 1099511627776 values
+-- exit --
+2

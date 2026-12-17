@@ -1,0 +1,62 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn pong(mut requests: sync.Receiver[Int], replies: sync.Sender[Int]) -> Int! {
+    let mut served = 0
+    for {
+        match await requests.recv() {
+            Some(n) -> {
+                (await replies.send(n * 2))?
+                served = served + 1
+            }
+            None -> return served
+        }
+    }
+}
+
+async fn ping(requests: sync.Sender[Int], mut replies: sync.Receiver[Int], rounds: Int) -> Int {
+    let mut total = 0
+    for i in 0..rounds {
+        _ = await requests.send(i)
+        match await replies.recv() {
+            Some(r) -> { total = total + r }
+            None -> return -1
+        }
+    }
+    total
+}
+
+// The channels are made in a function of their own: a copy of a sender kept in a local lives until its scope ends, and the server only sees the close once every copy is gone.
+fn connect(rounds: Int) -> (task.Task[Int], task.Task[Int!]) {
+    let (requestTx, requestRx) = sync.channel[Int](1)
+    let (replyTx, replyRx) = sync.channel[Int](1)
+    (task.spawn(ping(requestTx, replyRx, rounds)), task.spawn(pong(requestRx, replyTx)))
+}
+
+async fn exchange(rounds: Int) -> Void! {
+    let (client, server) = connect(rounds)
+    print "total ${await client}"
+    print "served ${(await server)?}"
+}
+
+async fn root() -> Void! {
+    (await exchange(1))?
+    (await exchange(1000))?
+}
+
+print "current thread"
+_ = task.currentThreadExecutor().runToCompletion(root())
+print "thread pool"
+_ = task.threadPoolExecutor(2).runToCompletion(root())
+-- stdout --
+current thread
+total 0
+served 1
+total 999000
+served 1000
+thread pool
+total 0
+served 1
+total 999000
+served 1000

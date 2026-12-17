@@ -1,0 +1,79 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn produce(tx: sync.Sender[Int], id: Int, n: Int) -> Void! {
+    for i in 0..n {
+        (await tx.send(id * 100000 + i))?
+    }
+}
+
+type Tally = {
+    count Int
+    sum Int
+    outOfOrder Int
+}
+
+// Every message of one producer arrives after the one it sent before it.
+async fn consume(mut rx: sync.Receiver[Int], producers: Int) -> Tally {
+    let mut next: Array[Int] = Array.empty()
+    for p in 0..producers {
+        next.push(0)
+    }
+    let mut count = 0
+    let mut sum = 0
+    let mut outOfOrder = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> {
+                let id = (v / 100000).toUsize() || 0
+                let seq = v % 100000
+                if next[id] != seq {
+                    outOfOrder = outOfOrder + 1
+                }
+                next[id] = seq + 1
+                count = count + 1
+                sum = sum + v
+            }
+            None -> return Tally { count: count, sum: sum, outOfOrder: outOfOrder }
+        }
+    }
+}
+
+// The channel is made in a function of its own, so the last sender copy goes when the producers end.
+fn start(capacity: usize, producers: Int, n: Int) -> (task.Task[Tally], Array[task.Task[Void!]]) {
+    let (tx, rx) = sync.channel[Int](capacity)
+    let consumer = task.spawn(consume(rx, producers))
+    let mut sources: Array[task.Task[Void!]] = Array.empty()
+    for p in 0..producers {
+        sources.push(task.spawn(produce(tx, p, n)))
+    }
+    (consumer, sources)
+}
+
+async fn run(capacity: usize, producers: Int, n: Int) -> Void! {
+    let (consumer, sources) = start(capacity, producers, n)
+    _ = (await task.allOk(sources))?
+    let t = await consumer
+    print "capacity ${capacity}: ${t.count} received, sum ${t.sum}, out of order ${t.outOfOrder}"
+}
+
+async fn root() -> Void! {
+    (await run(1, 8, 10000))?
+    (await run(16, 8, 10000))?
+    (await run(1024, 8, 10000))?
+}
+
+print "current thread"
+_ = task.currentThreadExecutor().runToCompletion(root())
+print "thread pool"
+_ = task.threadPoolExecutor(3).runToCompletion(root())
+-- stdout --
+current thread
+capacity 1: 80000 received, sum 28399960000, out of order 0
+capacity 16: 80000 received, sum 28399960000, out of order 0
+capacity 1024: 80000 received, sum 28399960000, out of order 0
+thread pool
+capacity 1: 80000 received, sum 28399960000, out of order 0
+capacity 16: 80000 received, sum 28399960000, out of order 0
+capacity 1024: 80000 received, sum 28399960000, out of order 0

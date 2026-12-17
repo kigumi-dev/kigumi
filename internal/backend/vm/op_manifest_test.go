@@ -61,7 +61,7 @@ var vmFamilySymbols = map[string]string{
 // vmDispatcherFamilies are the key dispatchers of the VM in the order std tries
 // them, so the manifest names the function that answers a key before the
 // incidental tables (copy plans, result rules, argument roles) that mention it.
-var vmDispatcherFamilies = []string{"collection", "tryFamily", "tryText", "prelude", "alloc", "memStd", "mathFn", "bytesStd", "byteBuffer", "syncStd", "intFn", "std"}
+var vmDispatcherFamilies = []string{"collection", "tryFamily", "tryText", "prelude", "alloc", "memStd", "mathFn", "bytesStd", "byteBuffer", "syncStd", "channelStd", "intFn", "std"}
 
 // TestRuntimeOpsImplemented holds every live registry op to an implementation
 // on both backends and regenerates the manifest.

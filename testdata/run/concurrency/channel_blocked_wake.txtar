@@ -1,0 +1,146 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: the handle is a Send runtime handle and the counter holds an Int.
+@unsafeGuarantee(Send)
+type Item = resource {
+    id Int
+    drops sync.Mutex[Int]
+}
+
+fn Item.drop(move self) {
+    self.drops.withLock((n: &mut Int) => {
+        *n = *n + 1
+    })
+}
+
+fn drops(counter: sync.Mutex[Int]) -> Int {
+    counter.withLock((n: &mut Int) => *n)
+}
+
+async fn blockedSender(tx: sync.Sender[Item], counter: sync.Mutex[Int], id: Int) -> Int {
+    match await tx.send(Item { id: id, drops: counter }) {
+        Ok(_) -> 1
+        Err(_) -> 0
+    }
+}
+
+async fn blockedReceiver(mut rx: sync.Receiver[Item]) -> Int {
+    match await rx.recv() {
+        Some(_) -> 1
+        None -> 0
+    }
+}
+
+async fn pause(rounds: Int) -> Void {
+    for i in 0..rounds {
+        await task.yieldNow()
+    }
+}
+
+fn full(counter: sync.Mutex[Int]) -> (sync.Sender[Item], sync.Receiver[Item]) {
+    let (tx, rx) = sync.channel[Item](1)
+    _ = tx.trySend(Item { id: 0, drops: counter })
+    (tx, rx)
+}
+
+// Three senders wait for room; dropping the receiver wakes every one of them with a refusal and drops all four values.
+async fn receiverDropWakesSenders() -> Void {
+    let counter = sync.Mutex.new(0)
+    let (a, b, c) = {
+        let (tx, rx) = full(counter)
+        let senders = (task.spawn(blockedSender(tx, counter, 1)), task.spawn(blockedSender(tx, counter, 2)), task.spawn(blockedSender(tx, counter, 3)))
+        await pause(5)
+        {
+            let gone = rx
+        }
+        senders
+    }
+    print "senders stored ${await a + await b + await c}, dropped ${drops(counter)}"
+}
+
+// The receiver waits on an empty channel; the last sender going wakes it with None.
+async fn lastSenderWakesReceiver() -> Void {
+    let counter = sync.Mutex.new(0)
+    let r = {
+        let (tx, rx) = sync.channel[Item](2)
+        let r = task.spawn(blockedReceiver(rx))
+        await pause(5)
+        r
+    }
+    print "receiver got ${await r}, dropped ${drops(counter)}"
+}
+
+// A cancelled sender drops the value it never stored, once, and leaves the queue as it was.
+async fn cancelledSenderDropsItsValue() -> Void {
+    let counter = sync.Mutex.new(0)
+    let (tx, rx) = full(counter)
+    let s = task.spawn(blockedSender(tx, counter, 1))
+    await pause(5)
+    s.cancel()
+    await pause(5)
+    print "after cancel dropped ${drops(counter)}"
+    let mut rx2 = rx
+    match await rx2.recv() {
+        Some(item) -> print "queue still holds ${item.id}"
+        None -> print "queue lost its value"
+    }
+}
+
+// The receiver waits first and a sender on another worker wakes it, over and over.
+async fn crossWorkerWake(rounds: Int) -> Void {
+    let counter = sync.Mutex.new(0)
+    let other = task.threadPoolExecutor(2)
+    let (consumer, producer) = {
+        let (tx, rx) = sync.channel[Item](1)
+        (other.handoff(drain(rx)), other.handoff(feed(tx, counter, rounds)))
+    }
+    print "drained ${await consumer}, fed ${await producer}, dropped ${drops(counter)}"
+}
+
+async fn drain(mut rx: sync.Receiver[Item]) -> Int {
+    let mut n = 0
+    for {
+        match await rx.recv() {
+            Some(_) -> { n = n + 1 }
+            None -> return n
+        }
+    }
+}
+
+async fn feed(tx: sync.Sender[Item], counter: sync.Mutex[Int], rounds: Int) -> Int {
+    let mut n = 0
+    for i in 0..rounds {
+        await task.yieldNow()
+        _ = await tx.send(Item { id: i, drops: counter })
+        n = n + 1
+    }
+    n
+}
+
+// How long a cancelled sender takes to stop depends on the workers, so only the single-threaded run looks at it.
+async fn root(deterministic: Bool) -> Void {
+    await receiverDropWakesSenders()
+    await lastSenderWakesReceiver()
+    if deterministic {
+        await cancelledSenderDropsItsValue()
+    }
+    await crossWorkerWake(2000)
+}
+
+print "current thread"
+task.currentThreadExecutor().runToCompletion(root(true))
+print "thread pool"
+task.threadPoolExecutor(3).runToCompletion(root(false))
+-- stdout --
+current thread
+senders stored 0, dropped 4
+receiver got 0, dropped 0
+after cancel dropped 1
+queue still holds 0
+drained 2000, fed 2000, dropped 2000
+thread pool
+senders stored 0, dropped 4
+receiver got 0, dropped 0
+drained 2000, fed 2000, dropped 2000

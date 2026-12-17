@@ -55,6 +55,12 @@ var trustedOpSummaries = map[string]OpSummary{
 		FactAlloc: {Maybe: true},
 		FactBlock: {Maybe: true, Offloaded: true},
 	}},
+	"sync.openChannel":       ownFacts(FactAlloc, FactPanic),
+	"sync.Sender.sendWait":   ownFacts(FactAlloc, FactPanic),
+	"sync.Receiver.recvWait": ownFacts(FactAlloc, FactPanic),
+	"sync.Sender.receiver":   ownFacts(FactAlloc, FactPanic, FactSync),
+	"sync.Sender.store":      ownFacts(FactAlloc, FactPanic, FactSync),
+	"sync.Receiver.tryRecv":  ownFacts(FactAlloc, FactPanic, FactSync),
 }
 
 // offloadingCallbacks are std fns whose fn argument runs on a provider worker when threads exist.

@@ -32,6 +32,8 @@ type future struct {
 	anyOf *anyWait
 	// sleep is set on a `task.sleepUntil` Future.
 	sleep *sleepWait
+	// chanWait is set on a channel's send or receive Future.
+	chanWait *chanWait
 }
 
 type coro struct {
@@ -101,6 +103,9 @@ func (m *Machine) pollFuture(fu *future) (*obj, polled) {
 	}
 	if fu.sleep != nil {
 		return m.pollSleep(fu)
+	}
+	if fu.chanWait != nil {
+		return m.pollChanWait(fu)
 	}
 	if fu.fn == nil && fu.co == nil {
 		return m.takeReady(fu), ready

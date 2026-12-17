@@ -822,9 +822,16 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_WAKER_WAKE)
     case OP_WAKER_WAKE: rt_waker_wake(a0); return rt_unit();
+ rt_waker_wake(a0); return rt_unit();
+#endif
+#if defined(KIGUMI_OP_CHANNEL_SEND_WAIT)
+    case OP_CHANNEL_SEND_WAIT: return rt_channel_send_wait(a0, a1);
+#endif
+#if defined(KIGUMI_OP_CHANNEL_RECV_WAIT)
+    case OP_CHANNEL_RECV_WAIT: return rt_channel_recv_wait(a0);
 #endif
 #else
-#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW) || defined(KIGUMI_OP_TASK_WAIT_ANY) || defined(KIGUMI_OP_TASK_SLEEP_UNTIL) || defined(KIGUMI_OP_EXECUTOR_DRIVER) || defined(KIGUMI_OP_DRIVER_SPAWN) || defined(KIGUMI_OP_DRIVER_POLL) || defined(KIGUMI_OP_DRIVER_NEXT_DEADLINE) || defined(KIGUMI_OP_DRIVER_CLOSE) || defined(KIGUMI_OP_DRIVER_WAKER) || defined(KIGUMI_OP_WAKER_WAKE)
+#if defined(KIGUMI_OP_TASK_CURRENT_EXECUTOR) || defined(KIGUMI_OP_EXECUTOR_RUN_TO_COMPLETION) || defined(KIGUMI_OP_TASK_SPAWN) || defined(KIGUMI_OP_TASK_CANCEL) || defined(KIGUMI_OP_TASK_CANCEL_REQUESTED) || defined(KIGUMI_OP_TASK_THREAD_POOL_EXECUTOR) || defined(KIGUMI_OP_TASK_HANDOFF) || defined(KIGUMI_OP_TASK_YIELD_NOW) || defined(KIGUMI_OP_TASK_WAIT_ANY) || defined(KIGUMI_OP_TASK_SLEEP_UNTIL) || defined(KIGUMI_OP_EXECUTOR_DRIVER) || defined(KIGUMI_OP_DRIVER_SPAWN) || defined(KIGUMI_OP_DRIVER_POLL) || defined(KIGUMI_OP_DRIVER_NEXT_DEADLINE) || defined(KIGUMI_OP_DRIVER_CLOSE) || defined(KIGUMI_OP_DRIVER_WAKER) || defined(KIGUMI_OP_WAKER_WAKE) || defined(KIGUMI_OP_CHANNEL_SEND_WAIT) || defined(KIGUMI_OP_CHANNEL_RECV_WAIT)
     case OP_TASK_CURRENT_EXECUTOR:
     case OP_EXECUTOR_RUN_TO_COMPLETION:
     case OP_TASK_SPAWN:
@@ -842,6 +849,8 @@ val rt_std_id(int op, int n, val* a) {
     case OP_DRIVER_CLOSE:
     case OP_DRIVER_WAKER:
     case OP_WAKER_WAKE:
+    case OP_CHANNEL_SEND_WAIT:
+    case OP_CHANNEL_RECV_WAIT:
         rt_panic("this build has no task.executor capability");
         return NULL;
 #endif
@@ -1089,6 +1098,18 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_MUTEX_HELD_HERE)
     case OP_MUTEX_HELD_HERE: return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
+#endif
+#if defined(KIGUMI_OP_CHANNEL_OPEN)
+    case OP_CHANNEL_OPEN: return rt_channel_open(a0->u.i);
+#endif
+#if defined(KIGUMI_OP_CHANNEL_RECEIVER)
+    case OP_CHANNEL_RECEIVER: return rt_channel_receiver(a0);
+#endif
+#if defined(KIGUMI_OP_CHANNEL_STORE)
+    case OP_CHANNEL_STORE: return rt_channel_store(a0, a1);
+#endif
+#if defined(KIGUMI_OP_CHANNEL_TRY_RECV)
+    case OP_CHANNEL_TRY_RECV: return rt_channel_try_recv(a0);
 #endif
     // math / misc
 #if defined(KIGUMI_OP_MONOTONIC_NANOS)

@@ -1,0 +1,102 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: the handle is a Send runtime handle.
+@unsafeGuarantee(Send)
+type Item = resource {
+    id Int
+    drops sync.Mutex[Int]
+}
+
+fn Item.drop(move self) {
+    self.drops.withLock((n: &mut Int) => {
+        *n = *n + 1
+    })
+}
+
+fn drops(counter: sync.Mutex[Int]) -> Int {
+    counter.withLock((n: &mut Int) => *n)
+}
+
+async fn drain(mut rx: sync.Receiver[Item]) -> Int {
+    let mut n = 0
+    for {
+        match await rx.recv() {
+            Some(_) -> { n = n + 1 }
+            None -> return n
+        }
+    }
+}
+
+fn feed(tx: sync.Sender[Item], counter: sync.Mutex[Int]) -> Int {
+    for i in 0..3 {
+        let mut slot: Item? = Some(Item { id: i, drops: counter })
+        for {
+            match slot.take() {
+                Some(item) -> {
+                    match tx.trySend(item) {
+                        Ok(_) -> {}
+                        Err(sync.TrySendError.Full(back)) -> { slot = Some(back) }
+                        Err(sync.TrySendError.Closed(back)) -> { slot = Some(back) }
+                    }
+                }
+                None -> break
+            }
+        }
+    }
+    3
+}
+
+// The closure holds the last sender, so the close that wakes the waiting receiver happens on the job's thread.
+fn launchFeeder(pool: task.BlockingPool, counter: sync.Mutex[Int]) -> (task.Task[Int], Future[Int]) {
+    let (tx, rx) = sync.channel[Item](1)
+    let consumer = task.spawn(drain(rx))
+    let job = pool.run(move () => feed(tx, counter)).expect("the pool has room")
+    (consumer, job)
+}
+
+async fn lateSender(tx: sync.Sender[Item], counter: sync.Mutex[Int]) -> Void {
+    _ = await tx.send(Item { id: 99, drops: counter })
+}
+
+fn takeOne(rx: sync.Receiver[Item]) -> Int {
+    let mut mine = rx
+    match mine.tryRecv() {
+        Some(_) -> 1
+        None -> 0
+    }
+}
+
+// The job takes the receiver and frees it on its own thread, with a value queued and a sender blocked behind it.
+fn launchTaker(pool: task.BlockingPool, counter: sync.Mutex[Int]) -> (task.Task[Void], Future[Int]) {
+    let (tx, rx) = sync.channel[Item](1)
+    _ = tx.trySend(Item { id: 0, drops: counter })
+    let sender = task.spawn(lateSender(tx, counter))
+    let job = pool.run(move () => takeOne(rx)).expect("the pool has room")
+    (sender, job)
+}
+
+async fn round() -> Int {
+    let pool = task.BlockingPool.new(2)
+    let counter = sync.Mutex.new(0)
+    let (consumer, feeder) = launchFeeder(pool, counter)
+    let sent = await feeder
+    let received = await consumer
+    let (sender, taker) = launchTaker(pool, counter)
+    let taken = await taker
+    await sender
+    sent * 100 + received * 10 + taken + drops(counter) * 1000
+}
+
+async fn root() -> Void {
+    let mut total = 0
+    for i in 0..200 {
+        total = total + await round()
+    }
+    print "total ${total}"
+}
+
+task.threadPoolExecutor(3).runToCompletion(root())
+-- stdout --
+total 1066200

@@ -234,3 +234,9 @@ op 222 DRIVER_CLOSE provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/
 op 223 DRIVER_WAKER provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Driver.waker
 op 224 WAKER_WAKE provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=task.Waker.wake
 op 225 MONOTONIC_NANOS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:registerTime keys=time/core.monotonicNanos
+op 226 CHANNEL_OPEN primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:channelStd keys=sync.openChannel
+op 227 CHANNEL_RECEIVER primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:channelStd keys=sync.Sender.receiver
+op 228 CHANNEL_STORE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:channelStd keys=sync.Sender.store
+op 229 CHANNEL_TRY_RECV primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:channelStd keys=sync.Receiver.tryRecv
+op 230 CHANNEL_SEND_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Sender.sendWait
+op 231 CHANNEL_RECV_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Receiver.recvWait

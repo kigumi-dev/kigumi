@@ -7123,6 +7123,182 @@
       ]
     },
     {
+      "id": "run/channel_blocked_wake",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_blocked_wake.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_capacity_limit",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_capacity_limit.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_capacity_over_i64",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_capacity_over_i64.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_capacity_over_limit",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_capacity_over_limit.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_capacity_usize_max",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_capacity_usize_max.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_chain_drop",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_chain_drop.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_close",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_close.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_fan_in",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_fan_in.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_fifo_steal",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_fifo_steal.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_many_producers",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_many_producers.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_ping_pong",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_ping_pong.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_producer_panic",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_producer_panic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_release_paths",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_release_paths.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_stress",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_stress.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_try",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_try.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/channel_values",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/channel_values.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/char_nul_survives",
       "kind": "run",
       "group": "language",
@@ -27354,6 +27530,36 @@
       ]
     },
     {
+      "id": "sem/sync_channel_handoff",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/sync_channel_handoff.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/sync_channel_receiver_move",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/sync_channel_receiver_move.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/sync_channel_send",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/sync_channel_send.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/sync_mutex_closure",
       "kind": "sem",
       "group": "std",
@@ -27484,6 +27690,16 @@
       ]
     },
     {
+      "id": "sem/task_handle_escape_channel",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/task_handle_escape_channel.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/task_handle_escape_future",
       "kind": "sem",
       "group": "async",
@@ -27529,6 +27745,16 @@
       "group": "async",
       "stage": "check",
       "path": "testdata/sem/async/task_handle_escape_shared.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/task_handle_escape_wrapper",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/task_handle_escape_wrapper.txtar",
       "mode": [
         "check"
       ]

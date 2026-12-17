@@ -1,0 +1,22 @@
+-- src --
+import sync from std/sync
+
+// The largest accepted capacity allocates nothing up front: the queue grows as values arrive.
+let (tx, made) = sync.channel[String](sync.maxCapacity)
+let mut rx = made
+for i in 0..200 {
+    match tx.trySend("value ${i}") {
+        Ok(_) -> {}
+        Err(_) -> print "refused ${i}"
+    }
+}
+let mut taken = 0
+for {
+    match rx.tryRecv() {
+        Some(_) -> { taken = taken + 1 }
+        None -> break
+    }
+}
+print "limit ${sync.maxCapacity}, taken ${taken}"
+-- stdout --
+limit 1099511627776, taken 200

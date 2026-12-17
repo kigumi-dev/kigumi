@@ -1,0 +1,199 @@
+-- src --
+import alloc from std/alloc
+import sync from std/sync
+import task from std/task
+
+async fn leaf(n: Int) -> Int {
+    n
+}
+
+type Chan[T] = {
+    tx sync.Sender[T]
+    rx sync.Receiver[T]
+}
+
+type Cell[T] = {
+    inner sync.Mutex[T]
+}
+
+type Alias[T] = sync.Sender[T]
+
+type Nested[T] = {
+    cell Cell[T]
+}
+
+type Slot[T] = Pending(Alias[T]) | Empty
+
+type Plain[T] = {
+    value T
+}
+
+fn mkcell[T: Send](v: T) -> Cell[T] {
+    Cell { inner: sync.Mutex.new(v) }
+}
+
+fn mkShared[T](v: T) -> Cell2[T] {
+    Cell2 { inner: alloc.Shared.new(v) }
+}
+
+type Cell2[T] = {
+    inner alloc.Shared[T]
+}
+
+fn viaChan(c: Chan[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+
+fn viaCell(c: Cell[task.Task[Int]]) {} //~ ERROR cannot be stored in `Mutex`
+
+fn viaAlias(a: Alias[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+
+fn viaNested(n: Nested[task.Task[Int]?]) {} //~ ERROR cannot be stored in `Mutex`
+
+fn viaEnum(s: Slot[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+
+fn viaShared(c: Cell2[task.Task[Int]]) {} //~ ERROR cannot be stored in `Shared`
+
+async fn inferredCell() -> Int {
+    let c = mkcell(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+    0
+}
+
+async fn inferredOption() -> Int {
+    let c = mkcell(Some(task.spawn(leaf(1)))) //~ ERROR cannot be stored in `Mutex`
+    0
+}
+
+async fn inferredShared() -> Int {
+    let c = mkShared(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Shared`
+    0
+}
+
+fn later[T: Send](v: T) -> Nested[T] {
+    Nested { cell: mkcell(v) }
+}
+
+async fn laterNested() -> Int {
+    let n = later(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+    0
+}
+
+type Ring[T] = {
+    next Array[Ring[T]]
+    tx sync.Sender[T]
+}
+
+type Walk[T] = Step(Array[Walk[T]]) | Stop(sync.Mutex[T])
+
+type Hold = {
+    link sync.Sender[task.Task[Int]] //~ ERROR cannot be stored in `Sender`
+}
+
+fn viaRing(r: Ring[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+
+fn viaWalk(w: Walk[task.Task[Int]]) {} //~ ERROR cannot be stored in `Mutex`
+
+fn useHold(h: Hold) {}
+
+fn fineRing(r: Ring[Int], w: Walk[Int]) {}
+
+fn fine(c: Cell[Int], a: Alias[Int], p: Plain[task.Task[Int]], f: Cell[Future[Int]]) {}
+
+async fn local() -> Int {
+    let t = task.spawn(leaf(1))
+    let p = Plain { value: task.spawn(leaf(2)) }
+    let c = mkcell(3)
+    await t
+}
+
+fn main() {}
+-- expect --
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:42:15
+   |
+42 | fn viaChan(c: Chan[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+   |               ^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:44:15
+   |
+44 | fn viaCell(c: Cell[task.Task[Int]]) {} //~ ERROR cannot be stored in `Mutex`
+   |               ^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:46:16
+   |
+46 | fn viaAlias(a: Alias[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+   |                ^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]?` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:48:17
+   |
+48 | fn viaNested(n: Nested[task.Task[Int]?]) {} //~ ERROR cannot be stored in `Mutex`
+   |                 ^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:50:15
+   |
+50 | fn viaEnum(s: Slot[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+   |               ^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Shared`, which may outlive the task that spawned it
+  --> main/main.kg:52:17
+   |
+52 | fn viaShared(c: Cell2[task.Task[Int]]) {} //~ ERROR cannot be stored in `Shared`
+   |                 ^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:55:13
+   |
+55 |     let c = mkcell(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]?` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:60:13
+   |
+60 |     let c = mkcell(Some(task.spawn(leaf(1)))) //~ ERROR cannot be stored in `Mutex`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Shared`, which may outlive the task that spawned it
+  --> main/main.kg:65:13
+   |
+65 |     let c = mkShared(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Shared`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:74:13
+   |
+74 |     let n = later(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:86:10
+   |
+86 |     link sync.Sender[task.Task[Int]] //~ ERROR cannot be stored in `Sender`
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:89:15
+   |
+89 | fn viaRing(r: Ring[task.Task[Int]]) {} //~ ERROR cannot be stored in `Sender`
+   |               ^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:91:15
+   |
+91 | fn viaWalk(w: Walk[task.Task[Int]]) {} //~ ERROR cannot be stored in `Mutex`
+   |               ^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+

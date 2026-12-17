@@ -1,0 +1,26 @@
+-- src --
+// A long chain linked through Receiver handles, each holding the next in its queue, drops iteratively instead of one native frame per link.
+import sync from std/sync
+
+type Node = {
+    v Int
+    next sync.Receiver[Node]?
+}
+
+fn build(n: Int) -> Node {
+    let mut head = Node { v: 0, next: None }
+    for i in 1..n {
+        let (tx, rx) = sync.channel[Node](1)
+        _ = tx.trySend(head)
+        head = Node { v: i, next: Some(rx) }
+    }
+    head
+}
+
+let head = build(300000)
+print "built ${head.v}"
+_ = head
+print "dropped"
+-- stdout --
+built 299999
+dropped

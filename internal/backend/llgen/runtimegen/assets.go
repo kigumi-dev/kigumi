@@ -80,6 +80,7 @@ var coreFragments = []RuntimeFile{
 	{"rt_async.inc", runtimeAsync},
 	{"rt_task_driver.inc", runtimeTaskDriver},
 	{"rt_sync.inc", runtimeSync},
+	{"rt_sync_channel.inc", runtimeSyncChannel},
 	{"rt_alloc.inc", runtimeAlloc},
 	{"rt_rc.inc", runtimeRC},
 	{"rt_foreign.inc", runtimeForeign},
@@ -92,6 +93,9 @@ var runtimeStdText string
 
 //go:embed runtime/rt_sync.inc
 var runtimeSync string
+
+//go:embed runtime/rt_sync_channel.inc
+var runtimeSyncChannel string
 
 //go:embed runtime/rt_int128.inc
 var runtimeInt128 string

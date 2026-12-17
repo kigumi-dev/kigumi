@@ -1,0 +1,102 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn leaf(n: Int) -> Int {
+    n
+}
+
+type Job = {
+    id Int
+    running task.Task[Int]
+}
+
+fn plain() {
+    let pair = sync.channel[task.Task[Int]](1) //~ ERROR cannot be stored in `Sender`
+}
+
+fn viaRecord() {
+    let pair = sync.channel[Job](1) //~ ERROR `Job` holds a `Task` handle and cannot be stored in `Sender`
+}
+
+fn viaOption() {
+    let pair = sync.channel[task.Task[Int]?](1) //~ ERROR cannot be stored in `Sender`
+}
+
+fn receiverParam(rx: sync.Receiver[Job]) {} //~ ERROR cannot be stored in `Receiver`
+
+async fn locked() -> Int {
+    let m = sync.Mutex.new(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+    0
+}
+
+async fn lockedOption() -> Int {
+    let m = sync.Mutex.new(Some(task.spawn(leaf(1)))) //~ ERROR cannot be stored in `Mutex`
+    0
+}
+
+async fn local() -> Int {
+    let a = task.spawn(leaf(1))
+    let b = task.spawn(leaf(2))
+    let (tx, rx) = sync.channel[Int](1)
+    let m = sync.Mutex.new(3)
+    await a + await b
+}
+
+async fn many() -> Int {
+    let all = await task.all(Array.of(task.spawn(leaf(1)), task.spawn(leaf(2))))
+    let won = await task.race(Array.of(task.spawn(leaf(3)), task.spawn(leaf(4))))
+    (all.len().toInt() || 0) + won
+}
+
+async fn root() -> Int {
+    let other = task.threadPoolExecutor(2)
+    let x = other.handoff(local())
+    let y = other.handoff(many())
+    await x + await y
+}
+
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- expect --
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:14:16
+   |
+14 |     let pair = sync.channel[task.Task[Int]](1) //~ ERROR cannot be stored in `Sender`
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Job` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:18:16
+   |
+18 |     let pair = sync.channel[Job](1) //~ ERROR `Job` holds a `Task` handle and cannot be stored in `Sender`
+   |                ^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]?` holds a `Task` handle and cannot be stored in `Sender`, which may outlive the task that spawned it
+  --> main/main.kg:22:16
+   |
+22 |     let pair = sync.channel[task.Task[Int]?](1) //~ ERROR cannot be stored in `Sender`
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Job` holds a `Task` handle and cannot be stored in `Receiver`, which may outlive the task that spawned it
+  --> main/main.kg:25:22
+   |
+25 | fn receiverParam(rx: sync.Receiver[Job]) {} //~ ERROR cannot be stored in `Receiver`
+   |                      ^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:28:13
+   |
+28 |     let m = sync.Mutex.new(task.spawn(leaf(1))) //~ ERROR cannot be stored in `Mutex`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+
+error[E2204]: `Task[Int]?` holds a `Task` handle and cannot be stored in `Mutex`, which may outlive the task that spawned it
+  --> main/main.kg:33:13
+   |
+33 |     let m = sync.Mutex.new(Some(task.spawn(leaf(1)))) //~ ERROR cannot be stored in `Mutex`
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: keep the handle in a local, record or array of that task
+

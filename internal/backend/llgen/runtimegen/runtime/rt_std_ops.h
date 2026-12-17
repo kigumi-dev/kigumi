@@ -231,6 +231,12 @@ enum std_op {
     OP_DRIVER_WAKER = 223,
     OP_WAKER_WAKE = 224,
     OP_MONOTONIC_NANOS = 225,
+    OP_CHANNEL_OPEN = 226,
+    OP_CHANNEL_RECEIVER = 227,
+    OP_CHANNEL_STORE = 228,
+    OP_CHANNEL_TRY_RECV = 229,
+    OP_CHANNEL_SEND_WAIT = 230,
+    OP_CHANNEL_RECV_WAIT = 231,
 };
 #define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_SECURE_ERASE_TRY: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
 #ifndef KIGUMI_OP_SELECT
@@ -424,6 +430,12 @@ enum std_op {
 #define KIGUMI_OP_DRIVER_WAKER
 #define KIGUMI_OP_WAKER_WAKE
 #define KIGUMI_OP_MONOTONIC_NANOS
+#define KIGUMI_OP_CHANNEL_OPEN
+#define KIGUMI_OP_CHANNEL_RECEIVER
+#define KIGUMI_OP_CHANNEL_STORE
+#define KIGUMI_OP_CHANNEL_TRY_RECV
+#define KIGUMI_OP_CHANNEL_SEND_WAIT
+#define KIGUMI_OP_CHANNEL_RECV_WAIT
 #define KIGUMI_STD_DYNAMIC
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
@@ -609,6 +621,12 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "task.Driver.waker")) return OP_DRIVER_WAKER;
     if (!strcmp(k, "task.Waker.wake")) return OP_WAKER_WAKE;
     if (!strcmp(k, "time/core.monotonicNanos")) return OP_MONOTONIC_NANOS;
+    if (!strcmp(k, "sync.openChannel")) return OP_CHANNEL_OPEN;
+    if (!strcmp(k, "sync.Sender.receiver")) return OP_CHANNEL_RECEIVER;
+    if (!strcmp(k, "sync.Sender.store")) return OP_CHANNEL_STORE;
+    if (!strcmp(k, "sync.Receiver.tryRecv")) return OP_CHANNEL_TRY_RECV;
+    if (!strcmp(k, "sync.Sender.sendWait")) return OP_CHANNEL_SEND_WAIT;
+    if (!strcmp(k, "sync.Receiver.recvWait")) return OP_CHANNEL_RECV_WAIT;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

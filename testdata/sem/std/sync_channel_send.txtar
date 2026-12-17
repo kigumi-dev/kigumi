@@ -1,0 +1,95 @@
+-- src --
+import alloc from std/alloc
+import sync from std/sync
+
+fn needsSend[T: Send](x: T) -> Int {
+    1
+}
+
+fn needsSync[T: Sync](x: T) -> Int {
+    1
+}
+
+fn needsCopy[T: Copy](x: T) -> Int {
+    1
+}
+
+fn handles(tx: sync.Sender[Int], rx: sync.Receiver[Int]) -> Int {
+    needsSend(tx) + needsSync(tx) + needsCopy(tx) + needsSend(rx)
+}
+
+fn receiverIsNotShared(rx: sync.Receiver[Int]) -> Int {
+    needsSync(rx) //~ ERROR `Receiver[Int]` does not satisfy `Sync`
+}
+
+fn receiverIsNotCopy(rx: sync.Receiver[Int]) -> Int {
+    needsCopy(rx) //~ ERROR `Receiver[Int]` does not satisfy `Copy`
+}
+
+fn shared() {
+    let pair = sync.channel[alloc.Shared[Int]](1) //~ ERROR `Shared[Int]` does not satisfy `Send`
+}
+
+fn generic[T](capacity: usize) -> Int {
+    let pair = sync.channel[T](capacity) //~ ERROR `T` does not satisfy `Send`
+    1
+}
+
+fn senderOfSharedIsNotSend(tx: sync.Sender[alloc.Shared[Int]]) -> Int {
+    needsSend(tx) //~ ERROR `Sender[Shared[Int]]` does not satisfy `Send`
+}
+
+fn spi(tx: sync.Sender[Int], rx: sync.Receiver[Int]) {
+    let a = rx.recvWait() //~ ERROR is not visible here
+    let b = tx.sendWait(1) //~ ERROR is not visible here
+    let c = tx.receiver() //~ ERROR is not visible here
+}
+-- expect --
+error[E300]: `Receiver[Int]` does not satisfy `Sync`: it cannot be shared between threads
+  --> main/main.kg:21:5
+   |
+21 |     needsSync(rx) //~ ERROR `Receiver[Int]` does not satisfy `Sync`
+   |     ^^^^^^^^^^^^
+
+error[E300]: `Receiver[Int]` does not satisfy `Copy`: it is move-only
+  --> main/main.kg:25:5
+   |
+25 |     needsCopy(rx) //~ ERROR `Receiver[Int]` does not satisfy `Copy`
+   |     ^^^^^^^^^^^^
+
+error[E300]: `Shared[Int]` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:29:16
+   |
+29 |     let pair = sync.channel[alloc.Shared[Int]](1) //~ ERROR `Shared[Int]` does not satisfy `Send`
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E300]: `T` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:33:16
+   |
+33 |     let pair = sync.channel[T](capacity) //~ ERROR `T` does not satisfy `Send`
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E300]: `Sender[Shared[Int]]` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:38:5
+   |
+38 |     needsSend(tx) //~ ERROR `Sender[Shared[Int]]` does not satisfy `Send`
+   |     ^^^^^^^^^^^^
+
+error[E115]: `recvWait` is not visible here (private of package `std/sync`)
+  --> main/main.kg:42:13
+   |
+42 |     let a = rx.recvWait() //~ ERROR is not visible here
+   |             ^^^^^^^^^^^
+
+error[E115]: `sendWait` is not visible here (private of package `std/sync`)
+  --> main/main.kg:43:13
+   |
+43 |     let b = tx.sendWait(1) //~ ERROR is not visible here
+   |             ^^^^^^^^^^^
+
+error[E115]: `receiver` is not visible here (private of package `std/sync`)
+  --> main/main.kg:44:13
+   |
+44 |     let c = tx.receiver() //~ ERROR is not visible here
+   |             ^^^^^^^^^^^
+

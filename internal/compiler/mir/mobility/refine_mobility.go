@@ -31,14 +31,14 @@ func Refine(p *mir.Program) {
 // callee's own reason where the body is known, the operand's type otherwise.
 func awaitedPin(p *mir.Program, f *midir.Func) (string, bool) {
 	t := newFutureTrace()
-	yields := map[midir.LocalID]bool{}
+	unpinned := map[midir.LocalID]bool{}
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
 			t.note(in)
-			if in.Op == midir.OpCall && p.R.IsTaskYieldNow(in.Ent) {
-				yields[in.Dst] = true
+			if in.Op == midir.OpCall && (p.R.IsTaskYieldNow(in.Ent) || p.R.IsChannelWait(in.Ent)) {
+				unpinned[in.Dst] = true
 			}
-			if in.Op != midir.OpAwait || len(in.Args) != 1 || yields[t.origin(in.Args[0])] {
+			if in.Op != midir.OpAwait || len(in.Args) != 1 || unpinned[t.origin(in.Args[0])] {
 				continue
 			}
 			if ent := t.asyncBody(in.Args[0]); ent != 0 {

@@ -48,25 +48,133 @@ type taskEscapeKey struct {
 	n syntax.NodeID
 }
 
-func (r *Result) checkTaskEscapeArgs(f FileID, n syntax.NodeID, ent EntityID, args []TypeID) {
-	if !r.isAllocType(ent, "Shared") {
-		return
+// isTaskEscapeContainer matches the types that can outlive or leave the task that fills them: Shared, and the cross-task Mutex and channel handles.
+func (r *Result) isTaskEscapeContainer(ent EntityID) bool {
+	if r.isAllocType(ent, "Shared") {
+		return true
 	}
+	pkg, ok := r.pathIndex["std/sync"]
+	if !ok || r.Entities[ent].Pkg != pkg || r.Entities[ent].Kind != EntType {
+		return false
+	}
+	switch r.Entities[ent].Name {
+	case "Mutex", "Sender", "Receiver":
+		return true
+	}
+	return false
+}
+
+func (r *Result) checkTaskEscapeArgs(f FileID, n syntax.NodeID, ent EntityID, args []TypeID) {
+	r.checkTaskEscapeArgsWithReach(f, n, ent, args, newTaskReach())
+}
+
+func (r *Result) checkTaskEscapeArgsWithReach(f FileID, n syntax.NodeID, ent EntityID, args []TypeID, reach *taskReach) {
 	key := taskEscapeKey{f, n}
 	if r.taskEscapeSeen[key] {
 		return
 	}
-	for _, a := range args {
-		if !r.taskHoldingOf(a).any() {
-			continue
+	if !r.reachesNamed(ent, args, reach) {
+		return
+	}
+	var scan escapeScan
+	r.escapeThroughNamed(ent, args, map[TypeID]bool{}, &scan)
+	if scan.hit {
+		if r.taskEscapeSeen == nil {
+			r.taskEscapeSeen = map[taskEscapeKey]bool{}
 		}
-		if r.rejectTaskHolder(f, n, a, cTaskHandleStored, r.TypeString(a), r.Entities[ent].Name) {
-			if r.taskEscapeSeen == nil {
-				r.taskEscapeSeen = map[taskEscapeKey]bool{}
+		r.taskEscapeSeen[key] = true
+		r.errAt(f, n, cTaskHandleStored, r.TypeString(scan.holder), scan.container)
+		return
+	}
+	for _, h := range scan.hidden {
+		r.deferHiddenTask(f, n, h.ifaces, cTaskHandleStored, r.TypeString(h.holder), h.container)
+	}
+}
+
+// escapeScan is what a search through one type finds: the first `Task` handle stored in an escape container, or the
+// interfaces that may hide one.
+type escapeScan struct {
+	hit       bool
+	holder    TypeID
+	container string
+	hidden    []hiddenEscape
+	// depth bounds the walk: a type whose arguments grow at every level never repeats a TypeID.
+	depth int
+}
+
+type hiddenEscape struct {
+	holder    TypeID
+	container string
+	ifaces    []TypeID
+}
+
+// escapeThroughNamed looks for an escape container at any depth of the instance ent[args], through aliases and the fields
+// of user types with the instance's type arguments substituted.
+func (r *Result) escapeThroughNamed(ent EntityID, args []TypeID, seen map[TypeID]bool, scan *escapeScan) {
+	if r.isTaskEscapeContainer(ent) {
+		for _, a := range args {
+			h := r.taskHoldingOf(a)
+			if h.hit {
+				scan.hit, scan.holder, scan.container = true, a, r.Entities[ent].Name
+				return
 			}
-			r.taskEscapeSeen[key] = true
+			if len(h.ifaces) > 0 {
+				scan.hidden = append(scan.hidden, hiddenEscape{a, r.Entities[ent].Name, h.ifaces})
+				return
+			}
 		}
 		return
+	}
+	if r.Entities[ent].Kind != EntType || len(args) == 0 {
+		return
+	}
+	if scan.depth >= 32 {
+		reach := newTaskReach()
+		reach.containers = true
+		if !r.reachesNamed(ent, args, reach) || !r.reachesNamed(ent, args, newTaskReach()) {
+			return
+		}
+		// An expanding recursive type must not hide a Task in an escape container.
+		scan.hit, scan.holder, scan.container = true, args[0], r.Entities[ent].Name
+		return
+	}
+	scan.depth++
+	defer func() { scan.depth-- }()
+	decl := r.typeDecl(ent)
+	subst := instSubst(decl.Params, args)
+	switch decl.Form {
+	case FormDefined:
+		r.escapeIn(r.Types.Subst(decl.Underlying, subst), seen, scan)
+	case FormRecord, FormResource:
+		for _, fld := range decl.Fields {
+			r.escapeIn(r.Types.Subst(r.field(fld).Type, subst), seen, scan)
+		}
+	case FormAdt:
+		for _, v := range decl.Variants {
+			for _, pt := range r.variant(v).Payload {
+				r.escapeIn(r.Types.Subst(pt, subst), seen, scan)
+			}
+		}
+	}
+}
+
+func (r *Result) escapeIn(t TypeID, seen map[TypeID]bool, scan *escapeScan) {
+	if scan.hit || t == 0 || t == TyPoison || seen[t] {
+		return
+	}
+	seen[t] = true
+	n := r.Types.Node(t)
+	switch n.Kind {
+	case KFn, KClosure:
+		return
+	case KNamed:
+		r.escapeThroughNamed(n.Ent, n.Args, seen, scan)
+	}
+	if n.Elem != 0 {
+		r.escapeIn(n.Elem, seen, scan)
+	}
+	for _, a := range n.Args {
+		r.escapeIn(a, seen, scan)
 	}
 }
 
@@ -79,6 +187,16 @@ func (r *Result) IsTaskType(t TypeID) bool {
 // IsTaskYieldNow reports whether ent is `task.yieldNow`, whose Future holds no executor state.
 func (r *Result) IsTaskYieldNow(ent EntityID) bool {
 	return r.isStdTaskEnt(ent, "yieldNow")
+}
+
+// IsChannelWait reports whether ent is a channel's send or receive wait, whose Future holds the channel and no executor state.
+func (r *Result) IsChannelWait(ent EntityID) bool {
+	pkg, ok := r.pathIndex["std/sync"]
+	if !ok || ent == 0 || r.Entities[ent].Pkg != pkg {
+		return false
+	}
+	name := r.Entities[ent].Name
+	return name == "sendWait" || name == "recvWait"
 }
 
 // IsTaskRunToCompletion reports whether ent is `Executor.runToCompletion`, which finishes its future and every task it spawns before returning.

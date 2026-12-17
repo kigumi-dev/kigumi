@@ -1,0 +1,143 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: it holds only an Int.
+@unsafeGuarantee(Send)
+type Item = resource {
+    id Int
+}
+
+fn Item.drop(move self) {
+    print "drop item ${self.id}"
+}
+
+fn show(r: Result[Void, sync.TrySendError[Item]]) {
+    match r {
+        Ok(_) -> print "stored"
+        Err(sync.TrySendError.Full(item)) -> print "full, got back ${item.id}"
+        Err(sync.TrySendError.Closed(item)) -> print "closed, got back ${item.id}"
+    }
+}
+
+fn walk() {
+    let (tx, made) = sync.channel[Item](2)
+    let mut rx = made
+    match rx.tryRecv() {
+        Some(_) -> print "unexpected value"
+        None -> print "empty"
+    }
+    show(tx.trySend(Item { id: 1 }))
+    show(tx.trySend(Item { id: 2 }))
+    show(tx.trySend(Item { id: 3 }))
+    match rx.tryRecv() {
+        Some(item) -> print "took ${item.id}"
+        None -> print "empty"
+    }
+    show(tx.trySend(Item { id: 4 }))
+    match rx.tryRecv() {
+        Some(item) -> print "took ${item.id}"
+        None -> print "empty"
+    }
+    print "end of walk"
+}
+
+// The queue grows and wraps around its ring many times and still hands values back in the order they went in.
+fn wrapAround() {
+    let (tx, made) = sync.channel[Int](100)
+    let mut rx = made
+    let mut stored = 0
+    let mut taken = 0
+    let mut misordered = 0
+    let mut refused = 0
+    for round in 0..300 {
+        for i in 0..7 {
+            match tx.trySend(stored) {
+                Ok(_) -> { stored = stored + 1 }
+                Err(_) -> { refused = refused + 1 }
+            }
+        }
+        for i in 0..5 {
+            match rx.tryRecv() {
+                Some(v) -> {
+                    if v != taken {
+                        misordered = misordered + 1
+                    }
+                    taken = taken + 1
+                }
+                None -> {}
+            }
+        }
+    }
+    for {
+        match rx.tryRecv() {
+            Some(v) -> {
+                if v != taken {
+                    misordered = misordered + 1
+                }
+                taken = taken + 1
+            }
+            None -> break
+        }
+    }
+    print "stored ${stored}, taken ${taken}, refused ${refused}, misordered ${misordered}"
+}
+
+async fn drainAll(mut rx: sync.Receiver[Int]) -> Int {
+    let mut sum = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> { sum = sum + v }
+            None -> return sum
+        }
+    }
+}
+
+// A blocking job fills the channel from a thread of its own; the receiver sleeps in the executor until the job stores a value.
+fn job(tx: sync.Sender[Int], n: Int) -> Int {
+    let mut sent = 0
+    let mut i = 0
+    for i < n {
+        match tx.trySend(i) {
+            Ok(_) -> {
+                sent = sent + 1
+                i = i + 1
+            }
+            Err(_) -> {}
+        }
+    }
+    sent
+}
+
+fn launch(pool: task.BlockingPool, n: Int) -> (task.Task[Int], Future[Int]) {
+    let (tx, rx) = sync.channel[Int](4)
+    let consumer = task.spawn(drainAll(rx))
+    let result = pool.run(() => job(tx, n)).expect("the pool has room")
+    (consumer, result)
+}
+
+async fn fromBlockingJob() -> Void {
+    let pool = task.BlockingPool.new(1)
+    let (consumer, result) = launch(pool, 5000)
+    let sent = await result
+    print "job sent ${sent}, consumer summed ${await consumer}"
+}
+
+walk()
+wrapAround()
+task.threadPoolExecutor(2).runToCompletion(fromBlockingJob())
+-- stdout --
+empty
+stored
+stored
+full, got back 3
+drop item 3
+took 1
+drop item 1
+stored
+took 2
+drop item 2
+end of walk
+drop item 4
+stored 1595, taken 1595, refused 505, misordered 0
+job sent 5000, consumer summed 12497500

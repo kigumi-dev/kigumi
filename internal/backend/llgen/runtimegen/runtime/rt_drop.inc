@@ -50,6 +50,7 @@ static void free_obj_mode(val root, int partial) {
         if (!child_slot(fr, 0) && fr->opaque != OPAQUE_SHARED && !(fr->guarded && fr->outer)) {
             pend = fr->pend + fr->guarded;
             if (fr->opaque == OPAQUE_MUTEX) sync_mutex_close(fr->v->u.op.data);
+            if (fr->opaque == OPAQUE_CHANNEL) chan_receiver_done(fr->v->u.op.data);
             free_storage(fr->v);
             st.n--;
         }

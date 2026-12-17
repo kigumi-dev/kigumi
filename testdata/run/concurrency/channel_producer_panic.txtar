@@ -1,0 +1,71 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: it holds only an Int.
+@unsafeGuarantee(Send)
+type Item = resource {
+    id Int
+}
+
+fn Item.drop(move self) {
+    print "drop item ${self.id}"
+}
+
+async fn consume(mut rx: sync.Receiver[Item]) -> Int {
+    let mut n = 0
+    for {
+        match await rx.recv() {
+            Some(item) -> {
+                print "received ${item.id}"
+                n = n + 1
+            }
+            None -> return n
+        }
+    }
+}
+
+async fn steady(tx: sync.Sender[Item], first: Int) -> Int {
+    for i in 0..3 {
+        _ = await tx.send(Item { id: first + i })
+    }
+    3
+}
+
+async fn breaking(tx: sync.Sender[Item]) -> Int {
+    _ = await tx.send(Item { id: 100 })
+    let held = Item { id: 101 }
+    _ = await tx.send(Item { id: 102 })
+    let none: Int? = None
+    none.unwrap()
+}
+
+// The producer fails with a value in hand and a full queue behind it: the consumer and the other producer are stopped, and every value is dropped once.
+fn start() -> task.Task[Int] {
+    let (tx, rx) = sync.channel[Item](1)
+    let c = task.spawn(consume(rx))
+    let a = task.spawn(steady(tx, 1))
+    let b = task.spawn(breaking(tx))
+    c
+}
+
+async fn root() -> Int {
+    await start()
+}
+
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- stdout --
+received 1
+drop item 1
+received 2
+drop item 2
+received 100
+drop item 100
+received 3
+drop item 3
+drop item 101
+drop item 102
+-- stderr --
+panic: unwrap on None
+-- exit --
+2

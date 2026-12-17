@@ -713,3 +713,17 @@ cap task.executor
 key task.Waker.wake
 op 225 MONOTONIC_NANOS primitive () -> int
 key time/core.monotonicNanos
+op 226 CHANNEL_OPEN primitive (int) -> named
+key sync.openChannel
+op 227 CHANNEL_RECEIVER primitive (named) -> named
+key sync.Sender.receiver
+op 228 CHANNEL_STORE primitive (named, any) -> int
+key sync.Sender.store
+op 229 CHANNEL_TRY_RECV primitive (named) -> option
+key sync.Receiver.tryRecv
+op 230 CHANNEL_SEND_WAIT provider (named, any) -> named
+cap task.executor
+key sync.Sender.sendWait
+op 231 CHANNEL_RECV_WAIT provider (named) -> named
+cap task.executor
+key sync.Receiver.recvWait

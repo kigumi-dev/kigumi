@@ -17,6 +17,8 @@ var oomInert = map[string]string{
 	"array.BoundedArray.tryPush": "fills a slot new already allocated; it fails only on a full array",
 	"platform.tryWaitProcess":    "wraps waitpid's scalar status and allocates nothing",
 	"proc.Process.tryWait":       "forwards the platform wait status and allocates nothing",
+	"sync.Sender.trySend":        "fails only on a full or closed channel, and a ring that cannot grow reads as full",
+	"sync.Receiver.tryRecv":      "fails only on an empty channel and allocates nothing the caller could refuse",
 }
 
 // TestEveryTryFunctionHasATwoCallSweep reads the OOM metadata from the

@@ -1,0 +1,11 @@
+-- src --
+import sync from std/sync
+
+// A capacity that does not fit a signed 64-bit count panics instead of sizing the queue with a wrapped length.
+let (tx, rx) = sync.channel[String](9223372036854775808)
+print "unreachable"
+-- stdout --
+-- stderr --
+panic: a channel holds at most 1099511627776 values
+-- exit --
+2

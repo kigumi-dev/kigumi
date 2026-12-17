@@ -1,0 +1,35 @@
+-- src --
+// A task that waits on a channel keeps only handles and values in its frame, so it may move between workers.
+import sync from std/sync
+import task from std/task
+
+async fn produce(tx: sync.Sender[Int], n: Int) -> Void! {
+    for i in 0..n {
+        (await tx.send(i))?
+    }
+}
+
+async fn consume(mut rx: sync.Receiver[Int]) -> Int {
+    let mut total = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> {
+                total = total + v
+            }
+            None -> return total
+        }
+    }
+}
+
+async fn root() -> Int {
+    let other = task.threadPoolExecutor(2)
+    let c = {
+        let (tx, rx) = sync.channel[Int](4)
+        let p = other.handoff(produce(tx, 10))
+        other.handoff(consume(rx))
+    }
+    await c
+}
+
+print "${task.currentThreadExecutor().runToCompletion(root())}"
+-- expect --

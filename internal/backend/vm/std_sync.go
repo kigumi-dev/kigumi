@@ -33,7 +33,7 @@ func (m *Machine) syncStd(key string, a0, a1 *obj) *obj {
 	case "sync.Mutex.isHeldByCurrentThread":
 		return mkBool(a0.opaqueData().(*mutexState).owner.Load() == m)
 	}
-	return nil
+	return m.channelStd(key, a0, a1)
 }
 
 func (m *Machine) mutexEnter(h *obj) *mutexState {

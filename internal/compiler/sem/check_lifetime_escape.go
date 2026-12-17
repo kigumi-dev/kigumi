@@ -52,6 +52,11 @@ func (r *Result) checkLifetimeEscapeArgs(f FileID, n syntax.NodeID, ent EntityID
 // checkLifetimeEscapeType is checkLifetimeEscapeArgs's counterpart for an inferred
 // type: a generic call's return type is never a type-path node, so resolveTypePath misses it.
 func (r *Result) checkLifetimeEscapeType(f FileID, n syntax.NodeID, t TypeID, seen map[TypeID]bool) {
+	// Declarations may still be resolving, so reuse negative results only within this walk.
+	r.walkLifetimeEscapeType(f, n, t, seen, newTaskReach())
+}
+
+func (r *Result) walkLifetimeEscapeType(f FileID, n syntax.NodeID, t TypeID, seen map[TypeID]bool, reach *taskReach) {
 	if t == 0 || t == TyPoison || seen[t] {
 		return
 	}
@@ -59,11 +64,11 @@ func (r *Result) checkLifetimeEscapeType(f FileID, n syntax.NodeID, t TypeID, se
 	node := r.Types.Node(t)
 	if node.Kind == KNamed {
 		r.checkLifetimeEscapeArgs(f, n, node.Ent, node.Args)
-		r.checkTaskEscapeArgs(f, n, node.Ent, node.Args)
+		r.checkTaskEscapeArgsWithReach(f, n, node.Ent, node.Args, reach)
 	}
-	r.checkLifetimeEscapeType(f, n, node.Elem, seen)
+	r.walkLifetimeEscapeType(f, n, node.Elem, seen, reach)
 	for _, a := range node.Args {
-		r.checkLifetimeEscapeType(f, n, a, seen)
+		r.walkLifetimeEscapeType(f, n, a, seen, reach)
 	}
 }
 

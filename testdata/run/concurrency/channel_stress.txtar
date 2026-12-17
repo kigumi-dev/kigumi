@@ -1,0 +1,72 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn source(tx: sync.Sender[Int], id: Int, n: Int) -> Void! {
+    for i in 0..n {
+        (await tx.send(id * 10000 + i))?
+        if i % 7 == 0 {
+            await task.yieldNow()
+        }
+    }
+}
+
+async fn relay(mut rx: sync.Receiver[Int], tx: sync.Sender[Int]) -> Int! {
+    let mut moved = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> {
+                (await tx.send(v))?
+                moved = moved + 1
+                if moved % 5 == 0 {
+                    await task.yieldNow()
+                }
+            }
+            None -> return moved
+        }
+    }
+}
+
+async fn sink(mut rx: sync.Receiver[Int]) -> (Int, Int) {
+    let mut count = 0
+    let mut sum = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> {
+                count = count + 1
+                sum = sum + v
+                if count % 3 == 0 {
+                    await task.yieldNow()
+                }
+            }
+            None -> return (count, sum)
+        }
+    }
+}
+
+// Both channels are made in a function of their own, so each closes when its last sender copy is gone.
+fn pipeline(sources: Int, n: Int) -> (Array[task.Task[Void!]], task.Task[Int!], task.Task[(Int, Int)]) {
+    let (first, firstRx) = sync.channel[Int](2)
+    let (second, secondRx) = sync.channel[Int](1)
+    let mut feeders: Array[task.Task[Void!]] = Array.empty()
+    for id in 0..sources {
+        feeders.push(task.spawn(source(first, id, n)))
+    }
+    (feeders, task.spawn(relay(firstRx, second)), task.spawn(sink(secondRx)))
+}
+
+async fn root() -> Void! {
+    let (feeders, middle, last) = pipeline(6, 2000)
+    _ = (await task.allOk(feeders))?
+    let moved = (await middle)?
+    let (count, sum) = await last
+    print "relayed ${moved}, sunk ${count}, sum ${sum}"
+}
+
+_ = task.threadPoolExecutor(4).runToCompletion(root())
+_ = task.threadPoolExecutor(1).runToCompletion(root())
+_ = task.currentThreadExecutor().runToCompletion(root())
+-- stdout --
+relayed 12000, sunk 12000, sum 311994000
+relayed 12000, sunk 12000, sum 311994000
+relayed 12000, sunk 12000, sum 311994000

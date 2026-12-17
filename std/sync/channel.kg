@@ -1,0 +1,73 @@
+/// The sending half of a channel; it closes for the receiver once the last copy is dropped, and a copy left in a live scope keeps it open until that scope ends.
+/// Safety: every access to the queue happens under the scheduler lock, which needs T to be Send.
+@unsafeGuarantee(Copy, Send when T: Send, Sync when T: Send)
+pub type Sender[T]
+
+/// The receiving half of a channel. There is only one, and it moves; dropping it closes the channel for the senders and drops the values still queued.
+/// Safety: every access to the queue happens under the scheduler lock, which needs T to be Send.
+@unsafeGuarantee(Send when T: Send)
+pub type Receiver[T]
+
+/// Why `Sender.send` refused: the receiver is gone. The value comes back inside, so a move-only one is not lost.
+pub type SendError[T] = | Closed(T)
+
+pub fn SendError[T].message(self) -> String {
+    "the channel's receiver is gone"
+}
+
+/// Why `Sender.trySend` refused, handing the value back inside.
+pub type TrySendError[T] = Full(T) | Closed(T)
+
+/// The most values a channel can hold.
+pub const maxCapacity: usize = 1099511627776
+
+/// A channel that holds up to capacity values (1 to `maxCapacity`; anything else panics), and the two handles to it. Values are moved through it, never copied.
+/// Make it in a function or block that ends before anyone waits for the close, and let a producer that wants to say "no more" return from its scope.
+pub fn channel[T: Send](capacity: usize) -> (Sender[T], Receiver[T]) {
+    if capacity == 0 {
+        panic("a channel needs room for at least one value")
+    }
+    if capacity > maxCapacity {
+        panic("a channel holds at most 1099511627776 values")
+    }
+    let sender = openChannel[T](capacity)
+    (sender, sender.receiver())
+}
+
+fn openChannel[T](capacity: usize) -> Sender[T]
+
+fn Sender[T].receiver(self) -> Receiver[T]
+
+/// Waits for room in the queue and moves v into it; once the receiver is gone it fails and hands v back.
+/// Waiting senders are woken one per freed slot, in the order they began to wait.
+pub async fn Sender[T: Send].send(self, v: T) -> Result[Void, SendError[T]] {
+    match await self.sendWait(v) {
+        None -> {}
+        Some(back) -> return Err(SendError.Closed(back))
+    }
+}
+
+/// Moves v into the queue if there is room, and otherwise hands it back inside the error.
+pub fn Sender[T].trySend(self, v: T) -> Result[Void, TrySendError[T]] {
+    let outcome = self.store(&v)
+    if outcome == 1 {
+        return Err(TrySendError.Full(v))
+    }
+    if outcome == 2 {
+        return Err(TrySendError.Closed(v))
+    }
+}
+
+fn Sender[T].store(self, v: &T) -> usize
+
+fn Sender[T].sendWait(self, v: T) -> Future[T?]
+
+/// Waits for the next value, in the order the senders stored them; None once the queue is empty and every sender is gone.
+pub async fn Receiver[T: Send].recv(mut self) -> T? {
+    await self.recvWait()
+}
+
+/// The next queued value, or None when there is none right now (also when the channel is closed and empty).
+pub fn Receiver[T].tryRecv(mut self) -> T?
+
+fn Receiver[T].recvWait(self) -> Future[T?]

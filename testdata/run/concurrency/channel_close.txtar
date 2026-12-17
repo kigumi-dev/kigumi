@@ -1,0 +1,120 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+/// Safety: it holds only an Int.
+@unsafeGuarantee(Send)
+type Item = resource {
+    id Int
+}
+
+fn Item.drop(move self) {
+    print "drop item ${self.id}"
+}
+
+fn show(r: Result[Void, sync.TrySendError[Item]]) {
+    match r {
+        Ok(_) -> print "stored"
+        Err(sync.TrySendError.Full(item)) -> print "full, got back ${item.id}"
+        Err(sync.TrySendError.Closed(item)) -> print "closed, got back ${item.id}"
+    }
+}
+
+fn fill() -> sync.Receiver[Item] {
+    let (tx, rx) = sync.channel[Item](4)
+    show(tx.trySend(Item { id: 1 }))
+    show(tx.trySend(Item { id: 2 }))
+    show(tx.trySend(Item { id: 3 }))
+    rx
+}
+
+// Values stored before the last sender went are still delivered, then recv says None.
+async fn afterTheSendersGo() -> Void {
+    let mut rx = fill()
+    for {
+        match await rx.recv() {
+            Some(item) -> print "received ${item.id}"
+            None -> {
+                print "closed and empty"
+                break
+            }
+        }
+    }
+    match rx.tryRecv() {
+        Some(_) -> print "unexpected value"
+        None -> print "tryRecv: none"
+    }
+}
+
+fn open() -> (sync.Sender[Item], sync.Receiver[Item]) {
+    let (tx, rx) = sync.channel[Item](4)
+    show(tx.trySend(Item { id: 10 }))
+    show(tx.trySend(Item { id: 11 }))
+    (tx, rx)
+}
+
+// Dropping the receiver drops what is queued, once, and every later send fails with the value handed back or dropped.
+async fn afterTheReceiverGoes() -> Void {
+    let (tx, rx) = open()
+    print "dropping the receiver"
+    {
+        let gone = rx
+    }
+    print "receiver dropped"
+    match await tx.send(Item { id: 12 }) {
+        Ok(_) -> print "sent 12"
+        Err(e) -> print "send failed: ${e.message()}"
+    }
+    show(tx.trySend(Item { id: 13 }))
+}
+
+async fn root() -> Void {
+    await afterTheSendersGo()
+    await afterTheReceiverGoes()
+}
+
+task.currentThreadExecutor().runToCompletion(root())
+task.threadPoolExecutor(2).runToCompletion(root())
+-- stdout --
+stored
+stored
+stored
+received 1
+drop item 1
+received 2
+drop item 2
+received 3
+drop item 3
+closed and empty
+tryRecv: none
+stored
+stored
+dropping the receiver
+drop item 10
+drop item 11
+receiver dropped
+send failed: the channel's receiver is gone
+drop item 12
+closed, got back 13
+drop item 13
+stored
+stored
+stored
+received 1
+drop item 1
+received 2
+drop item 2
+received 3
+drop item 3
+closed and empty
+tryRecv: none
+stored
+stored
+dropping the receiver
+drop item 10
+drop item 11
+receiver dropped
+send failed: the channel's receiver is gone
+drop item 12
+closed, got back 13
+drop item 13

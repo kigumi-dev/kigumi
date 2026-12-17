@@ -96,6 +96,12 @@ func (m *Machine) registerTask() {
 		m.wakerWake(deref(a[0]).opaqueData().(*wakeHook))
 		return unitObj
 	}
+	h["sync.Sender.sendWait"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return m.chanWaitFuture(a[0], a[1], false)
+	}
+	h["sync.Receiver.recvWait"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return m.chanWaitFuture(a[0], nil, true)
+	}
 	h["task.cancelRequested"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		return mkBool(m.cur != nil && m.cur.cancelReq.Load())
 	}

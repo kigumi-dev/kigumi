@@ -68,6 +68,7 @@ var unreachableSinks = map[string]string{
 	"iter.at_move#1":               "the loop counter",
 	"mem.volatileReadAt#0":         "only callable directly, which is the volatile.read builtin",
 	"mem.volatileWriteAt#0":        "only callable directly, which is the volatile.write builtin",
+	"sync.openChannel#0":           "channel compares the capacity with zero first, which is a branch",
 }
 
 var sinkText = map[string]string{"index": "an index", "size": "an allocation size", "address": "an address", "branch": "a conditional branch"}

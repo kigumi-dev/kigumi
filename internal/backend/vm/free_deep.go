@@ -86,7 +86,9 @@ func (m *Machine) openFree(v *obj, partial bool) freeFrame {
 	case kClosure:
 		fr.single = v.cenv()
 	case kOpaque:
-		if fr.single = m.opaqueOwned(v); fr.single != nil {
+		if queue, ok := m.closeReceiver(v); ok {
+			fr.fields, fr.i, fr.step, fr.owned = queue, 0, 1, true
+		} else if fr.single = m.opaqueOwned(v); fr.single != nil {
 			fr.owned = true
 		}
 	}

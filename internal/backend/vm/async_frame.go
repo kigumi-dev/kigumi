@@ -177,6 +177,9 @@ func (m *Machine) freeFuture(fu *future) {
 	m.dropAdmission(fu)
 	m.release(fu.result)
 	fu.result = nil
+	if fu.chanWait != nil {
+		m.freeChanWait(fu)
+	}
 	if fu.anyOf != nil {
 		m.sh.sched.Lock()
 		fu.anyOf.unlink()

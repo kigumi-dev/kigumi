@@ -406,6 +406,7 @@ val rt_task_close(val fut) {
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
 #include "rt_cap_task_blocking_pool.inc"
 #endif
+#include "rt_sync_channel.inc"
 static val poll_value(val v) {
     val d = rt_deref(v);
 #ifdef KIGUMI_CAP_TASK_EXECUTOR
@@ -413,6 +414,7 @@ static val poll_value(val v) {
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Yield")) return poll_yield((int*)d->u.op.data);
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "Sleep")) return poll_sleep((int64_t*)d->u.op.data);
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "AnyOf")) return poll_any((kg_any*)d->u.op.data);
+    if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "ChanWait")) return poll_chan_wait((kg_chanwait*)d->u.op.data);
 #endif
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
     if (d && d->kind == K_OPAQUE && !strcmp(d->u.op.kind, "BlockingFuture")) return blocking_future_join((blocking_future*)d->u.op.data);
@@ -475,16 +477,19 @@ static void free_opaque(val v) {
     else if (!strcmp(kind, "AnyOf")) any_free((kg_any*)d);
     else if (!strcmp(kind, "Executor")) exec_drop((kgexec*)d);
 #endif
+    else if (!strcmp(kind, "ChanSender")) chan_sender_free((kg_chan*)d);
+    else if (!strcmp(kind, "ChanWait")) chan_wait_free((kg_chanwait*)d);
 #if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
     else if (!strcmp(kind, "BlockingFuture")) blocking_future_free(d);
     else if (!strcmp(kind, "BlockingPool")) free(d);
 #endif
 }
-enum { OPAQUE_PLAIN, OPAQUE_SLOT, OPAQUE_SHARED, OPAQUE_MUTEX };
+enum { OPAQUE_PLAIN, OPAQUE_SLOT, OPAQUE_SHARED, OPAQUE_MUTEX, OPAQUE_CHANNEL };
 static int opaque_class(val v) {
     const char* kind = v->u.op.kind;
     if (!strcmp(kind, "Shared")) return OPAQUE_SHARED;
     if (!strcmp(kind, "Mutex")) return OPAQUE_MUTEX;
+    if (!strcmp(kind, "ChanReceiver")) return OPAQUE_CHANNEL;
     if (!strcmp(kind, "AllocatorScope") || !strcmp(kind, "UnsafeCell") || !strcmp(kind, "Box") || !strcmp(kind, "AllocGuard")) return OPAQUE_SLOT;
     return OPAQUE_PLAIN;
 }
@@ -586,6 +591,13 @@ static val* child_slot(dframe* d, int advance) {
     case K_CLOSURE: slot = &v->u.clo.env; break;
     case K_CELL: slot = &v->u.cell.v; break;
     case K_OPAQUE:
+        if (d->opaque == OPAQUE_CHANNEL) {
+            kg_chan* c = v->u.op.data;
+            if (d->i >= c->len) return NULL;
+            slot = &c->ring[(c->head + d->i) % c->slots];
+            if (advance) d->i++;
+            return slot;
+        }
         if (d->opaque == OPAQUE_SHARED) slot = &((sctrl*)v->u.op.data)->cell;
         else if (d->opaque == OPAQUE_MUTEX) slot = &((kg_mutex*)v->u.op.data)->cell;
         else slot = (val*)&v->u.op.data;
@@ -653,6 +665,7 @@ static int drain_close(dframe* fr) {
         if (c->weak == 0) free(c);
     }
     if (fr->opaque == OPAQUE_MUTEX) sync_mutex_close(fr->v->u.op.data);
+    if (fr->opaque == OPAQUE_CHANNEL) chan_receiver_done(fr->v->u.op.data);
     free_storage(fr->v);
     DEPTH_SUB(fr->guarded + fr->pend);
 #ifdef KG_CATCH
@@ -718,6 +731,8 @@ static void drain_open(dstack* st, val v, int64_t pend, int skip_hook) {
             ((sctrl*)v->u.op.data)->draining = 1;
         } else if (fr.opaque == OPAQUE_SLOT) {
             if (!strcmp(v->u.op.kind, "AllocGuard")) g_alloc_sp--;
+        } else if (fr.opaque == OPAQUE_CHANNEL) {
+            chan_receiver_close(v->u.op.data);
         } else if (fr.opaque != OPAQUE_MUTEX) {
 #ifdef KG_CATCH
             if (g_drop_depth > st->base) contained(free_opaque_cb, v);

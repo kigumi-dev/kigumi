@@ -1,0 +1,51 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn sendOne(tx: sync.Sender[Int], v: Int) -> Int {
+    match await tx.send(v) {
+        Ok(_) -> v
+        Err(_) -> 0
+    }
+}
+
+async fn pause() -> Void {
+    for i in 0..4 {
+        await task.yieldNow()
+    }
+}
+
+fn show(v: Int?) -> String {
+    match v {
+        Some(n) -> "${n}"
+        None -> "none"
+    }
+}
+
+// A woken sender whose slot a trySend took keeps its place at the front: the senders store in the order they began to wait.
+async fn root() -> Void {
+    let (tx, made) = sync.channel[Int](1)
+    let mut rx = made
+    _ = tx.trySend(99)
+    let a = task.spawn(sendOne(tx, 10))
+    let b = task.spawn(sendOne(tx, 11))
+    let c = task.spawn(sendOne(tx, 12))
+    await pause()
+    let first = rx.tryRecv()
+    _ = tx.trySend(98)
+    await pause()
+    let second = rx.tryRecv()
+    await pause()
+    let third = rx.tryRecv()
+    await pause()
+    let fourth = rx.tryRecv()
+    await pause()
+    let fifth = rx.tryRecv()
+    print "${show(first)} ${show(second)} ${show(third)} ${show(fourth)} ${show(fifth)}"
+    print "senders ${await a + await b + await c}"
+}
+
+task.currentThreadExecutor().runToCompletion(root())
+-- stdout --
+99 98 10 11 12
+senders 33

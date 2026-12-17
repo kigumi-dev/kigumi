@@ -1,0 +1,33 @@
+-- module --
+mir: planned
+-- src --
+import sync from std/sync
+
+fn take(rx: sync.Receiver[Int]) {}
+
+fn takeSender(tx: sync.Sender[Int]) {}
+
+fn receiverMoves(rx: sync.Receiver[Int]) {
+    take(rx)
+    take(rx) //~ ERROR `rx` was moved
+}
+
+fn senderCopies(tx: sync.Sender[Int]) {
+    takeSender(tx)
+    takeSender(tx)
+}
+
+fn main() {}
+-- expect --
+error[E2197]: `rx` was moved; it cannot be used again
+ --> main.kg:9:10
+  |
+9 |     take(rx) //~ ERROR `rx` was moved
+  |          ^^
+  = help: clone it before the move, borrow it with `&`, or make the move its last use
+note: `rx` is moved here
+ --> main.kg:8:10
+  |
+8 |     take(rx)
+  |          ^^
+

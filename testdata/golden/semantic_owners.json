@@ -32975,6 +32975,116 @@
     "status": "ok"
   },
   {
+    "key": "sync.Receiver.recv",
+    "signature": "fn() -\u003e T?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Receiver.recvWait",
+    "signature": "fn() -\u003e Future[T?]",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Receiver.tryRecv",
+    "signature": "fn() -\u003e T?",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.SendError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Sender.receiver",
+    "signature": "fn() -\u003e Receiver[T]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Sender.send",
+    "signature": "fn(T) -\u003e Result[Void, SendError[T]]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Sender.sendWait",
+    "signature": "fn(T) -\u003e Future[T?]",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Sender.store",
+    "signature": "fn(\u0026T) -\u003e usize",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Sender.trySend",
+    "signature": "fn(T) -\u003e Result[Void, TrySendError[T]]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.channel",
+    "signature": "fn(usize) -\u003e (Sender[T], Receiver[T])",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.openChannel",
+    "signature": "fn(usize) -\u003e Sender[T]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "sys.call0",
     "signature": "fn(isize) -\u003e isize!",
     "has_body": true,

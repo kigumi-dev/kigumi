@@ -1,0 +1,46 @@
+-- src --
+import sync from std/sync
+import task from std/task
+
+async fn produce(tx: sync.Sender[Int], id: Int, n: Int) -> Void! {
+    for i in 0..n {
+        (await tx.send(id * 100000 + i))?
+    }
+}
+
+async fn consume(mut rx: sync.Receiver[Int]) -> (Int, Int) {
+    let mut count = 0
+    let mut sum = 0
+    for {
+        match await rx.recv() {
+            Some(v) -> {
+                count = count + 1
+                sum = sum + v
+            }
+            None -> return (count, sum)
+        }
+    }
+}
+
+fn start(producers: Int, n: Int) -> (task.Task[(Int, Int)], Array[task.Task[Void!]]) {
+    let (tx, rx) = sync.channel[Int](1)
+    let consumer = task.spawn(consume(rx))
+    let mut sources: Array[task.Task[Void!]] = Array.empty()
+    for p in 0..producers {
+        sources.push(task.spawn(produce(tx, p, n)))
+    }
+    (consumer, sources)
+}
+
+async fn root() -> Void! {
+    let (consumer, sources) = start(64, 10000)
+    _ = (await task.allOk(sources))?
+    let (count, sum) = await consumer
+    print "64 producers on capacity 1: ${count} received, sum ${sum}"
+}
+
+_ = task.currentThreadExecutor().runToCompletion(root())
+_ = task.threadPoolExecutor(3).runToCompletion(root())
+-- stdout --
+64 producers on capacity 1: 640000 received, sum 2019199680000
+64 producers on capacity 1: 640000 received, sum 2019199680000
