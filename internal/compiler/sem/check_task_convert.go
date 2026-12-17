@@ -41,35 +41,40 @@ func (r *Result) bodyOwner(e EntityID) EntityID {
 	return e
 }
 
-// ifaceImplementers are the types converted to interface ent: as written, or, for a conversion in a generic body,
-// under each binding of its type parameters the calls and fn values reaching it make, and left open past what is known.
-func (r *Result) ifaceImplementers(ent EntityID) []taskImpl {
-	if out, ok := r.taskImplementers[ent]; ok {
+func (r *Result) ifaceImplementers(iface TypeID) []taskImpl {
+	if out, ok := r.taskImplementers[iface]; ok {
 		return out
 	}
 	var out []taskImpl
 	for _, cv := range r.taskConversions {
-		if r.Types.Node(cv.iface).Ent != ent {
+		if r.Types.Node(cv.iface).Ent != r.Types.Node(iface).Ent {
 			continue
 		}
-		if !r.OpenType(cv.from) {
+		if cv.iface != iface && !r.OpenType(cv.iface) && !r.OpenType(iface) {
+			continue
+		}
+		if !r.OpenType(cv.from) && !r.OpenType(cv.iface) {
 			out = append(out, taskImpl{t: cv.from, conv: cv})
 			continue
 		}
 		substs, cut := r.instSubsts(cv.owner, 4)
 		for _, s := range substs {
 			t := r.Types.Subst(cv.from, s)
+			target := r.Types.Subst(cv.iface, s)
+			if target != iface && !r.OpenType(target) && !r.OpenType(iface) {
+				continue
+			}
 			out = append(out, taskImpl{t: t, conv: cv, bound: true, open: r.OpenType(t)})
 		}
 		if len(substs) == 0 || cut {
-			out = append(out, taskImpl{t: cv.from, conv: cv, open: true})
+			out = append(out, taskImpl{t: cv.from, conv: cv, open: r.OpenType(cv.from)})
 		}
 	}
 	if r.seal.witnesses != nil {
 		if r.taskImplementers == nil {
-			r.taskImplementers = map[EntityID][]taskImpl{}
+			r.taskImplementers = map[TypeID][]taskImpl{}
 		}
-		r.taskImplementers[ent] = out
+		r.taskImplementers[iface] = out
 	}
 	return out
 }

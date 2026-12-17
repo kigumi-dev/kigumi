@@ -11,6 +11,7 @@ import (
 type taskHolding struct {
 	hit    bool
 	ifaces []TypeID
+	params []EntityID
 }
 
 func (h taskHolding) any() bool { return h.hit || len(h.ifaces) > 0 }
@@ -20,7 +21,7 @@ func (r *Result) taskHoldingOf(t TypeID) taskHolding {
 		return h
 	}
 	var h taskHolding
-	r.walkTaskHolding(t, map[TypeID]bool{}, &h)
+	r.walkTaskHolding(t, map[TypeID]bool{}, map[EntityID]bool{}, &h)
 	h.ifaces = slices.Clip(h.ifaces)
 	if r.taskHoldings == nil {
 		r.taskHoldings = map[TypeID]taskHolding{}
@@ -30,7 +31,7 @@ func (r *Result) taskHoldingOf(t TypeID) taskHolding {
 }
 
 // walkTaskHolding leaves closures out: what a closure captures is checked where it is built.
-func (r *Result) walkTaskHolding(t TypeID, seen map[TypeID]bool, h *taskHolding) {
+func (r *Result) walkTaskHolding(t TypeID, seen map[TypeID]bool, active map[EntityID]bool, h *taskHolding) {
 	if h.hit || t == 0 || t == TyPoison || seen[t] {
 		return
 	}
@@ -39,6 +40,8 @@ func (r *Result) walkTaskHolding(t TypeID, seen map[TypeID]bool, h *taskHolding)
 	switch n.Kind {
 	case KFn, KClosure:
 		return
+	case KParam:
+		h.params = append(h.params, n.Ent)
 	case KIface:
 		h.ifaces = append(h.ifaces, t)
 	case KNamed:
@@ -46,30 +49,32 @@ func (r *Result) walkTaskHolding(t TypeID, seen map[TypeID]bool, h *taskHolding)
 			h.hit = true
 			return
 		}
-		if r.Entities[n.Ent].Kind == EntType {
-			r.walkNamedTaskHolding(n.Ent, n.Args, seen, h)
+		if r.Entities[n.Ent].Kind == EntType && !active[n.Ent] {
+			active[n.Ent] = true
+			r.walkNamedTaskHolding(n.Ent, n.Args, seen, active, h)
+			delete(active, n.Ent)
 		}
 	}
-	r.walkTaskHolding(n.Elem, seen, h)
+	r.walkTaskHolding(n.Elem, seen, active, h)
 	for _, a := range n.Args {
-		r.walkTaskHolding(a, seen, h)
+		r.walkTaskHolding(a, seen, active, h)
 	}
 }
 
-func (r *Result) walkNamedTaskHolding(ent EntityID, args []TypeID, seen map[TypeID]bool, h *taskHolding) {
+func (r *Result) walkNamedTaskHolding(ent EntityID, args []TypeID, seen map[TypeID]bool, active map[EntityID]bool, h *taskHolding) {
 	decl := r.typeDecl(ent)
 	subst := instSubst(decl.Params, args)
 	switch decl.Form {
 	case FormDefined:
-		r.walkTaskHolding(r.Types.Subst(decl.Underlying, subst), seen, h)
+		r.walkTaskHolding(r.Types.Subst(decl.Underlying, subst), seen, active, h)
 	case FormRecord, FormResource:
 		for _, fld := range decl.Fields {
-			r.walkTaskHolding(r.Types.Subst(r.field(fld).Type, subst), seen, h)
+			r.walkTaskHolding(r.Types.Subst(r.field(fld).Type, subst), seen, active, h)
 		}
 	case FormAdt:
 		for _, v := range decl.Variants {
 			for _, pt := range r.variant(v).Payload {
-				r.walkTaskHolding(r.Types.Subst(pt, subst), seen, h)
+				r.walkTaskHolding(r.Types.Subst(pt, subst), seen, active, h)
 			}
 		}
 	}
@@ -102,16 +107,15 @@ func (r *Result) implHoldsTask(impl taskImpl) (bool, []TypeID) {
 // hiddenIn finds an interface of ifaces and a type converted to it for which hit holds, through the interfaces those
 // types may hold in turn.
 func (r *Result) hiddenIn(ifaces []TypeID, hit func(taskImpl) (bool, []TypeID)) (TypeID, taskImpl, bool) {
-	seen := map[EntityID]bool{}
+	seen := map[TypeID]bool{}
 	for len(ifaces) > 0 {
 		iface := ifaces[0]
 		ifaces = ifaces[1:]
-		ent := r.Types.Node(iface).Ent
-		if seen[ent] {
+		if seen[iface] {
 			continue
 		}
-		seen[ent] = true
-		for _, impl := range r.ifaceImplementers(ent) {
+		seen[iface] = true
+		for _, impl := range r.ifaceImplementers(iface) {
 			ok, more := hit(impl)
 			if ok {
 				return iface, impl, true

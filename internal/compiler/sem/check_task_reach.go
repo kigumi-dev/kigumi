@@ -2,10 +2,9 @@ package sem
 
 // taskReach is the visited set of a search through the declaration graph: entities, not instances, so it is finite.
 type taskReach struct {
-	ents       map[EntityID]bool
-	types      map[TypeID]bool
-	found      bool
-	containers bool
+	ents  map[EntityID]bool
+	types map[TypeID]bool
+	found bool
 }
 
 func newTaskReach() *taskReach {
@@ -36,7 +35,7 @@ func (r *Result) reachType(t TypeID, reach *taskReach) {
 	case KFn, KClosure:
 		return
 	case KIface:
-		reach.found = !reach.containers
+		reach.found = true
 		return
 	case KNamed:
 		r.reachEntity(n.Ent, reach)
@@ -48,11 +47,18 @@ func (r *Result) reachType(t TypeID, reach *taskReach) {
 }
 
 func (r *Result) reachEntity(ent EntityID, reach *taskReach) {
-	if reach.found || reach.ents[ent] || r.Entities[ent].Kind != EntType {
+	if reach.found || reach.ents[ent] {
 		return
 	}
 	reach.ents[ent] = true
-	if reach.containers && r.isTaskEscapeContainer(ent) || !reach.containers && r.isStdTaskEnt(ent, "Task") {
+	if r.Entities[ent].Kind == EntAlias {
+		r.reachType(r.aliasType(ent), reach)
+		return
+	}
+	if r.Entities[ent].Kind != EntType {
+		return
+	}
+	if r.isStdTaskEnt(ent, "Task") {
 		reach.found = true
 		return
 	}

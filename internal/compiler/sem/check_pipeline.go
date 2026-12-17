@@ -41,6 +41,7 @@ func (r *Result) phases() []func() {
 		r.markForwardedFieldCalls,
 		r.bindLateFieldCalls,
 		r.resolveRefCells,
+		r.checkTaskContainerInsts,
 		r.reportHiddenTasks,
 		r.checkAccelKeys,
 		r.resolvePendingWitnessCallbacks,

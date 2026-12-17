@@ -179,9 +179,10 @@ type Result struct {
 	taskEscapeSeen     map[taskEscapeKey]bool
 	taskFutureUse      map[taskEscapeKey]uint8
 	taskHidden         []hiddenTaskSite
-	taskImplementers   map[EntityID][]taskImpl
+	taskImplementers   map[TypeID][]taskImpl
 	taskConversions    []taskConversion
 	taskInsts          map[EntityID][]taskInst
+	taskContainerNeeds map[EntityID]map[EntityID]string
 	taskHolds          map[TypeID]bool
 	taskHoldings       map[TypeID]taskHolding
 	driverHolds        map[TypeID]bool

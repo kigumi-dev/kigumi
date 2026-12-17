@@ -1,6 +1,10 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"fmt"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 func (r *Result) isStdTaskEnt(ent EntityID, names ...string) bool {
 	pkg, ok := r.pathIndex["std/task"]
@@ -98,8 +102,8 @@ type escapeScan struct {
 	holder    TypeID
 	container string
 	hidden    []hiddenEscape
-	// depth bounds the walk: a type whose arguments grow at every level never repeats a TypeID.
-	depth int
+	states    map[string]bool
+	need      func(TypeID, string)
 }
 
 type hiddenEscape struct {
@@ -113,6 +117,9 @@ type hiddenEscape struct {
 func (r *Result) escapeThroughNamed(ent EntityID, args []TypeID, seen map[TypeID]bool, scan *escapeScan) {
 	if r.isTaskEscapeContainer(ent) {
 		for _, a := range args {
+			if scan.need != nil {
+				scan.need(a, r.Entities[ent].Name)
+			}
 			h := r.taskHoldingOf(a)
 			if h.hit {
 				scan.hit, scan.holder, scan.container = true, a, r.Entities[ent].Name
@@ -125,21 +132,25 @@ func (r *Result) escapeThroughNamed(ent EntityID, args []TypeID, seen map[TypeID
 		}
 		return
 	}
+	if r.Entities[ent].Kind == EntAlias {
+		r.escapeIn(r.Types.Subst(r.aliasType(ent), instSubst(r.aliasParams[ent], args)), seen, scan)
+		return
+	}
 	if r.Entities[ent].Kind != EntType || len(args) == 0 {
 		return
 	}
-	if scan.depth >= 32 {
-		reach := newTaskReach()
-		reach.containers = true
-		if !r.reachesNamed(ent, args, reach) || !r.reachesNamed(ent, args, newTaskReach()) {
-			return
-		}
-		// An expanding recursive type must not hide a Task in an escape container.
-		scan.hit, scan.holder, scan.container = true, args[0], r.Entities[ent].Name
+	key := fmt.Sprint(ent)
+	for _, a := range args {
+		h := r.taskHoldingOf(a)
+		key += fmt.Sprint("/", h.hit, ":", h.params, ":", h.ifaces)
+	}
+	if scan.states == nil {
+		scan.states = map[string]bool{}
+	}
+	if scan.states[key] {
 		return
 	}
-	scan.depth++
-	defer func() { scan.depth-- }()
+	scan.states[key] = true
 	decl := r.typeDecl(ent)
 	subst := instSubst(decl.Params, args)
 	switch decl.Form {

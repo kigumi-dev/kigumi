@@ -45,7 +45,8 @@ func (r *Result) noteSpawnArgs(f FileID, n syntax.NodeID, call CallInfo) {
 
 // taskFutureOf lists the parameter types, and for a fn value the argument types, through which the Future holds a `Task`:
 // the first held directly, then the first an interface may hide, `&mut` first.
-func (r *Result) taskFutureOf(f FileID, n syntax.NodeID, call CallInfo, ret TypeID) []taskFutureCall {
+func (c *checker) taskFutureOf(f FileID, n syntax.NodeID, call CallInfo, ret TypeID) []taskFutureCall {
+	r := c.r
 	direct := r.Types.Kind(ret) == KNamed && r.Types.Node(ret).Ent == r.Types.futureEnt
 	if !direct && !r.holdsFuture(ret, true) {
 		return nil
@@ -56,10 +57,22 @@ func (r *Result) taskFutureOf(f FileID, n syntax.NodeID, call CallInfo, ret Type
 	switch t := r.tree(f); {
 	case call.Callee != 0 && r.Entities[call.Callee].Kind == EntFn:
 		info := r.Fn(call.Callee)
-		subst := map[EntityID]TypeID(nil)
-		if len(info.TypeParams) == len(call.Inst) && len(call.Inst) > 0 {
-			subst = instSubst(info.TypeParams, call.Inst)
+		recv := TypeID(0)
+		callee := n
+		if t.Kind(n) == syntax.CallExpr || t.Kind(n) == syntax.WsCallExpr {
+			callee = t.View(n).AsCall().Callee().ID()
 		}
+		callee = t.Unparen(callee)
+		if t.Kind(callee) == syntax.BracketExpr {
+			callee = t.Unparen(t.View(callee).AsBracket().Base().ID())
+		}
+		if t.Kind(callee) == syntax.MemberExpr {
+			recv = c.vars.resolve(c.info.Types[t.View(callee).AsMember().Base().ID()])
+			if r.Types.Kind(recv) == KRef {
+				recv = r.Types.Node(recv).Elem
+			}
+		}
+		subst := c.callSubst(call.Callee, call.Inst, recv)
 		for _, p := range append([]EntityID{info.SelfParam}, info.Params...) {
 			if p != 0 {
 				params = append(params, r.Types.Subst(r.Entities[p].Type, subst))

@@ -9,6 +9,8 @@ import (
 // taskInst is a use in caller (a call or a fn value) that binds every type parameter of the callee to inst.
 type taskInst struct {
 	caller EntityID
+	f      FileID
+	n      syntax.NodeID
 	inst   []TypeID
 }
 
@@ -51,7 +53,7 @@ func (c *checker) noteTaskUses() {
 		if c.r.taskInsts == nil {
 			c.r.taskInsts = map[EntityID][]taskInst{}
 		}
-		c.r.taskInsts[u.fn] = append(c.r.taskInsts[u.fn], taskInst{c.r.bodyOwner(c.fn), inst})
+		c.r.taskInsts[u.fn] = append(c.r.taskInsts[u.fn], taskInst{caller: c.r.bodyOwner(c.fn), f: c.f, n: u.n, inst: inst})
 	}
 	c.taskUses = c.taskUses[:0]
 }
