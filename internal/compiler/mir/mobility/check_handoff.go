@@ -17,74 +17,37 @@ func CheckHandoff(p *mir.Program) {
 		return
 	}
 	for _, f := range p.AllFuncs() {
-		t := newFutureTrace()
+		hasHandoff := false
 		for _, blk := range f.Blocks {
 			for _, in := range blk.Insts {
-				t.note(in)
+				id, has := in.StdOp()
+				hasHandoff = hasHandoff || has && id == want
+			}
+		}
+		if !hasHandoff {
+			continue
+		}
+		inputs := futureBlockInputs(f, nil)
+		for b, blk := range f.Blocks {
+			t := inputs[b].clone()
+			if t == nil {
+				continue
+			}
+			for _, in := range blk.Insts {
+				t.note(in, nil)
 				id, has := in.StdOp()
 				if !has || id != want || len(in.Args) < 2 {
 					continue
 				}
-				ent := t.asyncBody(in.Args[1])
-				if ent == 0 || p.R.Fn(ent).Mobility != sem.MobilityExecutorBound {
-					continue
+				for _, source := range t.fact(in.Args[1]).sources() {
+					if source.kind == futureBody && p.R.Fn(source.ent).Mobility == sem.MobilityExecutorBound {
+						emitHandoffDiag(p, f, in.Node, p.R.Fn(source.ent))
+						break
+					}
 				}
-				emitHandoffDiag(p, f, in.Node, p.R.Fn(ent))
 			}
 		}
 	}
-}
-
-// futureTrace follows a future local back to the async body it runs, across
-// the alias and share temporaries the ownership plan inserts.
-type futureTrace struct {
-	item  map[midir.LocalID]sem.EntityID
-	made  map[midir.LocalID]sem.EntityID
-	alias map[midir.LocalID]midir.LocalID
-}
-
-func newFutureTrace() *futureTrace {
-	return &futureTrace{item: map[midir.LocalID]sem.EntityID{}, made: map[midir.LocalID]sem.EntityID{}, alias: map[midir.LocalID]midir.LocalID{}}
-}
-
-func (t *futureTrace) note(in midir.Inst) {
-	switch in.Op {
-	case midir.OpFnItem:
-		t.item[in.Dst] = in.Ent
-	case midir.OpFutureNew:
-		if len(in.Args) > 0 {
-			t.made[in.Dst] = t.item[in.Args[0]]
-		}
-	case midir.OpAlias, midir.OpShare, midir.OpMove, midir.OpCopy:
-		if len(in.Args) == 1 {
-			t.alias[in.Dst] = in.Args[0]
-		}
-	}
-}
-
-func (t *futureTrace) asyncBody(l midir.LocalID) sem.EntityID {
-	for i := 0; i < len(t.alias)+1; i++ {
-		if ent, ok := t.made[l]; ok {
-			return ent
-		}
-		next, ok := t.alias[l]
-		if !ok {
-			return 0
-		}
-		l = next
-	}
-	return 0
-}
-
-func (t *futureTrace) origin(l midir.LocalID) midir.LocalID {
-	for i := 0; i < len(t.alias)+1; i++ {
-		next, ok := t.alias[l]
-		if !ok {
-			break
-		}
-		l = next
-	}
-	return l
 }
 
 func emitHandoffDiag(p *mir.Program, f *midir.Func, node syntax.NodeID, bound *sem.FnInfo) {

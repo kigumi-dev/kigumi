@@ -30,25 +30,40 @@ func Refine(p *mir.Program) {
 // awaitedPin names what a resume on another worker would have to carry: the
 // callee's own reason where the body is known, the operand's type otherwise.
 func awaitedPin(p *mir.Program, f *midir.Func) (string, bool) {
-	t := newFutureTrace()
-	unpinned := map[midir.LocalID]bool{}
+	hasAwait := false
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
-			t.note(in)
-			if in.Op == midir.OpCall && (p.R.IsTaskYieldNow(in.Ent) || p.R.IsChannelWait(in.Ent)) {
-				unpinned[in.Dst] = true
-			}
-			if in.Op != midir.OpAwait || len(in.Args) != 1 || unpinned[t.origin(in.Args[0])] {
+			hasAwait = hasAwait || in.Op == midir.OpAwait
+		}
+	}
+	if !hasAwait {
+		return "", false
+	}
+	unpinned := func(ent sem.EntityID) bool { return p.R.IsTaskYieldNow(ent) || p.R.IsChannelWait(ent) }
+	inputs := futureBlockInputs(f, unpinned)
+	for b, blk := range f.Blocks {
+		t := inputs[b].clone()
+		if t == nil {
+			continue
+		}
+		for _, in := range blk.Insts {
+			t.note(in, unpinned)
+			if in.Op != midir.OpAwait || len(in.Args) != 1 {
 				continue
 			}
-			if ent := t.asyncBody(in.Args[0]); ent != 0 {
-				if callee := p.R.Fn(ent); callee.Mobility == sem.MobilityExecutorBound {
-					return callee.BoundBy, true
+			for _, source := range t.fact(in.Args[0]).sources() {
+				switch source.kind {
+				case futureUnpinned:
+					continue
+				case futureBody:
+					if callee := p.R.Fn(source.ent); callee.Mobility == sem.MobilityExecutorBound {
+						return callee.BoundBy, true
+					}
+				default:
+					if ty := f.Locals[in.Args[0]].Type; !p.R.IsSendInFrame(ty, f.Ent) {
+						return p.R.TypeString(ty), true
+					}
 				}
-				continue
-			}
-			if ty := f.Locals[in.Args[0]].Type; !p.R.IsSendInFrame(ty, f.Ent) {
-				return p.R.TypeString(ty), true
 			}
 		}
 	}
