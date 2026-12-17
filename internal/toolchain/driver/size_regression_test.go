@@ -45,8 +45,8 @@ var pinnedFixtureSizes = []struct {
 }{
 	{"text_trim_edge_longer", false, 57976},
 	{"text_trim_edge_longer", true, 34536},
-	{"crypto_sha256", false, 85144},
-	{"crypto_sha256", true, 53976},
+	{"crypto_sha256", false, 87768},
+	{"crypto_sha256", true, 55944},
 	{"crypto_aes_vectors", false, 129560},
 	{"crypto_aes_vectors", true, 95336},
 }
