@@ -22,7 +22,7 @@ type Library struct {
 type LinkIdentity struct {
 	Library      string
 	ResolvedPath string
-	// Digest is a SHA-256 of ResolvedPath; empty when unresolved.
+	// Digest includes the resolved file and any supported linker-script inputs.
 	Digest string
 }
 
@@ -121,9 +121,12 @@ func ResolveLinkIdentity(o buildconfig.CompilerOptions, lib Library, t buildconf
 	for _, dir := range dirs {
 		for _, name := range candidateLibraryNames(osName, lib.Name) {
 			p := filepath.Join(dir, name)
-			digest, err := digestFile(p)
-			if err != nil {
+			if _, err := os.Stat(p); os.IsNotExist(err) {
 				continue
+			}
+			digest, err := libraryDigest(p, lib.Sysroot)
+			if err != nil {
+				return id, false
 			}
 			id.ResolvedPath, id.Digest = p, digest
 			return id, true
