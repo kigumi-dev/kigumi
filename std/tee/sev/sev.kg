@@ -2,8 +2,8 @@
 /// ID block and its authentication structure, and the guest derived-key
 /// request/response wire formats.
 ///
-/// This package is the AMD SEV-SNP Firmware ABI (56860) Tier 0 subset. It
-/// parses and validates wire data and checks every ECDSA P-384 signature
+/// This package covers the AMD SEV-SNP Firmware ABI (56860), revision 1.58,
+/// with report versions 2 through 5. It parses wire data and checks ECDSA P-384 signatures
 /// with `std/crypto/p384`, under a key the policy pins or the ID
 /// authentication structure carries; `verifyCertificateChain` checks the
 /// VCEK or VLEK certificate up to a pinned AMD root and binds it to the
@@ -548,18 +548,18 @@ pub pure fn guestPolicyIsValid(raw: u64) -> Bool {
     (raw >> 26) == 0
 }
 
-/// Whether `info` has no reserved platform bits set.
+/// Whether platform info uses only bits 0-5 and 7, as report versions 2-5 define.
 pub pure fn platformInfoIsValid(raw: u64) -> Bool {
-    (raw >> 8) == 0
+    (raw >> 8) == 0 && (raw & (1 << 6)) == 0
 }
 
-/// Whether `info` has no reserved key bits set and a defined signing key.
+/// Whether key info has no reserved bits and a signing key defined by report versions 2-5.
 pub pure fn keyInfoIsValid(raw: u32) -> Bool {
     if (raw >> 5) != 0 {
         return false
     }
     let signingKey = (raw >> 2) & 0x7
-    signingKey != 3 && signingKey != 4 && signingKey != 5 && signingKey != 6
+    signingKey == 0 || signingKey == 1 || signingKey == 7
 }
 
 /// Whether a TCB value is non-zero; a zero TCB cannot describe firmware.

@@ -52,7 +52,7 @@ pure fn parseSignature(raw: Bytes, at: usize, field: String) -> Result[Signature
     })
 }
 
-/// Parses one complete `ATTESTATION_REPORT`.
+/// Parses one complete `ATTESTATION_REPORT` of version 2 through 5.
 ///
 /// The returned report has already been checked for a supported version and
 /// signature algorithm, canonical reserved bytes, a valid guest policy and
@@ -123,7 +123,8 @@ pub pure fn parseReport(raw: Bytes) -> Result[Report, Error] {
             fail Forged("signature for a masked chip key")
         }
     } else {
-        if keyInfo.signingKey() == 7 {
+        let signingKey = keyInfo.signingKey()
+        if signingKey != 0 && signingKey != 1 {
             fail Forged("signing key selection")
         }
         if !scalarIsCanonical(signature.r) || !scalarIsCanonical(signature.s) {
@@ -187,8 +188,12 @@ pub pure fn parseReport(raw: Bytes) -> Result[Report, Error] {
 /// firmware chose not to sign (`MASK_CHIP_KEY`) is reported as `Unsigned`
 /// rather than being accepted.
 pub pure fn verifyReportSignature(report: &Report, reportKey: Bytes) -> Result[Void, Error] {
-    if report.keyInfo.maskChipKey() || report.keyInfo.signingKey() == 7 {
+    let signingKey = report.keyInfo.signingKey()
+    if report.keyInfo.maskChipKey() || signingKey == 7 {
         fail Unsigned
+    }
+    if signingKey != 0 && signingKey != 1 {
+        fail Forged("signing key selection")
     }
     if reportKey.len() != 97 || reportKey[0] != 4 {
         fail Malformed("report key")
