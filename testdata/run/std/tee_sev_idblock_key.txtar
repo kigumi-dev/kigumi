@@ -160,7 +160,7 @@ fn main() -> Void! {
     response.copyFrom(sev.keyResponseKeyOffset, key, 0, key.len())
     let ok = sev.parseKeyResponse(response.freeze())?
     print "key response status=${ok.status} present=${ok.key is Some(_)} first=${match ok.key {
-        Some(value) -> value[0]
+        Some(value) -> unsafe { value.byteAt(0).declassify() }
         None -> 0
     }}"
     let invalid = sev.parseKeyResponse(responseWith(sev.keyStatusInvalidParameters))?

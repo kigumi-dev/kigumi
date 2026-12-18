@@ -6,6 +6,7 @@
 // the transport (`SNP_GUEST_REQUEST` through the GHCB) belongs to the caller
 // because it needs hardware-specific VC handling.
 import binary from std/encoding/binary
+import secret from std/secret
 
 /// The pre-1.56 request size, still accepted by older firmware.
 pub const keyRequestSizeLegacy: usize = 0x20
@@ -102,10 +103,7 @@ pub pure fn parseKeyResponse(raw: Bytes) -> Result[DerivedKeyResponse, Error] {
     }
     let status = binary.u32Le(raw, 0x00) || fail Malformed("key response status")
     if status == 0 {
-        let key = match raw.slice(keyResponseKeyOffset, keyResponseKeyOffset + 32) {
-            Some(value) -> value
-            None -> fail Truncated("derived key")
-        }
+        let key = secret.SecretBuffer.fromBytesRange(&raw, keyResponseKeyOffset, keyResponseKeyOffset + 32)
         return Ok(DerivedKeyResponse {
             status: status
             key: Some(key)
