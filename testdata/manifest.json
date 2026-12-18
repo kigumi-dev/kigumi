@@ -16097,6 +16097,17 @@
       ]
     },
     {
+      "id": "run/record_spread_all_named",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/record_spread_all_named.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/record_spread_overrides",
       "kind": "run",
       "group": "ownership",

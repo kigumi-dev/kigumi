@@ -46,7 +46,7 @@ pure fn spreadAfterExplicit(a: Holder, b: Holder) -> Holder {
 }
 
 pure fn spreadAllNamed(h: Holder) -> Holder {
-    Holder { ..h, cells: Array.of("z"), at: 0, tag: 1 } //~ ERROR this spread supplies no field of `Holder`
+    Holder { ..h, cells: Array.of("z"), at: 0, tag: 1 }
 }
 -- expect --
 error[E819]: field `at` is given twice
@@ -79,12 +79,5 @@ error[E826]: this spread supplies no field of `Holder`
    |
 44 |     Holder { ..a, at: 5, ..b } //~ ERROR this spread supplies no field of `Holder`
    |                            ^
-   = help: remove it
-
-error[E826]: this spread supplies no field of `Holder`
-  --> main/main.kg:48:16
-   |
-48 |     Holder { ..h, cells: Array.of("z"), at: 0, tag: 1 } //~ ERROR this spread supplies no field of `Holder`
-   |                ^
    = help: remove it
 

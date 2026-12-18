@@ -1,0 +1,44 @@
+-- src --
+type One = { pub x Int }
+
+fn One.default() -> One {
+    print "default"
+    One { x: 1 }
+}
+
+type Res = resource { pub id Int }
+fn Res.drop(move self) { print "drop ${self.id}" }
+type Holder = { pub value Res }
+
+fn original() -> Holder {
+    print "original"
+    Holder { value: Res { id: 1 } }
+}
+
+fn replacement() -> Res {
+    print "replacement"
+    Res { id: 2 }
+}
+
+fn main() {
+    let one = One { ..One.default(), x: 2 }
+    let base = One { x: 3 }
+    let borrowed = One { x: 4, ..&base }
+    print "values ${one.x} ${borrowed.x} ${base.x}"
+    let held = Holder { ..original(), value: replacement() }
+    print "held ${held.value.id}"
+    let source = Holder { value: Res { id: 3 } }
+    let changed = Holder { value: Res { id: 4 }, ..source }
+    print "retained ${source.value.id} ${changed.value.id}"
+}
+-- stdout --
+default
+values 2 4 3
+original
+replacement
+drop 1
+held 2
+retained 3 4
+drop 4
+drop 3
+drop 2

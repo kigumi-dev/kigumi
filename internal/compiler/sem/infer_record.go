@@ -172,7 +172,8 @@ func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src sy
 		given[fld] = true
 		supplied++
 	}
-	if supplied == 0 {
+	allNamed := srcEnt == target && len(named) == len(c.r.typeDecl(target).Fields)
+	if supplied == 0 && !allNamed {
 		c.errAt(src, cSpreadSuppliesNothing, c.r.Entities[target].Name)
 	}
 	return true
