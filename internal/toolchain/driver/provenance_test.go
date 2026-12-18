@@ -77,6 +77,42 @@ func TestAnalyzeProvenanceRecordsDerivedEq(t *testing.T) {
 	}
 }
 
+// TestAnalyzeProvenanceInputDigestFollowsDeclaration prevents the nil
+// byEntity shortcut: adding a field must change the declaration digest.
+func TestAnalyzeProvenanceInputDigestFollowsDeclaration(t *testing.T) {
+	t.Parallel()
+	digestOf := func(program string) (input, content string) {
+		t.Helper()
+		a := loadAnalysis(t, program)
+		for _, p := range a.Provenance {
+			if p.Generator == "derive:Eq" && p.Origin != nil && p.Origin.Name == "Point" {
+				return p.InputDigest, p.ContentHash
+			}
+		}
+		t.Fatalf("no derive:Eq provenance for Point in %+v", a.Provenance)
+		return "", ""
+	}
+	beforeInput, beforeContent := digestOf(derivableEqProgram)
+	afterInput, afterContent := digestOf(`
+type Point = {
+    pub x Int
+    pub y Int
+}
+
+fn useEq(a: Point, b: Point) -> Bool {
+    a == b
+}
+
+print "${useEq(Point { x: 1, y: 2 }, Point { x: 1, y: 2 })}"
+`)
+	if beforeInput == afterInput {
+		t.Fatalf("InputDigest did not change with the declaration: %s", beforeInput)
+	}
+	if beforeContent == afterContent {
+		t.Fatalf("ContentHash did not change with the declaration: %s", beforeContent)
+	}
+}
+
 func TestAnalyzeProvenanceRecordsSynthesizedType(t *testing.T) {
 	t.Parallel()
 	a := loadAnalysis(t, "let x: i64? = Some(5)\nprint \"${hash(&x)}\"\n")

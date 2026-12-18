@@ -107,7 +107,7 @@ func (m *Module) analyzeCoreRoot(mod *sem.Module, gen sem.DeriveGenerator, keep 
 		gen = schema.GenerateDerive
 	}
 	res := sem.CheckWith(mod, gen)
-	a := &Analysis{Res: res, Provenance: schema.BuildProvenance(res, nil)}
+	a := &Analysis{Res: res, Provenance: m.buildProvenance(res)}
 	m.lastAnalysis = a
 	if res.HasErrors() {
 		return a, nil
@@ -237,6 +237,38 @@ func planPasses(comptime bool) []mirplan.Transform {
 // Stats reports how often each phase ran for this module.
 func (m *Module) Stats() Stats { return m.stats }
 
+// provenanceScope is the own-package slice of one checked result, so
+// schema.Build never walks a package the analysis excluded.
+type provenanceScope struct{ pkgs []schema.OwnPackage }
+
+func (s provenanceScope) OwnPackages() []schema.OwnPackage { return s.pkgs }
+
+// buildProvenance records generated artifacts with the declaration map for
+// res, so InputDigest follows declaration changes rather than only DeclRef.
+func (m *Module) buildProvenance(res *sem.Result) []schema.GeneratedArtifact {
+	if res == nil || len(res.DeriveRequests()) == 0 {
+		return nil
+	}
+	scope := provenanceScope{}
+	for _, path := range m.Order {
+		p := m.Packages[path]
+		if p == nil || p.Std || p.Module != "" {
+			continue
+		}
+		pkg := schema.OwnPackage{Path: path}
+		for _, t := range p.Files {
+			if res.File(t) != nil {
+				pkg.Files = append(pkg.Files, t)
+			}
+		}
+		if len(pkg.Files) > 0 {
+			scope.pkgs = append(scope.pkgs, pkg)
+		}
+	}
+	_, byEntity := schema.Build(scope, res, schema.Options{Target: m.target.Name(), Profile: m.target.Profile})
+	return schema.BuildProvenance(res, byEntity)
+}
+
 // LastAnalysis is the most recent Analyze result for this module, nil
 // before any call; a resource report reads it instead of re-analyzing.
 func (m *Module) LastAnalysis() *Analysis { return m.lastAnalysis }
@@ -274,7 +306,7 @@ func AnalyzeRootName(m *Module, pkgPath, name string) (*Analysis, error) {
 	}
 	m.stats.Check++
 	res := sem.CheckWith(mod, schema.GenerateDerive)
-	a := &Analysis{Res: res, Provenance: schema.BuildProvenance(res, nil)}
+	a := &Analysis{Res: res, Provenance: m.buildProvenance(res)}
 	m.lastAnalysis = a
 	defer a.Snapshot()
 	if res.HasErrors() {
@@ -324,7 +356,7 @@ func CheckLazyRoot(m *Module) (*sem.Result, error) {
 }
 
 func (m *Module) LowerCheckedRoot(res *sem.Result, root sem.EntityID) (*Analysis, error) {
-	a := &Analysis{Res: res, Provenance: schema.BuildProvenance(res, nil)}
+	a := &Analysis{Res: res, Provenance: m.buildProvenance(res)}
 	m.lastAnalysis = a
 	defer a.Snapshot()
 	if res.HasErrors() {
