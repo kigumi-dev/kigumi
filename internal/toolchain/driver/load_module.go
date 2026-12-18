@@ -49,7 +49,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 		opts:          opts,
 		headers:       headerLibc{opts: opts},
 	}
-	m.index = newPkgIndex(opts.PackageCache, root, opts.Compiler, time.Now)
+	m.index = newPkgIndex(indexCacheDirectory(opts), root, opts.Compiler, time.Now)
 	m.pkgCache = newPackageCache(opts.PackageCache)
 	if m.target.OS == "" {
 		m.target = m.compiler.HostOrAmbient()
@@ -57,7 +57,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	if m.target.Unverified() {
 		m.Violations = append(m.Violations, policy.UnverifiedTargetViolation(m.target.Triple))
 	}
-	mf, hasMod, err := module.ReadModFile(root)
+	mf, hasMod, err := readRootManifest(root, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -89,7 +89,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	if err := m.addNative(root, m.Name, m.Manifest); err != nil {
 		return nil, err
 	}
-	if !opts.NoLocal {
+	if !opts.NoLocal && opts.Workspace == nil {
 		if m.local, err = module.ReadLocal(opts.Compiler, root); err != nil {
 			return nil, err
 		}
@@ -99,10 +99,17 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	}
 	// A vendored tree is part of the checkout, not a local override: it applies
 	// under --no-local too, and pins what the build compiles.
-	if m.local, err = m.local.WithVendor(root); err != nil {
-		return nil, err
+	if opts.Workspace == nil {
+		if m.local, err = m.local.WithVendor(root); err != nil {
+			return nil, err
+		}
 	}
-	if !opts.NoDeps {
+	if !opts.NoDeps && opts.Workspace != nil {
+		if err := m.loadWorkspaceDeps(opts); err != nil {
+			return nil, err
+		}
+	}
+	if !opts.NoDeps && opts.Workspace == nil {
 		lock, err := module.ReadLock(root)
 		if err != nil {
 			return nil, err

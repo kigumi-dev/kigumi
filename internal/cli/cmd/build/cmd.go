@@ -25,5 +25,6 @@ func New() *cobra.Command {
 	cmd.Flags().String("link", "auto", "C library form of a hosted executable: auto (a static musl single binary unless std/ffi/dl, a native Link or Source, a sanitizer, a host library flag or a header only the host translates needs the host's C library), static, or dynamic; with --target it must agree with the triple's ABI")
 	cmd.Flags().Bool("size-min", false, "minimise the output: -Os, LTO, section GC, no unwind tables, stripped (drops symbol names and the unwind tables backtraces use)")
 	session.ReleaseFlag(cmd)
+	cmd.Flags().String("member", "", "workspace Member.path whose root the entry is relative to")
 	return cmd
 }

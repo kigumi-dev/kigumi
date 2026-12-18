@@ -13,7 +13,6 @@ import (
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/buildgraph"
 	buildconfig "kigumi/internal/toolchain/config"
-	"kigumi/internal/toolchain/module"
 )
 
 // BuildProgram is a checked build.kg: the module it configures, the checker
@@ -126,7 +125,7 @@ func (p *BuildProgram) Roots(outDir string) ([]string, error) {
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		dir, _, err := module.DepDir(p.Module.compiler, p.Module.local, p.Module.Selected[name], true)
+		dir, err := p.Module.dependencyDir(p.Module.Selected[name], p.Module.selectedSource(name))
 		if err != nil {
 			return nil, err
 		}

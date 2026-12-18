@@ -5,6 +5,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/workspace"
 )
 
 // Session is the flag set one run resolves against, read once so that run code never sees cobra.
@@ -12,6 +13,8 @@ type Session struct {
 	Std              string
 	NoLocal          bool
 	WorkspaceFile    string
+	WorkspaceMember  string
+	Workspace        *workspace.Resolved
 	NoWorkspace      bool
 	Offline          bool
 	Release          bool
@@ -33,6 +36,7 @@ func Read(cmd *cobra.Command) Session {
 	s.Std, _ = f.GetString("std")
 	s.NoLocal, _ = f.GetBool("no-local")
 	s.WorkspaceFile, _ = f.GetString("workspace")
+	s.WorkspaceMember, _ = f.GetString("member")
 	s.NoWorkspace, _ = f.GetBool("no-workspace")
 	s.Offline, _ = f.GetBool("offline")
 	s.Release, _ = f.GetBool("release")

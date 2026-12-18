@@ -30,11 +30,20 @@ func ValidateWorkspaceFlags(cmd *cobra.Command) error {
 	if s.NoWorkspace && (s.WorkspaceFile != "" || group) {
 		return fmt.Errorf("--no-workspace conflicts with workspace selection; remove --no-workspace or use a module command")
 	}
+	if !group && s.WorkspaceMember != "" && s.WorkspaceFile == "" {
+		return fmt.Errorf("--member requires --workspace <file>; omit --member for an independent module command")
+	}
 	if s.WorkspaceFile == "" || group {
 		return nil
 	}
 	if s.Release {
 		return fmt.Errorf("--release cannot use a development workspace; remove --workspace to validate the standalone module")
 	}
-	return fmt.Errorf("%s does not yet support --workspace; use kigumi workspace list --workspace <file> to inspect members", cmd.CommandPath())
+	if cmd.Name() == "run" || cmd.Name() == "build" {
+		if s.WorkspaceMember == "" {
+			return fmt.Errorf("--workspace %s requires --member <Member.path>; choose a member with `kigumi workspace list`", cmd.Name())
+		}
+		return nil
+	}
+	return fmt.Errorf("%s does not support --workspace; use the corresponding `kigumi workspace` command, or `kigumi workspace list` to inspect members", cmd.CommandPath())
 }

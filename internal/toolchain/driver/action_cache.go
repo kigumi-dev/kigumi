@@ -35,7 +35,8 @@ type actionCacheStats struct {
 // read that fails to verify is a miss, so a torn or foreign entry only costs
 // a recomputation and never becomes a stale artifact.
 type actionCache struct {
-	dir string
+	dir        string
+	resolution string
 	// stats is how many steps hit, missed, stored or could not be keyed.
 	stats actionCacheStats
 	// digests memoizes tool and input content digests by path for this build,
@@ -174,7 +175,7 @@ func (c *actionCache) digestFile(path string) (digest string, ok bool) {
 // environment and the declared input content hashes. ok is false when any of
 // them is unavailable, so the step always runs rather than risk reuse.
 func toolAction(cache *actionCache, rg *ResolvedGraph, s buildgraph.ToolStep, program string, argv, env []string, filePath func(int) string, outNames []string) (action artifact.Action, ok bool) {
-	action = artifact.Action{Runner: version.Display(), Args: argv, Env: env, Outputs: outNames}
+	action = artifact.Action{Runner: version.Display() + ":" + cache.resolution, Args: argv, Env: env, Outputs: outNames}
 	if s.Kind == "artifact" {
 		action.Tool = "artifact:" + rg.Graph.Artifacts[s.Artifact].Name
 	} else {

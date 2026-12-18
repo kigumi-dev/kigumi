@@ -17,6 +17,7 @@ func New() *cobra.Command {
 	}
 	cmd.Flags().Bool("secret-san", false, "check constant-time shadow flow in the VM (std/secret)")
 	cmd.Flags().SetInterspersed(false)
+	cmd.Flags().String("member", "", "workspace Member.path whose root the entry is relative to")
 	return cmd
 }
 

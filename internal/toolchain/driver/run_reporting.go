@@ -30,8 +30,11 @@ type TestRunOptions struct {
 	// JSON streams versioned testEvent JSON lines instead of ok/FAIL/TIME text.
 	JSON bool
 	// Native, when set, builds every test as its own native program with these options and runs it, instead of running the VM.
-	Native *BuildOptions
+	Native       *BuildOptions
+	DeferNoMatch bool
 }
+
+var ErrNoTestsMatch = errors.New("no test matches the filter")
 
 // RunTestsReportingWith is RunTestsWith with the list/filter/timeout/JSON surface.
 func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Writer) (int, error) {
@@ -68,6 +71,9 @@ func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Wri
 	}
 	var noMatch *vm.NoTestsMatch
 	if errors.As(err, &noMatch) {
+		if opts.DeferNoMatch {
+			return 1, fmt.Errorf("%w: %s", ErrNoTestsMatch, noMatch)
+		}
 		fmt.Fprintf(stderr, "%s: %v\n", diag.Prefix("error"), noMatch)
 		return 1, nil
 	}

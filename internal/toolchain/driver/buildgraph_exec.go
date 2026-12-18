@@ -52,6 +52,7 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 	var cache *actionCache
 	if opts.CacheTools {
 		cache = newActionCache(filepath.Join(outDir, actionCacheDirName))
+		cache.resolution = p.Module.resolutionIdentity()
 	}
 	for _, f := range g.Files {
 		// Re-check literal files at execution: the tree may have changed

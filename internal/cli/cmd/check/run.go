@@ -44,11 +44,18 @@ func run(io session.IO, opts options) error {
 // schema, the allow list, the baseline and --deny-warnings all read the same
 // structured diagnostics, and the exit code follows what survives them.
 func runReport(io session.IO, opts options) error {
-	s := opts.session
 	rep, err := session.NewReport(opts.diag, io.Err)
 	if err != nil {
 		return err
 	}
+	if err := addModuleReport(io, opts, rep); err != nil {
+		return err
+	}
+	return finish(io, rep)
+}
+
+func addModuleReport(io session.IO, opts options, rep *session.Report) error {
+	s := opts.session
 	m, err := s.LoadReport(opts.target, false)
 	if err != nil {
 		return err
@@ -61,18 +68,19 @@ func runReport(io session.IO, opts options) error {
 		rep.Add(src, ds)
 	}
 	if m.HasParseErrors() {
-		return finish(io, rep)
+		return nil
 	}
 	for _, v := range m.LoadWarnings() {
 		rep.Text(fmt.Sprintf("warning[%s]: %s\n", v.ID, v.Subject))
 		rep.AddMachine(nil, []diag.Diagnostic{{Severity: diag.Warning, Code: v.ID, Msg: v.Subject}})
 	}
 	extra := append(s.ReleaseViolations(false), driver.LinkIdentityViolations(m, session.CompilerOptions().Host)...)
-	rep.AddPolicy(policy.Evaluate(m.Violations, s.Policy(), extra...))
-	if rep.HasErrors() {
+	policyReport := policy.Evaluate(m.Violations, s.Policy(), extra...)
+	rep.AddPolicy(policyReport)
+	if policyReport.HasErrors() {
 		// A policy error refuses the build before the checker runs, as the
 		// default path does.
-		return finish(io, rep)
+		return nil
 	}
 	res, err := driver.Check(m)
 	if err != nil {
@@ -80,7 +88,7 @@ func runReport(io session.IO, opts options) error {
 	}
 	rep.Add(res, res.DiagnosticsAll())
 	addBuildFile(io, opts, m.Root, rep)
-	return finish(io, rep)
+	return nil
 }
 
 // finish writes the baseline and the machine document, then decides the exit:
@@ -153,6 +161,7 @@ func loadBuildFile(opts options, root string) (*driver.BuildFile, bool, error) {
 		return nil, false, nil
 	}
 	return driver.CheckBuildFile(root, driver.LoadOptions{
+		Workspace:    s.Workspace,
 		StdRoot:      s.StdRoot(),
 		Target:       target,
 		Policy:       s.Policy(),

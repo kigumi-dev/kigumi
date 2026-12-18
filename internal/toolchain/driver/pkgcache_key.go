@@ -93,7 +93,7 @@ func (m *Module) cacheEnv() string {
 	fmt.Fprintf(h, "%s|%+v|small=%t|", targetIdentity(m.target), m.target, m.sizeMin)
 	fmt.Fprintf(h, "deny=%s|ceil=%s|art=%s|test=%v|verify=%v|", strings.Join(slices.Sorted(slices.Values(m.deny)), ","), m.ceiling, m.artifactName, m.test, m.verifyPasses)
 	fmt.Fprintf(h, "isr=%s|%s|", sem.InterruptKey(m.Manifest.Interrupt, m.depInterrupt), opdef.IsrContracts.IsrVersion())
-	fmt.Fprintf(h, "abi=%s", runtimeAbi())
+	fmt.Fprintf(h, "resolution=%s|abi=%s", m.resolutionIdentity(), runtimeAbi())
 	return hex.EncodeToString(h.Sum(nil))
 }
 

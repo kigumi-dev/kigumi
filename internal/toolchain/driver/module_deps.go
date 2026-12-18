@@ -23,6 +23,10 @@ func (m *Module) loadDeps(opts LoadOptions, lock module.Lock, enforceLock bool) 
 	if err != nil {
 		return err
 	}
+	return m.loadSelectedDeps(opts, lock, enforceLock, sel)
+}
+
+func (m *Module) loadSelectedDeps(opts LoadOptions, lock module.Lock, enforceLock bool, sel *module.Selection) error {
 	m.Selected = sel.Requires
 	// The root's own packages carry Module=="" too; snapshotting them here keeps a dependency name that prefixes the root's own from claiming them.
 	rootOwned := make(map[string]bool, len(m.index.pkgs))
@@ -31,11 +35,11 @@ func (m *Module) loadDeps(opts LoadOptions, lock module.Lock, enforceLock bool) 
 	}
 	for _, key := range sel.Names() {
 		r := sel.Requires[key]
-		depDir, _, err := module.DepDir(m.compiler, m.local, r, true)
+		depDir, err := m.dependencyDir(r, sel.Sources[key])
 		if err != nil {
 			return err
 		}
-		if _, replaced := m.local.Replacement(r); !replaced {
+		if _, replaced := m.local.Replacement(r); !replaced && opts.Workspace == nil {
 			if err := module.CheckCacheTree(depDir); err != nil {
 				return err
 			}
@@ -88,7 +92,7 @@ func (m *Module) loadDeps(opts LoadOptions, lock module.Lock, enforceLock bool) 
 			m.aliasDependencyPrefix(key, prefix)
 			continue
 		}
-		depMod, _, err := module.ReadModFile(depDir)
+		depMod, _, err := readDependencyManifest(depDir, opts, sel.Sources[key])
 		if err != nil {
 			return err
 		}

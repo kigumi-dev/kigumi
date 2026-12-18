@@ -6,6 +6,7 @@ import (
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/policy"
+	"kigumi/internal/toolchain/workspace"
 )
 
 // LoadOptions controls which files become part of the module.
@@ -32,7 +33,8 @@ type LoadOptions struct {
 	Target buildconfig.Target
 	// NoLocal ignores mod.local.kg, so a build sees the same versions the
 	// module's users get.
-	NoLocal bool
+	NoLocal   bool
+	Workspace *workspace.Resolved
 	// Overlay maps absolute paths to contents that replace the files on disk
 	// (editor buffers); paths that do not exist on disk are added.
 	Overlay map[string][]byte
@@ -106,6 +108,7 @@ func (m *Module) loadOptions() LoadOptions {
 		Policy:       m.opts.Policy,
 		ScriptOnly:   m.opts.ScriptOnly,
 		NoLocal:      m.opts.NoLocal,
+		Workspace:    m.opts.Workspace,
 		Target:       m.target,
 		ZigPath:      m.opts.ZigPath,
 		ZigHome:      m.opts.ZigHome,

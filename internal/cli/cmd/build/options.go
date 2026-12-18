@@ -26,7 +26,11 @@ type options struct {
 
 func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	f := cmd.Flags()
-	opts := options{session: session.Read(cmd), root: args[0], extra: args[1:]}
+	s, target, err := session.Read(cmd).WorkspaceTarget(args[0])
+	if err != nil {
+		return options{}, err
+	}
+	opts := options{session: s, root: target, extra: args[1:]}
 	opts.output, _ = f.GetString("output")
 	opts.emit, _ = f.GetBool("emit-llvm")
 	opts.plan, _ = f.GetBool("plan")

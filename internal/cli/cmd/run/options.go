@@ -24,7 +24,12 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	if err != nil {
 		return options{}, err
 	}
-	return options{session: session.Read(cmd), args: dropDashDash(args), secretSan: secretSan}, nil
+	s, target, err := session.Read(cmd).WorkspaceTarget(args[0])
+	if err != nil {
+		return options{}, err
+	}
+	args = append([]string{target}, args[1:]...)
+	return options{session: s, args: dropDashDash(args), secretSan: secretSan}, nil
 }
 
 // scriptOptions is the shebang path `kigumi file.kg [args]`: everything after the script is its argv, but a literal "--"
