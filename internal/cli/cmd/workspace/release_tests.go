@@ -46,7 +46,21 @@ func (r releaseRunner) tests(v releaseplan.Validation, m *driver.Module, native 
 		return check, nil
 	}
 	defer log.Close()
+	var builds *releaseNativeBuilds
+	if native {
+		builds, err = openReleaseNativeBuilds(v.Output)
+		if err != nil {
+			check.Detail = err.Error()
+			return check, nil
+		}
+		defer builds.close()
+		opts.NativeBuildEvidence = builds.record
+	}
 	code, err := driver.RunTestsReportingWith(m, opts, out, log)
+	if closeErr := builds.close(); err == nil {
+		err = closeErr
+	}
+	check.Evidence = builds.evidence(releaseTestEvent{})
 	if err != nil {
 		check.Detail = err.Error()
 		return check, nil
@@ -72,7 +86,7 @@ func (r releaseRunner) tests(v releaseplan.Validation, m *driver.Module, native 
 		events = append(events, event)
 		if event.Type == "suiteEnd" {
 			summary = true
-			check.Evidence = event
+			check.Evidence = builds.evidence(event)
 			check.Status = "passed"
 			if event.Skipped > 0 {
 				check.Status = "skipped"
@@ -89,6 +103,12 @@ func (r releaseRunner) tests(v releaseplan.Validation, m *driver.Module, native 
 	if !summary {
 		check.Status = "not-run"
 		check.Detail = "test runner emitted no suite summary"
+	}
+	if check.Status == "passed" {
+		if err := builds.verify(events); err != nil {
+			check.Status = "failed"
+			check.Detail = err.Error()
+		}
 	}
 	return check, events
 }

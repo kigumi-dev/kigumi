@@ -30,8 +30,9 @@ type TestRunOptions struct {
 	// JSON streams versioned testEvent JSON lines instead of ok/FAIL/TIME text.
 	JSON bool
 	// Native, when set, builds every test as its own native program with these options and runs it, instead of running the VM.
-	Native       *BuildOptions
-	DeferNoMatch bool
+	Native              *BuildOptions
+	NativeBuildEvidence func(NativeTestBuildEvidence) error
+	DeferNoMatch        bool
 }
 
 var ErrNoTestsMatch = errors.New("no test matches the filter")

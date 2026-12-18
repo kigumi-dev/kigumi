@@ -69,6 +69,9 @@ func runNativeTest(m *Module, tc vm.Case, exe string, opts TestRunOptions) (vm.R
 	build := *opts.Native
 	build.Root = tc.Func.Ent
 	build.CFlags = append(append([]string{}, build.CFlags...), "-DKIGUMI_TEST_HARNESS")
+	if opts.NativeBuildEvidence != nil && build.Report == nil {
+		build.Report = &BuildReport{}
+	}
 	var diags bytes.Buffer
 	ok, err := BuildWith(m, exe, &diags, build)
 	if err != nil {
@@ -76,6 +79,11 @@ func runNativeTest(m *Module, tc vm.Case, exe string, opts TestRunOptions) (vm.R
 	}
 	if !ok {
 		return vm.Result{Outcome: "build", Message: "build failed: " + firstLine(diags.String())}, nil
+	}
+	if opts.NativeBuildEvidence != nil {
+		if err := recordNativeTestBuild(tc, exe, *build.Report, opts.NativeBuildEvidence); err != nil {
+			return vm.Result{}, err
+		}
 	}
 	ctx := context.Background()
 	if opts.PerTestTimeout > 0 {
