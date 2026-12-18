@@ -42,6 +42,15 @@ func loadHeaderModuleAt(t *testing.T, files map[string]string, links map[string]
 	}
 	std, _ := filepath.Abs("../../../std")
 	if relative {
+		cwd, err := os.Getwd()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := os.Chdir(cwd); err != nil {
+				t.Error(err)
+			}
+		}()
 		t.Chdir(root)
 		root = "."
 	}
