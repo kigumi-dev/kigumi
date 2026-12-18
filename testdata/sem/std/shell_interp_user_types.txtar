@@ -1,4 +1,4 @@
-
+-- src --
 type Tag = {
     pub n Int
 }
@@ -22,14 +22,34 @@ fn Tag.shellArg(self) -> String {
     self.flag()
 }
 
-fn bad(t: Tag, k: Kind, xs: Array[String], o: String?) {
+fn bad(t: Tag, k: Kind, o: String?) {
     let a = $"cmd ${t}" //~ ERROR cannot be a shell argument
     let b = $"cmd ${k}" //~ ERROR cannot be a shell argument
-    let c = $"cmd ${xs}" //~ ERROR cannot be a shell argument
     let d = $"cmd ${o}" //~ ERROR cannot be a shell argument
 }
 
-fn good(t: Tag, k: Kind, n: u8) {
-    let a = $"cmd ${t.flag()} ${k.name()} ${n} ${7} ${"lit"}"
+fn good(t: Tag, k: Kind, n: u8, xs: Array[String]) {
+    let a = $"cmd ${t.flag()} ${k.name()} ${n} ${7} ${"lit"} ${xs}"
 }
 -- expect --
+error[E408]: `Tag` cannot be a shell argument
+  --> main/main.kg:25:21
+   |
+25 |     let a = $"cmd ${t}" //~ ERROR cannot be a shell argument
+   |                     ^
+   = help: use a String, integer, path.Path or os.OsString; splice an Array[String] as `$"cmd ${args}"`
+
+error[E408]: `Kind` cannot be a shell argument
+  --> main/main.kg:26:21
+   |
+26 |     let b = $"cmd ${k}" //~ ERROR cannot be a shell argument
+   |                     ^
+   = help: use a String, integer, path.Path or os.OsString; splice an Array[String] as `$"cmd ${args}"`
+
+error[E408]: `String?` cannot be a shell argument
+  --> main/main.kg:27:21
+   |
+27 |     let d = $"cmd ${o}" //~ ERROR cannot be a shell argument
+   |                     ^
+   = help: use a String, integer, path.Path or os.OsString; splice an Array[String] as `$"cmd ${args}"`
+
