@@ -69,6 +69,18 @@ func (m *Machine) registerBuild() {
 		g.Artifacts[id].ExtraSources = append(g.Artifacts[id].ExtraSources, m.handleOf(a[1], "build.FilePath"))
 		return unitObj
 	}
+	h["build.Artifact.addObject"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		g, id := m.currentGraph(), m.handleOf(a[0], "build.Artifact")
+		g.Artifacts[id].LinkFiles = append(g.Artifacts[id].LinkFiles, m.handleOf(a[1], "build.FilePath"))
+		return unitObj
+	}
+	h["build.Artifact.cflags"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		g, id := m.currentGraph(), m.handleOf(a[0], "build.Artifact")
+		for _, e := range deref(a[1]).fields {
+			g.Artifacts[id].CFlags = append(g.Artifacts[id].CFlags, str(e))
+		}
+		return unitObj
+	}
 	h["build.Artifact.addLink"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g, id := m.currentGraph(), m.handleOf(a[0], "build.Artifact")
 		lib, search := str(a[1]), str(a[2])

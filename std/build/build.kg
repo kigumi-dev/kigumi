@@ -72,11 +72,22 @@ pub fn Builder.library(self, name: String, dir: String, target: Target) -> Artif
 /// This artifact's compiled output, usable as a later step's input.
 pub fn Artifact.output(self) -> FilePath
 
-/// Builds other first and merges its C sources and link flags into self.
+/// Builds other first and merges its C sources, link inputs and library flags into self.
 pub fn Artifact.uses(self, other: Artifact)
 
 /// Adds a C source compiled into self, alongside `mod.kg`'s `Source` records.
 pub fn Artifact.addSource(self, file: FilePath)
+
+/// Links an object file into a hosted executable after its producing step finishes.
+pub fn Artifact.addObject(self, file: FilePath)
+
+/// Links a library file into a hosted executable; library order follows declaration order.
+pub fn Artifact.addLibrary(self, file: FilePath) {
+    self.addObject(file)
+}
+
+/// Adds compiler flags to this artifact, without inheriting them through uses.
+pub fn Artifact.cflags(self, flags: Array[String])
 
 /// Adds a link flag alongside `mod.kg`'s `Link` records: library is a `-l` name, search a `-L` directory.
 pub fn Artifact.addLink(self, library: String, search: String)

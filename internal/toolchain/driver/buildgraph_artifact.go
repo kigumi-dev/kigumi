@@ -25,7 +25,7 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 	g := rg.Graph
 	a, t := g.Artifacts[idx], rg.Targets[idx]
 	root, _ := p.Module.compiler.Abs(p.Module.Root)
-	var sources []string
+	var sources, linkFiles []string
 	var links []module.Link
 	seen := map[int]bool{}
 	var merge func(id int)
@@ -37,6 +37,9 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 		art := g.Artifacts[id]
 		for _, f := range art.ExtraSources {
 			sources = append(sources, filePath(f))
+		}
+		for _, f := range art.LinkFiles {
+			linkFiles = append(linkFiles, filePath(f))
 		}
 		for _, l := range art.ExtraLinks {
 			if l.Search != "" && !filepath.IsAbs(l.Search) {
@@ -68,7 +71,7 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 		return err
 	}
 	var built BuildReport
-	buildOpts := BuildOptions{Target: t, CFlags: opts.CFlags, LinkFlags: a.LinkFlags, Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built}
+	buildOpts := BuildOptions{Target: t, CFlags: append(append([]string{}, opts.CFlags...), a.CFlags...), LinkFlags: append(append([]string{}, a.LinkFlags...), linkFiles...), Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built}
 	if a.LinkerScript != nil {
 		buildOpts.LinkerScript = filePath(*a.LinkerScript)
 	}

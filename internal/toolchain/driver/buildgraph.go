@@ -38,10 +38,37 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		if a.Kind == "library" && !t.Bare() {
 			return nil, fmt.Errorf("artifact %s: host-target library archives need a freestanding target or --sys none", a.Name)
 		}
-		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || a.Entry != "") && t.Bare() {
-			return nil, fmt.Errorf("artifact %s: a linker script, link flags and entry symbol need a hosted target", a.Name)
+		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || len(a.LinkFiles) != 0 || a.Entry != "") && t.Bare() {
+			return nil, fmt.Errorf("artifact %s: a linker script, link inputs, link flags and entry symbol need a hosted target", a.Name)
 		}
 		rg.Targets = append(rg.Targets, t)
+	}
+	for _, f := range g.Files {
+		switch f.Kind {
+		case "artifactOutput":
+			if f.Artifact < 0 || f.Artifact >= len(g.Artifacts) {
+				return nil, fmt.Errorf("file %s references artifact %d, which does not exist", f.Path, f.Artifact)
+			}
+		case "toolOutput":
+			if f.ProducedBy < 0 || f.ProducedBy >= len(g.ToolSteps) {
+				return nil, fmt.Errorf("file %s is produced by tool step %d, which does not exist", f.Path, f.ProducedBy)
+			}
+		}
+	}
+	for _, a := range g.Artifacts {
+		for _, u := range a.Uses {
+			if u < 0 || u >= len(g.Artifacts) {
+				return nil, fmt.Errorf("artifact %s uses artifact %d, which does not exist", a.Name, u)
+			}
+		}
+		for _, f := range append(append([]int{}, a.ExtraSources...), a.LinkFiles...) {
+			if f < 0 || f >= len(g.Files) {
+				return nil, fmt.Errorf("artifact %s references input %d, which does not exist", a.Name, f)
+			}
+		}
+		if a.LinkerScript != nil && (*a.LinkerScript < 0 || *a.LinkerScript >= len(g.Files)) {
+			return nil, fmt.Errorf("artifact %s references linker script input %d, which does not exist", a.Name, *a.LinkerScript)
+		}
 	}
 	for _, f := range g.Frameworks {
 		if f.Name == builtinToolchainName && f.Version == "" {
@@ -68,6 +95,21 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		}
 	}
 	for _, s := range g.ToolSteps {
+		for _, f := range s.Inputs {
+			if f < 0 || f >= len(g.Files) {
+				return nil, fmt.Errorf("tool step %d references input %d, which does not exist", s.ID, f)
+			}
+		}
+		for _, f := range s.Outputs {
+			if f < 0 || f >= len(g.Files) {
+				return nil, fmt.Errorf("tool step %d references output %d, which does not exist", s.ID, f)
+			}
+		}
+		for _, sec := range s.Secrets {
+			if sec < 0 || sec >= len(g.Secrets) {
+				return nil, fmt.Errorf("tool step %d references secret %d, which does not exist", s.ID, sec)
+			}
+		}
 		if s.Kind == "artifact" {
 			if s.Artifact < 0 || s.Artifact >= len(g.Artifacts) {
 				return nil, fmt.Errorf("runArtifact: artifact %d does not exist", s.Artifact)
@@ -80,6 +122,9 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 				return nil, fmt.Errorf("runArtifact %s: not built for the host (recorded by %s)", art.Name, s.Provenance.Package)
 			}
 			continue
+		}
+		if s.Framework < 0 || s.Framework >= len(rg.Frameworks) {
+			return nil, fmt.Errorf("tool %s references framework %d, which does not exist (recorded by %s)", s.Tool, s.Framework, s.Provenance.Package)
 		}
 		if _, ok := rg.Frameworks[s.Framework].Tools[s.Tool]; !ok {
 			return nil, fmt.Errorf("tool %s is not registered by framework %s (recorded by %s)", s.Tool, rg.Frameworks[s.Framework].Name, s.Provenance.Package)
@@ -95,43 +140,70 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 
 // buildOrder sorts artifacts and tool steps so every producer precedes its consumers.
 func buildOrder(g *buildgraph.Graph) ([]string, error) {
-	producer := func(file int) (string, bool) {
+	producer := func(file int) (string, bool, error) {
+		if file < 0 || file >= len(g.Files) {
+			return "", false, fmt.Errorf("build step references file %d, which does not exist", file)
+		}
 		f := g.Files[file]
 		switch f.Kind {
 		case "toolOutput":
-			return fmt.Sprintf("t%d", f.ProducedBy), true
+			if f.ProducedBy < 0 || f.ProducedBy >= len(g.ToolSteps) {
+				return "", false, fmt.Errorf("file %d is produced by tool step %d, which does not exist", file, f.ProducedBy)
+			}
+			return fmt.Sprintf("t%d", f.ProducedBy), true, nil
 		case "artifactOutput":
-			return fmt.Sprintf("a%d", f.Artifact), true
+			if f.Artifact < 0 || f.Artifact >= len(g.Artifacts) {
+				return "", false, fmt.Errorf("file %d references artifact %d, which does not exist", file, f.Artifact)
+			}
+			return fmt.Sprintf("a%d", f.Artifact), true, nil
 		}
-		return "", false
+		return "", false, nil
 	}
 	deps := map[string][]string{}
 	var nodes []string
-	for _, a := range g.Artifacts {
-		id := fmt.Sprintf("a%d", a.ID)
+	for i, a := range g.Artifacts {
+		id := fmt.Sprintf("a%d", i)
 		nodes = append(nodes, id)
 		for _, u := range a.Uses {
+			if u < 0 || u >= len(g.Artifacts) {
+				return nil, fmt.Errorf("artifact %s uses artifact %d, which does not exist", a.Name, u)
+			}
 			deps[id] = append(deps[id], fmt.Sprintf("a%d", u))
 		}
-		for _, f := range a.ExtraSources {
-			if p, ok := producer(f); ok {
+		for _, f := range append(append([]int{}, a.ExtraSources...), a.LinkFiles...) {
+			p, ok, err := producer(f)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
 				deps[id] = append(deps[id], p)
 			}
 		}
 		if a.LinkerScript != nil {
-			if p, ok := producer(*a.LinkerScript); ok {
+			p, ok, err := producer(*a.LinkerScript)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
 				deps[id] = append(deps[id], p)
 			}
 		}
 	}
-	for _, s := range g.ToolSteps {
-		id := fmt.Sprintf("t%d", s.ID)
+	for i, s := range g.ToolSteps {
+		id := fmt.Sprintf("t%d", i)
 		nodes = append(nodes, id)
 		if s.Kind == "artifact" {
+			if s.Artifact < 0 || s.Artifact >= len(g.Artifacts) {
+				return nil, fmt.Errorf("tool step %d references artifact %d, which does not exist", i, s.Artifact)
+			}
 			deps[id] = append(deps[id], fmt.Sprintf("a%d", s.Artifact))
 		}
 		for _, f := range s.Inputs {
-			if p, ok := producer(f); ok {
+			p, ok, err := producer(f)
+			if err != nil {
+				return nil, err
+			}
+			if ok {
 				deps[id] = append(deps[id], p)
 			}
 		}

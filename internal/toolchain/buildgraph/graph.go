@@ -59,14 +59,16 @@ type Link struct {
 }
 
 type Artifact struct {
-	ID           int    `json:"id"`
-	Name         string `json:"name"`
-	Kind         string `json:"kind"` // executable, library
-	Dir          string `json:"dir"`
-	Target       Target `json:"target"`
-	Uses         []int  `json:"uses,omitempty"`
-	ExtraSources []int  `json:"extraSources,omitempty"`
-	ExtraLinks   []Link `json:"extraLinks,omitempty"`
+	ID           int      `json:"id"`
+	Name         string   `json:"name"`
+	Kind         string   `json:"kind"` // executable, library
+	Dir          string   `json:"dir"`
+	Target       Target   `json:"target"`
+	Uses         []int    `json:"uses,omitempty"`
+	ExtraSources []int    `json:"extraSources,omitempty"`
+	ExtraLinks   []Link   `json:"extraLinks,omitempty"`
+	LinkFiles    []int    `json:"linkFiles,omitempty"`
+	CFlags       []string `json:"cflags,omitempty"`
 	// LinkerScript, LinkFlags and Entry configure this artifact's own link
 	// step; they are not inherited through Uses.
 	LinkerScript *int     `json:"linkerScript,omitempty"`
