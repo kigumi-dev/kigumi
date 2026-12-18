@@ -114,7 +114,7 @@ func (c *checker) lambdaTarget(want TypeID) TypeID {
 	case KFn:
 		return want
 	case KVar:
-		return c.vars.fnHint(want)
+		return c.vars.resolve(c.vars.fnHint(want))
 	case KParam:
 		for _, con := range c.r.typeParam(tt.Node(want).Ent).Constraints {
 			if con.Kind == CFn || con.Kind == CFnMut || con.Kind == CFnOnce {
