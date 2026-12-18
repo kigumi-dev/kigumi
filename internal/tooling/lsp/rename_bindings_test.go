@@ -79,3 +79,20 @@ func TestRenamePreservesBindings(t *testing.T) {
 		})
 	}
 }
+
+func TestRenameQualifiedVariantKeepsPrelude(t *testing.T) {
+	source := "type Token = None | Int(Int)\nfn calc() -> Token { Token.None }\nfn number() -> Token { Token.Int(7) }\nfn ordinary() -> Int? { None }\n"
+	for _, tc := range []struct{ old, replacement string }{{"None", "Absent"}, {"Int", "Number"}} {
+		t.Run(tc.old, func(t *testing.T) {
+			got, err := renameAt(t, source, 0, uint32(strings.Index(source, tc.old)), tc.replacement)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := strings.Replace(source, tc.old, tc.replacement, 1)
+			want = strings.ReplaceAll(want, "Token."+tc.old, "Token."+tc.replacement)
+			if got != want {
+				t.Fatalf("rename changed another binding:\n%s\nwant:\n%s", got, want)
+			}
+		})
+	}
+}

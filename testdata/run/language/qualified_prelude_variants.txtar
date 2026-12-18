@@ -1,0 +1,33 @@
+-- src --
+type Token[T] = | None | Some(T) | Int(Int) | Zero
+type Other = | None | Int(Int)
+
+fn number(value: Token[Int]) -> Int {
+    match value {
+        Token.None -> 0
+        Token.Some(n) -> n
+        Token.Int(n) -> n + 1
+        Token.Zero -> -1
+    }
+}
+
+fn main() {
+    let empty: Token[Int] = Token.None
+    let present: Token[Int] = Token.Some(7)
+    print "tokens ${number(empty)} ${number(present)} ${number(Token.Int(8))} ${number(Token.Zero)}"
+    let second = Other.Int(9)
+    print "other ${second is Other.Int(9)} ${Other.None is Other.None}"
+    let ordinary: Int? = Some(5)
+    let absent: Int? = None
+    print "option ${ordinary || 0} ${absent is None}"
+    let moved: Token[Array[Int]] = Token.Some(Array.of(1, 2, 3))
+    match moved {
+        Token.Some(xs) -> print "owned ${xs.len()}"
+        _ -> print "unexpected"
+    }
+}
+-- stdout --
+tokens 0 7 9 -1
+other true true
+option 5 true
+owned 3

@@ -15965,6 +15965,17 @@
       ]
     },
     {
+      "id": "run/qualified_prelude_variants",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/qualified_prelude_variants.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/range_inclusive_max",
       "kind": "run",
       "group": "language",
