@@ -25,11 +25,8 @@ func UnusedLocalReplaceViolation(name, hint, provenance string) Violation {
 }
 
 // SourceFilesSkippedViolation reports the files a Source directory's extension rule leaves out, with the extensions that explain why.
-func SourceFilesSkippedViolation(module, dir string, asm bool, skipped []string) Violation {
-	kind, want := "c", ".c"
-	if asm {
-		kind, want = "asm", ".s / .S"
-	}
+func SourceFilesSkippedViolation(module, dir, kind string, skipped []string) Violation {
+	want := map[string]string{"c": ".c", "asm": ".s / .S", "cxx": ".cc / .cpp / .cxx", "objc": ".m", "objcxx": ".mm"}[kind]
 	seen := map[string]bool{}
 	var exts []string
 	for _, name := range skipped {

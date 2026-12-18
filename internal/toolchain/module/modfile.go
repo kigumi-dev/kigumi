@@ -70,14 +70,16 @@ type ModFile struct {
 	Interrupt isr.Config
 }
 
-// NativeSource is a `Source { c }` or `Source { asm }` record: a C or assembly
-// file, or a directory searched for them. A candidate whose name carries a
-// platform suffix (start_amd64.s) is compiled only for that target.
+// NativeSource is a native file or directory, selected by language and platform suffix.
 type NativeSource struct {
-	Path    string `json:"path"`
-	Package string `json:"package,omitempty"`
-	When    string `json:"when,omitempty"`
-	Asm     bool   `json:"asm,omitempty"`
+	Path       string `json:"path"`
+	Package    string `json:"package,omitempty"`
+	When       string `json:"when,omitempty"`
+	Asm        bool   `json:"asm,omitempty"`
+	Kind       string `json:"kind,omitempty"`
+	Compiler   string `json:"compiler,omitempty"`
+	CXXStd     string `json:"cxx_std,omitempty"`
+	CXXRuntime string `json:"cxx_runtime,omitempty"`
 }
 
 // Link is a C library (`-l`) or search path (`-L`) the module's extern
@@ -144,7 +146,7 @@ var manifestFields = map[string][]string{
 	"Replace":   {"name", "path"},
 	"Link":      {"library", "search", "framework", "frameworkSearch", "rpath", "package", "when"},
 	"Native":    {"package", "when", "sysroot"},
-	"Source":    {"c", "asm", "package", "when"},
+	"Source":    {"c", "asm", "cxx", "objc", "objcxx", "package", "when", "compiler", "cxx_std", "cxx_runtime"},
 	"Header":    {"path", "package", "when", "sysroot"},
 	"Zig":       {"version"},
 	"Interrupt": {"handler", "allow"},

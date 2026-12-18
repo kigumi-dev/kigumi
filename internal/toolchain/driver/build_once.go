@@ -88,7 +88,11 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		return false, err
 	}
 	inputs = append(inputs, zrt.object)
-	inputs = append(inputs, m.Sources...)
+	native, err := m.compileNativeSources(compiler, dir, cflags, opts, stderr)
+	if err != nil {
+		return false, err
+	}
+	inputs = append(inputs, native...)
 	args := append(append(cc[1:], "-Wno-override-module"), codegenFlags(t, opts.SizeMin)...)
 	if t.CompileTriple() != "" {
 		args = append(args, "-target", t.CompileTriple())

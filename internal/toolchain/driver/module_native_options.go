@@ -9,6 +9,7 @@ import (
 
 	"kigumi/internal/toolchain/artifact"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/native/link"
 	"kigumi/internal/toolchain/policy"
 )
 
@@ -117,6 +118,16 @@ func (m *Module) finishNative() error {
 	}
 	for i := range m.NativeInputs {
 		input := &m.NativeInputs[i]
+		if systemSource(input.Kind) {
+			if err := link.CheckSourceTarget(m.compiler, input.Kind, m.target); err != nil {
+				return err
+			}
+			digest, err := artifact.DigestFile(input.Path)
+			if err != nil {
+				return err
+			}
+			input.Inputs = []NativeContent{{input.Path, digest}}
+		}
 		if input.Kind == "c" || input.Kind == "asm" {
 			if digest, err := artifact.DigestFile(input.Path); err == nil {
 				input.Inputs = []NativeContent{{input.Path, digest}}

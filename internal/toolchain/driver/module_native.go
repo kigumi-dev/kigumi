@@ -6,24 +6,29 @@ import (
 	"slices"
 
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/native/link"
 	"kigumi/internal/toolchain/policy"
 )
 
 type NativeInput struct {
-	Kind            string          `json:"kind"`
-	Path            string          `json:"path,omitempty"`
-	Library         string          `json:"library,omitempty"`
-	Search          string          `json:"search,omitempty"`
-	Module          string          `json:"module,omitempty"`
-	Package         string          `json:"package,omitempty"`
-	When            string          `json:"when,omitempty"`
-	Framework       string          `json:"framework,omitempty"`
-	FrameworkSearch string          `json:"frameworkSearch,omitempty"`
-	Rpath           string          `json:"rpath,omitempty"`
-	Sysroot         string          `json:"sysroot,omitempty"`
-	CFlags          []string        `json:"cflags,omitempty"`
-	LDFlags         []string        `json:"ldflags,omitempty"`
-	Inputs          []NativeContent `json:"inputs,omitempty"`
+	Kind            string                `json:"kind"`
+	Path            string                `json:"path,omitempty"`
+	Library         string                `json:"library,omitempty"`
+	Search          string                `json:"search,omitempty"`
+	Module          string                `json:"module,omitempty"`
+	Package         string                `json:"package,omitempty"`
+	When            string                `json:"when,omitempty"`
+	Framework       string                `json:"framework,omitempty"`
+	FrameworkSearch string                `json:"frameworkSearch,omitempty"`
+	Rpath           string                `json:"rpath,omitempty"`
+	Sysroot         string                `json:"sysroot,omitempty"`
+	CFlags          []string              `json:"cflags,omitempty"`
+	LDFlags         []string              `json:"ldflags,omitempty"`
+	Inputs          []NativeContent       `json:"inputs,omitempty"`
+	Compiler        string                `json:"compiler,omitempty"`
+	CXXStd          string                `json:"cxx_std,omitempty"`
+	CXXRuntime      string                `json:"cxx_runtime,omitempty"`
+	Toolchain       *link.SourceToolchain `json:"toolchain,omitempty"`
 }
 
 type nativeModule struct {
@@ -88,11 +93,15 @@ func (m *Module) selectNative() error {
 			return err
 		}
 		if i == 0 {
-			m.addExtraNative(m.opts)
+			if err := m.addExtraNative(m.opts); err != nil {
+				return err
+			}
 		}
 	}
 	for _, used := range m.opts.nativeUses {
-		m.mergeNative(used)
+		if err := m.mergeNative(used); err != nil {
+			return err
+		}
 	}
 	return m.finishNative()
 }
@@ -112,22 +121,22 @@ func (m *Module) collectNative(native nativeModule, reachable map[string]bool) e
 		if !active(source.Package) || !m.nativeWhen(source.When) {
 			continue
 		}
-		files, skipped, err := m.selectSources(filepath.Join(dir, filepath.FromSlash(source.Path)), source.Asm)
+		kind := source.Language()
+		files, skipped, err := m.selectSources(filepath.Join(dir, filepath.FromSlash(source.Path)), kind)
 		if err != nil {
 			return fmt.Errorf("%s: Source %q: %w", mf.Name, source.Path, err)
 		}
 		if len(skipped) > 0 {
-			m.SourceWarnings = append(m.SourceWarnings, policy.SourceFilesSkippedViolation(module.DisplayName(mf), source.Path, source.Asm, skipped))
+			m.SourceWarnings = append(m.SourceWarnings, policy.SourceFilesSkippedViolation(module.DisplayName(mf), source.Path, kind, skipped))
 		}
 		for _, file := range files {
 			if !withinSandbox([]string{dir}, file) {
 				return fmt.Errorf("%s: Source %q resolves outside the module", mf.Name, source.Path)
 			}
-			kind := "c"
-			if source.Asm {
-				kind = "asm"
+			input := NativeInput{Kind: kind, Path: file, Module: mf.Name, Package: nativePackagePath(native.prefix, source.Package), When: source.When, Compiler: source.Compiler, CXXStd: source.CXXStd, CXXRuntime: source.CXXRuntime}
+			if err := m.appendNativeSource(file, input); err != nil {
+				return err
 			}
-			m.appendNativeSource(file, NativeInput{Kind: kind, Path: file, Module: mf.Name, Package: nativePackagePath(native.prefix, source.Package), When: source.When})
 		}
 	}
 	for _, options := range mf.Native {
@@ -140,14 +149,20 @@ func (m *Module) collectNative(native nativeModule, reachable map[string]bool) e
 	return nil
 }
 
-func (m *Module) appendNativeSource(file string, origin NativeInput) {
+func (m *Module) appendNativeSource(file string, origin NativeInput) error {
+	for _, prior := range m.NativeInputs {
+		if prior.Path == file && (systemSource(origin.Kind) || systemSource(prior.Kind)) && (prior.Kind != origin.Kind || prior.Compiler != origin.Compiler || prior.CXXStd != origin.CXXStd || prior.CXXRuntime != origin.CXXRuntime) {
+			return fmt.Errorf("Source %q has conflicting language or compiler declarations; use one compiler and language per file", file)
+		}
+	}
 	for _, prior := range m.Sources {
 		if filepath.Clean(prior) == filepath.Clean(file) {
-			return
+			return nil
 		}
 	}
 	m.Sources = append(m.Sources, file)
 	m.NativeInputs = append(m.NativeInputs, origin)
+	return nil
 }
 
 func (m *Module) appendNativeLink(link module.Link, origin NativeInput) {
@@ -160,23 +175,28 @@ func (m *Module) appendNativeLink(link module.Link, origin NativeInput) {
 	m.NativeInputs = append(m.NativeInputs, origin)
 }
 
-func (m *Module) addExtraNative(opts LoadOptions) {
+func (m *Module) addExtraNative(opts LoadOptions) error {
 	for _, file := range opts.ExtraSources {
-		m.appendNativeSource(file, NativeInput{Kind: "c", Path: file})
+		if err := m.appendNativeSource(file, NativeInput{Kind: "c", Path: file}); err != nil {
+			return err
+		}
 	}
 	for _, link := range opts.ExtraLinks {
 		m.appendNativeLink(link, NativeInput{Kind: "link", Library: link.Library, Search: link.Search})
 	}
+	return nil
 }
 
-func (m *Module) mergeNative(other *Module) {
+func (m *Module) mergeNative(other *Module) error {
 	for _, input := range other.NativeInputs {
 		if input.Kind == "link" {
 			m.appendNativeLink(module.Link{Library: input.Library, Search: input.Search, Framework: input.Framework, FrameworkSearch: input.FrameworkSearch, Rpath: input.Rpath}, input)
 		} else if input.Kind == "native" || input.Kind == "header" {
 			m.appendNativeOptions(input)
 		} else {
-			m.appendNativeSource(input.Path, input)
+			if err := m.appendNativeSource(input.Path, input); err != nil {
+				return err
+			}
 		}
 	}
 	for _, v := range other.Violations {
@@ -187,6 +207,7 @@ func (m *Module) mergeNative(other *Module) {
 	for _, v := range other.SourceWarnings {
 		m.SourceWarnings = appendNativeFinding(m.SourceWarnings, v)
 	}
+	return nil
 }
 
 func appendNativeFinding(findings []policy.Violation, next policy.Violation) []policy.Violation {

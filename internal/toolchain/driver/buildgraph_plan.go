@@ -83,22 +83,33 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 		for i := range plan.Artifacts {
 			seen := map[int]bool{}
 			merged := &Module{compiler: p.Module.compiler, target: rg.Targets[i]}
-			var collect func(int)
-			collect = func(id int) {
+			var collect func(int) error
+			collect = func(id int) error {
 				if seen[id] {
-					return
+					return nil
 				}
 				seen[id] = true
 				a := rg.Graph.Artifacts[id]
 				if facts := artifactFacts[id]; facts != nil {
-					merged.mergeNative(&Module{NativeInputs: facts.native})
+					if err := merged.mergeNative(&Module{NativeInputs: facts.native}); err != nil {
+						return err
+					}
 				}
 				for _, used := range a.Uses {
-					collect(used)
+					if err := collect(used); err != nil {
+						return err
+					}
 				}
+				return nil
 			}
-			collect(i)
-			if err := merged.finishNative(); err != nil {
+			err := collect(i)
+			if err == nil {
+				err = merged.finishNative()
+			}
+			if err == nil {
+				err = merged.finishPlannedSystemSources(rg.Graph.Artifacts[i].CFlags)
+			}
+			if err != nil {
 				cache.stats.EntryErrors = append(cache.stats.EntryErrors, err.Error())
 			}
 			plan.Artifacts[i].Native = merged.NativeInputs

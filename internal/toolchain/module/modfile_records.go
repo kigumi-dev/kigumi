@@ -81,14 +81,9 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			mf.Native = append(mf.Native, nativeOptionsOf(r))
 		case "Source":
 			ds = append(ds, nativePackageDiags(r)...)
-			c, asm := r.Fields["c"], r.Fields["asm"]
-			switch {
-			case (c == "") == (asm == ""):
-				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Source needs exactly one of `c` or `asm`: a file or a directory relative to the module"))
-			case !insideModule(c + asm):
-				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Source paths stay inside the module"))
-			}
-			mf.Sources = append(mf.Sources, NativeSource{Path: c + asm, Asm: asm != "", Package: r.Fields["package"], When: r.Fields["when"]})
+			source, sourceDiags := nativeSourceOf(r)
+			ds = append(ds, sourceDiags...)
+			mf.Sources = append(mf.Sources, source)
 		case "Interrupt":
 			ds = append(ds, mf.addInterrupt(r)...)
 		case "Embedder":

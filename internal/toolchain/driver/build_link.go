@@ -61,6 +61,7 @@ func (h hostLink) run(staged string) error {
 		linkArgs = append(linkArgs, "-ldl")
 	}
 	linkArgs = append(linkArgs, m.nativeLinkFlags()...)
+	linkArgs = append(linkArgs, m.systemRuntimeInputs()...)
 
 	if opts.LinkerScript != "" {
 		script := opts.LinkerScript

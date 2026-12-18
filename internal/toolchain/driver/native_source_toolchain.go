@@ -1,0 +1,110 @@
+package driver
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+
+	buildconfig "kigumi/internal/toolchain/config"
+	"kigumi/internal/toolchain/native/link"
+)
+
+func systemSource(kind string) bool { return link.SourceLanguage(kind) != "" }
+
+func (m *Module) systemSourceFlags(input NativeInput, cflags []string, opts BuildOptions) ([]string, error) {
+	userFlags, _ := splitArchiveCFlags(cflags)
+	optimization := "-O1"
+	if opts.SizeMin {
+		optimization = "-Os"
+	}
+	flags := append([]string{optimization, "-fPIC"}, userFlags...)
+	for _, flag := range flags {
+		if flag == "-flto" || strings.HasPrefix(flag, "-flto=") || flag == "-static" {
+			return nil, fmt.Errorf("Source %s cannot use %s with its system runtime; use ordinary object compilation and dynamic linking", input.Path, flag)
+		}
+	}
+	for _, value := range m.Links {
+		if value.FrameworkSearch != "" {
+			flags = append(flags, "-F"+value.FrameworkSearch)
+		}
+	}
+	if input.CXXStd != "" {
+		flags = append(flags, "-std="+input.CXXStd)
+	}
+	return flags, nil
+}
+
+func (m *Module) finishSystemSources(cflags []string, target buildconfig.Target, opts BuildOptions) error {
+	tools := map[string]*link.SourceToolchain{}
+	runtime := ""
+	runtimeDigest := ""
+	for i := range m.NativeInputs {
+		input := &m.NativeInputs[i]
+		if !systemSource(input.Kind) {
+			continue
+		}
+		if input.CXXRuntime != "" {
+			if runtime != "" && input.CXXRuntime != runtime {
+				return fmt.Errorf("active C++ Sources mix %s and %s; select one cxx_runtime compatible with the linked libraries", runtime, input.CXXRuntime)
+			}
+			runtime = input.CXXRuntime
+		}
+		flags, err := m.systemSourceFlags(*input, cflags, opts)
+		if err != nil {
+			return err
+		}
+		key, _ := json.Marshal([]any{input.Compiler, input.Kind, input.CXXRuntime, flags})
+		tool := tools[string(key)]
+		if tool == nil {
+			tool, err = link.ResolveSourceToolchain(m.compiler, input.Compiler, input.Kind, input.CXXRuntime, target, flags)
+			if err != nil {
+				return fmt.Errorf("Source %q: %w", input.Path, err)
+			}
+			tools[string(key)] = tool
+		}
+		if input.CXXRuntime != "" && len(tool.RuntimeInputs) != 0 {
+			if runtimeDigest != "" && runtimeDigest != tool.RuntimeInputs[0].Digest {
+				return fmt.Errorf("active C++ Sources resolve different runtime libraries; select system compilers sharing the same C++ runtime")
+			}
+			runtimeDigest = tool.RuntimeInputs[0].Digest
+		}
+		input.Toolchain = tool
+		deps, err := link.SourceDependencies(m.compiler, tool, input.Kind, input.Path, flags)
+		if err != nil {
+			return err
+		}
+		input.Inputs = nil
+		for _, dependency := range deps {
+			input.Inputs = append(input.Inputs, NativeContent{dependency.Path, dependency.Digest})
+		}
+	}
+	return nil
+}
+
+func (m *Module) systemRuntimeInputs() []string {
+	var inputs []string
+	for _, source := range m.NativeInputs {
+		if source.Toolchain == nil {
+			continue
+		}
+		for _, path := range source.Toolchain.RuntimeLinkInputs() {
+			if !slices.Contains(inputs, path) {
+				inputs = append(inputs, path)
+			}
+		}
+	}
+	return inputs
+}
+
+func (m *Module) finishPlannedSystemSources(extra []string) error {
+	cflags, _, err := m.nativeFlags()
+	if err != nil {
+		return err
+	}
+	cflags, err = link.ResolveFlagPaths(m.compiler, append(cflags, extra...))
+	if err != nil {
+		return err
+	}
+	return m.finishSystemSources(cflags, m.target, BuildOptions{})
+}

@@ -239,7 +239,7 @@ func (m *Module) ownsPackagePrefix(prefix string) bool {
 // selectSources expands a Source candidate into its matching files.
 // A directory that fails to list returns an error; an empty one does not.
 // skipped names the files of a directory its extension rule left out.
-func (m *Module) selectSources(path string, asm bool) (files, skipped []string, err error) {
+func (m *Module) selectSources(path, kind string) (files, skipped []string, err error) {
 	st, err := os.Stat(path)
 	if err != nil || !st.IsDir() {
 		if tagged, ok := m.platformFile(filepath.Base(path)); tagged && !ok {
@@ -256,8 +256,8 @@ func (m *Module) selectSources(path string, asm bool) (files, skipped []string, 
 		if e.IsDir() {
 			continue
 		}
-		if !sourceExt(filepath.Ext(name), asm) {
-			if otherSourceExt(filepath.Ext(name), asm) {
+		if !sourceExt(filepath.Ext(name), kind) {
+			if otherSourceExt(filepath.Ext(name)) {
 				skipped = append(skipped, name)
 			}
 			continue
@@ -271,17 +271,24 @@ func (m *Module) selectSources(path string, asm bool) (files, skipped []string, 
 }
 
 // otherSourceExt is an extension of a source file the directory's kind does not build, as opposed to a header, a build file or a dotfile.
-func otherSourceExt(ext string, asm bool) bool {
+func otherSourceExt(ext string) bool {
 	switch ext {
-	case ".m", ".mm", ".cpp", ".cc", ".cxx", ".rc", ".asm":
+	case ".c", ".s", ".S", ".m", ".mm", ".cpp", ".cc", ".cxx", ".rc", ".asm":
 		return true
 	}
-	return asm && ext == ".c" || !asm && (ext == ".s" || ext == ".S")
+	return false
 }
 
-func sourceExt(ext string, asm bool) bool {
-	if asm {
+func sourceExt(ext, kind string) bool {
+	switch kind {
+	case "asm":
 		return ext == ".s" || ext == ".S"
+	case "cxx":
+		return ext == ".cc" || ext == ".cpp" || ext == ".cxx"
+	case "objc":
+		return ext == ".m"
+	case "objcxx":
+		return ext == ".mm"
 	}
 	return ext == ".c"
 }

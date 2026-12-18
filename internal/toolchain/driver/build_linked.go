@@ -62,6 +62,9 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 		return l, false, err
 	}
 	if m.headers.match(l.t) {
+		if err := m.finishSystemSources(l.cflags, l.t, opts); err != nil {
+			return l, false, err
+		}
 		return l, true, nil
 	}
 	r, err := reloadForHeaders(m, l.t)
