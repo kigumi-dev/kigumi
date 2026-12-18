@@ -86,6 +86,7 @@ func (m *Module) finishSystemSources(cflags []string, target buildconfig.Target,
 func (m *Module) systemRuntimeLinkFlags() []string {
 	var inputs []string
 	var search []string
+	loader := ""
 	for _, source := range m.NativeInputs {
 		if source.Toolchain == nil {
 			continue
@@ -100,10 +101,17 @@ func (m *Module) systemRuntimeLinkFlags() []string {
 				search = append(search, dir)
 			}
 		}
+		if source.Toolchain.RuntimeLoader != nil {
+			loader = source.Toolchain.RuntimeLoader.Path
+		}
 	}
 	if len(search) != 0 {
 		// RUNPATH does not cover a shared library's transitive dependencies.
 		inputs = append([]string{"-Xlinker", "--no-as-needed"}, inputs...)
+	}
+	if loader != "" {
+		// Use the compiler-resolved glibc loader so Nix runtime libraries share one glibc.
+		inputs = append(inputs, "-Xlinker", "--dynamic-linker", "-Xlinker", loader)
 	}
 	for _, dir := range search {
 		if !slices.ContainsFunc(m.Links, func(value module.Link) bool { return value.Rpath == dir }) {
