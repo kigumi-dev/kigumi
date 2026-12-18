@@ -1,0 +1,19 @@
+{
+    "formatVersion": 1,
+    "tools": ["go"],
+    "steps": [
+        {
+            "tool": "go",
+            "args": [
+                "build",
+                "-mod=readonly",
+                "-trimpath",
+                "-buildvcs=true",
+                "-p", "1",
+                "-o", "${output}",
+                "."
+            ],
+            "env": { "CGO_ENABLED": "0" }
+        }
+    ]
+}
