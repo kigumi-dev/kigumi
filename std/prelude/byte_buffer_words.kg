@@ -1,0 +1,55 @@
+/// Little-endian word at a byte offset; panics unless all eight bytes fit.
+pub pure fn ByteBuffer.getU64At(self, at: usize) -> u64 {
+    self.readWordAt(at, 8)
+}
+
+/// Writes a little-endian word at a byte offset; panics unless all eight bytes fit.
+pub pure fn ByteBuffer.setU64At(mut self, at: usize, value: u64) {
+    self.writeWordAt(at, 8, value)
+}
+
+/// Little-endian word at a byte offset; panics unless all four bytes fit.
+pub pure fn ByteBuffer.getU32At(self, at: usize) -> u32 {
+    self.readWordAt(at, 4).truncate[u32]()
+}
+
+/// Writes a little-endian word at a byte offset; panics unless all four bytes fit.
+pub pure fn ByteBuffer.setU32At(mut self, at: usize, value: u32) {
+    self.writeWordAt(at, 4, value.toU64())
+}
+
+/// Little-endian word at a byte offset; panics unless both bytes fit.
+pub pure fn ByteBuffer.getU16At(self, at: usize) -> u16 {
+    self.readWordAt(at, 2).truncate[u16]()
+}
+
+/// Writes a little-endian word at a byte offset; panics unless both bytes fit.
+pub pure fn ByteBuffer.setU16At(mut self, at: usize, value: u16) {
+    self.writeWordAt(at, 2, value.toU64())
+}
+
+pure fn ByteBuffer.wordRange(self, at: usize, width: usize) {
+    if at > self.len() || width > self.len() - at {
+        panic("ByteBuffer word out of range")
+    }
+}
+
+pure fn ByteBuffer.readWordAt(self, at: usize, width: usize) -> u64 {
+    self.wordRange(at, width)
+    let mut value: u64 = 0
+    let mut i: usize = 0
+    for i < width {
+        value = value | self.get(at + i).unwrap().toU64().wrappingShiftLeft((i * 8).toU64())
+        i = i + 1
+    }
+    value
+}
+
+pure fn ByteBuffer.writeWordAt(mut self, at: usize, width: usize, value: u64) {
+    self.wordRange(at, width)
+    let mut i: usize = 0
+    for i < width {
+        self.set(at + i, value.wrappingShiftRight((i * 8).toU64()).truncate[u8]())
+        i = i + 1
+    }
+}
