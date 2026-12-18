@@ -51,6 +51,12 @@ error[E249]: `make` with parameters () is already declared
   |
 9 | fn make() -> Int { //~ ERROR `make` with parameters () is already declared
   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: files loaded for package `app/model` are checked together; keep separate programs in separate directories
+note: previous declaration in another loaded file
+ --> app/model/a.kg:5:8
+  |
+5 | pub fn make() -> User {
+  |        ^^^^
 
 error[E121]: `Option` is predeclared and cannot be redeclared
   --> app/model/b.kg:13:1

@@ -16,7 +16,7 @@ func (r *Result) checkOverloadSets() {
 					continue
 				}
 				if r.sameParams(prev, m) {
-					r.errAt(e.File, e.Node, cFnRedeclared, e.Name, r.paramTypesText(m))
+					r.redeclaredFunction(m, prev)
 					e.Flags |= EfPoison
 					break
 				}
@@ -71,4 +71,17 @@ func (r *Result) paramTypesText(id EntityID) string {
 		out += r.TypeString(p)
 	}
 	return out
+}
+
+func (r *Result) redeclaredFunction(id, previous EntityID) {
+	e, prev := r.Entity(id), r.Entity(previous)
+	d, ok := r.diagAt(e.File, e.Node, cFnRedeclared, e.Name, r.paramTypesText(id))
+	if !ok {
+		return
+	}
+	if e.File != prev.File {
+		d = r.noteDecl(d, Binding{Ent: previous}, "previous declaration in another loaded file")
+		d.Help = []string{"files loaded for package `" + r.Packages[e.Pkg].Path + "` are checked together; keep separate programs in separate directories"}
+	}
+	r.emitDiag(e.File, d)
 }

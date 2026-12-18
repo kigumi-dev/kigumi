@@ -109,6 +109,7 @@ func (c *checker) letStmt(n syntax.NodeID) {
 		}
 		c.info.Pats[s.Pattern] = PatInfo{Kind: PatBinding, Type: got, Borrow: borrow}
 		c.noteLetBinding(c.declareLocal(s.Pattern, c.t.View(s.Pattern).Tok().Text(), typ, mut))
+		c.noteIntegerOrigin(n, c.info.Defs[s.Pattern], s, typ)
 		c.noteSliceView(c.info.Defs[s.Pattern], s.Init, borrow)
 		c.setType(s.Pattern, typ)
 		c.inheritScalarCopy(c.info.Defs[s.Pattern], s.Init)

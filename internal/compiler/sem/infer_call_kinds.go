@@ -130,6 +130,8 @@ func (c *checker) callMethodOn(n, callee, base syntax.NodeID, recv, valueType Ty
 			c.errAt(callee, cParamNoMember, valueType, name)
 		} else if pkg := c.hiddenMemberPackage(valueType, name); pkg != "" {
 			c.errAtHelp(callee, hiddenMemberHelp(name, pkg), cMemberNotFound, c.foreignTypeArg(valueType), name)
+		} else if help := c.freeMethodHelp(recv, name, args, typeArgs); help != "" {
+			c.errAtHelp(callee, help, cMemberNotFound, c.foreignTypeArg(valueType), name)
 		} else {
 			c.errMissingMember(callee, c.r.namedEnt(valueType), name, c.memberNames(c.r.namedEnt(valueType), valueMember), c.foreignTypeArg(valueType), name)
 		}

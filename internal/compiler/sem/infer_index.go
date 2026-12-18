@@ -135,7 +135,7 @@ func (c *checker) indexType(n, idx syntax.NodeID, recv, index TypeID) TypeID {
 		c.errAt(n, cNotIndexable, recv)
 		return TyPoison
 	}
-	c.errAtHelp(idx, usizeHelp(TyUsize, index), cIndexType, index)
+	c.errIntegerOrigin(idx, idx, usizeHelp(TyUsize, index), cIndexType, index)
 	return TyPoison
 }
 

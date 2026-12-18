@@ -60,7 +60,7 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 		for _, m := range exact {
 			c.r.noteMemberImport(c.f, m)
 		}
-		c.errAt(n, cOverloadAmbiguous, os.Name, c.sigList(exact))
+		c.errOverloadAmbiguous(n, os.Name, exact, len(args))
 	}
 	for _, a := range args {
 		if _, ok := c.literalTree(a); ok {

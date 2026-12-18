@@ -34,7 +34,7 @@ var (
 	cNotCallable         = defineCode("E500", "not-callable", "`{type}` is not callable")
 	cCallArity           = defineCode("E501", "call-arity", "`{name}` expects {n} argument{s}, {m} given")
 	cOverloadNoMatch     = defineCode("E502", "overload-no-match", "no overload of `{name}` takes ({types}); candidates: {list}")
-	cOverloadAmbiguous   = defineCode("E503", "overload-ambiguous", "call to `{name}` is ambiguous: {list}; annotate the arguments")
+	cOverloadAmbiguous   = defineCode("E503", "overload-ambiguous", "call to `{name}` is ambiguous: {list}; select one of the candidate declarations")
 	cOverloadLambdaAnnot = defineCode("E504", "overload-lambda-annotate", "annotate the lambda parameters: `{name}` is overloaded")
 	cVariadicMixed       = defineCode("E505", "variadic-spread-position", "a spread must be the last argument of a variadic call, after its fixed arguments")
 	cSpreadNonVariadic   = defineCode("E506", "spread-non-variadic", "`{name}` is not variadic")

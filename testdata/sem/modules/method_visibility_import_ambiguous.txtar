@@ -63,12 +63,32 @@ error[E503]: call to `show` is ambiguous: `fn() -> String`, `fn() -> String`
   |
 7 |     _ = x.show() //~ ERROR call to `show` is ambiguous
   |         ^^^^^^^
-  = help: annotate the arguments
+  = help: keep only the intended provider import, or give the conflicting declarations distinct names
+note: candidate from `std/pa`: `fn() -> String`
+ --> std/pa/pa.kg:9:12
+  |
+9 | pub fn Box.show(self) -> String { "a" }
+  |            ^^^^
+note: candidate from `std/pb`: `fn() -> String`
+ --> std/pb/pb.kg:9:12
+  |
+9 | pub fn Box.show(self) -> String { "b" }
+  |            ^^^^
 
 error[E503]: call to `show` is ambiguous: `fn() -> String`, `fn() -> String`
  --> main/only_call.kg:6:9
   |
 6 |     _ = c.mk().show() //~ ERROR call to `show` is ambiguous
   |         ^^^^^^^^^^^^
-  = help: annotate the arguments
+  = help: keep only the intended provider import, or give the conflicting declarations distinct names
+note: candidate from `std/pa`: `fn() -> String`
+ --> std/pa/pa.kg:9:12
+  |
+9 | pub fn Box.show(self) -> String { "a" }
+  |            ^^^^
+note: candidate from `std/pb`: `fn() -> String`
+ --> std/pb/pb.kg:9:12
+  |
+9 | pub fn Box.show(self) -> String { "b" }
+  |            ^^^^
 

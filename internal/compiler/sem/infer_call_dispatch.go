@@ -79,6 +79,7 @@ func (c *checker) synthCallWith(n, callee syntax.NodeID, args []syntax.NodeID, w
 		return TyPoison
 	case headNone:
 		c.synthArgs(args)
+		c.freeAssociatedHelp(callee, args)
 		return TyPoison
 	}
 	if c.t.Kind(callee) == syntax.MemberExpr {

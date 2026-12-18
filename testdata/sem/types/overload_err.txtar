@@ -46,7 +46,17 @@ error[E503]: call to `h` is ambiguous: `fn(T, Int) -> Void`, `fn(Int, T) -> Void
    |
 25 |     h(1, 2) //~ ERROR call to `h` is ambiguous: `fn(T, Int) -> Void`, `fn(Int, T) -> Void`
    |     ^^^^^^
-   = help: annotate the arguments
+   = help: annotate the arguments to select an overload, or give the conflicting declarations distinct names
+note: candidate from `lib`: `fn(T, Int) -> Void`
+  --> lib/ov.kg:9:4
+   |
+ 9 | fn h[T](x: T, y: Int) {}
+   |    ^
+note: candidate from `lib`: `fn(Int, T) -> Void`
+  --> lib/ov.kg:11:4
+   |
+11 | fn h[T](x: Int, y: T) {}
+   |    ^
 
 error[E502]: no overload of `g` takes (Bool)
   --> lib/ov.kg:27:5

@@ -111,7 +111,7 @@ func (c *checker) operandMismatch(n, rhs syntax.NodeID, op string, l, r TypeID) 
 	case c.isMethodValue(rhs):
 		c.mismatch(rhs, l, r)
 	case tt.IsNumeric(l) && tt.IsNumeric(r) && l != r:
-		c.errAtHelp(n, mixedUsizeHelp(l, r), cNumericMixed, l, r)
+		c.errMixedIntegers(n, rhs, l, r)
 	case l != r && (tt.IsNumeric(l) || l == TyBool || l == TyString || l == TyChar || l == TyBytes):
 		c.mismatch(rhs, l, r)
 	default:
