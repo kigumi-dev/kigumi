@@ -7,6 +7,7 @@ import { loadBuildRecipe, resolveBuildStep } from "./build_recipe";
 import { checkUrl } from "./net";
 import { findOnPath } from "./pathenv";
 import { sourceEnvironment } from "./source_environment";
+import { limitSourceOutput, SourceOutputTail } from "./source_output";
 import { runSourceCommand, type SourceRunner } from "./source_process";
 
 export interface SourceBuildOptions {
@@ -115,9 +116,23 @@ export function createSourceBuilder(deps: SourceDependencies = {}) {
         }
         await fsp.mkdir(path.dirname(output), { recursive: true });
         const log = fs.openSync(path.join(work, "build.log"), "wx");
+        const logTail = new SourceOutputTail();
+        const streamOutput = limitSourceOutput(opts.onOutput);
         const onOutput = (text: string) => {
-            fs.writeSync(log, text);
-            opts.onOutput?.(text);
+            logTail.append(text);
+            const bytes = Buffer.from(logTail.text);
+            let written = 0;
+            while (written < bytes.length) {
+                written += fs.writeSync(
+                    log,
+                    bytes,
+                    written,
+                    bytes.length - written,
+                    written,
+                );
+            }
+            fs.ftruncateSync(log, bytes.length);
+            streamOutput(text);
         };
         const run = deps.run ?? runSourceCommand;
         const command = async (

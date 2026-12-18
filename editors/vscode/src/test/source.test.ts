@@ -6,6 +6,7 @@ import * as path from "node:path";
 import test, { type TestContext } from "node:test";
 import { type BuildRecipe, recipeName } from "../toolchain/build_recipe";
 import { findOnPath } from "../toolchain/pathenv";
+import { sourceOutputLimit } from "../toolchain/source_output";
 import {
     createSourceBuilder,
     type SourceBuildOptions,
@@ -264,6 +265,50 @@ test("failed source builds preserve compiler output", async (t) => {
         await fs.readFile(path.join(fixture.opts.workDir, "build.log"), "utf8"),
         /compiler failure details/,
     );
+});
+
+test("source builds bound logs and streamed output across recipe steps", async (t) => {
+    const fixture = await gitFixture(t, program, {
+        formatVersion: 1,
+        tools: ["node"],
+        steps: [
+            {
+                tool: "node",
+                args: ["-e", 'process.stdout.write("a".repeat(40000))'],
+            },
+            {
+                tool: "node",
+                args: ["-e", 'process.stderr.write("🙂".repeat(20000) + "終端 failure"); process.exitCode = 1'],
+            },
+        ],
+    });
+    if (!fixture) return;
+    let streamed = "";
+    const build = createSourceBuilder({
+        run: fixture.run,
+        findOnPath: (name, env) =>
+            name === "node"
+                ? Promise.resolve(process.execPath)
+                : findOnPath(name, env),
+    });
+    await assert.rejects(
+        build({
+            ...fixture.opts,
+            onOutput: (text) => {
+                streamed += text;
+                assert.ok(Buffer.byteLength(streamed) <= sourceOutputLimit);
+                assert.ok(!text.includes("�"));
+            },
+        }),
+        /終端 failure$/,
+    );
+    assert.equal(streamed.split("[build output truncated]").length, 2);
+    const bytes = await fs.readFile(path.join(fixture.opts.workDir, "build.log"));
+    assert.ok(bytes.length <= sourceOutputLimit);
+    const log = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    assert.ok(log.endsWith("終端 failure"));
+    assert.ok(!log.includes("a".repeat(100)));
+    await assert.rejects(fs.stat(fixture.opts.destination), { code: "ENOENT" });
 });
 
 test("source build cancellation leaves staging cleanup to its caller", async (t) => {
