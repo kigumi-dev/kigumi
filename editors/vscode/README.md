@@ -17,7 +17,10 @@ Problems view and the explorer.
 ## Setup
 
 The extension finds or installs the `kigumi` compiler itself (see
-Toolchain below). To use your own build instead, run `go install .` in the
+Toolchain below). Development builds need Git and the tools named by that
+commit's build recipe on `PATH` (currently Go). In Remote SSH, WSL or a
+container, install them in that environment. The extension does not install
+or update Go or Git. To use your own build instead, run `go install .` in the
 repository root and set `kigumi.serverPath` to the executable, or put it on
 `PATH`.
 
@@ -40,20 +43,47 @@ commit date). The extension picks the compiler in this order:
 
 1. `kigumi.serverPath`, when set. A path that does not exist is an error; it
    never falls back.
-2. `kigumi.toolchain.mode = path`: `kigumi` from `PATH`, never downloaded.
+2. `kigumi.toolchain.mode = path`: `kigumi` from `PATH`, without fetching
+   or building a compiler.
 3. `kigumi.toolchain.mode = managed`: a build installed by the extension.
 4. `kigumi.toolchain.mode = auto` (default): `kigumi` on `PATH` if
    `kigumi version --json` satisfies the pin (`kigumi.toolchain.version`)
    and the `kigumi:` version in the workspace `mod.kg`; otherwise a build
    installed by the extension; otherwise an offer to install one.
 
+Managed development builds are fetched from the HTTPS Git repository and
+built at the exact commit listed in the index. Each commit's root
+`.kigumi-toolchain-build.json` supplies the build steps; the extension does
+not hard-code the compiler's Go build command. The recipe declares its tools,
+argument arrays and environment variables, and runs each step without a shell.
+An unsupported recipe version asks you to update the extension. A commit
+without a recipe needs a published binary or a manual build through `PATH`
+or `kigumi.serverPath`.
+See [build recipes](BUILD_RECIPES.md) for the format and compatibility rules.
+
+Before building, the extension checks that Git and the recipe's tools exist
+on `PATH`; it does not compare their versions. Missing tools produce installation
+guidance. Go runs with `GOTOOLCHAIN=local`, so it cannot download a newer Go
+toolchain automatically. Build dependencies may still be downloaded. If the
+installed tools are too old or the build fails, the error is shown and the
+previous compiler stays selected.
+
+Official releases use the existing HTTPS binary downloads. The extension
+checks each manifest's SHA-256 and the archive's SHA-256 and unpacks it in a
+staging directory. Both source-built and downloaded binaries must report the
+index's full commit hash, commit time and compatibility version with no
+uncommitted changes before activation. Index format 2 supports source entries;
+existing format 1 binary indexes remain supported.
+
 A binary under `/nix/store` is shown as external and is never replaced or
-updated. Managed builds live in the extension's global storage, at most five
-are kept (the current, the previous and the pinned ones are never removed),
-and each install is verified against the SHA-256 in the build manifest and
-unpacked in a staging directory before it is moved into place. Before activation,
-the binary must report the full commit hash, commit time and compatibility
-version from the manifest, with no uncommitted changes.
+updated. Managed binaries, source checkouts, temporary files and build caches
+live in the extension's global storage on the machine running the extension
+host. With Remote SSH, WSL or a container, that is the remote environment.
+Checkouts and temporary build files are removed after success or failure.
+At most five installed binaries are kept; the current, previous and pinned
+ones are protected. The shared Go caches live under `toolchains/.build-cache`
+and are separate from this binary retention limit; cache size limits and a
+cache removal command are not provided yet.
 
 An older binary without `version --json` is accepted only when no build is
 pinned and `mod.kg` declares no `kigumi:` version. A `kigumi` on `PATH` that
@@ -77,8 +107,8 @@ Builds and the index are not signed yet, so enable it only once signature
 verification ships: until then whoever controls the index host can run code
 on your machine, and the extension warns when it is set.
 
-The index, manifests and archives must be served over https (redirects
-included). Requests use `http.proxy` and `http.proxyStrictSSL` (or
+The index, binary manifests and archives must be served over https (redirects
+included). These requests use `http.proxy` and `http.proxyStrictSSL` (or
 `HTTPS_PROXY` / `ALL_PROXY`) through a built-in CONNECT client, because the
 global `fetch` of the extension host does not guarantee proxy support. A
 proxy URL without a scheme is taken as `http://`, `NO_PROXY` is honoured
@@ -92,7 +122,12 @@ to 1 MB. The archive is limited to the size declared in the manifest (at most
 512 MB) and may expand to at most 1.25 times the declared unpacked size of the
 binary plus 1 MB; only `kigumi`, `LICENSE` and `README` entries are accepted.
 Every manifest must carry a SHA-256 and the unpacked size, and the index must
-carry the SHA-256 of each manifest.
+carry the SHA-256 of each binary manifest. Source entries instead name an HTTPS
+Git repository. Git fetches and recipe steps use inherited proxy environment
+variables rather than the extension's CONNECT client or VS Code's proxy
+settings. Git's system and global configuration files are not used for these
+fetches. Go dependency downloads may contact module proxies and checksum
+databases.
 
 ### Settings
 
@@ -100,7 +135,7 @@ carry the SHA-256 of each manifest.
 |---|---|---|
 | `kigumi.serverPath` | empty | Explicit executable; wins over everything. |
 | `kigumi.toolchain.mode` | `auto` | `auto`, `managed` or `path`. |
-| `kigumi.toolchain.channel` | `builds` | `builds` follows every published build, `releases` only tagged ones. |
+| `kigumi.toolchain.channel` | `builds` | `builds` includes development commits built locally; `releases` selects tagged binary releases. |
 | `kigumi.toolchain.autoUpdate` | `prompt` | `prompt`, `auto` or `off`. `auto` should wait for signed builds. Ignored while a build is pinned. |
 | `kigumi.toolchain.version` | `latest` | `latest` or a commit hash (4 or more digits). A pinned build is never updated. |
 | `kigumi.toolchain.indexUrl` | empty | Build index URL; empty means the official index. |
@@ -112,7 +147,7 @@ carry the SHA-256 of each manifest.
 - `Kigumi: Install Toolchain` installs the newest build and switches to it.
 - `Kigumi: Update Toolchain` checks for a newer build now.
 - `Kigumi: Select Toolchain Version` picks `latest` or a specific build
-  (downloading it if needed) and records it in `kigumi.toolchain.version`.
+  (fetching or building it if needed) and records it in `kigumi.toolchain.version`.
 - `Kigumi: Uninstall Toolchain Version` removes an installed build.
 - `Kigumi: Clear Toolchain Skip List` and `Kigumi: Reset Toolchain Index State`
   forget skipped builds and the last seen index head.

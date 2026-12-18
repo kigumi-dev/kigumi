@@ -84,7 +84,7 @@
                     "enumDescriptions": [
                         "Use a matching `kigumi` on PATH, otherwise a toolchain installed by the extension.",
                         "Always use a toolchain installed by the extension.",
-                        "Use `kigumi` from PATH only; never download."
+                        "Use `kigumi` from PATH only; never download or build a compiler."
                     ],
                     "description": "Where the extension gets the kigumi compiler from."
                 },
@@ -97,8 +97,8 @@
                     "default": "builds",
                     "scope": "machine-overridable",
                     "enumDescriptions": [
-                        "Every published build.",
-                        "Only builds that carry a release tag."
+                        "Build development versions locally using Git and the tools required by each commit.",
+                        "Download prebuilt compilers that carry a release tag."
                     ],
                     "description": "Which published builds the extension follows."
                 },
@@ -128,7 +128,7 @@
                     "type": "string",
                     "default": "",
                     "scope": "machine",
-                    "markdownDescription": "URL of the build index (`index.json`). Empty means the official index. Ignored in an untrusted workspace."
+                    "markdownDescription": "URL of the build index (`index.json`). Development entries contain Git sources and release entries contain binary manifests. Empty means the official index. Ignored in an untrusted workspace."
                 },
                 "kigumi.trace.server": {
                     "type": "string",

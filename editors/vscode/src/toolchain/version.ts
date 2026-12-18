@@ -32,7 +32,7 @@ export function verifyBuildVersion(
         (build.compat !== undefined && probe.info.compat !== build.compat)
     ) {
         throw new Error(
-            `the downloaded binary does not report the clean build ${display(build)}`,
+            `the binary does not report the clean build ${display(build)}`,
         );
     }
 }

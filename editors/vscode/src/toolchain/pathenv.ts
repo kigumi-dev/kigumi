@@ -6,7 +6,8 @@ export async function findOnPath(
     pathEnv: string | undefined = process.env.PATH,
     windows: boolean = process.platform === "win32",
 ): Promise<string | undefined> {
-    const exts = windows ? [".exe"] : [""];
+    const exts =
+        windows && !name.toLowerCase().endsWith(".exe") ? [".exe"] : [""];
     for (const dir of (pathEnv ?? "").split(path.delimiter)) {
         if (dir === "") {
             continue;

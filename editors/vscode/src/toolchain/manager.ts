@@ -8,10 +8,10 @@ import {
     type IndexBuild,
     type IndexCache,
     loadIndex,
-    loadManifest,
     pickLatest,
     pickPin,
 } from "./index";
+import { installManagedBuild } from "./install_managed";
 import { parseModCompat } from "./modkg";
 import { type Get, makeGet, type NetOptions } from "./net";
 import { findOnPath } from "./pathenv";
@@ -36,7 +36,7 @@ import {
     headInFuture,
     removeSkip,
 } from "./update";
-import { probeVersion, verifyBuildVersion } from "./version";
+import { probeVersion } from "./version";
 import { checkHead } from "./yank";
 
 const keys = {
@@ -459,64 +459,18 @@ export class ToolchainManager implements vscode.Disposable {
     async installBuild(build: IndexBuild): Promise<InstalledBuild> {
         this.lifetime.signal.throwIfAborted();
         const { store, platform } = this;
-        if (!store || !platform) {
-            throw new Error("this platform has no published toolchain");
-        }
-        return vscode.window.withProgress(
-            {
-                location: vscode.ProgressLocation.Notification,
-                title: `Installing Kigumi ${display(build)}`,
-                cancellable: true,
-            },
-            async (progress, token) => {
-                const abort = new AbortController();
-                const cancellation = token.onCancellationRequested(() =>
-                    abort.abort(),
-                );
-                const onDispose = () => abort.abort();
-                this.lifetime.signal.addEventListener("abort", onDispose, {
-                    once: true,
-                });
-                const signal = abort.signal;
-                if (token.isCancellationRequested || this.disposed) {
-                    abort.abort();
-                }
-                const get = this.get();
-                try {
-                    const manifest = await loadManifest(build, get, signal);
-                    let reported = 0;
-                    const done = await store.install({
-                        build,
-                        manifest,
-                        platform,
-                        get,
-                        signal,
-                        onProgress: (got, total) => {
-                            const pct = total > 0 ? (got / total) * 100 : 0;
-                            progress.report({ increment: pct - reported });
-                            reported = pct;
-                        },
-                        verify: async (bin) => {
-                            signal.throwIfAborted();
-                            verifyBuildVersion(await probeVersion(bin), {
-                                ...build,
-                                compat: manifest.compat ?? build.compat,
-                            });
-                            signal.throwIfAborted();
-                        },
-                    });
-                    signal.throwIfAborted();
-                    await this.prune(done.id);
-                    return done;
-                } finally {
-                    cancellation.dispose();
-                    this.lifetime.signal.removeEventListener(
-                        "abort",
-                        onDispose,
-                    );
-                }
-            },
-        );
+        if (!store || !platform)
+            throw new Error("this platform is not supported");
+        const done = await installManagedBuild(build, {
+            store,
+            platform,
+            get: this.get(),
+            signal: this.lifetime.signal,
+            output: this.output,
+        });
+        this.lifetime.signal.throwIfAborted();
+        await this.prune(done.id);
+        return done;
     }
 
     private async prune(installed: string): Promise<void> {
@@ -880,7 +834,11 @@ export class ToolchainManager implements vscode.Disposable {
             if (!seen.has(b.commit)) {
                 items.push({
                     label: display(b),
-                    description: b.tag ? `download (${b.tag})` : "download",
+                    description: b.source
+                        ? "build locally"
+                        : b.tag
+                          ? `download (${b.tag})`
+                          : "download",
                     pin: b.commit,
                     build: b,
                 });

@@ -1,8 +1,6 @@
-import { createHash, randomBytes } from "node:crypto";
-import * as fs from "node:fs";
+import { randomBytes } from "node:crypto";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
-import { pipeline } from "node:stream/promises";
 import {
     type BuildId,
     display,
@@ -11,15 +9,12 @@ import {
     validCommit,
     validCommitTime,
 } from "./buildid";
-import {
-    assetUrl,
-    type IndexBuild,
-    type Manifest,
-    maxArchiveBytes,
-} from "./index";
-import { archiveDeadlineMs, type Get } from "./net";
-import { assetName, binaryName, type Platform } from "./platform";
-import { extractTarGz } from "./tar";
+import { prepareArchive } from "./archive_install";
+import { type IndexBuild, type Manifest } from "./index";
+import { type Get } from "./net";
+import { binaryName, type Platform } from "./platform";
+import { buildSource } from "./source";
+import { publishPackage } from "./store_publish";
 
 export const maxInstalled = 5;
 
@@ -31,7 +26,7 @@ export interface StoredManifest extends BuildId {
     sha256: string;
     installedAt: string;
     lastUsedAt: string;
-    obtained: "release";
+    obtained: "release" | "source";
 }
 
 export interface InstalledBuild extends BuildId {
@@ -54,12 +49,29 @@ export interface InstallOptions {
     now?: () => Date;
 }
 
+interface PackageOptions {
+    build: IndexBuild;
+    verify?: (bin: string) => Promise<void>;
+    signal?: AbortSignal;
+    now?: () => Date;
+}
+
+export interface PreparedPackage {
+    compat?: string;
+    url: string;
+    sha256: string;
+    obtained: "release" | "source";
+}
+
+export interface SourceInstallOptions extends PackageOptions {
+    verify: (bin: string) => Promise<void>;
+    onProgress?: (message: string) => void;
+    onOutput?: (text: string) => void;
+}
+
 const stagingPrefix = ".staging-";
 const lockPrefix = ".lock-";
 export const lockStaleMs = 10 * 60 * 1000;
-
-const allowedEntry =
-    /^([^/]+\/)?(kigumi(\.exe)?|LICENSE(\.txt|\.md)?|README(\.md|\.txt)?)$/;
 
 function sleep(ms: number): Promise<void> {
     return new Promise((r) => setTimeout(r, ms));
@@ -86,6 +98,7 @@ export class Store {
     constructor(
         readonly root: string,
         private readonly platform: Platform,
+        private readonly compileSource: typeof buildSource = buildSource,
     ) {}
 
     // Resolves id under the root; throws for anything but a build directory
@@ -173,108 +186,105 @@ export class Store {
     }
 
     async install(opts: InstallOptions): Promise<InstalledBuild> {
+        return this.installPackage(opts, (staging, pkg) =>
+            prepareArchive(opts, staging, pkg),
+        );
+    }
+
+    async installSource(opts: SourceInstallOptions): Promise<InstalledBuild> {
+        const repository = opts.build.source?.repository;
+        if (!repository)
+            throw new Error("source build is missing its repository");
+        return this.installPackage(opts, async (staging, pkg) => {
+            const release = await this.lock(
+                "source-build",
+                15 * 60_000,
+                opts.signal,
+            );
+            try {
+                const result = await this.compileSource({
+                    build: opts.build,
+                    repository,
+                    workDir: path.join(staging, "work"),
+                    cacheRoot: path.join(this.root, ".build-cache"),
+                    destination: path.join(pkg, binaryName(this.platform)),
+                    signal: opts.signal,
+                    onProgress: opts.onProgress,
+                    onOutput: opts.onOutput,
+                });
+                return {
+                    ...result,
+                    url: repository,
+                    compat: opts.build.compat,
+                    obtained: "source",
+                };
+            } finally {
+                await release();
+            }
+        });
+    }
+
+    private async installPackage(
+        opts: PackageOptions,
+        prepare: (staging: string, pkg: string) => Promise<PreparedPackage>,
+    ): Promise<InstalledBuild> {
+        opts.signal?.throwIfAborted();
         const id = buildDirName(opts.build);
         const finalDir = this.child(id);
         await this.ensureRoot();
-        const release = await this.lock(id);
+        const release = await this.lock(id, 15 * 60_000, opts.signal);
+        let staging: string | undefined;
         try {
-            return await this.installLocked(opts, id, finalDir);
-        } finally {
-            await release();
-        }
-    }
-
-    private async installLocked(
-        opts: InstallOptions,
-        id: string,
-        finalDir: string,
-    ): Promise<InstalledBuild> {
-        const { build, manifest, platform, get } = opts;
-        const now = opts.now ?? (() => new Date());
-        if (await exists(finalDir)) {
             const have = (await this.list()).find((b) => b.id === id);
             if (have) {
+                if (have.commit !== opts.build.commit)
+                    throw new Error(
+                        `build directory ${id} belongs to a different commit`,
+                    );
                 try {
                     await opts.verify?.(have.bin);
+                    opts.signal?.throwIfAborted();
                     return have;
-                } catch {}
+                } catch {
+                    opts.signal?.throwIfAborted();
+                }
             }
-            await this.removeChild(id);
-        }
-        const name = assetName(build, platform);
-        const asset = manifest.assets.find((a) => a.name === name);
-        if (!asset) {
-            throw new Error(
-                `build ${id} has no ${platform.os}/${platform.arch} asset`,
+            staging = path.join(
+                this.root,
+                `${stagingPrefix}${id}-${randomBytes(4).toString("hex")}-${process.pid}`,
             );
-        }
-        const url = assetUrl(build, asset);
-        const staging = path.join(
-            this.root,
-            `${stagingPrefix}${id}-${randomBytes(4).toString("hex")}-${process.pid}`,
-        );
-        await fsp.mkdir(staging);
-        try {
-            const archive = path.join(staging, "archive.tar.gz");
-            await download(url, archive, asset, get, opts);
-            const unpacked = path.join(staging, "unpacked");
-            const binName = binaryName(platform);
-            const { files } = await extractTarGz(archive, unpacked, {
-                maxTotal: Math.floor(asset.unpackedSize * 1.25) + (1 << 20),
-                allow: (n, isDir) =>
-                    isDir ? !n.includes("/") : allowedEntry.test(n),
-            });
-            const rel = files.find(
-                (f) =>
-                    path.posix.basename(f) === binName &&
-                    f.split("/").length <= 2,
-            );
-            if (!rel) {
-                throw new Error(`${name} does not contain ${binName}`);
-            }
             const pkg = path.join(staging, "pkg");
-            await fsp.mkdir(pkg);
-            const bin = path.join(pkg, binName);
-            await fsp.rename(path.join(unpacked, ...rel.split("/")), bin);
-            await fsp.chmod(bin, 0o755);
-            const stamp = now().toISOString();
+            await fsp.mkdir(pkg, { recursive: true });
+            const prepared = await prepare(staging, pkg);
+            opts.signal?.throwIfAborted();
+            await opts.verify?.(path.join(pkg, binaryName(this.platform)));
+            opts.signal?.throwIfAborted();
+            const stamp = (opts.now?.() ?? new Date()).toISOString();
             const stored: StoredManifest = {
-                commit: build.commit,
-                commitTime: build.commitTime,
-                compat: manifest.compat ?? build.compat,
-                os: platform.os,
-                arch: platform.arch,
-                url,
-                sha256: asset.sha256,
+                commit: opts.build.commit,
+                commitTime: opts.build.commitTime,
+                ...prepared,
+                os: this.platform.os,
+                arch: this.platform.arch,
                 installedAt: stamp,
                 lastUsedAt: stamp,
-                obtained: "release",
             };
             await fsp.writeFile(
                 path.join(pkg, "manifest.json"),
                 `${JSON.stringify(stored, null, 2)}\n`,
             );
-            await opts.verify?.(bin);
-            try {
-                await fsp.rename(pkg, finalDir);
-            } catch (err) {
-                const code = (err as NodeJS.ErrnoException).code;
-                if (
-                    code !== "ENOTEMPTY" &&
-                    code !== "EEXIST" &&
-                    code !== "EPERM"
-                ) {
-                    throw err;
-                }
-            }
+            await publishPackage(pkg, finalDir);
+            const done = (await this.list()).find((b) => b.id === id);
+            if (!done) throw new Error(`installed ${id} but it is not listed`);
+            return done;
         } finally {
-            await fsp.rm(staging, { recursive: true, force: true });
+            try {
+                if (staging)
+                    await fsp.rm(staging, { recursive: true, force: true });
+            } finally {
+                await release();
+            }
         }
-        const done = (await this.list()).find((b) => b.id === id);
-        if (!done) {
-            throw new Error(`installed ${id} but it is not listed`);
-        }
-        return done;
     }
 
     // O_EXCL lock file per build holding the owner's pid. A lock whose owner
@@ -282,10 +292,12 @@ export class Store {
     private async lock(
         id: string,
         waitMs = 120_000,
+        signal?: AbortSignal,
     ): Promise<() => Promise<void>> {
         const file = path.join(this.root, `${lockPrefix}${id}`);
         const deadline = Date.now() + waitMs;
         for (;;) {
+            signal?.throwIfAborted();
             try {
                 await fsp.writeFile(file, String(process.pid), { flag: "wx" });
                 const beat = setInterval(() => {
@@ -411,58 +423,5 @@ async function exists(p: string): Promise<boolean> {
         return true;
     } catch {
         return false;
-    }
-}
-
-async function download(
-    url: string,
-    dest: string,
-    asset: { sha256: string; size: number },
-    get: Get,
-    opts: InstallOptions,
-): Promise<void> {
-    if (asset.size > maxArchiveBytes) {
-        throw new Error(`${url}: archive is too large`);
-    }
-    const res = await get(url, {
-        signal: opts.signal,
-        deadlineMs: archiveDeadlineMs,
-    });
-    if (res.status !== 200) {
-        res.body.destroy();
-        throw new Error(`could not download ${url}: HTTP ${res.status}`);
-    }
-    const hash = createHash("sha256");
-    let received = 0;
-    const out = fs.createWriteStream(dest);
-    try {
-        await pipeline(
-            res.body,
-            async function* (src: AsyncIterable<Buffer>) {
-                for await (const chunk of src) {
-                    received += chunk.length;
-                    if (received > asset.size) {
-                        throw new Error(
-                            `${url}: body is larger than the expected ${asset.size} bytes`,
-                        );
-                    }
-                    hash.update(chunk);
-                    opts.onProgress?.(received, asset.size);
-                    yield chunk;
-                }
-            },
-            out,
-        );
-    } finally {
-        res.body.destroy();
-    }
-    if (received !== asset.size) {
-        throw new Error(
-            `${url}: expected ${asset.size} bytes, got ${received}`,
-        );
-    }
-    const got = hash.digest("hex");
-    if (got !== asset.sha256.toLowerCase()) {
-        throw new Error(`${url}: sha256 mismatch (got ${got})`);
     }
 }

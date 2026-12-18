@@ -16,7 +16,6 @@ export const defaultIndexUrl =
 
 export const maxIndexBytes = 1 << 20;
 export const maxArchiveBytes = 512 << 20;
-const indexFormat = 1;
 const manifestFormat = 2;
 
 export type Channel = "builds" | "releases";
@@ -24,8 +23,9 @@ export type Channel = "builds" | "releases";
 export interface IndexBuild extends BuildId {
     compat?: string;
     tag?: string;
-    manifestUrl: string;
-    manifestSha256: string;
+    source?: { repository: string };
+    manifestUrl?: string;
+    manifestSha256?: string;
     // Entries are "<os>_<arch>"; undefined means the index does not say.
     platforms?: string[];
 }
@@ -122,7 +122,7 @@ function normPlatform(v: unknown): string | undefined {
 
 export function parseIndex(text: string): Index {
     const root = parseJson(text, "index");
-    if (root.formatVersion !== indexFormat) {
+    if (root.formatVersion !== 1 && root.formatVersion !== 2) {
         throw new Error(
             `index: unsupported formatVersion ${JSON.stringify(root.formatVersion)}`,
         );
@@ -138,16 +138,60 @@ export function parseIndex(text: string): Index {
                   .map(normPlatform)
                   .filter((p): p is string => p !== undefined)
             : undefined;
-        return {
+        const identity = {
             commit: commitOf(o, what),
             commitTime: timeOf(o, what),
             compat: optStr(o, "compat"),
             tag: optStr(o, "tag"),
+        };
+        if (o.source !== undefined) {
+            if (root.formatVersion !== 2) {
+                throw new Error(
+                    `${what}: source builds require index formatVersion 2`,
+                );
+            }
+            if (
+                o.manifestUrl !== undefined ||
+                o.manifestSha256 !== undefined ||
+                o.platforms !== undefined ||
+                o.tag !== undefined
+            ) {
+                throw new Error(
+                    `${what}: source and binary release metadata cannot be mixed`,
+                );
+            }
+            const source = obj(o.source, `${what}.source`);
+            const compat = str(o, "compat", what);
+            if (!/^[0-9]+\.[0-9]+$/.test(compat)) {
+                throw new Error(`${what}: source compat must be major.minor`);
+            }
+            const repository = checkUrl(str(source, "repository", what));
+            if (
+                repository.username ||
+                repository.password ||
+                repository.hash ||
+                repository.search
+            ) {
+                throw new Error(
+                    `${what}: repository URL must not contain credentials, a query or a fragment`,
+                );
+            }
+            return {
+                ...identity,
+                compat,
+                source: { repository: repository.toString() },
+            };
+        }
+        return {
+            ...identity,
             manifestUrl: checkUrl(str(o, "manifestUrl", what), true).toString(),
             manifestSha256: sha256Of(o, "manifestSha256", what),
             platforms,
         };
     });
+    if (new Set(builds.map((b) => b.commit)).size !== builds.length) {
+        throw new Error("index: duplicate commit");
+    }
     return { builds: newestFirst(builds) };
 }
 
@@ -333,6 +377,9 @@ export async function loadManifest(
     get: Get,
     signal?: AbortSignal,
 ): Promise<Manifest> {
+    if (build.source || !build.manifestUrl || !build.manifestSha256) {
+        throw new Error("source builds do not have a binary release manifest");
+    }
     const res = await get(build.manifestUrl, { signal });
     if (res.status !== 200) {
         res.body.destroy();
@@ -355,5 +402,8 @@ export async function loadManifest(
 }
 
 export function assetUrl(build: IndexBuild, asset: ManifestAsset): string {
+    if (!build.manifestUrl) {
+        throw new Error("binary release is missing its manifest URL");
+    }
     return asset.url ?? new URL(asset.name, build.manifestUrl).toString();
 }
