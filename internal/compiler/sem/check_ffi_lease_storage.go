@@ -11,6 +11,15 @@ func (w *leaseWalk) captureDefs(n syntax.NodeID) {
 	}
 }
 
+func (w *leaseWalk) captureSharedDefs(n syntax.NodeID) {
+	if ent := w.c.info.Defs[n]; ent != 0 && w.sharedStorage(w.c.r.Entities[ent].Type, map[TypeID]bool{}) {
+		w.captured[ent] = true
+	}
+	for child := range w.c.t.View(n).Children() {
+		w.captureSharedDefs(child.ID())
+	}
+}
+
 func (w *leaseWalk) captureCallback(n syntax.NodeID) {
 	t := w.c.info.Types[n]
 	if w.c.r.Types.Kind(t) != KClosure {
@@ -51,6 +60,13 @@ func (w *leaseWalk) sharedStorage(t TypeID, seen map[TypeID]bool) bool {
 	if r.isTaskEscapeContainer(n.Ent) {
 		return true
 	}
+	if _, elems, ok := r.containerShape(t); ok {
+		for _, elem := range elems {
+			if w.sharedStorage(elem, seen) {
+				return true
+			}
+		}
+	}
 	d := r.typeDecl(n.Ent)
 	subst := instSubst(d.Params, n.Args)
 	if d.Form == FormDefined {
@@ -59,6 +75,13 @@ func (w *leaseWalk) sharedStorage(t TypeID, seen map[TypeID]bool) bool {
 	for _, f := range d.Fields {
 		if w.sharedStorage(r.Types.Subst(r.field(f).Type, subst), seen) {
 			return true
+		}
+	}
+	for _, v := range d.Variants {
+		for _, payload := range r.variant(v).Payload {
+			if w.sharedStorage(r.Types.Subst(payload, subst), seen) {
+				return true
+			}
 		}
 	}
 	return false

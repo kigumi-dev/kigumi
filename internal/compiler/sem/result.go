@@ -173,22 +173,26 @@ type Result struct {
 	identPaths              map[*syntax.Tree]map[syntax.NodeID]syntax.NodeID
 	pendingWitnessCallbacks []pendingWitnessCallback
 	// lifetimeEscapeSeen dedupes an escaping (carrier, arg) pair.
-	lifetimeEscapeSeen map[lifetimeEscapeKey]bool
-	borrowArgs         borrowArgState
-	holders            holderState
-	taskEscapeSeen     map[taskEscapeKey]bool
-	taskFutureUse      map[taskEscapeKey]uint8
-	taskHidden         []hiddenTaskSite
-	taskImplementers   map[TypeID][]taskImpl
-	taskConversions    []taskConversion
-	taskInsts          map[EntityID][]taskInst
-	taskContainerNeeds map[EntityID]map[EntityID]string
-	leaseReturns       []leaseReturn
-	leaseCaptures      []leaseCapture
-	taskHolds          map[TypeID]bool
-	taskHoldings       map[TypeID]taskHolding
-	driverHolds        map[TypeID]bool
-	futureHolds        map[futureKey]bool
+	lifetimeEscapeSeen  map[lifetimeEscapeKey]bool
+	borrowArgs          borrowArgState
+	holders             holderState
+	taskEscapeSeen      map[taskEscapeKey]bool
+	taskFutureUse       map[taskEscapeKey]uint8
+	taskHidden          []hiddenTaskSite
+	taskImplementers    map[TypeID][]taskImpl
+	taskConversions     []taskConversion
+	taskInsts           map[EntityID][]taskInst
+	taskContainerNeeds  map[EntityID]map[EntityID]string
+	leaseReturns        []leaseReturn
+	leaseCaptures       []leaseCapture
+	leaseCalls          []leaseCall
+	leaseForward        map[EntityID]map[EntityID]map[EntityID]bool
+	leaseWitnessForward map[EntityID]map[EntityID]map[EntityID]bool
+	leaseAlias          map[EntityID]EntityID
+	taskHolds           map[TypeID]bool
+	taskHoldings        map[TypeID]taskHolding
+	driverHolds         map[TypeID]bool
+	futureHolds         map[futureKey]bool
 	// provides maps a provider type's EntType entity to the context keys its
 	// fields supply, declared by `@provides(...)`.
 	provides map[EntityID][]ProvideBinding

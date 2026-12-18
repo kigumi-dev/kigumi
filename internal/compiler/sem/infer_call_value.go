@@ -95,11 +95,20 @@ func (c *checker) callValue(n, callee syntax.NodeID, ft TypeID, args []syntax.No
 		c.crossScalarArgs(effArgs, whyScalarCross)
 	}
 	c.info.Calls[n] = CallInfo{Kind: CallFnValue, Variadic: c.variadicForm(effArgs, ft), Plan: plan}
+	seenLeaseTarget := map[EntityID]bool{}
+	if closure != 0 {
+		seenLeaseTarget[closure] = true
+		c.noteLeaseCall(n, closure, effArgs, nil)
+	}
 	for _, tgt := range c.knownCallTargets(callee) {
 		if c.r.Entities[tgt].Kind == EntFn {
 			c.recordBorrowFieldCallSites(n, tgt, effArgs)
 		}
+		if !seenLeaseTarget[tgt] {
+			seenLeaseTarget[tgt] = true
+			c.noteLeaseCall(n, tgt, effArgs, nil)
+		}
 	}
-	c.r.leaseCaptures = append(c.r.leaseCaptures, leaseCapture{f: c.f, callee: callee, args: effArgs})
+	c.r.leaseCaptures = append(c.r.leaseCaptures, leaseCapture{f: c.f, caller: c.fn, callee: callee, args: effArgs})
 	return ret
 }

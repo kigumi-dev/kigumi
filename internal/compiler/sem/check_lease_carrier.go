@@ -15,7 +15,11 @@ func (r *Result) ffiStoredType(t TypeID) TypeID {
 		return 0
 	}
 	e := r.Entities[n.Ent]
-	if r.Packages[e.Pkg].Path == "std/ffi" && (e.Name == "Pin" || e.Name == "CValue") {
+	if r.Packages[e.Pkg].Path != "std/ffi" {
+		return 0
+	}
+	switch e.Name {
+	case "Pin", "CValue", "HandleTable", "FfiHandle":
 		return n.Args[0]
 	}
 	return 0

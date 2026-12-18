@@ -23,18 +23,34 @@ func (w *leaseWalk) walk(n syntax.NodeID) {
 		w.store(n, a.Target().ID(), a.Value().ID())
 	case syntax.ForExpr:
 		loop := forExpr(t, n)
-		if loop.Pattern != 0 && w.mentions(loop.Head) {
-			w.taintDefs(loop.Pattern)
+		if loop.Pattern != 0 {
+			if w.mentions(loop.Head) {
+				w.taintDefs(loop.Pattern)
+			}
+			if _, ok := w.capturedRoot(loop.Head); ok {
+				w.captureSharedDefs(loop.Pattern)
+			}
 		}
 	case syntax.MatchExpr:
-		if w.mentions(t.View(n).AsMatch().Scrutinee().ID()) {
+		scrutinee := t.View(n).AsMatch().Scrutinee().ID()
+		if w.mentions(scrutinee) {
 			for arm := range t.View(n).AsMatch().Arms().IDs() {
 				w.taintDefs(matchArm(t, arm).Pattern)
+			}
+		}
+		if _, ok := w.capturedRoot(scrutinee); ok {
+			for arm := range t.View(n).AsMatch().Arms().IDs() {
+				w.captureSharedDefs(matchArm(t, arm).Pattern)
 			}
 		}
 	case syntax.IfLetExpr:
 		if s := ifLet(t, n); w.mentions(s.Init) {
 			w.taintDefs(s.Pattern)
+		}
+		if s := ifLet(t, n); s.Init != 0 {
+			if _, ok := w.capturedRoot(s.Init); ok {
+				w.captureSharedDefs(s.Pattern)
+			}
 		}
 	case syntax.LetStmt:
 		let := t.View(n).AsLet()
@@ -64,7 +80,7 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 	// Parentheses change no dispatch, so `(saved.push)(p)` carries what `saved.push(p)` does.
 	callee = t.Unparen(callee)
 	if t.Kind(callee) == syntax.MemberExpr {
-		if _, ok := w.capturedRoot(t.View(callee).AsMember().Base().ID()); ok {
+		if _, ok := w.capturedPlace(t.View(callee).AsMember().Base().ID()); ok {
 			call := w.c.info.Calls[n]
 			if call.Callee != 0 && nonEscapingIntrinsics[w.c.r.intrinsicKey(call.Callee, w.c.r.Fn(call.Callee))] {
 				for _, a := range args {
@@ -98,7 +114,7 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 	}
 	if t.Kind(callee) == syntax.MemberExpr {
 		base := t.View(callee).AsMember().Base().ID()
-		if name, ok := w.capturedRoot(base); ok {
+		if name, ok := w.capturedPlace(base); ok {
 			w.c.errAt(n, cLeaseStored, w.fn, name)
 			return
 		}
@@ -109,7 +125,7 @@ func (w *leaseWalk) call(n syntax.NodeID) {
 	for _, a := range args {
 		v := t.View(a).ArgValue().ID()
 		if t.Kind(v) == syntax.BorrowExpr && t.View(v).AsBorrow().Flags()&syntax.FlagMut != 0 {
-			if name, ok := w.capturedRoot(t.View(v).AsBorrow().Operand().ID()); ok {
+			if name, ok := w.capturedPlace(t.View(v).AsBorrow().Operand().ID()); ok {
 				w.c.errAt(n, cLeaseStored, w.fn, name)
 				return
 			}
@@ -146,7 +162,7 @@ func (w *leaseWalk) store(n, target, value syntax.NodeID) {
 	if !w.mentions(value) {
 		return
 	}
-	if name, ok := w.capturedRoot(target); ok {
+	if name, ok := w.capturedPlace(target); ok {
 		w.c.errAt(n, cLeaseStored, w.fn, name)
 		return
 	}
@@ -201,11 +217,129 @@ func (w *leaseWalk) rootEnt(n syntax.NodeID) EntityID {
 	return 0
 }
 
-func (w *leaseWalk) capturedRoot(n syntax.NodeID) (string, bool) {
+func (w *leaseWalk) capturedPlace(n syntax.NodeID) (string, bool) {
+	n = w.c.t.Unparen(n)
+	switch w.c.t.Kind(n) {
+	case syntax.IfExpr, syntax.IfLetExpr, syntax.MatchExpr, syntax.Block,
+		syntax.RecordLit, syntax.TupleLit, syntax.UnsafeExpr, syntax.ContextExpr,
+		syntax.AllocatorExpr, syntax.ComptimeExpr, syntax.CallExpr, syntax.WsCallExpr,
+		syntax.BracketExpr:
+		return w.capturedValue(n)
+	}
+	return w.capturedPlaceShallow(n)
+}
+
+func (w *leaseWalk) capturedPlaceShallow(n syntax.NodeID) (string, bool) {
 	ent := w.rootEnt(n)
 	if ent == 0 {
 		return "", false
 	}
 	e := &w.c.r.Entities[ent]
 	return e.Name, w.captured[ent] || e.Kind == EntStatic
+}
+
+func (w *leaseWalk) capturedRoot(n syntax.NodeID) (string, bool) {
+	return w.capturedValue(n)
+}
+
+func (w *leaseWalk) capturedValue(n syntax.NodeID) (string, bool) {
+	if n == 0 {
+		return "", false
+	}
+	t := w.c.t
+	n = t.Unparen(n)
+	switch t.Kind(n) {
+	case syntax.Block:
+		return w.blockAlias(t.View(n).AsBlock())
+	case syntax.IfExpr:
+		v := t.View(n).AsIf()
+		if name, ok := w.blockAlias(v.Then()); ok {
+			return name, true
+		}
+		if v.Else().ID() != 0 {
+			return w.capturedValue(v.Else().ID())
+		}
+		return "", false
+	case syntax.IfLetExpr:
+		s := ifLet(t, n)
+		if _, ok := w.capturedValue(s.Init); ok {
+			w.captureSharedDefs(s.Pattern)
+		}
+		if name, ok := w.blockAlias(t.View(n).AsIfLet().Then()); ok {
+			return name, true
+		}
+		if s.Else != 0 {
+			return w.capturedValue(s.Else)
+		}
+		return "", false
+	case syntax.MatchExpr:
+		m := t.View(n).AsMatch()
+		if _, ok := w.capturedValue(m.Scrutinee().ID()); ok {
+			for arm := range m.Arms().IDs() {
+				w.captureSharedDefs(matchArm(t, arm).Pattern)
+			}
+		}
+		for arm := range m.Arms().IDs() {
+			if name, ok := w.capturedValue(matchArm(t, arm).Body); ok {
+				return name, true
+			}
+		}
+		return "", false
+	case syntax.RecordLit:
+		for field := range t.View(n).AsRecordLit().Fields().IDs() {
+			switch t.Kind(field) {
+			case syntax.FieldInit:
+				if name, ok := w.capturedValue(t.View(field).AsFieldInit().Value().ID()); ok {
+					return name, true
+				}
+			case syntax.Spread:
+				if name, ok := w.capturedValue(t.View(field).AsSpread().Value().ID()); ok {
+					return name, true
+				}
+			}
+		}
+		return "", false
+	case syntax.TupleLit:
+		for elem := range t.List(n).IDs() {
+			if name, ok := w.capturedValue(elem); ok {
+				return name, true
+			}
+		}
+		return "", false
+	case syntax.UnsafeExpr:
+		return w.blockAlias(t.View(n).AsUnsafe().Body())
+	case syntax.ContextExpr:
+		return w.blockAlias(t.View(n).AsContext().Body())
+	case syntax.AllocatorExpr:
+		return w.blockAlias(t.View(n).AsAllocator().Body())
+	case syntax.ComptimeExpr:
+		return w.capturedValue(t.View(n).AsComptime().Body().ID())
+	case syntax.MoveExpr:
+		return w.capturedValue(t.View(n).AsMove().Operand().ID())
+	case syntax.BorrowExpr:
+		return w.capturedValue(t.View(n).AsBorrow().Operand().ID())
+	case syntax.DerefExpr:
+		return w.capturedValue(t.View(n).AsDeref().Operand().ID())
+	case syntax.TryExpr:
+		return w.capturedValue(t.View(n).AsTry().Operand().ID())
+	case syntax.CallExpr, syntax.WsCallExpr:
+		return w.capturedCall(n)
+	case syntax.BracketExpr:
+		if w.c.info.Calls[n].Kind == CallIndex {
+			return w.capturedValue(t.View(n).AsBracket().Base().ID())
+		}
+	case syntax.Lambda,
+		syntax.IntLit, syntax.FloatLit, syntax.CharLit, syntax.BoolLit,
+		syntax.StringLit, syntax.ByteStringLit, syntax.ShellLit, syntax.UnitLit:
+		return "", false
+	}
+	return w.capturedPlaceShallow(n)
+}
+
+func (w *leaseWalk) blockAlias(b syntax.BlockView) (string, bool) {
+	tail := b.Tail()
+	if !tail.Valid() {
+		return "", false
+	}
+	return w.capturedValue(tail.ID())
 }

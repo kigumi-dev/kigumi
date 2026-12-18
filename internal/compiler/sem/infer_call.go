@@ -83,6 +83,7 @@ func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args [
 	if kind := c.r.ProtoKind(fn); kind != "" && !badTypeArgs {
 		c.noteProtoSite(from, n, protoSubject(recv, inst), kind, effArgs...)
 	}
+	c.noteLeaseCall(n, fn, args, plan)
 	c.touched = append(c.touched, n)
 	return ret
 }
