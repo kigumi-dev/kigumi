@@ -17,6 +17,9 @@ type ResolutionContext struct {
 	Member        string   `json:"member,omitempty"`
 	LockPath      string   `json:"lockPath"`
 	Members       []Member `json:"members"`
+	Inputs        string   `json:"inputs"`
+	options       Options
+	manifestBytes []byte
 }
 
 type Options struct{ NoLocal bool }
@@ -50,9 +53,10 @@ func Read(file string, opts Options) (*ResolutionContext, error) {
 	if len(ds) != 0 {
 		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members}
+	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, options: opts, manifestBytes: src}
 	if err := ctx.checkLocalSettings(opts); err != nil {
 		return nil, err
 	}
+	ctx.Inputs = ctx.inputsDigest()
 	return ctx, nil
 }

@@ -66,6 +66,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 					ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, err.Error()))
 				}
 			}
+			mf.RequireSpans = append(mf.RequireSpans, r.Span)
 			mf.Requires = append(mf.Requires, Require{Name: r.Fields["name"], Version: rawVersion, URL: r.Fields["url"], Alias: alias, Range: versionRange})
 		case "Replace":
 			ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Replace belongs in "+LocalName+", which is never published"))

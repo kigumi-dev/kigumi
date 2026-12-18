@@ -28,6 +28,10 @@ func mergeRequire(max map[string]Require, by map[string]string, r Require, from 
 		if r.Revision != nil && cur.Revision != nil && r.Revision.Commit != cur.Revision.Commit {
 			return fmt.Errorf("dependency %s version %s resolves to both %s and %s", DescribeRequire(r), r.Version, cur.Revision.Commit, r.Revision.Commit)
 		}
+		if r.Revision != nil && cur.Revision != nil && resolvedRevisionID(r.Revision) < resolvedRevisionID(cur.Revision) {
+			max[key], by[key] = r, from
+			return nil
+		}
 		if cur.URL == "" {
 			cur.URL = r.URL
 			max[key] = cur
@@ -57,4 +61,8 @@ func DescribeRequire(r Require) string {
 		return r.Name + " (alias " + r.Alias + ")"
 	}
 	return r.Name
+}
+
+func resolvedRevisionID(r *ResolvedRevision) string {
+	return LockResolutionID(LockSourceID(r.Request.Source), r.Request.Version)
 }

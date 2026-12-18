@@ -12,25 +12,16 @@ import (
 )
 
 func New() *cobra.Command {
-	cmd := &cobra.Command{Use: "workspace", Short: "Inspect an explicitly selected workspace"}
+	cmd := &cobra.Command{Use: "workspace", Short: "Manage an explicitly selected development workspace"}
 	cmd.PersistentFlags().StringP("chdir", "C", ".", "directory containing workspace.kg")
 	list := &cobra.Command{Use: "list", Short: "List and validate workspace members", Args: cobra.NoArgs, RunE: runList}
 	list.Flags().Bool("json", false, "print the workspace context and members as JSON")
-	cmd.AddCommand(list)
+	cmd.AddCommand(list, getCommand(), verifyCommand(), graphCommand())
 	return cmd
 }
 
 func runList(cmd *cobra.Command, _ []string) error {
-	s := session.Read(cmd)
-	dir, _ := cmd.Flags().GetString("chdir")
-	file := s.WorkspaceFile
-	if file == "" {
-		file = workspaceconfig.FileName
-	}
-	if !filepath.IsAbs(file) {
-		file = filepath.Join(dir, file)
-	}
-	context, err := s.WorkspaceContext(file)
+	context, err := readContext(cmd)
 	if err != nil {
 		return err
 	}
@@ -44,4 +35,17 @@ func runList(cmd *cobra.Command, _ []string) error {
 		fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", member.Path, member.Name)
 	}
 	return nil
+}
+
+func readContext(cmd *cobra.Command) (*workspaceconfig.ResolutionContext, error) {
+	s := session.Read(cmd)
+	dir, _ := cmd.Flags().GetString("chdir")
+	file := s.WorkspaceFile
+	if file == "" {
+		file = workspaceconfig.FileName
+	}
+	if !filepath.IsAbs(file) {
+		file = filepath.Join(dir, file)
+	}
+	return s.WorkspaceContext(file)
 }

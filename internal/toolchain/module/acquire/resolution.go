@@ -1,9 +1,8 @@
-package get
+package acquire
 
 import (
 	"fmt"
 
-	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -47,11 +46,17 @@ func (f *fetcher) resolveMissing(r module.Require) error {
 				return nil
 			}
 		}
+		if err := f.checkFetch(r); err != nil {
+			return err
+		}
 		version, err := f.git.LatestTagMatching(r, r.Range)
 		if err != nil {
 			return err
 		}
 		r = r.WithVersion(version)
+	}
+	if err := f.checkFetch(r); err != nil {
+		return err
 	}
 	revision, err := f.git.ResolveRevision(r)
 	if err != nil {
@@ -60,7 +65,7 @@ func (f *fetcher) resolveMissing(r module.Require) error {
 	if err := revision.Validate(); err != nil {
 		return err
 	}
-	if err := module.StoreRevisionManifest(session.CompilerOptions(), revision); err != nil {
+	if err := module.StoreRevisionManifest(f.options.Compiler, revision); err != nil {
 		return err
 	}
 	key := module.ResolutionKey(r)
@@ -74,7 +79,7 @@ func (f *fetcher) resolveMissing(r module.Require) error {
 }
 
 func (f *fetcher) lockState(inputs string) (module.LockState, error) {
-	state := module.EmptyLockState(module.LockKindModule)
+	state := module.EmptyLockState(f.options.Kind)
 	state.Inputs = inputs
 	sources := map[string]bool{}
 	for key := range f.used {

@@ -10,6 +10,7 @@ import (
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/module/acquire"
 	"kigumi/internal/toolchain/module/vcs"
 )
 
@@ -119,11 +120,13 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 		return err
 	}
 	before := snapshotNative(lock)
-	f := &fetcher{io: io, git: git, update: opts.update, refresh: opts.refresh, lock: lock, local: local, revisions: map[string]module.ResolvedRevision{}, used: map[string]bool{}, ranges: map[string]module.Require{}, requests: map[string]module.Require{}, next: module.Lock{Entries: map[string]module.LockEntry{}}, after: map[string]module.ModFile{}}
-	if err := f.module(t.manifest); err != nil {
+	result, err := acquire.Run(acquire.Options{Compiler: session.CompilerOptions(), Git: git, Output: io.Err, Update: opts.update, Refresh: opts.refresh, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
+		return module.SelectVersionsResolved(session.CompilerOptions(), t.manifest, local, resolve)
+	}})
+	if err != nil {
 		return err
 	}
-	printNativeChanges(io, diffNative(before, f.after), opts.diffJSON)
+	printNativeChanges(io, diffNative(before, result.Manifests), opts.diffJSON)
 	if t.lockPath == "" {
 		return nil
 	}
@@ -134,10 +137,7 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 	if inputs != initialInputs {
 		return errors.NewErrf("dependency inputs changed during get; run `kigumi get` again")
 	}
-	state, err := f.lockState(inputs)
-	if err != nil {
-		return errors.WrapErr(err, "build lock")
-	}
+	state := result.State
 	if err := module.WriteLockStateFile(t.lockPath, state); err != nil {
 		return errors.WrapErr(err, "write lock")
 	}

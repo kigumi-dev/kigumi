@@ -12,10 +12,11 @@ import (
 )
 
 type Member struct {
-	Path      string         `json:"path"`
-	Name      string         `json:"name"`
-	Directory string         `json:"directory"`
-	Manifest  module.ModFile `json:"-"`
+	Path          string         `json:"path"`
+	Name          string         `json:"name"`
+	Directory     string         `json:"directory"`
+	Manifest      module.ModFile `json:"-"`
+	manifestBytes []byte
 }
 
 func Members(root string, manifest Manifest) ([]Member, []diag.Diagnostic) {
@@ -90,7 +91,7 @@ func readMember(root, memberPath string) (Member, os.FileInfo, error) {
 	if mf.Name == "" {
 		return Member{}, nil, fmt.Errorf("member %q needs a non-empty Module name in mod.kg", memberPath)
 	}
-	return Member{Path: memberPath, Name: mf.Name, Directory: dir, Manifest: mf}, info, nil
+	return Member{Path: memberPath, Name: mf.Name, Directory: dir, Manifest: mf, manifestBytes: src}, info, nil
 }
 
 func withinRoot(root, file string) bool {

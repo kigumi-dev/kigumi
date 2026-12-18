@@ -3,9 +3,11 @@ package module
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
+	"kigumi/internal/lang/token"
 	buildconfig "kigumi/internal/toolchain/config"
 )
 
@@ -16,6 +18,9 @@ import (
 type Selection struct {
 	Requires    map[string]Require
 	Resolutions map[string]bool
+	Sources     map[string]SelectedSource
+	Reachable   map[string][]string
+	Edges       []DependencyEdge
 	// By names the module that asked for the selected version.
 	By map[string]string
 }
@@ -57,178 +62,42 @@ func SelectVersions(o buildconfig.CompilerOptions, root ModFile, local Local) (*
 
 // SelectVersionsResolved discovers version requirements, then removes edges only reachable through superseded manifests.
 func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local Local, resolve VersionResolver) (*Selection, error) {
-	max := map[string]Require{}
-	by := map[string]string{}
-	manifests := map[manifestKey]ModFile{}
-	visited := map[manifestKey]bool{}
-	var queue []Require
+	return selectRoots(o, []SelectionRoot{{Manifest: root}}, local, nil, resolve)
+}
 
-	claims := urlClaims{}
-	ranges := map[string][]*VersionRange{}
-	localKeys := map[string]bool{}
-	resolutions := map[string]bool{}
-	rootURLs := map[string]string{}
-	for _, r := range root.Requires {
-		if r.URL != "" {
-			rootURLs[r.Key()] = r.URL
-		}
-	}
-	manifestKeyOf := func(r Require, localDir string, replaced bool) manifestKey {
-		if !replaced {
-			localDir = ""
-		}
-		return manifestKey{key: r.Key(), name: r.Name, version: r.Version, local: localDir}
-	}
-	visit := func(r Require, from string, isRoot bool) error {
-		if previous, ok := max[r.Key()]; ok && previous.Name != r.Name {
-			return fmt.Errorf("dependency key %s names both %s and %s; aliases must be unique across the graph", r.Key(), previous.Name, r.Name)
-		}
-		if err := claims.claim(r, from, isRoot); err != nil {
-			return err
-		}
-		if r.URL == "" && rootURLs[r.Key()] != "" {
-			r.URL = rootURLs[r.Key()]
-		}
-		localDir, replaced := local.Replacement(r)
-		if replaced {
-			localKeys[r.Key()] = true
-			if r.IsRange() {
-				r = r.WithVersion(localVersion)
-			}
-		} else if resolve != nil {
-			resolved, err := resolve(r)
-			if err != nil {
-				return fmt.Errorf("dependency %s %s: %w", DescribeRequire(r), r.Version, err)
-			}
-			if resolved.Version == "" {
-				return fmt.Errorf("dependency %s %s: resolver returned no concrete version", DescribeRequire(r), r.Version)
-			}
-			if r.IsRange() && !r.Range.AcceptsString(resolved.Version) {
-				return fmt.Errorf("dependency %s %s: locked version %s does not satisfy the range", DescribeRequire(r), r.Version, resolved.Version)
-			}
-			r = resolved
-			if r.Revision != nil {
-				resolutions[LockResolutionID(LockSourceID(r.Revision.Request.Source), r.Revision.Request.Version)] = true
-			}
-		} else if r.IsRange() {
-			return fmt.Errorf("dependency %s %s: a semver range needs a locked version; run `kigumi get`", DescribeRequire(r), r.Version)
-		} else if IsCommitHash(r.Version) {
-			return &MissingResolutionError{Require: r}
-		}
-		if err := mergeRequire(max, by, r, from, replaced); err != nil {
-			return err
-		}
-		mk := manifestKeyOf(r, localDir, replaced)
-		if visited[mk] {
-			return nil
-		}
-		visited[mk] = true
-		queue = append(queue, r)
-		return nil
-	}
+type SelectionRoot struct {
+	Manifest  ModFile
+	Directory string
+}
 
-	for _, r := range root.Requires {
-		if err := visit(r, DisplayName(root), true); err != nil {
-			return nil, err
-		}
-	}
-	for len(queue) > 0 {
-		r := queue[0]
-		queue = queue[1:]
-		if winner, ok := max[r.Key()]; ok && winner.Version != r.Version {
-			continue
-		}
-		dir, missing, err := DepDir(o, local, r, true)
-		if err != nil && (r.Revision == nil || local.Vendor == "") {
-			return nil, err
-		}
-		if missing && r.Revision == nil {
-			return nil, &MissingError{Require: r}
-		}
-		mf, ok, err := readRevisionManifest(o, local, r, dir)
-		if err != nil {
-			return nil, err
-		}
-		if ok && mf.Name != "" && mf.Name != r.Name {
-			return nil, fmt.Errorf("dependency %s: its %s names the module %q", r.Name, ManifestName, mf.Name)
-		}
-		localDir, replaced := local.Replacement(r)
-		manifests[manifestKeyOf(r, localDir, replaced)] = mf
-		for _, sub := range mf.Requires {
-			if err := visit(sub, r.Name, false); err != nil {
-				return nil, err
-			}
-		}
-	}
+type SelectedSource struct {
+	Kind      string `json:"kind"`
+	Directory string `json:"directory"`
+	Member    string `json:"member,omitempty"`
+}
 
-	root2 := DisplayName(root)
-	for _, r := range root.Requires {
-		if r.IsRange() && !localKeys[r.Key()] {
-			ranges[r.Key()] = append(ranges[r.Key()], r.Range)
-		}
-	}
-	manifestOf := func(r Require) ModFile {
-		localDir, replaced := local.Replacement(r)
-		return manifests[manifestKeyOf(r, localDir, replaced)]
-	}
-	for _, r := range max {
-		mf := manifestOf(r)
-		for _, sub := range mf.Requires {
-			if sub.IsRange() && !localKeys[sub.Key()] {
-				ranges[sub.Key()] = append(ranges[sub.Key()], sub.Range)
-			}
-		}
-	}
-	edges := map[string][]string{}
-	for _, r := range root.Requires {
-		edges[root2] = append(edges[root2], r.Key())
-	}
-	for key, r := range max {
-		mf := manifestOf(r)
-		for _, sub := range mf.Requires {
-			edges[key] = append(edges[key], sub.Key())
-		}
-	}
-	if chain := findCycle(edges, root2); chain != nil {
-		return nil, fmt.Errorf("dependency cycle: %s", strings.Join(chain, " -> "))
-	}
+type DependencyEdge struct {
+	From      string         `json:"from"`
+	Requested Require        `json:"requested"`
+	File      string         `json:"file,omitempty"`
+	Span      token.Span     `json:"span"`
+	Source    SelectedSource `json:"source"`
+}
 
-	reachable := map[string]bool{}
-	var walk func(n string)
-	walk = func(n string) {
-		if reachable[n] {
-			return
+func SelectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, resolve VersionResolver) (*Selection, error) {
+	roots = slices.Clone(roots)
+	slices.SortFunc(roots, func(a, b SelectionRoot) int { return strings.Compare(a.Manifest.Name, b.Manifest.Name) })
+	members := map[string]SelectionRoot{}
+	for _, root := range roots {
+		if root.Manifest.Name == "" || root.Directory == "" {
+			return nil, fmt.Errorf("workspace roots need a name and directory")
 		}
-		reachable[n] = true
-		for _, m := range edges[n] {
-			walk(m)
+		if _, exists := members[root.Manifest.Name]; exists {
+			return nil, fmt.Errorf("duplicate workspace module %s", root.Manifest.Name)
 		}
+		members[root.Manifest.Name] = root
 	}
-	walk(root2)
-
-	sel := &Selection{Requires: map[string]Require{}, By: map[string]string{}, Resolutions: resolutions}
-	for name, r := range max {
-		if reachable[name] {
-			sel.Requires[name], sel.By[name] = r, by[name]
-			if !localKeys[name] {
-				for _, rng := range ranges[name] {
-					if !rng.AcceptsString(r.Version) {
-						return nil, fmt.Errorf("dependency %s: selected %s does not satisfy every range request", DescribeRequire(r), r.Version)
-					}
-				}
-			}
-		}
-	}
-	if err := checkSelectionAliases(root.Name, sel); err != nil {
-		return nil, err
-	}
-	if err := checkVersionOrigins(sel); err != nil {
-		return nil, err
-	}
-	if err := checkVendor(local, sel); err != nil {
-		return nil, err
-	}
-	return sel, nil
+	return selectRoots(o, roots, Local{}, members, resolve)
 }
 
 // checkSelectionAliases rejects an alias that overlaps a selected import

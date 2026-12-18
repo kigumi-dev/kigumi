@@ -1,4 +1,4 @@
-package get
+package acquire
 
 import (
 	"errors"
@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"sort"
 
-	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -27,7 +26,7 @@ func (f *fetcher) restoreManifests() error {
 
 func (f *fetcher) restoreManifest(key string) error {
 	revision := f.revisions[key]
-	path, err := module.RevisionManifestCache(session.CompilerOptions(), revision)
+	path, err := module.RevisionManifestCache(f.options.Compiler, revision)
 	if err != nil {
 		return err
 	}
@@ -42,11 +41,14 @@ func (f *fetcher) restoreManifest(key string) error {
 		return err
 	}
 	r := module.WithResolvedRevision(f.requests[key], revision)
-	dir, err := module.CacheDir(session.CompilerOptions(), r)
+	dir, err := module.CacheDir(f.options.Compiler, r)
 	if err != nil {
 		return err
 	}
 	if !module.CacheReady(dir) {
+		if err := f.checkFetch(r); err != nil {
+			return err
+		}
 		fetch := r.WithVersion(revision.Commit.Hex)
 		commit, err := f.git.Clone(fetch, dir)
 		if err != nil {
@@ -60,5 +62,5 @@ func (f *fetcher) restoreManifest(key string) error {
 	if err != nil {
 		return err
 	}
-	return module.StoreRevisionManifest(session.CompilerOptions(), revision)
+	return module.StoreRevisionManifest(f.options.Compiler, revision)
 }

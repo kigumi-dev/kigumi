@@ -49,9 +49,10 @@ func IsManifest(name string) bool {
 type ModFile struct {
 	Name string
 	// Kigumi is the toolchain version the module was written for.
-	Kigumi   string
-	Requires []Require
-	Links    []Link
+	Kigumi       string
+	Requires     []Require
+	RequireSpans []token.Span
+	Links        []Link
 	// Sources are candidate native sources (a file or a directory of
 	// them), relative to the module directory; see Source.
 	Sources []NativeSource

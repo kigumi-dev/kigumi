@@ -2,6 +2,7 @@
 package vcs
 
 import (
+	"context"
 	"io"
 	"os/exec"
 	"slices"
@@ -12,7 +13,8 @@ import (
 
 // Git runs git for module fetches; the caller resolves the executable and the environment, so nothing here reads process state.
 type Git struct {
-	Look func(name string) (string, error)
+	Context context.Context
+	Look    func(name string) (string, error)
 	// Env is git's whole environment; it must be set, since exec would read a nil Env as the process environment.
 	Env    []string
 	Stderr io.Writer
@@ -44,7 +46,11 @@ func (g Git) command(args ...string) (*exec.Cmd, error) {
 	if err != nil {
 		return nil, errors.WrapErr(err, "find git")
 	}
-	c := exec.Command(path, args...)
+	ctx := g.Context
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	c := exec.CommandContext(ctx, path, args...)
 	c.Env = g.Env
 	return c, nil
 }
