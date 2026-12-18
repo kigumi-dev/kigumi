@@ -33,11 +33,13 @@ func (s *Server) analyze(ctx context.Context, u uri.URI) {
 		return
 	}
 	path := uriToPath(u)
+	roots := s.invalidateFile(path)
 	if module.IsManifest(filepath.Base(path)) {
 		s.publish(ctx, u, s.manifestDiagnostics(u))
 	}
+	s.publishWorkspace(ctx)
 	own := s.moduleRoot(path)
-	for _, root := range s.invalidateFile(path) {
+	for _, root := range roots {
 		hint := uri.URI("")
 		if root == own {
 			hint = u
@@ -64,6 +66,21 @@ func (s *Server) analyzeModule(ctx context.Context, root string, u uri.URI, forc
 func (s *Server) publishSnapshot(ctx context.Context, snap *snapshot, u uri.URI) {
 	root := snap.root
 	if snap.mod == nil {
+		if w := s.dependencyWorkspace; w != nil && w.memberRoots()[root] && snap.err != nil {
+			affected := map[uri.URI]bool{}
+			for doc := range s.published[root] {
+				affected[doc] = true
+			}
+			for doc := range s.docs {
+				if s.docRoot(doc) == root && !module.IsManifest(filepath.Base(uriToPath(doc))) {
+					affected[doc] = true
+				}
+			}
+			for doc := range affected {
+				s.publish(ctx, doc, []protocol.Diagnostic{{Message: protocol.String(snap.err.Error()), Severity: protocol.DiagnosticSeverityError}})
+			}
+			s.published[root] = affected
+		}
 		if u != "" && !module.IsManifest(filepath.Base(uriToPath(u))) {
 			s.publish(ctx, u, []protocol.Diagnostic{{Message: protocol.String(snap.err.Error()), Severity: protocol.DiagnosticSeverityError}})
 		}

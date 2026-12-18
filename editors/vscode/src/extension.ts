@@ -9,6 +9,7 @@ import { type ServerClient, ServerController } from "./toolchain/controller";
 import { ToolchainManager } from "./toolchain/manager";
 import type { BinaryResolution } from "./toolchain/resolve";
 import { readSettings } from "./toolchain/settings";
+import { dependencyWorkspaceOptions } from "./workspace";
 
 let output: vscode.LogOutputChannel;
 let manager: ToolchainManager;
@@ -38,7 +39,10 @@ function createClient(bin: BinaryResolution): ServerClient {
     const clientOptions: LanguageClientOptions = {
         documentSelector: [{ scheme: "file", language: "kigumi" }],
         synchronize: { fileEvents: watcher },
-        initializationOptions: { stdRoot: server.stdRoot },
+        initializationOptions: {
+            stdRoot: server.stdRoot,
+            ...dependencyWorkspaceOptions(),
+        },
         outputChannel: output,
         traceOutputChannel: output,
     };
@@ -88,6 +92,8 @@ async function guard(fn: () => Promise<unknown>): Promise<void> {
 const restartingSettings = [
     "kigumi.serverPath",
     "kigumi.stdRoot",
+    "kigumi.workspaceFile",
+    "kigumi.workspaceNoLocal",
     "kigumi.toolchain.mode",
     "kigumi.toolchain.channel",
     "kigumi.toolchain.version",

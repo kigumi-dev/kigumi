@@ -19,7 +19,7 @@ func (c *ResolutionContext) inputsDigest() string {
 }
 
 func (c *ResolutionContext) ReadLock() (module.LockState, error) {
-	state, err := module.ReadLockStateFile(c.LockPath, module.LockKindWorkspace)
+	state, err := c.readLockState()
 	if err != nil {
 		return module.LockState{}, fmt.Errorf("%s: %w; run `kigumi workspace get`", c.LockPath, err)
 	}

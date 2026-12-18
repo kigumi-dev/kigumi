@@ -3,6 +3,7 @@ package lsp
 import (
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"go.lsp.dev/uri"
@@ -49,6 +50,17 @@ func (s *Server) allModuleRoots() []string {
 			roots = append(roots, root)
 		}
 	}
+	if w := s.dependencyWorkspace; w != nil {
+		w.refresh(s.compiler, s.openOverlay())
+		var members []string
+		for root := range w.memberRoots() {
+			if !seen[root] {
+				members = append(members, root)
+			}
+		}
+		sort.Strings(members)
+		roots = append(roots, members...)
+	}
 	return roots
 }
 
@@ -68,6 +80,19 @@ func (s *Server) docRoot(u uri.URI) string {
 // moduleRoot picks the nearest ancestor module root inside a workspace
 // folder, or outside every folder the file's own directory (script mode).
 func (s *Server) moduleRoot(path string) string {
+	root := s.moduleDirectory(path)
+	if w := s.dependencyWorkspace; w != nil {
+		w.refresh(s.compiler, s.openOverlay())
+		for member := range w.memberRoots() {
+			if pathWithin(member, path) && pathWithin(root, member) {
+				root = member
+			}
+		}
+	}
+	return root
+}
+
+func (s *Server) moduleDirectory(path string) string {
 	for _, root := range s.roots {
 		if root == "" || !strings.HasPrefix(path, root+string(filepath.Separator)) {
 			continue

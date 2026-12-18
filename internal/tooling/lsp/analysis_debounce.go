@@ -19,12 +19,14 @@ func (s *Server) schedule(ctx context.Context, u uri.URI) {
 		return
 	}
 	path := uriToPath(u)
+	roots := s.invalidateFile(path)
 	if module.IsManifest(filepath.Base(path)) {
 		s.publish(ctx, u, s.manifestDiagnostics(u))
 	}
+	s.publishWorkspace(ctx)
 	s.bg = context.WithoutCancel(ctx)
 	own := s.moduleRoot(path)
-	for _, root := range s.invalidateFile(path) {
+	for _, root := range roots {
 		hint := uri.URI("")
 		if root == own {
 			hint = u

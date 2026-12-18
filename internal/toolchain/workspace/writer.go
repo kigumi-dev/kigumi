@@ -19,6 +19,9 @@ type Writer struct {
 }
 
 func (c *ResolutionContext) BeginWrite(ctx context.Context) (*Writer, error) {
+	if c.overlay != nil {
+		return nil, fmt.Errorf("workspace editor overlays are read-only; save the files and run `kigumi workspace get`")
+	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}

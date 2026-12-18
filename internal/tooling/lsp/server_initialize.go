@@ -19,11 +19,16 @@ func (s *Server) Initialize(ctx context.Context, p *protocol.InitializeParams) (
 	defer s.mu.Unlock()
 	s.roots = workspaceRoots(p)
 	var opts struct {
-		StdRoot   string `json:"stdRoot"`
-		Allocator string `json:"allocator"`
-		Profile   string `json:"profile"`
+		WorkspaceFile string `json:"workspaceFile"`
+		NoLocal       bool   `json:"noLocal"`
+		StdRoot       string `json:"stdRoot"`
+		Allocator     string `json:"allocator"`
+		Profile       string `json:"profile"`
 	}
 	if json.Unmarshal([]byte(p.InitializationOptions), &opts) == nil {
+		if err := s.configureWorkspace(opts.WorkspaceFile, opts.NoLocal); err != nil {
+			return nil, err
+		}
 		if opts.StdRoot != "" {
 			s.stdRoot = opts.StdRoot
 		}
@@ -50,7 +55,7 @@ func (s *Server) Initialize(ctx context.Context, p *protocol.InitializeParams) (
 	if ws := p.Capabilities.Workspace; ws != nil && ws.WorkspaceEdit != nil && ws.WorkspaceEdit.DocumentChanges != nil {
 		s.documentChanges = *ws.WorkspaceEdit.DocumentChanges
 	}
-	s.logf(ctx, protocol.MessageTypeInfo, "kigumi lsp: workspace %v, std %q", s.roots, s.stdRoot)
+	s.logf(ctx, protocol.MessageTypeInfo, "kigumi lsp: folders %v, std %q, dependency %s", s.roots, s.stdRoot, s.workspaceMode())
 	if s.stdRoot == "" {
 		s.logf(ctx, protocol.MessageTypeWarning, "std stubs not found: set kigumi.stdRoot or $KIGUMI_STD, or keep std/ in the workspace; std imports will fail to resolve")
 	}

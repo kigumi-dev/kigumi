@@ -20,6 +20,10 @@ type Member struct {
 }
 
 func Members(root string, manifest Manifest) ([]Member, []diag.Diagnostic) {
+	return membersFrom(root, manifest, nil)
+}
+
+func membersFrom(root string, manifest Manifest, overlay map[string][]byte) ([]Member, []diag.Diagnostic) {
 	var members []Member
 	var ds []diag.Diagnostic
 	absolute, err := filepath.Abs(root)
@@ -32,7 +36,7 @@ func Members(root string, manifest Manifest) ([]Member, []diag.Diagnostic) {
 	var identities []os.FileInfo
 	names := map[string]string{}
 	for _, spec := range manifest.Members {
-		member, identity, err := readMember(root, spec.Path)
+		member, identity, err := readMember(root, spec.Path, overlay)
 		if err == nil {
 			if prior, ok := names[member.Name]; ok {
 				err = fmt.Errorf("members %q and %q have the same module name %q", prior, spec.Path, member.Name)
@@ -57,7 +61,7 @@ func Members(root string, manifest Manifest) ([]Member, []diag.Diagnostic) {
 	return members, ds
 }
 
-func readMember(root, memberPath string) (Member, os.FileInfo, error) {
+func readMember(root, memberPath string, overlay map[string][]byte) (Member, os.FileInfo, error) {
 	dir, err := filepath.EvalSymlinks(filepath.Join(root, filepath.FromSlash(memberPath)))
 	if err != nil {
 		return Member{}, nil, fmt.Errorf("member %q: %w", memberPath, err)
@@ -79,7 +83,7 @@ func readMember(root, memberPath string) (Member, os.FileInfo, error) {
 	if !withinRoot(root, file) {
 		return Member{}, nil, fmt.Errorf("member %q has a mod.kg outside the workspace", memberPath)
 	}
-	src, err := os.ReadFile(file)
+	src, err := readFile(overlay, file)
 	if err != nil {
 		return Member{}, nil, err
 	}

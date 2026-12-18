@@ -28,6 +28,8 @@
             "restrictedConfigurations": [
                 "kigumi.serverPath",
                 "kigumi.stdRoot",
+                "kigumi.workspaceFile",
+                "kigumi.workspaceNoLocal",
                 "kigumi.toolchain.autoUpdate",
                 "kigumi.toolchain.channel",
                 "kigumi.toolchain.indexUrl",
@@ -71,6 +73,18 @@
                     "type": "string",
                     "default": "",
                     "description": "The std directory (the one holding prelude/, array/, ...). Empty means $KIGUMI_STD, <workspace>/std, or the std directory next to the executable."
+                },
+                "kigumi.workspaceFile": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "window",
+                    "markdownDescription": "Explicit Kigumi dependency workspace file. Relative paths start at the first editor folder. Empty keeps each module independent. Requires a current workspace.lock.kg from `kigumi workspace get`; the language server does not fetch dependencies or write the lock."
+                },
+                "kigumi.workspaceNoLocal": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "window",
+                    "markdownDescription": "Ignore mod.local.kg when using kigumi.workspaceFile, like `--no-local`. Declared workspace members stay active."
                 },
                 "kigumi.toolchain.mode": {
                     "type": "string",

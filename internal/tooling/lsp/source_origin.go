@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"kigumi/internal/toolchain/driver"
+	"kigumi/internal/toolchain/workspace"
 )
 
 // originKind classifies where a file really lives, so a location or edit
@@ -17,6 +18,7 @@ const (
 	originGenerated originKind = "generated"
 	originCache     originKind = "cache"
 	originLocal     originKind = "local"
+	originMember    originKind = "member"
 )
 
 // fileOrigin is the real path a logical file name (driver.Package file
@@ -29,11 +31,14 @@ type fileOrigin struct {
 
 // buildOrigins maps each file to pkg.Dir plus its base name, since Dir is
 // always the real read directory regardless of the logical name's prefix.
-func buildOrigins(mod *driver.Module) map[string]fileOrigin {
+func buildOrigins(mod *driver.Module, resolved *workspace.Resolved) map[string]fileOrigin {
 	out := map[string]fileOrigin{}
 	for _, p := range mod.Order {
 		pkg := mod.Packages[p]
 		kind, editable := classifyPackage(mod, pkg)
+		if resolved != nil && !pkg.Std && !pkg.Header && pkg.Module != "" && resolved.Selection.Sources[pkg.Module].Kind == "member" {
+			kind = originMember
+		}
 		for _, t := range pkg.Files {
 			name := t.File.Name
 			base := name

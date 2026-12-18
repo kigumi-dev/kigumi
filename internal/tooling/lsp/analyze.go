@@ -92,7 +92,11 @@ func (s *Server) refresh(ctx context.Context, root string, u uri.URI, bump bool)
 func (s *Server) build(ctx context.Context, in *analysisInput) *snapshot {
 	s.counts.built.Add(1)
 	snap := &snapshot{root: in.root, gen: in.gen, pos: map[*syntax.Tree]*posIndex{}}
-	mod, err := driver.LoadModule(in.root, driver.LoadOptions{Test: true, StdRoot: s.stdRoot, Overlay: in.overlay, Target: s.target, AllPackages: true, DeferParse: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd})
+	if in.resolutionErr != nil {
+		snap.err = in.resolutionErr
+		return snap
+	}
+	mod, err := driver.LoadModule(in.root, driver.LoadOptions{Test: true, StdRoot: s.stdRoot, Overlay: in.overlay, Target: s.target, AllPackages: true, DeferParse: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd, Workspace: in.workspace})
 	if err == nil && in.ctx.Err() != nil {
 		err = in.ctx.Err()
 	}
@@ -112,7 +116,7 @@ func (s *Server) build(ctx context.Context, in *analysisInput) *snapshot {
 		mod.Entry = pickEntry(mod, filepath.ToSlash(prefer))
 	}
 	s.stage("loaded", in)
-	snap.origins = buildOrigins(mod)
+	snap.origins = buildOrigins(mod, in.workspace)
 	snap.digests = map[string]string{}
 	for _, p := range mod.Order {
 		snap.digests[p] = mod.PackageDigest(p)
@@ -173,6 +177,10 @@ func (s *Server) invalidateFile(path string) []string {
 	roots := map[string]bool{s.moduleRoot(path): true}
 	for root := range s.depIndex[filepath.Dir(path)] {
 		roots[root] = true
+	}
+	for root := range s.invalidateWorkspace(path) {
+		roots[root] = true
+		delete(s.last, root)
 	}
 	for root := range roots {
 		s.bump(root)

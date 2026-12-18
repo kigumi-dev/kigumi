@@ -26,6 +26,7 @@ func (s *Server) DidChangeWatchedFiles(ctx context.Context, p *protocol.DidChang
 			roots[root] = true
 		}
 	}
+	s.publishWorkspace(ctx)
 	for root := range roots {
 		s.analyzeModule(ctx, root, "", true)
 	}
@@ -33,6 +34,7 @@ func (s *Server) DidChangeWatchedFiles(ctx context.Context, p *protocol.DidChang
 }
 
 func (s *Server) analyzeWorkspace(ctx context.Context) {
+	s.publishWorkspace(ctx)
 	for _, root := range s.allModuleRoots() {
 		if ctx.Err() != nil {
 			return

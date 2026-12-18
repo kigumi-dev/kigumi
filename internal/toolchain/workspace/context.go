@@ -2,7 +2,6 @@ package workspace
 
 import (
 	"fmt"
-	"os"
 	"path/filepath"
 
 	"kigumi/internal/lang/diag"
@@ -20,11 +19,20 @@ type ResolutionContext struct {
 	Inputs        string   `json:"inputs"`
 	options       Options
 	manifestBytes []byte
+	overlay       map[string][]byte
 }
 
 type Options struct{ NoLocal bool }
 
 func Read(file string, opts Options) (*ResolutionContext, error) {
+	return read(file, opts, nil)
+}
+
+func ReadOverlay(file string, opts Options, overlay map[string][]byte) (*ResolutionContext, error) {
+	return read(file, opts, cloneOverlay(overlay))
+}
+
+func read(file string, opts Options, overlay map[string][]byte) (*ResolutionContext, error) {
 	file, err := filepath.Abs(file)
 	if err != nil {
 		return nil, err
@@ -40,7 +48,7 @@ func Read(file string, opts Options) (*ResolutionContext, error) {
 	if !withinRoot(root, resolved) {
 		return nil, fmt.Errorf("workspace file %s resolves outside its directory", file)
 	}
-	src, err := os.ReadFile(resolved)
+	src, err := readFile(overlay, resolved)
 	if err != nil {
 		return nil, err
 	}
@@ -49,11 +57,11 @@ func Read(file string, opts Options) (*ResolutionContext, error) {
 	if len(ds) != 0 {
 		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	members, ds := Members(root, manifest)
+	members, ds := membersFrom(root, manifest, overlay)
 	if len(ds) != 0 {
 		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, options: opts, manifestBytes: src}
+	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, options: opts, manifestBytes: src, overlay: overlay}
 	if err := ctx.checkLocalSettings(opts); err != nil {
 		return nil, err
 	}

@@ -5,6 +5,8 @@ import (
 	"sync/atomic"
 
 	"go.lsp.dev/uri"
+
+	"kigumi/internal/toolchain/workspace"
 )
 
 // rootState is one module root's analysis generation: every edit that can
@@ -18,13 +20,15 @@ type rootState struct {
 // analysisInput is everything build reads, copied out of the server so the
 // analysis can run without s.mu.
 type analysisInput struct {
-	root    string
-	hint    uri.URI
-	path    string
-	gen     uint64
-	overlay map[string][]byte
-	ctx     context.Context
-	cancel  context.CancelFunc
+	root          string
+	hint          uri.URI
+	path          string
+	gen           uint64
+	overlay       map[string][]byte
+	workspace     *workspace.Resolved
+	resolutionErr error
+	ctx           context.Context
+	cancel        context.CancelFunc
 }
 
 // Counters tells how many analyses ran, were published, and were dropped as stale.
@@ -63,11 +67,9 @@ func (s *Server) bump(root string) {
 
 func (s *Server) begin(ctx context.Context, root string, u uri.URI) *analysisInput {
 	st := s.state(root)
-	overlay := make(map[string][]byte, len(s.docs))
-	for d, text := range s.docs {
-		overlay[uriToPath(d)] = []byte(text)
-	}
+	overlay := s.openOverlay()
 	in := &analysisInput{root: root, hint: u, gen: st.gen, overlay: overlay}
+	in.workspace, in.resolutionErr = s.workspaceFor(root, overlay)
 	if u != "" {
 		in.path = uriToPath(u)
 	}

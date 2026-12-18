@@ -23,12 +23,13 @@ type Server struct {
 	mu sync.Mutex
 	// roots lists every workspace folder, in the order the client gave
 	// them; roots[0] is where std auto-discovery looks.
-	roots       []string
-	stdRoot     string
-	target      buildconfig.Target
-	docs        map[uri.URI]string
-	docVersions map[uri.URI]int32
-	published   map[string]map[uri.URI]bool
+	roots               []string
+	stdRoot             string
+	dependencyWorkspace *editorWorkspace
+	target              buildconfig.Target
+	docs                map[uri.URI]string
+	docVersions         map[uri.URI]int32
+	published           map[string]map[uri.URI]bool
 	// snaps caches one analysis per module root and entry until a
 	// document or the disk changes, so hover, completion and the rest do
 	// not each re-check the module.

@@ -31,7 +31,7 @@ func (c *ResolutionContext) checkLocalSettings(opts Options) error {
 			if checked[file] {
 				break
 			}
-			src, err := os.ReadFile(file)
+			src, err := readFile(c.overlay, file)
 			if os.IsNotExist(err) {
 				if dir == c.Root {
 					break

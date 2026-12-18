@@ -15,9 +15,6 @@ import (
 	"kigumi/internal/toolchain/workspace"
 )
 
-// manifestDiagnostics validates an open manifest or descriptor buffer. The
-// module itself is still loaded from the saved file, so a broken manifest
-// shows its own errors while the last good one keeps dependencies resolved.
 func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 	path := uriToPath(u)
 	text, open := s.docs[u]
@@ -40,7 +37,11 @@ func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 	case f.Name == module.LocalName:
 		_, ds = module.ParseLocal(f, filepath.Dir(path))
 	case strings.HasSuffix(f.Name, ".lock.kg"):
-		if _, err := module.DecodeLock(f.Name, module.LockKindModule, f.Src); err != nil {
+		kind := module.LockKindModule
+		if f.Name == workspace.LockName {
+			kind = module.LockKindWorkspace
+		}
+		if _, err := module.DecodeLock(f.Name, kind, f.Src); err != nil {
 			ds = []diag.Diagnostic{diag.Errorf(diag.Location{}, err.Error())}
 		}
 	case f.Name == module.FrameworkFileName:
