@@ -14,6 +14,15 @@ pub pure fn Duration.micros(n: i64) -> Duration {
 }
 
 /// A span of n milliseconds, saturating at the ends of the i64 nanosecond range.
+///
+/// ```kigumi run
+/// import {Duration} from std/time/core
+/// let delay = Duration.millis(1500)
+/// print "${delay.asNanos()} ${delay.asSeconds()}"
+/// ```
+/// ```text stdout
+/// 1500000000 1
+/// ```
 pub pure fn Duration.millis(n: i64) -> Duration {
     Duration { ns: n.saturatingMul(1000000) }
 }

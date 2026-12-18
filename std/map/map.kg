@@ -67,6 +67,17 @@ pub pure fn empty[K: Eq + Hash, V]() -> Map[K, V] {
 pub pure fn tryEmpty[K: Eq + Hash, V]() -> Result[Map[K, V], AllocError]
 
 /// Creates an empty map.
+///
+/// ```kigumi run
+/// import {Map} from std/map
+/// let mut counts = Map.empty[String, Int]()
+/// let key = "apples"
+/// counts.set(key, 3)
+/// print "${counts.getOr(&key, 0)}"
+/// ```
+/// ```text stdout
+/// 3
+/// ```
 pub pure fn Map.empty[K: Eq + Hash, V]() -> Map[K, V] {
     empty[K, V]()
 }

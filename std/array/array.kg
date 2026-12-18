@@ -30,6 +30,15 @@ pub pure fn Array.tryEmpty[T]() -> Result[Array[T], AllocError] {
 }
 
 /// Creates an array holding the given items in order.
+///
+/// ```kigumi run
+/// let mut values = Array.of(2, 4)
+/// values.push(6)
+/// print "${values.len()} ${values.get(2) || 0}"
+/// ```
+/// ```text stdout
+/// 3 6
+/// ```
 pub pure fn Array.of[T](items: ...T) -> Array[T]
 
 /// n copies of value.
