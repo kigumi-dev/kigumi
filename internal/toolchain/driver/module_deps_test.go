@@ -187,8 +187,8 @@ func TestVersionSelection(t *testing.T) {
 	}
 	put("github.com/acme/lib", "abc1234", "", map[string]string{"lib.kg": "pub fn one() -> Int {\n    3\n}\n"})
 	os.WriteFile(filepath.Join(root, "mod.kg"), manifest("app", "Require { name: \"github.com/acme/lib\", version: \"abc1234\" }\nRequire { name: \"github.com/acme/mid\", version: \"v0.1.0\" }\n"), 0o644)
-	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std}); err == nil || !strings.Contains(err.Error(), "commit hash cannot be reconciled") {
-		t.Fatalf("hash versus tag should be an error: %v", err)
+	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std}); err == nil || !strings.Contains(err.Error(), "has no recorded revision; run `kigumi get`") {
+		t.Fatalf("a raw hash without revision evidence must require get: %v", err)
 	}
 }
 

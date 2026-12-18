@@ -4,18 +4,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
-	"time"
 
 	"kigumi/internal/cli/clitest"
 	"kigumi/internal/toolchain/module"
 )
 
-// A lock whose complete Source/Resolution records the manifest's short hash
-// must read back through LockView as that request; verify, tidy and vendor all
-// compare it with the Require and must not report it unlocked.
 func TestCommandsAcceptResolutionRequested(t *testing.T) {
 	root := t.TempDir()
 	repo := clitest.Monorepo(t, root)
@@ -31,61 +26,13 @@ func TestCommandsAcceptResolutionRequested(t *testing.T) {
 		t.Fatalf("get: exit %d out %q err %q", code, out, errOut)
 	}
 
-	// Promote the short-hash entry to the complete Source/Resolution form, as
-	// a resolver with commit-time evidence would write it.
 	state, err := module.ReadLockState(app, module.LockKindModule)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var idx = -1
-	for i, b := range state.Locks {
-		if b.Name == "github.com/kigumilang/exp/sgx" {
-			idx = i
-		}
-	}
-	if idx < 0 {
-		t.Fatalf("sgx not locked: %+v", state.Locks)
-	}
-	b := state.Locks[idx]
-	if b.Requested != short {
-		t.Fatalf("locked request = %q, want %q", b.Requested, short)
-	}
-	_, subdir, ok := module.RepoOf(module.Require{Name: b.Name, URL: b.URL})
-	if !ok {
-		t.Fatal("cannot derive source identity")
-	}
-	identity, err := module.NewSourceIdentity(b.Name, b.URL, subdir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	seconds, err := strconv.ParseInt(clitest.Git(t, repo, "show", "-s", "--format=%ct", b.Commit.Hex), 10, 64)
-	if err != nil {
-		t.Fatal(err)
-	}
-	tm := time.Unix(seconds, 0).UTC()
-	pseudo, err := module.NewPseudoVersion(identity.Name, nil, tm, b.Commit)
-	if err != nil {
-		t.Fatal(err)
-	}
-	sourceID := module.LockSourceID(identity)
-	resID := module.LockResolutionID(sourceID, b.Requested)
-	state.Sources = []module.LockSource{{ID: sourceID, Identity: identity}}
-	state.Resolutions = []module.LockResolution{{
-		ID:        resID,
-		SourceID:  sourceID,
-		Requested: b.Requested,
-		Version:   pseudo,
-		Commit:    b.Commit,
-		Time:      tm,
-		Manifest:  "h1:" + strings.Repeat("d", 64),
-	}}
-	b.Requested = ""
-	b.SourceID = sourceID
-	b.ResolutionID = resID
-	b.Version = pseudo
-	state.Locks[idx] = b
-	if err := module.WriteLockState(app, state); err != nil {
-		t.Fatalf("write complete lock: %v", err)
+	entry := state.LockView().Entries["github.com/kigumilang/exp/sgx"]
+	if entry.Revision == nil || entry.Revision.Request.Version != short || entry.Version != "v0.1.0" {
+		t.Fatalf("missing canonical evidence: %+v", entry)
 	}
 
 	if code, out, errOut := clitest.Execute(t, "mod", "verify", "-C", app); code != 0 || !strings.Contains(out, "ok") {

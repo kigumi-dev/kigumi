@@ -101,6 +101,9 @@ func TestSelectVersionsIgnoresLoserRangesAndReplacesNested(t *testing.T) {
 		{Name: "c", Version: "v1.0.0"},
 	}}
 	resolve := func(r module.Require) (module.Require, error) {
+		if !r.IsRange() {
+			return r, nil
+		}
 		if r.Range.String() == "<1.5.0" {
 			t.Fatalf("resolved a range from the superseded a v1.0.0")
 		}

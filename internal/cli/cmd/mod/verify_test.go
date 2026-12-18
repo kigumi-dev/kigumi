@@ -21,7 +21,7 @@ func TestModVerifyFailsOnMissingCache(t *testing.T) {
 	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get: %s", errOut)
 	}
-	cached := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@v0.1.0")
+	cached := clitest.LockedCache(t, app, "github.com/kigumilang/exp/sgx")
 	os.RemoveAll(cached)
 
 	if code, out, _ := clitest.Execute(t, "mod", "verify", "-C", app); code != 1 {
@@ -42,7 +42,7 @@ func TestModVerifyFailsOnIncompleteCache(t *testing.T) {
 	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get: %s", errOut)
 	}
-	cached := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@v0.1.0")
+	cached := clitest.LockedCache(t, app, "github.com/kigumilang/exp/sgx")
 	if err := os.Remove(filepath.Join(cached, ".kigumi-origin")); err != nil {
 		t.Fatal(err)
 	}

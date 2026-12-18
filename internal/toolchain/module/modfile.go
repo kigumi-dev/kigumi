@@ -86,6 +86,7 @@ type Link struct {
 
 type Require struct {
 	Name, Version, URL string
+	Revision           *ResolvedRevision
 	// Alias is an optional import prefix that replaces Name as this
 	// Require's effective key, so two versions of one module can coexist.
 	Alias string

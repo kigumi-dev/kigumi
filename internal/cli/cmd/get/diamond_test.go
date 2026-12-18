@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/cli/session"
+	"kigumi/internal/toolchain/module"
 )
 
 func requireBlock(name, version, url string) string {
@@ -60,9 +62,23 @@ func TestGetDiamondFromEmptyCache(t *testing.T) {
 	case <-time.After(60 * time.Second):
 		t.Fatal("get did not finish: a diamond dependency loops")
 	}
-	for _, v := range []string{"v1.0.0", "v1.1.0"} {
-		if _, err := os.Stat(filepath.Join(cache, "kigumi", "mod", "github.com", "acme", "dep@"+v)); err != nil {
-			t.Errorf("dep %s missing from the cache: %v", v, err)
+	state, err := module.ReadLockState(app, module.LockKindModule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Resolutions) != 3 {
+		t.Fatalf("missing loser metadata: %+v", state.Resolutions)
+	}
+	for _, revision := range state.LockView().Resolutions {
+		path, err := module.RevisionManifestCache(session.CompilerOptions(), revision)
+		if err != nil {
+			t.Fatal(err)
 		}
+		if _, err := os.Stat(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := os.Stat(clitest.LockedCache(t, app, "github.com/acme/dep")); err != nil {
+		t.Fatal(err)
 	}
 }

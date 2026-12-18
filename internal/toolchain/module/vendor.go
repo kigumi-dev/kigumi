@@ -12,10 +12,7 @@ import (
 	buildconfig "kigumi/internal/toolchain/config"
 )
 
-// Vendoring copies the modules the lock pins into `<root>/vendor/<module
-// path>`, so a checkout builds without the module cache. `vendor/modules.txt`
-// lists what is there, with the version, commit and content tree hash of each
-// module; the same lock always produces the same bytes.
+// Vendor paths use cache escaping to distinguish case and Windows-reserved names.
 
 // VendorDirName is the repo-local directory holding vendored modules.
 const VendorDirName = "vendor"
@@ -122,6 +119,7 @@ func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, e
 		}
 	}
 	var mods []VendoredModule
+	requests := map[string]Require{}
 	for _, key := range sel.Names() {
 		r := sel.Requires[key]
 		if _, replaced := local.Replacement(r); replaced {
@@ -148,6 +146,7 @@ func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, e
 		if hash != entry.Hash {
 			return nil, fmt.Errorf("%s %s in %s does not match %s; remove that directory and run `kigumi get` again", DescribeRequire(r), r.Version, dir, LockName)
 		}
+		requests[r.Name] = r
 		mods = append(mods, VendoredModule{Name: r.Name, Version: r.Version, Commit: entry.Commit, Hash: ""})
 	}
 	sort.Slice(mods, func(i, j int) bool {
@@ -179,11 +178,11 @@ func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, e
 	}
 	defer os.RemoveAll(tmp)
 	for i, m := range mods {
-		cacheDir, err := CacheDir(o, Require{Name: m.Name, Version: m.Version})
+		cacheDir, err := CacheDir(o, requests[m.Name])
 		if err != nil {
 			return nil, err
 		}
-		dst := filepath.Join(tmp, filepath.FromSlash(m.Name))
+		dst := VendorModuleDir(tmp, m.Name)
 		if err := copyModuleTree(cacheDir, dst); err != nil {
 			return nil, fmt.Errorf("%s %s: %w", m.Name, m.Version, err)
 		}
@@ -199,6 +198,9 @@ func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, e
 			return nil, fmt.Errorf("%s %s: the vendored copy %s does not reproduce the cached tree %s", m.Name, m.Version, hash, srcHash)
 		}
 		mods[i].Hash = hash
+	}
+	if err := copyRevisionManifests(o, tmp, lock); err != nil {
+		return nil, err
 	}
 	if err := writeVendorManifest(tmp, mods); err != nil {
 		return nil, err

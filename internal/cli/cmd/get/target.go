@@ -91,6 +91,9 @@ func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string) error 
 }
 
 func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
+	if t.script != "" && len(t.manifest.Requires) > 0 {
+		t.lockPath = t.script + ".lock.kg"
+	}
 	lock := module.Lock{Entries: map[string]module.LockEntry{}}
 	if t.lockPath != "" {
 		var err error
@@ -110,23 +113,13 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
 	}
-	resolve := func(r module.Require) (module.Require, error) {
-		if !r.IsRange() {
-			return r, nil
-		}
-		if !opts.update {
-			if e, ok := lock.Entries[r.Key()]; ok && (e.Name == "" || e.Name == r.Name) && e.Alias == r.Alias && r.Range.AcceptsString(e.Version) {
-				return r.WithVersion(e.Version), nil
-			}
-		}
-		v, err := git.LatestTagMatching(r, r.Range)
-		if err != nil {
-			return module.Require{}, err
-		}
-		return r.WithVersion(v), nil
+
+	initialInputs, err := t.lockInputs(local)
+	if err != nil {
+		return err
 	}
 	before := snapshotNative(lock)
-	f := &fetcher{io: io, git: git, update: opts.update, lock: lock, local: local, resolve: resolve, next: module.Lock{Entries: map[string]module.LockEntry{}}, after: map[string]module.ModFile{}}
+	f := &fetcher{io: io, git: git, update: opts.update, refresh: opts.refresh, lock: lock, local: local, revisions: map[string]module.ResolvedRevision{}, used: map[string]bool{}, ranges: map[string]module.Require{}, requests: map[string]module.Require{}, next: module.Lock{Entries: map[string]module.LockEntry{}}, after: map[string]module.ModFile{}}
 	if err := f.module(t.manifest); err != nil {
 		return err
 	}
@@ -138,7 +131,10 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 	if err != nil {
 		return err
 	}
-	state, err := module.SelectedLockState(inputs, f.next.Entries)
+	if inputs != initialInputs {
+		return errors.NewErrf("dependency inputs changed during get; run `kigumi get` again")
+	}
+	state, err := f.lockState(inputs)
 	if err != nil {
 		return errors.WrapErr(err, "build lock")
 	}

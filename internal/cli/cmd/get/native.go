@@ -53,7 +53,7 @@ func snapshotNative(lock module.Lock) map[string]module.ModFile {
 		if name == "" {
 			name = key
 		}
-		dir, err := module.CacheDir(session.CompilerOptions(), module.Require{Name: name, Version: entry.Version, Alias: entry.Alias})
+		dir, err := module.CacheDir(session.CompilerOptions(), module.Require{Name: name, Version: entry.Version, Alias: entry.Alias, URL: entry.URL, Revision: entry.Revision})
 		if err != nil {
 			continue
 		}

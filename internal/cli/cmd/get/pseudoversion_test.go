@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -42,7 +43,14 @@ func TestGetPseudoVersion(t *testing.T) {
 	if code, out, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get pseudo-version: exit %d out %q err %q", code, out, errOut)
 	}
-	cached := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@"+pseudo.String())
+	locked, err := module.ReadLock(app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cached, err := module.CacheDir(session.CompilerOptions(), locked.Entries[name].Require())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := os.Stat(filepath.Join(cached, "enclave", "enclave.kg")); err != nil {
 		t.Fatalf("pseudo-version commit was not cached at %s: %v", cached, err)
 	}
@@ -56,5 +64,8 @@ func TestGetPseudoVersion(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	if code, out, errOut := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "hi\n" {
 		t.Fatalf("run pseudo-version: exit %d out %q err %q", code, out, errOut)
+	}
+	if code, _, errOut := clitest.Execute(t, "get", "-u", app); code != 0 {
+		t.Fatalf("get -u pseudo-version: exit %d err %q", code, errOut)
 	}
 }

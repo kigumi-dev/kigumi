@@ -2,7 +2,7 @@ package module
 
 import "fmt"
 
-func mergeRequire(max map[string]Require, by map[string]string, r Require, from string) error {
+func mergeRequire(max map[string]Require, by map[string]string, r Require, from string, localReplaced bool) error {
 	key := r.Key()
 	cur, ok := max[key]
 	switch {
@@ -10,7 +10,24 @@ func mergeRequire(max map[string]Require, by map[string]string, r Require, from 
 		max[key], by[key] = r, from
 	case r.Name != cur.Name:
 		return fmt.Errorf("dependency key %s names both %s and %s; aliases must be unique across the graph", key, cur.Name, r.Name)
+	case localReplaced && (r.Version == localVersion || cur.Version == localVersion):
+		if cur.Version == localVersion {
+			if cur.URL == "" && r.URL != "" {
+				cur.URL = r.URL
+				max[key] = cur
+			}
+			return nil
+		}
+		if r.URL == "" {
+			r.URL = cur.URL
+		}
+		max[key], by[key] = r, from
+	case localReplaced && (IsCommitHash(r.Version) || IsCommitHash(cur.Version)):
+		return nil
 	case r.Version == cur.Version:
+		if r.Revision != nil && cur.Revision != nil && r.Revision.Commit != cur.Revision.Commit {
+			return fmt.Errorf("dependency %s version %s resolves to both %s and %s", DescribeRequire(r), r.Version, cur.Revision.Commit, r.Revision.Commit)
+		}
 		if cur.URL == "" {
 			cur.URL = r.URL
 			max[key] = cur

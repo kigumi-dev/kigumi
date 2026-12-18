@@ -281,12 +281,7 @@ func EmptyLockState(kind LockKind) LockState {
 	return LockState{Kind: kind, Format: LockFormat1, Resolver: LockResolverOrderedV1}
 }
 
-// SelectedLockState builds the document the current fetch path can honestly
-// write: the header plus one Lock record per selected entry. The fetch path
-// stores each entry's raw request, full commit, content hash and source URL
-// but no commit time and no base-tag evidence, so complete Source and
-// Resolution records cannot be produced without inventing fields. Callers
-// with that evidence build a LockState directly instead.
+// SelectedLockState constructs a selected-only document without inventing missing revision evidence.
 func SelectedLockState(inputs string, entries map[string]LockEntry) (LockState, error) {
 	state := EmptyLockState(LockKindModule)
 	state.Inputs = inputs
@@ -539,12 +534,23 @@ func validateTagFields(src LockSource, res LockResolution, requested, version st
 	if !tagMatchesSource(src, res.Tag) {
 		return fmt.Errorf("tag %q does not belong to source %s", res.Tag, describeSource(src.Identity))
 	}
+	tagText := res.Tag
+	if subdir := src.Identity.Subdir; subdir != "" {
+		tagText = strings.TrimPrefix(tagText, subdir+"/")
+	}
+	tag, err := ParseVersionTag(tagText)
+	if err != nil {
+		return fmt.Errorf("tag %q is not a version tag: %v", res.Tag, err)
+	}
 	sansBuild, _, _ := strings.Cut(requested, "+")
 	if sansBuild == version {
+		if tag.Version.String() != version {
+			return fmt.Errorf("tag %q names %s, not requested version %s", res.Tag, tag.Version.String(), requested)
+		}
 		return nil
 	}
 	if res.Base != nil && requested != version {
-		if res.Base.Tag == res.Tag && res.Base.Version.String() == sansBuild {
+		if TagOf(src.Identity.Subdir, res.Base.Tag) == res.Tag && res.Base.Version.String() == sansBuild && tag.Version.String() == sansBuild {
 			return nil
 		}
 	}

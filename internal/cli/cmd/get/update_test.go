@@ -22,7 +22,7 @@ func TestGetUpdateRefreshesExistingCache(t *testing.T) {
 	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get: %s", errOut)
 	}
-	cached := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@v0.1.0")
+	cached := clitest.LockedCache(t, app, "github.com/kigumilang/exp/sgx")
 	if _, err := os.Stat(cached); err != nil {
 		t.Fatalf("cache entry missing before the test even starts: %v", err)
 	}

@@ -18,6 +18,7 @@ type options struct {
 	url      string
 	alias    string
 	update   bool
+	refresh  bool
 	lock     bool
 	diffJSON bool
 }
@@ -37,6 +38,7 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	}
 	f := cmd.Flags()
 	opts.update, _ = f.GetBool("update")
+	opts.refresh, _ = f.GetBool("refresh-revisions")
 	opts.lock, _ = f.GetBool("lock")
 	opts.url, _ = f.GetString("url")
 	opts.alias, _ = f.GetString("alias")

@@ -102,7 +102,7 @@ func TestModTidyKeepsAVersionFloorAndStops(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("tidy: exit %d: %s", code, e)
 	}
-	if !strings.Contains(e, "cannot be checked against the new selection") {
+	if !strings.Contains(e, "selection changes: example.com/dep v1.1.0 -> v1.0.0") {
 		t.Fatalf("removing the floor must stop when its new selection is unavailable: %s", e)
 	}
 	if w.read("mod.lock.kg") != lock || w.read("mod.kg") != manifest {
@@ -163,7 +163,7 @@ func TestModTidyUpdateDropsTheEntryAndLeavesLockingToGet(t *testing.T) {
 	if code, _, e := w.kigumi("mod", "tidy", "-C", w.app, "--update"); code != 0 {
 		t.Fatalf("tidy --update: %s", e)
 	}
-	if strings.Contains(w.read("mod.kg"), "example.com/mid") || strings.Contains(w.read("mod.lock.kg"), "example.com/dep") {
+	if strings.Contains(w.read("mod.kg"), "example.com/mid") || hasLockedModule(t, w.app, "example.com/dep") {
 		t.Fatalf("the Require and the stale entry must go:\n%s\n%s", w.read("mod.kg"), w.read("mod.lock.kg"))
 	}
 	if code, out, _ := w.kigumi("mod", "verify", "-C", w.app); code != 1 || !strings.Contains(out, "selected but not in the lock") {
@@ -230,9 +230,12 @@ func TestModTidyHonorsNoLocal(t *testing.T) {
 	if code, _, e := w.kigumi("mod", "tidy", "--no-local", "-C", w.app); code != 0 {
 		t.Fatalf("tidy --no-local: %s", e)
 	}
-	lock := w.read("mod.lock.kg")
-	if strings.Contains(lock, "example.com/unused") || strings.Count(lock, "version: \"v1.0.0\"") != 2 || strings.Contains(lock, "v1.1.0") {
-		t.Fatalf("tidy --no-local must only drop the unused entry:\n%s", lock)
+	lock, err := module.ReadLock(w.app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lock.Entries) != 2 || lock.Entries["example.com/dep"].Version != "v1.0.0" || lock.Entries["example.com/other"].Version != "v1.0.0" {
+		t.Fatalf("tidy --no-local must only drop the unused entry: %+v", lock.Entries)
 	}
 }
 
@@ -246,7 +249,7 @@ func TestModVerifyAfterGetOnAFreshCache(t *testing.T) {
 	if code, _, e := w.kigumi("get", w.app); code != 0 {
 		t.Fatalf("get: %s", e)
 	}
-	if strings.Contains(w.read("mod.lock.kg"), "example.com/foo") {
+	if hasLockedModule(t, w.app, "example.com/foo") {
 		t.Fatalf("a module reachable only through a superseded version must not be locked:\n%s", w.read("mod.lock.kg"))
 	}
 	if code, out, _ := w.kigumi("mod", "verify", "-C", w.app); code != 0 {
@@ -303,4 +306,14 @@ func TestParseLocalSyntaxErrorStaysAnErrorEverywhere(t *testing.T) {
 	if code, _, e := w.kigumi("run", w.app); code == 0 || !strings.Contains(e, "not canonical") {
 		t.Fatalf("run: exit %d, stderr %q", code, e)
 	}
+}
+
+func hasLockedModule(t *testing.T, root, name string) bool {
+	t.Helper()
+	lock, err := module.ReadLock(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, ok := lock.Entries[name]
+	return ok
 }

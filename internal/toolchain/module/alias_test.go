@@ -229,7 +229,12 @@ func TestLockAliasRoundTripAndDisagreements(t *testing.T) {
 	}
 	want1 := module.LockEntry{Name: identity.Name, Alias: "lib1", Version: "v1.0.0", Commit: commit.String(), Hash: lockDigest('3'), URL: identity.URL}
 	want2 := module.LockEntry{Name: identity.Name, Alias: "lib2", Version: "v1.1.0", Commit: commit.String(), Hash: lockDigest('3'), URL: identity.URL}
-	if got.Entries["lib1"] != want1 || got.Entries["lib2"] != want2 {
+	entry1, entry2 := got.Entries["lib1"], got.Entries["lib2"]
+	if entry1.Revision == nil || entry2.Revision == nil {
+		t.Fatal("missing revision evidence")
+	}
+	entry1.Revision, entry2.Revision = nil, nil
+	if entry1 != want1 || entry2 != want2 {
 		t.Fatalf("alias entries did not round trip: %+v", got.Entries)
 	}
 	if r := got.Entries["lib1"].Require(); r.Name != identity.Name || r.Alias != "lib1" || r.Version != "v1.0.0" {

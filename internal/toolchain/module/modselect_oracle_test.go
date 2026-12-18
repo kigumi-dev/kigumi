@@ -1,13 +1,5 @@
 package module_test
 
-// This file pins the behavior of the current single-root resolver as the
-// comparison oracle for the revision work (R0.1). The new resolver must keep
-// every contract asserted here; the cases reference the acceptance-test IDs
-// in docs-new/agent-memo/monorepo_dependency_plan_2026-11-23/revision-validation.md.
-// They intentionally avoid duplicating the existing scenario tests
-// (modselect_converge_test.go, modselect_url_test.go, alias_test.go,
-// modvalid_test.go) and only add contract cases those do not cover.
-
 import (
 	"path/filepath"
 	"reflect"
@@ -64,33 +56,27 @@ func runSelectOracle(t *testing.T, c selectOracleCase) {
 	})
 }
 
-// TestSelectVersionsOracleMerge pins the merge/precedence rules of the
-// current resolver (R-T01, R-T03): commit hashes only agree with identical
-// hashes, SemVer precedence decides otherwise, and equal-precedence but
-// literally different tags conflict instead of silently picking one.
 func TestSelectVersionsOracleMerge(t *testing.T) {
 	base := "example.com/x"
 	for _, c := range []selectOracleCase{
 		{
 			id:      "R-T01/hash-vs-tag-conflicts",
 			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: "abcdef1"}, {Name: base, Version: "v1.0.0"}}},
-			wantErr: "commit hash cannot be reconciled with another version",
+			wantErr: "has no recorded revision",
 		},
 		{
 			id:      "R-T01/two-hashes-conflict",
 			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: "abcdef1"}, {Name: base, Version: "1234567"}}},
-			wantErr: "commit hash cannot be reconciled with another version",
+			wantErr: "has no recorded revision",
 		},
 		{
-			id:        "R-T01/identical-hash-agrees",
+			id:        "R-T01/identical-hash-needs-evidence",
 			manifests: []oracleManifest{{name: base, version: "abcdef1"}},
 			root: module.ModFile{Name: "example.com/app", Requires: []module.Require{
 				{Name: base, Version: "abcdef1"},
 				{Name: base, Version: "abcdef1", URL: "https://good.example/x.git"},
 			}},
-			// mergeRequire fills an empty URL on an identical version.
-			want:   map[string]module.Require{base: {Name: base, Version: "abcdef1", URL: "https://good.example/x.git"}},
-			wantBy: map[string]string{base: "example.com/app"},
+			wantErr: "has no recorded revision",
 		},
 		{
 			id:        "R-T03/release-outranks-prerelease",

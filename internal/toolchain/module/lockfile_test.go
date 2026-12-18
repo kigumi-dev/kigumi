@@ -29,18 +29,15 @@ func TestLockViewRoundTrip(t *testing.T) {
 		t.Fatalf("named entry = %+v", named)
 	}
 	aliased := got.Entries["libalias"]
-	if aliased.Name != "example.com/lib/a" || aliased.Alias != "libalias" || aliased.Version != "aaaaaaa" {
+	if aliased.Name != "example.com/lib/a" || aliased.Alias != "libalias" || aliased.Version != "v1.2.3" {
 		t.Fatalf("aliased entry = %+v", aliased)
 	}
-	if r := aliased.Require(); r.Name != "example.com/lib/a" || r.Alias != "libalias" || r.Version != "aaaaaaa" {
+	if r := aliased.Require(); r.Name != "example.com/lib/a" || r.Alias != "libalias" || r.Version != "v1.2.3" {
 		t.Fatalf("Require() = %+v", r)
 	}
 }
 
-// A complete lock stores the manifest's raw request only on its Resolution.
-// The view must expose that request, or a short-hash or pseudo-version
-// Require looks unlocked to the driver and to verify/tidy/vendor.
-func TestLockViewExposesResolutionRequested(t *testing.T) {
+func TestLockViewExposesCanonicalResolution(t *testing.T) {
 	identity, err := module.NewSourceIdentity("example.com/lib/a", "https://example.com/lib/a", "")
 	if err != nil {
 		t.Fatal(err)
@@ -95,8 +92,13 @@ func TestLockViewExposesResolutionRequested(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if v := got.Entries[identity.Name].Version; v != tc.requested {
-				t.Fatalf("view version = %q, want the requested %q", v, tc.requested)
+			entry := got.Entries[identity.Name]
+			if entry.Version != tc.version.String() || entry.Revision == nil || entry.Revision.Request.Version != tc.requested {
+				t.Fatalf("view lost canonical version or requested revision: %+v", entry)
+			}
+			resolved, err := module.LockResolver(got)(module.Require{Name: identity.Name, Version: tc.requested, URL: identity.URL})
+			if err != nil || resolved.Version != tc.version.String() || resolved.Revision == nil {
+				t.Fatalf("resolve: %+v %v", resolved, err)
 			}
 		})
 	}

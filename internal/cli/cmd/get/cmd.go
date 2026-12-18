@@ -15,7 +15,8 @@ func New() *cobra.Command {
 		RunE:  session.RunE(parseOptions, run),
 	}
 	cmd.Flags().BoolP("update", "u", false, "accept a tag that moved since the lock file was written")
-	cmd.Flags().Bool("lock", false, "for a script, write <script>.lock.kg next to it")
+	cmd.Flags().Bool("refresh-revisions", false, "recompute canonical versions for recorded commit hash requests")
+	cmd.Flags().Bool("lock", false, "write <script>.lock.kg even when the script has no dependencies")
 	cmd.Flags().String("url", "", "clone URL of the module being added, when it cannot be derived from its name")
 	cmd.Flags().String("alias", "", "import prefix for the Require being added, letting two versions of one module coexist")
 	cmd.Flags().Bool("diff-json", false, "print the native consent diff (added/removed Source and Link declarations) as JSON on stdout, moving the summary lines to stderr")

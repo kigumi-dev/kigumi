@@ -12,10 +12,10 @@ import (
 // Selection is the result of minimal version selection: for every
 // dependency reached through Require records, the highest version any path
 // asked for. Requires and By are keyed by Require.Key(): an alias when the
-// Require has one, else the real module name. Versions are semver tags; a
-// commit hash only agrees with an identical hash.
+// Require has one, else the real module name. Remote revisions are compared by their canonical versions.
 type Selection struct {
-	Requires map[string]Require
+	Requires    map[string]Require
+	Resolutions map[string]bool
 	// By names the module that asked for the selected version.
 	By map[string]string
 }
@@ -34,8 +34,20 @@ func (e *MissingError) Error() string {
 // verKey identifies one manifest: a module name at one exact version.
 type verKey struct{ name, version string }
 
-// VersionResolver turns a semver range into a concrete request. Exact
-// requests are returned unchanged.
+// manifestKey identifies a manifest read during selection. Two aliases of
+// one real module can resolve through different local replacements even at
+// the same version, so traversal cannot key manifests by real name/version
+// alone.
+type manifestKey struct {
+	key, name, version string
+	local              string
+}
+
+// localVersion is the synthetic version of a locally replaced range request:
+// a range has no concrete version yet, and the local checkout supersedes one.
+const localVersion = "local"
+
+// VersionResolver supplies the canonical revision of a remote request.
 type VersionResolver func(Require) (Require, error)
 
 // SelectVersions runs minimal version selection for exact requests.
@@ -43,31 +55,47 @@ func SelectVersions(o buildconfig.CompilerOptions, root ModFile, local Local) (*
 	return SelectVersionsResolved(o, root, local, nil)
 }
 
-// SelectVersionsResolved runs minimal version selection in two passes: pass 1
-// reads every reachable (name, version) manifest so the maximum per name does
-// not depend on discovery order; pass 2 rebuilds the edges from the winning
-// manifests only, so dependencies reachable only through a loser drop out.
-// resolve is required for ranges; nil is sufficient when every request is exact.
+// SelectVersionsResolved discovers version requirements, then removes edges only reachable through superseded manifests.
 func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local Local, resolve VersionResolver) (*Selection, error) {
 	max := map[string]Require{}
 	by := map[string]string{}
-	manifests := map[verKey]ModFile{}
-	visited := map[verKey]bool{}
+	manifests := map[manifestKey]ModFile{}
+	visited := map[manifestKey]bool{}
 	var queue []Require
 
 	claims := urlClaims{}
 	ranges := map[string][]*VersionRange{}
 	localKeys := map[string]bool{}
+	resolutions := map[string]bool{}
+	rootURLs := map[string]string{}
+	for _, r := range root.Requires {
+		if r.URL != "" {
+			rootURLs[r.Key()] = r.URL
+		}
+	}
+	manifestKeyOf := func(r Require, localDir string, replaced bool) manifestKey {
+		if !replaced {
+			localDir = ""
+		}
+		return manifestKey{key: r.Key(), name: r.Name, version: r.Version, local: localDir}
+	}
 	visit := func(r Require, from string, isRoot bool) error {
-		if _, replaced := local.Replacement(r); replaced {
+		if previous, ok := max[r.Key()]; ok && previous.Name != r.Name {
+			return fmt.Errorf("dependency key %s names both %s and %s; aliases must be unique across the graph", r.Key(), previous.Name, r.Name)
+		}
+		if err := claims.claim(r, from, isRoot); err != nil {
+			return err
+		}
+		if r.URL == "" && rootURLs[r.Key()] != "" {
+			r.URL = rootURLs[r.Key()]
+		}
+		localDir, replaced := local.Replacement(r)
+		if replaced {
+			localKeys[r.Key()] = true
 			if r.IsRange() {
-				localKeys[r.Key()] = true
-				r = r.WithVersion("local")
+				r = r.WithVersion(localVersion)
 			}
-		} else if r.IsRange() {
-			if resolve == nil {
-				return fmt.Errorf("dependency %s %s: a semver range needs a locked version; run `kigumi get`", DescribeRequire(r), r.Version)
-			}
+		} else if resolve != nil {
 			resolved, err := resolve(r)
 			if err != nil {
 				return fmt.Errorf("dependency %s %s: %w", DescribeRequire(r), r.Version, err)
@@ -75,22 +103,26 @@ func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local L
 			if resolved.Version == "" {
 				return fmt.Errorf("dependency %s %s: resolver returned no concrete version", DescribeRequire(r), r.Version)
 			}
-			if !r.Range.AcceptsString(resolved.Version) {
+			if r.IsRange() && !r.Range.AcceptsString(resolved.Version) {
 				return fmt.Errorf("dependency %s %s: locked version %s does not satisfy the range", DescribeRequire(r), r.Version, resolved.Version)
 			}
 			r = resolved
+			if r.Revision != nil {
+				resolutions[LockResolutionID(LockSourceID(r.Revision.Request.Source), r.Revision.Request.Version)] = true
+			}
+		} else if r.IsRange() {
+			return fmt.Errorf("dependency %s %s: a semver range needs a locked version; run `kigumi get`", DescribeRequire(r), r.Version)
+		} else if IsCommitHash(r.Version) {
+			return &MissingResolutionError{Require: r}
 		}
-		if err := mergeRequire(max, by, r, from); err != nil {
+		if err := mergeRequire(max, by, r, from, replaced); err != nil {
 			return err
 		}
-		if err := claims.claim(r, from, isRoot); err != nil {
-			return err
-		}
-		key := verKey{r.Name, r.Version}
-		if visited[key] {
+		mk := manifestKeyOf(r, localDir, replaced)
+		if visited[mk] {
 			return nil
 		}
-		visited[key] = true
+		visited[mk] = true
 		queue = append(queue, r)
 		return nil
 	}
@@ -107,20 +139,21 @@ func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local L
 			continue
 		}
 		dir, missing, err := DepDir(o, local, r, true)
-		if err != nil {
+		if err != nil && (r.Revision == nil || local.Vendor == "") {
 			return nil, err
 		}
-		if missing {
+		if missing && r.Revision == nil {
 			return nil, &MissingError{Require: r}
 		}
-		mf, ok, err := ReadModFile(dir)
+		mf, ok, err := readRevisionManifest(o, local, r, dir)
 		if err != nil {
 			return nil, err
 		}
 		if ok && mf.Name != "" && mf.Name != r.Name {
 			return nil, fmt.Errorf("dependency %s: its %s names the module %q", r.Name, ManifestName, mf.Name)
 		}
-		manifests[verKey{r.Name, r.Version}] = mf
+		localDir, replaced := local.Replacement(r)
+		manifests[manifestKeyOf(r, localDir, replaced)] = mf
 		for _, sub := range mf.Requires {
 			if err := visit(sub, r.Name, false); err != nil {
 				return nil, err
@@ -134,8 +167,12 @@ func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local L
 			ranges[r.Key()] = append(ranges[r.Key()], r.Range)
 		}
 	}
+	manifestOf := func(r Require) ModFile {
+		localDir, replaced := local.Replacement(r)
+		return manifests[manifestKeyOf(r, localDir, replaced)]
+	}
 	for _, r := range max {
-		mf := manifests[verKey{r.Name, r.Version}]
+		mf := manifestOf(r)
 		for _, sub := range mf.Requires {
 			if sub.IsRange() && !localKeys[sub.Key()] {
 				ranges[sub.Key()] = append(ranges[sub.Key()], sub.Range)
@@ -147,7 +184,7 @@ func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local L
 		edges[root2] = append(edges[root2], r.Key())
 	}
 	for key, r := range max {
-		mf := manifests[verKey{r.Name, r.Version}]
+		mf := manifestOf(r)
 		for _, sub := range mf.Requires {
 			edges[key] = append(edges[key], sub.Key())
 		}
@@ -169,7 +206,7 @@ func SelectVersionsResolved(o buildconfig.CompilerOptions, root ModFile, local L
 	}
 	walk(root2)
 
-	sel := &Selection{Requires: map[string]Require{}, By: map[string]string{}}
+	sel := &Selection{Requires: map[string]Require{}, By: map[string]string{}, Resolutions: resolutions}
 	for name, r := range max {
 		if reachable[name] {
 			sel.Requires[name], sel.By[name] = r, by[name]
@@ -307,12 +344,10 @@ func (s *Selection) Names() []string {
 	return names
 }
 
-// versionNewer says whether a is a newer tag than b. Two commit hashes
-// only agree when equal, and a hash never compares with a tag. v0 and v1
-// share one unsuffixed module path, so they compare normally; any other
-// major difference means two module paths that the manifest should have
-// spelled with a `/vN` suffix.
 func versionNewer(a, b Require) (bool, error) {
+	if a.Revision != nil && b.Revision != nil {
+		return a.Revision.Version.Compare(b.Revision.Version) > 0, nil
+	}
 	if a.Version == b.Version {
 		return false, nil
 	}
@@ -331,23 +366,4 @@ func DisplayName(mf ModFile) string {
 		return "an unnamed module"
 	}
 	return mf.Name
-}
-
-// LockResolver resolves a ranged Require from a lock. It never reads the
-// network, so builds and verification use exactly the version the lock
-// recorded.
-func LockResolver(lock Lock) VersionResolver {
-	return func(r Require) (Require, error) {
-		if !r.IsRange() {
-			return r, nil
-		}
-		e, ok := lock.Entries[r.Key()]
-		if !ok || e.Name != "" && e.Name != r.Name || e.Alias != r.Alias {
-			return Require{}, fmt.Errorf("no locked version for %s; run `kigumi get`", DescribeRequire(r))
-		}
-		if !r.Range.AcceptsString(e.Version) {
-			return Require{}, fmt.Errorf("locked version %s no longer satisfies %s; run `kigumi get`", e.Version, r.Version)
-		}
-		return r.WithVersion(e.Version), nil
-	}
 }

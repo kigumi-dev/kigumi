@@ -37,7 +37,7 @@ func TestGetMajorSuffixModule(t *testing.T) {
 	if !strings.Contains(string(mf), "version: \"v2.0.0\"") {
 		t.Fatalf("manifest after get:\n%s", mf)
 	}
-	cached := filepath.Join(os.Getenv("XDG_CACHE_HOME"), "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx", "v2@v2.0.0")
+	cached := clitest.LockedCache(t, app, "github.com/kigumilang/exp/sgx/v2")
 	if _, err := os.Stat(filepath.Join(cached, "enclave", "enclave.kg")); err != nil {
 		t.Fatalf("the /v2 subdirectory was not extracted: %v", err)
 	}

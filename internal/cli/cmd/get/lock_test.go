@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/cli/session"
+	"kigumi/internal/toolchain/module"
 )
 
 // TestGetLock fetches a nested module by its tag, checks the lock, catches
@@ -23,7 +25,14 @@ func TestGetLock(t *testing.T) {
 	if code, out, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get: %s%s", out, errOut)
 	}
-	cached := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@v0.1.0")
+	locked, err := module.ReadLock(app)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cached, err := module.CacheDir(session.CompilerOptions(), locked.Entries["github.com/kigumilang/exp/sgx"].Require())
+	if err != nil {
+		t.Fatal(err)
+	}
 	if _, err := os.Stat(filepath.Join(cached, "enclave", "enclave.kg")); err != nil {
 		t.Fatalf("subtree not extracted: %v", err)
 	}
@@ -59,8 +68,11 @@ func TestGetLock(t *testing.T) {
 	os.WriteFile(filepath.Join(repo, "sgx", "enclave", "enclave.kg"), []byte("pub fn hello() -> String {\n    \"moved\"\n}\n"), 0o644)
 	clitest.Git(t, repo, "commit", "-q", "-am", "move tag")
 	clitest.Git(t, repo, "tag", "-f", "sgx/v0.1.0")
-	if code, _, _ := clitest.Execute(t, "get", app); code == 0 {
-		t.Fatal("get should notice the tag moved")
+	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
+		t.Fatalf("get must restore the recorded commit: %s", errOut)
+	}
+	if code, out, _ := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "hi\n" {
+		t.Fatalf("recorded commit changed: exit %d %q", code, out)
 	}
 	if code, _, errOut := clitest.Execute(t, "get", "-u", app); code != 0 {
 		t.Fatalf("get -u: %s", errOut)
@@ -75,8 +87,8 @@ func TestGetLock(t *testing.T) {
 		t.Fatalf("get by commit: %s", errOut)
 	}
 	lock, _ = os.ReadFile(filepath.Join(app, "mod.lock.kg"))
-	if !strings.Contains(string(lock), "version: \""+hash+"\"") || strings.Contains(string(lock), "commit: \""+hash+"\"") {
-		t.Fatalf("lock should keep the short version and the full commit:\n%s", lock)
+	if !strings.Contains(string(lock), "requested: \""+hash+"\"") || strings.Contains(string(lock), "commit: \""+hash+"\"") {
+		t.Fatalf("lock should keep the short request and the full commit:\n%s", lock)
 	}
 	if code, out, _ := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "moved\n" {
 		t.Fatalf("run by commit: exit %d out %q", code, out)

@@ -1,6 +1,7 @@
 package module
 
 import (
+	"errors"
 	"fmt"
 	"sort"
 
@@ -18,21 +19,27 @@ func PruneLock(o buildconfig.CompilerOptions, mf ModFile, local Local, lk Lock) 
 	if err != nil {
 		return lk, nil, err
 	}
-	next := Lock{Entries: map[string]LockEntry{}}
+	next := Lock{Entries: map[string]LockEntry{}, Resolutions: map[string]ResolvedRevision{}, Complete: lk.Complete}
+	for key := range sel.Resolutions {
+		if r, ok := lk.Resolutions[key]; ok {
+			next.Resolutions[key] = r
+		}
+	}
 	var changes []LockChange
 	for key, e := range lk.Entries {
 		r, ok := sel.Requires[key]
-		if _, replaced := local.Replacement(e.Require()); replaced {
+		if !ok {
+			continue
+		}
+		if _, replaced := local.Replacement(r); replaced {
 			next.Entries[key] = e
 			continue
 		}
-		switch {
-		case !ok:
-		case e.Version != r.Version:
+		if e.Version != r.Version {
 			changes = append(changes, LockChange{key, e.Version, r.Version})
-		default:
-			next.Entries[key] = e
+			continue
 		}
+		next.Entries[key] = e
 	}
 	sort.Slice(changes, func(i, j int) bool { return changes[i].Name < changes[j].Name })
 	return next, changes, nil
@@ -51,13 +58,22 @@ func RetainLockState(state LockState, kept Lock, inputs string) LockState {
 	out.Resolutions = nil
 	out.Edges = nil
 	sourceIDs := map[string]bool{}
+	boundResolutions := map[string]bool{}
 	for _, b := range state.Locks {
 		if _, ok := kept.Entries[b.Key()]; !ok {
 			continue
 		}
 		out.Locks = append(out.Locks, b)
+		boundResolutions[b.ResolutionID] = true
 		if b.SourceID != "" {
 			sourceIDs[b.SourceID] = true
+		}
+	}
+	for _, res := range state.Resolutions {
+		_, used := kept.Resolutions[res.ID]
+		if used || boundResolutions[res.ID] || kept.Resolutions == nil && sourceIDs[res.SourceID] {
+			out.Resolutions = append(out.Resolutions, res)
+			sourceIDs[res.SourceID] = true
 		}
 	}
 	for _, src := range state.Sources {
@@ -65,15 +81,18 @@ func RetainLockState(state LockState, kept Lock, inputs string) LockState {
 			out.Sources = append(out.Sources, src)
 		}
 	}
-	for _, res := range state.Resolutions {
-		if sourceIDs[res.SourceID] {
-			out.Resolutions = append(out.Resolutions, res)
-		}
+
+	lockedKeys := map[string]bool{}
+	for _, lk := range state.Locks {
+		lockedKeys[lk.Key()] = true
 	}
 	for _, e := range state.Edges {
-		_, from := kept.Entries[e.From]
-		_, to := kept.Entries[e.To]
-		if from && to {
+		if _, ok := kept.Entries[e.To]; !ok {
+			continue
+		}
+		if _, ok := kept.Entries[e.From]; ok || !lockedKeys[e.From] {
+			// The root is not a Lock record, so edges originating there are
+			// kept whenever their selected destination survives.
 			out.Edges = append(out.Edges, e)
 		}
 	}
@@ -85,6 +104,10 @@ func RetainLockState(state LockState, kept Lock, inputs string) LockState {
 func LockDisagreements(o buildconfig.CompilerOptions, mf ModFile, local Local, lk Lock) ([]string, error) {
 	sel, err := SelectVersionsResolved(o, mf, local, LockResolver(lk))
 	if err != nil {
+		var source *SourceMismatchError
+		if errors.As(err, &source) {
+			return []string{source.Error()}, nil
+		}
 		return nil, err
 	}
 	var out []string

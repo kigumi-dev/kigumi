@@ -26,8 +26,8 @@ func TestGetAliases(t *testing.T) {
 	if code, out, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get: exit %d out %q err %q", code, out, errOut)
 	}
-	for _, v := range []string{"v0.1.0", "v0.2.0"} {
-		dir := filepath.Join(cache, "kigumi", "mod", "github.com", "kigumilang", "exp", "sgx@"+v)
+	for _, v := range []string{"sgx1", "sgx2"} {
+		dir := clitest.LockedCache(t, app, v)
 		if _, err := os.Stat(filepath.Join(dir, "enclave", "enclave.kg")); err != nil {
 			t.Fatalf("%s cache entry: %v", v, err)
 		}

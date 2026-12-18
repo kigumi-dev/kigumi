@@ -168,7 +168,7 @@ func TestGetLatestTagKeepsBuildMetadataRelease(t *testing.T) {
 		t.Fatalf("latest release lost: %s", mf)
 	}
 	lock, _ := os.ReadFile(filepath.Join(app, "mod.lock.kg"))
-	if !strings.Contains(string(lock), `version: "v1.4.0+build-7"`) {
+	if !strings.Contains(string(lock), `requested: "v1.4.0+build-7"`) {
 		t.Fatalf("lock = %s", lock)
 	}
 }

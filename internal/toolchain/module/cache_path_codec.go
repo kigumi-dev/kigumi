@@ -33,6 +33,12 @@ func CacheDir(o buildconfig.CompilerOptions, r Require) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if r.Revision != nil {
+		if err := r.Revision.Validate(); err != nil {
+			return "", err
+		}
+		return filepath.Join(mods, "revisions", LockSourceID(r.Revision.Request.Source), r.Revision.Commit.Algorithm.String(), r.Revision.Commit.Hex), nil
+	}
 	return filepath.Join(mods, filepath.FromSlash(escapePath(r.Name))+"@"+escapePath(r.Version)), nil
 }
 
@@ -42,6 +48,14 @@ func escapePath(s string) string {
 		segs[i] = escapeSegment(seg)
 	}
 	return strings.Join(segs, "/")
+}
+
+// VendorModuleDir is the directory inside vendorRoot holding the module named
+// name. It uses the same injective escaping as CacheDir, so case-only and
+// Windows-reserved names cannot collide on case-insensitive or Windows
+// filesystems.
+func VendorModuleDir(vendorRoot, name string) string {
+	return filepath.Join(vendorRoot, filepath.FromSlash(escapePath(name)))
 }
 
 // windowsReservedComponent are MS-DOS/Win32 device names CreateFile reserves at any path component; ValidModuleName allows them since it enforces grammar, not filesystem reserved names.
@@ -97,7 +111,7 @@ func vendorDir(local Local, r Require) (string, bool, error) {
 	if _, ok := local.Vendored[r.Name]; !ok {
 		return "", false, fmt.Errorf("%s is not in %s; run `kigumi mod vendor`", r.Name, filepath.Join(local.Vendor, VendorFileName))
 	}
-	dir := filepath.Join(local.Vendor, filepath.FromSlash(r.Name))
+	dir := VendorModuleDir(local.Vendor, r.Name)
 	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 		return "", false, fmt.Errorf("%s is listed in %s but missing from %s; run `kigumi mod vendor`", r.Name, VendorFileName, local.Vendor)
 	}

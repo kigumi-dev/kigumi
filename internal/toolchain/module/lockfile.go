@@ -18,57 +18,48 @@ import (
 // from a Lock record of the document and the full evidence stays in
 // LockState.
 type Lock struct {
-	Entries map[string]LockEntry
+	Entries     map[string]LockEntry
+	Resolutions map[string]ResolvedRevision
+	Complete    bool
 }
 
 type LockEntry struct {
 	// Name is the real module name; Alias is the import prefix the Require
 	// gave it ("" for a plain name-keyed dependency).
-	Name, Alias string
-	// Version is the request the manifest made — a tag, pseudo-version or
-	// commit hash — not necessarily the canonical version a Resolution
-	// records, because the view exists to be compared with the Require.
+	Name, Alias           string
 	Version, Commit, Hash string
 	URL                   string
+	Revision              *ResolvedRevision
 }
 
 // Require reconstructs the Require a lock entry was written for.
 func (e LockEntry) Require() Require {
-	return Require{Name: e.Name, Version: e.Version, Alias: e.Alias}
+	return Require{Name: e.Name, Version: e.Version, Alias: e.Alias, URL: e.URL, Revision: e.Revision}
 }
 
 // LockView returns the selected entries of a decoded lock keyed by effective
 // key. It is the read model used by the driver and CLI; a LockState writer is
 // the only way to produce the document those entries came from.
 func (s LockState) LockView() Lock {
-	resolutions := make(map[string]LockResolution, len(s.Resolutions))
-	for _, r := range s.Resolutions {
-		resolutions[r.ID] = r
+	lk := Lock{Entries: map[string]LockEntry{}, Resolutions: map[string]ResolvedRevision{}, Complete: len(s.Resolutions) > 0}
+	sources := map[string]SourceIdentity{}
+	for _, source := range s.Sources {
+		sources[source.ID] = source.Identity
 	}
-	lk := Lock{Entries: make(map[string]LockEntry, len(s.Locks))}
+	for _, res := range s.Resolutions {
+		origin := RevisionTag
+		if _, err := ParsePseudoVersion(res.Version.String()); err == nil {
+			origin = RevisionPseudo
+		}
+		revision := ResolvedRevision{Request: RevisionRequest{Version: res.Requested, Source: sources[res.SourceID]}, Version: res.Version, Commit: res.Commit, Time: res.Time, Origin: origin, Base: res.Base, Manifest: res.Manifest}
+		lk.Resolutions[res.ID] = revision
+	}
 	for _, b := range s.Locks {
-		// A complete binding records the canonical version, but the request
-		// the manifest made (a short hash, a pseudo-version or a tag) lives
-		// only on its Resolution. The view is what selection and verification
-		// compare with the Require, so it must expose that request.
-		requested := b.Requested
-		if requested == "" {
-			if res, ok := resolutions[b.ResolutionID]; ok {
-				requested = res.Requested
-			}
+		entry := LockEntry{Name: b.Name, Alias: b.Alias, Version: b.SelectedVersion(), Commit: b.Commit.String(), Hash: b.Hash, URL: b.URL}
+		if revision, ok := lk.Resolutions[b.ResolutionID]; ok {
+			entry.Revision = &revision
 		}
-		version := b.Version.String()
-		if requested != "" {
-			version = requested
-		}
-		lk.Entries[b.Key()] = LockEntry{
-			Name:    b.Name,
-			Alias:   b.Alias,
-			Version: version,
-			Commit:  b.Commit.String(),
-			Hash:    b.Hash,
-			URL:     b.URL,
-		}
+		lk.Entries[b.Key()] = entry
 	}
 	return lk
 }

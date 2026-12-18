@@ -3,7 +3,6 @@ package mod
 import (
 	"fmt"
 	"os"
-	"path/filepath"
 	"sort"
 
 	"kigumi/internal/base/errors"
@@ -53,7 +52,7 @@ func runVerify(io session.IO, opts options) error {
 			continue
 		}
 		if vendored, ok := local.Vendored[name]; ok && local.Vendor != "" {
-			dir := filepath.Join(local.Vendor, filepath.FromSlash(name))
+			dir := module.VendorModuleDir(local.Vendor, name)
 			switch {
 			case vendored.Version != e.Version:
 				bad++
@@ -75,7 +74,7 @@ func runVerify(io session.IO, opts options) error {
 			}
 			continue
 		}
-		dir, err := module.CacheDir(session.CompilerOptions(), module.Require{Name: name, Version: e.Version, Alias: e.Alias})
+		dir, err := module.CacheDir(session.CompilerOptions(), module.Require{Name: name, Version: e.Version, Alias: e.Alias, URL: e.URL, Revision: e.Revision})
 		if err != nil {
 			return err
 		}
