@@ -17,6 +17,7 @@ type Options struct {
 	Output                   io.Writer
 	Update, Refresh, Offline bool
 	Lock                     module.Lock
+	ReuseResolution          func(module.Require) bool
 	Local                    module.Local
 	Kind                     module.LockKind
 	Inputs                   string

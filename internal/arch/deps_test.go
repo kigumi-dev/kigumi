@@ -29,6 +29,7 @@ var allowed = map[string][]string{
 	"toolchain/config":              {"lang/target", "toolchain/zig", "toolchain/zig/store"},
 	"toolchain/module":              {"base/platform", "lang/token", "lang/diag", "lang/isr", "compiler/syntax", "toolchain/config", "toolchain/version", "base/fsx"},
 	"toolchain/workspace":           {"toolchain/config", "toolchain/module", "lang/token", "lang/diag"},
+	"toolchain/workspace/release":   {"toolchain/config", "toolchain/module", "toolchain/module/acquire", "toolchain/module/vcs", "toolchain/workspace", "lang/token", "lang/diag"},
 	"toolchain/module/acquire":      {"toolchain/config", "toolchain/module", "toolchain/module/vcs", "base/errors"},
 	"toolchain/module/locktest":     {"toolchain/module"},
 	"toolchain/module/vcs":          {"toolchain/module", "base/errors"},

@@ -18,6 +18,10 @@ func (g Git) RemoteTagCommit(r module.Require) (string, error) {
 	if err := checkRequire(r, url); err != nil {
 		return "", err
 	}
+	url, transportErr := g.transportURL(url)
+	if transportErr != nil {
+		return "", transportErr
+	}
 	tag := module.TagOf(subdir, r.Version)
 	ref := "refs/tags/" + tag
 	ls, err := g.command("ls-remote", "--tags", "--", url, ref, ref+"^{}")

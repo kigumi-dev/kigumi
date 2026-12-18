@@ -14,6 +14,10 @@ func (g Git) ResolveRevision(r module.Require) (module.ResolvedRevision, error) 
 	if err := checkRequire(r, url); err != nil {
 		return module.ResolvedRevision{}, err
 	}
+	url, transportErr := g.transportURL(url)
+	if transportErr != nil {
+		return module.ResolvedRevision{}, transportErr
+	}
 	request, err := module.NewRevisionRequest(r)
 	if err != nil {
 		return module.ResolvedRevision{}, err

@@ -22,6 +22,10 @@ func (g Git) Clone(r module.Require, dir string) (string, error) {
 	if err := checkRequire(r, url); err != nil {
 		return "", err
 	}
+	url, transportErr := g.transportURL(url)
+	if transportErr != nil {
+		return "", transportErr
+	}
 	if r.IsRange() {
 		return "", errors.NewErrf("dependency %s %s: a semver range must be resolved before fetching", r.Name, r.Version)
 	}
@@ -122,6 +126,10 @@ func (g Git) Tags(r module.Require) ([]string, error) {
 	url, subdir, _ := module.RepoOf(r)
 	if err := checkRequire(r, url); err != nil {
 		return nil, err
+	}
+	url, transportErr := g.transportURL(url)
+	if transportErr != nil {
+		return nil, transportErr
 	}
 	ls, err := g.command("ls-remote", "--tags", "--refs", "--", url)
 	if err != nil {

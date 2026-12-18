@@ -9,12 +9,14 @@ import (
 	"strings"
 
 	"kigumi/internal/base/errors"
+	"kigumi/internal/toolchain/module"
 )
 
 // Git runs git for module fetches; the caller resolves the executable and the environment, so nothing here reads process state.
 type Git struct {
-	Context context.Context
-	Look    func(name string) (string, error)
+	Context   context.Context
+	Transport map[string]string
+	Look      func(name string) (string, error)
 	// Env is git's whole environment; it must be set, since exec would read a nil Env as the process environment.
 	Env    []string
 	Stderr io.Writer
@@ -64,4 +66,18 @@ func (g Git) run(dir string, args ...string) (string, error) {
 	c.Stderr = g.Stderr
 	out, err := c.Output()
 	return strings.TrimSpace(string(out)), err
+}
+
+func (g Git) transportURL(logical string) (string, error) {
+	key := module.RepoURLKey(module.Require{URL: logical})
+	for source, target := range g.Transport {
+		if module.RepoURLKey(module.Require{URL: source}) != key {
+			continue
+		}
+		if err := checkRemote(target); err != nil {
+			return "", err
+		}
+		return target, nil
+	}
+	return logical, nil
 }

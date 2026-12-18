@@ -25,7 +25,7 @@ func (f *fetcher) resolved(r module.Require) (module.Require, error) {
 		return module.WithResolvedRevision(r, revision), nil
 	}
 	if !f.update && !module.IsCommitHash(r.Version) || !f.refresh && module.IsCommitHash(r.Version) {
-		if revision, ok := f.lock.Resolutions[key]; ok {
+		if revision, ok := f.lock.Resolutions[key]; ok && (f.options.ReuseResolution == nil || f.options.ReuseResolution(r)) {
 			f.revisions[key] = revision
 			f.used[key] = true
 			return module.WithResolvedRevision(r, revision), nil
