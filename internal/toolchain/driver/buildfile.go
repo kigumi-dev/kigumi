@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"kigumi/internal/compiler/syntax"
+	buildconfig "kigumi/internal/toolchain/config"
 )
 
 // BuildFileName is the build program at a module root: ordinary Kigumi
@@ -12,7 +13,7 @@ const BuildFileName = "build.kg"
 
 // ReadBuildFile parses root/build.kg; ok is false when there is none.
 func ReadBuildFile(root string) (*syntax.Tree, bool, error) {
-	t, ok, err := parseBuildFile(root, nil)
+	t, ok, err := parseBuildFile(root, nil, buildconfig.CompilerOptions{})
 	if err != nil || !ok {
 		return nil, ok, err
 	}
