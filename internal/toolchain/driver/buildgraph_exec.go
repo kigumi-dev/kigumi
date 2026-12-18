@@ -19,7 +19,7 @@ import (
 type ExecOptions struct {
 	Secrets map[string]string
 	CFlags  []string
-	// ToolEnv is shared by every tool; ToolEnvSource is filtered by each descriptor.
+	// ToolEnv is shared by every tool; ToolEnvSource is filtered by its declared names.
 	ToolEnv       []string
 	ToolEnvSource []string
 	// Reproducible builds every artifact with BuildOptions.Reproducible,
@@ -104,6 +104,7 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	if s.Kind == "artifact" {
 		art := rg.Graph.Artifacts[s.Artifact]
 		name, program = art.Name, artifactOut(outDir, art)
+		extraEnv = declaredToolEnv(opts.ToolEnvSource, s.EnvNames)
 	} else {
 		tp, _ := rg.Frameworks[s.Framework].program(s.Tool)
 		program, prefix = tp.Path, tp.Args

@@ -117,6 +117,10 @@ pub fn Builder.runTool(self, fw: Framework, tool: String, args: Array[String], i
 /// trusted-mode rules as `runTool`, but no secrets and no Framework, since the artifact is the program.
 pub fn Builder.runArtifact(self, artifact: Artifact, args: Array[String], inputs: Array[FilePath], outputs: Array[String]) -> Array[FilePath]!
 
+/// Runs a host executable artifact with the named build-process variables added to its environment; unset names stay absent.
+/// The plan records names only, while the tool cache key includes their execution-time values.
+pub fn Builder.runArtifactWithEnv(self, artifact: Artifact, args: Array[String], inputs: Array[FilePath], outputs: Array[String], env: Array[String]) -> Array[FilePath]!
+
 /// The `cc` and `ld` of the toolchain `kigumi build` itself links with (zig, when installed), as a Framework
 /// named `"toolchain"`; the same value `b.framework("toolchain", "")` would return.
 pub fn Builder.toolchain(self) -> Framework {

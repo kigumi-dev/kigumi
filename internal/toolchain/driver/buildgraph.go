@@ -115,6 +115,9 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 				return nil, fmt.Errorf("runArtifact: artifact %d does not exist", s.Artifact)
 			}
 			art, t := g.Artifacts[s.Artifact], rg.Targets[s.Artifact]
+			if errs := validateToolEnvNames(s.EnvNames); len(errs) != 0 {
+				return nil, fmt.Errorf("runArtifact %s: %w; list each non-reserved variable once, for example Array.of(\"PKG_CONFIG_PATH\")", art.Name, errs[0])
+			}
 			if art.Kind != "executable" {
 				return nil, fmt.Errorf("runArtifact %s: not an executable artifact (recorded by %s)", art.Name, s.Provenance.Package)
 			}

@@ -47,6 +47,7 @@ type ToolStep struct {
 	Tool       string     `json:"tool,omitempty"`
 	Artifact   int        `json:"artifact,omitempty"`
 	Args       []string   `json:"args,omitempty"`
+	EnvNames   []string   `json:"env,omitempty"`
 	Inputs     []int      `json:"inputs,omitempty"`
 	Outputs    []int      `json:"outputs"`
 	Secrets    []int      `json:"secrets,omitempty"`

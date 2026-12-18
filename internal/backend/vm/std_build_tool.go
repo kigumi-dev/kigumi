@@ -60,6 +60,11 @@ func (m *Machine) registerBuildFiles() {
 	h["build.Builder.runArtifact"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g := m.graphOf(a[0])
 		step := buildgraph.ToolStep{ID: len(g.ToolSteps), Kind: "artifact", Artifact: m.handleOf(a[1], "build.Artifact"), Provenance: m.provenance()}
+		if len(a) > 5 {
+			for _, e := range deref(a[5]).fields {
+				step.EnvNames = append(step.EnvNames, str(e))
+			}
+		}
 		for _, e := range deref(a[2]).fields {
 			step.Args = append(step.Args, str(e))
 		}
@@ -74,6 +79,7 @@ func (m *Machine) registerBuildFiles() {
 		g.ToolSteps = append(g.ToolSteps, step)
 		return m.ok(mkArray(outs))
 	}
+	h["build.Builder.runArtifactWithEnv"] = h["build.Builder.runArtifact"]
 }
 
 // recordToolOutputs registers each declared output name as a new file

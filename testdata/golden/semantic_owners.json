@@ -1690,6 +1690,16 @@
     "status": "ok"
   },
   {
+    "key": "build.Builder.runArtifactWithEnv",
+    "signature": "fn(Artifact, Array[String], Array[FilePath], Array[String], Array[String]) -\u003e Array[FilePath]!",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "build.Builder.runTool",
     "signature": "fn(Framework, String, Array[String], Array[FilePath], Array[String], Array[Secret]) -\u003e Array[FilePath]!",
     "has_body": false,
