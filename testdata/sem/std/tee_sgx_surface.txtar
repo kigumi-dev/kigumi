@@ -2,8 +2,13 @@
 stage: driver
 -- src --
 import sgx from std/tee/sgx
+import abi from std/tee/sgx/abi
 
 fn pinned() {
+    let leaf: Int = abi.leafEgetkey
+    let size: usize = abi.sizeReport
+    let _ = leaf
+    let _ = size
     let verify: fn(Bytes, &sgx.Policy) -> Result[sgx.VerificationResult, sgx.VerifyError] = sgx.verify
     let production: fn(String, sgx.Collateral, Bytes, sgx.Measurement, Int) -> sgx.Policy = sgx.Policy.production
     let anchor: fn(&sgx.QeCertification, Bytes, &sgx.Requirements) -> Result[sgx.AnchoredQe, sgx.Error] = sgx.anchorQe

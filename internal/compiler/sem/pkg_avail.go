@@ -50,6 +50,7 @@ var stdLayer = map[string]Layer{
 	"std/tee/cca":                 LayerAllocation,
 	"std/tee/sev":                 LayerAllocation,
 	"std/tee/sgx":                 LayerAllocation,
+	"std/tee/sgx/abi":             LayerFoundation,
 	"std/tee/tdx":                 LayerAllocation,
 	"std/secret":                  LayerFoundation,
 	"std/secret/oram":             LayerAllocation,

@@ -1,0 +1,29 @@
+/// SECS size in bytes.
+pub const sizeSecs: usize = 4096
+
+/// TCS size in bytes.
+pub const sizeTcs: usize = 4096
+
+/// SECINFO size in bytes.
+pub const sizeSecInfo: usize = 64
+
+/// Architectural REPORT size in bytes, including KEYID and MAC.
+pub const sizeReport: usize = 432
+
+/// TARGETINFO size in bytes.
+pub const sizeTargetInfo: usize = 512
+
+/// REPORTDATA size in bytes.
+pub const sizeReportData: usize = 64
+
+/// KEYREQUEST size in bytes.
+pub const sizeKeyRequest: usize = 512
+
+/// EGETKEY output size in bytes.
+pub const sizeKey: usize = 16
+
+/// SIGSTRUCT size in bytes.
+pub const sizeSigstruct: usize = 1808
+
+/// SGX page size in bytes.
+pub const pageSize: usize = 4096

@@ -1,0 +1,59 @@
+/// Byte offset of REPORT.CPUSVN.
+pub const reportCpuSvn: usize = 0
+
+/// Byte offset of REPORT.MISCSELECT.
+pub const reportMiscSelect: usize = 16
+
+/// Byte offset of REPORT.ATTRIBUTES.
+pub const reportAttributes: usize = 48
+
+/// Byte offset of REPORT.MRENCLAVE.
+pub const reportMrEnclave: usize = 64
+
+/// Byte offset of REPORT.MRSIGNER.
+pub const reportMrSigner: usize = 128
+
+/// Byte offset of REPORT.ISVPRODID.
+pub const reportIsvProdId: usize = 256
+
+/// Byte offset of REPORT.ISVSVN.
+pub const reportIsvSvn: usize = 258
+
+/// Byte offset of REPORT.REPORTDATA.
+pub const reportData: usize = 320
+
+/// Byte offset of REPORT.KEYID.
+pub const reportKeyId: usize = 384
+
+/// Byte offset of REPORT.MAC.
+pub const reportMac: usize = 416
+
+/// Byte offset of TARGETINFO.MRENCLAVE.
+pub const targetMrEnclave: usize = 0
+
+/// Byte offset of TARGETINFO.ATTRIBUTES.
+pub const targetAttributes: usize = 32
+
+/// Byte offset of TARGETINFO.MISCSELECT.
+pub const targetMiscSelect: usize = 52
+
+/// Byte offset of KEYREQUEST.KEYNAME.
+pub const keyReqKeyName: usize = 0
+
+/// Byte offset of KEYREQUEST.KEYPOLICY.
+pub const keyReqKeyPolicy: usize = 2
+
+/// Byte offset of KEYREQUEST.ISVSVN.
+pub const keyReqIsvSvn: usize = 4
+
+/// Byte offset of KEYREQUEST.CPUSVN.
+pub const keyReqCpuSvn: usize = 8
+
+/// Byte offset of KEYREQUEST.ATTRIBUTEMASK.
+pub const keyReqAttributeMask: usize = 24
+
+/// Byte offset of KEYREQUEST.KEYID.
+pub const keyReqKeyId: usize = 40
+
+/// Byte offset of KEYREQUEST.MISCMASK.
+pub const keyReqMiscMask: usize = 72

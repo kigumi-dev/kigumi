@@ -1,0 +1,74 @@
+/// ENCLU leaf for EREPORT.
+pub const leafEreport: Int = 0
+
+/// ENCLU leaf for EGETKEY.
+pub const leafEgetkey: Int = 1
+
+/// ENCLU leaf for EENTER.
+pub const leafEenter: Int = 2
+
+/// ENCLU leaf for ERESUME.
+pub const leafEresume: Int = 3
+
+/// ENCLU leaf for EEXIT.
+pub const leafEexit: Int = 4
+
+/// ENCLU leaf for EACCEPT.
+pub const leafEaccept: Int = 5
+
+/// ENCLU leaf for EMODPE.
+pub const leafEmodpe: Int = 6
+
+/// ENCLU leaf for EACCEPTCOPY.
+pub const leafEacceptcopy: Int = 7
+
+/// SECS ATTRIBUTES.INIT bit.
+pub const attrInit: Int = 1
+
+/// SECS ATTRIBUTES.DEBUG bit.
+pub const attrDebug: Int = 2
+
+/// SECS ATTRIBUTES.MODE64BIT bit.
+pub const attrMode64: Int = 4
+
+/// SECS ATTRIBUTES.PROVISIONKEY bit.
+pub const attrProvisionKey: Int = 16
+
+/// SECS ATTRIBUTES.EINITTOKENKEY bit.
+pub const attrEinitTokenKey: Int = 32
+
+/// SECS ATTRIBUTES.KSS bit.
+pub const attrKss: Int = 128
+
+/// SECINFO read permission bit.
+pub const secinfoR: Int = 1
+
+/// SECINFO write permission bit.
+pub const secinfoW: Int = 2
+
+/// SECINFO execute permission bit.
+pub const secinfoX: Int = 4
+
+/// SECINFO page type for SECS, shifted to bits 8 through 15.
+pub const pageSecs: Int = 0
+
+/// SECINFO page type for TCS, shifted to bits 8 through 15.
+pub const pageTcs: Int = 256
+
+/// SECINFO page type for a regular page, shifted to bits 8 through 15.
+pub const pageReg: Int = 512
+
+/// SECINFO page type for a trimmed page, shifted to bits 8 through 15.
+pub const pageTrim: Int = 1024
+
+/// KEYREQUEST key name for the report key.
+pub const keyNameReport: Int = 3
+
+/// KEYREQUEST key name for the seal key.
+pub const keyNameSeal: Int = 4
+
+/// KEYREQUEST policy bit binding the key to MRENCLAVE.
+pub const keyPolicyMrEnclave: Int = 1
+
+/// KEYREQUEST policy bit binding the key to MRSIGNER.
+pub const keyPolicyMrSigner: Int = 2

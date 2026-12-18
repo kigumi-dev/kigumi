@@ -1,0 +1,32 @@
+/// Byte offset of TCS.STATE.
+pub const tcsState: usize = 0
+
+/// Byte offset of TCS.FLAGS.
+pub const tcsFlags: usize = 8
+
+/// Byte offset of TCS.OSSA.
+pub const tcsOssa: usize = 16
+
+/// Byte offset of TCS.CSSA.
+pub const tcsCssa: usize = 24
+
+/// Byte offset of TCS.NSSA.
+pub const tcsNssa: usize = 28
+
+/// Byte offset of TCS.OENTRY.
+pub const tcsOentry: usize = 32
+
+/// Byte offset of TCS.AEP.
+pub const tcsAep: usize = 40
+
+/// Byte offset of TCS.OFSBASE.
+pub const tcsOfsBasgx: usize = 48
+
+/// Byte offset of TCS.OGSBASE.
+pub const tcsOgsBasgx: usize = 56
+
+/// Byte offset of TCS.FSLIMIT.
+pub const tcsFsLimit: usize = 64
+
+/// Byte offset of TCS.GSLIMIT.
+pub const tcsGsLimit: usize = 68
