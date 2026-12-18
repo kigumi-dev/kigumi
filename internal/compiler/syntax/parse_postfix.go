@@ -104,6 +104,10 @@ func (p *parser) memberName() uint32 {
 	if p.at(token.Ident) {
 		return p.advance()
 	}
+	if p.at(token.Int) || p.at(token.Float) {
+		p.errorHelp(p.tok().Span, "tuple fields use `._0`, `._1`, and so on; alternatively destructure with `let (a, b) = pair`", "expected member name, found %s", p.describe())
+		return p.advance()
+	}
 	p.errorf("expected member name, found %s", p.describe())
 	return p.pos
 }
@@ -141,6 +145,12 @@ func (p *parser) recordLit(head NodeID) NodeID {
 			return
 		}
 		name := p.expect(token.Ident)
+		if p.at(token.Comma) || p.at(token.Newline) || p.at(token.RBrace) {
+			field := p.tree.TokText(name)
+			p.errorHelp(p.tok().Span, "write the field value explicitly: `"+field+": "+field+"`", "expected :, found %s", p.describe())
+			entries = append(entries, p.node1(FieldInit, name, p.leaf(Ident, name)))
+			return
+		}
 		p.expect(token.Colon)
 		p.skipNewlines()
 		entries = append(entries, p.node1(FieldInit, name, p.expr()))
