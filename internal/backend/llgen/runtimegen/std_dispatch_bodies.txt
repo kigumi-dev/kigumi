@@ -532,7 +532,9 @@
  return cap_pin_ptr(a0);
 @arm PIN_WITH
  return cap_pin_with(a0, a1);
-@stub PIN_NEW PIN_PTR PIN_WITH
+@arm PIN_WITH_MUT
+ return cap_pin_with_mut(a[0], a[1]);
+@stub PIN_NEW PIN_PTR PIN_WITH PIN_WITH_MUT
 @endcap
 @op WITH_ADDRESS
  return with_address(a[0], a0, a1);

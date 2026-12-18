@@ -1,0 +1,41 @@
+-- src --
+import {Local, Shared} from std/alloc
+
+type Resource = resource { pub id Int }
+fn Resource.drop(move self) { print "drop ${self.id}" }
+type Holder[T] = { pub cell Local[T] }
+fn copyHandle[T](cell: Local[T]) -> Local[T] { cell }
+fn reader(cell: Local[Shared[Int]]) -> fn() -> Int {
+    () => cell.with((value) => value.get())
+}
+fn exercise() {
+    let cell = Local.tryNew(Shared.new(1)).unwrap()
+    let holder = Holder { cell: copyHandle(cell) }
+    let read = reader(holder.cell)
+    print "before ${read()}"
+    let next = Shared.new(2)
+    cell.withMut(move (value) => { *value = next })
+    print "after ${read()}"
+    let previous = holder.cell.replace(Shared.new(3))
+    print "old ${previous.get()} now ${read()}"
+    let dropped = Local.new(Resource { id: 10 })
+    let copied = Holder { cell: dropped }
+    let fresh = Resource { id: 11 }
+    copied.cell.withMut(move (value) => { *value = fresh })
+    print "held ${dropped.with((value) => value.id)}"
+    let nums = Local.new(4)
+    nums.with((a) => nums.with((b) => { print "nested ${a + b}" }))
+    print "get ${nums.get()} try ${nums.tryGet().unwrap()}"
+}
+exercise()
+print "done"
+-- stdout --
+before 1
+after 2
+old 2 now 3
+drop 10
+held 11
+nested 8
+get 4 try 4
+drop 11
+done

@@ -1,0 +1,22 @@
+-- module --
+mir: planned
+-- src --
+import ffi from std/ffi
+async fn read(x: &mut Int) -> Int { *x }
+fn bad(pointer: *mut u8) {
+    let escaped = unsafe { ffi.Pin.withMut(pointer, (x: &mut Int) => read(x)) } //~ ERROR a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself //~ ERROR `x` is lent to this closure and cannot be moved out; write `move` before the closure to give it `x`, or clone it
+}
+-- expect --
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+ --> main.kg:4:70
+  |
+4 |     let escaped = unsafe { ffi.Pin.withMut(pointer, (x: &mut Int) => read(x)) } //~ ERROR a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself //~ ERROR `x` is lent to this closure and cannot be moved out; write `move` before the closure to give it `x`, ...
+  |                                                                      ^^^^^^
+  = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+
+error[move-from-borrow]: `x` is lent to this closure and cannot be moved out; write `move` before the closure to give it `x`, or clone it
+ --> main.kg:4:75
+  |
+4 |     let escaped = unsafe { ffi.Pin.withMut(pointer, (x: &mut Int) => read(x)) } //~ ERROR a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself //~ ERROR `x` is lent to this closure and cannot be moved out; write `move` before the closure to give it `x`, ...
+  |                                                                           ^
+

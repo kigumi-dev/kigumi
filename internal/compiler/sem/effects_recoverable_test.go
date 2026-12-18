@@ -44,6 +44,18 @@ func TestRecoverableOnlyRejectsSharedNew(t *testing.T) {
 	}
 }
 
+func TestRecoverableOnlyRejectsLocalNew(t *testing.T) {
+	t.Parallel()
+	bad := checkRecoverableOnly(t, "import {Local} from std/alloc\n\nlet c = Local.new(1)\n")
+	if !bad.HasErrors() || !strings.Contains(bad.Render(), "recoverable-only") {
+		t.Fatalf("Local.new must be rejected under recoverable-only:\n%s", bad.Render())
+	}
+	good := checkRecoverableOnly(t, "import {Local} from std/alloc\n\nlet _ = Local.tryNew(1)\n")
+	if good.HasErrors() {
+		t.Fatalf("Local.tryNew must pass under recoverable-only:\n%s", good.Render())
+	}
+}
+
 func TestRecoverableOnlyRejectsBoxNew(t *testing.T) {
 	t.Parallel()
 	bad := checkRecoverableOnly(t, "import {Box} from std/alloc\n\nlet c = Box.new(1)\n")

@@ -1,0 +1,32 @@
+-- src --
+import task from std/task
+import ffi from std/ffi
+
+async fn boom(pointer: *mut u8) -> Int {
+    unsafe { ffi.Pin.withMut(pointer, (value: &mut Int) => {
+        *value = 7
+        let _: Void = None.expect("inside pin")
+        0
+    }) }
+}
+async fn sibling(pointer: *mut u8) -> Int {
+    unsafe { ffi.Pin.withMut(pointer, (value: &mut Int) => { *value = *value + 1 }) }
+    let n = unsafe { ffi.Pin.with(pointer, (value: &Int) => *value) }
+    print "sibling ${n}"
+    n
+}
+async fn root(pointer: *mut u8) -> Int {
+    let a = task.spawn(boom(pointer))
+    let b = task.spawn(sibling(pointer))
+    let _ = await b
+    await a
+}
+let pin = ffi.Pin.new(1)
+let ex = task.currentThreadExecutor()
+print "total ${ex.runToCompletion(root(pin.ptr()))}"
+-- stdout --
+sibling 8
+-- stderr --
+panic: inside pin
+-- exit --
+2

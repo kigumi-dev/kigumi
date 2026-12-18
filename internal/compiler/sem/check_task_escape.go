@@ -54,7 +54,7 @@ type taskEscapeKey struct {
 
 // isTaskEscapeContainer matches the types that can outlive or leave the task that fills them: Shared, and the cross-task Mutex and channel handles.
 func (r *Result) isTaskEscapeContainer(ent EntityID) bool {
-	if r.isAllocType(ent, "Shared") {
+	if r.isAllocType(ent, "Shared", "Local") {
 		return true
 	}
 	pkg, ok := r.pathIndex["std/sync"]

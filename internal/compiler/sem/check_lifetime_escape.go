@@ -75,7 +75,7 @@ func (r *Result) walkLifetimeEscapeType(f FileID, n syntax.NodeID, t TypeID, see
 // lifetimeEscapeArg returns the first of args carrying a lifetime, for `Shared`,
 // `Box` or `Future`; matched by name, not Result.langItem, to avoid a false lang-item-missing.
 func (r *Result) lifetimeEscapeArg(ent EntityID, args []TypeID) (TypeID, bool) {
-	if !r.isAllocType(ent, "Shared", "Box") && ent != r.Types.FutureEnt() {
+	if !r.isAllocType(ent, "Shared", "Local", "Box") && ent != r.Types.FutureEnt() {
 		return 0, false
 	}
 	for _, a := range args {

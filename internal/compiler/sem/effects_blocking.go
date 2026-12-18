@@ -49,6 +49,7 @@ var nonBlockingStd = map[string]bool{
 // trustedOpSummaries are hand-verified fact sets for bodiless std fns.
 var trustedOpSummaries = map[string]OpSummary{
 	"alloc.Shared.replace": ownFacts(FactPanic),
+	"alloc.Local.replace":  ownFacts(FactPanic),
 	"sync.Mutex.replace":   ownFacts(FactPanic, FactSync, FactBlock),
 	"task.BlockingPool.new": {Known: true, Facts: [numOpFacts]OpFactState{
 		FactAlloc: {Maybe: true},

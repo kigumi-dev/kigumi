@@ -1,0 +1,39 @@
+-- src --
+import ffi from std/ffi
+
+type State = resource { pub id Int }
+fn State.drop(move self) { print "drop ${self.id}" }
+fn exercise() {
+    let pin = ffi.Pin.new(State { id: 1 })
+    let pointer = pin.ptr()
+    let next = State { id: 2 }
+    let value = unsafe {
+        ffi.Pin.withMut(pointer, move (state: &mut State) => {
+            *state = next
+            state.id
+        })
+    }
+    print "new ${value}"
+    let released = pin.release()
+    print "stable ${pointer == released}"
+    let back = unsafe { ffi.Pin.reclaim[State](released) }
+    let nested = unsafe {
+        ffi.Pin.with(pointer, (state: &State) => {
+            ffi.Pin.with(pointer, (other: &State) => state.id + other.id)
+        })
+    }
+    print "nested ${nested}"
+    unsafe { ffi.Pin.withMut(back.ptr(), (state: &mut State) => { *state = State { id: 3 } }) }
+    print "final ${unsafe { ffi.Pin.with(pointer, (state: &State) => state.id) }}"
+}
+exercise()
+print "done"
+-- stdout --
+drop 1
+new 2
+stable true
+nested 4
+drop 2
+final 3
+drop 3
+done

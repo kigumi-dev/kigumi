@@ -39,7 +39,7 @@ func (r *Result) computeDrop(t TypeID, neutral EffectSummary) EffectSummary {
 	if info.Form == FormResource && info.Drop != 0 {
 		s = meet(s, r.summary(info.Drop))
 	}
-	if r.langItems["Shared"] == n.Ent {
+	if r.isAllocType(n.Ent, "Shared", "Local") {
 		s.Noalloc = false
 	}
 	subst := map[EntityID]TypeID{}

@@ -72,8 +72,8 @@ op 60 SHARED_NEW retired
 op 61 SHARED_CLONE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.clone,alloc.Weak.clone
 op 62 SHARED_GET retired
 op 63 SHARED_SET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.set
-op 64 SHARED_WITH primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.with
-op 65 SHARED_WITH_MUT primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.withMut
+op 64 SHARED_WITH primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.with,alloc.Local.with
+op 65 SHARED_WITH_MUT primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.withMut,alloc.Local.withMut
 op 66 SHARED_DOWNGRADE retired
 op 67 WEAK_UPGRADE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Weak.upgrade
 op 68 NET_HTTP retired
@@ -103,7 +103,7 @@ op 91 UCELL_SET primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=std:m
 op 92 HOST_STDERR provider cap=host.stdio c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_HOST_STDIO vm=host:registerHost keys=os.Host.stderr
 op 93 BYTES_TRY_ZEROS primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:bytesStd keys=prelude.Bytes.tryZeros,prelude.ByteBuffer.tryNew
 op 94 BYTES_TRY_FILL retired
-op 95 SHARED_TRY_NEW primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.tryNew
+op 95 SHARED_TRY_NEW primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.tryNew,alloc.Local.tryNew
 op 96 BLOCKING_POOL_NEW provider cap=task.blocking-pool c=rt_std_dispatch.inc:math/misc guard=KIGUMI_CAP_TASK_BLOCKING_POOL vm=host:registerBlocking keys=task.BlockingPool.new
 op 97 BLOCKING_POOL_RUN provider cap=task.blocking-pool c=rt_std_dispatch.inc:math/misc guard=KIGUMI_CAP_TASK_BLOCKING_POOL vm=host:registerBlocking keys=task.BlockingPool.run
 op 98 HANDLE_TABLE_NEW provider cap=ffi.handle-table c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_HANDLE_TABLE vm=host:registerFFIHandle keys=ffi.HandleTable.new
@@ -141,7 +141,7 @@ op 129 ARRAY_TRY_FILTER primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm
 op 130 ARRAY_TRY_CONCAT retired
 op 131 ARRAY_TRY_APPEND_ALL retired
 op 132 ARRAY_TRY_INSERT_AT primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryFamily keys=array.Array.tryInsertAt
-op 133 SHARED_TRY_GET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:tryFamily keys=alloc.Shared.tryGet
+op 133 SHARED_TRY_GET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:tryFamily keys=alloc.Shared.tryGet,alloc.Local.tryGet
 op 134 SHARED_TRY_DOWNGRADE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:tryFamily keys=alloc.Shared.tryDowngrade
 op 135 ARRAY_TRY_CLONE retired
 op 136 BOX_NEW retired
@@ -241,5 +241,6 @@ op 229 CHANNEL_TRY_RECV primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=st
 op 230 CHANNEL_SEND_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Sender.sendWait
 op 231 CHANNEL_RECV_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Receiver.recvWait
 op 232 STRING_WITH_UTF8 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.withUtf8
-op 233 SHARED_REPLACE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.replace
+op 233 SHARED_REPLACE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.replace,alloc.Local.replace
 op 234 MUTEX_REPLACE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.replace
+op 235 PIN_WITH_MUT provider cap=ffi.pin c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_PIN vm=host:registerFFI keys=ffi.Pin.withMut

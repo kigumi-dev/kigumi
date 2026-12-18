@@ -58,7 +58,12 @@ func (m *Machine) registerFFI() {
 		return mkInt(align, m.numKind(sem.TyUsize))
 	}
 	h["ffi.CValue.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "CValue", m.copy(deref(a[0]))) }
-	h["ffi.Pin.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "Pin", retain(deref(a[0]))) }
+	h["ffi.Pin.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		m.tick(6)
+		c := &sharedCtrl{cell: mkCell(retain(deref(a[0]))), alive: true}
+		c.shared = mkOpaque("Shared", c)
+		return newHandle(m, "Pin", c.shared)
+	}
 	for _, k := range []string{"ffi.CValue.ptr", "ffi.Pin.ptr"} {
 		h[k] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Ptr", handleOf(a[0])) }
 	}
@@ -87,17 +92,12 @@ func (m *Machine) registerFFI() {
 		return unitObj
 	}
 	h["ffi.Pin.with"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		hd, ok := deref(a[0]).opaqueData().(int64)
-		if !ok {
-			m.abort("this pointer does not address a Pin; run the program with `kigumi build`")
-		}
-		v := m.cvalue(hd)
-		if v == nil {
-			m.abort("this pointer addresses a Pin that was already dropped")
-		}
-		// f borrows the value, so the reference invoke takes is the only one.
-		return m.callValueLent(a[1], []*obj{v})
+		return m.pinWith(a, false)
 	}
+	h["ffi.Pin.withMut"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return m.pinWith(a, true)
+	}
+
 	// Call-scoped: the handle lives only for f's call, unlike Pin's handle,
 	// which lives until an explicit drop. What f leaves in the CValue goes
 	// back into the borrowed cell, as native's with_address writes its scalar

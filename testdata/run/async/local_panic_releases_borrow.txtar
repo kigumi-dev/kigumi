@@ -1,0 +1,36 @@
+-- src --
+import task from std/task
+import {Local} from std/alloc
+
+async fn boom(s: Local[Int]) -> Int {
+    s.withMut((v: &mut Int) => {
+        *v = 7
+        if v == 7 {
+            let _: Void = None.expect("inside")
+        }
+        0
+    })
+}
+
+async fn sib(s: Local[Int]) -> Int {
+    s.withMut((v: &mut Int) => { *v = v + 1 })
+    let x = s.get()
+    print "sibling ${x}"
+    x
+}
+
+async fn root(s: Local[Int]) -> Int {
+    let a = task.spawn(boom(s))
+    let b = task.spawn(sib(s))
+    let x = await b
+    await a
+}
+
+let ex = task.currentThreadExecutor()
+print "total ${ex.runToCompletion(root(Local.new(1)))}"
+-- stdout --
+sibling 8
+-- stderr --
+panic: inside
+-- exit --
+2

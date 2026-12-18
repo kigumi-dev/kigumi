@@ -1,0 +1,38 @@
+-- src --
+import {Local, Shared} from std/alloc
+fn needsCopy[T: Copy](value: T) {}
+fn needsSend[T: Send](value: T) {}
+fn needsSync[T: Sync](value: T) {}
+fn check(cell: Local[Shared[Int]], number: Local[Int]) {
+    needsCopy(cell)
+    needsCopy(number)
+    needsSend(number) //~ ERROR `Local[Int]` does not satisfy `Send`: it cannot move to another thread
+    needsSync(number) //~ ERROR `Local[Int]` does not satisfy `Sync`: it cannot be shared between threads
+    needsSend(cell) //~ ERROR `Local[Shared[Int]]` does not satisfy `Send`: it cannot move to another thread
+    needsSync(cell) //~ ERROR `Local[Shared[Int]]` does not satisfy `Sync`: it cannot be shared between threads
+}
+-- expect --
+error[E300]: `Local[Int]` does not satisfy `Send`: it cannot move to another thread
+ --> main/main.kg:8:5
+  |
+8 |     needsSend(number) //~ ERROR `Local[Int]` does not satisfy `Send`: it cannot move to another thread
+  |     ^^^^^^^^^^^^^^^^
+
+error[E300]: `Local[Int]` does not satisfy `Sync`: it cannot be shared between threads
+ --> main/main.kg:9:5
+  |
+9 |     needsSync(number) //~ ERROR `Local[Int]` does not satisfy `Sync`: it cannot be shared between threads
+  |     ^^^^^^^^^^^^^^^^
+
+error[E300]: `Local[Shared[Int]]` does not satisfy `Send`: it cannot move to another thread
+  --> main/main.kg:10:5
+   |
+10 |     needsSend(cell) //~ ERROR `Local[Shared[Int]]` does not satisfy `Send`: it cannot move to another thread
+   |     ^^^^^^^^^^^^^^
+
+error[E300]: `Local[Shared[Int]]` does not satisfy `Sync`: it cannot be shared between threads
+  --> main/main.kg:11:5
+   |
+11 |     needsSync(cell) //~ ERROR `Local[Shared[Int]]` does not satisfy `Sync`: it cannot be shared between threads
+   |     ^^^^^^^^^^^^^^
+

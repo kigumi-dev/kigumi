@@ -34,7 +34,7 @@ func (m *Machine) tryFamily(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		a0.fields[at] = retain(a[2])
 		m.chargeMemory(a0)
 		return m.ok(mkBool(true))
-	case "alloc.Shared.tryGet":
+	case "alloc.Shared.tryGet", "alloc.Local.tryGet":
 		if a0.opaqueData().(*sharedCtrl).borrow < 0 {
 			m.abort("Shared is exclusively borrowed")
 		}

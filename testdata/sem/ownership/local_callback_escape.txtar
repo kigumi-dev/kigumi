@@ -1,0 +1,17 @@
+-- module --
+mir: planned
+-- src --
+import {Local} from std/alloc
+async fn read(x: &Int) -> Int { *x }
+fn bad() {
+    let cell = Local.new(1)
+    let escaped = cell.with((x) => read(x)) //~ ERROR a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+}
+-- expect --
+error[E2331]: a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+ --> main.kg:5:36
+  |
+5 |     let escaped = cell.with((x) => read(x)) //~ ERROR a borrow cannot be captured by a future; the future may run after the borrowed value is gone, so pass the value itself
+  |                                    ^^^^^^
+  = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+

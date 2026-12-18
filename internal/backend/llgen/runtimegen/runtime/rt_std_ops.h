@@ -240,6 +240,7 @@ enum std_op {
     OP_STRING_WITH_UTF8 = 232,
     OP_SHARED_REPLACE = 233,
     OP_MUTEX_REPLACE = 234,
+    OP_PIN_WITH_MUT = 235,
 };
 #define RT_STD_OPS_RETIRED_CASES case OP_BYTES_SLICE: case OP_BYTES_ZEROS: case OP_BYTES_FILL: case OP_BYTES_FROM_ARRAY: case OP_BYTES_CONCAT: case OP_SHARED_NEW: case OP_SHARED_GET: case OP_SHARED_DOWNGRADE: case OP_NET_HTTP: case OP_MATH_POW: case OP_STRING_SLICE_BYTES: case OP_ARRAY_CLONE: case OP_BYTES_TRY_FILL: case OP_SECURE_ERASE_TRY: case OP_ARRAY_TRY_COPY_RANGE: case OP_ARRAY_TRY_REVERSE: case OP_STRING_TRY_CONCAT: case OP_ARRAY_TRY_CONCAT: case OP_ARRAY_TRY_APPEND_ALL: case OP_ARRAY_TRY_CLONE: case OP_BOX_NEW: case OP_STRING_TRY_TRIM: case OP_STRING_TRY_TO_UPPER: case OP_STRING_TRY_TO_LOWER: case OP_STRING_TRY_SPLIT: case OP_TEXT_TRY_LINES: case OP_TEXT_TRY_GRAPHEMES: case OP_TEXT_TRY_REPLACE: case OP_TEXT_TRY_TRIM_PREFIX: case OP_TEXT_TRY_TRIM_SUFFIX: case OP_ARRAY_TRY_JOIN: case OP_STRING_BUILDER_TRY_PUSH: case OP_STRING_BUILDER_TRY_PUSH_BYTE: case OP_BYTES_INDEX_OF: case OP_STRING_CONTAINS: case OP_BYTES_LAST_INDEX_OF:
 #ifndef KIGUMI_OP_SELECT
@@ -442,6 +443,7 @@ enum std_op {
 #define KIGUMI_OP_STRING_WITH_UTF8
 #define KIGUMI_OP_SHARED_REPLACE
 #define KIGUMI_OP_MUTEX_REPLACE
+#define KIGUMI_OP_PIN_WITH_MUT
 #define KIGUMI_STD_DYNAMIC
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
@@ -502,8 +504,8 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.AllocatorHandle.allocated")) return OP_ALLOCATOR_ALLOCATED;
     if (!strcmp(k, "alloc.Shared.clone") || !strcmp(k, "alloc.Weak.clone")) return OP_SHARED_CLONE;
     if (!strcmp(k, "alloc.Shared.set")) return OP_SHARED_SET;
-    if (!strcmp(k, "alloc.Shared.with")) return OP_SHARED_WITH;
-    if (!strcmp(k, "alloc.Shared.withMut")) return OP_SHARED_WITH_MUT;
+    if (!strcmp(k, "alloc.Shared.with") || !strcmp(k, "alloc.Local.with")) return OP_SHARED_WITH;
+    if (!strcmp(k, "alloc.Shared.withMut") || !strcmp(k, "alloc.Local.withMut")) return OP_SHARED_WITH_MUT;
     if (!strcmp(k, "alloc.Weak.upgrade")) return OP_WEAK_UPGRADE;
     if (!strcmp(k, "net.Conn.drop")) return OP_NET_CONN_DROP;
     if (!strcmp(k, "net.Listener.drop")) return OP_NET_LISTENER_DROP;
@@ -519,7 +521,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "mem.UnsafeCell.set")) return OP_UCELL_SET;
     if (!strcmp(k, "os.Host.stderr")) return OP_HOST_STDERR;
     if (!strcmp(k, "prelude.Bytes.tryZeros") || !strcmp(k, "prelude.ByteBuffer.tryNew")) return OP_BYTES_TRY_ZEROS;
-    if (!strcmp(k, "alloc.Shared.tryNew")) return OP_SHARED_TRY_NEW;
+    if (!strcmp(k, "alloc.Shared.tryNew") || !strcmp(k, "alloc.Local.tryNew")) return OP_SHARED_TRY_NEW;
     if (!strcmp(k, "task.BlockingPool.new")) return OP_BLOCKING_POOL_NEW;
     if (!strcmp(k, "task.BlockingPool.run")) return OP_BLOCKING_POOL_RUN;
     if (!strcmp(k, "ffi.HandleTable.new")) return OP_HANDLE_TABLE_NEW;
@@ -551,7 +553,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "array.Array.tryMap")) return OP_ARRAY_TRY_MAP;
     if (!strcmp(k, "array.Array.tryFilter")) return OP_ARRAY_TRY_FILTER;
     if (!strcmp(k, "array.Array.tryInsertAt")) return OP_ARRAY_TRY_INSERT_AT;
-    if (!strcmp(k, "alloc.Shared.tryGet")) return OP_SHARED_TRY_GET;
+    if (!strcmp(k, "alloc.Shared.tryGet") || !strcmp(k, "alloc.Local.tryGet")) return OP_SHARED_TRY_GET;
     if (!strcmp(k, "alloc.Shared.tryDowngrade")) return OP_SHARED_TRY_DOWNGRADE;
     if (!strcmp(k, "alloc.Box.tryNew")) return OP_BOX_TRY_NEW;
     if (!strcmp(k, "alloc.Box.get")) return OP_BOX_GET;
@@ -634,8 +636,9 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "sync.Sender.sendWait")) return OP_CHANNEL_SEND_WAIT;
     if (!strcmp(k, "sync.Receiver.recvWait")) return OP_CHANNEL_RECV_WAIT;
     if (!strcmp(k, "prelude.String.withUtf8")) return OP_STRING_WITH_UTF8;
-    if (!strcmp(k, "alloc.Shared.replace")) return OP_SHARED_REPLACE;
+    if (!strcmp(k, "alloc.Shared.replace") || !strcmp(k, "alloc.Local.replace")) return OP_SHARED_REPLACE;
     if (!strcmp(k, "sync.Mutex.replace")) return OP_MUTEX_REPLACE;
+    if (!strcmp(k, "ffi.Pin.withMut")) return OP_PIN_WITH_MUT;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

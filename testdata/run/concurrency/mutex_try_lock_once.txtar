@@ -1,0 +1,21 @@
+-- src --
+import {Mutex} from std/sync
+
+/// Safety: Item holds only an integer.
+@unsafeGuarantee(Send)
+type Item = resource { pub id Int }
+fn Item.drop(move self) { print "drop ${self.id}" }
+fn exercise() {
+    let cell = Mutex.new(Item { id: 1 })
+    let next = Item { id: 2 }
+    let updated = cell.withLockIfAvailable(move (value) => {
+        *value = next
+        value.id
+    })
+    print "updated ${updated.unwrap()}"
+}
+exercise()
+-- stdout --
+drop 1
+updated 2
+drop 2

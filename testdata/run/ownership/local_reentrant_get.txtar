@@ -1,0 +1,8 @@
+-- src --
+import {Local} from std/alloc
+let cell = Local.new(1)
+let _ = cell.withMut((x) => cell.get())
+-- stderr --
+panic: Shared is exclusively borrowed
+-- exit --
+2
