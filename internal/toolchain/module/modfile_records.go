@@ -71,8 +71,10 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Replace belongs in "+LocalName+", which is never published"))
 		case "Link":
 			ds = append(ds, linkDiags(r)...)
-			mf.Links = append(mf.Links, Link{Library: r.Fields["library"], Search: r.Fields["search"]})
+			ds = append(ds, nativePackageDiags(r)...)
+			mf.Links = append(mf.Links, Link{Library: r.Fields["library"], Search: r.Fields["search"], Package: r.Fields["package"]})
 		case "Source":
+			ds = append(ds, nativePackageDiags(r)...)
 			c, asm := r.Fields["c"], r.Fields["asm"]
 			switch {
 			case (c == "") == (asm == ""):
@@ -80,7 +82,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			case !insideModule(c + asm):
 				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Source paths stay inside the module"))
 			}
-			mf.Sources = append(mf.Sources, NativeSource{Path: c + asm, Asm: asm != ""})
+			mf.Sources = append(mf.Sources, NativeSource{Path: c + asm, Asm: asm != "", Package: r.Fields["package"]})
 		case "Interrupt":
 			ds = append(ds, mf.addInterrupt(r)...)
 		case "Embedder":

@@ -19,7 +19,14 @@ func Compile(m *Module, stderr io.Writer) (string, bool, error) {
 func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, error) {
 	l, ok, err := compileLinked(m, stderr, opts, true)
 	if ok && opts.Report != nil {
-		*opts.Report = BuildReport{Linkage: l.link, SizeMin: opts.SizeMin, SectionGC: sectionGC(l.t), LTO: lto(l.t), Archive: l.t.Bare()}
+		*opts.Report = BuildReport{
+			NativeInputs: l.m.NativeInputs,
+			Linkage:      l.link,
+			SizeMin:      opts.SizeMin,
+			SectionGC:    sectionGC(l.t),
+			LTO:          lto(l.t),
+			Archive:      l.t.Bare(),
+		}
 	}
 	return l.code.IR, ok, err
 }

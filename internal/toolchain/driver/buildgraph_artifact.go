@@ -3,10 +3,12 @@ package driver
 import (
 	"fmt"
 	"io"
+	"path"
 	"path/filepath"
 	"strings"
 
 	"kigumi/internal/toolchain/buildgraph"
+	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -28,12 +30,14 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 	var sources, linkFiles []string
 	var links []module.Link
 	seen := map[int]bool{}
+	var order []int
 	var merge func(id int)
 	merge = func(id int) {
 		if seen[id] {
 			return
 		}
 		seen[id] = true
+		order = append(order, id)
 		art := g.Artifacts[id]
 		for _, f := range art.ExtraSources {
 			sources = append(sources, filePath(f))
@@ -52,20 +56,21 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 		}
 	}
 	merge(idx)
-	lo := p.Module.loadOptions()
-	lo.Target = t
-	lo.Deny, lo.Ceiling, lo.ArtifactName = a.Deny, a.Ceiling, a.Name
-	lo.RootDirs, lo.ExtraSources, lo.ExtraLinks = []string{a.Dir}, sources, links
-	m, err := LoadModule(p.Module.Root, lo)
+	var usedModules []*Module
+	for _, id := range order {
+		if id == idx {
+			continue
+		}
+		used, err := loadArtifactModule(p, g.Artifacts[id], rg.Targets[id], nativeExtras{})
+		if err != nil {
+			return fmt.Errorf("artifact %s uses %s: %w", a.Name, g.Artifacts[id].Name, err)
+		}
+		usedModules = append(usedModules, used)
+	}
+	m, err := loadArtifactModule(p, a, t, nativeExtras{sources, links, usedModules})
 	if err != nil {
 		return fmt.Errorf("artifact %s: %w", a.Name, err)
 	}
-	entry, err := scriptUnder(m, a.Dir)
-	if err != nil {
-		return fmt.Errorf("artifact %s: %w", a.Name, err)
-	}
-	m.Entry = entry
-	m.ExplicitEntry = true
 	link, err := artifactLink(rg, idx, opts.Link)
 	if err != nil {
 		return err
@@ -94,9 +99,45 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 	return nil
 }
 
+type nativeExtras struct {
+	sources []string
+	links   []module.Link
+	uses    []*Module
+}
+
+func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildconfig.Target, extras nativeExtras) (*Module, error) {
+	lo := p.Module.loadOptions()
+	lo.Target = target
+	lo.ExtraSources, lo.ExtraLinks, lo.nativeUses = extras.sources, extras.links, extras.uses
+	lo.Deny, lo.Ceiling, lo.ArtifactName = a.Deny, a.Ceiling, a.Name
+	dir := cleanArtifactDir(a.Dir)
+	lo.RootDirs = []string{dir}
+	m, err := LoadModule(p.Module.Root, lo)
+	if err != nil {
+		return nil, err
+	}
+	entry, err := scriptUnder(m, dir)
+	if err != nil {
+		return nil, err
+	}
+	m.Entry, m.ExplicitEntry = entry, true
+	return m, nil
+}
+
+// cleanArtifactDir canonicalizes a root-relative artifact directory: "", "."
+// and "./" all name the module root, and repeated or leading separators collapse.
+func cleanArtifactDir(dir string) string {
+	clean := path.Clean(filepath.ToSlash(dir))
+	if clean == "." {
+		return ""
+	}
+	return clean
+}
+
 // scriptUnder names the one script-shaped file in the package tree at dir
 // (root-relative, "" for the root itself).
 func scriptUnder(m *Module, dir string) (string, error) {
+	dir = cleanArtifactDir(dir)
 	var scripts []string
 	for _, path := range m.Order {
 		p := m.Packages[path]

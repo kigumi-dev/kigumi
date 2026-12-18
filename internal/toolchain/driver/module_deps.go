@@ -9,7 +9,6 @@ import (
 	"kigumi/internal/compiler/sem"
 	"kigumi/internal/lang/isr"
 	"kigumi/internal/toolchain/module"
-	"kigumi/internal/toolchain/policy"
 )
 
 // loadDeps loads the modules minimal version selection picks. enforceLock
@@ -109,10 +108,7 @@ func (m *Module) loadDeps(opts LoadOptions, lock module.Lock, enforceLock bool) 
 			}
 			m.depInterrupt = append(m.depInterrupt, sem.DepInterrupt{Module: key, Config: isr.Config{Handlers: handlers}})
 		}
-		if err := m.addNative(depDir, depMod); err != nil {
-			return err
-		}
-		if err := m.addHeaders(depDir, depMod); err != nil {
+		if err := m.addNative(depDir, key, depMod); err != nil {
 			return err
 		}
 		// A dependency's cmd/ holds its own scripts and tools: entries of that module, not packages of ours.
@@ -234,44 +230,6 @@ func (m *Module) ownsPackagePrefix(prefix string) bool {
 		}
 	}
 	return false
-}
-
-// addNative collects a module's C libraries/sources resolved against its directory; each path is re-confined since the manifest's lexical check can't see symlinks.
-func (m *Module) addNative(dir string, mf module.ModFile) error {
-	for _, l := range mf.Links {
-		if l.Search != "" {
-			l.Search = filepath.Join(dir, filepath.FromSlash(l.Search))
-			if !withinSandbox([]string{dir}, l.Search) {
-				return fmt.Errorf("%s: Link search path %q resolves outside the module", mf.Name, l.Search)
-			}
-			if _, err := os.Stat(l.Search); err != nil {
-				m.Violations = append(m.Violations, policy.NativeLinkUnresolvedViolation(module.DisplayName(mf), l.Search))
-			}
-		}
-		m.Links = append(m.Links, l)
-	}
-	for _, s := range mf.Sources {
-		files, skipped, err := m.selectSources(filepath.Join(dir, filepath.FromSlash(s.Path)), s.Asm)
-		if err != nil {
-			return fmt.Errorf("%s: Source %q: %w", mf.Name, s.Path, err)
-		}
-		if len(skipped) > 0 {
-			m.SourceWarnings = append(m.SourceWarnings, policy.SourceFilesSkippedViolation(module.DisplayName(mf), s.Path, s.Asm, skipped))
-		}
-		for _, f := range files {
-			if !withinSandbox([]string{dir}, f) {
-				rel, _ := filepath.Rel(dir, f)
-				return fmt.Errorf("%s: Source %q resolves outside the module", mf.Name, filepath.ToSlash(rel))
-			}
-			m.Sources = append(m.Sources, f)
-		}
-	}
-	return nil
-}
-
-func (m *Module) addExtraNative(opts LoadOptions) {
-	m.Sources = append(m.Sources, opts.ExtraSources...)
-	m.Links = append(m.Links, opts.ExtraLinks...)
 }
 
 // selectSources expands a Source candidate into its matching files.

@@ -24,6 +24,7 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 		Resolved         buildconfig.Target         `json:"resolved"`
 		Fingerprint      artifact.Fingerprint       `json:"fingerprint"`
 		DeriveProvenance []schema.GeneratedArtifact `json:"deriveProvenance,omitempty"`
+		Native           []NativeInput              `json:"native,omitempty"`
 	}
 	// resolvedFramework adds the winning descriptor's directory to the ref.
 	type resolvedFramework struct {
@@ -47,7 +48,7 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 	zigVersion := ""
 	cache := newPlanCache(rg.options)
 	if p != nil {
-		plan.DeriveProvenance = schema.BuildProvenance(p.Res, nil)
+		plan.DeriveProvenance = p.Module.buildProvenance(p.Res)
 		if cc, err := CCompilerFor(p.Module); err == nil {
 			plan.NativeToolchain, zigVersion = cc, link.ZigVersionOf(cc)
 		} else {
@@ -63,19 +64,44 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 		}
 		plan.Frameworks = append(plan.Frameworks, resolvedFramework{FrameworkRef: f, Provider: provider, Tools: tools})
 	}
+	artifactFacts := make([]*planFacts, len(rg.Graph.Artifacts))
 	for i, a := range rg.Graph.Artifacts {
 		var facts *planFacts
 		if p != nil {
 			facts = cache.artifactFacts(p, a, rg.Targets[i])
 		}
+		artifactFacts[i] = facts
 		fp := CurrentFingerprint(rg.Targets[i], zigVersion)
 		fp.CapabilityProvision, fp.CapabilityReasons = cache.provision(rg.Targets[i]), facts.reasons(rg.Targets[i])
 		var prov []schema.GeneratedArtifact
 		if facts != nil {
 			prov = facts.provenance
 		}
-		plan.Artifacts = append(plan.Artifacts, plannedArtifact{a, rg.Targets[i], fp, prov})
+		plan.Artifacts = append(plan.Artifacts, plannedArtifact{a, rg.Targets[i], fp, prov, nil})
 	}
+	if p != nil {
+		for i := range plan.Artifacts {
+			seen := map[int]bool{}
+			merged := &Module{}
+			var collect func(int)
+			collect = func(id int) {
+				if seen[id] {
+					return
+				}
+				seen[id] = true
+				a := rg.Graph.Artifacts[id]
+				if facts := artifactFacts[id]; facts != nil {
+					merged.mergeNative(&Module{NativeInputs: facts.native})
+				}
+				for _, used := range a.Uses {
+					collect(used)
+				}
+			}
+			collect(i)
+			plan.Artifacts[i].Native = merged.NativeInputs
+		}
+	}
+
 	out, _ := json.MarshalIndent(plan, "", "  ")
 	return string(out) + "\n", cache.finish()
 }

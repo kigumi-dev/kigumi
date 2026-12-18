@@ -20,7 +20,7 @@ type PlanStats struct {
 	DeriveHits, DeriveMisses int
 	// Provisions and ProvisionReused count capability provision tables built or shared across targets of one OS class.
 	Provisions, ProvisionReused int
-	// EntryErrors lists artifacts whose directory does not name exactly one entry file; the build cannot run them.
+	// EntryErrors lists artifacts whose entry or module analysis could not be resolved; the build cannot run them.
 	EntryErrors []string
 	// ToolchainErrors lists modules whose pinned toolchain cannot be resolved; the plan's tools are then unknown.
 	ToolchainErrors []string
@@ -31,6 +31,7 @@ type planFacts struct {
 	provenance []schema.GeneratedArtifact
 	res        *sem.Result
 	reach      *mirreach.Reachability
+	native     []NativeInput
 }
 
 type planCache struct {
@@ -77,23 +78,14 @@ func (c *planCache) provision(t buildconfig.Target) []artifact.CapabilityVerdict
 
 // artifactFacts scopes to a's own entry set so a sibling artifact's usage never leaks in.
 func (c *planCache) artifactFacts(p *BuildProgram, a *buildgraph.Artifact, t buildconfig.Target) *planFacts {
-	lo := p.Module.loadOptions()
-	lo.Target = t
-	lo.Deny, lo.Ceiling, lo.ArtifactName = a.Deny, a.Ceiling, a.Name
-	lo.RootDirs = []string{a.Dir}
-	m, err := LoadModule(p.Module.Root, lo)
-	if err != nil {
-		return nil
-	}
-	entry, err := scriptUnder(m, a.Dir)
+	m, err := loadArtifactModule(p, a, t, nativeExtras{})
 	if err != nil {
 		c.stats.EntryErrors = append(c.stats.EntryErrors, fmt.Sprintf("artifact %s: %s", a.Name, err))
 		return nil
 	}
-	m.Entry = entry
-	m.ExplicitEntry = true
 	mod, err := m.semModule()
 	if err != nil {
+		c.stats.EntryErrors = append(c.stats.EntryErrors, fmt.Sprintf("artifact %s: %s", a.Name, err))
 		return nil
 	}
 	key := analysisKey(m, mod)
@@ -104,9 +96,10 @@ func (c *planCache) artifactFacts(p *BuildProgram, a *buildgraph.Artifact, t bui
 	c.stats.Analyses++
 	an, err := m.analyze(mod, c.generator())
 	if err != nil {
+		c.stats.EntryErrors = append(c.stats.EntryErrors, fmt.Sprintf("artifact %s: %s", a.Name, err))
 		return nil
 	}
-	f := &planFacts{provenance: an.Provenance, res: an.Res}
+	f := &planFacts{provenance: an.Provenance, res: an.Res, native: m.NativeInputs}
 	if an.Prog != nil {
 		f.reach = an.Prog.Reachable()
 	}

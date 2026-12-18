@@ -70,14 +70,16 @@ type ModFile struct {
 // file, or a directory searched for them. A candidate whose name carries a
 // platform suffix (start_amd64.s) is compiled only for that target.
 type NativeSource struct {
-	Path string `json:"path"`
-	Asm  bool   `json:"asm,omitempty"`
+	Path    string `json:"path"`
+	Package string `json:"package,omitempty"`
+	Asm     bool   `json:"asm,omitempty"`
 }
 
 // Link is a C library (`-l`) or search path (`-L`) the module's extern
 // blocks need; source files carry no link attributes.
 type Link struct {
 	Library, Search string
+	Package         string
 }
 
 type Require struct {
@@ -131,8 +133,8 @@ var manifestFields = map[string][]string{
 	"Module":    {"name", "kigumi", "zig"},
 	"Require":   {"name", "version", "url", "alias"},
 	"Replace":   {"name", "path"},
-	"Link":      {"library", "search"},
-	"Source":    {"c", "asm"},
+	"Link":      {"library", "search", "package"},
+	"Source":    {"c", "asm", "package"},
 	"Header":    {"path", "package"},
 	"Zig":       {"version"},
 	"Interrupt": {"handler", "allow"},

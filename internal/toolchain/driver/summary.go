@@ -16,6 +16,7 @@ type Summary struct {
 	Dependencies   []string
 	LocalOverrides []string
 	HostInputs     []string
+	NativeInputs   []string
 	// Resources is ResourceReport's per-root lines; always reported,
 	// strict profiles additionally gate the build on these.
 	Resources []string
@@ -45,6 +46,7 @@ func (s Summary) Render() string {
 	writeListOrNone(&sb, s.Resources)
 	sb.WriteString("  capabilities: ")
 	writeListOrNone(&sb, s.Capabilities)
+	writeIfAny(&sb, "  native inputs: ", s.NativeInputs)
 	writeIfAny(&sb, "  linking: ", s.Linking)
 	writeIfAny(&sb, "  size: ", s.Size)
 	sb.WriteString("  derive generators: ")

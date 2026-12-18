@@ -56,8 +56,10 @@ type Module struct {
 	Order []string
 	// Links and Sources collect the C libraries and sources of the module
 	// and its dependencies, search paths and sources made absolute.
-	Links   []module.Link
-	Sources []string
+	Links         []module.Link
+	Sources       []string
+	NativeInputs  []NativeInput
+	nativeModules []nativeModule
 	// Manifest is mod.kg, or the leading records of the script.
 	Manifest module.ModFile
 	// Selected is what minimal version selection chose for each dependency.

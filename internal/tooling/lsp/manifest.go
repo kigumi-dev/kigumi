@@ -1,6 +1,7 @@
 package lsp
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -9,15 +10,24 @@ import (
 
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
+	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/module"
 )
 
-// manifestDiagnostics validates an open mod.kg or mod.lock.kg buffer. The
+// manifestDiagnostics validates an open manifest or descriptor buffer. The
 // module itself is still loaded from the saved file, so a broken manifest
 // shows its own errors while the last good one keeps dependencies resolved.
 func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 	path := uriToPath(u)
-	f := token.NewFile(filepath.Base(path), []byte(s.docs[u]))
+	text, open := s.docs[u]
+	if !open {
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return nil
+		}
+		text = string(b)
+	}
+	f := token.NewFile(filepath.Base(path), []byte(text))
 	var ds []diag.Diagnostic
 	switch {
 	case f.Name == module.LocalName:
@@ -26,8 +36,16 @@ func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 		if _, err := module.DecodeLock(f.Name, module.LockKindModule, f.Src); err != nil {
 			ds = []diag.Diagnostic{diag.Errorf(diag.Location{}, err.Error())}
 		}
+	case f.Name == module.FrameworkFileName:
+		_, ds = driver.ParseFrameworkFile(f)
 	default:
-		_, ds = module.ParseModFile(f)
+		var mf module.ModFile
+		mf, ds = module.ParseModFile(f)
+		if len(ds) == 0 {
+			if err := driver.ValidateNativePackages(filepath.Dir(path), mf); err != nil {
+				ds = append(ds, diag.Errorf(diag.Location{}, err.Error()))
+			}
+		}
 	}
 	out := []protocol.Diagnostic{}
 	for _, d := range ds {

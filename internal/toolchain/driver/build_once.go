@@ -35,7 +35,14 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	}
 	m, code, t, linkage, cc, cflags, lflags := l.m, l.code, l.t, l.link, l.cc, l.cflags, l.lflags
 	if opts.Report != nil {
-		*opts.Report = BuildReport{Linkage: linkage, SizeMin: opts.SizeMin, SectionGC: sectionGC(t), LTO: lto(t), Archive: t.Bare()}
+		*opts.Report = BuildReport{
+			NativeInputs: m.NativeInputs,
+			Linkage:      linkage,
+			SizeMin:      opts.SizeMin,
+			SectionGC:    sectionGC(t),
+			LTO:          lto(t),
+			Archive:      t.Bare(),
+		}
 	}
 	dir, err := os.MkdirTemp("", "kigumi-build")
 	if err != nil {

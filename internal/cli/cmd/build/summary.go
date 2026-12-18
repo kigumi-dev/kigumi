@@ -26,6 +26,7 @@ func buildSummary(s session.Session, m *driver.Module, pol policy.BuildPolicy, r
 	linking, size := shapeLines(reports)
 	return driver.Summary{
 		Linking:             linking,
+		NativeInputs:        nativeLines(reports),
 		Size:                size,
 		Policy:              pol,
 		Dependencies:        m.Dependencies(),

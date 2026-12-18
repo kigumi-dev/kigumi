@@ -33,11 +33,12 @@ func sectionGC(t buildconfig.Target) bool { return !t.Bare() && slices.Contains(
 
 // BuildReport is what a build resolved that the build summary shows: the C library form and the size settings.
 type BuildReport struct {
-	Linkage   Linkage
-	SizeMin   bool
-	SectionGC bool
-	LTO       bool
-	Archive   bool
+	NativeInputs []NativeInput
+	Linkage      Linkage
+	SizeMin      bool
+	SectionGC    bool
+	LTO          bool
+	Archive      bool
 }
 
 // SizeLine is the build summary's account of the size settings and what --size-min drops.

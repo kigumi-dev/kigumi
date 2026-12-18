@@ -50,11 +50,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 			return nil, err
 		}
 	}
-	if err := m.addNative(root, m.Manifest); err != nil {
-		return nil, err
-	}
-	m.addExtraNative(opts)
-	if err := m.addHeaders(root, m.Manifest); err != nil {
+	if err := m.addNative(root, m.Name, m.Manifest); err != nil {
 		return nil, err
 	}
 	if !opts.NoLocal {
@@ -98,6 +94,14 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	}
 	if opts.StdRoot != "" {
 		if err := m.indexTree(opts.StdRoot, "std", true, false, nil); err != nil {
+			return nil, err
+		}
+	}
+	if err := m.selectNative(); err != nil {
+		return nil, err
+	}
+	for _, native := range m.nativeModules {
+		if err := m.addHeaders(native.dir, native.manifest); err != nil {
 			return nil, err
 		}
 	}
