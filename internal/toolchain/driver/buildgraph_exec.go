@@ -19,8 +19,9 @@ import (
 type ExecOptions struct {
 	Secrets map[string]string
 	CFlags  []string
-	// ToolEnv is the whole environment of a tool process; the driver's own env is never inherited, so the CLI passes an allowlist like PATH.
-	ToolEnv []string
+	// ToolEnv is shared by every tool; ToolEnvSource is filtered by each descriptor.
+	ToolEnv       []string
+	ToolEnvSource []string
 	// Reproducible builds every artifact with BuildOptions.Reproducible,
 	// for the --reproducible flag.
 	Reproducible bool
@@ -104,7 +105,8 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 		name, program = art.Name, artifactOut(outDir, art)
 	} else {
 		tp, _ := rg.Frameworks[s.Framework].program(s.Tool)
-		program, prefix, extraEnv = tp.Path, tp.Args, tp.Env
+		program, prefix = tp.Path, tp.Args
+		extraEnv = append(declaredToolEnv(opts.ToolEnvSource, tp.EnvNames), tp.Env...)
 	}
 	var secretFiles []string
 	defer func() {

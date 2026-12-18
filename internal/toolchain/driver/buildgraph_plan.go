@@ -28,7 +28,8 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 	// resolvedFramework adds the winning descriptor's directory to the ref.
 	type resolvedFramework struct {
 		buildgraph.FrameworkRef
-		Provider string `json:"provider,omitempty"`
+		Provider string                 `json:"provider,omitempty"`
+		Tools    map[string]ToolProgram `json:"tools,omitempty"`
 	}
 	plan := struct {
 		FormatVersion    int                        `json:"formatVersion"`
@@ -55,10 +56,12 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 	}
 	for i, f := range rg.Graph.Frameworks {
 		provider := ""
+		var tools map[string]ToolProgram
 		if i < len(rg.Frameworks) {
 			provider = rg.Frameworks[i].Dir
+			tools = rg.Frameworks[i].Tools
 		}
-		plan.Frameworks = append(plan.Frameworks, resolvedFramework{FrameworkRef: f, Provider: provider})
+		plan.Frameworks = append(plan.Frameworks, resolvedFramework{FrameworkRef: f, Provider: provider, Tools: tools})
 	}
 	for i, a := range rg.Graph.Artifacts {
 		var facts *planFacts

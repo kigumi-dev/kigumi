@@ -2,6 +2,7 @@ package build
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"kigumi/internal/base/errors"
@@ -85,7 +86,7 @@ func runProgram(io session.IO, opts options) error {
 		}
 	}
 	reports := map[string]driver.BuildReport{}
-	exec := driver.ExecOptions{CacheTools: opts.cacheTools, Secrets: secrets, CFlags: session.CFlags(), ToolEnv: session.ToolEnv(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Reports: reports}
+	exec := driver.ExecOptions{CacheTools: opts.cacheTools, Secrets: secrets, CFlags: session.CFlags(), ToolEnv: session.ToolEnv(), ToolEnvSource: os.Environ(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Reports: reports}
 	if err := driver.ExecuteGraph(p, rg, opts.outDir, exec, io.Err); err != nil {
 		fmt.Fprintln(io.Err, "build: "+err.Error())
 		return exit.Code(1)
