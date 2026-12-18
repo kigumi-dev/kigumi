@@ -16,7 +16,7 @@ func New() *cobra.Command {
 	cmd.PersistentFlags().StringP("chdir", "C", ".", "directory containing workspace.kg")
 	list := &cobra.Command{Use: "list", Short: "List and validate workspace members", Args: cobra.NoArgs, RunE: runList}
 	list.Flags().Bool("json", false, "print the workspace context and members as JSON")
-	cmd.AddCommand(list, getCommand(), verifyCommand(), graphCommand(), checkCommand(), testCommand())
+	cmd.AddCommand(list, getCommand(), verifyCommand(), graphCommand(), checkCommand(), testCommand(), fmtCommand())
 	return cmd
 }
 

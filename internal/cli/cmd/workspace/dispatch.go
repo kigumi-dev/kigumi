@@ -13,6 +13,16 @@ func checkCommand() *cobra.Command { return memberCommand(check.New(), check.Wor
 func testCommand() *cobra.Command  { return memberCommand(test.New(), test.Workspace) }
 
 func memberCommand(cmd *cobra.Command, run func(*cobra.Command, *workspaceconfig.Resolved, []workspaceconfig.Member) error) *cobra.Command {
+	return selectedMemberCommand(cmd, func(cmd *cobra.Command, ctx *workspaceconfig.ResolutionContext, members []workspaceconfig.Member) error {
+		resolved, err := ctx.ResolveForBuild(session.CompilerOptions())
+		if err != nil {
+			return err
+		}
+		return run(cmd, resolved, members)
+	})
+}
+
+func selectedMemberCommand(cmd *cobra.Command, run func(*cobra.Command, *workspaceconfig.ResolutionContext, []workspaceconfig.Member) error) *cobra.Command {
 	cmd.Use, cmd.Args = cmd.Name(), cobra.NoArgs
 	cmd.Short = "Run " + cmd.Name() + " for selected workspace members"
 	cmd.Flags().StringArray("member", nil, "limit processing to a declared Member.path; repeat for several members")
@@ -37,11 +47,7 @@ func memberCommand(cmd *cobra.Command, run func(*cobra.Command, *workspaceconfig
 				}
 			}
 		}
-		resolved, err := ctx.ResolveForBuild(session.CompilerOptions())
-		if err != nil {
-			return err
-		}
-		return run(cmd, resolved, members)
+		return run(cmd, ctx, members)
 	}
 	return cmd
 }

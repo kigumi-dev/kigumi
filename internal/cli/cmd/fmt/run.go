@@ -12,12 +12,22 @@ import (
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/driver"
+	"kigumi/internal/toolchain/module"
 )
 
 func run(io session.IO, opts options) error {
-	paths, err := expandDirs(opts.paths)
+	paths, err := expandDirs(opts.paths, opts.moduleRoots)
 	if err != nil {
 		return err
+	}
+	if len(opts.excluded) != 0 {
+		filtered := paths[:0]
+		for _, path := range paths {
+			if !opts.excluded[path] {
+				filtered = append(filtered, path)
+			}
+		}
+		paths = filtered
 	}
 	failed := false
 	for _, path := range paths {
@@ -64,7 +74,7 @@ func formatOne(io session.IO, path string, write, check, several bool) error {
 
 // expandDirs replaces each directory argument with the .kg files under
 // it, so `kigumi fmt --check .` covers a module.
-func expandDirs(paths []string) ([]string, error) {
+func expandDirs(paths []string, moduleRoots bool) ([]string, error) {
 	var out []string
 	for _, path := range paths {
 		st, err := os.Stat(path)
@@ -77,6 +87,9 @@ func expandDirs(paths []string) ([]string, error) {
 				return err
 			}
 			if d.IsDir() && p != path && (strings.HasPrefix(d.Name(), ".") || d.Name() == "node_modules") {
+				return filepath.SkipDir
+			}
+			if d.IsDir() && p != path && moduleRoots && (d.Name() == module.VendorDirName || module.IsModuleRoot(p)) {
 				return filepath.SkipDir
 			}
 			if !d.IsDir() && strings.HasSuffix(p, ".kg") && !strings.HasSuffix(p, ".derived.kg") {

@@ -10,6 +10,8 @@ import (
 type options struct {
 	paths        []string
 	write, check bool
+	moduleRoots  bool
+	excluded     map[string]bool
 }
 
 func parseOptions(cmd *cobra.Command, args []string) (options, error) {
