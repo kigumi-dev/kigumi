@@ -37,63 +37,45 @@ func (e *emitter) constPayloadName(key string) string {
 
 func definesDst(op midir.Opcode) bool { return op.Yields() }
 
-// constLocals keys the locals of f holding a value fixed at compile time; a
-// local written more than once is left out, since a key has to name one value.
+// A local with multiple definitions cannot name one immortal.
 func (e *emitter) constLocals(f *midir.Func) map[midir.LocalID]string {
-	defs := map[midir.LocalID]int{}
-	for _, p := range f.Params {
-		defs[p]++
-	}
-	for _, blk := range f.Blocks {
-		for _, in := range blk.Insts {
-			if definesDst(in.Op) {
-				defs[in.Dst]++
+	out, shape := map[midir.LocalID]string{}, map[midir.LocalID]string{}
+	for _, in := range constDependencyOrder(f) {
+		switch in.Op {
+		case midir.OpUnit:
+			e.registerConst(constUnitKey, constVal{})
+			out[in.Dst], shape[in.Dst] = constUnitKey, constUnitKey
+		case midir.OpConst:
+			if k, ok := e.litKey(in); ok {
+				out[in.Dst], shape[in.Dst] = k, k
+			}
+		case midir.OpAlias, midir.OpMove, midir.OpCopy, midir.OpShare:
+			if k, ok := shape[in.Args[0]]; ok {
+				shape[in.Dst] = k
+				if _, boxed := out[in.Args[0]]; boxed {
+					out[in.Dst] = k
+				}
+			}
+		case midir.OpVariant:
+			if k, ok := e.variantShape(in, shape); ok {
+				shape[in.Dst] = k
+				if !e.isDirect(in.Dst) {
+					e.commitConst(k)
+					out[in.Dst] = k
+				}
+			}
+		case midir.OpBoxDirect:
+			// The VM counts no allocation where mir marks a crossing fixed, so mir alone decides.
+			if in.Fixed {
+				k := fixedShape(shape, in.Args[0])
+				e.commitConst(k)
+				out[in.Dst], shape[in.Dst] = k, k
 			}
 		}
-	}
-	out, shape := map[midir.LocalID]string{}, map[midir.LocalID]string{}
-	for _, blk := range f.Blocks {
-		for _, in := range blk.Insts {
-			if !definesDst(in.Op) || defs[in.Dst] != 1 || f.Locals[in.Dst].Cell {
-				continue
-			}
-			switch in.Op {
-			case midir.OpUnit:
-				e.registerConst(constUnitKey, constVal{})
-				out[in.Dst], shape[in.Dst] = constUnitKey, constUnitKey
-			case midir.OpConst:
-				if k, ok := e.litKey(in); ok {
-					out[in.Dst], shape[in.Dst] = k, k
-				}
-			case midir.OpAlias, midir.OpMove, midir.OpCopy, midir.OpShare:
-				if k, ok := shape[in.Args[0]]; ok {
-					shape[in.Dst] = k
-					if _, boxed := out[in.Args[0]]; boxed {
-						out[in.Dst] = k
-					}
-				}
-			case midir.OpVariant:
-				if k, ok := e.variantShape(in, shape); ok {
-					shape[in.Dst] = k
-					if !e.isDirect(in.Dst) {
-						e.commitConst(k)
-						out[in.Dst] = k
-					}
-				}
-			case midir.OpBoxDirect:
-				// The VM counts no allocation where mir marks a crossing fixed, so mir alone decides.
-				if in.Fixed {
-					k := fixedShape(shape, in.Args[0])
-					e.commitConst(k)
-					out[in.Dst], shape[in.Dst] = k, k
-				}
-			}
-			// Void carries nothing and rt_unit() is its only object, so any
-			// one stands for the rest; the site releases what it was handed.
-			if _, keyed := out[in.Dst]; !keyed && f.Locals[in.Dst].Type == sem.TyUnit {
-				e.registerConst(constUnitKey, constVal{})
-				out[in.Dst], shape[in.Dst], e.constOwned[in.Dst] = constUnitKey, constUnitKey, true
-			}
+		// Every Void value uses rt_unit(), but owned results still need release.
+		if _, keyed := out[in.Dst]; !keyed && f.Locals[in.Dst].Type == sem.TyUnit {
+			e.registerConst(constUnitKey, constVal{})
+			out[in.Dst], shape[in.Dst], e.constOwned[in.Dst] = constUnitKey, constUnitKey, true
 		}
 	}
 	return out
