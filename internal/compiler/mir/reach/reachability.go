@@ -63,7 +63,7 @@ func (rs *Reachability) add(id sem.EntityID, reason Reason) bool {
 }
 
 // shellRuntimeFn resolves a `$"..."` literal's hidden std/shell builder call;
-// emit_const.go resolves the same pair by name, since OpShell has no entity.
+// emit_const.go resolves the same helpers by name, since OpShell has no entity.
 func shellRuntimeFn(r *sem.Result, name string) sem.EntityID {
 	return r.PackageMember(r.PackageByPath("std/shell"), name)
 }

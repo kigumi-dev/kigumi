@@ -1500,8 +1500,28 @@
     "status": "ok"
   },
   {
+    "key": "build.Artifact.addLibrary",
+    "signature": "fn(FilePath) -\u003e Void",
+    "has_body": true,
+    "kind": "provider",
+    "vm": "gap",
+    "native": "implemented",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "build.Artifact.addLink",
     "signature": "fn(String, String) -\u003e Void",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "build.Artifact.addObject",
+    "signature": "fn(FilePath) -\u003e Void",
     "has_body": false,
     "kind": "provider",
     "vm": "implemented",
@@ -1522,6 +1542,16 @@
   {
     "key": "build.Artifact.availability",
     "signature": "fn(Array[String], String) -\u003e Void",
+    "has_body": false,
+    "kind": "provider",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "build.Artifact.cflags",
+    "signature": "fn(Array[String]) -\u003e Void",
     "has_body": false,
     "kind": "provider",
     "vm": "implemented",
@@ -14140,6 +14170,16 @@
     "status": "ok"
   },
   {
+    "key": "error.TextError.message",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "error.as",
     "signature": "fn(\u0026Error) -\u003e E?",
     "has_body": false,
@@ -14162,6 +14202,16 @@
   {
     "key": "error.context",
     "signature": "fn(Error, String) -\u003e Error",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "error.text",
+    "signature": "fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -24015,12 +24065,42 @@
     "status": "ok"
   },
   {
+    "key": "prelude.ByteBuffer.getU16At",
+    "signature": "pure fn(usize) -\u003e u16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.getU32At",
+    "signature": "pure fn(usize) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.ByteBuffer.getU64",
     "signature": "pure noalloc fn(usize) -\u003e u64",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.getU64At",
+    "signature": "pure fn(usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -24035,12 +24115,42 @@
     "status": "ok"
   },
   {
+    "key": "prelude.ByteBuffer.readWordAt",
+    "signature": "pure fn(usize, usize) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.ByteBuffer.set",
     "signature": "pure noalloc fn(usize, u8) -\u003e Void",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.setU16At",
+    "signature": "pure fn(usize, u16) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.setU32At",
+    "signature": "pure fn(usize, u32) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -24055,12 +24165,42 @@
     "status": "ok"
   },
   {
+    "key": "prelude.ByteBuffer.setU64At",
+    "signature": "pure fn(usize, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.ByteBuffer.tryNew",
     "signature": "pure fn(usize) -\u003e Result[ByteBuffer, AllocError]",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.wordRange",
+    "signature": "pure fn(usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.ByteBuffer.writeWordAt",
+    "signature": "pure fn(usize, usize, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -32387,6 +32527,16 @@
   {
     "key": "shell.planPush",
     "signature": "pure fn(Plan, Item) -\u003e Plan",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.planPushWords",
+    "signature": "pure fn(Plan, \u0026Array[String]) -\u003e Plan",
     "has_body": true,
     "kind": "",
     "vm": "gap",

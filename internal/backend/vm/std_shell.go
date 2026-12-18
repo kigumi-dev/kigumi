@@ -40,6 +40,11 @@ func (m *Machine) shellPlan(in *midir.Inst, args []*obj) *obj {
 		case s == " ":
 			it = variant("Word", nil)
 		case s == "$":
+			if deref(args[ai]).k == kArray {
+				plan = m.callStd("std/shell", "planPushWords", []*obj{plan, args[ai]})
+				ai++
+				continue
+			}
 			if deref(args[ai]).k == kBytes {
 				it = variant("RawText", []*obj{m.copy(args[ai])})
 			} else {

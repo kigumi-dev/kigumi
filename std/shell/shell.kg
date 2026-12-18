@@ -130,6 +130,14 @@ pub pure fn planPush(mut p: Plan, item: Item) -> Plan {
     p
 }
 
+pure fn planPushWords(mut p: Plan, words: &Array[String]) -> Plan {
+    for word in words {
+        p.items.push(Word)
+        p.items.push(Text(word))
+    }
+    p
+}
+
 /// Fails when any stage exited with a non-zero status.
 pub pure fn check(result: PipelineResult) -> Void! {
     checkStatuses(&result.statuses)

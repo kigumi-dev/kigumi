@@ -226,6 +226,7 @@ File
           ShellWord
             ShellText "echo"
           ShellWord
+            ShellText double ""
           ShellWord
             ShellText single ""
   Let

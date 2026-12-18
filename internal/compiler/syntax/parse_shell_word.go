@@ -93,6 +93,10 @@ func (s *shellParser) doubleQuoted(tok uint32) []NodeID {
 		switch {
 		case c == '"':
 			flush()
+			if len(parts) == 0 || len(parts) == 1 && s.p.tree.Kind(parts[0]) == ShellInterp {
+				// Empty quoted text keeps a quoted interpolation distinct from an argv splice.
+				parts = append(parts, s.text(s.pos, s.pos, ShellDouble))
+			}
 			s.pos += n
 			return parts
 		case !esc && s.interpAt(s.pos):

@@ -75,6 +75,7 @@ var (
 	cIndexCount              = defineCode("E616", "index-count", "indexing takes exactly one index")
 	cIndexAssignUnsupported  = defineCode("E617", "index-assign-unsupported", "index assignment is only supported for `Array[T]`")
 	cPipeNotCall             = defineCode("E618", "pipe-not-call", "right-hand side of `|>` must be a call, a function name or a lambda; the left operand becomes the first argument")
+	cShellSplicePosition     = defineCode("E619", "shell-splice-position", "an Array[String] shell argument must be an unquoted word containing only its interpolation")
 	cFallbackNotSupported    = defineCode("E621", "fallback-not-supported", "`{type}` is not a Fallback (no `fn branch(move self) -> Branch[V, R]`)")
 	cFallbackArmArity        = defineCode("E622", "fallback-arm-arity", "fallback handler takes exactly one parameter")
 	cFallbackArmParamType    = defineCode("E623", "fallback-arm-param-type", "fallback handler parameter is `{R}`, annotated `{type}`")

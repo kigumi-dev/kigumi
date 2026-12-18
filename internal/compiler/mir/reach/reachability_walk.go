@@ -135,6 +135,12 @@ func (w *reachWalk) inst(f *midir.Func, id sem.EntityID, pkg sem.PackageID, in *
 	if in.Op == midir.OpShell {
 		w.visit(id, shellRuntimeFn(w.r, "planNew"), "call")
 		w.visit(id, shellRuntimeFn(w.r, "planPush"), "call")
+		for _, arg := range in.Args {
+			if t := w.r.Types.Node(f.Locals[arg].Type); t.Kind == sem.KNamed && t.Ent == w.r.Types.ArrayEnt() {
+				w.visit(id, shellRuntimeFn(w.r, "planPushWords"), "call")
+				break
+			}
+		}
 	}
 	if in.Op == midir.OpBox || in.Op == midir.OpLendBox {
 		dstT := f.Locals[in.Dst].Type

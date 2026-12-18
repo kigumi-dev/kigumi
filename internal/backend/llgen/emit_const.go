@@ -100,6 +100,11 @@ func (e *emitter) shell(sb *strings.Builder, f *midir.Func, in midir.Inst, args 
 		case s == " ":
 			push(e.shellItem(sb, "Word", nil))
 		case s == "$":
+			if t := e.r.Types.Node(f.Locals[in.Args[ai]].Type); t.Kind == sem.KNamed && t.Ent == e.r.Types.ArrayEnt() {
+				plan = e.callStd(sb, "std/shell", "planPushWords", []string{plan, args[ai]})
+				ai++
+				continue
+			}
 			name := "Text"
 			var text string
 			if e.r.UnderlyingRepr(f.Locals[in.Args[ai]].Type) == sem.TyBytes {

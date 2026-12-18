@@ -93,12 +93,15 @@ func (l *lowerer) shellLit(n syntax.NodeID) *Expr {
 				r := part.AsShellRedirect()
 				out.Strs = append(out.Strs, fmt.Sprintf("r%d:%d", r.Op(), r.Fd()))
 				word = r.Target().View
-			} else {
+			} else if !l.shellArrayWord(word) {
 				out.Strs = append(out.Strs, " ")
 			}
 			for piece := range word.AsShellWord().Views() {
 				if piece.Kind() == syntax.ShellText {
 					text := piece.AsShellText()
+					if text.Quote() == syntax.ShellDouble && text.Start() == text.End() {
+						continue
+					}
 					out.Strs = append(out.Strs, "="+syntax.DecodeShellText(l.t.File.Src[text.Start():text.End()], text.Quote()))
 					continue
 				}
@@ -108,4 +111,13 @@ func (l *lowerer) shellLit(n syntax.NodeID) *Expr {
 		}
 	}
 	return out
+}
+
+func (l *lowerer) shellArrayWord(word syntax.View) bool {
+	parts := word.AsShellWord()
+	if parts.Len() != 1 || parts.At(0).Kind() != syntax.ShellInterp {
+		return false
+	}
+	t := l.r.Types.Node(l.info.Types[parts.At(0).AsShellInterp().Expr().ID()])
+	return t.Kind == sem.KNamed && t.Ent == l.r.Types.ArrayEnt()
 }

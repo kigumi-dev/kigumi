@@ -77,3 +77,27 @@ func diagMessages(tree *syntax.Tree) []string {
 	}
 	return msgs
 }
+
+func TestShellWordKeepsQuotedInterpolation(t *testing.T) {
+	for _, tc := range []struct {
+		name, literal string
+		standalone    bool
+	}{
+		{"bare", `$"tool ${args}"`, true},
+		{"quoted", `$"tool \"${args}\""`, false},
+		{"empty_prefix", `$"tool \"\"${args}"`, false},
+		{"empty_suffix", `$"tool ${args}\"\""`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tree := syntax.Parse(token.NewFile("main.kg", []byte("let plan = "+tc.literal+"\n")))
+			if len(tree.Diags) != 0 {
+				t.Fatal(diagMessages(tree))
+			}
+			word := tree.List(tree.Root).At(0).AsLet().Init().AsShellLit().Plan().At(0).AsShellCmd().At(1).AsShellWord()
+			standalone := word.Len() == 1 && word.At(0).Kind() == syntax.ShellInterp
+			if standalone != tc.standalone {
+				t.Fatalf("standalone = %v, want %v", standalone, tc.standalone)
+			}
+		})
+	}
+}

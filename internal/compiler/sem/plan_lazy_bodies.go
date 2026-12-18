@@ -6,7 +6,7 @@ import (
 )
 
 // implicitNames are the std methods operators, `||` and shell plans call without spelling them.
-var implicitNames = []string{"equals", "compareTo", "hash", "branch", "planNew", "planPush"}
+var implicitNames = []string{"equals", "compareTo", "hash", "branch", "planNew", "planPush", "planPushWords"}
 
 // planLazyBodies marks the bodies of Module.LazyBodies packages that no eagerly checked body can name, so checkBodies skips them.
 func (r *Result) planLazyBodies() {

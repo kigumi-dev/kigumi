@@ -41,21 +41,42 @@ func (c *checker) shellInterps(n syntax.NodeID) {
 	if n == 0 {
 		return
 	}
-	if c.t.Kind(n) == syntax.ShellInterp {
-		e := c.t.View(n).AsShellInterp().Expr().ID()
-		t := c.vars.resolve(c.synth(e))
-		tt := c.r.Types
-		switch {
-		case t == TyPoison, t == TyString, tt.IsInteger(t), c.shellArgTextType(t):
-		case tt.Kind(t) == KUntyped && t == TyUntypedInt:
-			c.adopt(c.literalNode(e), TyI64)
-		default:
-			c.errAt(e, cShellInterpType, t)
+	switch v := c.t.View(n); v.Kind() {
+	case syntax.ShellWord:
+		word := v.AsShellWord()
+		for part := range word.Views() {
+			c.shellInterp(part, word.Len() == 1)
+		}
+	case syntax.ShellRedirect:
+		for part := range v.AsShellRedirect().Target().Views() {
+			c.shellInterp(part, false)
+		}
+	default:
+		for ch := range v.Children() {
+			c.shellInterps(ch.ID())
+		}
+	}
+}
+
+func (c *checker) shellInterp(part syntax.View, splice bool) {
+	if part.Kind() != syntax.ShellInterp {
+		return
+	}
+	e := part.AsShellInterp().Expr().ID()
+	t := c.vars.resolve(c.synth(e))
+	if elem, ok := c.r.arrayElem(t); ok && elem == TyString {
+		if !splice {
+			c.errAtHelp(e, "write an unquoted argument as `$\"cmd ${args}\"`; use one path as a redirection target", cShellSplicePosition)
 		}
 		return
 	}
-	for ch := range c.t.View(n).Children() {
-		c.shellInterps(ch.ID())
+	tt := c.r.Types
+	switch {
+	case t == TyPoison, t == TyString, tt.IsInteger(t), c.shellArgTextType(t):
+	case tt.Kind(t) == KUntyped && t == TyUntypedInt:
+		c.adopt(c.literalNode(e), TyI64)
+	default:
+		c.errAtHelp(e, "use a String, integer, path.Path or os.OsString; splice an Array[String] as `$\"cmd ${args}\"`", cShellInterpType, t)
 	}
 }
 
