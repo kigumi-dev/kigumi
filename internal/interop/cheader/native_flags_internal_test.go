@@ -1,0 +1,63 @@
+package cheader
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestImportExplicitIncludeAndDefine(t *testing.T) {
+	zig := zigOrSkip(t)
+	root, include := t.TempDir(), t.TempDir()
+	header := filepath.Join(root, "wrapper.h")
+	if err := os.WriteFile(header, []byte("#include <sdk.h>\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(include, "sdk.h"), []byte("#if FEATURE == 6\n#define SDK_VALUE 7\n#else\n#define SDK_VALUE 10\n#endif\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opts := Options{ZigPath: zig, HeaderPath: header, Root: root, ABI: ABIFor("linux", "amd64"), CacheDir: t.TempDir(), CFlags: []string{"-I" + include, "-DFEATURE=6"}, IncludeRoots: []string{include}}
+	first, err := Import(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(first.Source, "SDK_VALUE: i32 = 7") || len(first.Manifest.Argv) < 2 {
+		t.Fatalf("%+v", first)
+	}
+	again, err := Import(opts)
+	if err != nil || !again.FromCache {
+		t.Fatalf("cache: %+v %v", again, err)
+	}
+	opts.CFlags[1] = "-DFEATURE=9"
+	next, err := Import(opts)
+	if err != nil || next.CachePath == first.CachePath || next.FromCache || !strings.Contains(next.Source, "SDK_VALUE: i32 = 10") {
+		t.Fatalf("changed define: %+v %v", next, err)
+	}
+	opts.IncludeRoots = nil
+	if _, err := Import(opts); err == nil || !strings.Contains(err.Error(), "outside the module") {
+		t.Fatalf("undeclared root: %v", err)
+	}
+}
+
+func TestImportExplicitSysroot(t *testing.T) {
+	zig := zigOrSkip(t)
+	root, sdk := t.TempDir(), t.TempDir()
+	header := filepath.Join(root, "wrapper.h")
+	if err := os.MkdirAll(filepath.Join(sdk, "usr/include"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(header, []byte("#include <sdk_value.h>\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(sdk, "usr/include/sdk_value.h"), []byte("#define SDK_VALUE 11\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Import(Options{ZigPath: zig, Target: "x86_64-linux-gnu", HeaderPath: header, Root: root, ABI: ABIFor("linux", "amd64"), CacheDir: t.TempDir(), CFlags: []string{"--sysroot", sdk, "-I" + filepath.Join(sdk, "usr/include")}, IncludeRoots: []string{sdk}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(result.Source, "SDK_VALUE: i32 = 11") {
+		t.Fatalf("%+v", result)
+	}
+}

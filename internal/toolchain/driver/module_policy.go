@@ -6,7 +6,6 @@ import (
 
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
-	"kigumi/internal/toolchain/native/link"
 	"kigumi/internal/toolchain/policy"
 )
 
@@ -68,11 +67,11 @@ func (m *Module) checkLocalReplace(pol policy.BuildPolicy) error {
 func LinkIdentityViolations(m *Module, t buildconfig.Target) []policy.Violation {
 	var vs []policy.Violation
 	for _, l := range m.Links {
-		if l.Library == "" {
+		if l.Library == "" && l.Framework == "" {
 			continue
 		}
-		if _, ok := link.ResolveLinkIdentity(m.compiler, link.Library{Name: l.Library, Search: l.Search}, t); !ok {
-			vs = append(vs, policy.NativeLinkIdentityUnknownViolation(m.Name, l.Library))
+		if _, ok := m.nativeLinkIdentity(l.Library, l.Framework, t); !ok {
+			vs = append(vs, policy.NativeLinkIdentityUnknownViolation(m.Name, l.Library+l.Framework))
 		}
 	}
 	return vs

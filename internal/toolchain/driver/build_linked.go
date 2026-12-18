@@ -28,11 +28,17 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 	if err != nil || !ok {
 		return linked{code: code}, ok, err
 	}
-	l := linked{m: m, code: withRuntimeABI(t, code, opts.CFlags), t: t}
-	if l.cflags, err = link.ResolveFlagPaths(m.compiler, opts.CFlags); err != nil {
+	nativeC, nativeLD, err := m.nativeFlags()
+	if err != nil {
+		return linked{}, false, err
+	}
+	cflags := append(nativeC, opts.CFlags...)
+	lflags := append(nativeLD, opts.LinkFlags...)
+	l := linked{m: m, code: withRuntimeABI(t, code, cflags), t: t}
+	if l.cflags, err = link.ResolveFlagPaths(m.compiler, cflags); err != nil {
 		return l, false, err
 	}
-	if l.lflags, err = link.ResolveFlagPaths(m.compiler, opts.LinkFlags); err != nil {
+	if l.lflags, err = link.ResolveFlagPaths(m.compiler, lflags); err != nil {
 		return l, false, err
 	}
 	if emit && len(m.headers.triples) == 0 {

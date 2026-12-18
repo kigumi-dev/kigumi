@@ -10,6 +10,7 @@ import (
 	"kigumi/internal/toolchain/buildgraph"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/policy"
 )
 
 // artifactOut is where an artifact lands: `<out>/<name>` for an executable,
@@ -121,6 +122,10 @@ func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildcon
 		return nil, err
 	}
 	m.Entry, m.ExplicitEntry = entry, true
+	report := policy.Evaluate(m.Violations, lo.Policy, LinkIdentityViolations(m, target)...)
+	if report.HasErrors() {
+		return nil, fmt.Errorf("%s", report.Render())
+	}
 	return m, nil
 }
 

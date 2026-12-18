@@ -12,7 +12,9 @@ import (
 
 // Library is the part of a module's Link record that names a library file: Name as in -lName, Search tried first.
 type Library struct {
-	Name, Search string
+	Name, Search                string
+	SearchPaths, FrameworkPaths []string
+	Framework, Sysroot          string
 }
 
 // LinkIdentity is what a Link record actually resolved to on this host,
@@ -87,17 +89,37 @@ func IsHostTarget(o buildconfig.CompilerOptions, t buildconfig.Target) bool {
 // names; ok is false when nothing on t's search list resolves it.
 func ResolveLinkIdentity(o buildconfig.CompilerOptions, lib Library, t buildconfig.Target) (LinkIdentity, bool) {
 	id := LinkIdentity{Library: lib.Name}
-	if lib.Name == "" || !IsHostTarget(o, t) {
+	if lib.Framework != "" {
+		if lib.Sysroot == "" && IsHostTarget(o, t) {
+			lib.FrameworkPaths = append(lib.FrameworkPaths, "/System/Library/Frameworks", "/Library/Frameworks")
+		}
+		return resolveFrameworkIdentity(lib, t)
+	}
+	if lib.Name == "" {
 		return id, false
 	}
+	osName, arch := t.OS, t.Arch
 	host := o.HostOrAmbient()
-	hostOS := host.OS
-	dirs := defaultLibraryDirs(hostOS, host.Arch)
+	if osName == "" {
+		osName = host.OS
+	}
+	if arch == "" {
+		arch = host.Arch
+	}
+	dirs := append([]string{}, lib.SearchPaths...)
 	if lib.Search != "" {
 		dirs = append([]string{lib.Search}, dirs...)
 	}
+	if lib.Sysroot != "" {
+		for _, dir := range defaultLibraryDirs(osName, arch) {
+			dirs = append(dirs, filepath.Join(lib.Sysroot, dir))
+		}
+	} else if IsHostTarget(o, t) {
+		dirs = append(dirs, defaultLibraryDirs(osName, arch)...)
+	}
+
 	for _, dir := range dirs {
-		for _, name := range candidateLibraryNames(hostOS, lib.Name) {
+		for _, name := range candidateLibraryNames(osName, lib.Name) {
 			p := filepath.Join(dir, name)
 			digest, err := digestFile(p)
 			if err != nil {

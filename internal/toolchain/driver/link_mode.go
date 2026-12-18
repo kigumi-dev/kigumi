@@ -73,7 +73,7 @@ func dynamicNeeds(m *Module, code compiled, cflags, lflags []string) []string {
 		why = append(why, need)
 	}
 	for _, l := range m.Links {
-		if l.Library != "" {
+		if l.Library != "" || l.Framework != "" {
 			why = append(why, "native Link lib"+l.Library+" is a host library")
 			break
 		}

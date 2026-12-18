@@ -82,7 +82,7 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 	if p != nil {
 		for i := range plan.Artifacts {
 			seen := map[int]bool{}
-			merged := &Module{}
+			merged := &Module{compiler: p.Module.compiler, target: rg.Targets[i]}
 			var collect func(int)
 			collect = func(id int) {
 				if seen[id] {
@@ -98,7 +98,11 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 				}
 			}
 			collect(i)
+			if err := merged.finishNative(); err != nil {
+				cache.stats.EntryErrors = append(cache.stats.EntryErrors, err.Error())
+			}
 			plan.Artifacts[i].Native = merged.NativeInputs
+			plan.Artifacts[i].Fingerprint.NativeDigest = nativeInputDigest(merged.NativeInputs)
 		}
 	}
 

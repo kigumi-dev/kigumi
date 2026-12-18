@@ -74,4 +74,5 @@ func withProvenance(fp *artifact.Fingerprint, m *Module, t buildconfig.Target, c
 	fp.CapabilityProvision = ProvidedCapabilities(t)
 	fp.CapabilityReasons = code.Reasons
 	fp.RuntimeAbi = code.Abi
+	fp.NativeDigest = nativeInputDigest(m.NativeInputs)
 }

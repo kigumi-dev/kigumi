@@ -72,3 +72,19 @@ func TestFingerprintMismatchRuntimeAbi(t *testing.T) {
 		t.Errorf("a plan fingerprint with no runtime flags compared them anyway: %v", r)
 	}
 }
+
+func TestFingerprintNativeDigestIsProvenance(t *testing.T) {
+	first := artifact.Fingerprint{NativeDigest: "first"}
+	second := artifact.Fingerprint{NativeDigest: "second"}
+	if reasons := artifact.FingerprintMismatch(first, second); len(reasons) != 0 {
+		t.Fatalf("native inputs changed ABI compatibility: %v", reasons)
+	}
+	path := filepath.Join(t.TempDir(), "app")
+	if err := artifact.WriteFingerprintSidecar(path, first); err != nil {
+		t.Fatal(err)
+	}
+	read, ok, err := artifact.ReadFingerprintSidecar(path)
+	if err != nil || !ok || read.NativeDigest != first.NativeDigest {
+		t.Fatalf("%+v %v %v", read, ok, err)
+	}
+}

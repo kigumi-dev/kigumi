@@ -19,10 +19,22 @@ func nativeLines(reports map[string]driver.BuildReport) []string {
 				if input.Search != "" {
 					flags = append(flags, "-L"+input.Search)
 				}
+				if input.FrameworkSearch != "" {
+					flags = append(flags, "-F"+input.FrameworkSearch)
+				}
+				if input.Framework != "" {
+					flags = append(flags, "-framework", input.Framework)
+				}
+				if input.Rpath != "" {
+					flags = append(flags, "rpath="+input.Rpath)
+				}
 				if input.Library != "" {
 					flags = append(flags, "-l"+input.Library)
 				}
 				value = strings.Join(flags, " ")
+			}
+			if input.Kind == "native" || input.Kind == "header" {
+				value = strings.Join(append(append([]string{}, input.CFlags...), input.LDFlags...), " ")
 			}
 			origin := input.Package
 			if origin == "" && input.Module != "" {

@@ -34,7 +34,7 @@ func linkedArtifacts(m *Module, cflags, lflags []string) []string {
 			add(filepath.Join(search, "lib"+l.Library+".a"))
 		}
 	}
-	flags := append(append([]string{}, cflags...), lflags...)
+	flags := append(append(m.nativeLinkFlags(), cflags...), lflags...)
 	for _, f := range flags {
 		if strings.HasSuffix(f, ".a") || strings.HasSuffix(f, ".o") {
 			add(f)

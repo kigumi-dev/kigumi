@@ -16,8 +16,10 @@ type Options struct {
 	ZigPath string
 	// Target is the compile triple translate-c should see, matching the
 	// current build (internal/toolchain/config Target.CompileTriple()); "" for host.
-	Target string
-	ABI    ABI
+	Target       string
+	ABI          ABI
+	CFlags       []string
+	IncludeRoots []string
 	// HeaderPath is the header's absolute path.
 	HeaderPath string
 	// CacheDir is the base directory Import keys entries under; the
@@ -97,11 +99,15 @@ func closureSources(headerPath string, deps []string) ([]SourceFile, error) {
 func Import(opts Options) (Result, error) {
 	run := opts.Run
 	if run == nil {
-		run = RunZig
+		run = func(zigPath, target, headerPath string) ([]byte, error) {
+			return runZigWithFlags(zigPath, target, headerPath, opts.CFlags)
+		}
 	}
 	depRun := opts.DepRun
 	if depRun == nil {
-		depRun = RunZigDeps
+		depRun = func(zigPath, target, headerPath string) ([]string, error) {
+			return runZigDepsWithFlags("-M", zigPath, target, headerPath, opts.CFlags)
+		}
 	}
 	zigDigest, err := zig.Fingerprint(opts.ZigPath)
 	if err != nil {
@@ -118,7 +124,7 @@ func Import(opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	argv := translateArgv(opts.Target)
+	argv := append(translateArgv(opts.Target), opts.CFlags...)
 	dir := filepath.Join(opts.CacheDir, cacheKey(closure, zigDigest, argv, opts.ABI))
 	genPath := filepath.Join(dir, "gen.kg")
 	if mf, ok := readManifest(dir); ok {

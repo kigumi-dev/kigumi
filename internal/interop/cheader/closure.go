@@ -22,10 +22,15 @@ func RunZigUserDeps(zigPath, target, headerPath string) ([]string, error) {
 }
 
 func runZigDeps(flag, zigPath, target, headerPath string) ([]string, error) {
+	return runZigDepsWithFlags(flag, zigPath, target, headerPath, nil)
+}
+
+func runZigDepsWithFlags(flag, zigPath, target, headerPath string, flags []string) ([]string, error) {
 	args := []string{"cc", flag, "-x", "c-header"}
 	if target != "" {
 		args = append(args, "-target", target)
 	}
+	args = append(args, flags...)
 	args = append(args, headerPath)
 	cmd := exec.Command(zigPath, args...)
 	var out, errOut bytes.Buffer

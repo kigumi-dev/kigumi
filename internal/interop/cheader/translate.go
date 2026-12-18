@@ -17,10 +17,15 @@ type Runner func(zigPath, target, headerPath string) ([]byte, error)
 // RunZig is the default Runner: `zig translate-c -lc [-target T] header.h`; freestanding
 // and UEFI have no libc sysroot, so headers beyond the compiler's built-in set fail here too.
 func RunZig(zigPath, target, headerPath string) ([]byte, error) {
+	return runZigWithFlags(zigPath, target, headerPath, nil)
+}
+
+func runZigWithFlags(zigPath, target, headerPath string, flags []string) ([]byte, error) {
 	args := []string{"translate-c", "-lc"}
 	if target != "" {
 		args = append(args, "-target", target)
 	}
+	args = append(args, flags...)
 	args = append(args, headerPath)
 	cmd := exec.Command(zigPath, args...)
 	var out, errOut bytes.Buffer

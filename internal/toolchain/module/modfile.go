@@ -53,6 +53,7 @@ type ModFile struct {
 	Requires     []Require
 	RequireSpans []token.Span
 	Links        []Link
+	Native       []NativeOptions
 	// Sources are candidate native sources (a file or a directory of
 	// them), relative to the module directory; see Source.
 	Sources []NativeSource
@@ -75,14 +76,16 @@ type ModFile struct {
 type NativeSource struct {
 	Path    string `json:"path"`
 	Package string `json:"package,omitempty"`
+	When    string `json:"when,omitempty"`
 	Asm     bool   `json:"asm,omitempty"`
 }
 
 // Link is a C library (`-l`) or search path (`-L`) the module's extern
 // blocks need; source files carry no link attributes.
 type Link struct {
-	Library, Search string
-	Package         string
+	Library, Search                   string
+	Framework, FrameworkSearch, Rpath string
+	Package, When                     string
 }
 
 type Require struct {
@@ -130,16 +133,19 @@ func (r Require) Key() string {
 // HeaderImport is a `Header { path, package }` record: a C header, relative
 // to the module directory, imported as the package `c/<package>`
 type HeaderImport struct {
-	Path, Package string
+	Path, Package   string
+	When, Sysroot   string
+	Include, Define []string
 }
 
 var manifestFields = map[string][]string{
 	"Module":    {"name", "kigumi", "zig"},
 	"Require":   {"name", "version", "url", "alias"},
 	"Replace":   {"name", "path"},
-	"Link":      {"library", "search", "package"},
-	"Source":    {"c", "asm", "package"},
-	"Header":    {"path", "package"},
+	"Link":      {"library", "search", "framework", "frameworkSearch", "rpath", "package", "when"},
+	"Native":    {"package", "when", "sysroot"},
+	"Source":    {"c", "asm", "package", "when"},
+	"Header":    {"path", "package", "when", "sysroot"},
 	"Zig":       {"version"},
 	"Interrupt": {"handler", "allow"},
 	"Embedder":  {"symbol"},
@@ -165,7 +171,7 @@ func ReadModFile(root string) (ModFile, bool, error) {
 // ParseModFile decodes a manifest; every problem becomes a diagnostic
 // positioned in f so editors can show it.
 func ParseModFile(f *token.File) (ModFile, []diag.Diagnostic) {
-	recs, ds := ParseRecords(f, manifestFields)
+	recs, ds := ParseRecordsWithStringLists(f, manifestFields, manifestLists)
 	mf, more := modFileOf(recs, true)
 	return mf, append(ds, more...)
 }

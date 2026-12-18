@@ -24,8 +24,9 @@ type Fingerprint struct {
 	// AbiBase hashes the op registry and value layout, so it moves when an old runtime object stops fitting this compiler's code.
 	AbiBase string `json:"abiBase"`
 	// RuntimeAbi adds the runtime flag set (thread profile, unwind, capabilities, user -D); empty where no build ran, as in a plan.
-	RuntimeAbi string `json:"runtimeAbi,omitempty"`
-	// FingerprintMismatch never compares DeriveProvenance, CapabilityProvision or CapabilityReasons.
+	RuntimeAbi   string `json:"runtimeAbi,omitempty"`
+	NativeDigest string `json:"nativeDigest,omitempty"`
+	// FingerprintMismatch never compares NativeDigest, DeriveProvenance, CapabilityProvision or CapabilityReasons.
 	DeriveProvenance    []schema.GeneratedArtifact `json:"deriveProvenance,omitempty"`
 	CapabilityProvision []CapabilityVerdict        `json:"capabilityProvision,omitempty"`
 	CapabilityReasons   []CapabilityReason         `json:"capabilityReasons,omitempty"`

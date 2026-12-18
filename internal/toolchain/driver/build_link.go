@@ -60,19 +60,8 @@ func (h hostLink) run(staged string) error {
 	if _, ok := m.Packages["std/ffi/dl"]; ok && !h.link.Static && needsLibdl(t) {
 		linkArgs = append(linkArgs, "-ldl")
 	}
-	for _, l := range m.Links {
-		if l.Search != "" {
-			// l.Search may be relative to the compiler Cwd; resolve now since -L is read against cmd.Dir, which pinCompDir moves to dir.
-			search := l.Search
-			if abs, err := m.compiler.Abs(search); err == nil {
-				search = abs
-			}
-			linkArgs = append(linkArgs, "-L"+search)
-		}
-		if l.Library != "" {
-			linkArgs = append(linkArgs, "-l"+l.Library)
-		}
-	}
+	linkArgs = append(linkArgs, m.nativeLinkFlags()...)
+
 	if opts.LinkerScript != "" {
 		script := opts.LinkerScript
 		if abs, err := m.compiler.Abs(script); err == nil {

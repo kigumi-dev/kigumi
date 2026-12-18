@@ -1,6 +1,7 @@
 package module_test
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 
@@ -20,7 +21,7 @@ func TestParseModFile(t *testing.T) {
 	if len(ds) != 0 {
 		t.Fatalf("unexpected diagnostics: %+v", ds)
 	}
-	if mf.Name != "github.com/acme/app" || mf.Kigumi != "0.1" || len(mf.Requires) != 1 || mf.Requires[0] != (module.Require{Name: "github.com/acme/greet", Version: "v0.1.0"}) || len(mf.Links) != 1 || mf.Sources[0] != (module.NativeSource{Path: "bridge/x.c"}) || mf.Headers[0] != (module.HeaderImport{Path: "vendor/x.h", Package: "x"}) {
+	if mf.Name != "github.com/acme/app" || mf.Kigumi != "0.1" || len(mf.Requires) != 1 || mf.Requires[0] != (module.Require{Name: "github.com/acme/greet", Version: "v0.1.0"}) || len(mf.Links) != 1 || mf.Sources[0] != (module.NativeSource{Path: "bridge/x.c"}) || !reflect.DeepEqual(mf.Headers[0], module.HeaderImport{Path: "vendor/x.h", Package: "x"}) {
 		t.Fatalf("parsed %+v", mf)
 	}
 	if mf.Zig != "" {
@@ -32,7 +33,7 @@ func TestParseModFile(t *testing.T) {
 		"Module { name: \"a\", kigumi: \"not-a-version\" }\n":                                        "is not a number",
 		"Require { name: \"x\", version: \"v1.0.0\" }\n":                                             "needs a Module record",
 		"Module { name: \"a\", kigumi: \"0.1\" }\nReplace { name: \"x\", path: \"y\" }\n":            "belongs in mod.local.kg",
-		"Module { name: \"a\", kigumi: \"0.1\" }\nLink { library: \"/usr/lib/x\" }\n":                "is a name, not a path",
+		"Module { name: \"a\", kigumi: \"0.1\" }\nLink { library: \"/usr/lib/x\" }\n":                "must be names, not paths",
 		"Module { name: \"a\", kigumi: \"0.1\" }\nLink { search: \"../elsewhere\" }\n":               "inside the module",
 		"Module { name: \"a\", kigumi: \"0.1\" }\nSource { c: \"/abs/x.c\" }\n":                      "stay inside the module",
 		"Module { name: \"a\", kigumi: \"0.1\" }\nSource { c: \"x.c\", asm: \"y.s\" }\n":             "exactly one of",

@@ -14,7 +14,8 @@ var scriptFields = map[string][]string{
 	"Kigumi":  {"version"},
 	"Zig":     {"version"},
 	"Require": {"name", "version", "url", "alias"},
-	"Link":    {"library", "search"},
+	"Link":    {"library", "search", "framework", "frameworkSearch", "rpath", "when"},
+	"Native":  {"when", "sysroot"},
 }
 
 // ScriptManifest decodes the leading manifest records of a parsed script; n is how many top-level statements they take.
@@ -23,7 +24,7 @@ func ScriptManifest(t *syntax.Tree) (mf ModFile, n int, ds []diag.Diagnostic) {
 	if n == 0 {
 		return ModFile{}, 0, nil
 	}
-	recs, ds := recordsOf(t, t.List(t.Root), n, scriptFields)
+	recs, ds := recordsWithLists(t, t.List(t.Root), n, scriptFields, manifestLists)
 	mf, more := modFileOf(recs, false)
 	return mf, n, append(ds, more...)
 }

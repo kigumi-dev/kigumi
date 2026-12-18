@@ -25,7 +25,13 @@ func HeaderCacheDir(o buildconfig.CompilerOptions) (string, error) {
 // addHeaders imports each Header record of mf, resolved against dir, as the package
 // `c/<package>`; a header with unsupported constructs still imports what it can.
 func (m *Module) addHeaders(dir string, mf module.ModFile) error {
-	if len(mf.Headers) == 0 {
+	var headers []module.HeaderImport
+	for _, h := range mf.Headers {
+		if m.nativeWhen(h.When) {
+			headers = append(headers, h)
+		}
+	}
+	if len(headers) == 0 {
 		return nil
 	}
 	zigPath, err := m.ResolveZig()
@@ -39,22 +45,37 @@ func (m *Module) addHeaders(dir string, mf module.ModFile) error {
 	if err != nil {
 		return err
 	}
-	for _, h := range mf.Headers {
+	for _, h := range headers {
 		headerPath := filepath.Join(dir, filepath.FromSlash(h.Path))
 		if !withinSandbox([]string{dir}, headerPath) {
 			return fmt.Errorf("%s: Header path %q resolves outside the module", mf.Name, h.Path)
 		}
+		input, err := m.nativeCompileOptions(dir, module.NativeOptions{When: h.When, Sysroot: h.Sysroot, Include: h.Include, Define: h.Define})
+		if err != nil {
+			return fmt.Errorf("Header %s: %w", h.Path, err)
+		}
+		input.Kind, input.Path, input.Module, input.Package = "header", headerPath, mf.Name, "c/"+h.Package
+		var roots []string
+		for _, content := range input.Inputs {
+			roots = append(roots, content.Path)
+		}
 		res, err := m.importHeader(cheader.Options{
-			ZigPath:    zigPath,
-			ABI:        cheader.ABIForLayout(m.target.Layout()),
-			HeaderPath: headerPath,
-			Root:       dir,
-			Abs:        m.compiler.Abs,
-			CacheDir:   cacheDir,
+			CFlags:       input.CFlags,
+			IncludeRoots: roots,
+			ZigPath:      zigPath,
+			ABI:          cheader.ABIForLayout(m.target.Layout()),
+			HeaderPath:   headerPath,
+			Root:         dir,
+			Abs:          m.compiler.Abs,
+			CacheDir:     cacheDir,
 		}, h.Path)
 		if err != nil {
 			return fmt.Errorf("importing %s (%s): %w", h.Path, h.Package, err)
 		}
+		for _, source := range res.Manifest.Sources {
+			input.Inputs = append(input.Inputs, NativeContent{source.Path, source.Sha256})
+		}
+		m.appendNativeOptions(input)
 		if err := m.loadHeaderPackage(h, res); err != nil {
 			return err
 		}

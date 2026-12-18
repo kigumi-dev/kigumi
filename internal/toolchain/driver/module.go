@@ -60,6 +60,7 @@ type Module struct {
 	Sources       []string
 	NativeInputs  []NativeInput
 	nativeModules []nativeModule
+	nativeDigests map[string]string
 	// Manifest is mod.kg, or the leading records of the script.
 	Manifest module.ModFile
 	// Selected is what minimal version selection chose for each dependency.

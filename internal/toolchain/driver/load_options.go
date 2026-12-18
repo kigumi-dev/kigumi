@@ -103,6 +103,7 @@ type LoadOptions struct {
 func (m *Module) loadOptions() LoadOptions {
 	return LoadOptions{
 		StdRoot:      m.opts.StdRoot,
+		Policy:       m.opts.Policy,
 		ScriptOnly:   m.opts.ScriptOnly,
 		NoLocal:      m.opts.NoLocal,
 		Target:       m.target,

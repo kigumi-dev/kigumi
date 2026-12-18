@@ -18,6 +18,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 	var ds []diag.Diagnostic
 	seenModule := false
 	for _, r := range recs {
+		ds = append(ds, nativeWhenDiags(r)...)
 		switch r.Kind {
 		case "Module":
 			if seenModule {
@@ -73,7 +74,11 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 		case "Link":
 			ds = append(ds, linkDiags(r)...)
 			ds = append(ds, nativePackageDiags(r)...)
-			mf.Links = append(mf.Links, Link{Library: r.Fields["library"], Search: r.Fields["search"], Package: r.Fields["package"]})
+			mf.Links = append(mf.Links, Link{Library: r.Fields["library"], Search: r.Fields["search"], Framework: r.Fields["framework"], FrameworkSearch: r.Fields["frameworkSearch"], Rpath: r.Fields["rpath"], Package: r.Fields["package"], When: r.Fields["when"]})
+		case "Native":
+			ds = append(ds, nativePackageDiags(r)...)
+			ds = append(ds, nativeOptionsDiags(r)...)
+			mf.Native = append(mf.Native, nativeOptionsOf(r))
 		case "Source":
 			ds = append(ds, nativePackageDiags(r)...)
 			c, asm := r.Fields["c"], r.Fields["asm"]
@@ -83,7 +88,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			case !insideModule(c + asm):
 				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Source paths stay inside the module"))
 			}
-			mf.Sources = append(mf.Sources, NativeSource{Path: c + asm, Asm: asm != "", Package: r.Fields["package"]})
+			mf.Sources = append(mf.Sources, NativeSource{Path: c + asm, Asm: asm != "", Package: r.Fields["package"], When: r.Fields["when"]})
 		case "Interrupt":
 			ds = append(ds, mf.addInterrupt(r)...)
 		case "Embedder":
@@ -94,7 +99,8 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			mf.Embedder = append(mf.Embedder, sym)
 		case "Header":
 			ds = append(ds, headerDiags(r)...)
-			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"]})
+			ds = append(ds, nativeOptionsDiags(r)...)
+			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Include: r.StringLists["include"], Define: r.StringLists["define"]})
 		}
 	}
 	ds = append(ds, requireAliasDiags(mf, recs)...)
@@ -168,21 +174,6 @@ func requireAliasDiags(mf ModFile, recs []Record) []diag.Diagnostic {
 // claim the same package paths.
 func prefixOverlap(a, b string) bool {
 	return a == b || strings.HasPrefix(a, b+"/") || strings.HasPrefix(b, a+"/")
-}
-
-// linkDiags keeps Link records to what cannot reach outside the module: a
-// bare library name and a relative search directory.
-func linkDiags(r Record) []diag.Diagnostic {
-	lib, search := r.Fields["library"], r.Fields["search"]
-	switch {
-	case lib == "" && search == "":
-		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Link needs a library or a search path")}
-	case strings.ContainsAny(lib, `/\`):
-		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Link library is a name, not a path")}
-	case search != "" && !insideModule(search):
-		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Link search must be a directory inside the module")}
-	}
-	return nil
 }
 
 var validCSymbol = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)

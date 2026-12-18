@@ -2,6 +2,7 @@ package driver
 
 import (
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 
 	mirreach "kigumi/internal/compiler/mir/reach"
@@ -117,6 +118,7 @@ func (f *planFacts) reasons(t buildconfig.Target) []CapabilityReason {
 // analysisKey omits the artifact's name, which only labels diagnostics.
 func analysisKey(m *Module, mod *sem.Module) string {
 	h := sha256.New()
+	json.NewEncoder(h).Encode(m.NativeInputs)
 	w := func(format string, args ...any) { fmt.Fprintf(h, format+"\n", args...) }
 	w("%d %v %v %v %q %d %q %q %q", mod.Target, mod.NoDefaultAllocator, mod.RecoverableOnly, mod.NoPlatform, mod.BlockingProfile, mod.PtrBits, mod.Arch, mod.Deny, mod.LayerCeiling)
 	w("%q %v %d %q", m.Entry, m.target.StrictStack, m.target.StackBudgetKiB, mod.BuildProgram)

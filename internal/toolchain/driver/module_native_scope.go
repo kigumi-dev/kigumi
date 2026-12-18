@@ -37,6 +37,11 @@ func ValidateNativePackages(root string, mf module.ModFile) error {
 			return fmt.Errorf("Link: %w", err)
 		}
 	}
+	for _, options := range mf.Native {
+		if err := m.validateNativePackage(root, options.Package); err != nil {
+			return fmt.Errorf("Native: %w", err)
+		}
+	}
 	return nil
 }
 

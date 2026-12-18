@@ -82,7 +82,7 @@ func AppendScriptRequire(path string, r Require) error {
 	at := len(src)
 	if stmts := t.List(t.Root); stmts.Len() > 0 {
 		if n := leadingRecords(t); n > 0 {
-			recs, _ := recordsOf(t, stmts, n, scriptFields)
+			recs, _ := recordsWithLists(t, stmts, n, scriptFields, manifestLists)
 			at = lineEnd(src, int(recs[n-1].Span.End))
 		} else {
 			at = lineStart(src, int(stmts.At(0).Span().Start))
@@ -129,7 +129,7 @@ func RemoveRequires(root string, names map[string]bool) error {
 		return err
 	}
 	f := token.NewFile(ManifestName, src)
-	recs, ds := ParseRecords(f, manifestFields)
+	recs, ds := ParseRecordsWithStringLists(f, manifestFields, manifestLists)
 	if len(ds) > 0 {
 		return fmt.Errorf("%s has errors; fix them first", path)
 	}
