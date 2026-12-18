@@ -2,9 +2,11 @@ package main
 
 import (
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -38,7 +40,8 @@ func (b toolchainIdentity) asset(t Target) string {
 
 type toolchainAsset struct {
 	manifestAsset
-	UnpackedSize int64 `json:"unpackedSize"`
+	UnpackedSize int64  `json:"unpackedSize"`
+	URL          string `json:"url,omitempty"`
 }
 
 type toolchainManifest struct {
@@ -50,7 +53,23 @@ type toolchainManifest struct {
 }
 
 func makeToolchainManifest(dir string, identity toolchainIdentity, tag string, targets []Target) (toolchainManifest, error) {
+	return makeToolchainManifestAt(dir, identity, tag, targets, "")
+}
+
+func makeToolchainManifestAt(dir string, identity toolchainIdentity, tag string, targets []Target, releaseBase string) (toolchainManifest, error) {
 	m := toolchainManifest{FormatVersion: 2, toolchainIdentity: identity, Tag: tag}
+	if releaseBase != "" {
+		if !strings.HasPrefix(tag, "v") || !versionPattern.MatchString(strings.TrimPrefix(tag, "v")) {
+			return m, fmt.Errorf("release-base-url requires a release tag")
+		}
+		if err := checkHTTPSURL(releaseBase); err != nil {
+			return m, err
+		}
+		u, _ := url.Parse(releaseBase)
+		if u.RawQuery != "" {
+			return m, fmt.Errorf("release-base-url must not contain a query")
+		}
+	}
 	if err := identity.validate(); err != nil {
 		return m, err
 	}
@@ -64,7 +83,12 @@ func makeToolchainManifest(dir string, identity toolchainIdentity, tag string, t
 		}
 		seen[target.String()] = true
 		name := identity.asset(target)
-		file := filepath.Join(dir, name)
+		archiveName, assetURL := name, ""
+		if releaseBase != "" {
+			archiveName = fmt.Sprintf("kigumi_%s_%s.tar.gz", strings.TrimPrefix(tag, "v"), target.AssetSuffix())
+			assetURL, _ = url.JoinPath(releaseBase, archiveName)
+		}
+		file := filepath.Join(dir, archiveName)
 		sum, size, err := hashFile(file)
 		if err != nil {
 			return m, err
@@ -77,7 +101,7 @@ func makeToolchainManifest(dir string, identity toolchainIdentity, tag string, t
 			return m, fmt.Errorf("%s: %w", name, err)
 		}
 		m.Targets = append(m.Targets, target.String())
-		m.Assets = append(m.Assets, toolchainAsset{manifestAsset{Name: name, SHA256: sum, Size: size}, unpacked})
+		m.Assets = append(m.Assets, toolchainAsset{manifestAsset: manifestAsset{Name: name, SHA256: sum, Size: size}, UnpackedSize: unpacked, URL: assetURL})
 	}
 	sort.Strings(m.Targets)
 	sort.Slice(m.Assets, func(i, j int) bool { return m.Assets[i].Name < m.Assets[j].Name })
@@ -86,12 +110,13 @@ func makeToolchainManifest(dir string, identity toolchainIdentity, tag string, t
 
 func runToolchainManifest(args []string) error {
 	fs := newFlagSet("toolchain-manifest")
-	dir := fs.String("dir", "dist", "directory containing build-named binary archives")
+	dir := fs.String("dir", "dist", "directory containing binary archives")
 	root := fs.String("root", ".", "source repository for compat")
 	out := fs.String("out", "", "manifest output path")
 	commit := fs.String("commit", "", "full source commit")
 	stamp := fs.String("commit-time", "", "source committer timestamp, UTC RFC3339")
 	tag := fs.String("tag", "", "optional release tag")
+	releaseBase := fs.String("release-base-url", "", "HTTPS release download directory for existing tag-named archives")
 	targetsFile := fs.String("targets-file", "targets.txt", "built target list")
 	if err := parse(fs, args); err != nil {
 		return err
@@ -110,7 +135,7 @@ func runToolchainManifest(args []string) error {
 	if err != nil {
 		return err
 	}
-	m, err := makeToolchainManifest(*dir, toolchainIdentity{*commit, *stamp, version.Toolchain}, *tag, targets)
+	m, err := makeToolchainManifestAt(*dir, toolchainIdentity{*commit, *stamp, version.Toolchain}, *tag, targets, *releaseBase)
 	if err != nil {
 		return err
 	}

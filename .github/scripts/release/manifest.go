@@ -119,7 +119,7 @@ func generateManifest(in generateInputs) (manifest, error) {
 	if err != nil {
 		return manifest{}, err
 	}
-	expected, err := expectedAssets(in.Version, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.Targets)
 	if err != nil {
 		return manifest{}, err
 	}
@@ -340,7 +340,7 @@ func verifyRelease(in verifyInputs) error {
 	if m.SBOM != sbomName || m.Provenance != provName {
 		return fmt.Errorf("%s: sbom/provenance names %q/%q", manifestName, m.SBOM, m.Provenance)
 	}
-	expected, err := expectedAssets(in.Version, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.Targets)
 	if err != nil {
 		return err
 	}

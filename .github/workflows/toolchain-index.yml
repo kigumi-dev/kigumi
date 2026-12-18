@@ -1,0 +1,97 @@
+name: toolchain index
+
+on:
+  workflow_run:
+    workflows: [ci, release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: toolchain-index-publication
+  queue: max
+
+jobs:
+  publish:
+    if: >-
+      github.repository == 'kigumi-dev/kigumi' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success' &&
+      ((github.event.workflow_run.name == 'ci' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'master') ||
+       (github.event.workflow_run.name == 'release' &&
+        (github.event.workflow_run.event == 'push' ||
+         github.event.workflow_run.event == 'workflow_dispatch')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: check out trusted publisher
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: publisher
+          persist-credentials: false
+
+      - name: check out successful CI source as data
+        if: github.event.workflow_run.name == 'ci'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: source
+          persist-credentials: false
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+          cache: false
+
+      - name: find completed release publication
+        if: github.event.workflow_run.name == 'release'
+        id: publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/kigumi-dev/kigumi/actions/runs/$RUN_ID/artifacts" \
+            > "$RUNNER_TEMP/toolchain-artifacts.json"
+          count=$(jq '[.[].artifacts[] | select(.name == "toolchain-publication")] | length' \
+            "$RUNNER_TEMP/toolchain-artifacts.json")
+          if [ "$count" = 0 ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          else
+            test "$count" = 1
+            jq -e '[.[].artifacts[] | select(.name == "toolchain-publication")][0] |
+              .expired == false and .size_in_bytes > 0 and .size_in_bytes <= 65536' \
+              "$RUNNER_TEMP/toolchain-artifacts.json" >/dev/null
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: download release publication record
+        if: steps.publication.outputs.available == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: toolchain-publication
+          path: ${{ runner.temp }}/toolchain-publication
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: merge and publish source metadata
+        if: github.event.workflow_run.name == 'ci'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: bash publisher/.github/scripts/release/publish-toolchain-index.sh source "$GITHUB_WORKSPACE/source"
+
+      - name: merge and publish binary metadata
+        if: steps.publication.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_EVENT: ${{ github.event.workflow_run.event }}
+        run: bash publisher/.github/scripts/release/publish-toolchain-index.sh release "$RUNNER_TEMP/toolchain-publication/publication.json"

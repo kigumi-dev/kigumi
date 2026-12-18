@@ -1,0 +1,130 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func publisherTool(t *testing.T, dir, name, body string) {
+	t.Helper()
+	file := filepath.Join(dir, name)
+	writeFile(t, file, "#!/usr/bin/env bash\nset -euo pipefail\n"+body)
+	if err := os.Chmod(file, 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSourceIndexPublisher(t *testing.T) {
+	if _, err := exec.LookPath("jq"); err != nil {
+		t.Skip("jq is required by the publisher")
+	}
+	script, err := filepath.Abs("publish-toolchain-index.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name          string
+		status        string
+		release       string
+		same          bool
+		downloadFails bool
+		producerFails bool
+		want          string
+		fail          bool
+	}{
+		{name: "first release", status: "404", want: "release create index"},
+		{name: "existing release", status: "200", want: "release upload index"},
+		{name: "unchanged", status: "200", same: true},
+		{name: "auth failure", status: "403", fail: true},
+		{name: "server failure", status: "500", fail: true},
+		{name: "missing index", status: "200", release: `{"tag_name":"index","draft":false,"assets":[]}`, fail: true},
+		{name: "immutable index", status: "200", release: `{"tag_name":"index","draft":false,"immutable":true,"assets":[{"name":"index.json","size":32}]}`, fail: true},
+		{name: "download failure", status: "200", downloadFails: true, fail: true},
+		{name: "invalid source", status: "404", producerFails: true, fail: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			bin := filepath.Join(dir, "bin")
+			calls := filepath.Join(dir, "calls")
+			publisherTool(t, bin, "git", `printf '%s\n' "$SOURCE_SHA"`)
+			publisherTool(t, bin, "curl", `
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = --output ]; then out=$2; shift; fi
+  shift
+done
+printf '%s' "$FAKE_RELEASE" > "$out"
+printf '%s' "$FAKE_STATUS"
+`)
+			publisherTool(t, bin, "go", `
+printf 'producer\n' >> "$FAKE_CALLS"
+if [ "$FAKE_PRODUCER_FAILS" = yes ]; then exit 1; fi
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = --out ]; then out=$2; shift; fi
+  shift
+done
+printf '%s\n' "$FAKE_NEXT" > "$out"
+`)
+			publisherTool(t, bin, "gh", `
+printf '%s\n' "$*" >> "$FAKE_CALLS"
+if [ "$2" = download ]; then
+  if [ "$FAKE_DOWNLOAD_FAILS" = yes ]; then exit 1; fi
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = --dir ]; then out=$2; shift; fi
+    shift
+  done
+  printf '%s\n' "$FAKE_PREVIOUS" > "$out/index.json"
+fi
+`)
+			release := tc.release
+			if release == "" {
+				release = `{"tag_name":"index","draft":false,"assets":[{"name":"index.json","size":32}]}`
+			}
+			previous, next := `{"formatVersion":2,"builds":[]}`, `{"formatVersion":2,"builds":[{}]}`
+			if tc.same {
+				next = previous
+			}
+			yes := func(b bool) string {
+				if b {
+					return "yes"
+				}
+				return "no"
+			}
+			cmd := exec.Command("bash", script, "source", dir)
+			cmd.Env = append(os.Environ(),
+				"PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"),
+				"SOURCE_SHA="+testCommit, "RUNNER_TEMP="+dir, "GH_TOKEN=test-token",
+				"FAKE_STATUS="+tc.status, "FAKE_RELEASE="+release, "FAKE_CALLS="+calls,
+				"FAKE_NEXT="+next, "FAKE_PREVIOUS="+previous,
+				"FAKE_DOWNLOAD_FAILS="+yes(tc.downloadFails), "FAKE_PRODUCER_FAILS="+yes(tc.producerFails))
+			output, err := cmd.CombinedOutput()
+			if (err != nil) != tc.fail {
+				t.Fatalf("publisher error=%v output=%s", err, output)
+			}
+			data, err := os.ReadFile(calls)
+			if err != nil && !os.IsNotExist(err) {
+				t.Fatal(err)
+			}
+			published := []string{}
+			for _, line := range strings.Split(string(data), "\n") {
+				if strings.HasPrefix(line, "release create") || strings.HasPrefix(line, "release upload") {
+					published = append(published, line)
+				}
+			}
+			if tc.want == "" && len(published) != 0 {
+				t.Fatalf("unexpected publication: %v", published)
+			}
+			if tc.want != "" && (len(published) != 1 || !strings.HasPrefix(published[0], tc.want+" ")) {
+				t.Fatalf("publication calls: %v", published)
+			}
+			if len(published) == 1 && (!strings.Contains(published[0], "--repo kigumi-dev/kigumi") || strings.Contains(published[0], "--prerelease")) {
+				t.Fatalf("publication target: %v", published)
+			}
+			if tc.status == "404" && tc.want != "" && (!strings.Contains(published[0], "--latest=false") || !strings.Contains(published[0], "--target "+testCommit)) {
+				t.Fatalf("index release identity: %v", published)
+			}
+		})
+	}
+}

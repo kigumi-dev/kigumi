@@ -265,6 +265,22 @@ jobs:
               --repository "$REPOSITORY" \
               "${args[@]}" )
 
+      - name: generate compiler manager manifest
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+          COMMIT: ${{ needs.validate.outputs.commit }}
+          EPOCH: ${{ needs.validate.outputs.epoch }}
+          REPOSITORY: ${{ github.repository }}
+        working-directory: .github/scripts/release
+        run: |
+          set -euo pipefail
+          stamp=$(date -u -d "@$EPOCH" +%Y-%m-%dT%H:%M:%SZ)
+          go run . toolchain-manifest \
+            --root ../../.. --dir ../../../dist \
+            --commit "$COMMIT" --commit-time "$stamp" --tag "$TAG" \
+            --release-base-url "https://github.com/$REPOSITORY/releases/download/$TAG" \
+            --targets-file targets.txt --out ../../../dist/toolchain-manifest.json
+
       - name: generate provenance statement
         env:
           VERSION: ${{ needs.validate.outputs.version }}
@@ -358,3 +374,19 @@ jobs:
             --verify-tag \
             --title "kigumi $TAG" \
             --generate-notes
+
+      - name: record published toolchain
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+          COMMIT: ${{ needs.validate.outputs.commit }}
+        run: |
+          mkdir -p toolchain-publication
+          jq -n --arg tag "$TAG" --arg commit "$COMMIT" \
+            '{formatVersion: 1, tag: $tag, commit: $commit}' \
+            > toolchain-publication/publication.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toolchain-publication
+          path: toolchain-publication/publication.json
+          if-no-files-found: error

@@ -2,7 +2,8 @@
 
 Run these commands in `.github/scripts/release` with Go 1.26. `generate` and
 `verify` retain the tagged release's v1 manifest contract. The compiler manager
-uses a separate v2 manifest containing binary archives and a v1 build index.
+uses a separate v2 manifest containing binary archives. The build index reads
+v1 binary entries and supports source entries in v2.
 
 For each built target, place an archive named
 `kigumi_YYYYMMDD-<commit12>_<os>_<arch>.tar.gz` in the distribution directory.
@@ -26,21 +27,104 @@ go run . toolchain-index \
 `SOURCE_COMMIT` is the full 40-digit hash. `SOURCE_COMMIT_TIME` is UTC RFC3339
 with whole seconds, such as `2026-12-15T10:11:12Z`. Compatibility comes from
 the source's `version.go`. `--tag` is optional; when present it must match that
-source's release version. The producer measures each binary's unpacked size
-and hashes the actual archives. The index hashes the exact manifest bytes.
+source's release version. Use
+`--release-base-url https://github.com/kigumi-dev/kigumi/releases/download/$TAG`
+with `--tag` to inspect existing `kigumi_<version>_<os>_<arch>.tar.gz` archives.
+The manifest keeps the build identity in `asset.name` and points `asset.url` to
+the existing archive; no second archive is created.
+
+The producer measures each binary's unpacked size and hashes the actual archives. The index hashes the exact manifest bytes.
 
 Pass `--previous old-index.json` to merge an existing index. Entries are ordered
-by commit time and then hash, newest first. Identical entries are idempotent;
-conflicting metadata for one commit and unknown format versions are errors.
-Output replacement is atomic and limited to 1 MiB, as required by the consumer.
+by commit time and then hash, newest first. Identical entries are idempotent.
+The same commit must have the same commit time and compatibility. A binary
+entry replaces its source entry; adding a source entry never replaces a binary.
+Conflicting binary metadata and unknown format versions are errors. Each
+commit appears once. Source entries upgrade a v1 index to v2; an existing v2
+index stays v2 after promotion. Output replacement is atomic and limited to
+1 MiB, as required by the consumer. Exceeding the limit fails without pruning.
 
-These commands only write local metadata. The build pipeline must still prove
+For development builds, generate source metadata from a clean checkout:
+
+```sh
+go run . source-index \
+  --root "$SOURCE_CHECKOUT" --previous "$OLD_INDEX" --out "$NEW_INDEX"
+```
+
+Omit `--previous` for the first index. Keep output outside the source checkout.
+The command reads HEAD, its UTC committer time and the compatibility constant
+from `version.go`. Modified, staged and untracked files are rejected. The
+commit must contain a regular, tracked `.kigumi-toolchain-build.json` no larger
+than 64 KiB. The producer checks recipe formatVersion 1, tools/steps, their field
+types and tool references; the extension validates detailed recipe policy.
+Neither the recipe nor source code is executed by metadata generation.
+
+```json
+{
+  "formatVersion": 2,
+  "builds": [{
+    "commit": "0123456789abcdef0123456789abcdef01234567",
+    "commitTime": "2026-12-15T10:11:12Z",
+    "compat": "0.1",
+    "source": {"repository": "https://github.com/kigumi-dev/kigumi.git"}
+  }]
+}
+```
+
+Source entries have no tag, manifest URL, manifest hash or platform list. The
+recipe belongs to the selected commit, so older builds keep their build steps
+when the recipe later changes. Commits without a recipe cannot be advertised
+as source builds. Tagged binary builds use `toolchain-manifest` and then
+`toolchain-index --previous` to promote the same identity without duplicates.
+
+These Go commands only write local metadata. The build pipeline must still prove
 that the archives came from the declared clean commit; metadata generation
 does not execute or attest the binaries. Before activating a compiler, the
 extension verifies its reported full commit, time, compatibility and clean
-status. Signing, index generations, publication and retention remain separate
-work; the existing tag workflow does not publish this new index automatically.
+status. Signing, index generations and retention remain separate work.
 
-`go test ./...` checks generation and rejection cases. The extension's
-`release_contract.test.ts` invokes both commands, then loads the index and
-manifest through the production consumer and installs the resulting archive.
+`release.yml` creates the v2 compiler manifest before provenance, the legacy
+release manifest and SHA256SUMS. The v2 manifest is included in those records
+and the build attestation. Legacy bundles without it remain valid. The verify
+command also checks its archive digest, packed and unpacked size, identity and
+target list. Existing archive names are preserved.
+
+`toolchain-index.yml` publishes source entries after successful `ci` runs for
+pushes to the official repository's `master`. It executes the publisher from
+the trusted default branch and reads the successful CI checkout only as data.
+The shared `toolchain-index-publication` concurrency group uses `queue: max`
+to serialize updates without replacing the ordinary single pending run.
+GitHub limits this queue to 100 pending jobs.
+
+`publish-toolchain-index.sh` creates only the fixed `index` release and tag on its
+first successful update, with `--latest=false`. Later updates replace only
+`index.json`; they create no per-commit releases or tags. The consumer URL stays
+`https://github.com/kigumi-dev/kigumi/releases/download/index/index.json`.
+Identical merged JSON does not trigger an upload. HTTP errors, failed downloads
+and missing assets on an existing release stop the update without resetting
+history. The fixed index release must allow asset updates. GitHub CLI's
+`--clobber` deletes the old asset before uploading its replacement; restore a
+missing asset from the last index if an upload fails. Local JSON generation is
+atomic, but the release-asset replacement is not.
+
+The same writer handles successful `release` runs using a small artifact that
+is emitted only after the GitHub release was created. A dry run without this
+artifact leaves the index unchanged. The publisher reads the artifact as data,
+clones the official tag, checks its full commit, downloads the published v2
+manifest, then verifies its commit, committer time, compatibility and tag against
+the clean checkout. Tag pushes must also match the workflow run commit. Manual
+dispatches may run from a different branch while selecting an existing tag.
+The publisher still executes only code from the trusted default branch.
+
+The writer needs `contents: write` for the index and `actions: read` for the
+publication artifact. Formal releases may be immutable, but the fixed index
+release must remain mutable. An immutable index is rejected before uploading.
+Source and binary publication share one queue, preserving promotion regardless
+of their completion order. Failed index jobs can be rerun; publication is
+idempotent. No workflow or external publication is invoked by the local tools.
+
+`go test .` checks release bundles, source generation, recipe requirements, binary promotion and rejection cases. Publisher tests
+replace curl, gh and go with local fixtures; they make no network calls or
+release changes. The extension's `release_contract.test.ts` and `index_contract.test.ts` load the
+produced index and manifest through the production consumer and install the
+resulting archive.
