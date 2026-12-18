@@ -90,7 +90,7 @@ func TestSchemaAllowErrorsUnresolved(t *testing.T) {
 		return byName
 	}
 
-	code, out, errOut := clitest.Execute(t, "--std", std, "schema", "--allow-errors", root)
+	code, out, errOut := clitest.Execute(t, "--std", std, "schema", "--ir=false", "--allow-errors", root)
 	if code != 0 {
 		t.Fatalf("schema --allow-errors: exit %d, stderr %s", code, errOut)
 	}
@@ -121,7 +121,7 @@ func TestSchemaAllowErrorsUnresolved(t *testing.T) {
 
 	// The typed IR marks the same item unresolved instead of leaving a
 	// metadata entry that looks like a resolved schema with no identity.
-	code, out, errOut = clitest.Execute(t, "--std", std, "--target", "x86_64-linux", "schema", "--ir", "--allow-errors", root)
+	code, out, errOut = clitest.Execute(t, "--std", std, "--target", "x86_64-linux", "schema", "--allow-errors", root)
 	if code != 0 {
 		t.Fatalf("schema --ir --allow-errors: exit %d, stderr %s", code, errOut)
 	}
@@ -154,7 +154,7 @@ func TestSchemaAllowErrorsUnresolved(t *testing.T) {
 
 	// --attr still finds a declaration when the requested attribute is the
 	// one that could not be resolved.
-	code, out, errOut = clitest.Execute(t, "--std", std, "schema", "--allow-errors", "--attr", "web.get", root)
+	code, out, errOut = clitest.Execute(t, "--std", std, "schema", "--ir=false", "--allow-errors", "--attr", "web.get", root)
 	if code != 0 {
 		t.Fatalf("schema --allow-errors --attr: exit %d, stderr %s", code, errOut)
 	}
@@ -176,7 +176,7 @@ func TestSchemaResolvedMetadataUnchanged(t *testing.T) {
 	os.WriteFile(filepath.Join(root, "web", "web.kg"), []byte("@schema\npub type Metadata = {\n    tag String\n}\n\npub pure fn get(path: String) -> Metadata {\n    Metadata { tag: path }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import web from app/web\n\n@web.get(\"/users/:id\")\nfn show() -> Int {\n    1\n}\n"), 0o644)
 	std, _ := filepath.Abs("../../../../std")
-	code, out, errOut := clitest.Execute(t, "--std", std, "schema", root)
+	code, out, errOut := clitest.Execute(t, "--std", std, "schema", "--ir=false", root)
 	if code != 0 {
 		t.Fatalf("schema: %s", errOut)
 	}
@@ -197,7 +197,7 @@ func TestEmptySchemaDeclarationList(t *testing.T) {
 		t.Fatal(err)
 	}
 	std, _ := filepath.Abs("../../../../std")
-	for _, flag := range []string{"", "--ir"} {
+	for _, flag := range []string{"", "--ir", "--ir=false"} {
 		args := []string{"--std", std, "schema"}
 		if flag != "" {
 			args = append(args, flag)

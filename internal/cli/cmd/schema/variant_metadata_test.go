@@ -32,7 +32,7 @@ func TestSchemaVariantMetadata(t *testing.T) {
 			if tc.diagnostic != "" {
 				args = append(args, "--allow-errors")
 			}
-			code, out, errOut := clitest.Execute(t, append(args, root)...)
+			code, out, errOut := clitest.Execute(t, append(args, "--ir=false", root)...)
 			if code != 0 || (tc.diagnostic != "" && !strings.Contains(errOut, tc.diagnostic)) {
 				t.Fatalf("exit %d: %s", code, errOut)
 			}
