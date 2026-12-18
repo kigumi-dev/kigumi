@@ -27,7 +27,11 @@ func (m *Module) compileNativeSources(compiler buildconfig.CompilerOptions, dir 
 		if opts.pinCompDir {
 			args = append(args, link.PrefixMapFlag(compiler)...)
 		}
-		args = append(args, "-c", input.Path, "-o", output)
+		path, err := compiler.Abs(input.Path)
+		if err != nil {
+			return nil, err
+		}
+		args = append(args, "-c", path, "-o", output)
 		cmd := exec.Command(input.Toolchain.Program, args...)
 		cmd.Dir, cmd.Stderr = dir, stderr
 		cmd.Env = link.SourceEnvironment(compiler, dir)
