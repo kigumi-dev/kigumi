@@ -14,7 +14,10 @@ func (c *borrowCheck) unknownResultBorrows(in midir.Inst) []*borrowInfo {
 	if sig == 0 {
 		return nil
 	}
-	if !c.resultMayCarryLifetime(tt.Node(sig).Elem) && !c.holdsDeferred(tt.Node(sig).Elem) {
+	ret := tt.Node(sig).Elem
+	closure := c.typeHolds(ret, func(t sem.TypeID) bool { return tt.Kind(t) == sem.KClosure })
+	// Boxing rejects borrowed values, so an existential result cannot keep this reference.
+	if !c.resultMayCarryLifetime(ret) && !c.holdsAsync(ret) && !closure {
 		return nil
 	}
 	var out []*borrowInfo

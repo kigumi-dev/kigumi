@@ -43,8 +43,14 @@ func (c *checker) nestedParamPlace(base syntax.NodeID) (EntityID, bool) {
 }
 
 func (c *checker) registerNestedCalled(place, field EntityID) {
-	c.r.markDeferred(c.r.fieldParamEnt(fieldFnKey{Ent: place, Field: field}), c.viaCopy)
 	param, path := c.r.nestedPath(place)
+	fk := fieldFnKey{Ent: place, Field: field}
+	// Recursive forwarding must widen to unknown instead of growing field paths forever.
+	if len(path) >= maxNestedFnDepth {
+		c.poisonFieldKey(fk)
+		return
+	}
+	c.r.markDeferred(c.r.fieldParamEnt(fk), c.viaCopy)
 	key := nestedFieldKey{Param: param, Path: path, Field: field}
 	for _, k := range c.r.nestedCalled[c.fn] {
 		if k.Param == key.Param && k.Field == key.Field && slices.Equal(k.Path, key.Path) {

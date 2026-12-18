@@ -57,6 +57,8 @@ func (r *Result) ownsMutRef(t TypeID, visited map[TypeID]bool) bool {
 	visited[t] = true
 	n := r.Types.Node(t)
 	switch n.Kind {
+	case KFn:
+		return false
 	case KRef:
 		return r.Types.RefMut(t)
 	case KNamed:
