@@ -26,6 +26,7 @@ import (
 	"kigumi/internal/cli/cmd/schema"
 	"kigumi/internal/cli/cmd/test"
 	versioncmd "kigumi/internal/cli/cmd/version"
+	"kigumi/internal/cli/cmd/workspace"
 	"kigumi/internal/cli/cmd/zig"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
@@ -55,6 +56,8 @@ func New() *cobra.Command {
 	root.PersistentFlags().String("std", "", "directory holding the std stubs (default: $KIGUMI_STD, ./std, or next to the executable)")
 	root.PersistentFlags().BoolP("debug", "d", false, "print stack traces with internal errors")
 	root.PersistentFlags().Bool("no-local", false, "ignore mod.local.kg and resolve dependencies as users of the module would")
+	root.PersistentFlags().String("workspace", "", "explicit workspace file (workspace commands only)")
+	root.PersistentFlags().Bool("no-workspace", false, "disable workspace selection without disabling local module overrides")
 	root.PersistentFlags().String("target", "", "target triple such as x86_64-linux-musl or x86_64-freestanding (default: the host)")
 	root.PersistentFlags().String("sys", "", "runtime system layer, posix or none (default: from the target)")
 	root.PersistentFlags().String("allocator", "", "default allocator profile: general or none (none rejects allocation outside `allocator` blocks)")
@@ -71,11 +74,11 @@ func New() *cobra.Command {
 			return &exit.ValueError{Err: err}
 		}
 		diag.UseColor(color)
-		return nil
+		return session.ValidateWorkspaceFlags(cmd)
 	}
 	root.Version = version.Display()
 	root.SetVersionTemplate("kigumi version {{.Version}}\n")
-	root.AddCommand(parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), zig.New(), versioncmd.New())
+	root.AddCommand(workspace.New(), parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), zig.New(), versioncmd.New())
 	return root
 }
 

@@ -58,6 +58,9 @@ func hasErrors(tree *syntax.Tree) bool {
 
 // Format returns the canonical form of s.
 func Format(s Source) (string, error) {
+	if err := validateWorkspaceSource(s.Path, s.Src); err != nil {
+		return "", err
+	}
 	tree, rendered := Parse(s)
 	if hasErrors(tree) {
 		return "", fmt.Errorf("%s", rendered)

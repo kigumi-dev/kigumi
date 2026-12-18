@@ -11,6 +11,8 @@ import (
 type Session struct {
 	Std              string
 	NoLocal          bool
+	WorkspaceFile    string
+	NoWorkspace      bool
 	Offline          bool
 	Release          bool
 	Triple           string
@@ -30,6 +32,8 @@ func Read(cmd *cobra.Command) Session {
 	var s Session
 	s.Std, _ = f.GetString("std")
 	s.NoLocal, _ = f.GetBool("no-local")
+	s.WorkspaceFile, _ = f.GetString("workspace")
+	s.NoWorkspace, _ = f.GetBool("no-workspace")
 	s.Offline, _ = f.GetBool("offline")
 	s.Release, _ = f.GetBool("release")
 	s.Triple, _ = f.GetString("target")

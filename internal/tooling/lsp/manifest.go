@@ -12,6 +12,7 @@ import (
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/workspace"
 )
 
 // manifestDiagnostics validates an open manifest or descriptor buffer. The
@@ -30,6 +31,12 @@ func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 	f := token.NewFile(filepath.Base(path), []byte(text))
 	var ds []diag.Diagnostic
 	switch {
+	case f.Name == module.WorkspaceFileName:
+		var manifest workspace.Manifest
+		manifest, ds = workspace.Parse(f)
+		if len(ds) == 0 {
+			_, ds = workspace.Members(filepath.Dir(path), manifest)
+		}
 	case f.Name == module.LocalName:
 		_, ds = module.ParseLocal(f, filepath.Dir(path))
 	case strings.HasSuffix(f.Name, ".lock.kg"):

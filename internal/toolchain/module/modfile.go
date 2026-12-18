@@ -37,11 +37,13 @@ const LockName = "mod.lock.kg"
 // external tools a build program may run through it.
 const FrameworkFileName = "kigumi.framework.kg"
 
+const WorkspaceFileName = "workspace.kg"
+
 // IsManifest reports whether a file name is a manifest, a lock file
 // (mod.lock.kg or a script's <file>.lock.kg) or the local override; none of
 // them is a package file.
 func IsManifest(name string) bool {
-	return name == ManifestName || name == LocalName || name == FrameworkFileName || strings.HasSuffix(name, ".lock.kg")
+	return name == WorkspaceFileName || name == ManifestName || name == LocalName || name == FrameworkFileName || strings.HasSuffix(name, ".lock.kg")
 }
 
 type ModFile struct {

@@ -62,6 +62,9 @@ func (m *Module) indexScript(root, entry string) error {
 
 // indexPackage records the files of one directory as a package header, without reading them.
 func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) error {
+	if err := m.validateWorkspaceFile(dir); err != nil {
+		return err
+	}
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return err

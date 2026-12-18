@@ -12,6 +12,9 @@ import (
 
 // loadModule indexes every package under root (or, under ScriptOnly, only the entry file) and the std stubs, then parses the packages the root set reaches. Parse diagnostics stay on each Tree; loading itself only fails on I/O.
 func loadModule(root string, opts LoadOptions) (*Module, error) {
+	if filepath.Base(opts.Entry) == module.WorkspaceFileName {
+		return nil, fmt.Errorf("workspace.kg is a configuration file, not an entry; use kigumi workspace list or rename an ordinary source file")
+	}
 	m := &Module{Root: root, Entry: opts.Entry, ExplicitEntry: opts.Entry != "", overlay: opts.Overlay, Packages: map[string]*Package{}, local: module.Local{Replaces: map[string]string{}}, target: opts.Target, sizeMin: opts.SizeMin, deny: opts.Deny, ceiling: opts.Ceiling, artifactName: opts.ArtifactName, explicitZig: opts.ZigPath, zigHome: opts.ZigHome, zigIndexURL: opts.ZigIndexURL, zigPublicKey: opts.ZigPublicKey, offline: opts.Offline, zigNotice: opts.ZigNotice, verifyPasses: opts.VerifyPasses, rootDirs: opts.RootDirs, rootImports: opts.RootImports, allPackages: opts.AllPackages, allOwn: opts.AllOwnPackages, deferred: opts.DeferParse, unitCheck: opts.UnitCheck, lazyStd: opts.LazyStd, test: opts.Test, keyEntry: opts.Entry, keyExplicit: opts.Entry != "", fileOrder: opts.FileOrder, compiler: opts.Compiler, opts: opts, headers: headerLibc{opts: opts}}
 	m.index = newPkgIndex(opts.PackageCache, root, opts.Compiler, time.Now)
 	m.pkgCache = newPackageCache(opts.PackageCache)
