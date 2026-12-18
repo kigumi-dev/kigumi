@@ -4,9 +4,33 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 
 	buildconfig "kigumi/internal/toolchain/config"
 )
+
+func resolvePath(o buildconfig.CompilerOptions, p string) string {
+	if abs, err := o.Abs(p); err == nil {
+		return filepath.Clean(abs)
+	}
+	return filepath.Clean(p)
+}
+
+func normalizeOverlay(o buildconfig.CompilerOptions, overlay map[string][]byte) map[string][]byte {
+	if len(overlay) == 0 {
+		return overlay
+	}
+	keys := make([]string, 0, len(overlay))
+	for key := range overlay {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	out := make(map[string][]byte, len(overlay))
+	for _, key := range keys {
+		out[resolvePath(o, key)] = overlay[key]
+	}
+	return out
+}
 
 // resolveModuleRoot keeps a relative root as given when it names the same directory under Cwd, so process-cwd callers see unchanged paths.
 func resolveModuleRoot(o buildconfig.CompilerOptions, root string) (string, error) {

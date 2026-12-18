@@ -26,7 +26,7 @@ func (m *Module) offTarget(pkgPath string, skipped []string) func(string) string
 	return func(name string) string {
 		once.Do(func() {
 			for _, abs := range skipped {
-				src, ok := m.overlay[abs]
+				src, ok := m.overlayAt(abs)
 				if !ok {
 					b, err := os.ReadFile(abs)
 					if err != nil {

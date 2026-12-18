@@ -10,6 +10,7 @@ import (
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
+	buildconfig "kigumi/internal/toolchain/config"
 )
 
 // BuildFile is a root's build.kg parsed and checked the way `kigumi build`
@@ -71,7 +72,7 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 	if err != nil {
 		return nil, false, nil
 	}
-	tree, ok, err := parseBuildFile(root, opts.Overlay)
+	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler)
 	if err != nil || !ok {
 		return nil, ok, err
 	}
@@ -83,7 +84,7 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 // import (the editor loads with AllPackages). It loads nothing and never runs
 // configure; ok is false when root has no build.kg.
 func CheckBuildFileIn(m *Module, overlay map[string][]byte) (*BuildFile, bool, error) {
-	tree, ok, err := parseBuildFile(m.Root, overlay)
+	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler)
 	if err != nil || !ok {
 		return nil, ok, err
 	}
@@ -163,9 +164,12 @@ func buildFileFailure(tree *syntax.Tree, err error) *BuildFile {
 
 // parseBuildFile parses root/build.kg, reading overlay first so an editor's
 // unsaved build.kg is what gets checked. ok is false when there is no file.
-func parseBuildFile(root string, overlay map[string][]byte) (*syntax.Tree, bool, error) {
+func parseBuildFile(root string, overlay map[string][]byte, o buildconfig.CompilerOptions) (*syntax.Tree, bool, error) {
 	path := filepath.Join(root, BuildFileName)
 	src, ok := overlay[path]
+	if !ok {
+		src, ok = overlay[resolvePath(o, path)]
+	}
 	if !ok {
 		var err error
 		src, err = os.ReadFile(path)

@@ -70,7 +70,7 @@ func (m *Module) definesPackage(dir string) bool {
 		return true
 	}
 	for abs := range m.overlay {
-		if filepath.Dir(abs) != filepath.Clean(dir) || !packageFile(filepath.Base(abs)) {
+		if filepath.Dir(abs) != resolvePath(m.compiler, dir) || !packageFile(filepath.Base(abs)) {
 			continue
 		}
 		if tagged, ok := m.platformFile(filepath.Base(abs)); tagged && !ok {

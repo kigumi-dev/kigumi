@@ -27,9 +27,14 @@ func (m *Module) indexScript(root, entry string) error {
 		}
 		display = filepath.ToSlash(rel)
 	}
-	st, err := os.Stat(abs)
-	if err != nil {
-		return err
+	src, overlaid := m.overlayAt(abs)
+	var st os.FileInfo
+	if !overlaid {
+		var err error
+		st, err = os.Stat(abs)
+		if err != nil {
+			return err
+		}
 	}
 	dir := filepath.Dir(abs)
 	relDir, err := filepath.Rel(root, dir)
@@ -49,7 +54,7 @@ func (m *Module) indexScript(root, entry string) error {
 		return fmt.Errorf("package %q is defined by two directories", pkgPath)
 	}
 	f := &indexedFile{name: filepath.Base(abs), display: display, abs: abs}
-	if src, ok := m.overlay[abs]; ok {
+	if overlaid {
 		f.src, f.loaded, f.overlay, f.size = src, true, true, int64(len(src))
 	} else {
 		f.size, f.mtime, f.ctime = st.Size(), st.ModTime().UnixNano(), changeTime(st)
@@ -58,6 +63,17 @@ func (m *Module) indexScript(root, entry string) error {
 	m.index.order = append(m.index.order, pkgPath)
 	m.idxStats.PackagesIndexed++
 	return nil
+}
+
+func (m *Module) overlayAt(path string) ([]byte, bool) {
+	if len(m.overlay) == 0 {
+		return nil, false
+	}
+	if src, ok := m.overlay[filepath.Clean(path)]; ok {
+		return src, true
+	}
+	src, ok := m.overlay[resolvePath(m.compiler, path)]
+	return src, ok
 }
 
 // indexPackage records the files of one directory as a package header, without reading them.
@@ -80,8 +96,9 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 			names[e.Name()] = true
 		}
 	}
+	dirAbs := resolvePath(m.compiler, dir)
 	for abs := range m.overlay {
-		if filepath.Dir(abs) == filepath.Clean(dir) && strings.HasSuffix(abs, ".kg") && !module.IsManifest(filepath.Base(abs)) && !isProgram(filepath.Base(abs)) {
+		if filepath.Dir(abs) == dirAbs && strings.HasSuffix(abs, ".kg") && !module.IsManifest(filepath.Base(abs)) && !isProgram(filepath.Base(abs)) {
 			names[filepath.Base(abs)] = true
 		}
 	}
@@ -123,7 +140,7 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 			display = fileRel + "/" + name
 		}
 		f := &indexedFile{name: name, display: display, abs: full}
-		if src, ok := m.overlay[full]; ok {
+		if src, ok := m.overlayAt(full); ok {
 			f.src, f.loaded, f.overlay, f.size = src, true, true, int64(len(src))
 		} else {
 			st, err := os.Stat(full)
