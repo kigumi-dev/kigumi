@@ -16814,6 +16814,17 @@
       ]
     },
     {
+      "id": "run/shared_reentrant_get",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/shared_reentrant_get.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/shared_set_in_with",
       "kind": "run",
       "group": "ownership",

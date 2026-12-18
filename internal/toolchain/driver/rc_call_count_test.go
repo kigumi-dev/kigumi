@@ -27,11 +27,11 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1401,
-	"rt_retain":        48230,
-	"rt_release":       157061,
+	"fixtures":         1402,
+	"rt_retain":        48231,
+	"rt_release":       157076,
 	"rt_release_outer": 127210,
-	"rt_drop":          122358,
+	"rt_drop":          122363,
 	"rt_cell_init":     14792,
 	"rt_cell_take":     5582,
 	"rt_setfield_swap": 1678,
@@ -930,6 +930,7 @@ var addedAfterBaseline = map[string]bool{
 	"string_utf8_native.txtar":                      true,
 	"qualified_prelude_variants.txtar":              true,
 	"record_spread_all_named.txtar":                 true,
+	"shared_reentrant_get.txtar":                    true,
 }
 
 // slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.

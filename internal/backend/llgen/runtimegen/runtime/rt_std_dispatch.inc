@@ -1022,7 +1022,9 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_SHARED_TRY_GET)
     case OP_SHARED_TRY_GET: {
-        val content = ((sctrl*)a0->u.op.data)->cell->u.cell.v;
+        sctrl* c = a0->u.op.data;
+        if (c->borrow < 0) rt_panic("Shared is exclusively borrowed");
+        val content = c->cell->u.cell.v;
         val copy = NULL;
         if (!copy_slot_try(&copy, content)) return alloc_error();
         return try_ok(copy);

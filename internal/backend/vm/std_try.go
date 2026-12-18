@@ -35,6 +35,9 @@ func (m *Machine) tryFamily(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		m.chargeMemory(a0)
 		return m.ok(mkBool(true))
 	case "alloc.Shared.tryGet":
+		if a0.opaqueData().(*sharedCtrl).borrow < 0 {
+			m.abort("Shared is exclusively borrowed")
+		}
 		return m.copiedResult(key, a0.opaqueData().(*sharedCtrl).cell.inner)
 	case "alloc.Shared.tryDowngrade":
 		if m.planRefused(key) {

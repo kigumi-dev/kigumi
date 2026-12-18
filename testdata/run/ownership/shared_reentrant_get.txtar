@@ -1,0 +1,9 @@
+-- src --
+import {Shared} from std/alloc
+let cell = Shared.new(1)
+let other = cell.clone()
+let _ = cell.withMut((x) => other.get())
+-- stderr --
+panic: Shared is exclusively borrowed
+-- exit --
+2
