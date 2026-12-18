@@ -89,7 +89,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	if err := m.addNative(root, m.Name, m.Manifest); err != nil {
 		return nil, err
 	}
-	if !opts.NoLocal && opts.Workspace == nil {
+	if !opts.NoLocal && opts.Workspace == nil && opts.Validation == nil {
 		if m.local, err = module.ReadLocal(opts.Compiler, root); err != nil {
 			return nil, err
 		}
@@ -99,7 +99,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	}
 	// A vendored tree is part of the checkout, not a local override: it applies
 	// under --no-local too, and pins what the build compiles.
-	if opts.Workspace == nil {
+	if opts.Workspace == nil && opts.Validation == nil {
 		if m.local, err = m.local.WithVendor(root); err != nil {
 			return nil, err
 		}
@@ -110,12 +110,17 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 		}
 	}
 	if !opts.NoDeps && opts.Workspace == nil {
-		lock, err := module.ReadLock(root)
-		if err != nil {
-			return nil, err
+		var lock module.Lock
+		if opts.Validation != nil {
+			lock = opts.Validation.lock
+		} else {
+			lock, err = module.ReadLock(root)
+			if err != nil {
+				return nil, err
+			}
 		}
 		enforceLock := true
-		if m.ScriptFile != "" {
+		if m.ScriptFile != "" && opts.Validation == nil {
 			scriptLock := filepath.Join(root, filepath.FromSlash(m.ScriptFile)) + ".lock.kg"
 			if _, statErr := os.Stat(scriptLock); statErr != nil {
 				if len(m.Manifest.Requires) > 0 {

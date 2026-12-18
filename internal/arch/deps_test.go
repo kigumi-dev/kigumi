@@ -95,7 +95,7 @@ var allowed = map[string][]string{
 	"cli/cmd/version":               {"cli/session", "toolchain/version"},
 	"cli/cmd/doctor":                {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/zig", "toolchain/module", "toolchain/catalog"},
 	"cli/cmd/explain":               {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "compiler/sem", "toolchain/artifact"},
-	"cli/cmd/workspace":             {"cli/session", "cli/cmd/get", "toolchain/module", "toolchain/workspace", "cli/cmd/check", "cli/cmd/test", "cli/cmd/fmt"},
+	"cli/cmd/workspace":             {"toolchain/artifact", "toolchain/workspace/release", "toolchain/driver", "toolchain/policy", "toolchain/config", "toolchain/version", "toolchain/module/vcs", "cli/session", "cli/cmd/get", "toolchain/module", "toolchain/workspace", "cli/cmd/check", "cli/cmd/test", "cli/cmd/fmt"},
 	"cli/cmd/get":                   {"cli/session", "cli/exit", "base/errors", "toolchain/module", "toolchain/module/vcs", "toolchain/module/acquire", "toolchain/workspace"},
 	"cli/cmd/mod":                   {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/module"},
 	"cli/cmd/zig":                   {"cli/session", "base/errors", "toolchain/version", "compiler/sem", "toolchain/zig", "toolchain/zig/store", "toolchain/zig/fetch", "toolchain/zig/source", "toolchain/module"},

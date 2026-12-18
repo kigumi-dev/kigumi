@@ -10,6 +10,11 @@ import (
 )
 
 func readRootManifest(root string, opts LoadOptions) (module.ModFile, bool, error) {
+	if opts.Validation != nil {
+		if err := opts.Validation.verify(root, opts); err != nil {
+			return module.ModFile{}, false, err
+		}
+	}
 	if opts.Workspace == nil {
 		return module.ReadModFile(root)
 	}
@@ -44,6 +49,9 @@ func readDependencyManifest(dir string, opts LoadOptions, source module.Selected
 }
 
 func (m *Module) resolutionIdentity() string {
+	if m.opts.Validation != nil {
+		return "validation:" + m.opts.Validation.digest
+	}
 	if m.opts.Workspace != nil {
 		return "workspace:" + m.opts.Workspace.Digest
 	}
@@ -51,6 +59,9 @@ func (m *Module) resolutionIdentity() string {
 }
 
 func indexCacheDirectory(opts LoadOptions) string {
+	if opts.PackageCache != "" && opts.Validation != nil {
+		return filepath.Join(opts.PackageCache, "validation", strings.TrimPrefix(opts.Validation.digest, "h1:"))
+	}
 	if opts.PackageCache == "" || opts.Workspace == nil {
 		return opts.PackageCache
 	}
