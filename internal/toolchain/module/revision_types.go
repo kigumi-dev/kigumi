@@ -400,13 +400,15 @@ func (b RevisionBase) Validate() error {
 // resolved to. Local sources are typed by Origin/Local and never participate
 // in remote version ordering.
 type ResolvedRevision struct {
-	Request RevisionRequest
-	Version CanonicalVersion
-	Commit  CommitID
-	Time    time.Time
-	Origin  RevisionOrigin
-	Base    *RevisionBase
-	Local   bool
+	Manifest     string
+	ManifestData []byte
+	Request      RevisionRequest
+	Version      CanonicalVersion
+	Commit       CommitID
+	Time         time.Time
+	Origin       RevisionOrigin
+	Base         *RevisionBase
+	Local        bool
 }
 
 // Validate checks the canonical version, source, commit, timestamp, origin,
@@ -463,6 +465,10 @@ func (r ResolvedRevision) Validate() error {
 		if !p.Version.Equal(r.Version) {
 			return newRevisionError(ErrRevisionPseudoBase, "version", r.Version.String(),
 				"parsed pseudo-version is %s", p.Version.String())
+		}
+		if !p.Time.Equal(r.Time) {
+			return newRevisionError(ErrRevisionPseudoTime, "time", r.Time.Format(time.RFC3339Nano),
+				"pseudo-version timestamp %s does not match committer time", p.Time.Format(pseudoTimeLayout))
 		}
 		if err := ValidatePseudoVersion(r.Request.Source.Name, p, r.Commit, r.Base); err != nil {
 			return err
