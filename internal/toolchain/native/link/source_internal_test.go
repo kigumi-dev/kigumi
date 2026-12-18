@@ -35,3 +35,18 @@ func TestSourceCompilerTarget(t *testing.T) {
 		}
 	}
 }
+
+func TestSourceRuntimeSearchPaths(t *testing.T) {
+	tool := &SourceToolchain{RuntimeInputs: []SourceIdentity{
+		{Path: "/sdk/cxx runtime/lib/libstdc++.so.6"},
+		{Path: "/sdk/cxx runtime/lib/libgcc_s.so.1"},
+		{Path: "/sdk/libc/lib/libc.so.6"},
+		{Path: "/sdk/libc/lib/libm.so.6"},
+		{Path: "/sdk/objc/lib/libobjc.so.4"},
+		{Path: "/sdk/unwind/lib/libunwind.so.1"},
+	}}
+	want := []string{"/sdk/cxx runtime/lib", "/sdk/objc/lib", "/sdk/unwind/lib"}
+	if got := tool.runtimeSearchPaths(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("runtime search = %q, want %q", got, want)
+	}
+}

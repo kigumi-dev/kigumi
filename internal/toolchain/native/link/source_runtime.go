@@ -172,3 +172,14 @@ func (s *SourceToolchain) RuntimeLinkInputs() []string {
 	}
 	return paths
 }
+
+func (s *SourceToolchain) runtimeSearchPaths() []string {
+	var paths []string
+	for _, input := range s.RuntimeLinkInputs() {
+		dir := filepath.Dir(input)
+		if !slices.Contains(paths, dir) {
+			paths = append(paths, dir)
+		}
+	}
+	return paths
+}

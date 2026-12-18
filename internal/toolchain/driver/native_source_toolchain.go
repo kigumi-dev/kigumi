@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	buildconfig "kigumi/internal/toolchain/config"
+	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/native/link"
 )
 
@@ -82,8 +83,9 @@ func (m *Module) finishSystemSources(cflags []string, target buildconfig.Target,
 	return nil
 }
 
-func (m *Module) systemRuntimeInputs() []string {
+func (m *Module) systemRuntimeLinkFlags() []string {
 	var inputs []string
+	var search []string
 	for _, source := range m.NativeInputs {
 		if source.Toolchain == nil {
 			continue
@@ -92,6 +94,20 @@ func (m *Module) systemRuntimeInputs() []string {
 			if !slices.Contains(inputs, path) {
 				inputs = append(inputs, path)
 			}
+		}
+		for _, dir := range source.Toolchain.RuntimeSearch {
+			if !slices.Contains(search, dir) {
+				search = append(search, dir)
+			}
+		}
+	}
+	if len(search) != 0 {
+		// RUNPATH does not cover a shared library's transitive dependencies.
+		inputs = append([]string{"-Xlinker", "--no-as-needed"}, inputs...)
+	}
+	for _, dir := range search {
+		if !slices.ContainsFunc(m.Links, func(value module.Link) bool { return value.Rpath == dir }) {
+			inputs = append(inputs, "-Xlinker", "-rpath", "-Xlinker", dir)
 		}
 	}
 	return inputs
