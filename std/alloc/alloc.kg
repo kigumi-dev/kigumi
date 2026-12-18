@@ -111,6 +111,9 @@ pub fn Shared[T: Copy].tryGet(self) -> Result[T, AllocError]
 /// Replaces the content; the old value is dropped. Panics while a `with` or `withMut` of the same cell is running.
 pub fn Shared[T].set(self, value: T)
 
+/// Replaces the content and returns the old value; panics while the cell is borrowed.
+pub fn Shared[T].replace(self, value: T) -> T
+
 /// Calls f once with a borrow of the content and returns what it returns; f is not kept (non-escaping).
 /// Panics on reentrant `withMut` into the same cell.
 pub fn Shared[T].with[R](self, f: fn(&T) -> R) -> R

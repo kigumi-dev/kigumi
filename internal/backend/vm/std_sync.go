@@ -30,6 +30,13 @@ func (m *Machine) syncStd(key string, a0, a1 *obj) *obj {
 		s := m.mutexEnter(a0)
 		s.mu.Lock()
 		return m.mutexRun(s, a1)
+	case "sync.Mutex.replace":
+		s := m.mutexEnter(a0)
+		s.mu.Lock()
+		old := s.cell.inner
+		s.cell.inner = retain(a1)
+		s.mu.Unlock()
+		return old
 	case "sync.Mutex.isHeldByCurrentThread":
 		return mkBool(a0.opaqueData().(*mutexState).owner.Load() == m)
 	}

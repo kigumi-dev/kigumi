@@ -79,6 +79,17 @@ static val sync_mutex_with_lock(val h, val f) {
 #endif
     return mutex_run(m, f);
 }
+static val sync_mutex_replace(val h, val v) {
+    kg_mutex* m = mutex_enter(h);
+#ifdef KIGUMI_THREADS
+    kg_stack_check();
+    pthread_mutex_lock(&m->mu);
+#endif
+    val old = m->cell->u.cell.v;
+    m->cell->u.cell.v = rt_retain(v);
+    mutex_unlock(m);
+    return old;
+}
 // The drain releases the cell as the handle's child slot, so closing only frees the lock state.
 static void sync_mutex_close(kg_mutex* m) {
 #ifdef KIGUMI_THREADS

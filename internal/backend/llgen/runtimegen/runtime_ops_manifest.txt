@@ -241,3 +241,5 @@ op 229 CHANNEL_TRY_RECV primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=st
 op 230 CHANNEL_SEND_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Sender.sendWait
 op 231 CHANNEL_RECV_WAIT provider cap=task.executor c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_TASK_EXECUTOR vm=host:registerTask keys=sync.Receiver.recvWait
 op 232 STRING_WITH_UTF8 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.withUtf8
+op 233 SHARED_REPLACE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.replace
+op 234 MUTEX_REPLACE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.replace

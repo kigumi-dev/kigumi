@@ -127,7 +127,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		return m.okPlanned(key, c.shared)
 	case "alloc.Shared.clone", "alloc.Weak.clone":
 		return retain(a0)
-	case "alloc.Shared.set":
+	case "alloc.Shared.set", "alloc.Shared.replace":
 		c := a0.opaqueData().(*sharedCtrl)
 		if c.borrow != 0 {
 			m.abort("Shared is already borrowed")
@@ -135,6 +135,9 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		cell := c.cell
 		old := cell.inner
 		cell.inner = retain(a1)
+		if key == "alloc.Shared.replace" {
+			return old
+		}
 		m.release(old)
 		return unitObj
 	case "alloc.Shared.with":

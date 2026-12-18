@@ -1,6 +1,6 @@
 /// Shared state between tasks: a Copy handle guards a value or a one-time closure, and waiting for tasks is awaiting them (`task.all`), never counting them.
 
-/// A value shared by every copy of this handle, reached only through a closure that holds its lock; the runtime drops it after the last copy is gone.
+/// A value shared by every copy of this handle, accessed under its lock; the runtime drops it after the last copy is gone.
 /// Safety: the runtime serializes every access to the value behind the lock, so copies on other threads only ever reach it one at a time, which needs T to be Send.
 @unsafeGuarantee(Copy, Send when T: Send, Sync when T: Send)
 pub type Mutex[T]
@@ -16,6 +16,9 @@ pub fn Mutex.tryNew[T: Send](value: T) -> Result[Mutex[T], AllocError]
 /// Runs f with exclusive access to the value and returns its result, blocking the thread while another one holds the lock; taking it again on the thread that holds it panics.
 /// f cannot await, but it must not wait on other work either: locks taken in opposite orders, a `Once.call` whose closure takes this lock, or dropping a pending `BlockingPool` result whose job takes it deadlock.
 pub fn Mutex[T].withLock[R](self, f: fn(&mut T) -> R) -> R
+
+/// Replaces the content under the lock and returns the old value; panics if this thread already holds the lock.
+pub fn Mutex[T].replace(self, value: T) -> T
 
 /// Runs f like `withLock`, or returns None without running it while another thread holds the lock.
 pub fn Mutex[T].withLockIfAvailable[R](self, f: fn(&mut T) -> R) -> R?

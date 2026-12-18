@@ -723,6 +723,14 @@
         rt_release(old);
         return rt_unit();
     }
+@op SHARED_REPLACE
+ {
+        sctrl* c = a0->u.op.data;
+        if (c->borrow != 0) rt_panic("Shared is already borrowed");
+        val old = c->cell->u.cell.v;
+        c->cell->u.cell.v = rt_retain(a1);
+        return old;
+    }
 @op SHARED_WITH
  {
         sctrl* c = a0->u.op.data;
@@ -821,6 +829,8 @@
  return sync_mutex_with_lock_if_available(a0, a1);
 @op MUTEX_WITH_LOCK
  return sync_mutex_with_lock(a0, a1);
+@op MUTEX_REPLACE
+ return sync_mutex_replace(a0, a1);
 @op MUTEX_HELD_HERE
  return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
 @op CHANNEL_OPEN

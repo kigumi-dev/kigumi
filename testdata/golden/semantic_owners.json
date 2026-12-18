@@ -260,6 +260,16 @@
     "status": "ok"
   },
   {
+    "key": "alloc.Shared.replace",
+    "signature": "fn(T) -\u003e T",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "alloc.Shared.set",
     "signature": "fn(T) -\u003e Void",
     "has_body": false,
@@ -33081,6 +33091,16 @@
     "kind": "",
     "vm": "gap",
     "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "sync.Mutex.replace",
+    "signature": "fn(T) -\u003e T",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
     "accelerated": false,
     "status": "ok"
   },

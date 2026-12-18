@@ -983,6 +983,15 @@ val rt_std_id(int op, int n, val* a) {
         return rt_unit();
     }
 #endif
+#if defined(KIGUMI_OP_SHARED_REPLACE)
+    case OP_SHARED_REPLACE: {
+        sctrl* c = a0->u.op.data;
+        if (c->borrow != 0) rt_panic("Shared is already borrowed");
+        val old = c->cell->u.cell.v;
+        c->cell->u.cell.v = rt_retain(a1);
+        return old;
+    }
+#endif
 #if defined(KIGUMI_OP_SHARED_WITH)
     case OP_SHARED_WITH: {
         sctrl* c = a0->u.op.data;
@@ -1104,6 +1113,9 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_MUTEX_WITH_LOCK)
     case OP_MUTEX_WITH_LOCK: return sync_mutex_with_lock(a0, a1);
+#endif
+#if defined(KIGUMI_OP_MUTEX_REPLACE)
+    case OP_MUTEX_REPLACE: return sync_mutex_replace(a0, a1);
 #endif
 #if defined(KIGUMI_OP_MUTEX_HELD_HERE)
     case OP_MUTEX_HELD_HERE: return rt_bool(MUTEX_OWNER((kg_mutex*)a0->u.op.data) == &g_mutex_tag);
