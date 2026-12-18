@@ -56,8 +56,9 @@ func (b *builder) exprRaw(e *hir.Expr) midir.LocalID {
 		return b.emit(midir.Inst{Op: midir.OpGlobalGet, Dst: b.temp(t), Ent: e.Ent, Node: n})
 	case hir.FnItem:
 		async := b.r.Fn(e.Ent).Declared&sem.EffAsync != 0
-		if len(e.Passes) > 0 {
-			return b.emit(midir.Inst{Op: midir.OpBind, Dst: b.temp(t), Ent: e.Ent, Args: b.witnessArgs(e.Passes, n), Async: async, Node: n})
+		if len(e.Passes)+len(e.ConstArgs) > 0 {
+			args := append(b.witnessArgs(e.Passes, n), b.constArgs(e.ConstArgs, n)...)
+			return b.emit(midir.Inst{Op: midir.OpBind, Dst: b.temp(t), Ent: e.Ent, Args: args, Async: async, Node: n})
 		}
 		return b.emit(midir.Inst{Op: midir.OpFnItem, Dst: b.temp(t), Ent: e.Ent, Async: async, Node: n})
 	case hir.Host:

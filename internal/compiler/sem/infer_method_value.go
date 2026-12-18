@@ -34,8 +34,8 @@ func (c *checker) methodValue(n, base syntax.NodeID, valueType TypeID, m EntityI
 		c.recordValueExpr(n, m, inst, valueType, from)
 		c.markDeferrable(inst, shape)
 		c.touched = append(c.touched, n)
-		c.bindMethodWitnesses(n, m, valueType, inst)
-	case len(info.Witnesses) > 0 && c.bindableMethodValue(m):
+		c.bindMethodArguments(n, m, valueType, inst)
+	case len(info.Witnesses)+len(info.ConstParams) > 0 && c.bindableMethodValue(m):
 		if !c.ownedSync(n, owned && async, valueType) || !c.bindOwnerBoundValue(n, m, valueType) {
 			return TyPoison
 		}

@@ -96,6 +96,11 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 		c.info.Uses[n] = req
 		call := CallInfo{Kind: CallMethodValue, Callee: req, Recv: c.r.Fn(req).Recv}
 		c.recordCtxValueRef(n, req)
+		if len(c.r.Fn(req).ConstParams) > 0 {
+			c.info.Calls[n] = call
+			c.errAt(n, cConstFnValue, name)
+			return TyPoison
+		}
 		// A `mut self` witness dispatches through a call site's write-back cell; a bare value has none.
 		if c.r.Fn(req).Recv == RecvMut {
 			c.info.Calls[n] = call

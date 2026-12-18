@@ -109,7 +109,8 @@ func (l *lowerer) member(n syntax.NodeID) *Expr {
 	ent := l.info.Uses[n]
 	if call, ok := l.info.Calls[n]; ok && call.Kind == sem.CallMethodValue {
 		out := l.node(n, MethodValue)
-		out.Ent, out.Witness, out.Passes, out.Args = call.Callee, call.Witness, call.Passes, []*Expr{l.expr(base)}
+		out.Ent, out.Witness, out.Args = call.Callee, call.Witness, []*Expr{l.expr(base)}
+		out.Passes, out.ConstArgs = call.Passes, call.ConstArgs
 		return out
 	}
 	switch l.r.Entity(ent).Kind {
@@ -176,12 +177,11 @@ func (l *lowerer) byteStringLit(n syntax.NodeID) *Expr {
 	return out
 }
 
-// A function value over a constrained generic carries the witnesses sem resolved for its instantiation.
 func (l *lowerer) fnItem(n syntax.NodeID, ent sem.EntityID) *Expr {
 	out := l.node(n, FnItem)
 	out.Ent = ent
 	if call, ok := l.info.Calls[n]; ok && call.Kind == sem.CallFnItem {
-		out.Passes = call.Passes
+		out.Passes, out.ConstArgs = call.Passes, call.ConstArgs
 	}
 	return out
 }

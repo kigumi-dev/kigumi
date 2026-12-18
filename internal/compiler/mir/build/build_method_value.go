@@ -13,7 +13,7 @@ func (b *builder) methodValue(e *hir.Expr, recv midir.LocalID, t sem.TypeID) mid
 	if b.r.Fn(e.Ent).Recv == sem.RecvMut {
 		recv = b.emit(midir.Inst{Op: midir.OpNewCell, Dst: b.temp(b.fn.Locals[recv].Type), Args: []midir.LocalID{recv}, Node: e.Node})
 	}
-	if len(e.Passes) > 0 {
+	if len(e.Passes)+len(e.ConstArgs) > 0 {
 		return b.appliedValue(e, recv, t)
 	}
 	async := b.r.Fn(e.Ent).Declared&sem.EffAsync != 0
@@ -27,11 +27,11 @@ func (b *builder) requirementValue(e *hir.Expr, recv midir.LocalID, t sem.TypeID
 	return b.emit(midir.Inst{Op: midir.OpClosure, Dst: b.temp(t), Ent: e.Ent, Args: []midir.LocalID{b.witnessLocal(e.Witness), recv}, Str: midir.FormWitness.Tag(), Node: e.Node})
 }
 
-// A method value over a constrained generic holds the method bound to its witnesses and the receiver, applied at each call.
 func (b *builder) appliedValue(e *hir.Expr, recv midir.LocalID, t sem.TypeID) midir.LocalID {
 	async := b.r.Fn(e.Ent).Declared&sem.EffAsync != 0
 	info := b.r.Fn(e.Ent)
-	bound := b.emit(midir.Inst{Op: midir.OpBind, Dst: b.temp(info.Sig), Ent: e.Ent, Args: b.witnessArgs(e.Passes, e.Node), Index: len(info.ConstParams), Async: async, Node: e.Node})
+	args := append(b.witnessArgs(e.Passes, e.Node), b.constArgs(e.ConstArgs, e.Node)...)
+	bound := b.emit(midir.Inst{Op: midir.OpBind, Dst: b.temp(info.Sig), Ent: e.Ent, Args: args, Index: len(info.ConstParams) - len(e.ConstArgs), Async: async, Node: e.Node})
 	return b.emit(midir.Inst{Op: midir.OpClosure, Dst: b.temp(t), Ent: e.Ent, Args: []midir.LocalID{bound, recv}, Str: midir.FormApplied.Tag(), Async: async, Node: e.Node})
 }
 

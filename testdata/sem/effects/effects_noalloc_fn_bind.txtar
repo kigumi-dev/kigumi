@@ -18,11 +18,11 @@ noalloc fn direct(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
 }
 
 noalloc fn viaParam(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
-    takes(total[String], p) //~ ERROR binding the witnesses of `total`
+    takes(total[String], p) //~ ERROR binding hidden arguments of `total`
 }
 
 noalloc fn viaLocal(p: String) -> Bool { //~ WARNING `noalloc` is deprecated
-    let f = total[String] //~ ERROR binding the witnesses of `total`
+    let f = total[String] //~ ERROR binding hidden arguments of `total`
     f(p)
 }
 
@@ -85,10 +85,10 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E1820]: binding the witnesses of `total` into a function value allocates
+error[E1820]: binding hidden arguments of `total` into a function value allocates
   --> main.kg:18:11
    |
-18 |     takes(total[String], p) //~ ERROR binding the witnesses of `total`
+18 |     takes(total[String], p) //~ ERROR binding hidden arguments of `total`
    |           ^^^^^^^^^^^^
    = help: call it directly or bind it outside the `noalloc` body
 
@@ -99,10 +99,10 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E1820]: binding the witnesses of `total` into a function value allocates
+error[E1820]: binding hidden arguments of `total` into a function value allocates
   --> main.kg:22:13
    |
-22 |     let f = total[String] //~ ERROR binding the witnesses of `total`
+22 |     let f = total[String] //~ ERROR binding hidden arguments of `total`
    |             ^^^^^^^^^^^^
    = help: call it directly or bind it outside the `noalloc` body
 
