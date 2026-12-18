@@ -311,7 +311,7 @@
   },
   {
     "key": "alloc.Shared.with",
-    "signature": "fn(fn(\u0026T) -\u003e R) -\u003e R",
+    "signature": "fn(F) -\u003e R",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -321,7 +321,7 @@
   },
   {
     "key": "alloc.Shared.withMut",
-    "signature": "fn(fn(\u0026mut T) -\u003e R) -\u003e R",
+    "signature": "fn(F) -\u003e R",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -14464,7 +14464,7 @@
   },
   {
     "key": "ffi.Pin.with",
-    "signature": "unsafe fn(*mut u8, fn(\u0026T) -\u003e R) -\u003e R",
+    "signature": "unsafe fn(*mut u8, F) -\u003e R",
     "has_body": false,
     "kind": "provider",
     "vm": "implemented",
@@ -33116,7 +33116,7 @@
   },
   {
     "key": "sync.Mutex.withLock",
-    "signature": "fn(fn(\u0026mut T) -\u003e R) -\u003e R",
+    "signature": "fn(F) -\u003e R",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",

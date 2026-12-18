@@ -116,11 +116,11 @@ pub fn Shared[T].replace(self, value: T) -> T
 
 /// Calls f once with a borrow of the content and returns what it returns; f is not kept (non-escaping).
 /// Panics on reentrant `withMut` into the same cell.
-pub fn Shared[T].with[R](self, f: fn(&T) -> R) -> R
+pub fn Shared[T].with[R, F: FnOnce[fn(&T) -> R]](self, f: F) -> R
 
 /// Calls f once with an exclusive borrow of the content, so f can mutate it in
 /// place; f is not kept. Panics on reentrant `with`/`withMut` into the same cell.
-pub fn Shared[T].withMut[R](self, f: fn(&mut T) -> R) -> R
+pub fn Shared[T].withMut[R, F: FnOnce[fn(&mut T) -> R]](self, f: F) -> R
 
 /// A weak handle to the same cell.
 pub fn Shared[T].downgrade(self) -> Weak[T] {

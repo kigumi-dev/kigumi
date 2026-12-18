@@ -15,7 +15,7 @@ pub fn Mutex.tryNew[T: Send](value: T) -> Result[Mutex[T], AllocError]
 
 /// Runs f with exclusive access to the value and returns its result, blocking the thread while another one holds the lock; taking it again on the thread that holds it panics.
 /// f cannot await, but it must not wait on other work either: locks taken in opposite orders, a `Once.call` whose closure takes this lock, or dropping a pending `BlockingPool` result whose job takes it deadlock.
-pub fn Mutex[T].withLock[R](self, f: fn(&mut T) -> R) -> R
+pub fn Mutex[T].withLock[R, F: FnOnce[fn(&mut T) -> R]](self, f: F) -> R
 
 /// Replaces the content under the lock and returns the old value; panics if this thread already holds the lock.
 pub fn Mutex[T].replace(self, value: T) -> T
