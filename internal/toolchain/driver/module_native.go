@@ -12,6 +12,8 @@ import (
 
 type NativeInput struct {
 	Kind            string                `json:"kind"`
+	Config          string                `json:"config,omitempty"`
+	Libraries       []NativeContent       `json:"libraries,omitempty"`
 	Path            string                `json:"path,omitempty"`
 	Library         string                `json:"library,omitempty"`
 	Search          string                `json:"search,omitempty"`

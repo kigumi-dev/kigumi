@@ -54,11 +54,23 @@ func (m *Module) addHeaders(dir string, mf module.ModFile) error {
 		if err != nil {
 			return fmt.Errorf("Header %s: %w", h.Path, err)
 		}
-		input.Kind, input.Path, input.Module, input.Package = "header", headerPath, mf.Name, "c/"+h.Package
-		var roots []string
-		for _, content := range input.Inputs {
-			roots = append(roots, content.Path)
+		if h.Config != "" {
+			recorded, err := m.recordedNativeConfig(dir, h.Config, false)
+			if err != nil {
+				return fmt.Errorf("Header %s: %w", h.Path, err)
+			}
+			if input.Sysroot != "" && recorded.Sysroot != "" && input.Sysroot != recorded.Sysroot {
+				return fmt.Errorf("Header config and declaration use conflicting sysroots")
+			}
+			if input.Sysroot == "" {
+				input.Sysroot = recorded.Sysroot
+			}
+			input.Config = recorded.Config
+			input.CFlags = append(recorded.CFlags, input.CFlags...)
+			input.Inputs = append(recorded.Inputs, input.Inputs...)
 		}
+		input.Kind, input.Path, input.Module, input.Package = "header", headerPath, mf.Name, "c/"+h.Package
+		roots := nativeIncludeRoots(input.Inputs)
 		res, err := m.importHeader(cheader.Options{
 			CFlags:       input.CFlags,
 			IncludeRoots: roots,

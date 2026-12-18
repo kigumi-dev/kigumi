@@ -14,7 +14,7 @@ func New() *cobra.Command {
 		Short: "Manage the module manifest (mod.kg) and lock file",
 	}
 	cmd.PersistentFlags().StringP("chdir", "C", ".", "module root to operate on")
-	cmd.AddCommand(initCmd(), addCmd(), replaceCmd(), tidyCmd(), verifyCmd(), jsonCmd(), vendorCmd(), renameCmd())
+	cmd.AddCommand(initCmd(), addCmd(), replaceCmd(), tidyCmd(), verifyCmd(), jsonCmd(), vendorCmd(), renameCmd(), pkgConfigCmd())
 	return cmd
 }
 

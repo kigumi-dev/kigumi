@@ -80,3 +80,19 @@ func TestNativeDeclarationsScriptRecords(t *testing.T) {
 		t.Fatalf("%+v %v %v", mf, ok, err)
 	}
 }
+
+func TestNativeConfigManifest(t *testing.T) {
+	mf, ds := module.ParseModFile(token.NewFile("mod.kg", manifest("app", `
+Native { config: "native/gtk.json", package: "gtk", when: "linux" }
+Header { path: "wrapper.h", package: "gtk", config: "native/gtk.json", when: "linux" }
+`)))
+	if len(ds) != 0 || mf.Native[0].Config != "native/gtk.json" || mf.Headers[0].Config != "native/gtk.json" {
+		t.Fatalf("%+v %+v", mf, ds)
+	}
+	for _, config := range []string{"../outside.json", "/outside.json"} {
+		_, ds := module.ParseModFile(token.NewFile("mod.kg", manifest("app", `Native { config: "`+config+`" }`)))
+		if len(ds) == 0 {
+			t.Fatalf("accepted %q", config)
+		}
+	}
+}

@@ -135,9 +135,9 @@ func (r Require) Key() string {
 // HeaderImport is a `Header { path, package }` record: a C header, relative
 // to the module directory, imported as the package `c/<package>`
 type HeaderImport struct {
-	Path, Package   string
-	When, Sysroot   string
-	Include, Define []string
+	Path, Package         string
+	When, Sysroot, Config string
+	Include, Define       []string
 }
 
 var manifestFields = map[string][]string{
@@ -145,9 +145,9 @@ var manifestFields = map[string][]string{
 	"Require":   {"name", "version", "url", "alias"},
 	"Replace":   {"name", "path"},
 	"Link":      {"library", "search", "framework", "frameworkSearch", "rpath", "package", "when"},
-	"Native":    {"package", "when", "sysroot"},
+	"Native":    {"package", "when", "sysroot", "config"},
 	"Source":    {"c", "asm", "cxx", "objc", "objcxx", "package", "when", "compiler", "cxx_std", "cxx_runtime"},
-	"Header":    {"path", "package", "when", "sysroot"},
+	"Header":    {"path", "package", "when", "sysroot", "config"},
 	"Zig":       {"version"},
 	"Interrupt": {"handler", "allow"},
 	"Embedder":  {"symbol"},
