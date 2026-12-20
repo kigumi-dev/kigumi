@@ -7,10 +7,44 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"kigumi/internal/toolchain/zig/store"
 )
+
+const maxStepOutput = 64 << 10
+
+type stepOutput struct {
+	mu      sync.Mutex
+	buf     []byte
+	dropped int
+}
+
+func (o *stepOutput) Write(p []byte) (int, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if len(p) >= maxStepOutput {
+		o.dropped += len(o.buf) + len(p) - maxStepOutput
+		o.buf = append(o.buf[:0], p[len(p)-maxStepOutput:]...)
+		return len(p), nil
+	}
+	if excess := len(o.buf) + len(p) - maxStepOutput; excess > 0 {
+		o.buf = append(o.buf[:0], o.buf[excess:]...)
+		o.dropped += excess
+	}
+	o.buf = append(o.buf, p...)
+	return len(p), nil
+}
+
+func (o *stepOutput) String() string {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	if o.dropped > 0 {
+		return fmt.Sprintf("[%d earlier bytes omitted]\n%s", o.dropped, o.buf)
+	}
+	return string(o.buf)
+}
 
 // ErrVersionMismatch marks a build that completed but whose binary does not
 // report exactly the requested version; the install is always rejected.
@@ -55,7 +89,7 @@ func Build(req Request, storeRoot string, stderr func(string)) (store.Manifest, 
 		}
 		cmd := exec.Command(prog, step.Argv[1:]...)
 		cmd.Dir = step.Dir
-		var out bytes.Buffer
+		var out stepOutput
 		cmd.Stdout, cmd.Stderr = &out, &out
 		if err := cmd.Run(); err != nil {
 			return store.Manifest{}, fmt.Errorf("%s: %w: %s", strings.Join(step.Argv, " "), err, out.String())

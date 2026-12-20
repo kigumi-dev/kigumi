@@ -124,6 +124,39 @@ func TestBuildRejectsWrongVersion(t *testing.T) {
 	}
 }
 
+func TestBuildCapsFailureOutput(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake cmake script needs a POSIX shell")
+	}
+	dir := t.TempDir()
+	script := `#!/bin/sh
+i=0
+while [ "$i" -lt 4000 ]; do
+  printf 'step output line %04d 0123456789abcdefghijklmnopqrstuvwxyz\n' "$i"
+  i=$((i+1))
+done
+echo 'final failure marker' >&2
+exit 1
+`
+	path := filepath.Join(dir, "cmake")
+	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	root := t.TempDir()
+	_, err := source.Build(source.Request{Lookup: exec.LookPath, Checkout: localCheckout(t), Want: "0.17.0"}, root, nil)
+	if err == nil {
+		t.Fatal("expected build failure")
+	}
+	msg := err.Error()
+	if !strings.Contains(msg, "earlier bytes omitted") || !strings.Contains(msg, "final failure marker") {
+		t.Fatalf("failure output lost truncation notice or tail: %s", msg)
+	}
+	if len(msg) > 80<<10 {
+		t.Fatalf("failure output is unbounded: %d bytes", len(msg))
+	}
+}
+
 func TestBuildWithoutLookupFails(t *testing.T) {
 	root := t.TempDir()
 	_, err := source.Build(source.Request{Checkout: t.TempDir(), Want: "0.17.0"}, root, nil)
