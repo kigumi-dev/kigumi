@@ -19,6 +19,7 @@ var scriptFields = map[string][]string{
 }
 
 // ScriptManifest decodes the leading manifest records of a parsed script; n is how many top-level statements they take.
+// Parse diagnostics stay on t for the loader to report.
 func ScriptManifest(t *syntax.Tree) (mf ModFile, n int, ds []diag.Diagnostic) {
 	n = leadingRecords(t)
 	if n == 0 {
@@ -67,11 +68,16 @@ func ReadScriptManifest(path string) (ModFile, bool, error) {
 func parseScriptManifest(path string, src []byte) (ModFile, bool, error) {
 	t := syntax.Parse(token.NewFile(filepath.Base(path), src))
 	mf, n, ds := ScriptManifest(t)
-	if n == 0 {
-		return ModFile{}, false, nil
+	for _, d := range t.Diags {
+		if d.Severity == diag.Error {
+			return mf, n > 0, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, []diag.Diagnostic{d}))
+		}
 	}
 	if len(ds) > 0 {
-		return mf, true, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, ds[:1]))
+		return mf, n > 0, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, ds[:1]))
+	}
+	if n == 0 {
+		return ModFile{}, false, nil
 	}
 	return mf, true, nil
 }

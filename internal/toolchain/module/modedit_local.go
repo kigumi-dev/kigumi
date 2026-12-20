@@ -133,6 +133,10 @@ func RemoveLocalReplaces(dir string, names map[string]bool) error {
 	if !changed {
 		return nil
 	}
+	out := token.NewFile(LocalName, next)
+	if _, ds := ParseLocal(out, dir); len(ds) > 0 {
+		return fmt.Errorf("%s would become invalid: %s", file, diag.RenderAll(out, ds[:1]))
+	}
 	return fsx.WriteFileAtomic(file, next, 0o644)
 }
 

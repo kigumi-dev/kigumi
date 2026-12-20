@@ -2,7 +2,7 @@ package vcs
 
 import (
 	"os"
-	"strconv"
+	"path/filepath"
 	"strings"
 
 	"kigumi/internal/base/errors"
@@ -21,6 +21,13 @@ func (g Git) RemoteTagCommit(r module.Require) (string, error) {
 	url, transportErr := g.transportURL(url)
 	if transportErr != nil {
 		return "", transportErr
+	}
+	parsed, err := module.ParseRequestVersion(r.Version)
+	if err != nil {
+		return "", errors.WrapErrf(err, "dependency %s %s: not a tag", r.Name, r.Version)
+	}
+	if parsed.Kind != module.RequestVersionTag {
+		return "", errors.NewErrf("dependency %s %s: %s request has no remote tag", r.Name, r.Version, parsed.Kind)
 	}
 	tag := module.TagOf(subdir, r.Version)
 	ref := "refs/tags/" + tag
@@ -52,24 +59,37 @@ func (g Git) RemoteTagCommit(r module.Require) (string, error) {
 	return plain, nil
 }
 
-// Refetch clones r fresh and swaps it in for dir, aside-then-remove so a crash between the two renames leaves the old entry recoverable.
+// Refetch clones r fresh and swaps it in for dir through unique staging
+// directories next to the cache entry, so concurrent refetches cannot share a
+// temporary path and a failed swap restores the previous entry.
 func (g Git) Refetch(r module.Require, dir string) (string, error) {
-	tmp := dir + ".refetch-tmp"
-	os.RemoveAll(tmp)
+	parent, base := filepath.Dir(dir), filepath.Base(dir)
+	work, err := os.MkdirTemp(parent, "."+base+".refetch-")
+	if err != nil {
+		return "", errors.WrapErr(err, "create refetch staging directory")
+	}
+	defer os.RemoveAll(work)
+	tmp := filepath.Join(work, "new")
 	commit, err := g.Clone(r, tmp)
 	if err != nil {
-		os.RemoveAll(tmp)
 		return "", err
 	}
-	aside := dir + ".stale-" + strconv.Itoa(os.Getpid())
+	asideParent, err := os.MkdirTemp(parent, "."+base+".stale-")
+	if err != nil {
+		return "", errors.WrapErr(err, "create stale cache directory")
+	}
+	aside := filepath.Join(asideParent, "entry")
 	if err := os.Rename(dir, aside); err != nil {
-		os.RemoveAll(tmp)
+		os.RemoveAll(asideParent)
 		return "", errors.WrapErr(err, "set aside the previous cache entry")
 	}
 	if err := os.Rename(tmp, dir); err != nil {
-		os.Rename(aside, dir) // best-effort restore of the known-good tree
+		if restoreErr := os.Rename(aside, dir); restoreErr != nil {
+			return "", errors.WrapErrf(errors.Join(err, restoreErr), "publish the updated cache entry and restore the previous one")
+		}
+		os.RemoveAll(asideParent)
 		return "", errors.WrapErr(err, "publish the updated cache entry")
 	}
-	os.RemoveAll(aside)
+	os.RemoveAll(asideParent)
 	return commit, nil
 }

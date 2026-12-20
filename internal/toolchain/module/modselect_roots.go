@@ -33,7 +33,7 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		return manifestKey{key: r.Key(), name: r.Name, version: r.Version, local: localDir}
 	}
 	visit := func(r Require, from string, isRoot bool) error {
-		if r.Alias != "" {
+		if r.Alias != "" && len(members) > 0 {
 			for _, root := range roots {
 				name := root.Manifest.Name
 				if prefixOverlap(r.Alias, name) {

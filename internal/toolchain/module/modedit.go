@@ -146,6 +146,10 @@ func RemoveRequires(root string, names map[string]bool) error {
 	if !changed {
 		return nil
 	}
+	out := token.NewFile(ManifestName, next)
+	if _, ds := ParseModFile(out); len(ds) > 0 {
+		return fmt.Errorf("%s would become invalid: %s", path, diag.RenderAll(out, ds[:1]))
+	}
 	return fsx.WriteFileAtomic(path, next, 0o644)
 }
 

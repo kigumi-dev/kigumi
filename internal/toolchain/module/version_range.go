@@ -2,6 +2,7 @@ package module
 
 import (
 	"fmt"
+	"math"
 	"strconv"
 	"strings"
 )
@@ -138,26 +139,38 @@ func parseRangeToken(tok string) ([]rangeConstraint, [][3]int64, error) {
 		if precision == 3 {
 			return []rangeConstraint{{op: "=", version: v}}, preTuples, nil
 		}
-		return partialBounds(v, precision), preTuples, nil
+		cs, err := partialBounds(v, precision)
+		return cs, preTuples, err
 	case "^":
-		return caretBounds(v, precision), preTuples, nil
+		cs, err := caretBounds(v, precision)
+		return cs, preTuples, err
 	case "~":
-		return tildeBounds(v, precision), preTuples, nil
+		cs, err := tildeBounds(v, precision)
+		return cs, preTuples, err
 	case "=":
 		if precision == 3 {
 			return []rangeConstraint{{op: "=", version: v}}, preTuples, nil
 		}
-		return partialBounds(v, precision), preTuples, nil
+		cs, err := partialBounds(v, precision)
+		return cs, preTuples, err
 	case "<=":
 		if precision == 3 {
 			return []rangeConstraint{{op: "<=", version: v}}, preTuples, nil
 		}
-		return []rangeConstraint{{op: "<", version: nextBoundary(v, precision)}}, preTuples, nil
+		next, err := nextBoundary(v, precision)
+		if err != nil {
+			return nil, nil, err
+		}
+		return []rangeConstraint{{op: "<", version: next}}, preTuples, nil
 	case ">":
 		if precision == 3 {
 			return []rangeConstraint{{op: ">", version: v}}, preTuples, nil
 		}
-		return []rangeConstraint{{op: ">=", version: nextBoundary(v, precision)}}, preTuples, nil
+		next, err := nextBoundary(v, precision)
+		if err != nil {
+			return nil, nil, err
+		}
+		return []rangeConstraint{{op: ">=", version: next}}, preTuples, nil
 	case ">=":
 		return []rangeConstraint{{op: ">=", version: v}}, preTuples, nil
 	case "<":
@@ -215,9 +228,15 @@ func parseRangeVersion(s string) (CanonicalVersion, int, bool, error) {
 		if wildcard {
 			return CanonicalVersion{}, 0, false, fmt.Errorf("%q has a component after a wildcard", s)
 		}
-		n, err := strconv.ParseInt(p, 10, 64)
-		if err != nil || n < 0 {
+		if !numeric(p) {
 			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: %q is not a version component", s, p)
+		}
+		if len(p) > 1 && p[0] == '0' {
+			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: component %q has a leading zero", s, p)
+		}
+		n, err := strconv.ParseInt(p, 10, 64)
+		if err != nil {
+			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: component %q does not fit in int64", s, p)
 		}
 		nums[i] = n
 		precision = i + 1
@@ -236,49 +255,94 @@ func canonicalFromNums(nums [3]int64) (CanonicalVersion, error) {
 	return ParseCanonicalVersion(fmt.Sprintf("v%d.%d.%d", nums[0], nums[1], nums[2]))
 }
 
-func nextBoundary(v CanonicalVersion, precision int) CanonicalVersion {
-	var next CanonicalVersion
+func nextBoundary(v CanonicalVersion, precision int) (CanonicalVersion, error) {
 	switch precision {
 	case 1:
-		next, _ = canonicalFromNums([3]int64{v.nums[0] + 1, 0, 0})
+		n, err := incrementComponent(v.nums[0])
+		if err != nil {
+			return CanonicalVersion{}, err
+		}
+		return canonicalFromNums([3]int64{n, 0, 0})
 	case 2:
-		next, _ = canonicalFromNums([3]int64{v.nums[0], v.nums[1] + 1, 0})
+		n, err := incrementComponent(v.nums[1])
+		if err != nil {
+			return CanonicalVersion{}, err
+		}
+		return canonicalFromNums([3]int64{v.nums[0], n, 0})
 	default:
-		return v
+		return v, nil
 	}
-	return next
 }
 
-func partialBounds(v CanonicalVersion, precision int) []rangeConstraint {
+func incrementComponent(n int64) (int64, error) {
+	if n == math.MaxInt64 {
+		return 0, fmt.Errorf("version component %d cannot be incremented", n)
+	}
+	return n + 1, nil
+}
+
+func partialBounds(v CanonicalVersion, precision int) ([]rangeConstraint, error) {
 	if precision == 3 {
-		return []rangeConstraint{{op: "=", version: v}}
+		return []rangeConstraint{{op: "=", version: v}}, nil
 	}
-	return []rangeConstraint{{op: ">=", version: v}, {op: "<", version: nextBoundary(v, precision)}}
+	next, err := nextBoundary(v, precision)
+	if err != nil {
+		return nil, err
+	}
+	return []rangeConstraint{{op: ">=", version: v}, {op: "<", version: next}}, nil
 }
 
-func caretBounds(v CanonicalVersion, precision int) []rangeConstraint {
+func caretBounds(v CanonicalVersion, precision int) ([]rangeConstraint, error) {
 	lower := v
 	var upper CanonicalVersion
+	var err error
 	switch {
 	case v.nums[0] > 0 || precision == 1:
-		upper, _ = canonicalFromNums([3]int64{v.nums[0] + 1, 0, 0})
+		n, ierr := incrementComponent(v.nums[0])
+		if ierr != nil {
+			return nil, ierr
+		}
+		upper, err = canonicalFromNums([3]int64{n, 0, 0})
 	case v.nums[1] > 0 || precision == 2:
-		upper, _ = canonicalFromNums([3]int64{0, v.nums[1] + 1, 0})
+		n, ierr := incrementComponent(v.nums[1])
+		if ierr != nil {
+			return nil, ierr
+		}
+		upper, err = canonicalFromNums([3]int64{0, n, 0})
 	default:
-		upper, _ = canonicalFromNums([3]int64{0, 0, v.nums[2] + 1})
+		n, ierr := incrementComponent(v.nums[2])
+		if ierr != nil {
+			return nil, ierr
+		}
+		upper, err = canonicalFromNums([3]int64{0, 0, n})
 	}
-	return []rangeConstraint{{op: ">=", version: lower}, {op: "<", version: upper}}
+	if err != nil {
+		return nil, err
+	}
+	return []rangeConstraint{{op: ">=", version: lower}, {op: "<", version: upper}}, nil
 }
 
-func tildeBounds(v CanonicalVersion, precision int) []rangeConstraint {
+func tildeBounds(v CanonicalVersion, precision int) ([]rangeConstraint, error) {
 	lower := v
 	var upper CanonicalVersion
+	var err error
 	if precision == 1 {
-		upper, _ = canonicalFromNums([3]int64{v.nums[0] + 1, 0, 0})
+		n, ierr := incrementComponent(v.nums[0])
+		if ierr != nil {
+			return nil, ierr
+		}
+		upper, err = canonicalFromNums([3]int64{n, 0, 0})
 	} else {
-		upper, _ = canonicalFromNums([3]int64{v.nums[0], v.nums[1] + 1, 0})
+		n, ierr := incrementComponent(v.nums[1])
+		if ierr != nil {
+			return nil, ierr
+		}
+		upper, err = canonicalFromNums([3]int64{v.nums[0], n, 0})
 	}
-	return []rangeConstraint{{op: ">=", version: lower}, {op: "<", version: upper}}
+	if err != nil {
+		return nil, err
+	}
+	return []rangeConstraint{{op: ">=", version: lower}, {op: "<", version: upper}}, nil
 }
 
 // String returns the range text as written.

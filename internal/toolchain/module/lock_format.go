@@ -108,7 +108,7 @@ func decodeLockFormat(name string, kind LockKind, header LockHeader, src []byte)
 
 func decodeLockSource(rec Record) (LockSource, error) {
 	fields := rec.Fields
-	for _, required := range []string{"id", "name", "url"} {
+	for _, required := range []string{"id", "name"} {
 		if _, ok := fields[required]; !ok {
 			return LockSource{}, fmt.Errorf("%w: Source is missing field %s", ErrLockInvalid, required)
 		}

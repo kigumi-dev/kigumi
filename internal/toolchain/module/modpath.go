@@ -46,7 +46,11 @@ func RepoOf(r Require) (url, subdir string, ok bool) {
 		return "", "", false
 	}
 	if knownHosts[strings.ToLower(segs[0])] && len(segs) >= 3 {
-		return "https://" + strings.Join(segs[:3], "/") + ".git", withMajor(strings.Join(segs[3:], "/"), major), true
+		repo := strings.Join(segs[:3], "/")
+		if !strings.HasSuffix(repo, ".git") {
+			repo += ".git"
+		}
+		return "https://" + repo, withMajor(strings.Join(segs[3:], "/"), major), true
 	}
 	for i, s := range segs {
 		if strings.HasSuffix(s, ".git") && i > 0 {
