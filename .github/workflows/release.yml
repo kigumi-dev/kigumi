@@ -135,11 +135,12 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           COMMIT: ${{ needs.validate.outputs.commit }}
+          TAG: ${{ needs.validate.outputs.tag }}
           EXT: ${{ matrix.binary }}
         run: |
           set -euo pipefail
           mkdir -p stage dist
-          CGO_ENABLED=0 go build -trimpath -buildvcs=true -o "stage/${EXT}" .
+          CGO_ENABLED=0 go build -trimpath -buildvcs=true -ldflags "-X kigumi/internal/toolchain/version.buildTag=${TAG}" -o "stage/${EXT}" .
           # The binary must carry the tagged commit and no dirty marker; the
           # SBOM step repeats this check for every target.
           meta=$(go version -m "stage/${EXT}")

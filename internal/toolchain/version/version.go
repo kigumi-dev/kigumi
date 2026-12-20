@@ -127,14 +127,20 @@ func Current() Provenance {
 	return fromBuildInfo(info)
 }
 
+// buildTag is stamped by release builds so a released binary carries its
+// tag even when Go's main-module version is a devel pseudo-version.
+var buildTag string
+
 func fromBuildInfo(info *debug.BuildInfo) Provenance {
-	p := Provenance{Release: Release, Commit: "unknown", Compat: Toolchain}
+	p := Provenance{Release: Release, Commit: "unknown", Compat: Toolchain, Tag: buildTag}
 	if info == nil {
 		return p
 	}
 	p.GoVersion = info.GoVersion
-	if v := info.Main.Version; v != "" && v != "(devel)" {
-		p.Tag = v
+	if p.Tag == "" {
+		if v := info.Main.Version; v != "" && v != "(devel)" {
+			p.Tag = v
+		}
 	}
 	for _, s := range info.Settings {
 		switch s.Key {

@@ -87,4 +87,10 @@ func TestFromBuildInfoTag(t *testing.T) {
 	if got := fromBuildInfo(&debug.BuildInfo{Main: debug.Module{Version: "(devel)"}}).Tag; got != "" {
 		t.Errorf("Tag = %q, want empty for a devel build", got)
 	}
+	old := buildTag
+	buildTag = "v0.2.0"
+	defer func() { buildTag = old }()
+	if got := fromBuildInfo(&debug.BuildInfo{Main: debug.Module{Version: "v0.0.0-20260101000000-abcdef123456"}}).Tag; got != "v0.2.0" {
+		t.Errorf("stamped Tag = %q, want v0.2.0", got)
+	}
 }
