@@ -11,14 +11,15 @@ import (
 	"testing"
 )
 
-var testIdentity = toolchainIdentity{testCommit, "2026-12-15T10:11:12Z", "0.1"}
+var testIdentity = toolchainIdentity{testCommitSRI, "2026-12-15T10:11:12Z", "0.1"}
 
 func TestToolchainIdentity(t *testing.T) {
 	for _, identity := range []toolchainIdentity{
-		{testCommit[:12], testIdentity.CommitTime, "0.1"},
-		{testCommit, "2026-02-30T00:00:00Z", "0.1"},
-		{testCommit, "2026-12-15T10:11:12+00:00", "0.1"},
-		{testCommit, testIdentity.CommitTime, "latest"},
+		{testCommit, testIdentity.CommitTime, "0.1"},
+		{testCommitSRI[:12], testIdentity.CommitTime, "0.1"},
+		{testCommitSRI, "2026-02-30T00:00:00Z", "0.1"},
+		{testCommitSRI, "2026-12-15T10:11:12+00:00", "0.1"},
+		{testCommitSRI, testIdentity.CommitTime, "latest"},
 	} {
 		if err := identity.validate(); err == nil {
 			t.Fatalf("accepted invalid identity %+v", identity)
@@ -67,7 +68,7 @@ func TestToolchainManifestArchives(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m.FormatVersion != 2 || m.Assets[0].UnpackedSize != 37 || m.Assets[0].Size == 0 || len(m.Assets[0].SHA256) != 64 {
+	if m.FormatVersion != 3 || m.Assets[0].UnpackedSize != 37 || m.Assets[0].Size == 0 || !ValidSHA256(m.Assets[0].SHA256) {
 		t.Fatalf("incorrect metadata: %+v", m)
 	}
 	data, err := json.Marshal(m)
@@ -96,12 +97,21 @@ func TestToolchainManifestArchives(t *testing.T) {
 }
 
 func TestToolchainIndexOrderAndConflicts(t *testing.T) {
-	a := toolchainIndexEntry{toolchainIdentity: testIdentity, ManifestURL: "https://example.com/a.json", ManifestSHA256: strings.Repeat("0", 64), Platforms: []string{"linux_amd64"}}
+	manifestSHA := SHA256Digest([]byte("a manifest"))
+	otherManifestSHA := SHA256Digest([]byte("another manifest"))
+	a := toolchainIndexEntry{toolchainIdentity: testIdentity, ManifestURL: "https://example.com/a.json", ManifestSHA256: manifestSHA, Platforms: []string{"linux_amd64"}}
 	b := a
-	b.Commit = strings.Repeat("f", 40)
-	index, err := addToolchainBuild(toolchainIndex{FormatVersion: 1, Builds: []toolchainIndexEntry{a}}, b)
-	if err != nil || index.Builds[0].Commit != b.Commit {
-		t.Fatalf("tie ordering: %+v, %v", index, err)
+	b.Commit = mustCommitSRI(strings.Repeat("f", 40))
+	index, err := addToolchainBuild(toolchainIndex{FormatVersion: 3, Builds: []toolchainIndexEntry{a}}, b)
+	if err != nil || index.FormatVersion != 3 || len(index.Builds) != 2 {
+		t.Fatalf("adding second build: %+v, %v", index, err)
+	}
+	first := a.Commit
+	if b.Commit > a.Commit {
+		first = b.Commit
+	}
+	if index.Builds[0].Commit != first {
+		t.Fatalf("tie ordering: %+v", index.Builds)
 	}
 	again, err := addToolchainBuild(index, a)
 	if err != nil || !reflect.DeepEqual(index, again) {
@@ -109,7 +119,8 @@ func TestToolchainIndexOrderAndConflicts(t *testing.T) {
 	}
 	for name, mutate := range map[string]func(*toolchainIndexEntry){
 		"identity":    func(e *toolchainIndexEntry) { e.CommitTime = "2026-12-16T00:00:00Z" },
-		"manifest":    func(e *toolchainIndexEntry) { e.ManifestSHA256 = strings.Repeat("1", 64) },
+		"manifest":    func(e *toolchainIndexEntry) { e.ManifestSHA256 = otherManifestSHA },
+		"legacy hash": func(e *toolchainIndexEntry) { e.ManifestSHA256 = strings.Repeat("1", 64) },
 		"http":        func(e *toolchainIndexEntry) { e.ManifestURL = "http://example.com/a" },
 		"credentials": func(e *toolchainIndexEntry) { e.ManifestURL = "https://user:pass@example.com/a" },
 		"platform":    func(e *toolchainIndexEntry) { e.Platforms = []string{"../linux_amd64"} },
@@ -122,8 +133,10 @@ func TestToolchainIndexOrderAndConflicts(t *testing.T) {
 			}
 		})
 	}
-	if _, err := addToolchainBuild(toolchainIndex{FormatVersion: 9}, a); err == nil {
-		t.Fatal("accepted a future index")
+	for _, version := range []int{0, 1, 2, 4} {
+		if _, err := addToolchainBuild(toolchainIndex{FormatVersion: version}, a); err == nil {
+			t.Fatalf("accepted index formatVersion %d", version)
+		}
 	}
 }
 

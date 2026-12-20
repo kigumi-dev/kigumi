@@ -43,7 +43,7 @@ func TestToolchainManifestExistingReleaseArchives(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if asset.Name != testIdentity.asset(target) || asset.URL != base+"/"+name || asset.SHA256 != sum || asset.Size != size || asset.UnpackedSize != 37 {
+		if asset.Name != testIdentity.asset(target) || asset.URL != base+"/"+name || asset.SHA256 != mustSHA256SRI(sum) || asset.Size != size || asset.UnpackedSize != 37 {
 			t.Fatalf("archive mapping: %+v", asset)
 		}
 		if _, err := os.Stat(filepath.Join(dir, asset.Name)); !os.IsNotExist(err) {
@@ -91,6 +91,9 @@ func TestToolchainIndexVerifiesTaggedSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if m.FormatVersion != 3 {
+		t.Fatalf("manifest formatVersion = %d, want 3", m.FormatVersion)
+	}
 	manifest, out := filepath.Join(dir, "manifest.json"), filepath.Join(dir, "index.json")
 	args := []string{"--manifest", manifest, "--manifest-url", "https://example.com/manifest.json", "--source-root", root, "--out", out}
 	if err := writeJSONAtomic(manifest, m); err != nil {
@@ -101,7 +104,10 @@ func TestToolchainIndexVerifiesTaggedSource(t *testing.T) {
 	}
 	before, _ := os.ReadFile(out)
 	for name, mutate := range map[string]func(*toolchainManifest){
-		"commit": func(m *toolchainManifest) { m.Commit = strings.Repeat("f", 40); m.Assets[0].Name = m.asset(target) },
+		"commit": func(m *toolchainManifest) {
+			m.Commit = mustCommitSRI(strings.Repeat("f", 40))
+			m.Assets[0].Name = m.asset(target)
+		},
 		"time":   func(m *toolchainManifest) { m.CommitTime = "2026-12-16T10:11:12Z"; m.Assets[0].Name = m.asset(target) },
 		"compat": func(m *toolchainManifest) { m.Compat = "0.2" },
 		"tag":    func(m *toolchainManifest) { m.Tag = "v0.2.0" },

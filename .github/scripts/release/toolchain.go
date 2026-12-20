@@ -12,7 +12,6 @@ import (
 
 const maxToolchainBytes = 512 << 20
 
-var fullCommitPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
 var compatPattern = regexp.MustCompile(`^[0-9]+\.[0-9]+$`)
 var targetPartPattern = regexp.MustCompile(`^[a-z0-9]+$`)
 
@@ -23,8 +22,8 @@ type toolchainIdentity struct {
 }
 
 func (b toolchainIdentity) validate() error {
-	if !fullCommitPattern.MatchString(b.Commit) || !compatPattern.MatchString(b.Compat) {
-		return fmt.Errorf("toolchain identity requires a full SHA-1 commit and major.minor compat")
+	if !ValidCommit(b.Commit) || !compatPattern.MatchString(b.Compat) {
+		return fmt.Errorf("toolchain identity requires a full SRI commit and major.minor compat")
 	}
 	t, err := time.Parse(time.RFC3339, b.CommitTime)
 	if err != nil || t.UTC().Format(time.RFC3339) != b.CommitTime {
@@ -35,7 +34,11 @@ func (b toolchainIdentity) validate() error {
 
 func (b toolchainIdentity) asset(t Target) string {
 	date, _ := time.Parse(time.RFC3339, b.CommitTime)
-	return fmt.Sprintf("kigumi_%s-%s_%s.tar.gz", date.Format("20060102"), b.Commit[:12], t.AssetSuffix())
+	prefix := ""
+	if commit, err := CommitHex(b.Commit); err == nil && len(commit) >= 12 {
+		prefix = commit[:12]
+	}
+	return fmt.Sprintf("kigumi_%s-%s_%s.tar.gz", date.Format("20060102"), prefix, t.AssetSuffix())
 }
 
 type toolchainAsset struct {
@@ -57,7 +60,7 @@ func makeToolchainManifest(dir string, identity toolchainIdentity, tag string, t
 }
 
 func makeToolchainManifestAt(dir string, identity toolchainIdentity, tag string, targets []Target, releaseBase string) (toolchainManifest, error) {
-	m := toolchainManifest{FormatVersion: 2, toolchainIdentity: identity, Tag: tag}
+	m := toolchainManifest{FormatVersion: 3, toolchainIdentity: identity, Tag: tag}
 	if releaseBase != "" {
 		if !strings.HasPrefix(tag, "v") || !versionPattern.MatchString(strings.TrimPrefix(tag, "v")) {
 			return m, fmt.Errorf("release-base-url requires a release tag")
@@ -96,12 +99,16 @@ func makeToolchainManifestAt(dir string, identity toolchainIdentity, tag string,
 		if size <= 0 || size > maxToolchainBytes {
 			return m, fmt.Errorf("invalid archive size for %s", name)
 		}
+		digest, err := sha256SRIFromHex(sum)
+		if err != nil {
+			return m, err
+		}
 		unpacked, err := toolchainBinarySize(file, target.BinaryName())
 		if err != nil {
 			return m, fmt.Errorf("%s: %w", name, err)
 		}
 		m.Targets = append(m.Targets, target.String())
-		m.Assets = append(m.Assets, toolchainAsset{manifestAsset: manifestAsset{Name: name, SHA256: sum, Size: size}, UnpackedSize: unpacked, URL: assetURL})
+		m.Assets = append(m.Assets, toolchainAsset{manifestAsset: manifestAsset{Name: name, SHA256: digest, Size: size}, UnpackedSize: unpacked, URL: assetURL})
 	}
 	sort.Strings(m.Targets)
 	sort.Slice(m.Assets, func(i, j int) bool { return m.Assets[i].Name < m.Assets[j].Name })
@@ -135,7 +142,11 @@ func runToolchainManifest(args []string) error {
 	if err != nil {
 		return err
 	}
-	m, err := makeToolchainManifestAt(*dir, toolchainIdentity{*commit, *stamp, version.Toolchain}, *tag, targets, *releaseBase)
+	commitSRI, err := canonicalCommitSRI(*commit)
+	if err != nil {
+		return err
+	}
+	m, err := makeToolchainManifestAt(*dir, toolchainIdentity{commitSRI, *stamp, version.Toolchain}, *tag, targets, *releaseBase)
 	if err != nil {
 		return err
 	}

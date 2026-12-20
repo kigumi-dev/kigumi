@@ -386,10 +386,12 @@ jobs:
       - name: record published toolchain
         env:
           TAG: ${{ needs.validate.outputs.tag }}
-          COMMIT: ${{ needs.validate.outputs.commit }}
         run: |
+          set -euo pipefail
+          jq -e --arg tag "$TAG" '.formatVersion == 3 and .tag == $tag' dist/toolchain-manifest.json >/dev/null
+          commit=$(jq -r .commit dist/toolchain-manifest.json)
           mkdir -p toolchain-publication
-          jq -n --arg tag "$TAG" --arg commit "$COMMIT" \
+          jq -n --arg tag "$TAG" --arg commit "$commit" \
             '{formatVersion: 1, tag: $tag, commit: $commit}' \
             > toolchain-publication/publication.json
 

@@ -18,8 +18,8 @@ scripts/dev-test.sh ct       # SecretSan and constant-time tests
 Requirements: Go 1.26 or newer (the `go.mod` directive) and, for `full`,
 `aot` and `ct`, the zig release named in `ZIG_VERSION`. The runner reuses the
 managed store at `~/.local/share/kigumi/zig/<version>` (honouring
-`KIGUMI_ZIG_HOME` and `XDG_DATA_HOME`) and runs `kigumi zig install` once when
-it is absent, so the AOT and constant-time checks compile with the pinned zig
+`KIGUMI_ZIG_HOME` and `XDG_DATA_HOME`) and lets the automatic toolchain
+resolver fetch it once when absent, so the AOT and constant-time checks compile with the pinned zig
 even when PATH carries a different one. Nothing needs root.
 
 Options may appear before or after the command:

@@ -14,7 +14,7 @@ func sourceBuild() toolchainIndexEntry {
 }
 
 func binaryBuild() toolchainIndexEntry {
-	return toolchainIndexEntry{toolchainIdentity: testIdentity, Tag: testTag, ManifestURL: "https://example.com/manifest.json", ManifestSHA256: strings.Repeat("0", 64), Platforms: []string{"linux_amd64"}}
+	return toolchainIndexEntry{toolchainIdentity: testIdentity, Tag: testTag, ManifestURL: "https://example.com/manifest.json", ManifestSHA256: SHA256Digest([]byte("manifest")), Platforms: []string{"linux_amd64"}}
 }
 
 func TestSourceIndexBinaryPromotion(t *testing.T) {
@@ -23,32 +23,30 @@ func TestSourceIndexBinaryPromotion(t *testing.T) {
 		if reverse {
 			first, second = second, first
 		}
-		index := toolchainIndex{FormatVersion: 2, Builds: []toolchainIndexEntry{first}}
+		index := toolchainIndex{FormatVersion: 3, Builds: []toolchainIndexEntry{first}}
 		got, err := addToolchainBuild(index, second)
-		if err != nil || len(got.Builds) != 1 || !reflect.DeepEqual(got.Builds[0], binaryBuild()) || got.FormatVersion != 2 {
+		if err != nil || len(got.Builds) != 1 || !reflect.DeepEqual(got.Builds[0], binaryBuild()) || got.FormatVersion != 3 {
 			t.Fatalf("promotion reverse=%t: %+v, %v", reverse, got, err)
 		}
 	}
-	index, err := addToolchainBuild(toolchainIndex{FormatVersion: 1, Builds: []toolchainIndexEntry{binaryBuild()}}, sourceBuild())
-	if err != nil || index.FormatVersion != 1 || index.Builds[0].Source != nil {
-		t.Fatalf("downgraded binary: %+v, %v", index, err)
+	for _, version := range []int{0, 1, 2, 4} {
+		if _, err := addToolchainBuild(toolchainIndex{FormatVersion: version, Builds: []toolchainIndexEntry{binaryBuild()}}, sourceBuild()); err == nil {
+			t.Fatalf("accepted index formatVersion %d", version)
+		}
 	}
 }
 
 func TestSourceIndexMixedVersionAndOrder(t *testing.T) {
 	binary := binaryBuild()
 	binary.CommitTime = "2026-12-14T00:00:00Z"
-	binary.Commit = strings.Repeat("f", 40)
-	index, err := addToolchainBuild(toolchainIndex{FormatVersion: 1, Builds: []toolchainIndexEntry{binary}}, sourceBuild())
-	if err != nil || index.FormatVersion != 2 || len(index.Builds) != 2 || index.Builds[0].Source == nil {
-		t.Fatalf("v1 migration: %+v, %v", index, err)
-	}
-	if _, err := addToolchainBuild(toolchainIndex{FormatVersion: 1, Builds: []toolchainIndexEntry{sourceBuild()}}, binary); err == nil {
-		t.Fatal("accepted source in v1")
+	binary.Commit = mustCommitSRI(strings.Repeat("f", 40))
+	index, err := addToolchainBuild(toolchainIndex{FormatVersion: 3, Builds: []toolchainIndexEntry{binary}}, sourceBuild())
+	if err != nil || index.FormatVersion != 3 || len(index.Builds) != 2 || index.Builds[0].Source == nil {
+		t.Fatalf("mixed order: %+v, %v", index, err)
 	}
 	conflict := sourceBuild()
 	conflict.Compat = "0.2"
-	if _, err := addToolchainBuild(toolchainIndex{FormatVersion: 2, Builds: []toolchainIndexEntry{binaryBuild()}}, conflict); err == nil {
+	if _, err := addToolchainBuild(toolchainIndex{FormatVersion: 3, Builds: []toolchainIndexEntry{binaryBuild()}}, conflict); err == nil {
 		t.Fatal("accepted conflicting source identity")
 	}
 }
@@ -58,7 +56,7 @@ func TestSourceIndexRejectsMixedFields(t *testing.T) {
 		func(e *toolchainIndexEntry) { e.Source.Repository = "https://example.com/kigumi.git" },
 		func(e *toolchainIndexEntry) { e.Tag = "v0.1.0" },
 		func(e *toolchainIndexEntry) { e.ManifestURL = "https://example.com/m.json" },
-		func(e *toolchainIndexEntry) { e.ManifestSHA256 = strings.Repeat("0", 64) },
+		func(e *toolchainIndexEntry) { e.ManifestSHA256 = SHA256Digest([]byte("manifest")) },
 		func(e *toolchainIndexEntry) { e.Platforms = []string{"linux_amd64"} },
 	} {
 		entry := sourceBuild()
@@ -81,14 +79,14 @@ func TestSourceIndexPromotesManifestProducer(t *testing.T) {
 	if err := writeJSONAtomic(manifest, m); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeJSONAtomic(index, toolchainIndex{FormatVersion: 2, Builds: []toolchainIndexEntry{sourceBuild()}}); err != nil {
+	if err := writeJSONAtomic(index, toolchainIndex{FormatVersion: 3, Builds: []toolchainIndexEntry{sourceBuild()}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := runToolchainIndex([]string{"--manifest", manifest, "--manifest-url", "https://example.com/manifest.json", "--previous", index, "--out", index}); err != nil {
 		t.Fatal(err)
 	}
 	got, err := readToolchainIndex(index)
-	if err != nil || len(got.Builds) != 1 || got.Builds[0].Source != nil || got.Builds[0].Tag != testTag {
+	if err != nil || got.FormatVersion != 3 || len(got.Builds) != 1 || got.Builds[0].Source != nil || got.Builds[0].Tag != testTag {
 		t.Fatalf("manifest promotion: %+v, %v", got, err)
 	}
 	data, err := os.ReadFile(index)

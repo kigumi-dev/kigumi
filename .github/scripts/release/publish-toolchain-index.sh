@@ -13,6 +13,21 @@ if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
   exit 1
 fi
 
+commit_hex() {
+  local commit=$1 algorithm=${1%%-*} text=${1#*-} hex want
+  case "$algorithm" in
+    sha1) want=40 ;;
+    sha256) want=64 ;;
+    *) echo "commit must be a sha1 or sha256 SRI digest" >&2; return 1 ;;
+  esac
+  hex=$(printf '%s' "$text" | base64 --decode | od -An -tx1 | tr -d ' \n')
+  if [ "${#hex}" -ne "$want" ]; then
+    echo "commit is not a canonical SRI digest" >&2
+    return 1
+  fi
+  printf '%s\n' "$hex"
+}
+
 publisher_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 work_dir=$(mktemp -d "$RUNNER_TEMP/toolchain-index.XXXXXX")
 trap 'rm -rf -- "$work_dir"' EXIT
@@ -30,29 +45,31 @@ case "$1" in
   release)
     test "$(wc -c < "$2")" -le 4096
     jq -e '.formatVersion == 1 and (.tag | type == "string" and test("^v[0-9][0-9A-Za-z._+-]*$")) and
-      (.commit | type == "string" and test("^[0-9a-f]{40}$"))' "$2" >/dev/null
+      (.commit | type == "string" and test("^sha1-[A-Za-z0-9+/]{27}=$|^sha256-[A-Za-z0-9+/]{43}=$"))' "$2" >/dev/null
     tag=$(jq -r .tag "$2")
     commit=$(jq -r .commit "$2")
+    commit_sha=$(commit_hex "$commit")
     case "${SOURCE_EVENT:-}" in
-      push) test "$commit" = "$SOURCE_SHA" ;;
+      push) test "$commit_sha" = "$SOURCE_SHA" ;;
       workflow_dispatch) ;;
       *) echo "unsupported release workflow event" >&2; exit 1 ;;
     esac
     git clone --quiet --depth 1 --branch "$tag" "https://github.com/$repository.git" "$work_dir/source"
-    test "$(git -C "$work_dir/source" rev-parse "refs/tags/$tag^{commit}")" = "$commit"
-    test "$(git -C "$work_dir/source" rev-parse HEAD)" = "$commit"
+    test "$(git -C "$work_dir/source" rev-parse "refs/tags/$tag^{commit}")" = "$commit_sha"
+    test "$(git -C "$work_dir/source" rev-parse HEAD)" = "$commit_sha"
     gh api "repos/$repository/releases/tags/$tag" > "$work_dir/binary-release.json"
     jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and
       ([.assets[] | select(.name == "toolchain-manifest.json")] |
         length == 1 and .[0].size > 0 and .[0].size <= 1048576)' \
       "$work_dir/binary-release.json" >/dev/null
     gh release download "$tag" --repo "$repository" --pattern toolchain-manifest.json --dir "$work_dir"
-    jq -e --arg commit "$commit" --arg tag "$tag" '.commit == $commit and .tag == $tag' \
+    jq -e --arg commit "$commit" --arg tag "$tag" '.formatVersion == 3 and .commit == $commit and .tag == $tag and
+      (.commit | type == "string" and test("^sha1-[A-Za-z0-9+/]{27}=$|^sha256-[A-Za-z0-9+/]{43}=$"))' \
       "$work_dir/toolchain-manifest.json" >/dev/null
     producer=(toolchain-index --manifest "$work_dir/toolchain-manifest.json"
       --manifest-url "https://github.com/$repository/releases/download/$tag/toolchain-manifest.json"
       --source-root "$work_dir/source")
-    SOURCE_SHA=$commit
+    SOURCE_SHA=$commit_sha
     ;;
   *) echo "unknown index source: $1" >&2; exit 1 ;;
 esac

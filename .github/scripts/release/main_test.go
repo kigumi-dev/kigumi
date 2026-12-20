@@ -23,6 +23,24 @@ const testCommit = "0123456789abcdef0123456789abcdef01234567"
 const testGo = "go1.26.1"
 const testReleaseBase = "https://github.com/kigumi-org/kigumi/releases/download/" + testTag
 
+var testCommitSRI = mustCommitSRI(testCommit)
+
+func mustCommitSRI(hex string) string {
+	sri, err := CommitFromHex(hex)
+	if err != nil {
+		panic(err)
+	}
+	return sri
+}
+
+func mustSHA256SRI(hex string) string {
+	sri, err := sha256SRIFromHex(hex)
+	if err != nil {
+		panic(err)
+	}
+	return sri
+}
+
 func writeFile(t *testing.T, path, content string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -169,6 +187,14 @@ func TestGenerateAndVerify(t *testing.T) {
 	m := generate(t, dir, root, targetsFile)
 	if m.ABIRevision != 1 || m.CanonicalABIVersion != "0.3" {
 		t.Fatalf("manifest ABI = %d/%s", m.ABIRevision, m.CanonicalABIVersion)
+	}
+	if m.Commit != testCommitSRI {
+		t.Fatalf("manifest commit = %q, want %q", m.Commit, testCommitSRI)
+	}
+	for _, a := range m.Assets {
+		if !ValidSHA256(a.SHA256) {
+			t.Fatalf("manifest asset %s digest = %q", a.Name, a.SHA256)
+		}
 	}
 	if len(m.Targets) != 2 || m.Targets[0] != "darwin/arm64" {
 		t.Fatalf("manifest targets = %v", m.Targets)
@@ -610,7 +636,7 @@ func TestValidateSBOMRequiresDependencies(t *testing.T) {
 	if err := writeJSON(filepath.Join(dir, sbomName), doc); err != nil {
 		t.Fatal(err)
 	}
-	m := manifest{Release: testVersion, Commit: testCommit}
+	m := manifest{Release: testVersion, Commit: testCommitSRI}
 	if err := validateSBOM(filepath.Join(dir, sbomName), m); err == nil {
 		t.Fatal("want no-dependencies error")
 	}

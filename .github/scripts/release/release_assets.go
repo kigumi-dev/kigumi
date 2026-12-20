@@ -17,6 +17,10 @@ func releaseAssetNames(dir, version, commit, compat, commitTime, releaseBase str
 	if err != nil {
 		return nil, err
 	}
+	commit, err = canonicalCommitSRI(commit)
+	if err != nil {
+		return nil, err
+	}
 	file := filepath.Join(dir, toolchainManifestName)
 	if _, err := os.Stat(file); os.IsNotExist(err) {
 		return names, nil
@@ -64,6 +68,10 @@ func releaseAssetNames(dir, version, commit, compat, commitTime, releaseBase str
 		if err != nil {
 			return nil, err
 		}
+		digest, err := sha256SRIFromHex(sum)
+		if err != nil {
+			return nil, err
+		}
 		unpacked, err := toolchainBinarySize(archive, target.BinaryName())
 		if err != nil {
 			return nil, err
@@ -72,7 +80,7 @@ func releaseAssetNames(dir, version, commit, compat, commitTime, releaseBase str
 		if err != nil {
 			return nil, err
 		}
-		if asset.URL != expectedURL || asset.SHA256 != sum || asset.Size != size || asset.UnpackedSize != unpacked {
+		if asset.URL != expectedURL || asset.SHA256 != digest || asset.Size != size || asset.UnpackedSize != unpacked {
 			return nil, fmt.Errorf("toolchain manifest archive does not match %s", filepath.Base(archive))
 		}
 	}

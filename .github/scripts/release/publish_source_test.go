@@ -94,7 +94,7 @@ fi
 			if release == "" {
 				release = `{"tag_name":"index","draft":false,"assets":[{"name":"index.json","size":32}]}`
 			}
-			previous, next := `{"formatVersion":2,"builds":[]}`, `{"formatVersion":2,"builds":[{}]}`
+			previous, next := `{"formatVersion":3,"builds":[]}`, `{"formatVersion":3,"builds":[{"commit":"`+testCommitSRI+`"}]}`
 			if tc.same {
 				next = previous
 			}

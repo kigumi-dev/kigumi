@@ -98,7 +98,6 @@ type generateInputs struct {
 	Targets        []Target
 }
 
-var commitPattern = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
 var versionPattern = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z._+-]*$`)
 
 func generateManifest(in generateInputs) (manifest, error) {
@@ -115,8 +114,9 @@ func generateManifest(in generateInputs) (manifest, error) {
 	if !versionPattern.MatchString(in.Version) {
 		return manifest{}, fmt.Errorf("version %q is not a safe archive name", in.Version)
 	}
-	if !commitPattern.MatchString(in.Commit) {
-		return manifest{}, fmt.Errorf("commit %q is not a git object id", in.Commit)
+	commit, err := canonicalCommitSRI(in.Commit)
+	if err != nil {
+		return manifest{}, err
 	}
 	if strings.ContainsAny(in.GoVersion, " \t\n") {
 		return manifest{}, fmt.Errorf("go version %q contains whitespace", in.GoVersion)
@@ -125,7 +125,7 @@ func generateManifest(in generateInputs) (manifest, error) {
 	if err != nil {
 		return manifest{}, err
 	}
-	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
 	if err != nil {
 		return manifest{}, err
 	}
@@ -151,7 +151,7 @@ func generateManifest(in generateInputs) (manifest, error) {
 		Repository:          in.Repository,
 		Release:             in.Version,
 		Tag:                 in.Tag,
-		Commit:              in.Commit,
+		Commit:              commit,
 		GoVersion:           in.GoVersion,
 		ABIRevision:         vi.ABIRevision,
 		CanonicalABIVersion: vi.CanonicalABIVersion,
@@ -170,7 +170,11 @@ func generateManifest(in generateInputs) (manifest, error) {
 		if size == 0 {
 			return manifest{}, fmt.Errorf("%s: release asset %s is empty", in.Dir, e.Name())
 		}
-		m.Assets = append(m.Assets, manifestAsset{Name: e.Name(), SHA256: sum, Size: size})
+		digest, err := sha256SRIFromHex(sum)
+		if err != nil {
+			return manifest{}, err
+		}
+		m.Assets = append(m.Assets, manifestAsset{Name: e.Name(), SHA256: digest, Size: size})
 	}
 	sort.Slice(m.Assets, func(i, j int) bool { return m.Assets[i].Name < m.Assets[j].Name })
 	if err := validateSBOM(filepath.Join(in.Dir, sbomName), m); err != nil {
@@ -318,6 +322,10 @@ func verifyRelease(in verifyInputs) error {
 	if in.Version != vi.Release || in.Tag != vi.Tag {
 		return fmt.Errorf("requested %s/%s, version.go has %s/%s", in.Tag, in.Version, vi.Tag, vi.Release)
 	}
+	commit, err := canonicalCommitSRI(in.Commit)
+	if err != nil {
+		return err
+	}
 	data, err := os.ReadFile(filepath.Join(in.Dir, manifestName))
 	if err != nil {
 		return err
@@ -329,14 +337,14 @@ func verifyRelease(in verifyInputs) error {
 	if m.FormatVersion != 1 || m.Kind != "release-manifest" {
 		return fmt.Errorf("%s: unsupported format %d kind %q", manifestName, m.FormatVersion, m.Kind)
 	}
-	if m.Release != in.Version || m.Tag != in.Tag || m.Commit != in.Commit {
+	if m.Release != in.Version || m.Tag != in.Tag || m.Commit != commit {
 		return fmt.Errorf("%s: identity %s/%s/%s does not match %s/%s/%s",
-			manifestName, m.Release, m.Tag, m.Commit, in.Version, in.Tag, in.Commit)
+			manifestName, m.Release, m.Tag, m.Commit, in.Version, in.Tag, commit)
 	}
 	if m.Repository != in.Repository {
 		return fmt.Errorf("%s: repository %q, want %q", manifestName, m.Repository, in.Repository)
 	}
-	if !commitPattern.MatchString(m.Commit) || strings.TrimSpace(m.GoVersion) == "" {
+	if !ValidCommit(m.Commit) || strings.TrimSpace(m.GoVersion) == "" {
 		return fmt.Errorf("%s: incomplete build provenance", manifestName)
 	}
 	if in.GoVersion != "" && m.GoVersion != in.GoVersion {
@@ -352,7 +360,7 @@ func verifyRelease(in verifyInputs) error {
 	if m.SBOM != sbomName || m.Provenance != provName {
 		return fmt.Errorf("%s: sbom/provenance names %q/%q", manifestName, m.SBOM, m.Provenance)
 	}
-	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
 	if err != nil {
 		return err
 	}
@@ -396,10 +404,14 @@ func verifyRelease(in verifyInputs) error {
 		if err != nil {
 			return err
 		}
-		if sum != a.SHA256 || size != a.Size {
-			return fmt.Errorf("%s: manifest digest/size mismatch (disk %s/%d, manifest %s/%d)", a.Name, sum, size, a.SHA256, a.Size)
+		digest, err := sha256SRIFromHex(sum)
+		if err != nil {
+			return err
 		}
-		if sums[a.Name] != a.SHA256 {
+		if digest != a.SHA256 || size != a.Size {
+			return fmt.Errorf("%s: manifest digest/size mismatch (disk %s/%d, manifest %s/%d)", a.Name, digest, size, a.SHA256, a.Size)
+		}
+		if sums[a.Name] != sum {
 			return fmt.Errorf("%s: checksum file says %s, manifest says %s", a.Name, sums[a.Name], a.SHA256)
 		}
 	}
@@ -469,8 +481,12 @@ func validateSBOM(path string, m manifest) error {
 	if doc.SPDXVersion != "SPDX-2.3" || doc.SPDXID != "SPDXRef-DOCUMENT" {
 		return fmt.Errorf("%s: not an SPDX 2.3 document", sbomName)
 	}
-	if !strings.Contains(doc.CreationInfo.Comment, "commit="+m.Commit) {
-		return fmt.Errorf("%s: comment %q does not name commit %s", sbomName, doc.CreationInfo.Comment, m.Commit)
+	commit, err := CommitHex(m.Commit)
+	if err != nil {
+		return fmt.Errorf("%s: manifest commit: %w", sbomName, err)
+	}
+	if !strings.Contains(doc.CreationInfo.Comment, "commit="+commit) {
+		return fmt.Errorf("%s: comment %q does not name commit %s", sbomName, doc.CreationInfo.Comment, commit)
 	}
 	if !strings.Contains(doc.CreationInfo.Comment, "dirty=false") {
 		return fmt.Errorf("%s: document does not record a clean build", sbomName)
@@ -505,9 +521,13 @@ func validateProvenance(path string, m manifest) error {
 	if doc.Type != "https://in-toto.io/Statement/v1" || doc.PredicateType != "https://slsa.dev/provenance/v1" {
 		return fmt.Errorf("%s: unexpected statement types", provName)
 	}
+	commit, err := CommitHex(m.Commit)
+	if err != nil {
+		return fmt.Errorf("%s: manifest commit: %w", provName, err)
+	}
 	deps := doc.Predicate.BuildDefinition.ResolvedDependencies
-	if len(deps) != 1 || deps[0].Digest["gitCommit"] != m.Commit {
-		return fmt.Errorf("%s: resolved dependency does not name commit %s", provName, m.Commit)
+	if len(deps) != 1 || deps[0].Digest["gitCommit"] != commit {
+		return fmt.Errorf("%s: resolved dependency does not name commit %s", provName, commit)
 	}
 	params := doc.Predicate.BuildDefinition.ExternalParameters
 	if params.Tag != m.Tag {
@@ -539,7 +559,11 @@ func validateProvenance(path string, m manifest) error {
 		if !ok {
 			return fmt.Errorf("%s: subject %s is not a release asset", provName, s.Name)
 		}
-		if s.Digest["sha256"] != a.SHA256 {
+		digest, err := ParseSHA256(a.SHA256)
+		if err != nil {
+			return fmt.Errorf("%s: release asset %s: %w", provName, a.Name, err)
+		}
+		if s.Digest["sha256"] != hex.EncodeToString(digest) {
 			return fmt.Errorf("%s: subject %s digest differs from manifest", provName, s.Name)
 		}
 	}

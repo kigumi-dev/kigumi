@@ -26,8 +26,8 @@ func TestToolchainReleasePublisher(t *testing.T) {
 		{name: "tag moved", event: "workflow_dispatch", tagCommit: strings.Repeat("f", 40), fail: true},
 		{name: "missing manifest", event: "push", release: `{"tag_name":"v0.1.0","draft":false,"assets":[]}`, fail: true},
 		{name: "draft release", event: "push", release: `{"tag_name":"v0.1.0","draft":true,"assets":[{"name":"toolchain-manifest.json","size":128}]}`, fail: true},
-		{name: "manifest tag mismatch", event: "push", manifest: `{"tag":"v0.2.0","commit":"` + testCommit + `"}`, fail: true},
-		{name: "manifest commit mismatch", event: "push", manifest: `{"tag":"v0.1.0","commit":"` + strings.Repeat("f", 40) + `"}`, fail: true},
+		{name: "manifest tag mismatch", event: "push", manifest: `{"formatVersion":3,"tag":"v0.2.0","commit":"` + testCommitSRI + `"}`, fail: true},
+		{name: "manifest commit mismatch", event: "push", manifest: `{"formatVersion":3,"tag":"v0.1.0","commit":"` + mustCommitSRI(strings.Repeat("f", 40)) + `"}`, fail: true},
 		{name: "producer identity mismatch", event: "push", producerFails: true, fail: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -56,7 +56,7 @@ while [ "$#" -gt 0 ]; do
   if [ "$1" = --out ]; then out=$2; shift; fi
   shift
 done
-printf '%s\n' '{"formatVersion":2,"builds":[{}]}' > "$out"
+printf '%s\n' '{"formatVersion":3,"builds":[{"commit":"`+testCommitSRI+`"}]}' > "$out"
 `)
 			publisherTool(t, bin, "gh", `
 printf 'gh %s\n' "$*" >> "$FAKE_CALLS"
@@ -69,7 +69,7 @@ elif [ "$2" = download ]; then
     shift
   done
   if [ "$pattern" = index.json ]; then
-    printf '%s\n' '{"formatVersion":2,"builds":[]}' > "$out/$pattern"
+    printf '%s\n' '{"formatVersion":3,"builds":[]}' > "$out/$pattern"
   else
     printf '%s\n' "$FAKE_MANIFEST" > "$out/$pattern"
   fi
@@ -87,10 +87,10 @@ fi
 				release = `{"tag_name":"v0.1.0","draft":false,"assets":[{"name":"toolchain-manifest.json","size":128}]}`
 			}
 			if manifest == "" {
-				manifest = `{"tag":"v0.1.0","commit":"` + testCommit + `"}`
+				manifest = `{"formatVersion":3,"tag":"v0.1.0","commit":"` + testCommitSRI + `"}`
 			}
 			marker := filepath.Join(dir, "publication.json")
-			writeFile(t, marker, `{"formatVersion":1,"tag":"v0.1.0","commit":"`+testCommit+`"}`)
+			writeFile(t, marker, `{"formatVersion":1,"tag":"v0.1.0","commit":"`+testCommitSRI+`"}`)
 			producerFails := "no"
 			if tc.producerFails {
 				producerFails = "yes"

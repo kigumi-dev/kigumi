@@ -1,18 +1,13 @@
 package main
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/url"
 	"reflect"
-	"regexp"
 	"sort"
 	"strings"
 )
-
-var digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 type toolchainIndexEntry struct {
 	toolchainIdentity
@@ -50,8 +45,8 @@ func (entry toolchainIndexEntry) validate() error {
 	if err := checkHTTPSURL(entry.ManifestURL); err != nil {
 		return fmt.Errorf("manifestUrl: %w", err)
 	}
-	if !digestPattern.MatchString(entry.ManifestSHA256) || len(entry.Platforms) == 0 {
-		return fmt.Errorf("index entry requires a manifest SHA256 and platforms")
+	if !ValidSHA256(entry.ManifestSHA256) || len(entry.Platforms) == 0 {
+		return fmt.Errorf("index entry requires a manifest SHA256 SRI digest and platforms")
 	}
 	seen := map[string]bool{}
 	for _, platform := range entry.Platforms {
@@ -73,13 +68,8 @@ func checkHTTPSURL(value string) error {
 }
 
 func addToolchainBuild(index toolchainIndex, entry toolchainIndexEntry) (toolchainIndex, error) {
-	if index.FormatVersion != 1 && index.FormatVersion != 2 {
+	if index.FormatVersion != 3 {
 		return index, fmt.Errorf("unsupported index formatVersion %d", index.FormatVersion)
-	}
-	for _, build := range index.Builds {
-		if index.FormatVersion == 1 && build.Source != nil {
-			return index, fmt.Errorf("source entries require index formatVersion 2")
-		}
 	}
 	builds := append(append([]toolchainIndexEntry{}, index.Builds...), entry)
 	unique := map[string]toolchainIndexEntry{}
@@ -102,9 +92,6 @@ func addToolchainBuild(index toolchainIndex, entry toolchainIndexEntry) (toolcha
 	}
 	index.Builds = make([]toolchainIndexEntry, 0, len(unique))
 	for _, build := range unique {
-		if build.Source != nil {
-			index.FormatVersion = 2
-		}
 		index.Builds = append(index.Builds, build)
 	}
 	sort.Slice(index.Builds, func(i, j int) bool {
@@ -122,17 +109,16 @@ func manifestIndexEntry(data []byte, manifestURL string) (toolchainIndexEntry, e
 	if err := json.Unmarshal(data, &m); err != nil {
 		return toolchainIndexEntry{}, err
 	}
-	if m.FormatVersion != 2 || len(m.Targets) == 0 || len(m.Targets) != len(m.Assets) {
-		return toolchainIndexEntry{}, fmt.Errorf("expected manifest v2 with one binary archive per target")
+	if m.FormatVersion != 3 || len(m.Targets) == 0 || len(m.Targets) != len(m.Assets) {
+		return toolchainIndexEntry{}, fmt.Errorf("expected manifest v3 with one binary archive per target")
 	}
 	if err := m.toolchainIdentity.validate(); err != nil {
 		return toolchainIndexEntry{}, err
 	}
-	digest := sha256.Sum256(data)
-	entry := toolchainIndexEntry{toolchainIdentity: m.toolchainIdentity, Tag: m.Tag, ManifestURL: manifestURL, ManifestSHA256: hex.EncodeToString(digest[:])}
+	entry := toolchainIndexEntry{toolchainIdentity: m.toolchainIdentity, Tag: m.Tag, ManifestURL: manifestURL, ManifestSHA256: SHA256Digest(data)}
 	assets := map[string]toolchainAsset{}
 	for _, asset := range m.Assets {
-		if _, duplicate := assets[asset.Name]; duplicate || !digestPattern.MatchString(asset.SHA256) || asset.Size <= 0 || asset.Size > maxToolchainBytes || asset.UnpackedSize <= 0 || asset.UnpackedSize > maxToolchainBytes {
+		if _, duplicate := assets[asset.Name]; duplicate || !ValidSHA256(asset.SHA256) || asset.Size <= 0 || asset.Size > maxToolchainBytes || asset.UnpackedSize <= 0 || asset.UnpackedSize > maxToolchainBytes {
 			return entry, fmt.Errorf("invalid manifest asset %q", asset.Name)
 		}
 		if asset.URL != "" {
@@ -159,7 +145,7 @@ func manifestIndexEntry(data []byte, manifestURL string) (toolchainIndexEntry, e
 
 func runToolchainIndex(args []string) error {
 	fs := newFlagSet("toolchain-index")
-	manifest := fs.String("manifest", "", "manifest v2 path")
+	manifest := fs.String("manifest", "", "manifest v3 path")
 	manifestURL := fs.String("manifest-url", "", "future HTTPS location of this manifest")
 	previous := fs.String("previous", "", "optional previous index path")
 	sourceRoot := fs.String("source-root", "", "optional clean tagged checkout to verify manifest identity")
@@ -204,13 +190,18 @@ func runToolchainIndex(args []string) error {
 
 func readToolchainIndex(previous string) (toolchainIndex, error) {
 	if previous == "" {
-		return toolchainIndex{FormatVersion: 1}, nil
+		return toolchainIndex{FormatVersion: 3}, nil
 	}
 	data, err := readMetadata(previous)
 	if err != nil {
 		return toolchainIndex{}, err
 	}
 	var index toolchainIndex
-	err = json.Unmarshal(data, &index)
-	return index, err
+	if err := json.Unmarshal(data, &index); err != nil {
+		return toolchainIndex{}, err
+	}
+	if index.FormatVersion != 3 {
+		return toolchainIndex{}, fmt.Errorf("unsupported index formatVersion %d", index.FormatVersion)
+	}
+	return index, nil
 }

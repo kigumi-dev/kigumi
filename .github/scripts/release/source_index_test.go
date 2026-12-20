@@ -35,7 +35,11 @@ func TestSourceIndexCleanCommit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if entry.toolchainIdentity != (toolchainIdentity{commit, testIdentity.CommitTime, "0.1"}) || entry.Source.Repository != toolchainRepository {
+	commitSRI, err := CommitFromHex(commit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entry.toolchainIdentity != (toolchainIdentity{commitSRI, testIdentity.CommitTime, "0.1"}) || entry.Source.Repository != toolchainRepository {
 		t.Fatalf("identity from checkout: %+v", entry)
 	}
 	out := filepath.Join(t.TempDir(), "index.json")
@@ -51,8 +55,11 @@ func TestSourceIndexCleanCommit(t *testing.T) {
 	if err := json.Unmarshal(before, &index); err != nil {
 		t.Fatal(err)
 	}
-	if index.FormatVersion != 2 || len(index.Builds) != 1 || !reflect.DeepEqual(index.Builds[0], entry) {
+	if index.FormatVersion != 3 || len(index.Builds) != 1 || !reflect.DeepEqual(index.Builds[0], entry) {
 		t.Fatalf("source index: %s", before)
+	}
+	if index.Builds[0].Commit != commitSRI {
+		t.Fatalf("source commit = %q, want %q", index.Builds[0].Commit, commitSRI)
 	}
 	for _, key := range []string{"manifestUrl", "manifestSha256", "platforms", `"tag"`} {
 		if strings.Contains(string(before), key) {
@@ -131,7 +138,7 @@ func TestSourceRecipeMustBeTracked(t *testing.T) {
 
 func TestSourceIndexFailurePreservesOutput(t *testing.T) {
 	root := sourceFixture(t, testSourceRecipe)
-	for _, previous := range []string{`{"builds":[]}`, `{"formatVersion":3,"builds":[]}`, `invalid`} {
+	for _, previous := range []string{`{"builds":[]}`, `{"formatVersion":1,"builds":[]}`, `{"formatVersion":2,"builds":[]}`, `invalid`} {
 		dir := t.TempDir()
 		out := filepath.Join(dir, "index.json")
 		writeFile(t, out, previous)

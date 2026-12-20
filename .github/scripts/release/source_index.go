@@ -30,7 +30,11 @@ func sourceIdentity(root string) (toolchainIdentity, error) {
 	if status != "" {
 		return entry, fmt.Errorf("toolchain metadata requires a clean checkout")
 	}
-	commit, err := sourceGit(root, "rev-parse", "--verify", "HEAD^{commit}")
+	commitHex, err := sourceGit(root, "rev-parse", "--verify", "HEAD^{commit}")
+	if err != nil {
+		return entry, err
+	}
+	commit, err := canonicalCommitSRI(commitHex)
 	if err != nil {
 		return entry, err
 	}

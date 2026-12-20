@@ -162,6 +162,26 @@ runs:
         key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ inputs.zig-version }}
     - if: inputs.zig-version != ''
       shell: bash
-      run: kigumi zig install "${{ inputs.zig-version }}"
+      env:
+        ZIG_VERSION: ${{ inputs.zig-version }}
+      run: |
+        set -euo pipefail
+        tmp=$(mktemp -d)
+        trap 'rm -rf "$tmp"' EXIT
+        cat > "$tmp/mod.kg" <<EOF
+        Module { name: "setup-zig" }
+        Toolchain {
+            kigumi: Kigumi { version: ">=0.1" }
+            zig: Zig { version: "$ZIG_VERSION" }
+        }
+        EOF
+        printf 'fn main() {}\n' > "$tmp/main.kg"
+        cat > "$tmp/build.kg" <<'EOF'
+        import build from std/build
+        fn configure(b: build.Builder) -> Void! {
+            _ = b.executable("setup", ".", b.request().target())?
+        }
+        EOF
+        kigumi build --plan --out-dir "$tmp/out" "$tmp" >/dev/null
     - shell: bash
       run: kigumi --version
