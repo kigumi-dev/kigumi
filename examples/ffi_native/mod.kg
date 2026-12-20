@@ -1,14 +1,8 @@
-Module {
-    name: "ffi_native"
-}
+Module { name: "ffi_native" }
 
 Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-    zig: Zig {
-        version: "0.17.0"
-    }
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
 }
 
 // Import native/helper.h as the package `c/helper`: every struct becomes a

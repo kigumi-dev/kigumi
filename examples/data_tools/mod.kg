@@ -1,14 +1,8 @@
-Module {
-    name: "data_tools"
-}
+Module { name: "data_tools" }
 
 Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-    zig: Zig {
-        version: "0.17.0"
-    }
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
 }
 Require {
     name: "units"

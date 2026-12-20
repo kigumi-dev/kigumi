@@ -1,12 +1,6 @@
-Module {
-    name: "tour"
-}
+Module { name: "tour" }
 
 Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-    zig: Zig {
-        version: "0.17.0"
-    }
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
 }

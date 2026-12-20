@@ -1,9 +1,3 @@
-Module {
-    name: "units"
-}
+Module { name: "units" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }

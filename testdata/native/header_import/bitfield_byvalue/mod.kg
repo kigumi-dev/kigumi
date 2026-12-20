@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-bitfield-byvalue-sample"
-}
+Module { name: "cheader-bitfield-byvalue-sample" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "bitfield.h"

@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-keywords"
-}
+Module { name: "cheader-keywords" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "kw.h"

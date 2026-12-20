@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-macros"
-}
+Module { name: "cheader-macros" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "macros.h"

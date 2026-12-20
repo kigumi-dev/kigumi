@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-int128-sample"
-}
+Module { name: "cheader-int128-sample" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "wide.h"

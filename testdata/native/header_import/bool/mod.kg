@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-bool-sample"
-}
+Module { name: "cheader-bool-sample" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "flags.h"

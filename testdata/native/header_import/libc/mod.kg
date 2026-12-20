@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-libc-sample"
-}
+Module { name: "cheader-libc-sample" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "strlen.h"

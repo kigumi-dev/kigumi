@@ -1,12 +1,6 @@
-Module {
-    name: "cheader-sample"
-}
+Module { name: "cheader-sample" }
 
-Toolchain {
-    kigumi: Kigumi {
-        version: ">=0.1"
-    }
-}
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 
 Header {
     path: "sample.h"
