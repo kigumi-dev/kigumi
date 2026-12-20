@@ -13,10 +13,10 @@ import (
 // captures and checks the descriptor table returns to its baseline after each
 // batch: every stage's pipe reader must be closed once the capture ends.
 func TestShellCaptureDoesNotLeakFds(t *testing.T) {
-	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("counts /proc/self/fd")
 	}
+	quiesce()
 	src := "import shell from std/shell\n" +
 		"import coreutil from std/shell/coreutil\n" +
 		"import fs from std/fs\nimport {Path} from std/path\n" +
