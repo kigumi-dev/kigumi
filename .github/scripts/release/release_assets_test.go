@@ -3,6 +3,7 @@ package main
 import (
 	"archive/tar"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -13,7 +14,7 @@ func TestGenerateAndVerifyCompilerManagerManifest(t *testing.T) {
 		archiveFixture(t, filepath.Join(dir, "kigumi_"+testVersion+"_"+target.AssetSuffix()+".tar.gz"),
 			tar.Header{Name: target.BinaryName(), Mode: 0o755, Typeflag: tar.TypeReg, Size: 37})
 	}
-	m, err := makeToolchainManifestAt(dir, testIdentity, testTag, targets, "https://github.com/kigumi-dev/kigumi/releases/download/"+testTag)
+	m, err := makeToolchainManifestAt(dir, testIdentity, testTag, targets, testReleaseBase)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,11 +40,28 @@ func TestGenerateAndVerifyCompilerManagerManifest(t *testing.T) {
 	if err != nil || sums[toolchainManifestName] == "" {
 		t.Fatalf("manager manifest checksum: %v, %v", sums, err)
 	}
+	badTime := m
+	badTime.CommitTime = "2026-12-16T10:11:12Z"
+	if err := writeJSONAtomic(filepath.Join(dir, toolchainManifestName), badTime); err != nil {
+		t.Fatal(err)
+	}
+	if err := verify(t, dir, root, targetsFile); err == nil || !strings.Contains(err.Error(), "commit time") {
+		t.Fatalf("manager manifest with wrong commit time: %v", err)
+	}
+	badURL := m
+	badURL.Assets = append([]toolchainAsset(nil), m.Assets...)
+	badURL.Assets[0].URL = "https://example.com/wrong/"
+	if err := writeJSONAtomic(filepath.Join(dir, toolchainManifestName), badURL); err != nil {
+		t.Fatal(err)
+	}
+	if err := verify(t, dir, root, targetsFile); err == nil || !strings.Contains(err.Error(), "archive does not match") {
+		t.Fatalf("manager manifest with wrong asset URL: %v", err)
+	}
 	m.Assets[0].UnpackedSize++
 	if err := writeJSONAtomic(filepath.Join(dir, toolchainManifestName), m); err != nil {
 		t.Fatal(err)
 	}
-	if err := verify(t, dir, root, targetsFile); err == nil {
-		t.Fatal("accepted a manager manifest with the wrong unpacked size")
+	if err := verify(t, dir, root, targetsFile); err == nil || !strings.Contains(err.Error(), "archive does not match") {
+		t.Fatalf("manager manifest with wrong unpacked size: %v", err)
 	}
 }

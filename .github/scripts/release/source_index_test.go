@@ -90,15 +90,25 @@ func TestSourceIndexRejectsDirtyCheckout(t *testing.T) {
 
 func TestSourceRecipeRequired(t *testing.T) {
 	for name, recipe := range map[string]string{
-		"missing":         "",
-		"unknown version": `{"formatVersion":2,"tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
-		"missing version": `{"tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
-		"missing steps":   `{"formatVersion":1,"tools":["go"]}`,
-		"unlisted tool":   `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"make","args":[]}]}`,
-		"missing args":    `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go"}]}`,
-		"wrong args type": `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":"build"}]}`,
-		"duplicate tools": `{"formatVersion":1,"tools":["go","go"],"steps":[{"tool":"go","args":[]}]}`,
-		"oversized":       strings.Repeat(" ", maxSourceRecipeBytes) + testSourceRecipe,
+		"missing":          "",
+		"unknown version":  `{"formatVersion":2,"tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
+		"missing version":  `{"tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
+		"missing steps":    `{"formatVersion":1,"tools":["go"]}`,
+		"unlisted tool":    `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"make","args":[]}]}`,
+		"missing args":     `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go"}]}`,
+		"wrong args type":  `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":"build"}]}`,
+		"duplicate tools":  `{"formatVersion":1,"tools":["go","go"],"steps":[{"tool":"go","args":[]}]}`,
+		"case insensitive": `{"FormatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
+		"wrong case tools": `{"formatVersion":1,"Tools":["go"],"steps":[{"tool":"go","args":[]}]}`,
+		"null arg":         `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":["build",null]}]}`,
+		"null cwd":         `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[],"cwd":null}]}`,
+		"null env":         `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[],"env":null}]}`,
+		"null env value":   `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[],"env":{"X":null}}]}`,
+		"invalid tool":     `{"formatVersion":1,"tools":["../go"],"steps":[{"tool":"../go","args":[]}]}`,
+		"reserved env":     `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[],"env":{"GOOS":"linux"}}]}`,
+		"invalid env name": `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":[],"env":{"1X":"v"}}]}`,
+		"unknown variable": `{"formatVersion":1,"tools":["go"],"steps":[{"tool":"go","args":["${bogus}"]}]}`,
+		"oversized":        strings.Repeat(" ", maxSourceRecipeBytes) + testSourceRecipe,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := sourceIndexEntry(sourceFixture(t, recipe)); err == nil {

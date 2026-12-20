@@ -66,22 +66,64 @@ status=$(curl --silent --show-error --retry 3 --retry-delay 2 \
   "https://api.github.com/repos/$repository/releases/tags/index")
 
 previous=()
+recover_draft=false
 case "$status" in
-  200)
-    jq -e '.tag_name == "index" and .draft == false and .immutable != true and
-      ([.assets[] | select(.name == "index.json")] |
-        length == 1 and .[0].size > 0 and .[0].size <= 1048576)' \
-      "$work_dir/release.json" >/dev/null || {
-        echo "existing index release is immutable or has no usable index.json; refusing to discard its history" >&2
+  404)
+    # The tag endpoint does not expose drafts. Scan releases so an
+    # interrupted bootstrap draft can be recovered instead of blocking on a
+    # duplicate "index" tag.
+    page=1
+    while :; do
+      list_status=$(curl --silent --show-error --retry 3 --retry-delay 2 \
+        --connect-timeout 20 --max-time 60 \
+        --header "Accept: application/vnd.github+json" \
+        --header "Authorization: Bearer $GH_TOKEN" \
+        --header "X-GitHub-Api-Version: 2022-11-28" \
+        --output "$work_dir/release-list.json" --write-out '%{http_code}' \
+        "https://api.github.com/repos/$repository/releases?per_page=100&page=$page")
+      if [ "$list_status" != 200 ]; then
+        echo "index release lookup failed with HTTP $status (list HTTP $list_status)" >&2
         exit 1
-      }
+      fi
+      matches=$(jq '[.[] | select(.tag_name == "index")] | length' "$work_dir/release-list.json")
+      if [ "$matches" -gt 1 ]; then
+        echo "multiple index releases found; refusing to guess which one to update" >&2
+        exit 1
+      fi
+      if [ "$matches" = 1 ]; then
+        jq '.[] | select(.tag_name == "index")' "$work_dir/release-list.json" > "$work_dir/release.json"
+        status=200
+        break
+      fi
+      if [ "$(jq 'length' "$work_dir/release-list.json")" -lt 100 ]; then
+        break
+      fi
+      page=$((page + 1))
+    done
+    ;;
+  200) ;;
+  *) echo "index release lookup failed with HTTP $status" >&2; exit 1 ;;
+esac
+
+if [ "$status" = 200 ]; then
+  jq -e '.tag_name == "index" and .immutable != true and
+    (.draft == true or
+     ([.assets[] | select(.name == "index.json")] |
+       length == 1 and .[0].size > 0 and .[0].size <= 1048576))' \
+    "$work_dir/release.json" >/dev/null || {
+      echo "existing index release is immutable or has no usable index.json; refusing to discard its history" >&2
+      exit 1
+    }
+  if [ "$(jq -r '.draft' "$work_dir/release.json")" = true ]; then
+    # A draft is an unpublished interrupted bootstrap (or a previous
+    # upload/publish failure); replace its candidate asset and publish it.
+    recover_draft=true
+  else
     mkdir "$work_dir/previous"
     gh release download index --repo "$repository" --pattern index.json --dir "$work_dir/previous"
     previous=(--previous "$work_dir/previous/index.json")
-    ;;
-  404) ;;
-  *) echo "index release lookup failed with HTTP $status" >&2; exit 1 ;;
-esac
+  fi
+fi
 
 cd "$publisher_root"
 GOWORK=off go run . "${producer[@]}" \
@@ -89,8 +131,12 @@ GOWORK=off go run . "${producer[@]}" \
 
 if [ "$status" = 404 ]; then
   gh release create index "$work_dir/index.json" --repo "$repository" \
-    --target "$SOURCE_SHA" --title "Kigumi toolchain index" --latest=false \
+    --target "$SOURCE_SHA" --title "Kigumi toolchain index" --latest=false --draft \
     --notes "Toolchain build metadata. This release keeps one updated index.json asset."
+  gh release edit index --repo "$repository" --draft=false --latest=false
+elif [ "$recover_draft" = true ]; then
+  gh release upload index "$work_dir/index.json" --repo "$repository" --clobber
+  gh release edit index --repo "$repository" --draft=false --latest=false
 elif ! cmp -s "$work_dir/previous/index.json" "$work_dir/index.json"; then
   gh release upload index "$work_dir/index.json" --repo "$repository" --clobber
 fi

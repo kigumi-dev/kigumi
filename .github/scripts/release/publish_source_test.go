@@ -29,15 +29,18 @@ func TestSourceIndexPublisher(t *testing.T) {
 		name          string
 		status        string
 		release       string
+		releaseList   string
 		same          bool
 		downloadFails bool
 		producerFails bool
 		want          string
+		wantEdit      bool
 		fail          bool
 	}{
-		{name: "first release", status: "404", want: "release create index"},
+		{name: "first release", status: "404", want: "release create index", wantEdit: true},
 		{name: "existing release", status: "200", want: "release upload index"},
 		{name: "unchanged", status: "200", same: true},
+		{name: "recover draft", status: "404", releaseList: `[{"tag_name":"index","draft":true}]`, want: "release upload index", wantEdit: true},
 		{name: "auth failure", status: "403", fail: true},
 		{name: "server failure", status: "500", fail: true},
 		{name: "missing index", status: "200", release: `{"tag_name":"index","draft":false,"assets":[]}`, fail: true},
@@ -51,12 +54,21 @@ func TestSourceIndexPublisher(t *testing.T) {
 			calls := filepath.Join(dir, "calls")
 			publisherTool(t, bin, "git", `printf '%s\n' "$SOURCE_SHA"`)
 			publisherTool(t, bin, "curl", `
+args="$*"
 while [ "$#" -gt 0 ]; do
   if [ "$1" = --output ]; then out=$2; shift; fi
   shift
 done
-printf '%s' "$FAKE_RELEASE" > "$out"
-printf '%s' "$FAKE_STATUS"
+case "$args" in
+  *"/releases?"*)
+    printf '%s' "${FAKE_RELEASE_LIST:-[]}" > "$out"
+    printf 200
+    ;;
+  *)
+    printf '%s' "$FAKE_RELEASE" > "$out"
+    printf '%s' "$FAKE_STATUS"
+    ;;
+esac
 `)
 			publisherTool(t, bin, "go", `
 printf 'producer\n' >> "$FAKE_CALLS"
@@ -96,7 +108,8 @@ fi
 			cmd.Env = append(os.Environ(),
 				"PATH="+bin+string(os.PathListSeparator)+os.Getenv("PATH"),
 				"SOURCE_SHA="+testCommit, "RUNNER_TEMP="+dir, "GH_TOKEN=test-token",
-				"FAKE_STATUS="+tc.status, "FAKE_RELEASE="+release, "FAKE_CALLS="+calls,
+				"FAKE_STATUS="+tc.status, "FAKE_RELEASE="+release, "FAKE_RELEASE_LIST="+tc.releaseList,
+				"FAKE_CALLS="+calls,
 				"FAKE_NEXT="+next, "FAKE_PREVIOUS="+previous,
 				"FAKE_DOWNLOAD_FAILS="+yes(tc.downloadFails), "FAKE_PRODUCER_FAILS="+yes(tc.producerFails))
 			output, err := cmd.CombinedOutput()
@@ -122,8 +135,12 @@ fi
 			if len(published) == 1 && (!strings.Contains(published[0], "--repo kigumi-dev/kigumi") || strings.Contains(published[0], "--prerelease")) {
 				t.Fatalf("publication target: %v", published)
 			}
-			if tc.status == "404" && tc.want != "" && (!strings.Contains(published[0], "--latest=false") || !strings.Contains(published[0], "--target "+testCommit)) {
+			if strings.HasPrefix(tc.want, "release create") && (!strings.Contains(published[0], "--latest=false") || !strings.Contains(published[0], "--target "+testCommit)) {
 				t.Fatalf("index release identity: %v", published)
+			}
+			edited := strings.Contains(string(data), "release edit index --repo kigumi-dev/kigumi --draft=false --latest=false")
+			if edited != tc.wantEdit {
+				t.Fatalf("draft publication edit = %v, want %v: %s", edited, tc.wantEdit, data)
 			}
 		})
 	}

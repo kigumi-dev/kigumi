@@ -55,6 +55,8 @@ func runGenerate(args []string) error {
 	goVersion := fs.String("go-version", "", "Go version used to build the binaries")
 	targetsFile := fs.String("targets-file", "targets.txt", "target list file")
 	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	commitTime := fs.String("commit-time", "", "source committer timestamp, UTC RFC3339 (required with toolchain-manifest.json)")
+	releaseBase := fs.String("release-base-url", "", "HTTPS release download directory (required with toolchain-manifest.json)")
 	if err := parse(fs, args); err != nil {
 		return err
 	}
@@ -66,14 +68,16 @@ func runGenerate(args []string) error {
 		return err
 	}
 	m, err := generateManifest(generateInputs{
-		Dir:        *dir,
-		Root:       *root,
-		Version:    *version,
-		Tag:        *tag,
-		Commit:     *commit,
-		GoVersion:  *goVersion,
-		Repository: *repository,
-		Targets:    targets,
+		Dir:            *dir,
+		Root:           *root,
+		Version:        *version,
+		Tag:            *tag,
+		Commit:         *commit,
+		CommitTime:     *commitTime,
+		ReleaseBaseURL: *releaseBase,
+		GoVersion:      *goVersion,
+		Repository:     *repository,
+		Targets:        targets,
 	})
 	if err != nil {
 		return err
@@ -82,14 +86,16 @@ func runGenerate(args []string) error {
 }
 
 type generateInputs struct {
-	Dir        string
-	Root       string
-	Version    string
-	Tag        string
-	Commit     string
-	GoVersion  string
-	Repository string
-	Targets    []Target
+	Dir            string
+	Root           string
+	Version        string
+	Tag            string
+	Commit         string
+	CommitTime     string
+	ReleaseBaseURL string
+	GoVersion      string
+	Repository     string
+	Targets        []Target
 }
 
 var commitPattern = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
@@ -119,7 +125,7 @@ func generateManifest(in generateInputs) (manifest, error) {
 	if err != nil {
 		return manifest{}, err
 	}
-	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
 	if err != nil {
 		return manifest{}, err
 	}
@@ -262,6 +268,8 @@ func runVerify(args []string) error {
 	goVersion := fs.String("go-version", "", "expected Go version (optional)")
 	targetsFile := fs.String("targets-file", "targets.txt", "target list file")
 	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	commitTime := fs.String("commit-time", "", "source committer timestamp, UTC RFC3339 (required with toolchain-manifest.json)")
+	releaseBase := fs.String("release-base-url", "", "HTTPS release download directory (required with toolchain-manifest.json)")
 	if err := parse(fs, args); err != nil {
 		return err
 	}
@@ -273,26 +281,30 @@ func runVerify(args []string) error {
 		return err
 	}
 	return verifyRelease(verifyInputs{
-		Dir:        *dir,
-		Root:       *root,
-		Version:    *version,
-		Tag:        *tag,
-		Commit:     *commit,
-		GoVersion:  *goVersion,
-		Repository: *repository,
-		Targets:    targets,
+		Dir:            *dir,
+		Root:           *root,
+		Version:        *version,
+		Tag:            *tag,
+		Commit:         *commit,
+		CommitTime:     *commitTime,
+		ReleaseBaseURL: *releaseBase,
+		GoVersion:      *goVersion,
+		Repository:     *repository,
+		Targets:        targets,
 	})
 }
 
 type verifyInputs struct {
-	Dir        string
-	Root       string
-	Version    string
-	Tag        string
-	Commit     string
-	GoVersion  string
-	Repository string
-	Targets    []Target
+	Dir            string
+	Root           string
+	Version        string
+	Tag            string
+	Commit         string
+	CommitTime     string
+	ReleaseBaseURL string
+	GoVersion      string
+	Repository     string
+	Targets        []Target
 }
 
 func verifyRelease(in verifyInputs) error {
@@ -340,7 +352,7 @@ func verifyRelease(in verifyInputs) error {
 	if m.SBOM != sbomName || m.Provenance != provName {
 		return fmt.Errorf("%s: sbom/provenance names %q/%q", manifestName, m.SBOM, m.Provenance)
 	}
-	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.Targets)
+	expected, err := releaseAssetNames(in.Dir, in.Version, in.Commit, vi.Toolchain, in.CommitTime, in.ReleaseBaseURL, in.Targets)
 	if err != nil {
 		return err
 	}
@@ -390,6 +402,13 @@ func verifyRelease(in verifyInputs) error {
 		if sums[a.Name] != a.SHA256 {
 			return fmt.Errorf("%s: checksum file says %s, manifest says %s", a.Name, sums[a.Name], a.SHA256)
 		}
+	}
+	manifestSum, manifestSize, err := hashFile(filepath.Join(in.Dir, manifestName))
+	if err != nil {
+		return err
+	}
+	if manifestSize == 0 || sums[manifestName] != manifestSum {
+		return fmt.Errorf("%s: checksum %s does not match %s", checksumsName, sums[manifestName], manifestName)
 	}
 	if err := validateSBOM(filepath.Join(in.Dir, sbomName), m); err != nil {
 		return err
@@ -490,8 +509,18 @@ func validateProvenance(path string, m manifest) error {
 	if len(deps) != 1 || deps[0].Digest["gitCommit"] != m.Commit {
 		return fmt.Errorf("%s: resolved dependency does not name commit %s", provName, m.Commit)
 	}
-	if doc.Predicate.BuildDefinition.ExternalParameters.Tag != m.Tag {
-		return fmt.Errorf("%s: tag %q, want %q", provName, doc.Predicate.BuildDefinition.ExternalParameters.Tag, m.Tag)
+	params := doc.Predicate.BuildDefinition.ExternalParameters
+	if params.Tag != m.Tag {
+		return fmt.Errorf("%s: tag %q, want %q", provName, params.Tag, m.Tag)
+	}
+	if params.Version != m.Release {
+		return fmt.Errorf("%s: version %q, want %q", provName, params.Version, m.Release)
+	}
+	if strings.Join(params.Targets, ",") != strings.Join(m.Targets, ",") {
+		return fmt.Errorf("%s: targets %v, want %v", provName, params.Targets, m.Targets)
+	}
+	if params.Checksums != checksumsName {
+		return fmt.Errorf("%s: checksums %q, want %q", provName, params.Checksums, checksumsName)
 	}
 	if len(doc.Subject) == 0 {
 		return fmt.Errorf("%s: no subjects", provName)
@@ -500,13 +529,26 @@ func validateProvenance(path string, m manifest) error {
 	for _, a := range m.Assets {
 		byName[a.Name] = a
 	}
+	seen := map[string]bool{}
 	for _, s := range doc.Subject {
+		if seen[s.Name] {
+			return fmt.Errorf("%s: duplicate subject %s", provName, s.Name)
+		}
+		seen[s.Name] = true
 		a, ok := byName[s.Name]
 		if !ok {
 			return fmt.Errorf("%s: subject %s is not a release asset", provName, s.Name)
 		}
 		if s.Digest["sha256"] != a.SHA256 {
 			return fmt.Errorf("%s: subject %s digest differs from manifest", provName, s.Name)
+		}
+	}
+	for _, a := range m.Assets {
+		if a.Name == provName {
+			continue
+		}
+		if !seen[a.Name] {
+			return fmt.Errorf("%s: release asset %s is missing from provenance subjects", provName, a.Name)
 		}
 	}
 	return nil

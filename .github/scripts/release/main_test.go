@@ -21,6 +21,7 @@ const testVersion = "0.1.0"
 const testTag = "v0.1.0"
 const testCommit = "0123456789abcdef0123456789abcdef01234567"
 const testGo = "go1.26.1"
+const testReleaseBase = "https://github.com/kigumi-org/kigumi/releases/download/" + testTag
 
 func writeFile(t *testing.T, path, content string) {
 	t.Helper()
@@ -122,14 +123,16 @@ func generate(t *testing.T, dir, root, targetsFile string) manifest {
 		t.Fatal(err)
 	}
 	m, err := generateManifest(generateInputs{
-		Dir:        dir,
-		Root:       root,
-		Version:    testVersion,
-		Tag:        testTag,
-		Commit:     testCommit,
-		GoVersion:  testGo,
-		Repository: "kigumi-org/kigumi",
-		Targets:    targets,
+		Dir:            dir,
+		Root:           root,
+		Version:        testVersion,
+		Tag:            testTag,
+		Commit:         testCommit,
+		CommitTime:     testIdentity.CommitTime,
+		ReleaseBaseURL: testReleaseBase,
+		GoVersion:      testGo,
+		Repository:     "kigumi-org/kigumi",
+		Targets:        targets,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -147,14 +150,16 @@ func verify(t *testing.T, dir, root, targetsFile string) error {
 		t.Fatal(err)
 	}
 	return verifyRelease(verifyInputs{
-		Dir:        dir,
-		Root:       root,
-		Version:    testVersion,
-		Tag:        testTag,
-		Commit:     testCommit,
-		GoVersion:  testGo,
-		Repository: "kigumi-org/kigumi",
-		Targets:    targets,
+		Dir:            dir,
+		Root:           root,
+		Version:        testVersion,
+		Tag:            testTag,
+		Commit:         testCommit,
+		CommitTime:     testIdentity.CommitTime,
+		ReleaseBaseURL: testReleaseBase,
+		GoVersion:      testGo,
+		Repository:     "kigumi-org/kigumi",
+		Targets:        targets,
 	})
 }
 
@@ -170,6 +175,48 @@ func TestGenerateAndVerify(t *testing.T) {
 	}
 	if err := verify(t, dir, root, targetsFile); err != nil {
 		t.Fatalf("verify: %v", err)
+	}
+}
+
+func TestVerifyRejectsStaleManifestChecksum(t *testing.T) {
+	dir, _, targetsFile := fixtureDir(t)
+	root := versionRoot(t)
+	generate(t, dir, root, targetsFile)
+	if err := verify(t, dir, root, targetsFile); err != nil {
+		t.Fatal(err)
+	}
+	manifestPath := filepath.Join(dir, manifestName)
+	data, err := os.ReadFile(manifestPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(manifestPath, append(data, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := verify(t, dir, root, targetsFile); err == nil || !strings.Contains(err.Error(), "checksum") {
+		t.Fatalf("stale manifest checksum: %v", err)
+	}
+}
+
+func TestVerifyRejectsIncompleteProvenance(t *testing.T) {
+	dir, _, targetsFile := fixtureDir(t)
+	root := versionRoot(t)
+	m := generate(t, dir, root, targetsFile)
+	path := filepath.Join(dir, provName)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc provenanceDocument
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatal(err)
+	}
+	doc.Subject = doc.Subject[1:]
+	if err := writeJSON(path, doc); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateProvenance(path, m); err == nil || !strings.Contains(err.Error(), "missing from provenance") {
+		t.Fatalf("incomplete provenance: %v", err)
 	}
 }
 

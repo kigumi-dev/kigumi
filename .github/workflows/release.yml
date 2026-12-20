@@ -305,16 +305,20 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
           TAG: ${{ needs.validate.outputs.tag }}
           COMMIT: ${{ needs.validate.outputs.commit }}
+          EPOCH: ${{ needs.validate.outputs.epoch }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           go_version=$(go env GOVERSION)
+          stamp=$(date -u -d "@$EPOCH" +%Y-%m-%dT%H:%M:%SZ)
           ( cd .github/scripts/release && go run . generate \
               --dir ../../../dist \
               --root ../../.. \
               --version "$VERSION" \
               --tag "$TAG" \
               --commit "$COMMIT" \
+              --commit-time "$stamp" \
+              --release-base-url "https://github.com/$REPOSITORY/releases/download/$TAG" \
               --go-version "$go_version" \
               --repository "$REPOSITORY" \
               --targets-file targets.txt )
@@ -324,15 +328,19 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
           TAG: ${{ needs.validate.outputs.tag }}
           COMMIT: ${{ needs.validate.outputs.commit }}
+          EPOCH: ${{ needs.validate.outputs.epoch }}
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          stamp=$(date -u -d "@$EPOCH" +%Y-%m-%dT%H:%M:%SZ)
           ( cd .github/scripts/release && go run . verify \
               --dir ../../../dist \
               --root ../../.. \
               --version "$VERSION" \
               --tag "$TAG" \
               --commit "$COMMIT" \
+              --commit-time "$stamp" \
+              --release-base-url "https://github.com/$REPOSITORY/releases/download/$TAG" \
               --repository "$REPOSITORY" \
               --targets-file targets.txt )
 
