@@ -25,7 +25,7 @@ func TestRuntimeCUnitContracts(t *testing.T) {
 	exe := filepath.Join(dir, "rt_core_test")
 	build := func(exe string, extra ...string) {
 		args := append(append([]string{}, cc[1:]...), "-I"+rt, "-g", "-O1",
-			"-DKIGUMI_TASK_CATCH", "-DKIGUMI_FIXED_ARRAY", "-DKIGUMI_UNWIND", "-DKIGUMI_LEAK_CHECK", "-DKIGUMI_FAULT_INJECT")
+			"-DKIGUMI_TASK_CATCH", "-DKIGUMI_FIXED_ARRAY", "-DKIGUMI_UNWIND", "-DKIGUMI_LEAK_CHECK", "-DKIGUMI_FAULT_INJECT", "-DKIGUMI_CAP_TASK_BLOCKING_POOL")
 		args = append(args, extra...)
 		args = append(args, strings.Fields(os.Getenv("KIGUMI_CFLAGS"))...)
 		args = append(args, filepath.Join(rt, "tests", "rt_core_test.c"), filepath.Join(rt, "rt_sys_weak.c"), rtFloat, "-lm", "-o", exe)

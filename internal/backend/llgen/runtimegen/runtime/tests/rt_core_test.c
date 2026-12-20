@@ -247,6 +247,107 @@ static void test_fixed_inflate_failure(int64_t n) {
 #endif
 }
 
+static val g_test_block, g_test_index, g_test_value;
+
+static void block_get_test(val unused) {
+    (void)unused;
+    val args[2] = {g_test_block, g_test_index};
+    rt_release(rt_std_id(OP_BLOCK_GET, 2, args));
+}
+
+static void block_set_test(val unused) {
+    (void)unused;
+    val args[3] = {g_test_block, g_test_index, g_test_value};
+    rt_release(rt_std_id(OP_BLOCK_SET, 3, args));
+}
+
+// A 64-bit Block index must be bounds-checked before narrowing to size_t, even on 32-bit targets.
+static void test_block_bounds(void) {
+    int64_t live = g_general.live;
+    g_test_block = block_try_new(4);
+    CHECK(g_test_block != NULL && ((rt_block*)g_test_block->u.op.data)->len == 4);
+    g_test_index = rt_int(1LL << 32, 64 | 256);
+    g_test_value = rt_int(7, 64);
+    CHECK(contained(block_get_test, NULL) == 0);
+    CHECK(contained(block_set_test, NULL) == 0);
+    val idx = rt_int(3, 64 | 256);
+    val args[2] = {g_test_block, idx};
+    val got = rt_std_id(OP_BLOCK_GET, 2, args);
+    CHECK(got->u.i == 0);
+    rt_release(got);
+    rt_release(idx);
+    rt_release(g_test_value);
+    rt_release(g_test_index);
+    rt_release(g_test_block);
+    g_test_block = g_test_index = g_test_value = NULL;
+    CHECK_LIVE(live);
+}
+
+static rt_type range_probe_type = {.name = "RangeProbe", .kind = 1};
+
+// Incrementing an unsigned range past INT64_MAX wraps in 64-bit two's complement rather than signed-overflowing.
+static void test_iter_unsigned_range_wrap(void) {
+    int64_t live = g_general.live;
+    val fields[3] = {rt_int(INT64_MAX, 64 | 256), rt_int(INT64_MAX, 64 | 256), rt_int(1, 64 | 256)};
+    val it = rt_record(&range_probe_type, 3, fields);
+    val v = rt_iter_at(it, 1, 0);
+    CHECK(v->u.i == INT64_MIN);
+    rt_release(v);
+    CHECK(rt_iter_at_int(it, 1) == INT64_MIN);
+    rt_release(it);
+    CHECK_LIVE(live);
+}
+
+static val generate_panic_at_1024(val env, val args) {
+    (void)env;
+    int64_t i = rt_deref(args->u.arr.items[0])->u.i;
+    if (i >= 1024) rt_panic("generate stop");
+    return rt_int(i, 64);
+}
+
+static val g_generate_closure, g_generate_count;
+
+static void run_fixed_generate(val unused) {
+    (void)unused;
+    val args[2] = {g_generate_closure, g_generate_count};
+    rt_release(rt_std_id(OP_FIXED_GENERATE, 2, args));
+}
+
+// A panic from the generate callback must release the fresh index argument at or above the interned threshold.
+static void test_fixed_generate_panic_release(void) {
+    int64_t live = g_general.live;
+    g_generate_closure = rt_closure(generate_panic_at_1024, 0, NULL);
+    rt_closure_lent(g_generate_closure, (int)(1u << 31));
+    g_generate_count = rt_int(2000, 64);
+    CHECK(contained(run_fixed_generate, NULL) == 0);
+    rt_release(g_generate_closure);
+    rt_release(g_generate_count);
+    g_generate_closure = g_generate_count = NULL;
+    CHECK_LIVE(live);
+}
+
+#if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
+// A capacity above INT_MAX stays 64-bit instead of truncating through int and refusing every admission.
+static void test_blocking_pool_capacity64(void) {
+    int64_t live = g_general.live;
+    val cap = rt_int((int64_t)1 << 32, 64 | 256);
+    val poolv = cap_blocking_pool_new(cap);
+    rt_release(cap);
+    blocking_pool* p = poolv->u.op.data;
+    CHECK(p->capacity == ((int64_t)1 << 32));
+    KG_ASTORE(p->in_flight, (int64_t)1 << 31);
+    CHECK(blocking_reserve(p));
+    CHECK(KG_ALOAD(p->in_flight) == ((int64_t)1 << 31) + 1);
+    val zeroCap = rt_int(0, 64 | 256);
+    val zero = cap_blocking_pool_new(zeroCap);
+    rt_release(zeroCap);
+    CHECK(!blocking_reserve(zero->u.op.data));
+    rt_release(zero);
+    rt_release(poolv);
+    CHECK_LIVE(live);
+}
+#endif
+
 int main(int argc, char** argv) {
     if (argc > 1 && strcmp(argv[1], "allocfail") == 0) {
         test_alloc_failure();
@@ -264,6 +365,12 @@ int main(int argc, char** argv) {
         test_fixed_raw_and_inflate();
         test_fixed_empty_raw();
         test_fixed_partial_release();
+        test_block_bounds();
+        test_iter_unsigned_range_wrap();
+        test_fixed_generate_panic_release();
+#if !defined(KIGUMI_FREESTANDING) && defined(KIGUMI_CAP_TASK_BLOCKING_POOL)
+        test_blocking_pool_capacity64();
+#endif
     }
     if (failures) {
         fprintf(stderr, "%d failure(s)\n", failures);

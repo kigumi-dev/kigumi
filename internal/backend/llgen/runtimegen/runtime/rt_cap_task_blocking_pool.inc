@@ -1,8 +1,8 @@
 // blocking_pool is a BlockingPool: a root-owned, bounded count of BlockingFuture results admitted but not taken.
 // in_flight is atomic: a future may be taken or dropped on any lane.
 typedef struct blocking_pool {
-    int capacity;
-    KG_AINT in_flight;
+    int64_t capacity;
+    KG_I64 in_flight;
 } blocking_pool;
 #if defined(KIGUMI_THREADS) && defined(KIGUMI_CAP_TASK_EXECUTOR)
 #define KG_BLOCKING_THREADS 1
@@ -32,7 +32,7 @@ typedef struct blocking_future {
 } blocking_future;
 static int blocking_reserve(blocking_pool* p) {
 #ifdef KIGUMI_THREADS
-    int cur = KG_ALOAD(p->in_flight);
+    int64_t cur = KG_ALOAD(p->in_flight);
     while (cur < p->capacity) {
         if (atomic_compare_exchange_weak_explicit(&p->in_flight, &cur, cur + 1,
                 memory_order_acq_rel, memory_order_acquire)) return 1;
@@ -200,7 +200,7 @@ static void blocking_future_free(blocking_future* f) {
 static val cap_blocking_pool_new(val a0) {
     blocking_pool* p = calloc(1, sizeof *p);
     if (!p) rt_panic("out of memory");
-    p->capacity = (int)a0->u.i;
+    p->capacity = a0->u.i;
     return rt_opaque("BlockingPool", p);
 }
 // Under a thread-pool executor the closure runs on a thread of its own; under a single-thread executor, or with none, it runs here on the caller.

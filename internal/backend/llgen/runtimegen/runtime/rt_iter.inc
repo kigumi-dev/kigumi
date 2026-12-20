@@ -83,7 +83,7 @@ val rt_iter_at(val it, int64_t i, int mode) {
 #ifdef KIGUMI_INT128
     if (W_IS(lo->nk)) return w_box(w_add(w_of(lo), w_new((uint64_t)i, 0)), lo->nk);
 #endif
-    return rt_int(lo->u.i + i, lo->nk);
+    return rt_int((int64_t)((uint64_t)lo->u.i + (uint64_t)i), lo->nk);
 }
 // An integer element read straight into a register takes no box of its own.
 int64_t rt_iter_at_int(val it, int64_t i) {
@@ -91,7 +91,7 @@ int64_t rt_iter_at_int(val it, int64_t i) {
     ASSERT_NOT_FIXED(it, "rt_iter_at_int");
     if (it->kind == K_ARRAY) return rt_deref(it->u.arr.items[i])->u.i;
     if (it->kind == K_BYTES) return (unsigned char)it->u.s.data[i];
-    return it->u.rec.fields[0]->u.i + i;
+    return (int64_t)((uint64_t)it->u.rec.fields[0]->u.i + (uint64_t)i);
 }
 // The element reads of a value the compiler knows is a FixedArray; the Array ones above stay free of its raw form.
 #ifdef KIGUMI_FIXED_ARRAY

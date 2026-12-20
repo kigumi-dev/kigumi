@@ -61,6 +61,7 @@ val rt_callv(val f, int n, val* args) {
         int64_t total = envlen + n;
         val stackbuf[STACK_ARGS];
         val* all = total <= STACK_ARGS ? stackbuf : gen_alloc(&g_general, total * sizeof(val));
+        if (!all) rt_panic("out of memory");
         int m = 0;
         for (int64_t i = 0; i < envlen; i++) all[m++] = f->u.clo.env->u.arr.items[i];
         for (int i = 0; i < n; i++) all[m++] = args[i];

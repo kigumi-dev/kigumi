@@ -433,7 +433,9 @@ val rt_std_id(int op, int n, val* a) {
         UNWIND_PUSH(u, unwind_release_out, NULL, out, 0);
         for (int64_t i = 0; i < a1->u.i; i++) {
             val arg[1] = {rt_int(i, 64)};
+            UNWIND_PUSH(ui, unwind_release_out, NULL, arg[0], 0);
             val item = rt_callv_lent(a0, 1, arg);
+            UNWIND_POP(ui);
             rt_release(arg[0]);
             out->u.fix.items[out->u.fix.len++] = item;
         }
@@ -909,15 +911,15 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_BLOCK_GET)
     case OP_BLOCK_GET: {
         rt_block* b = (rt_block*)a0->u.op.data;
-        if (a1->u.i < 0 || (size_t)a1->u.i >= b->len) rt_panic_index(a1->u.i, (int64_t)b->len, "Block.get");
-        return rt_int((int64_t)b->data[a1->u.i], 8);
+        if (a1->u.i < 0 || (uint64_t)a1->u.i >= (uint64_t)b->len) rt_panic_index(a1->u.i, (int64_t)b->len, "Block.get");
+        return rt_int((int64_t)b->data[(size_t)a1->u.i], 8);
     }
 #endif
 #if defined(KIGUMI_OP_BLOCK_SET)
     case OP_BLOCK_SET: {
         rt_block* b = (rt_block*)a0->u.op.data;
-        if (a1->u.i < 0 || (size_t)a1->u.i >= b->len) rt_panic_index(a1->u.i, (int64_t)b->len, "Block.set");
-        b->data[a1->u.i] = (unsigned char)a2->u.i;
+        if (a1->u.i < 0 || (uint64_t)a1->u.i >= (uint64_t)b->len) rt_panic_index(a1->u.i, (int64_t)b->len, "Block.set");
+        b->data[(size_t)a1->u.i] = (unsigned char)a2->u.i;
         return rt_unit();
     }
 #endif
@@ -1022,7 +1024,9 @@ val rt_std_id(int op, int n, val* a) {
 #endif
 #if defined(KIGUMI_OP_SHARED_TRY_GET)
     case OP_SHARED_TRY_GET: {
-        val content = ((sctrl*)a0->u.op.data)->cell->u.cell.v;
+        sctrl* c = (sctrl*)a0->u.op.data;
+        if (c->borrow < 0) rt_panic("Shared is exclusively borrowed");
+        val content = c->cell->u.cell.v;
         val copy = NULL;
         if (!copy_slot_try(&copy, content)) return alloc_error();
         return try_ok(copy);
