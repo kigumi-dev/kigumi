@@ -13,7 +13,7 @@ func TestCloneReplacesAnIncompleteCacheDirectory(t *testing.T) {
 	repo := filepath.Join(t.TempDir(), "repo")
 	os.MkdirAll(repo, 0o755)
 	gitOrSkip(t, repo, "init", "--quiet", "--initial-branch=main", ".")
-	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\", kigumi: \"0.1\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	gitOrSkip(t, repo, "add", ".")
 	gitOrSkip(t, repo, "commit", "--quiet", "-m", "c")
 	gitOrSkip(t, repo, "tag", "v1.0.0")

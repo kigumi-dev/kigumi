@@ -17,7 +17,7 @@ func TestModuleIOErrors(t *testing.T) {
 		t.Fatalf("missing manifest: ok %v err %v", ok, err)
 	}
 	if os.Getuid() != 0 {
-		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"a\"\n    kigumi: \"0.1\"\n}\n"), 0o000)
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"a\"\n}\n\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o000)
 		if _, _, err := module.ReadModFile(root); err == nil {
 			t.Fatal("an unreadable manifest must be an error, not a missing one")
 		}

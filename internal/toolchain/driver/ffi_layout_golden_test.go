@@ -120,7 +120,7 @@ func goldenLine(sizes [][2]int) string {
 func TestFFILayoutGolden(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ffi\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ffi\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(ffiLayoutSrc), 0o644); err != nil {

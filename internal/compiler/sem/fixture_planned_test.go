@@ -16,7 +16,7 @@ import (
 func checkPlanned(t *testing.T, fx fixture) *sem.Result {
 	t.Helper()
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fixture\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fixture\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	std, _ := filepath.Abs("../../../std")

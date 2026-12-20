@@ -154,7 +154,7 @@ var httpRawCases32 = []struct{ name, send, want string }{
 
 func writeHTTPRawModule(t *testing.T) string {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"httpraw\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"httpraw\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(httpRawServerSrc), 0o644)
 	return root
 }

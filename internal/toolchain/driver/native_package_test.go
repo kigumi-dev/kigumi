@@ -51,7 +51,8 @@ func nativeScopeSources(root string, m *driver.Module) []string {
 func TestNativePackageReachability(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { c: "native/a", package: "a" }
 Source { c: "missing.c", package: "b" }
 Source { c: "native/b", package: "b" }
@@ -92,7 +93,8 @@ Source { c: "root.c", package: "." }
 func TestNativePackageTestRootsAndTargets(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { c: "a_linux.c", package: "a" }
 Source { c: "a_darwin.m", package: "a" }
 Source { asm: "start_amd64.S", package: "a" }
@@ -125,12 +127,14 @@ func TestNativePackageDependencyAlias(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	app, dep := filepath.Join(root, "app"), filepath.Join(root, "dep")
-	nativeScopeFile(t, app, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, app, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Require { name: "example.com/dep", version: "v0.1.0", alias: "d" }
 `)
 	nativeScopeFile(t, app, "mod.local.kg", `Replace { name: "example.com/dep", alias: "d", path: "../dep" }`)
 	nativeScopeFile(t, app, "main.kg", "import a from d/a\nprint \"${a.value()}\"\n")
-	nativeScopeFile(t, dep, "mod.kg", `Module { name: "example.com/dep", kigumi: "0.1" }
+	nativeScopeFile(t, dep, "mod.kg", `Module { name: "example.com/dep" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { c: "a.c", package: "a" }
 Source { c: "b.c", package: "b" }
 Source { c: "c.c", package: "c" }
@@ -162,10 +166,10 @@ func TestNativePackageDirectoryDiagnostics(t *testing.T) {
 	for _, pkg := range []string{"missing", "empty", "nested", "nested/sub"} {
 		t.Run(pkg, func(t *testing.T) {
 			root := t.TempDir()
-			nativeScopeFile(t, root, "mod.kg", fmt.Sprintf("Module { name: \"app\", kigumi: \"0.1\" }\nSource { c: \"a.c\", package: %q }\n", pkg))
+			nativeScopeFile(t, root, "mod.kg", fmt.Sprintf("Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"a.c\", package: %q }\n", pkg))
 			nativeScopeFile(t, root, "main.kg", "print 1\n")
 			nativeScopeFile(t, root, "empty/readme", "empty")
-			nativeScopeFile(t, root, "nested/mod.kg", "Module { name: \"nested\", kigumi: \"0.1\" }\n")
+			nativeScopeFile(t, root, "nested/mod.kg", "Module { name: \"nested\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 			nativeScopeFile(t, root, "nested/main.kg", "print 1\n")
 			nativeScopeFile(t, root, "nested/sub/sub.kg", "pub fn value() -> Int { 1 }\n")
 			_, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()})
@@ -181,7 +185,8 @@ func TestNativePackageInactiveBuild(t *testing.T) {
 		t.Skip("C compiler unavailable")
 	}
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { c: "a.c", package: "a" }
 Source { c: "b.c", package: "b" }
 `)
@@ -206,7 +211,8 @@ Source { c: "b.c", package: "b" }
 func TestNativePackageInactiveLink(t *testing.T) {
 	needLinuxZig(t)
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Link { library: "kigumi_missing_package_library", package: "b" }
 `)
 	for _, pkg := range []string{"a", "b"} {

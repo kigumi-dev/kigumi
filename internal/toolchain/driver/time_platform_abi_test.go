@@ -48,7 +48,7 @@ func TestTimePlatformABI(t *testing.T) {
 		t.Run(c.triple, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"timeabi\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"timeabi\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(timeABISrc), 0o644)
 			target, err := buildconfig.ParseTarget(testCompiler(), c.triple, "")
 			if err != nil {
@@ -111,7 +111,7 @@ fn main() {
     print "wall=${time.systemTime().unixMillis() > wall}"
 }
 `
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"time32\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"time32\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644); err != nil {

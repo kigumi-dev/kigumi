@@ -13,7 +13,7 @@ Global Flags:
   -d, --debug                      print stack traces with internal errors
       --no-local                   ignore mod.local.kg and resolve dependencies as users of the module would
       --no-workspace               disable workspace selection without disabling local module overrides
-      --offline                    never fetch a pinned zig on demand; report a diagnostic instead
+      --offline                    never fetch toolchains or dependencies on demand; report a diagnostic instead
       --profile string             allocation-failure profile: fatal-permitted (default) or recoverable-only (rejects any path that terminates on a refused allocation instead of returning it as a value)
       --stack-budget-kib int       with --stack-profile strict, the available stack capacity in KiB a bounded entry must additionally fit under (default: no numeric budget)
       --stack-profile string       stack policy: hosted-growable (default, reports the resource summary only) or strict (rejects an entry whose call chain is unbounded or unknown)

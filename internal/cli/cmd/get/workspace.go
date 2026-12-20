@@ -20,7 +20,10 @@ func Workspace(ctx context.Context, io session.IO, w *workspaceconfig.Resolution
 	defer writer.Close()
 	state, err := module.ReadLockStateFile(w.LockPath, module.LockKindWorkspace)
 	if err != nil && !errors.Is(err, module.ErrLockMissing) {
-		return err
+		if !module.LockRegenerable(err) {
+			return err
+		}
+		state = module.EmptyLockState(module.LockKindWorkspace)
 	}
 	lock := state.LockView()
 	before := snapshotNative(lock)

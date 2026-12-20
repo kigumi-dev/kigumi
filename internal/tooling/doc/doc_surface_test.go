@@ -118,7 +118,7 @@ func TestDocShowsReexportedAliasesAndAllDeclarationKinds(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("dep/dep.kg", `pub type Item = { pub n Int }
 pub fn Item.size(self) -> Int { self.n }
 pub interface Iface { fn get(self) -> Int }

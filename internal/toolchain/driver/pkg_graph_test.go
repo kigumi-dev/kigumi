@@ -12,7 +12,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-const graphMod = "Module {\n    name: \"graphmod\"\n    kigumi: \"0.1\"\n}\n"
+const graphMod = "Module {\n    name: \"graphmod\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 
 func graphFiles() map[string]string {
 	return map[string]string{

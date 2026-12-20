@@ -17,7 +17,7 @@ import (
 func buildSrcWith(t *testing.T, src string, opts driver.BuildOptions) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"linkform\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"linkform\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	return buildRootWith(t, root, opts)
 }
@@ -134,7 +134,7 @@ func TestHostLinkForms(t *testing.T) {
 	t.Run("glibc-only symbol names --link dynamic", func(t *testing.T) {
 		t.Parallel()
 		root := t.TempDir()
-		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"linkform\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"linkform\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 		os.WriteFile(filepath.Join(root, "main.kg"), []byte("extern(C) {\n    fn gnu_get_libc_version() -> *const u8\n}\n\nlet v = unsafe {\n    gnu_get_libc_version()\n}\n"), 0o644)
 		std, _ := filepath.Abs("../../../std")
 		m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})

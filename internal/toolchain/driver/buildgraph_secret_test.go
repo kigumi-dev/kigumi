@@ -20,7 +20,7 @@ func TestToolStepFailureRedactsSecret(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"se\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"se\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("kigumi.framework.kg", "Framework { name: \"t/leak\", version: \"1\" }\nTool { name: \"leak\", program: \"tools/leak.sh\" }\n")
 	write("tools/leak.sh", "#!/bin/sh\nexit 1\n")
 	os.Chmod(filepath.Join(root, "tools", "leak.sh"), 0o755)
@@ -77,7 +77,7 @@ func TestToolStepFailureRedactsSecret(t *testing.T) {
 func TestGeneratedFileWriteFailsCleanlyOnReadOnlyDir(t *testing.T) {
 	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte("import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"+
 		"    let o = b.write(\"gen.txt\", \"hello from generated file\\n\")?\n"+
 		"}\n"), 0o644)
@@ -122,7 +122,7 @@ func TestGeneratedFileWriteFailsCleanlyOnReadOnlyDir(t *testing.T) {
 func TestGeneratedFileWriteAtomicKeepsOldContentOnFailure(t *testing.T) {
 	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ro2\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ro2\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte("import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"+
 		"    let o = b.write(\"gen.txt\", \"new content\\n\")?\n"+
 		"}\n"), 0o644)

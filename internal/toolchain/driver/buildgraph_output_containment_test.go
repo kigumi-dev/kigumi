@@ -13,7 +13,7 @@ import (
 func TestBuildOutputSymlinkEscape(t *testing.T) {
 	t.Parallel()
 	root, out, outside := t.TempDir(), t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	victim := filepath.Join(outside, "victim.txt")
 	os.WriteFile(victim, []byte("ORIGINAL"), 0o644)
 	os.Symlink(victim, filepath.Join(out, "gen.txt"))
@@ -36,7 +36,7 @@ func TestBuildOutputSymlinkEscape(t *testing.T) {
 func TestBuildOutputDotDotName(t *testing.T) {
 	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc2\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc2\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
 		"    let f = b.write(\"..\", \"PWNED\")?\n" +
 		"}\n"
@@ -61,7 +61,7 @@ func TestBuildOutputCollisionPreflight(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"oc5\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"oc5\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("notes.txt", "original\n")
 	write("cmd/app/main.kg", "print \"ok\"\n")
 	head := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"
@@ -101,7 +101,7 @@ func TestBuildToolOutputDirectory(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"oc3\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"oc3\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("kigumi.framework.kg", "Framework { name: \"t/mkdir\", version: \"1\" }\nTool { name: \"mkdir\", program: \"tools/mkdir.sh\" }\n")
 	write("tools/mkdir.sh", "#!/bin/sh\nmkdir -p \"$1\"\n")
 	os.Chmod(filepath.Join(root, "tools", "mkdir.sh"), 0o755)
@@ -123,7 +123,7 @@ func TestBuildToolOutputDirectory(t *testing.T) {
 func TestBuildOutputReservedDeviceName(t *testing.T) {
 	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc4\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc4\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	for _, name := range []string{"nul", "NUL", "Con.txt", "com1", "lpt9"} {
 		program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
 			"    let f = b.write(\"" + name + "\", \"PWNED\")?\n" +
@@ -159,7 +159,7 @@ func TestBuildOutputReservedDeviceName(t *testing.T) {
 func TestBuildGraphGeneratedOutputIgnoresStaleMode(t *testing.T) {
 	t.Parallel()
 	root, out := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc5\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"oc5\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
 		"    let f = b.write(\"gen.txt\", \"hello\")?\n" +
 		"}\n"
@@ -195,7 +195,7 @@ func TestBuildOutputCollisionPreflightSymlinkAliases(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"oc6\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"oc6\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("notes.txt", "original\n")
 	if err := os.Symlink("notes.txt", filepath.Join(root, "link.txt")); err != nil {
 		t.Fatal(err)

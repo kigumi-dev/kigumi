@@ -58,7 +58,7 @@ func TestReproducibleIndependentOfCwdAndCache(t *testing.T) {
 				t.Fatal(err)
 			}
 			lock := module.Lock{Entries: map[string]module.LockEntry{
-				"example.com/cdep": {Version: "v1.0.0", Commit: "cafebabe", Hash: hash},
+				"example.com/cdep": {Version: "v1.0.0", Commit: testCommit("cafebabe"), Hash: hash},
 			}}
 			if err := locktest.Write(project, lock); err != nil {
 				t.Fatal(err)

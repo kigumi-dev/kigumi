@@ -28,7 +28,7 @@ func TestPlatformFiles(t *testing.T) {
 	os.WriteFile(filepath.Join(root, "sys", "sys_"+other+".kg"), body("other"), 0o644)
 	os.WriteFile(filepath.Join(root, "sys", "sys_"+other+"_"+runtime.GOARCH+".kg"), body("other-arch"), 0o644)
 	os.WriteFile(filepath.Join(root, "sys", "arch_"+runtime.GOARCH+".kg"), []byte("pub fn arch() -> String {\n    \""+runtime.GOARCH+"\"\n}\n"), 0o644)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"plat\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"plat\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import sys from plat/sys\nprint \"${sys.name()} ${sys.arch()}\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
@@ -48,7 +48,7 @@ func TestPlatformFiles(t *testing.T) {
 func TestComptimeSandbox(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import random from std/random\nimport clock from std/random/clock\nlet n = comptime {\n    let mut r = clock.fromClock()\n    r.nextInt(6)\n}\nprint \"${n}\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
@@ -68,7 +68,7 @@ func TestComptimeSandbox(t *testing.T) {
 func TestComptimeLiteralRange(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let a: u8 = comptime { 256 }\nlet b: i128 = comptime { 340282366920938463463374607431768211455 }\nlet c: u128 = comptime { -1 }\nprint \"${a} ${b} ${c}\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
@@ -96,7 +96,7 @@ func TestArenaAllocates(t *testing.T) {
 	}
 	root := t.TempDir()
 	src := "import {Arena} from std/alloc\n\nfn run() -> Void! {\n    let arena = Arena.create()?\n    let before = arena.allocated()\n    let n = allocator arena.scope() {\n        let mut xs = Array.empty[Int]()\n        for i in 0..1000 {\n            xs.push(i)\n        }\n        xs.len()\n    }\n    let after = arena.allocated()\n    print \"${n} ${before == 0} ${after > 8000}\"\n}\n\nlet _ = run()\n"
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"arena\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"arena\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
@@ -122,7 +122,7 @@ func TestBuildFreestanding(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import greet from bare/greet\nprint greet.hello()\n"), 0o644)
 	os.MkdirAll(filepath.Join(root, "greet"), 0o755)
 	os.WriteFile(filepath.Join(root, "greet", "greet_freestanding.kg"), []byte("pub fn hello() -> String {\n    \"bare metal\"\n}\n"), 0o644)
@@ -177,7 +177,7 @@ func TestBuildFreestandingNoCloseSymbol(t *testing.T) {
 		t.Skip("no nm")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-freestanding", "")
 	if err != nil {
@@ -275,7 +275,7 @@ func checkFreestandingSymbols(t *testing.T, triple, src string) {
 		t.Skip("no nm")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"symset\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"symset\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
 	if err != nil {
@@ -328,7 +328,7 @@ func TestBuildHostBare(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hostbare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hostbare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import greet from hostbare/greet\nprint greet.hello()\n"), 0o644)
 	os.MkdirAll(filepath.Join(root, "greet"), 0o755)
 	os.WriteFile(filepath.Join(root, "greet", "greet_bare.kg"), []byte("pub fn hello() -> String {\n    \"bare on linux\"\n}\n"), 0o644)
@@ -395,7 +395,7 @@ func TestBuildHostedUnchanged(t *testing.T) {
 	}
 	root := t.TempDir()
 	src := "import time from std/time\nlet t = time.systemTime()\nprint \"${t.unixMillis() > 0}\"\n"
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hosted\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hosted\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})

@@ -22,7 +22,7 @@ func TestUnpinnedStoreHint(t *testing.T) {
 	}
 	installFake(t, root, "0.9.1")
 	got := zig.UnpinnedStoreHint(root)
-	if !strings.Contains(got, "0.9.1, 0.17.0") || !strings.Contains(got, `zig: "0.17.0"`) || !strings.Contains(got, "does not use them;") {
+	if !strings.Contains(got, "0.9.1, 0.17.0") || !strings.Contains(got, `zig: Zig { version: "0.17.0" }`) || !strings.Contains(got, "does not use them;") {
 		t.Fatalf("hint = %q", got)
 	}
 }

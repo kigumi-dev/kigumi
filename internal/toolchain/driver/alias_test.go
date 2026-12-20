@@ -125,7 +125,7 @@ func TestAliasCacheAndLock(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lock.Entries[alias] = module.LockEntry{Name: "github.com/acme/lib", Alias: alias, Version: version, Commit: "cafebabe", Hash: hash}
+		lock.Entries[alias] = module.LockEntry{Name: "github.com/acme/lib", Alias: alias, Version: version, Commit: testCommit("cafebabe"), Hash: hash}
 	}
 	put("v1.0.0", "lib1", "pub fn one() -> Int {\n    1\n}\n")
 	put("v1.1.0", "lib2", "pub fn one() -> Int {\n    2\n}\n")
@@ -153,7 +153,7 @@ func TestAliasCacheAndLock(t *testing.T) {
 	}
 
 	e := lock.Entries["lib1"]
-	e.Hash = "h1:0000000000000000000000000000000000000000000000000000000000000000"
+	e.Hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 	lock.Entries["lib1"] = e
 	if err := locktest.Write(root, lock); err != nil {
 		t.Fatal(err)

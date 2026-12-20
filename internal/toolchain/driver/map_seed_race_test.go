@@ -57,7 +57,7 @@ func TestMapSeedRaceKeepsOneSeed(t *testing.T) {
 	root := t.TempDir()
 	shim := filepath.Join(t.TempDir(), "slow_seed.c")
 	for path, body := range map[string]string{
-		filepath.Join(root, "mod.kg"):  "Module {\n    name: \"mapseed\"\n    kigumi: \"0.1\"\n}\n",
+		filepath.Join(root, "mod.kg"):  "Module {\n    name: \"mapseed\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		filepath.Join(root, "main.kg"): src,
 		shim:                           slowSeedC,
 	} {

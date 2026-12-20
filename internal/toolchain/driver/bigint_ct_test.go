@@ -52,7 +52,7 @@ func TestBigintKernelsHaveNoDivision(t *testing.T) {
 		t.Skip("neither clang nor zig is on PATH")
 	}
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bigintct\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bigintct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(bigintCTSource), 0o644); err != nil {

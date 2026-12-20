@@ -43,7 +43,7 @@ func TestEmitLLVMLinkageMatchesBuild(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"p\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"p\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(c.src), 0o644)
 			std, _ := filepath.Abs("../../../std")
 			load := func() *driver.Module {

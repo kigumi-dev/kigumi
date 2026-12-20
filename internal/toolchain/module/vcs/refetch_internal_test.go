@@ -12,7 +12,7 @@ import (
 
 func TestRefetchUsesUniquePathsAndCleansUp(t *testing.T) {
 	repo, _ := repoWithHistory(t, 2)
-	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\", kigumi: \"0.1\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	gitOrSkip(t, repo, "add", ".")
 	gitOrSkip(t, repo, "commit", "--quiet", "-m", "module")
 	gitOrSkip(t, repo, "tag", "v1.0.0")

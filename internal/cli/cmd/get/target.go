@@ -42,6 +42,53 @@ func openTarget(path string, lock bool) (*target, error) {
 	return &target{dir: path, manifest: mf, lockPath: filepath.Join(path, module.LockName)}, nil
 }
 
+// AutoFetch runs the normal get flow for a build target: the enclosing module
+// root for a module entry, or a script with leading manifest records. A
+// manifest-less directory has nothing to resolve. Build calls this before
+// loading the module so lock updates and artifact installs finish first.
+func AutoFetch(io session.IO, path string, s session.Session) error {
+	st, err := os.Stat(path)
+	if err != nil {
+		return errors.WrapErrf(err, "load build target %s", path)
+	}
+	var moduleRoot string
+	if st.IsDir() {
+		if root, ok := findManifestRoot(path); ok {
+			moduleRoot = root
+		} else {
+			return nil
+		}
+	} else if strings.HasSuffix(path, ".kg") {
+		abs, err := filepath.Abs(path)
+		if err != nil {
+			return err
+		}
+		if root, ok := findManifestRoot(filepath.Dir(abs)); ok {
+			moduleRoot = root
+		} else {
+			moduleRoot = abs
+		}
+	} else {
+		return nil
+	}
+	t, err := openTarget(moduleRoot, false)
+	if err != nil {
+		return err
+	}
+	return t.fetch(io, newGit(io), options{session: s, offline: s.Offline})
+}
+
+func findManifestRoot(dir string) (string, bool) {
+	for d := filepath.Clean(dir); ; d = filepath.Dir(d) {
+		if _, err := os.Stat(filepath.Join(d, module.ManifestName)); err == nil {
+			return d, true
+		}
+		if filepath.Dir(d) == d {
+			return "", false
+		}
+	}
+}
+
 func fileExists(p string) bool {
 	_, err := os.Stat(p)
 	return err == nil
@@ -120,7 +167,7 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 		return err
 	}
 	before := snapshotNative(lock)
-	result, err := acquire.Run(acquire.Options{Compiler: session.CompilerOptions(), Git: git, Output: io.Err, Update: opts.update, Refresh: opts.refresh, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
+	result, err := acquire.Run(acquire.Options{Compiler: session.CompilerOptions(), Git: git, Output: io.Err, Update: opts.update, Refresh: opts.refresh, Offline: opts.offline, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
 		return module.SelectVersionsResolved(session.CompilerOptions(), t.manifest, local, resolve)
 	}})
 	if err != nil {

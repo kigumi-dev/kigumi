@@ -132,7 +132,7 @@ func TestArchAvailableOnFreestanding(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"archgate\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"archgate\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte("import arch from std/arch\n\nfn main() {\n    arch.pause()\n}\n"), 0o644)
 			target, err := buildconfig.ParseTarget(testCompiler(), tc.target, tc.sys)
 			if err != nil {

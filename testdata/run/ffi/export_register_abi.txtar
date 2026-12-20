@@ -92,7 +92,12 @@ print "c ${unsafe { c_dec8(-1) }} ${unsafe { c_dec16(-2) }} ${unsafe { c_dec32(-
 -- mod.kg --
 Module {
     name: "exportabi"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 
 Source { c: "helper.c" }

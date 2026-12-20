@@ -56,7 +56,7 @@ func TestFFICAliasesPerTarget(t *testing.T) {
 		t.Run(tc.target, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"calias\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"calias\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			src := strings.Replace(strings.Replace(cAliasSource, "%s", tc.char, 1), "%s", tc.long, 1)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 			target, err := buildconfig.ParseTarget(testCompiler(), tc.target, "")

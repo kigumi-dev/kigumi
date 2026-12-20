@@ -26,7 +26,7 @@ func actionRoot(t *testing.T) string {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"act\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"act\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("note.txt", "first\n")
 	return root
 }

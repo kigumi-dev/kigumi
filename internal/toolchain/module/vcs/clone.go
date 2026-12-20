@@ -40,7 +40,11 @@ func (g Git) Clone(r module.Require, dir string) (string, error) {
 	var commit string
 	switch {
 	case module.IsCommitHash(r.Version):
-		commit, err = g.cloneCommit(url, r.Version, tmp)
+		id, parseErr := module.ParseCommitID(r.Version)
+		if parseErr != nil {
+			return "", parseErr
+		}
+		commit, err = g.cloneCommit(url, id.Hex, tmp)
 	default:
 		// A pseudo-version is not a git ref: its trailing revision names the
 		// commit to fetch, and its timestamp/base are evidence, not a name.

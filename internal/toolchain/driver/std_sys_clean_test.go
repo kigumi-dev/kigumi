@@ -38,7 +38,7 @@ func TestStdCleanUnderEachSys(t *testing.T) {
 		t.Run(row.triple+"/sys="+row.sys, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"stdwalk\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"stdwalk\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte("fn main() -> Void! {}\n"), 0o644)
 			target := mustTarget(t, row.triple, row.sys)
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})

@@ -1,6 +1,7 @@
 package module
 
 import (
+	"encoding/hex"
 	"fmt"
 	"path"
 	"sort"
@@ -8,7 +9,20 @@ import (
 	"time"
 
 	"kigumi/internal/lang/diag"
+	"kigumi/internal/toolchain/sri"
 )
+
+func isGitHexPrefix(s string) bool {
+	if len(s) < 7 || len(s) > 64 {
+		return false
+	}
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
+}
 
 // RevisionErrorCode is a stable machine-readable reason for rejecting a
 // revision request or resolved revision.
@@ -127,18 +141,25 @@ type CommitID struct {
 	Hex       string
 }
 
-// ParseCommitID parses the lock-file spelling `sha1:<40 hex>` or
-// `sha256:<64 hex>`.
+// ParseCommitID parses the lock-file spelling `sha1-<base64>` or
+// `sha256-<base64>`.
 func ParseCommitID(s string) (CommitID, error) {
-	algoText, hex, ok := strings.Cut(s, ":")
-	if !ok {
-		return CommitID{}, newRevisionError(ErrRevisionHash, "commit", s, "full commit id needs a `sha1:` or `sha256:` prefix")
-	}
-	algo, err := ParseCommitAlgorithm(algoText)
+	algo, sum, err := sri.Parse(s)
 	if err != nil {
-		return CommitID{}, err
+		return CommitID{}, newRevisionError(ErrRevisionHash, "commit", s, "commit id needs a `sha1-` or `sha256-` SRI prefix: %v", err)
 	}
-	c := CommitID{Algorithm: algo, Hex: hex}
+	if len(sum) != 20 && len(sum) != 32 {
+		return CommitID{}, newRevisionError(ErrRevisionHash, "commit", s, "commit digest has %d bytes; want 20 (sha1) or 32 (sha256)", len(sum))
+	}
+	c := CommitID{Hex: hex.EncodeToString(sum)}
+	switch algo {
+	case "sha1":
+		c.Algorithm = CommitSHA1
+	case "sha256":
+		c.Algorithm = CommitSHA256
+	default:
+		return CommitID{}, newRevisionError(ErrRevisionHash, "commit", s, "commit algorithm is %s; want sha1 or sha256", algo)
+	}
 	if err := c.Validate(); err != nil {
 		return CommitID{}, err
 	}
@@ -189,7 +210,15 @@ func (c CommitID) String() string {
 	if c.Algorithm == CommitSHA1 && c.Hex == "" {
 		return ""
 	}
-	return c.Algorithm.String() + ":" + c.Hex
+	sum, err := hex.DecodeString(c.Hex)
+	if err != nil {
+		return c.Algorithm.String() + ":" + c.Hex
+	}
+	formatted, err := sri.Format(c.Algorithm.String(), sum)
+	if err != nil {
+		return c.Algorithm.String() + ":" + c.Hex
+	}
+	return formatted
 }
 
 // Short returns the 12-hex-digit revision suffix used by pseudo-versions.
@@ -204,7 +233,7 @@ func (c CommitID) Short() string {
 // commit ids. A prefix matching more than one distinct commit is ambiguous;
 // it is never silently widened or narrowed.
 func MatchCommitPrefix(prefix string, candidates []CommitID) (CommitID, error) {
-	if !IsCommitHash(prefix) {
+	if !isGitHexPrefix(prefix) {
 		return CommitID{}, newRevisionError(ErrRevisionHash, "commit", prefix,
 			"a commit prefix is 7 to 64 lowercase hex digits")
 	}

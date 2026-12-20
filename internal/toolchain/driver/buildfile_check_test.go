@@ -15,7 +15,7 @@ func TestCheckBuildFileDiagnostics(t *testing.T) {
 	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bf\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bf\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let x = 1\nprint \"${x}\"\n"), 0o644)
 
 	path := filepath.Join(root, driver.BuildFileName)
@@ -72,7 +72,7 @@ func TestCheckBuildFileAbsent(t *testing.T) {
 	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"nobf\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"nobf\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	bf, ok, err := driver.CheckBuildFile(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 	if err != nil || ok || bf != nil {
 		t.Fatalf("no build.kg: bf=%v ok=%v err=%v", bf, ok, err)

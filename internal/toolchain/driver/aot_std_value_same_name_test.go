@@ -26,7 +26,7 @@ func TestAotStdValueSameNamedTypesKeepTheirOwnAdapters(t *testing.T) {
 	}
 	root := t.TempDir()
 	files := map[string]string{
-		"mod.kg":          "Module {\n    name: \"samename\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"samename\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"pa/pa.kg":        "pub type Rec layout(C) = {\n    pub a i32\n}\n",
 		"pb/pb.kg":        "pub type Rec layout(C) = {\n    pub a i64\n    pub b i64\n}\n",
 		"cmd/app/main.kg": sameNameMain,

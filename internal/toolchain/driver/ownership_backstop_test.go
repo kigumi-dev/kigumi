@@ -99,7 +99,7 @@ func writeSemModule(t *testing.T, fx semDriverFixture) (string, driver.LoadOptio
 	}
 	opts.Target.Allocator = fx.opts["allocator"]
 	opts.Target.Profile = fx.opts["profile"]
-	files := map[string]string{"mod.kg": "Module {\n    name: \"semdriver\"\n    kigumi: \"0.1\"\n}\n"}
+	files := map[string]string{"mod.kg": "Module {\n    name: \"semdriver\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"}
 	atRoot := fx.opts["stage"] == "driver" || fx.opts["mir"] == "planned"
 	for name, body := range fx.files {
 		if name == "main.kg" && !atRoot {

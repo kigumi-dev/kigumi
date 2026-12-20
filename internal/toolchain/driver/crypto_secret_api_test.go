@@ -90,7 +90,7 @@ let _ = hmac.sum[sha256.SecretHasher](Bytes.fill(0, 32), msg)
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(tc.src), 0o644)
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Entry: "main.kg"})
 			var stderr bytes.Buffer
@@ -115,7 +115,7 @@ let _ = hmac.sum[sha256.SecretHasher](Bytes.fill(0, 32), msg)
 func TestPKSecretPathsRunUnderSecretSan(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"pk\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"pk\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(`import p256 from std/crypto/p256
 import secret from std/secret
 import x25519 from std/crypto/x25519

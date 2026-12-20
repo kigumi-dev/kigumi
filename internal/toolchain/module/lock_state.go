@@ -9,6 +9,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"kigumi/internal/toolchain/sri"
 )
 
 // This file holds the format-independent meaning of a lock file. A codec
@@ -199,18 +201,6 @@ var (
 	ErrLockKindMismatch = errors.New("lock kind mismatch")
 	// ErrLockInvalid is a syntactically readable lock with invalid meaning.
 	ErrLockInvalid = errors.New("invalid lock")
-	// ErrLockPreservation is a migration that lost or changed meaning.
-	ErrLockPreservation = errors.New("lock migration would change resolution meaning")
-	// ErrLockUpgradeMissingStep is a gap in the registered migration path.
-	ErrLockUpgradeMissingStep = errors.New("lock upgrade step is missing")
-	// ErrLockUpgradeDuplicateStep is a registry conflict.
-	ErrLockUpgradeDuplicateStep = errors.New("lock upgrade step is duplicated")
-	// ErrLockUpgradeNeedsResolution marks a step that cannot be a format
-	// migration without re-resolving dependencies.
-	ErrLockUpgradeNeedsResolution = errors.New("lock upgrade needs a new resolution")
-	// ErrLockUpgradeNeedsEvidence marks an EnrichPinned step waiting for
-	// pinned commit evidence supplied by get.
-	ErrLockUpgradeNeedsEvidence = errors.New("lock upgrade needs pinned evidence")
 )
 
 // ---------------------------------------------------------------------------
@@ -271,14 +261,15 @@ func LockInputsDigest(resolver string, manifests [][]byte, local []byte) string 
 		writeDigestPart(h, "local")
 		writeDigestBytes(h, local)
 	}
-	return "h1:" + hex.EncodeToString(h.Sum(nil))
+	sum, _ := sri.Format(sri.SHA256, h.Sum(nil))
+	return sum
 }
 
 // EmptyLockState is a zero-dependency document in the published format. A
 // lock with no Lock records still keeps its header: losing the file is not
 // the same statement as recording that nothing was selected.
 func EmptyLockState(kind LockKind) LockState {
-	return LockState{Kind: kind, Format: LockFormat1, Resolver: LockResolverOrderedV1}
+	return LockState{Kind: kind, Format: LockFormat2, Resolver: LockResolverOrderedV1}
 }
 
 // SelectedLockState constructs a selected-only document without inventing missing revision evidence.
@@ -309,21 +300,13 @@ func SelectedLockState(inputs string, entries map[string]LockEntry) (LockState, 
 // LockBytesDigest labels the original lock bytes in an upgrade plan.
 func LockBytesDigest(src []byte) string {
 	sum := sha256.Sum256(src)
-	return "h1:" + hex.EncodeToString(sum[:])
+	out, _ := sri.Format(sri.SHA256, sum[:])
+	return out
 }
 
-// ValidLockH1 reports a well-formed `h1:` SHA-256 digest: lowercase hex and
-// exactly the digest width. Different hash schemes are never accepted here.
-func ValidLockH1(s string) bool {
-	if !strings.HasPrefix(s, "h1:") || len(s) != 3+64 {
-		return false
-	}
-	for _, c := range s[3:] {
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') {
-			return false
-		}
-	}
-	return true
+// ValidLockDigest reports a well-formed sha256 SRI digest.
+func ValidLockDigest(s string) bool {
+	return sri.ValidSHA256(s)
 }
 
 func validLockID(s string) bool {
@@ -362,11 +345,6 @@ func FormatLockTime(t time.Time) string {
 // differently formatted.
 func (s LockState) Validate() error { return s.validate(true) }
 
-// validateMeaning checks references and integrity without requiring IDs to be
-// the current derivation. A format migration may reconstruct IDs; it must
-// still preserve the meaning they point at.
-func (s LockState) validateMeaning() error { return s.validate(false) }
-
 func (s LockState) validate(checkIDs bool) error {
 	if !s.Kind.Valid() {
 		return fmt.Errorf("%w: unknown kind %d", ErrLockInvalid, uint8(s.Kind))
@@ -377,8 +355,8 @@ func (s LockState) validate(checkIDs bool) error {
 	if s.Resolver != LockResolverOrderedV1 {
 		return fmt.Errorf("%w: %q", ErrLockUnknownResolver, s.Resolver)
 	}
-	if !ValidLockH1(s.Inputs) {
-		return fmt.Errorf("%w: inputs %q is not an h1: SHA-256 digest", ErrLockInvalid, s.Inputs)
+	if !ValidLockDigest(s.Inputs) {
+		return fmt.Errorf("%w: inputs %q is not a sha256 SRI digest", ErrLockInvalid, s.Inputs)
 	}
 	sources, err := s.sourceMaps(checkIDs)
 	if err != nil {
@@ -461,8 +439,8 @@ func (s LockState) validateResolutions(sources map[string]LockSource, checkIDs b
 		if _, offset := res.Time.Zone(); offset != 0 {
 			return fmt.Errorf("%w: %s commit time is not UTC", ErrLockInvalid, where)
 		}
-		if !ValidLockH1(res.Manifest) {
-			return fmt.Errorf("%w: %s: manifest %q is not an h1: SHA-256 digest", ErrLockInvalid, where, res.Manifest)
+		if !ValidLockDigest(res.Manifest) {
+			return fmt.Errorf("%w: %s: manifest %q is not a sha256 SRI digest", ErrLockInvalid, where, res.Manifest)
 		}
 		if checkIDs {
 			if want := LockResolutionID(res.SourceID, res.Requested); res.ID != want {
@@ -511,8 +489,8 @@ func validateRequestedResolution(src LockSource, res LockResolution) error {
 
 	switch requested.Kind {
 	case RequestVersionCommit:
-		if !strings.HasPrefix(res.Commit.Hex, requested.CommitHex) {
-			return fmt.Errorf("requested hash %s is not a prefix of commit %s", requested.CommitHex, res.Commit)
+		if res.Commit != requested.Commit {
+			return fmt.Errorf("requested commit %s does not match commit %s", requested.Commit, res.Commit)
 		}
 	case RequestVersionPseudo:
 		if version != requested.Pseudo.Version.String() {
@@ -604,8 +582,8 @@ func (s LockState) validateBindings(sources map[string]LockSource) error {
 		if err := lk.Commit.Validate(); err != nil {
 			return fmt.Errorf("%w: lock %q commit: %v", ErrLockInvalid, key, err)
 		}
-		if !ValidLockH1(lk.Hash) {
-			return fmt.Errorf("%w: lock %q hash %q is not an h1: SHA-256 digest", ErrLockInvalid, key, lk.Hash)
+		if !ValidLockDigest(lk.Hash) {
+			return fmt.Errorf("%w: lock %q hash %q is not a sha256 SRI digest", ErrLockInvalid, key, lk.Hash)
 		}
 		if !lk.complete() {
 			if lk.Version.IsZero() {
@@ -673,8 +651,8 @@ func validateSelectedRequest(lk LockBinding) error {
 	}
 	switch requested.Kind {
 	case RequestVersionCommit:
-		if !strings.HasPrefix(lk.Commit.Hex, requested.CommitHex) {
-			return fmt.Errorf("requested hash %s is not a prefix of commit %s", requested.CommitHex, lk.Commit)
+		if lk.Commit != requested.Commit {
+			return fmt.Errorf("requested commit %s does not match commit %s", requested.Commit, lk.Commit)
 		}
 	case RequestVersionPseudo:
 		if requested.Pseudo.Rev != lk.Commit.Short() {

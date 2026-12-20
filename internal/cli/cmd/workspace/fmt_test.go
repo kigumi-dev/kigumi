@@ -12,7 +12,7 @@ import (
 func fmtFixture(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	workspaceWrite(t, root, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"a\" }\nMember { path: \"b\" }\nMember { path: \"a/child\" }\n")
+	workspaceWrite(t, root, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"a\" }\nMember { path: \"b\" }\nMember { path: \"a/child\" }\n")
 	for _, name := range []string{"a", "b", "a/child", "a/unlisted"} {
 		workspaceWrite(t, root, name+"/mod.kg", string(clitest.Manifest("example.com/"+name, "Require { name: \"example.com/missing\", version: \"v1.0.0\" }\n")))
 		workspaceWrite(t, root, name+"/main.kg", "let  x=1\n")

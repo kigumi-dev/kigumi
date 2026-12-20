@@ -1,21 +1,36 @@
 package module_test
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/sri"
 )
 
-func lockDigest(ch byte) string { return "h1:" + strings.Repeat(string(ch), 64) }
+func lockDigest(ch byte) string {
+	out, err := sri.Format(sri.SHA256, bytes.Repeat([]byte{ch}, 32))
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
 
-func lockCommit(ch byte) string { return "sha1:" + strings.Repeat(string(ch), 40) }
+func lockCommit(ch byte) string {
+	out, err := sri.Format(sri.SHA1, bytes.Repeat([]byte{ch}, 20))
+	if err != nil {
+		panic(err)
+	}
+	return out
+}
 
 func mustCanonical(t *testing.T, s string) module.CanonicalVersion {
 	t.Helper()
@@ -44,7 +59,7 @@ func lockTime(t *testing.T) time.Time {
 	return tm
 }
 
-// sampleLockState is a complete first-format state with one winner, one loser
+// sampleLockState is a complete format-2 state with one winner, one loser
 // request and an aliased binding.
 func sampleLockState(t *testing.T, kind module.LockKind) module.LockState {
 	t.Helper()
@@ -58,10 +73,10 @@ func sampleLockState(t *testing.T, kind module.LockKind) module.LockState {
 	version := mustCanonical(t, "v1.2.3")
 	tm := lockTime(t)
 	winnerID := module.LockResolutionID(sourceID, "v1.2.3")
-	loserID := module.LockResolutionID(sourceID, "aaaaaaa")
+	loserID := module.LockResolutionID(sourceID, full)
 	return module.LockState{
 		Kind:     kind,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 		Sources: []module.LockSource{{
@@ -82,7 +97,7 @@ func sampleLockState(t *testing.T, kind module.LockKind) module.LockState {
 			{
 				ID:        loserID,
 				SourceID:  sourceID,
-				Requested: "aaaaaaa",
+				Requested: full,
 				Version:   version,
 				Commit:    commit,
 				Time:      tm,
@@ -144,15 +159,17 @@ func TestLockFormatRoundTripDeterministic(t *testing.T) {
 	if err != nil {
 		t.Fatalf("EncodeLock: %v", err)
 	}
-	if !strings.HasPrefix(string(first), "ModuleLock {\n    format: \"1\"\n    resolver: \"ordered-v1\"\n    inputs: \"h1:") {
+	if !strings.HasPrefix(string(first), "ModuleLock {\n    format: \"2\"\n    resolver: \"ordered-v1\"\n    inputs: \"sha256-") {
 		t.Fatalf("header is not the expected first line:\n%s", first)
 	}
 	decoded, err := module.DecodeLock("mod.lock.kg", module.LockKindModule, first)
 	if err != nil {
 		t.Fatalf("DecodeLock: %v", err)
 	}
-	if err := module.ValidatePreservedBindings(state, decoded); err != nil {
-		t.Fatalf("roundtrip lost meaning: %v", err)
+	want := state.Clone()
+	want.SortRecords()
+	if !reflect.DeepEqual(want, decoded) {
+		t.Fatalf("roundtrip changed lock state:\nwant %+v\ngot  %+v", want, decoded)
 	}
 	second, err := module.EncodeLock(decoded)
 	if err != nil {
@@ -194,7 +211,7 @@ func TestSelectedOnlyLockRoundTrip(t *testing.T) {
 		{
 			Name:      "example.com/lib/a",
 			Alias:     "libalias",
-			Requested: "aaaaaaa",
+			Requested: lockCommit('a'),
 			Commit:    mustCommit(t, lockCommit('a')),
 			Hash:      lockDigest('3'),
 		},
@@ -214,7 +231,7 @@ func TestSelectedOnlyLockRoundTrip(t *testing.T) {
 	if got := view.Entries["example.com/lib/a"]; got.Version != "v1.2.3" || got.Name != "example.com/lib/a" {
 		t.Fatalf("named entry = %+v", got)
 	}
-	if got := view.Entries["libalias"]; got.Version != "aaaaaaa" || got.Alias != "libalias" {
+	if got := view.Entries["libalias"]; got.Version != lockCommit('a') || got.Alias != "libalias" {
 		t.Fatalf("aliased entry = %+v", got)
 	}
 	again, err := module.EncodeLock(decoded)
@@ -245,8 +262,8 @@ func TestSelectedOnlyLockRejectsInconsistentEvidence(t *testing.T) {
 		{"missing request", func(s *module.LockState) {
 			s.Locks[0].Requested = ""
 		}},
-		{"commit request is not a commit prefix", func(s *module.LockState) {
-			s.Locks[0].Requested = "bbbbbbb"
+		{"commit request mismatches commit", func(s *module.LockState) {
+			s.Locks[0].Requested = lockCommit('b')
 		}},
 		{"malformed request", func(s *module.LockState) {
 			s.Locks[0].Requested = "not a version"
@@ -265,14 +282,14 @@ func TestSelectedOnlyLockRejectsInconsistentEvidence(t *testing.T) {
 		})
 	}
 	t.Run("missing version field", func(t *testing.T) {
-		src := `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n" +
+		src := `ModuleLock { format: "2", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n" +
 			`Lock { name: "example.com/lib/a", commit: "` + lockCommit('a') + `", hash: "` + lockDigest('3') + `" }` + "\n"
 		if _, err := module.DecodeLock("mod.lock.kg", module.LockKindModule, []byte(src)); err == nil {
 			t.Fatal("decoded a selected-only lock without a version")
 		}
 	})
 	t.Run("empty request", func(t *testing.T) {
-		src := `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n" +
+		src := `ModuleLock { format: "2", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n" +
 			`Lock { name: "example.com/lib/a", version: "", commit: "` + lockCommit('a') + `", hash: "` + lockDigest('3') + `" }` + "\n"
 		if _, err := module.DecodeLock("mod.lock.kg", module.LockKindModule, []byte(src)); err == nil {
 			t.Fatal("decoded a selected-only lock with an empty request")
@@ -298,7 +315,7 @@ func TestLockInputsDigestIsStableAndDistinguishesInputs(t *testing.T) {
 		module.LockInputsDigest(module.LockResolverOrderedV1, [][]byte{manifest}, []byte{}) {
 		t.Fatal("an absent local file and an empty one produced the same digest")
 	}
-	if !strings.HasPrefix(first, "h1:") {
+	if !strings.HasPrefix(first, "sha256-") {
 		t.Fatalf("digest scheme = %q", first)
 	}
 }
@@ -306,7 +323,7 @@ func TestLockInputsDigestIsStableAndDistinguishesInputs(t *testing.T) {
 func TestLockFormatEmptyGraphHeader(t *testing.T) {
 	state := module.LockState{
 		Kind:     module.LockKindModule,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 	}
@@ -324,7 +341,7 @@ func TestLockFormatEmptyGraphHeader(t *testing.T) {
 }
 
 func TestLockHeaderMalformed(t *testing.T) {
-	validHeader := `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n"
+	validHeader := `ModuleLock { format: "2", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n"
 	oldLock := `Lock { name: "example.com/x", version: "v1.0.0", commit: "` + lockCommit('a') + `", hash: "` + lockDigest('3') + `", url: "https://example.com/x" }` + "\n"
 	cases := []struct {
 		name string
@@ -342,9 +359,9 @@ func TestLockHeaderMalformed(t *testing.T) {
 		{"fractional format", module.LockKindModule, `ModuleLock { format: "1.0", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockInvalid},
 		{"overflow format", module.LockKindModule, `ModuleLock { format: "999999999999999999999999999", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockInvalid},
 		{"future format", module.LockKindModule, `ModuleLock { format: "3", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockUnsupportedFormat},
-		{"unpublished format", module.LockKindModule, `ModuleLock { format: "2", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockUnsupportedFormat},
-		{"unknown resolver", module.LockKindModule, `ModuleLock { format: "1", resolver: "ordered-next", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockUnknownResolver},
-		{"bad inputs", module.LockKindModule, `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "sha256:abc" }` + "\n", module.ErrLockInvalid},
+		{"unpublished format", module.LockKindModule, `ModuleLock { format: "1", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockUnsupportedFormat},
+		{"unknown resolver", module.LockKindModule, `ModuleLock { format: "2", resolver: "ordered-next", inputs: "` + lockDigest('1') + `" }` + "\n", module.ErrLockUnknownResolver},
+		{"bad inputs", module.LockKindModule, `ModuleLock { format: "2", resolver: "ordered-v1", inputs: "sha256-not!valid" }` + "\n", module.ErrLockInvalid},
 		{"kind mismatch", module.LockKindWorkspace, validHeader, module.ErrLockKindMismatch},
 		{"unknown record", module.LockKindModule, validHeader + `Bogus { x: "y" }` + "\n", module.ErrLockInvalid},
 		{"unknown field", module.LockKindModule, validHeader + `Source { id: "` + strings.Repeat("a", 64) + `", name: "example.com/x", url: "https://example.com/x", extra: "y" }` + "\n", module.ErrLockInvalid},
@@ -372,10 +389,10 @@ func TestLockRecordValidation(t *testing.T) {
 			s.Resolutions[0].Commit = module.CommitID{Algorithm: module.CommitSHA1, Hex: strings.Repeat("a", 39)}
 		}},
 		{"bad manifest digest", func(s *module.LockState) {
-			s.Resolutions[0].Manifest = "sha256:" + strings.Repeat("a", 64)
+			s.Resolutions[0].Manifest = "sha256-" + strings.Repeat("a", 64)
 		}},
 		{"bad lock hash", func(s *module.LockState) {
-			s.Locks[0].Hash = "h1:short"
+			s.Locks[0].Hash = "sha256-short"
 		}},
 		{"missing source", func(s *module.LockState) {
 			s.Resolutions[0].SourceID = strings.Repeat("0", 64)
@@ -400,12 +417,12 @@ func TestLockRecordValidation(t *testing.T) {
 			s.Resolutions[1].ID = s.Resolutions[0].ID
 		}},
 		{"same version different commit", func(s *module.LockState) {
-			s.Resolutions[1].Requested = "bbbbbbb"
+			s.Resolutions[1].Requested = lockCommit('b')
 			s.Resolutions[1].Commit = mustCommit(t, lockCommit('b'))
-			s.Resolutions[1].ID = module.LockResolutionID(s.Resolutions[1].SourceID, "bbbbbbb")
+			s.Resolutions[1].ID = module.LockResolutionID(s.Resolutions[1].SourceID, lockCommit('b'))
 		}},
-		{"raw hash not a commit prefix", func(s *module.LockState) {
-			s.Resolutions[1].Requested = "bbbbbbb"
+		{"requested commit mismatch", func(s *module.LockState) {
+			s.Resolutions[1].Requested = lockCommit('b')
 		}},
 	}
 	for _, tc := range cases {
@@ -433,7 +450,7 @@ func TestLockCommitRequiresAlgorithm(t *testing.T) {
 		t.Fatal("test source was not rewritten")
 	}
 	if _, err := module.DecodeLock("mod.lock.kg", module.LockKindModule, []byte(src)); err == nil {
-		t.Fatal("accepted a bare commit id without a sha1:/sha256: prefix")
+		t.Fatal("accepted a bare commit id without an SRI prefix")
 	}
 }
 
@@ -453,7 +470,7 @@ func TestLockPseudoVersionValidation(t *testing.T) {
 	}
 	state := module.LockState{
 		Kind:     module.LockKindModule,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 		Sources:  []module.LockSource{{ID: sourceID, Identity: identity}},
@@ -526,7 +543,7 @@ func TestLockFileStates(t *testing.T) {
 	}
 	empty := module.LockState{
 		Kind:     module.LockKindModule,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 	}
@@ -549,7 +566,7 @@ func TestLockFileStates(t *testing.T) {
 func TestLockCodecNeverFallsBack(t *testing.T) {
 	empty := module.LockState{
 		Kind:     module.LockKindModule,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 	}

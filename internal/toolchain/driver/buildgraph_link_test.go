@@ -28,7 +28,7 @@ func TestBuildProgramLink(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"lk\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"lk\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/app/main.kg", "print \"hi\"\n")
 	// INSERT AFTER augments the default script with one extra section
 	// instead of replacing it, so crt/libc startup still links normally

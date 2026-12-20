@@ -50,7 +50,7 @@ func TestSelectVersionsAliasesSeparateLocalOverrideManifests(t *testing.T) {
 // hash reconciliation errors.
 func TestSelectVersionsLocalReplacementMergesRangeWithExact(t *testing.T) {
 	const dep = "example.com/lib/v2"
-	for _, other := range []string{"v2.0.0", "abcdef1"} {
+	for _, other := range []string{"v2.0.0", lockCommit('a')} {
 		t.Run(other, func(t *testing.T) {
 			t.Setenv("XDG_CACHE_HOME", t.TempDir())
 			putManifest(t, "example.com/mid", "v1.0.0", "Require { name: \""+dep+"\", version: \""+other+"\" }\n")
@@ -81,7 +81,7 @@ func TestSelectVersionsLocalReplacementMergesRangeWithExact(t *testing.T) {
 // A `}` inside a string or comment must not end the parsed record span.
 func TestRemoveRequiresRespectsBracesInStringsAndComments(t *testing.T) {
 	root := t.TempDir()
-	src := "Module { name: \"app\", kigumi: \"0.1\" }\n" +
+	src := "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n" +
 		"Require {\n" +
 		"    name: \"example.com/dep\"\n" +
 		"    version: \"v1.0.0\"\n" +
@@ -116,7 +116,7 @@ func TestRemoveRequiresSameLineSeparatedRecords(t *testing.T) {
 	for _, remove := range []string{"example.com/a", "example.com/b"} {
 		t.Run(remove, func(t *testing.T) {
 			root := t.TempDir()
-			src := "Module { name: \"app\", kigumi: \"0.1\" }\n" +
+			src := "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n" +
 				`Require { name: "example.com/a", version: "v1.0.0" }; Require { name: "example.com/b", version: "v1.0.0" }` + "\n"
 			if err := os.WriteFile(filepath.Join(root, module.ManifestName), []byte(src), 0o644); err != nil {
 				t.Fatal(err)
@@ -291,10 +291,10 @@ func TestRepoOfGitSuffixIsIdempotent(t *testing.T) {
 }
 
 func TestScriptManifestLeavesParserDiagnosticsOnTree(t *testing.T) {
-	src := "Kigumi { version: \"0.1\" }\nlet x =\n"
+	src := "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nlet x =\n"
 	tree := syntax.Parse(token.NewFile("tool.kg", []byte(src)))
 	mf, n, ds := module.ScriptManifest(tree)
-	if n != 1 || len(ds) != 0 || mf.Kigumi != "0.1" {
+	if n != 1 || len(ds) != 0 || mf.Toolchain.Kigumi.Version != ">=0.1" {
 		t.Fatalf("ScriptManifest = %+v n %d ds %+v, want decoded manifest without parser diagnostics", mf, n, ds)
 	}
 	if len(tree.Diags) == 0 {
@@ -312,7 +312,7 @@ func TestScriptManifestLeavesParserDiagnosticsOnTree(t *testing.T) {
 	if n != 0 || len(ds) != 0 || len(plain.Diags) == 0 {
 		t.Fatalf("plain malformed script = n %d ds %+v tree %+v, want tree-owned parse diagnostic", n, ds, plain.Diags)
 	}
-	warn := "Kigumi { version: \"0.1\" }\npub pub fn helper() -> Void {}\n"
+	warn := "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\npub pub fn helper() -> Void {}\n"
 	warnTree := syntax.Parse(token.NewFile("warn.kg", []byte(warn)))
 	if _, n, ds = module.ScriptManifest(warnTree); n != 1 || len(ds) != 0 || len(warnTree.Diags) == 0 {
 		t.Fatalf("warning script = n %d ds %+v tree %+v", n, ds, warnTree.Diags)
@@ -338,7 +338,7 @@ func TestVendorTreeEscapesModulePaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	rootManifest := "Module { name: \"example.com/app\", kigumi: \"0.1\" }\nRequire { name: \"" + name + "\", version: \"v1.0.0\" }\n"
+	rootManifest := "Module { name: \"example.com/app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"" + name + "\", version: \"v1.0.0\" }\n"
 	if err := os.WriteFile(filepath.Join(root, module.ManifestName), []byte(rootManifest), 0o644); err != nil {
 		t.Fatal(err)
 	}

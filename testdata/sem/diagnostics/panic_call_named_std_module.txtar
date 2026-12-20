@@ -3,7 +3,12 @@ stage: driver
 -- mod.kg --
 Module {
     name: "std"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 -- src --
 fn main() -> Void! {

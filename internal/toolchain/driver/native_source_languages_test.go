@@ -59,7 +59,8 @@ func TestSystemCXXSourceBuildAndIdentity(t *testing.T) {
 	if err := os.WriteFile(wrapper, []byte("#!/bin/sh\nexec "+fmt.Sprintf("%q", compiler)+" \"$@\"\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { cxx: "a/native", package: "a", compiler: %q, cxx_std: "c++17", cxx_runtime: "libstdc++" }
 Source { c: "a/plain.c", package: "a" }
 Source { cxx: "absent", package: "b", compiler: "missing-compiler", cxx_runtime: "libstdc++" }
@@ -141,7 +142,8 @@ fn configure(b: build.Builder) -> Void! {
 func TestObjectiveCSourceBuild(t *testing.T) {
 	compiler := sourceCompiler(t, "clang++")
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "objcapp", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "objcapp" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { objc: "objc", compiler: %q }
 Source { objcxx: "objcxx", compiler: %q, cxx_std: "c++20", cxx_runtime: "libstdc++" }
 Native { cflags: ["-fblocks"] }
@@ -170,7 +172,8 @@ extern "C" long long native_value() { return objc_value() + std::string("abc").s
 
 func TestSourceLanguageRejectsCrossTarget(t *testing.T) {
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { cxx: "value.cpp", compiler: "not-consulted", cxx_runtime: "libstdc++" }`)
 	nativeScopeFile(t, root, "main.kg", "print \"1\"\n")
 	nativeScopeFile(t, root, "value.cpp", "")
@@ -184,7 +187,8 @@ Source { cxx: "value.cpp", compiler: "not-consulted", cxx_runtime: "libstdc++" }
 func TestSourceLanguageRejectsIncompatibleRuntime(t *testing.T) {
 	compiler := sourceCompiler(t, "g++")
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { cxx: "value.cpp", compiler: %q, cxx_runtime: "libc++" }`, compiler))
 	nativeScopeFile(t, root, "main.kg", "print \"ready\"\n")
 	nativeScopeFile(t, root, "value.cpp", "")
@@ -202,7 +206,8 @@ func TestSourceLanguageMissingObjectiveCRuntime(t *testing.T) {
 	if err := os.WriteFile(wrapper, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { objc: "value.m", compiler: %q }`, wrapper))
 	nativeScopeFile(t, root, "main.kg", "print \"ready\"\n")
 	nativeScopeFile(t, root, "value.m", "")
@@ -226,7 +231,7 @@ Source { cxx: "value.c", compiler: "not-consulted", cxx_std: "c++20", cxx_runtim
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
-			nativeScopeFile(t, root, "mod.kg", "Module { name: \"app\", kigumi: \"0.1\" }\n"+tc.records)
+			nativeScopeFile(t, root, "mod.kg", "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"+tc.records)
 			nativeScopeFile(t, root, "main.kg", "")
 			nativeScopeFile(t, root, "value.c", "")
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()})

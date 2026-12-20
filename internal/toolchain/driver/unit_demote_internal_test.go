@@ -26,7 +26,7 @@ func TestUnitDemotesAWronglyCleanPackage(t *testing.T) {
 	std, _ := filepath.Abs("../../../std")
 	root, cache := t.TempDir(), t.TempDir()
 	files := map[string]string{
-		"mod.kg":          "Module {\n    name: \"demote\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"demote\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"other/other.kg":  "pub fn seven() -> Int {\n    7\n}\n",
 		"lib/lib.kg":      "import other from demote/other\n\npub fn value() -> Int {\n    1\n}\n",
 		"cmd/app/main.kg": "import lib from demote/lib\n\nprint \"${lib.value()}\"\n",

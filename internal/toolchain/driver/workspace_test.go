@@ -39,8 +39,8 @@ func resolvedWorkspace(t *testing.T, root string, compiler buildconfig.CompilerO
 func TestWorkspaceDriverAliasAndNativeScope(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	writeFile(t, root, "workspace.kg", []byte("Workspace { format: \"1\" }\nMember { path: \"app\" }\nMember { path: \"lib\" }\nMember { path: \"other\" }\n"))
-	writeFile(t, filepath.Join(root, "app"), "mod.kg", manifest("example.com/app", "Require { name: \"example.com/lib\", alias: \"left\", version: \"v1.0.0\" }\nRequire { name: \"example.com/lib\", alias: \"right\", version: \"abcdef0\" }\n"))
+	writeFile(t, root, "workspace.kg", []byte("Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"app\" }\nMember { path: \"lib\" }\nMember { path: \"other\" }\n"))
+	writeFile(t, filepath.Join(root, "app"), "mod.kg", manifest("example.com/app", "Require { name: \"example.com/lib\", alias: \"left\", version: \"v1.0.0\" }\nRequire { name: \"example.com/lib\", alias: \"right\", version: \""+testCommit("abcdef0")+"\" }\n"))
 	writeFile(t, filepath.Join(root, "app"), "main.kg", []byte("import {value as leftValue} from left\nimport {value as rightValue} from right\nprint \"${leftValue()} ${rightValue()}\"\n"))
 	writeFile(t, filepath.Join(root, "lib"), "mod.kg", manifest("example.com/lib", "Source { c: \"missing.c\", package: \"unused\" }\nNative { package: \"unused\", include: [\"missing-sdk\"] }\n"))
 	writeFile(t, filepath.Join(root, "lib"), "lib.kg", []byte("import {value as deep} from example.com/lib/sub\npub fn value() -> Int { deep() }\n"))
@@ -71,7 +71,7 @@ func TestWorkspaceDriverAliasAndNativeScope(t *testing.T) {
 func TestWorkspaceDriverCacheAndReleaseIsolation(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	writeFile(t, root, "workspace.kg", []byte("Workspace { format: \"1\" }\nMember { path: \"app\" }\nMember { path: \"lib\" }\n"))
+	writeFile(t, root, "workspace.kg", []byte("Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"app\" }\nMember { path: \"lib\" }\n"))
 	app := filepath.Join(root, "app")
 	lib := filepath.Join(root, "lib")
 	writeFile(t, app, "mod.kg", manifest("example.com/app", "Require { name: \"example.com/lib\", version: \"v1.0.0\" }\n"))

@@ -17,7 +17,8 @@ func TestNativePackageArtifactIsolation(t *testing.T) {
 		t.Skip("C compiler unavailable")
 	}
 	root, out := t.TempDir(), t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { c: "a.c", package: "a" }
 Source { c: "b.c", package: "b" }
 Source { c: "c.c", package: "c" }

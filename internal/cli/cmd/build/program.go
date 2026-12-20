@@ -48,7 +48,14 @@ func runProgram(io session.IO, opts options) error {
 	if err != nil {
 		return err
 	}
-	rg, err := driver.ResolveGraph(session.CompilerOptions(), g, descriptors)
+	compiler := session.CompilerOptions()
+	if cc, err := driver.CCompilerFor(p.Module); err != nil {
+		fmt.Fprintln(io.Err, "build: "+err.Error())
+		return exit.Code(1)
+	} else {
+		compiler.CCompilerArgv = cc
+	}
+	rg, err := driver.ResolveGraph(compiler, g, descriptors)
 	if err != nil {
 		fmt.Fprintln(io.Err, driver.BuildFileName+": "+err.Error())
 		return exit.Code(1)

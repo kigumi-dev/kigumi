@@ -15,8 +15,8 @@ import (
 
 const lazyInitModule = `Module {
     name: "lazyinit"
-    kigumi: "0.1"
 }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 `
 
 const lazyInitSrc = `type Pt = {

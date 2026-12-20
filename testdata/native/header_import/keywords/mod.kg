@@ -1,6 +1,11 @@
 Module {
     name: "cheader-keywords"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 
 Header {

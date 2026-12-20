@@ -20,7 +20,7 @@ func TestWorkspaceReleaseCandidateRunsIsolatedConsumers(t *testing.T) {
 		t.Fatal(err)
 	}
 	clitest.Git(t, repo, "init", "-q")
-	workspaceWrite(t, repo, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"lib\" }\n")
+	workspaceWrite(t, repo, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"lib\" }\n")
 	workspaceWrite(t, repo, "lib/mod.kg", string(clitest.Manifest("github.com/example/release/lib", "Source { c: \"native.c\" }\n")))
 	workspaceWrite(t, repo, "lib/native.c", "int release_fixture_value(void) { return 7; }\n")
 	workspaceWrite(t, repo, "lib/lib.kg", "pub fn answer() -> Int { 42 }\n")

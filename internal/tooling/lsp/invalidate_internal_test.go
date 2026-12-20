@@ -50,10 +50,10 @@ func TestInvalidateFileFollowsLocalReplace(t *testing.T) {
 	app := filepath.Join(base, "app")
 	os.MkdirAll(lib, 0o755)
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(lib, "mod.kg"), []byte("Module {\n    name: \"the-lib\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(lib, "mod.kg"), []byte("Module {\n    name: \"the-lib\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	libFile := filepath.Join(lib, "lib.kg")
 	os.WriteFile(libFile, []byte("pub fn one() -> Int {\n    1\n}\n"), 0o644)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"the-lib\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"the-lib\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "mod.local.kg"), []byte("Replace { name: \"the-lib\", path: \"../the-lib\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {one} from the-lib\nprint \"${one()}\"\n"), 0o644)
 

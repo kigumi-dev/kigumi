@@ -16,7 +16,7 @@ import (
 )
 
 var stableFiles = map[string]string{
-	"mod.kg": "Module {\n    name: \"stable\"\n    kigumi: \"0.1\"\n}\n",
+	"mod.kg": "Module {\n    name: \"stable\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 	"main.kg": `import shapes from stable/lib/shapes
 import util from stable/lib/util
 

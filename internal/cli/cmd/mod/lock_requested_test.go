@@ -17,7 +17,7 @@ func TestCommandsAcceptResolutionRequested(t *testing.T) {
 	app := filepath.Join(root, "app")
 	os.MkdirAll(app, 0o755)
 	requires := "Require {\n    name: \"github.com/kigumilang/exp/sgx\"\n    version: \"%s\"\n    url: \"file://%s\"\n}\nRequire {\n    name: \"github.com/kigumilang/exp/web\"\n    version: \"v0.3.0\"\n    url: \"file://%s\"\n}\n"
-	short := clitest.Git(t, repo, "rev-parse", "--short=9", "HEAD")
+	short := module.TagCommit(clitest.Git(t, repo, "rev-parse", "HEAD"))
 	os.WriteFile(filepath.Join(app, "mod.kg"), clitest.Manifest("app", fmt.Sprintf(requires, short, repo, repo)), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import enclave from github.com/kigumilang/exp/sgx/enclave\nprint enclave.hello()\n"), 0o644)
 	cache := t.TempDir()

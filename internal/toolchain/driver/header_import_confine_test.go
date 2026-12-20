@@ -23,7 +23,7 @@ func loadHeaderModuleAt(t *testing.T, files map[string]string, links map[string]
 	top := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", filepath.Join(top, "cache"))
 	root := filepath.Join(top, "mod")
-	files["mod.kg"] = "Module {\n    name: \"hdr\"\n    kigumi: \"0.1\"\n}\nHeader {\n    path: \"inc/a.h\"\n    package: \"a\"\n}\n"
+	files["mod.kg"] = "Module {\n    name: \"hdr\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nHeader {\n    path: \"inc/a.h\"\n    package: \"a\"\n}\n"
 	files["main.kg"] = "print 1\n"
 	for name, body := range files {
 		p := filepath.Join(top, name)

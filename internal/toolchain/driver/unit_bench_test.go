@@ -59,7 +59,7 @@ func synthPackage(k, units, bump int) string {
 
 func synthFiles(packages, units int) map[string]string {
 	files := map[string]string{
-		"mod.kg":          "Module {\n    name: \"synth\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"synth\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"cmd/app/main.kg": fmt.Sprintf("import top from synth/p%d\n\nprint \"${top.total()}\"\n", packages-1),
 	}
 	for k := 0; k < packages; k++ {

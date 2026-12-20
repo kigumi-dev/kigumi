@@ -28,7 +28,12 @@ print "mut ${unsafe { again(5) }}"
 -- mod.kg --
 Module {
     name: "cfncast"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 
 Source { c: "helper.c" }

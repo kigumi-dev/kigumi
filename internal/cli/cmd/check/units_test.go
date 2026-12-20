@@ -11,7 +11,7 @@ import (
 // `kigumi check` prints the same with and without package units across a private edit, an edit that breaks a dependant, and its revert.
 func TestCheckUnitsPrintTheWholeCheckOutput(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
-	const mod = "Module {\n    name: \"units\"\n    kigumi: \"0.1\"\n}\n"
+	const mod = "Module {\n    name: \"units\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"
 	app := "import mid from units/mid\n\nnoalloc fn use(x: Int) -> Int {\n    mid.size(x)\n}\n\nprint \"${use(2)}\"\n"
 	mid := "import lib from units/lib\n\npub fn size(x: Int) -> Int {\n    lib.size(x) + 1\n}\n"
 	libs := []string{

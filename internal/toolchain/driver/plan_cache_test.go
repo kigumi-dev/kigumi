@@ -40,7 +40,7 @@ func planRoot(t *testing.T, app string) string {
 	t.Helper()
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "cmd", "app"), 0o755)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"plancache\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"plancache\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "cmd", "app", "main.kg"), []byte(app), 0o644)
 	return root
 }

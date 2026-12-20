@@ -145,7 +145,7 @@ func TestBlockedExampleFeatures(t *testing.T) {
 	}
 	dir := t.TempDir()
 	os.MkdirAll(filepath.Join(dir, "lib"), 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"blocked\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"blocked\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "lib", "lib.kg"), []byte("pub(in blocked) fn hidden() -> Int { 1 }\n"), 0o644)
 	m, err := driver.LoadModule(dir, driver.LoadOptions{Compiler: testCompiler()})
 	if err != nil {

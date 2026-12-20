@@ -277,7 +277,7 @@ func TestParseRequestVersion(t *testing.T) {
 		{pseudoB, module.RequestVersionPseudo},
 		{"v1.2.3", module.RequestVersionTag},
 		{"v1.2.3+meta", module.RequestVersionTag},
-		{"123456789abcdef", module.RequestVersionCommit},
+		{lockCommit('a'), module.RequestVersionCommit},
 	}
 	for _, tt := range tests {
 		got, err := module.ParseRequestVersion(tt.version)
@@ -292,8 +292,11 @@ func TestParseRequestVersion(t *testing.T) {
 	if _, err := module.ParseRequestVersion("v1.2"); err == nil {
 		t.Fatal("abbreviated version was accepted")
 	}
+	if _, err := module.ParseRequestVersion("sha1:" + strings.Repeat("a", 40)); err == nil {
+		t.Fatal("an old colon commit id was accepted")
+	}
 	if _, err := module.ParseRequestVersion("123456"); err == nil {
-		t.Fatal("short hex below 7 was accepted as a commit")
+		t.Fatal("short hex was accepted as a commit")
 	}
 }
 

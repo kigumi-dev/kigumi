@@ -45,9 +45,9 @@ func loadPinned(t *testing.T, zigPin, zigPath string) (*driver.Module, error) {
 func loadPinnedOpts(t *testing.T, zigPin, zigPath string, extra driver.LoadOptions) (*driver.Module, error) {
 	t.Helper()
 	root := t.TempDir()
-	src := "Module {\n    name: \"pinned\"\n    kigumi: \"0.1\"\n"
+	src := "Module {\n    name: \"pinned\"\n}\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n"
 	if zigPin != "" {
-		src += "    zig: \"" + zigPin + "\"\n"
+		src += "    zig: Zig { version: \"" + zigPin + "\" }\n"
 	}
 	src += "}\n"
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte(src), 0o644); err != nil {
@@ -87,10 +87,10 @@ func TestResolveZigMismatch(t *testing.T) {
 	}
 	_, err = m.ResolveZig()
 	if err == nil {
-		t.Fatal("expected an offline-unresolved error")
+		t.Fatal("expected an explicit override mismatch")
 	}
-	if !strings.Contains(err.Error(), "E1563") || !strings.Contains(err.Error(), "0.17.0") {
-		t.Errorf("want E1563 naming the pin, got: %v", err)
+	if !strings.Contains(err.Error(), "E1562") || !strings.Contains(err.Error(), "0.17.0") || !strings.Contains(err.Error(), zig) {
+		t.Errorf("want E1562 naming the path and pin, got: %v", err)
 	}
 }
 
@@ -103,14 +103,11 @@ func TestResolveZigVersionUnknown(t *testing.T) {
 	}
 	_, err = m.ResolveZig()
 	if err == nil {
-		t.Fatal("expected an offline-unresolved error")
+		t.Fatal("expected an explicit override version error")
 	}
 	got := err.Error()
-	if !strings.Contains(got, "E1563") {
-		t.Fatalf("want E1563, got: %v", got)
-	}
-	if !strings.Contains(got, "0.17.0") {
-		t.Errorf("want the pinned version named in the help, got: %v", got)
+	if !strings.Contains(got, "E1561") || !strings.Contains(got, zig) {
+		t.Fatalf("want E1561 naming the override, got: %v", got)
 	}
 	if strings.Contains(got, "{want}") || strings.Contains(got, "{detail}") {
 		t.Errorf("want every template hole filled, got an unfilled placeholder: %v", got)
@@ -125,12 +122,12 @@ func TestResolveZigMissingWithPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = m.ResolveZig()
-	if err == nil || !strings.Contains(err.Error(), "E1563") {
-		t.Errorf("want E1563 (offline, nothing satisfies the pin), got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "E1560") {
+		t.Errorf("want E1560 for a missing explicit override, got: %v", err)
 	}
 }
 
-func TestResolveZigOfflineDiagnosticNamesInstallCommand(t *testing.T) {
+func TestResolveZigOfflineDiagnosticNamesOverride(t *testing.T) {
 	t.Parallel()
 	missing := filepath.Join(t.TempDir(), "does-not-exist")
 	m, err := loadPinned(t, "0.17.0", missing)
@@ -138,8 +135,8 @@ func TestResolveZigOfflineDiagnosticNamesInstallCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = m.ResolveZig()
-	if err == nil || !strings.Contains(err.Error(), "kigumi zig install") {
-		t.Errorf("want the offline diagnostic to name `kigumi zig install`, got: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "KIGUMI_ZIG") || !strings.Contains(err.Error(), missing) {
+		t.Errorf("want the override diagnostic to name KIGUMI_ZIG and the path, got: %v", err)
 	}
 }
 

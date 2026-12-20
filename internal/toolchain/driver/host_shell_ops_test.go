@@ -74,7 +74,7 @@ func hostShellOpsModule(t *testing.T) (*driver.Module, string) {
 	if err := os.MkdirAll(filepath.Join(root, "sub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hostshellops\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hostshellops\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(hostShellOpsSrc), 0o644); err != nil {

@@ -28,7 +28,8 @@ func VersionDir(root, version string) string {
 }
 
 // validateVersion rejects a version unsafe as a store directory name;
-// mod.kg's `zig:` field and CLI args reach here unsanitized, so every entry point below calls this first.
+// Toolchain.zig and caller-supplied versions reach here unsanitized, so every
+// entry point below calls this first.
 func validateVersion(version string) error {
 	if version == "" || version == "." || version == ".." ||
 		strings.ContainsAny(version, "/\\") {

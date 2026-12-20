@@ -81,7 +81,7 @@ func TestUseAndConformanceIndexesMatchTheScans(t *testing.T) {
 
 func TestSymbolTablesAreRebuiltPerChangedPackage(t *testing.T) {
 	root := writeModule(t, map[string]string{
-		"mod.kg":          "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"alpha/alpha.kg":  "pub fn alphaOne() -> Int {\n    1\n}\n",
 		"beta/beta.kg":    "pub fn betaOne() -> Int {\n    2\n}\n",
 		"gamma/gamma.kg":  "pub fn gammaOne() -> Int {\n    3\n}\n",

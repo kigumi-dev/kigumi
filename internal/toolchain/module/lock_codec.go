@@ -193,6 +193,9 @@ func parseLockHeader(name string, src []byte) (LockHeader, error) {
 	if err != nil {
 		return LockHeader{}, fmt.Errorf("%s: %w: %v", name, ErrLockInvalid, err)
 	}
+	if format < LockFormat2 {
+		return LockHeader{}, fmt.Errorf("%s: %w: %d", name, ErrLockUnsupportedFormat, format)
+	}
 	resolver, ok := rec.Fields["resolver"]
 	if !ok || resolver == "" {
 		return LockHeader{}, fmt.Errorf("%s: %w: header is missing resolver", name, ErrLockInvalid)
@@ -204,8 +207,8 @@ func parseLockHeader(name string, src []byte) (LockHeader, error) {
 	if !ok {
 		return LockHeader{}, fmt.Errorf("%s: %w: header is missing inputs", name, ErrLockInvalid)
 	}
-	if !ValidLockH1(inputs) {
-		return LockHeader{}, fmt.Errorf("%s: %w: inputs %q is not an h1: SHA-256 digest", name, ErrLockInvalid, inputs)
+	if !ValidLockDigest(inputs) {
+		return LockHeader{}, fmt.Errorf("%s: %w: inputs %q is not a sha256 SRI digest", name, ErrLockInvalid, inputs)
 	}
 	return LockHeader{Kind: kind, Format: format, Resolver: resolver, Inputs: inputs}, nil
 }

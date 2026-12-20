@@ -9,7 +9,7 @@ import (
 
 func richFiles() map[string]string {
 	return map[string]string{
-		"mod.kg": "Module {\n    name: \"rich\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg": "Module {\n    name: \"rich\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg": `pub context token: String
 
 @provides(token)

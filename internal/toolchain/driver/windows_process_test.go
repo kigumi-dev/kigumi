@@ -35,7 +35,7 @@ print "${victim.wait()?}"
 func compileForTarget(t *testing.T, target buildconfig.Target, src string) (ir, diag string, ok bool) {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"procwin\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"procwin\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	std, err := filepath.Abs("../../../std")
 	if err != nil {

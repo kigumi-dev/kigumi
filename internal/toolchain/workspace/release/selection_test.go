@@ -13,14 +13,14 @@ import (
 
 func TestReleasePlanReadsOldTransitiveManifest(t *testing.T) {
 	o := fixture(t)
-	fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\", kigumi: \"0.1\" }\nRequire { name: \"missing\", version: \"v0.1.0\", url: \"file:///nonexistent/release-old-transitive\" }\n")
+	fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"missing\", version: \"v0.1.0\", url: \"file:///nonexistent/release-old-transitive\" }\n")
 	fixtureGit(t, o.Repository, "add", ".")
 	fixtureGit(t, o.Repository, "commit", "-qm", "old dependency")
 	old := fixtureGit(t, o.Repository, "rev-parse", "HEAD")
 	remote := strings.TrimPrefix(o.Git.Transport[fixtureURL], "file://")
 	fixtureGit(t, remote, "fetch", "-q", o.Repository, old+":refs/tags/lib/v0.0.1")
-	fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\", kigumi: \"0.1\" }\n")
-	fixtureWrite(t, o.Repository, "app/mod.kg", "Module { name: \"github.com/example/release/app\", kigumi: \"0.1\" }\nRequire { name: \"github.com/example/release/lib\", version: \"v0.0.1\" }\n")
+	fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
+	fixtureWrite(t, o.Repository, "app/mod.kg", "Module { name: \"github.com/example/release/app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"github.com/example/release/lib\", version: \"v0.0.1\" }\n")
 	fixtureGit(t, o.Repository, "add", ".")
 	fixtureGit(t, o.Repository, "commit", "-qm", "new candidate")
 	o.Candidate = fixtureGit(t, o.Repository, "rev-parse", "HEAD")
@@ -34,7 +34,7 @@ func TestReleasePlanIndependentVersionsDoNotInheritHigherPin(t *testing.T) {
 	o := fixture(t)
 	external := t.TempDir()
 	fixtureGit(t, external, "init", "-q")
-	fixtureWrite(t, external, "mod.kg", "Module { name: \"github.com/example/external\", kigumi: \"0.1\" }\n")
+	fixtureWrite(t, external, "mod.kg", "Module { name: \"github.com/example/external\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	fixtureWrite(t, external, "lib.kg", "pub fn value() -> Int { 1 }\n")
 	fixtureGit(t, external, "add", ".")
 	fixtureGit(t, external, "commit", "-qm", "first")
@@ -44,7 +44,7 @@ func TestReleasePlanIndependentVersionsDoNotInheritHigherPin(t *testing.T) {
 	fixtureGit(t, external, "commit", "-qm", "second")
 	fixtureGit(t, external, "tag", "v0.2.0")
 	for member, version := range map[string]string{"app": "v0.1.0", "lib": "v0.2.0"} {
-		text := fmt.Sprintf("Module { name: %q, kigumi: \"0.1\" }\nRequire { name: \"github.com/example/external\", version: %q, url: %q }\n", "github.com/example/release/"+member, version, "file://"+external)
+		text := fmt.Sprintf("Module { name: %q }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"github.com/example/external\", version: %q, url: %q }\n", "github.com/example/release/"+member, version, "file://"+external)
 		fixtureWrite(t, o.Repository, member+"/mod.kg", text)
 	}
 	fixtureWrite(t, o.Repository, "app/app.kg", "pub fn result() -> Int { 1 }\n")

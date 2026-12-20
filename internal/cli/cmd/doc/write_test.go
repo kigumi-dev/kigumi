@@ -17,7 +17,7 @@ func TestDocWritePreservesExistingFileOnFailure(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../../std")
 	mod := t.TempDir()
-	os.WriteFile(filepath.Join(mod, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(mod, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(mod, "greet.kg"), []byte("/// Says hi.\npub fn hello() -> String {\n    \"hi\"\n}\n"), 0o644)
 
 	outDir := t.TempDir()
@@ -50,7 +50,7 @@ func TestDocHTMLWritePreservesExistingFileOnFailure(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../../std")
 	mod := t.TempDir()
-	os.WriteFile(filepath.Join(mod, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(mod, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(mod, "greet.kg"), []byte("/// Says hi.\npub fn hello() -> String {\n    \"hi\"\n}\n"), 0o644)
 
 	outDir := t.TempDir()

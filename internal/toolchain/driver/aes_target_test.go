@@ -29,7 +29,7 @@ export(C) {
 func aesIR(t *testing.T, triple, sys string, sizeMin bool) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"aestarget\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"aestarget\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(aesExport), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), triple, sys)
 	if err != nil {
@@ -124,7 +124,7 @@ func TestAesCapabilitiesAreTheSameOnEveryTarget(t *testing.T) {
 	var sets [][]string
 	for _, triple := range []string{"x86_64-linux-musl", "aarch64-linux-musl"} {
 		root := t.TempDir()
-		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"caps\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"caps\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 		os.WriteFile(filepath.Join(root, "main.kg"), []byte(aesExport), 0o644)
 		target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
 		if err != nil {

@@ -21,8 +21,10 @@ func (g Git) requestCommit(dir, subdir string, r module.Require, parsed module.P
 		}
 		commit, err = module.ParseFullCommitHex(hex)
 	} else {
-		prefix := parsed.CommitHex
-		if parsed.Kind == module.RequestVersionPseudo {
+		prefix := ""
+		if parsed.Kind == module.RequestVersionCommit {
+			prefix = parsed.Commit.Hex
+		} else if parsed.Kind == module.RequestVersionPseudo {
 			prefix = parsed.Pseudo.Rev
 		}
 		commit, err = g.commitPrefix(dir, prefix)

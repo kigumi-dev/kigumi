@@ -12,7 +12,7 @@ import (
 func TestBuildProgramContextKeyRejected(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ctxbp\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ctxbp\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte(strings.Join([]string{
 		"import build from std/build",
 		"import {stdout} from std/os",
@@ -36,7 +36,7 @@ func TestBuildProgramContextKeyRejected(t *testing.T) {
 func TestBuildProgramContextOpenedInsideIsAccepted(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ctxbpok\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ctxbpok\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte(strings.Join([]string{
 		"import build from std/build",
 		"import io from std/io",

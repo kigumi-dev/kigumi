@@ -16,10 +16,10 @@ func TestDependencies(t *testing.T) {
 	app := filepath.Join(root, "app")
 	os.MkdirAll(filepath.Join(lib, "util"), 0o755)
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(lib, "mod.kg"), []byte("Module {\n    name: \"lib\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(lib, "mod.kg"), []byte("Module {\n    name: \"lib\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(lib, "lib.kg"), []byte("pub fn twice(x: Int) -> Int {\n    x * 2\n}\n\nfn hidden() -> Int {\n    1\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(lib, "util", "util.kg"), []byte("pub fn thrice(x: Int) -> Int {\n    x * 3\n}\n"), 0o644)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"lib\", version: \"v1.0.0\", url: \"https://example.invalid/lib.git\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"lib\", version: \"v1.0.0\", url: \"https://example.invalid/lib.git\" }\n"), 0o644)
 	// lib lives next door while both are developed.
 	os.WriteFile(filepath.Join(app, "mod.local.kg"), []byte("Replace { name: \"lib\", path: \"../lib\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {twice} from lib\nimport util from lib/util\nprint \"${twice(2)} ${util.thrice(2)}\"\n"), 0o644)

@@ -29,7 +29,7 @@ type diagnostic struct {
 }
 
 // manifest is the module manifest's toolchain requirement compared with this
-// build. A module's `kigumi` field names the toolchain series it was written
+// build. A module's Toolchain.kigumi.version names the compatibility range it was written
 // for, which is also the manifest and metadata format contract it assumes;
 // RequiredKigumi and Toolchain are set only on a mismatch, so an equal
 // version keeps the field shape previous reports had.
@@ -104,6 +104,18 @@ func targetField(s session.Session) field {
 }
 
 func ccompilerField() field {
+	mf, _, _ := module.ReadModFile(".")
+	if want := mf.ZigVersion(); want != "" {
+		root, err := session.ZigStoreRoot()
+		if err != nil {
+			root = ""
+		}
+		r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
+		if r.Path != "" && r.Err == nil && !r.Mismatch {
+			return field{Value: r.Path + " cc", Source: "Toolchain.zig (" + r.Source + ")", Status: "ok"}
+		}
+		return field{Value: fmt.Sprintf("pin %s not resolved: %v", want, r.Err), Source: r.Source, Status: "missing"}
+	}
 	argv := session.CompilerOptions().CCompiler()
 	if len(argv) == 0 {
 		return field{Source: "PATH (zig cc, then clang)", Status: "missing"}
@@ -122,22 +134,23 @@ func zigField() field {
 	if err != nil {
 		root = ""
 	}
-	r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), mf.Zig)
+	want := mf.ZigVersion()
+	r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
 	switch {
 	case r.Path == "":
 		status := "missing"
-		if mf.Zig == "" {
+		if want == "" {
 			return field{Source: r.Source, Status: status}
 		}
-		return field{Value: fmt.Sprintf("pin %s not resolved: %s", mf.Zig, r.Err), Source: r.Source, Status: status}
-	case mf.Zig == "":
+		return field{Value: fmt.Sprintf("pin %s not resolved: %s", want, r.Err), Source: r.Source, Status: status}
+	case want == "":
 		return field{Value: r.Path, Source: r.Source, Status: "ok"}
 	case r.Mismatch:
-		return field{Value: fmt.Sprintf("%s (%s, pin %s not satisfied)", r.Path, r.Version, mf.Zig), Source: r.Source, Status: "mismatch"}
+		return field{Value: fmt.Sprintf("%s (%s, pin %s not satisfied)", r.Path, r.Version, want), Source: r.Source, Status: "mismatch"}
 	case r.Err != nil:
-		return field{Value: fmt.Sprintf("%s (version unknown: %s; pin %s)", r.Path, r.Err, mf.Zig), Source: r.Source, Status: "unknown"}
+		return field{Value: fmt.Sprintf("%s (version unknown: %s; pin %s)", r.Path, r.Err, want), Source: r.Source, Status: "unknown"}
 	default:
-		return field{Value: fmt.Sprintf("%s (%s, satisfies pin %s)", r.Path, r.Version, mf.Zig), Source: r.Source, Status: "ok"}
+		return field{Value: fmt.Sprintf("%s (%s, satisfies pin %s)", r.Path, r.Version, want), Source: r.Source, Status: "ok"}
 	}
 }
 
@@ -163,16 +176,16 @@ func manifestField() (manifest, []diagnostic) {
 	// what the module expects and what it runs on) rather than a bare
 	// "invalid" row; a manifest written for a newer toolchain is rejected by
 	// the loader with exactly this requirement.
-	if mf.Kigumi != "" {
-		atLeast, verr := version.AtLeast(version.Toolchain, mf.Kigumi)
-		if verr == nil && !atLeast {
-			msg := fmt.Sprintf("mod.kg requires kigumi %s or newer; this toolchain is %s (schema=%d modJson=%d buildPlan=%d testEvent=%d)",
-				mf.Kigumi, version.Toolchain, version.SchemaFormatVersion, version.ModJSONFormatVersion,
+	pin := mf.KigumiVersion()
+	if pin != "" {
+		if !mf.KigumiVersionAccepts(version.Release) {
+			msg := fmt.Sprintf("mod.kg requires kigumi %s; this toolchain is %s (schema=%d modJson=%d buildPlan=%d testEvent=%d)",
+				pin, version.Release, version.SchemaFormatVersion, version.ModJSONFormatVersion,
 				version.BuildPlanFormatVersion, driver.TestEventFormatVersion)
 			return manifest{
-					field:          field{Value: fmt.Sprintf("needs kigumi %s; this toolchain is %s", mf.Kigumi, version.Toolchain), Source: source, Status: "mismatch"},
-					RequiredKigumi: mf.Kigumi,
-					Toolchain:      version.Toolchain,
+					field:          field{Value: fmt.Sprintf("needs kigumi %s; this toolchain is %s", pin, version.Release), Source: source, Status: "mismatch"},
+					RequiredKigumi: pin,
+					Toolchain:      version.Release,
 				},
 				[]diagnostic{{Code: "toolchain-mismatch", Severity: "error", Message: msg, Source: source}}
 		}
@@ -182,12 +195,12 @@ func manifestField() (manifest, []diagnostic) {
 		return manifest{field: field{Value: msg, Source: source, Status: "invalid"}},
 			[]diagnostic{{Code: "manifest-invalid", Severity: "error", Message: msg, Source: source}}
 	}
-	if mf.Kigumi == "" {
-		msg := "mod.kg has no kigumi version, so it was not compared with this toolchain"
+	if pin == "" {
+		msg := "mod.kg has no toolchain requirement, so it was not compared with this toolchain"
 		return manifest{field: field{Source: source, Status: "unversioned"}},
 			[]diagnostic{{Code: "manifest-unversioned", Severity: "warning", Message: msg, Source: source}}
 	}
-	return manifest{field: field{Value: mf.Kigumi, Source: source, Status: "ok"}}, nil
+	return manifest{field: field{Value: pin, Source: source, Status: "ok"}}, nil
 }
 
 // firstLine keeps a multi-line parse diagnostic to its first line, where the

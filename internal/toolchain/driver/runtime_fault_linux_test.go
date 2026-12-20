@@ -20,7 +20,7 @@ func TestAotFatalSignalCleanup(t *testing.T) {
 	}
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg": "Module { name: \"fault\", kigumi: \"0.1\" }\nSource { c: \"fault.c\" }\n",
+		"mod.kg": "Module { name: \"fault\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"fault.c\" }\n",
 		"main.kg": `import os from std/os
 extern(C) { fn kg_fault(which: i32) }
 fn main(host: os.Host) {

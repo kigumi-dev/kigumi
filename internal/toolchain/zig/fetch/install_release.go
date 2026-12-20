@@ -16,7 +16,7 @@ import (
 )
 
 // ErrNoPrebuilt marks a version/host with no official tarball (a dev
-// snapshot or unsupported host); the caller should suggest `kigumi zig install --source`.
+// snapshot or unsupported host).
 var ErrNoPrebuilt = errors.New("no prebuilt zig tarball for this version and host")
 
 // Options configures InstallRelease; Client, IndexURL, GOOS and GOARCH

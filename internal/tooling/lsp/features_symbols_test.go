@@ -15,7 +15,7 @@ import (
 func TestBareCompletionFiltersMethodsAndOtherPackages(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "other"), 0o755)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "other", "other.kg"), []byte("pub fn PublicHelper() -> Int {\n    1\n}\n\nfn secretHelper() -> Int {\n    2\n}\n"), 0o644)
 	src := "type Box = {\n    pub v Int\n}\n\nfn Box.inner(self) -> Int {\n    self.v\n}\n\nfn topLevel() -> Int {\n    1\n}\n\nlet r = 0\n"
 	path := filepath.Join(root, "main.kg")
@@ -46,7 +46,7 @@ func TestBareCompletionFiltersMethodsAndOtherPackages(t *testing.T) {
 func TestBareCompletionLocalNameBeatsImportCandidate(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "other"), 0o755)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "other", "other.kg"), []byte("pub fn Widget() -> Int {\n    1\n}\n"), 0o644)
 	src := "fn Widget() -> Int {\n    2\n}\n\nfn useIt() -> Int {\n    0\n}\n"
 	path := filepath.Join(root, "main.kg")
@@ -73,7 +73,7 @@ func TestBareCompletionLocalNameBeatsImportCandidate(t *testing.T) {
 // (package-private, not file-private).
 func TestBareCompletionSemanticPackageScope(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "helper.kg"), []byte("fn helper() -> Int {\n    1\n}\n\nfn Dup() -> Int {\n    1\n}\n"), 0o644)
 	src := "fn Dup() -> Int {\n    2\n}\n\nfn topLevel() -> Int {\n    1\n}\n"
 	path := filepath.Join(root, "main.kg")

@@ -15,7 +15,7 @@ import (
 func TestStrictProfileAllowsFreestandingSafeProviderOp(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"strict2\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"strict2\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	src := "import ffi from std/ffi\nimport {Arena} from std/alloc\n\n" +
 		"test \"cstring under a strict profile\" {\n    let h = Arena.create().unwrap()\n    allocator h.scope() {\n        let s = \"hi\"\n        let _ = ffi.CString.new(&s).unwrap()\n    }\n}\n"
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)

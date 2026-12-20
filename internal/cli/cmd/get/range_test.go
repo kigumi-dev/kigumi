@@ -123,7 +123,7 @@ func TestGetRangeScriptWritesLock(t *testing.T) {
 	writeDep("v1.4.0")
 
 	script := filepath.Join(root, "tool.kg")
-	os.WriteFile(script, []byte("Kigumi { version: \"0.1\" }\n"+
+	os.WriteFile(script, []byte("Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"+
 		"Require { name: \"example.com/dep\", version: \"^1.0.0\", url: \"file://"+repo+"\" }\n"+
 		"import dep from example.com/dep\nprint dep.value()\n"), 0o644)
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())

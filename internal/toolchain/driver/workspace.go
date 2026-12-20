@@ -3,10 +3,10 @@ package driver
 import (
 	"fmt"
 	"path/filepath"
-	"strings"
 
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/policy"
+	"kigumi/internal/toolchain/sri"
 )
 
 func readRootManifest(root string, opts LoadOptions) (module.ModFile, bool, error) {
@@ -60,12 +60,12 @@ func (m *Module) resolutionIdentity() string {
 
 func indexCacheDirectory(opts LoadOptions) string {
 	if opts.PackageCache != "" && opts.Validation != nil {
-		return filepath.Join(opts.PackageCache, "validation", strings.TrimPrefix(opts.Validation.digest, "h1:"))
+		return filepath.Join(opts.PackageCache, "validation", sri.CacheKey(opts.Validation.digest))
 	}
 	if opts.PackageCache == "" || opts.Workspace == nil {
 		return opts.PackageCache
 	}
-	return filepath.Join(opts.PackageCache, "workspace", strings.TrimPrefix(opts.Workspace.Digest, "h1:"))
+	return filepath.Join(opts.PackageCache, "workspace", sri.CacheKey(opts.Workspace.Digest))
 }
 
 func (m *Module) selectedSource(key string) module.SelectedSource {

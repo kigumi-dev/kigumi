@@ -1,6 +1,7 @@
 package module_test
 
 import (
+	"encoding/hex"
 	"errors"
 	"strings"
 	"testing"
@@ -9,6 +10,7 @@ import (
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/sri"
 )
 
 func sha1Hex(t *testing.T, prefix string) module.CommitID {
@@ -16,10 +18,24 @@ func sha1Hex(t *testing.T, prefix string) module.CommitID {
 	return commitFromShort(t, prefix)
 }
 
+func mustSRI(t *testing.T, algorithm, hexText string) string {
+	t.Helper()
+	sum, err := hex.DecodeString(hexText)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := sri.Format(algorithm, sum)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 func TestParseCommitID(t *testing.T) {
 	sha1 := sha1Hex(t, "123456789abc")
-	if sha1.String() != "sha1:"+sha1.Hex {
-		t.Fatalf("String() = %q", sha1.String())
+	wantSHA1 := mustSRI(t, sri.SHA1, sha1.Hex)
+	if sha1.String() != wantSHA1 {
+		t.Fatalf("String() = %q, want %q", sha1.String(), wantSHA1)
 	}
 	if sha1.Short() != "123456789abc" {
 		t.Fatalf("Short() = %q", sha1.Short())
@@ -33,7 +49,8 @@ func TestParseCommitID(t *testing.T) {
 	}
 
 	sha256Hex := strings.Repeat("ab", 32)
-	sha256, err := module.ParseCommitID("sha256:" + sha256Hex)
+	wantSHA256 := mustSRI(t, sri.SHA256, sha256Hex)
+	sha256, err := module.ParseCommitID(wantSHA256)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,9 +63,10 @@ func TestParseCommitID(t *testing.T) {
 		sha1.Hex,
 		"sha1:" + strings.ToUpper(sha1.Hex),
 		"sha1:" + sha1.Hex[:39],
-		"sha1:" + sha1.Hex + "0",
-		"sha256:" + sha1.Hex,
-		"md5:" + sha1.Hex,
+		strings.TrimSuffix(wantSHA1, "="),
+		strings.Replace(wantSHA1, "sha1-", "sha256-", 1),
+		strings.Replace(wantSHA1, "sha1-", "md5-", 1),
+		"sha1-not!base64",
 	} {
 		if _, err := module.ParseCommitID(bad); err == nil {
 			t.Errorf("ParseCommitID(%q) succeeded", bad)
@@ -154,7 +172,7 @@ func TestNewRevisionRequestFromRequire(t *testing.T) {
 	}{
 		{module.Require{Name: "github.com/acme/lib", Version: "v1.2.3"}, "https://github.com/acme/lib", ""},
 		{module.Require{Name: "github.com/acme/mono/tool/v2", Version: "v2.0.0"}, "https://github.com/acme/mono", "tool/v2"},
-		{module.Require{Name: "example.com/plain", Version: "1234567"}, "", ""},
+		{module.Require{Name: "example.com/plain", Version: commitFromShort(t, "1234567").String()}, "", ""},
 	}
 	for _, tt := range tests {
 		got, err := module.NewRevisionRequest(tt.req)
@@ -170,12 +188,12 @@ func TestNewRevisionRequestFromRequire(t *testing.T) {
 
 func TestRevisionRequestValidation(t *testing.T) {
 	src := module.SourceIdentity{Name: "github.com/acme/lib", URL: "https://github.com/acme/lib"}
-	for _, version := range []string{"v1.2.3", "v1.2.3+meta", pseudoA, "1234567"} {
+	for _, version := range []string{"v1.2.3", "v1.2.3+meta", pseudoA, commitFromShort(t, "1234567").String()} {
 		if err := (module.RevisionRequest{Version: version, Source: src}).Validate(); err != nil {
 			t.Errorf("version %q rejected: %v", version, err)
 		}
 	}
-	for _, version := range []string{"", "1.2.3", "v1.2", "v1.2.3-01", "123456"} {
+	for _, version := range []string{"", "1.2.3", "v1.2", "v1.2.3-01", "123456", "sha1:" + strings.Repeat("a", 40), "sha1-not!base64"} {
 		if err := (module.RevisionRequest{Version: version, Source: src}).Validate(); err == nil {
 			t.Errorf("version %q accepted", version)
 		}

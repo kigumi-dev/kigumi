@@ -16,7 +16,7 @@ import (
 func writeAuditModule(t *testing.T, name, extraC string) string {
 	t.Helper()
 	root := t.TempDir()
-	mod := "Module {\n    name: \"" + name + "\"\n    kigumi: \"0.1\"\n}\nSource { c: \"extra.c\" }\n"
+	mod := "Module {\n    name: \"" + name + "\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"extra.c\" }\n"
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte(mod), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "extra.c"), []byte(extraC), 0o644)
@@ -66,7 +66,7 @@ func TestAuditAllowsAllocatorNoneArchive(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocnone\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocnone\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-freestanding", "")
 	if err != nil {
@@ -117,7 +117,7 @@ func TestBuildUEFITrivialProgram(t *testing.T) {
 	t.Parallel()
 	requireZig(t)
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefitrivial\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefitrivial\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let x = 1\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-uefi", "")
 	if err != nil {
@@ -141,7 +141,7 @@ func TestBuildUEFILinksEFIApplication(t *testing.T) {
 	t.Parallel()
 	requireZig(t)
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefilink\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefilink\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-uefi", "")
 	if err != nil {

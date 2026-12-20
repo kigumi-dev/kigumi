@@ -127,7 +127,7 @@ func (f *fetcher) cached(r module.Require, dir string, missing bool) error {
 		}
 		fetchRequest := r
 		if r.Revision != nil {
-			fetchRequest.Version = r.Revision.Commit.Hex
+			fetchRequest.Version = r.Revision.Commit.String()
 		}
 		rawCommit, err := f.git.Clone(fetchRequest, dir)
 		if err != nil {
@@ -190,6 +190,13 @@ func isTagVersion(v string) bool {
 }
 
 func short(commit string) string {
+	if id, err := module.ParseCommitID(commit); err == nil {
+		hex := id.Hex
+		if len(hex) > 12 {
+			hex = hex[:12] + "…"
+		}
+		return id.Algorithm.String() + ":" + hex
+	}
 	algo, hex, ok := strings.Cut(commit, ":")
 	if !ok {
 		hex, algo = algo, ""

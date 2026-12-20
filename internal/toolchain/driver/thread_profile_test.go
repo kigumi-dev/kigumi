@@ -43,7 +43,7 @@ print "${pool.runToCompletion(leaf(41))}"
 func indirectPoolModule(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	manifest := "Module {\n    name: \"indirectpool\"\n    kigumi: \"0.1\"\n}\n"
+	manifest := "Module {\n    name: \"indirectpool\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte(manifest), 0o644); err != nil {
 		t.Fatal(err)
 	}

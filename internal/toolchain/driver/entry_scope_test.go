@@ -32,7 +32,7 @@ func TestBuildIgnoresSiblingCmdEntry(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":              "Module {\n    name: \"twoentries\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":              "Module {\n    name: \"twoentries\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"cmd/app/main.kg":     "let out = host.args().get(1) || \"missing\"\nprint out\n",
 		"cmd/enclave/main.kg": "print \"hello from the enclave\"\n",
 	})
@@ -77,7 +77,7 @@ func TestBuildIgnoresSiblingCmdEntryParseError(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":              "Module {\n    name: \"parseerr\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":              "Module {\n    name: \"parseerr\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"cmd/app/main.kg":     "let args = host.args(\n",
 		"cmd/enclave/main.kg": "print \"hello from the enclave\"\n",
 	})
@@ -116,7 +116,7 @@ func TestCheckWholeModuleChecksEveryCmdEntry(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":              "Module {\n    name: \"twoerrs\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":              "Module {\n    name: \"twoerrs\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"cmd/app/main.kg":     "let x = onlyInApp\n",
 		"cmd/enclave/main.kg": "let y = onlyInEnclave\n",
 	})

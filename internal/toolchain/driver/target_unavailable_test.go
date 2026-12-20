@@ -56,7 +56,7 @@ func TestStdMemberAvailableOnTarget(t *testing.T) {
 func checkOnTarget(t *testing.T, triple, sys, src string) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"unavailable\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"unavailable\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	os.MkdirAll(filepath.Join(root, "greet"), 0o755)
 	os.WriteFile(filepath.Join(root, "greet", "greet.kg"), []byte("pub type Greeter = {}\n"), 0o644)
@@ -83,7 +83,7 @@ func TestUserPosixSuffixIsNotReserved(t *testing.T) {
 			t.Parallel()
 			src := "import foo from unavailable/foo\nexport(C) {\n    pub fn f() -> i32 {\n        foo.helper()\n    }\n}\n"
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"unavailable\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"unavailable\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 			os.MkdirAll(filepath.Join(root, "foo"), 0o755)
 			os.WriteFile(filepath.Join(root, "foo", "foo_posix.kg"), []byte("pub fn helper() -> i32 {\n    3\n}\n"), 0o644)

@@ -14,7 +14,7 @@ import (
 func TestAllocatorNoneProfile(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let xs = Array.of(1)\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target := buildconfig.HostTarget()
@@ -37,7 +37,7 @@ func TestAllocatorNoneProfile(t *testing.T) {
 func TestAllocatorNoneCoversTestBlocks(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"baretest\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"baretest\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("test \"allocates\" {\n    let xs = Array.of(1)\n    _ = xs\n}\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target := buildconfig.HostTarget()

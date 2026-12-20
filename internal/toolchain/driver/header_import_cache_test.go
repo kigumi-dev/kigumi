@@ -57,7 +57,7 @@ func TestHeaderImportCache(t *testing.T) {
 	// The nonce keeps this header's content hash unique, so no earlier run's cache entry can false-hit it.
 	header := fmt.Sprintf("#define CACHE_TEST_NONCE %d\nint cache_test_fn(int x);\n", os.Getpid())
 	os.WriteFile(filepath.Join(root, "n.h"), []byte(header), 0o644)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cache-test\"\n    kigumi: \"0.1\"\n}\n\nHeader {\n    path: \"n.h\"\n    package: \"n\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cache-test\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n\nHeader {\n    path: \"n.h\"\n    package: \"n\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"ok\"\n"), 0o644)
 	std, err := filepath.Abs("../../../std")
 	if err != nil {

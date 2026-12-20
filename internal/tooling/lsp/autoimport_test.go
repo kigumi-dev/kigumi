@@ -16,7 +16,7 @@ import (
 func TestAutoImport(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "util"), 0o755)
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "util", "util.kg"), []byte("pub fn helper() -> Int {\n    1\n}\n\nfn hidden() -> Int {\n    2\n}\n"), 0o644)
 	src := "#!/usr/bin/env kigumi\n\nimport {sqrt} from std/math\n\nlet s = text.trim(\" a \")\nprint \"${helper()} ${s}\"\n"
 	path := filepath.Join(root, "main.kg")

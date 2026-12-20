@@ -46,10 +46,10 @@ func fixture(t *testing.T) Options {
 		t.Fatal(err)
 	}
 	fixtureGit(t, repo, "init", "-q")
-	fixtureWrite(t, repo, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"lib\" }\nMember { path: \"app\" }\n")
-	fixtureWrite(t, repo, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\", kigumi: \"0.1\" }\n")
+	fixtureWrite(t, repo, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"lib\" }\nMember { path: \"app\" }\n")
+	fixtureWrite(t, repo, "lib/mod.kg", "Module { name: \"github.com/example/release/lib\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	fixtureWrite(t, repo, "lib/lib.kg", "pub fn answer() -> Int { 42 }\n")
-	fixtureWrite(t, repo, "app/mod.kg", "Module { name: \"github.com/example/release/app\", kigumi: \"0.1\" }\nRequire { name: \"github.com/example/release/lib\", version: \"v0.1.0\", url: \"https://github.com/example/release\" }\n")
+	fixtureWrite(t, repo, "app/mod.kg", "Module { name: \"github.com/example/release/app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"github.com/example/release/lib\", version: \"v0.1.0\", url: \"https://github.com/example/release\" }\n")
 	fixtureWrite(t, repo, "app/app.kg", "import {answer} from github.com/example/release/lib\npub fn result() -> Int { answer() }\n")
 	fixtureGit(t, repo, "add", ".")
 	fixtureGit(t, repo, "commit", "-qm", "candidate")
@@ -124,7 +124,7 @@ func TestReleasePlanRejectsInvalidCandidates(t *testing.T) {
 			o.Git.Transport[fixtureURL] = "file:///nonexistent/kigumi-release-fixture"
 		}},
 		{"subdir mismatch", "subdirectory", func(t *testing.T, o *Options) {
-			fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/wrong\", kigumi: \"0.1\" }\n")
+			fixtureWrite(t, o.Repository, "lib/mod.kg", "Module { name: \"github.com/example/release/wrong\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 			fixtureGit(t, o.Repository, "add", ".")
 			fixtureGit(t, o.Repository, "commit", "-qm", "wrong path")
 			o.Candidate = fixtureGit(t, o.Repository, "rev-parse", "HEAD")

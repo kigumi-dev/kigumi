@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-const scenarioMod = "Module {\n    name: \"xmod\"\n    kigumi: \"0.1\"\n}\n"
+const scenarioMod = "Module {\n    name: \"xmod\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 
 type scenarioStep struct {
 	lib  string

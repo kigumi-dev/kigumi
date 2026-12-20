@@ -22,7 +22,7 @@ func TestDeterministicArchive(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-freestanding", "")
 	if err != nil {
@@ -59,7 +59,7 @@ func TestDeterministicCOFFArchive(t *testing.T) {
 	requireZig(t)
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bare\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-uefi", "")
 	if err != nil {
@@ -124,7 +124,7 @@ print "${describe(Shape.Box(2, 3))} ${describe(4)} ${f(1)}"
 	for _, dir := range []string{"first", "second-root"} {
 		root := filepath.Join(t.TempDir(), dir)
 		os.MkdirAll(root, 0o755)
-		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"det\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"det\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 		os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 		m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 		if err != nil {

@@ -21,7 +21,7 @@ func TestReplEntityIDsStayStable(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"probe\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"probe\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	base := "fn first() -> Int {\n    1\n}\n\ntype A = {\n    pub x Int\n}\n"
 	write("main.kg", base)
 	opts := driver.LoadOptions{Entry: "main.kg", Compiler: testCompilerAt(root)}
@@ -79,7 +79,7 @@ func intString(n int) string {
 func TestTwoTopLevelStatementFiles(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"probe\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"probe\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let a = 1\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "other.kg"), []byte("let b = 2\n"), 0o644)
 	m, err := driver.LoadModule(root, driver.LoadOptions{Entry: "main.kg", Compiler: testCompilerAt(root)})

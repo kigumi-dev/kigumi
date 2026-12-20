@@ -72,7 +72,7 @@ func TestCheckExplicitMainCmdPackage(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":               "Module {\n    name: \"cmdmain\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":               "Module {\n    name: \"cmdmain\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"cmd/script/main.kg":   "print \"from script\"\n",
 		"cmd/explicit/main.kg": "fn main() -> Void! {\n    print(\"from explicit\")\n}\n",
 	})
@@ -115,7 +115,7 @@ func TestExplicitEntryDoesNotPromoteSiblingCmdScript(t *testing.T) {
 func TestExplicitMainInSelectedEntryWins(t *testing.T) {
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":       "Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":       "Module {\n    name: \"m\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"aaa/lib.kg":   "fn main() -> Void { print \"aaa\" }\n",
 		"main/main.kg": "fn main() -> Void { print \"main\" }\n",
 	})
@@ -139,7 +139,7 @@ func TestDefaultEntryIgnoresMainPackageUnderManifest(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeEntryScopeModule(t, root, map[string]string{
-		"mod.kg":       "Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":       "Module {\n    name: \"m\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"app.kg":       "print \"app\"\n",
 		"main/main.kg": "print \"pkg\"\n",
 	})

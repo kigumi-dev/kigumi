@@ -113,7 +113,7 @@ let fp: extern(C) fn(i64, i64) -> i64 = kg_naked_add
 let nk2 = unsafe { fp(1, 2) }
 print "${n} ${eax > 0} ${sum} ${sh} ${nk} ${nk2}"
 `
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"asmtest\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"asmtest\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})

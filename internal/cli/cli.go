@@ -27,7 +27,6 @@ import (
 	"kigumi/internal/cli/cmd/test"
 	versioncmd "kigumi/internal/cli/cmd/version"
 	"kigumi/internal/cli/cmd/workspace"
-	"kigumi/internal/cli/cmd/zig"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
 	"kigumi/internal/lang/diag"
@@ -66,7 +65,7 @@ func New() *cobra.Command {
 	root.PersistentFlags().String("stack-profile", "", "stack policy: hosted-growable (default, reports the resource summary only) or strict (rejects an entry whose call chain is unbounded or unknown)")
 	root.PersistentFlags().Int("stack-budget-kib", 0, "with --stack-profile strict, the available stack capacity in KiB a bounded entry must additionally fit under (default: no numeric budget)")
 	root.PersistentFlags().String("color", "auto", "color diagnostics: auto (a terminal without NO_COLOR), always, or never")
-	root.PersistentFlags().Bool("offline", false, "never fetch a pinned zig on demand; report a diagnostic instead")
+	root.PersistentFlags().Bool("offline", false, "never fetch toolchains or dependencies on demand; report a diagnostic instead")
 	root.PersistentPreRunE = func(cmd *cobra.Command, _ []string) error {
 		mode, _ := cmd.Flags().GetString("color")
 		color, err := session.Color(mode, os.Stderr)
@@ -78,7 +77,7 @@ func New() *cobra.Command {
 	}
 	root.Version = version.Display()
 	root.SetVersionTemplate("kigumi version {{.Version}}\n")
-	root.AddCommand(workspace.New(), parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), zig.New(), versioncmd.New())
+	root.AddCommand(workspace.New(), parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), versioncmd.New())
 	return root
 }
 

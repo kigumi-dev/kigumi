@@ -24,7 +24,7 @@ func TestFFICLongWidthPerTarget(t *testing.T) {
 		t.Run(tc.target, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"clong\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"clong\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			src := "import ffi from std/ffi\n\nfn width(a: ffi.c_long, b: ffi.c_ulong) -> " + tc.signed + " {\n    let n: " + tc.unsigned + " = b\n    a\n}\n"
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 			target, err := buildconfig.ParseTarget(testCompiler(), tc.target, "")

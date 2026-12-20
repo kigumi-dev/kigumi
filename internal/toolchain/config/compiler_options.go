@@ -18,6 +18,8 @@ type CompilerOptions struct {
 	PathDirs []string
 	// Home is the user's home directory, the base of the managed zig store.
 	Home string
+	// CCompilerArgv replaces the PATH search in CCompiler when non-empty.
+	CCompilerArgv []string
 	// PrefixMaps rewrite the directory prefixes the C compiler embeds in its
 	// output (debug info, __FILE__, string literals), so a reproducible build
 	// names the same sources from any checkout, cache or cwd. When set, they

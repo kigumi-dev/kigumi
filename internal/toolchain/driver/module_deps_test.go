@@ -11,10 +11,15 @@ import (
 	"kigumi/internal/toolchain/module/locktest"
 )
 
-const modHead = "Module {\n    name: \"%s\"\n    kigumi: \"0.1\"\n}\n"
+const modHead = "Module {\n    name: \"%s\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 
 func manifest(name, rest string) []byte {
 	return []byte(strings.Replace(modHead, "%s", name, 1) + rest)
+}
+
+// testCommit turns a short hex prefix into a full SRI commit id.
+func testCommit(prefix string) string {
+	return module.TagCommit(prefix + strings.Repeat("0", 40-len(prefix)))
 }
 
 // Requires lib at two versions through two paths, rejects overlapping names, and
@@ -156,7 +161,7 @@ func TestVersionSelection(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lock.Entries[name] = module.LockEntry{Version: version, Commit: "cafebabe", Hash: hash}
+		lock.Entries[name] = module.LockEntry{Version: version, Commit: testCommit("cafebabe"), Hash: hash}
 	}
 	put("github.com/acme/lib", "v1.0.0", "", map[string]string{"lib.kg": "pub fn one() -> Int {\n    1\n}\n"})
 	put("github.com/acme/lib", "v1.2.0", "", map[string]string{"lib.kg": "pub fn one() -> Int {\n    2\n}\n"})
@@ -185,8 +190,8 @@ func TestVersionSelection(t *testing.T) {
 	if c := module.CompareVersions("v2.0.0-rc1", "v2.0.0"); c >= 0 {
 		t.Errorf("prerelease should sort first: %d", c)
 	}
-	put("github.com/acme/lib", "abc1234", "", map[string]string{"lib.kg": "pub fn one() -> Int {\n    3\n}\n"})
-	os.WriteFile(filepath.Join(root, "mod.kg"), manifest("app", "Require { name: \"github.com/acme/lib\", version: \"abc1234\" }\nRequire { name: \"github.com/acme/mid\", version: \"v0.1.0\" }\n"), 0o644)
+	put("github.com/acme/lib", testCommit("abc1234"), "", map[string]string{"lib.kg": "pub fn one() -> Int {\n    3\n}\n"})
+	os.WriteFile(filepath.Join(root, "mod.kg"), manifest("app", "Require { name: \"github.com/acme/lib\", version: \""+testCommit("abc1234")+"\" }\nRequire { name: \"github.com/acme/mid\", version: \"v0.1.0\" }\n"), 0o644)
 	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std}); err == nil || !strings.Contains(err.Error(), "has no recorded revision; run `kigumi get`") {
 		t.Fatalf("a raw hash without revision evidence must require get: %v", err)
 	}

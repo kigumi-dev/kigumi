@@ -9,11 +9,11 @@ import (
 	"kigumi/internal/lang/token"
 )
 
-// LockFormat1 is the first published format of the ordered resolver lock.
+// LockFormat2 is the published format of the ordered resolver lock.
 // It is strict on both ends: an unknown record, field, duplicate header, bad
 // reference or mismatched redundant value is an error, never a default.
 const (
-	LockFormat1           = 1
+	LockFormat2           = 2
 	LockResolverOrderedV1 = "ordered-v1"
 )
 
@@ -32,14 +32,14 @@ var lockRecordFields = map[string][]string{
 
 func lockFormatCodec() LockFormatCodec {
 	return LockFormatCodec{
-		Format: LockFormat1,
+		Format: LockFormat2,
 		Decode: decodeLockFormat,
 		Encode: encodeLockFormat,
 	}
 }
 
 func decodeLockFormat(name string, kind LockKind, header LockHeader, src []byte) (LockState, error) {
-	if header.Format != LockFormat1 {
+	if header.Format != LockFormat2 {
 		return LockState{}, fmt.Errorf("%s: %w: %d", name, ErrLockUnsupportedFormat, header.Format)
 	}
 	f := token.NewFile(name, src)
@@ -216,7 +216,7 @@ func decodeLockBinding(rec Record) (LockBinding, error) {
 }
 
 func encodeLockFormat(state LockState) ([]byte, error) {
-	if state.Format != LockFormat1 {
+	if state.Format != LockFormat2 {
 		return nil, fmt.Errorf("%w: %d", ErrLockUnsupportedFormat, state.Format)
 	}
 	if err := state.Validate(); err != nil {

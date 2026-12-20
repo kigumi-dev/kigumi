@@ -23,7 +23,7 @@ func TestReproducibleFreestandingArchive(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-freestanding", "")
 	if err != nil {
@@ -57,7 +57,7 @@ func TestReproducibleHostedExecutable(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hello from repro\"\n"), 0o644)
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 	if err != nil {
@@ -94,7 +94,7 @@ func TestReproducibleFailureLeavesNoOutput(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 	if err != nil {
@@ -125,7 +125,7 @@ func TestReproducibleOutputSymlinkEscape(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 	if err != nil {
@@ -175,7 +175,7 @@ func TestReproducibleHostedSourceRelativeRoot(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native.c\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"native.c\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi from native\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "native.c"), []byte("int kigumi_repro_native(void) { return 0; }\n"), 0o644)
 	chdir(t, root)
@@ -202,7 +202,7 @@ func TestReproducibleFreestandingSourceRelativeRoot(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native.c\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"native.c\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi from native\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "native.c"), []byte("int kigumi_repro_native(void) { return 0; }\n"), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-freestanding", "")
@@ -236,7 +236,7 @@ func TestReproducibleHostedLinkSearchRelativeRoot(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\nLink { library: \"reprofoo\", search: \"libs\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nLink { library: \"reprofoo\", search: \"libs\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	libs := filepath.Join(root, "libs")
 	os.Mkdir(libs, 0o755)

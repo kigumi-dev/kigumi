@@ -46,7 +46,7 @@ func planFor(t *testing.T) (string, driver.PlanStats) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"plancap\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"plancap\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("build.kg", planCapabilityBuild)
 	write("cmd/app/main.kg", planCapabilityApp)
 	write("cmd/tool/main.kg", "print \"tool\"\n")

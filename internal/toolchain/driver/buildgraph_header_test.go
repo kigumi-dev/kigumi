@@ -18,7 +18,7 @@ func TestBuildProgramHeaderWithAddedSource(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"hdrsrc\"\n    kigumi: \"0.1\"\n}\n\nHeader {\n    path: \"libc.h\"\n    package: \"form\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"hdrsrc\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n\nHeader {\n    path: \"libc.h\"\n    package: \"form\"\n}\n")
 	write("libc.h", "#include <stdio.h>\n")
 	write("extra.c", "int extra_value(void) { return 42; }\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let app = b.executable(\"app\", \"cmd/app\", b.request().target())?\n    app.addSource(b.file(\"extra.c\")?)\n}\n")

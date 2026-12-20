@@ -20,10 +20,10 @@ func TestManifestEdit(t *testing.T) {
 		t.Fatal("second init should refuse to overwrite")
 	}
 	mf, _, err := module.ReadModFile(root)
-	if err != nil || mf.Kigumi != version.Toolchain {
+	if err != nil || mf.Toolchain.Kigumi.Version != ">="+version.Toolchain {
 		t.Fatalf("init should record the toolchain version: %+v %v", mf, err)
 	}
-	if mf.Zig != version.Zig {
+	if mf.Toolchain.Zig.Version != version.Zig {
 		t.Fatalf("init should pin the current default zig version: %+v", mf)
 	}
 	os.WriteFile(filepath.Join(root, "mod.kg"), manifest("app", "\n// keep me\nRequire {\n    name: \"a\"\n    version: \"v1.0.0\"\n    url: \"u\"\n}\n"), 0o644)
@@ -61,11 +61,11 @@ func TestManifestEdit(t *testing.T) {
 		t.Fatal(err)
 	}
 	mf, has, err := module.ReadScriptManifest(script)
-	if err != nil || !has || mf.Kigumi != version.Toolchain || len(mf.Requires) != 2 || mf.Requires[1].Name != "github.com/acme/other" {
+	if err != nil || !has || mf.Toolchain.Kigumi.Version != ">="+version.Toolchain || len(mf.Requires) != 2 || mf.Requires[1].Name != "github.com/acme/other" {
 		t.Fatalf("script manifest: %+v %v %v", mf, has, err)
 	}
 	src, _ = os.ReadFile(script)
-	if !strings.HasPrefix(string(src), "#!/usr/bin/env kigumi\n\n// a script\nKigumi { version:") || !strings.Contains(string(src), "}\nRequire {") {
+	if !strings.HasPrefix(string(src), "#!/usr/bin/env kigumi\n\n// a script\nToolchain {") || !strings.Contains(string(src), "}\nRequire {") {
 		t.Fatalf("records should sit after the shebang and comments:\n%s", src)
 	}
 }

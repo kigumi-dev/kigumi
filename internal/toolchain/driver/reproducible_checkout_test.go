@@ -16,7 +16,7 @@ func buildFromCheckout(t *testing.T, checkout string, target buildconfig.Target)
 	if err := os.MkdirAll(checkout, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	os.WriteFile(filepath.Join(checkout, "mod.kg"), []byte("Module {\n    name: \"repro\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(checkout, "mod.kg"), []byte("Module {\n    name: \"repro\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(checkout, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	os.WriteFile(filepath.Join(checkout, "extra.c"), []byte("const char *extra_file(void) { return __FILE__; }\nint extra_value(void) { return 7; }\n"), 0o644)
 	os.MkdirAll(filepath.Join(checkout, "inc"), 0o755)

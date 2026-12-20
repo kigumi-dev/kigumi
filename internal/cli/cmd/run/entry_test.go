@@ -14,7 +14,7 @@ import (
 func TestRunWithoutEntryFile(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"mod\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"mod\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "only_test.kg"), []byte("import test from std/test\n\ntest \"t\" {\n    test.expectEq(1, 1)?\n}\n"), 0o644)
 
 	code, _, errOut := clitest.Execute(t, "--std", std, "check", dir)

@@ -86,7 +86,7 @@ func TestSemDriverFixtures(t *testing.T) {
 			target.Allocator = fx.opts["allocator"]
 			target.Profile = fx.opts["profile"]
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"semdriver\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"semdriver\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			for name, body := range fx.files {
 				os.MkdirAll(filepath.Dir(filepath.Join(root, name)), 0o755)
 				os.WriteFile(filepath.Join(root, name), []byte(body), 0o644)

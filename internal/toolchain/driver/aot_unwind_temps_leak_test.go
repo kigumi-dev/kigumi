@@ -106,7 +106,7 @@ func TestUnwoundTemporariesLeaveNothingBehind(t *testing.T) {
 		var live []string
 		for _, k := range []int{1, 3, 6} {
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"tempsleak\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"tempsleak\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(gen(k)), 0o644)
 			m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
 			if err != nil {

@@ -21,7 +21,7 @@ func TestOverlayWithRelativeModuleRoot(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"ov\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"ov\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("main.kg", "print \"disk\"\n")
 	std, _ := filepath.Abs("../../../std")
 	chdir(t, root)
@@ -76,7 +76,7 @@ func TestBuildFileOverlayWithRelativeRoot(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"ovbf\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"ovbf\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("main.kg", "print \"ok\"\n")
 	std, _ := filepath.Abs("../../../std")
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"app\", \"\", b.request().target())?\n}\n"

@@ -19,7 +19,8 @@ func TestNativeDeclarationsActiveInputs(t *testing.T) {
 	nativeScopeFile(t, root, "main.kg", "import a from app/a\nprint a.value()\n")
 	nativeScopeFile(t, root, "a/a.kg", "pub fn value() -> Int { 1 }\n")
 	nativeScopeFile(t, root, "b/b.kg", "pub fn value() -> Int { 2 }\n")
-	manifest := fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	manifest := fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Native { package: "a", when: "linux", include: [%q], define: ["VALUE=4"], ldflags: ["-Wl,--export-dynamic"] }
 Native { package: "b", include: ["absent"] }
 Native { when: "darwin", include: ["absent"] }
@@ -57,7 +58,7 @@ Native { sysroot: "sdk2" }`, "conflicting sysroots"},
 			nativeScopeFile(t, root, "main.kg", "fn main() -> Void! {}\n")
 			nativeScopeFile(t, root, "sdk1/a.h", "")
 			nativeScopeFile(t, root, "sdk2/a.h", "")
-			nativeScopeFile(t, root, "mod.kg", "Module { name: \"app\", kigumi: \"0.1\" }\n"+tc.records)
+			nativeScopeFile(t, root, "mod.kg", "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"+tc.records)
 			_, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("%v", err)
@@ -73,12 +74,14 @@ func TestNativeDeclarationsSDKContainment(t *testing.T) {
 	if err := os.Symlink(outside, filepath.Join(root, "include")); err != nil {
 		t.Skip(err)
 	}
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Native { include: ["include"] }`)
 	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()}); err == nil || !strings.Contains(err.Error(), "outside") {
 		t.Fatalf("implicit external directory: %v", err)
 	}
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Native { include: [%q] }`, filepath.ToSlash(outside)))
 	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()}); err != nil {
 		t.Fatal(err)
@@ -94,7 +97,8 @@ func TestNativeDeclarationsPlanTargetsAndDigests(t *testing.T) {
 	nativeScopeFile(t, root, "build.kg", `import build from std/build
 fn configure(b: build.Builder) -> Void! { let app = b.executable("app", ".", b.request().target())? }
 `)
-	manifest := `Module { name: "app", kigumi: "0.1" }
+	manifest := `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Native { package: ".", include: ["sdk"], define: ["FEATURE=1"] }
 Link { package: ".", when: "linux", library: "sample", search: "lib", rpath: "$ORIGIN/lib" }
 Link { package: ".", when: "darwin", framework: "Cocoa", frameworkSearch: "frameworks" }
@@ -159,7 +163,8 @@ Link { package: ".", when: "darwin", framework: "Cocoa", frameworkSearch: "frame
 func TestNativeDeclarationsReleasePlanRejectsMissingLibrary(t *testing.T) {
 	root := t.TempDir()
 	nativeScopeFile(t, root, "main.kg", "fn main() -> Void! {}\n")
-	nativeScopeFile(t, root, "mod.kg", `Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Link { library: "missing_native_declaration_test", package: ".", when: "linux" }
 `)
 	nativeScopeFile(t, root, "build.kg", `import build from std/build

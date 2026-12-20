@@ -15,7 +15,7 @@ func TestVMRefusalHostDL(t *testing.T) {
 	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"dlrefusal\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"dlrefusal\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	src := `let loader = host.dl()
 let lib = loader.open("libc.so.6")?
 print "opened"

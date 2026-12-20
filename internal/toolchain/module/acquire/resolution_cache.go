@@ -49,7 +49,7 @@ func (f *fetcher) restoreManifest(key string) error {
 		if err := f.checkFetch(r); err != nil {
 			return err
 		}
-		fetch := r.WithVersion(revision.Commit.Hex)
+		fetch := r.WithVersion(revision.Commit.String())
 		commit, err := f.git.Clone(fetch, dir)
 		if err != nil {
 			return err

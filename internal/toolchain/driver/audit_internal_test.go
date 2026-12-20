@@ -71,7 +71,7 @@ func TestKeyGraphIncludesUnimportedHeaderPackages(t *testing.T) {
 	}
 	load := func(header string) (*Module, *pkgGraph) {
 		root := t.TempDir()
-		if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hdr\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hdr\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"ok\"\n"), 0o644); err != nil {
@@ -133,7 +133,7 @@ func TestSettledKeyCoversUnimportedHeaderPackages(t *testing.T) {
 	}
 	load := func(cache, header string) (*Module, string) {
 		root := t.TempDir()
-		if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hdrset\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"hdrset\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"ok\"\n"), 0o644); err != nil {
@@ -194,7 +194,7 @@ func TestResultCSymbolsIncludesStaticLinkNames(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"csym\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"csym\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("main.kg", "print \"ok\"\n")
 	write("alpha/alpha.kg", "export(C) {\n    @linkName(\"probe_static\")\n    static mut a: i32 = 0\n}\n")
 	write("beta/beta.kg", "export(C) {\n    @linkName(\"probe_beta_static\")\n    static mut b: i32 = 0\n}\n")

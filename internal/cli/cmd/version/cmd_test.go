@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/toolchain/sri"
 	toolchain "kigumi/internal/toolchain/version"
 )
 
@@ -22,7 +23,7 @@ func TestVersionJSONKeys(t *testing.T) {
 	if err := json.Unmarshal([]byte(out), &m); err != nil {
 		t.Fatal(err)
 	}
-	keys := []string{"commit", "commitTime", "dirty", "goVersion", "compat", "display"}
+	keys := []string{"release", "commit", "commitTime", "dirty", "goVersion", "compat", "display"}
 	last := -1
 	for _, k := range keys {
 		if _, ok := m[k]; !ok {
@@ -36,6 +37,12 @@ func TestVersionJSONKeys(t *testing.T) {
 	}
 	if m["compat"] != toolchain.Toolchain {
 		t.Errorf("compat = %v, want %s", m["compat"], toolchain.Toolchain)
+	}
+	if m["release"] != toolchain.Release {
+		t.Errorf("release = %v, want %s", m["release"], toolchain.Release)
+	}
+	if commit, ok := m["commit"].(string); !ok || commit == "" || (commit != "unknown" && !sri.ValidCommit(commit)) {
+		t.Errorf("commit = %v, want a full SRI commit id or unknown", m["commit"])
 	}
 }
 

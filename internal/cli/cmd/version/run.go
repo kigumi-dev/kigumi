@@ -10,6 +10,7 @@ import (
 )
 
 type info struct {
+	Release    string `json:"release"`
 	Commit     string `json:"commit"`
 	CommitTime string `json:"commitTime"`
 	Dirty      bool   `json:"dirty"`
@@ -28,7 +29,7 @@ func run(io session.IO, opts options) error {
 		_, err := fmt.Fprintln(io.Out, line)
 		return err
 	}
-	out := info{Commit: p.Commit, Dirty: p.Dirty, GoVersion: p.GoVersion, Compat: p.Compat, Display: p.Label()}
+	out := info{Release: p.Release, Commit: p.Commit, Dirty: p.Dirty, GoVersion: p.GoVersion, Compat: p.Compat, Display: p.Label()}
 	if !p.CommitTime.IsZero() {
 		out.CommitTime = p.CommitTime.Format(time.RFC3339)
 	}

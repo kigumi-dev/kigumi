@@ -28,7 +28,7 @@ func TestGetCanonicalRevisions(t *testing.T) {
 		}
 	}
 	require := func(name, version string) string {
-		return fmt.Sprintf("Require { name: %q, version: %q, url: %q }\n", prefix+name, version, "file://"+repo)
+		return fmt.Sprintf("Require { name: %q, version: %q, url: %q }\n", prefix+name, module.TagCommit(version), "file://"+repo)
 	}
 	write("unicode/mod.kg", string(clitest.Manifest(prefix+"unicode", "")))
 	write("unicode/value.kg", "pub fn value() -> String { \"first\" }\n")
@@ -145,7 +145,7 @@ func TestGetCanonicalRevisions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := lock.Entries[prefix+"unicode"]; got.Commit != "sha1:"+h2 {
+		if got := lock.Entries[prefix+"unicode"]; got.Commit != module.TagCommit(h2) {
 			t.Fatalf("root floor overrode transitive requirement: %+v", got)
 		}
 	})
@@ -157,7 +157,7 @@ func TestGetCanonicalRevisions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := state.LockView().Entries[prefix+"unicode"]; got.Version != "v0.2.0" || got.Commit != "sha1:"+h2 {
+		if got := state.LockView().Entries[prefix+"unicode"]; got.Version != "v0.2.0" || got.Commit != module.TagCommit(h2) {
 			t.Fatalf("selection=%+v", got)
 		}
 	})
@@ -187,7 +187,7 @@ func TestGetScriptRecordsRevisionLock(t *testing.T) {
 	repo := clitest.Monorepo(t, root)
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	script := filepath.Join(root, "tool.kg")
-	source := fmt.Sprintf("Kigumi { version: \"0.1\" }\nRequire { name: \"github.com/kigumilang/exp/web\", version: \"v0.3.0\", url: %q }\nimport web from github.com/kigumilang/exp/web\nprint \"${web.serve()}\"\n", "file://"+repo)
+	source := fmt.Sprintf("Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"github.com/kigumilang/exp/web\", version: \"v0.3.0\", url: %q }\nimport web from github.com/kigumilang/exp/web\nprint \"${web.serve()}\"\n", "file://"+repo)
 	os.WriteFile(script, []byte(source), 0o644)
 	if code, _, errOut := clitest.Execute(t, "--no-local", "get", script); code != 0 {
 		t.Fatal(errOut)

@@ -14,7 +14,7 @@ import (
 )
 
 // WriteManifest creates root/mod.kg naming the module and the toolchain
-// version it is written for; it refuses to overwrite one.
+// it is written for; it refuses to overwrite one.
 func WriteManifest(root, name string) error {
 	if err := ValidModuleName(name); err != nil {
 		return err
@@ -24,8 +24,19 @@ func WriteManifest(root, name string) error {
 		return fmt.Errorf("%s already exists", path)
 	}
 	var sb strings.Builder
-	writeRecord(&sb, "Module", "name", name, "kigumi", version.Toolchain, "zig", version.Zig)
+	writeRecord(&sb, "Module", "name", name)
+	sb.WriteString("\n")
+	writeToolchainRecord(&sb, ">="+version.Toolchain, version.Zig)
 	return fsx.WriteFileAtomic(path, []byte(sb.String()), 0o644)
+}
+
+// writeToolchainRecord emits the canonical manifest Toolchain record.
+func writeToolchainRecord(sb *strings.Builder, kigumiVersion, zigVersion string) {
+	fmt.Fprintf(sb, "Toolchain {\n    kigumi: Kigumi {\n        version: %s\n    }\n", kigumiQuote(kigumiVersion))
+	if zigVersion != "" {
+		fmt.Fprintf(sb, "    zig: Zig {\n        version: %s\n    }\n", kigumiQuote(zigVersion))
+	}
+	sb.WriteString("}\n")
 }
 
 // AppendRequire adds a Require to the end of root/mod.kg; the next content is validated with the normal manifest reader before being written.
@@ -56,7 +67,7 @@ func AppendRequire(root string, r Require) error {
 
 // AppendScriptRequire adds a Require after a script's leading records, or after its shebang/comments and Kigumi record if it has none yet.
 func AppendScriptRequire(path string, r Require) error {
-	mf, has, err := ReadScriptManifest(path)
+	mf, _, err := ReadScriptManifest(path)
 	if err != nil {
 		return err
 	}
@@ -75,14 +86,14 @@ func AppendScriptRequire(path string, r Require) error {
 	}
 	t := syntax.Parse(token.NewFile(filepath.Base(path), src))
 	var sb strings.Builder
-	if !has {
-		writeRecord(&sb, "Kigumi", "version", version.Toolchain)
+	if mf.KigumiVersion() == "" {
+		writeToolchainRecord(&sb, ">="+version.Toolchain, "")
 	}
 	writeRecord(&sb, "Require", "name", r.Name, "version", r.Version, "alias", r.Alias, "url", r.URL)
 	at := len(src)
 	if stmts := t.List(t.Root); stmts.Len() > 0 {
 		if n := leadingRecords(t); n > 0 {
-			recs, _ := recordsWithLists(t, stmts, n, scriptFields, manifestLists)
+			recs, _ := recordsWithSpec(t, stmts, n, scriptSpecs())
 			at = lineEnd(src, int(recs[n-1].Span.End))
 		} else {
 			at = lineStart(src, int(stmts.At(0).Span().Start))
@@ -129,7 +140,7 @@ func RemoveRequires(root string, names map[string]bool) error {
 		return err
 	}
 	f := token.NewFile(ManifestName, src)
-	recs, ds := ParseRecordsWithStringLists(f, manifestFields, manifestLists)
+	recs, ds := ParseRecordsWithSpec(f, manifestSpecs())
 	if len(ds) > 0 {
 		return fmt.Errorf("%s has errors; fix them first", path)
 	}

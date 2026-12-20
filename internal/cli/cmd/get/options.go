@@ -21,6 +21,7 @@ type options struct {
 	refresh  bool
 	lock     bool
 	diffJSON bool
+	offline  bool
 }
 
 func parseOptions(cmd *cobra.Command, args []string) (options, error) {
@@ -43,5 +44,6 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	opts.url, _ = f.GetString("url")
 	opts.alias, _ = f.GetString("alias")
 	opts.diffJSON, _ = f.GetBool("diff-json")
+	opts.offline, _ = f.GetBool("offline")
 	return opts, nil
 }

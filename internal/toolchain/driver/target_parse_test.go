@@ -14,7 +14,7 @@ import (
 func TestUnverifiedTargetFailsRelease(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"u\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"u\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target, err := buildconfig.ParseTarget(testCompiler(), "x86_64-linux-nonsense", "")

@@ -64,7 +64,7 @@ func stdDir() string {
 func aesCTIR(t *testing.T, triple, std string) (string, string) {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"aesct\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"aesct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(aesCTSource), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
 	if err != nil {

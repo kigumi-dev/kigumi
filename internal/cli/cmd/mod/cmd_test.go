@@ -1,6 +1,7 @@
 package mod_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -36,7 +37,7 @@ func TestModCommands(t *testing.T) {
 		t.Fatalf("add: %s", errOut)
 	}
 	mf, _ := os.ReadFile(filepath.Join(app, "mod.kg"))
-	if !strings.Contains(string(mf), "kigumi: \"0.1\"") || strings.Contains(string(mf), "Replace") || !strings.Contains(string(mf), "acme/unused/v2") {
+	if !strings.Contains(string(mf), "kigumi: Kigumi") || !strings.Contains(string(mf), "version: \">=0.1\"") || strings.Contains(string(mf), "Replace") || !strings.Contains(string(mf), "acme/unused/v2") {
 		t.Fatalf("manifest after add:\n%s", mf)
 	}
 	if code, _, errOut := clitest.Execute(t, "mod", "add", "-C", app, "github.com/acme/other", "v2.0.0"); code != 2 || !strings.Contains(errOut, "/v2") {
@@ -49,7 +50,10 @@ func TestModCommands(t *testing.T) {
 	if code, out, errOut := clitest.Execute(t, "mod", "tidy", "-C", app); code != 0 || !strings.Contains(errOut, "removed github.com/acme/unused/v2") {
 		t.Fatalf("tidy: exit %d %q %q", code, out, errOut)
 	}
-	if code, out, _ := clitest.Execute(t, "mod", "json", "-C", app); code != 0 || !strings.Contains(out, "\"local\"") || !strings.Contains(out, "acme/lib") {
+	code, out, _ := clitest.Execute(t, "mod", "json", "-C", app)
+	var doc map[string]any
+	if code != 0 || json.Unmarshal([]byte(out), &doc) != nil || !strings.Contains(out, "\"local\"") || !strings.Contains(out, "acme/lib") ||
+		doc["kigumi"] != ">=0.1" || doc["zig"] != "0.17.0" {
 		t.Fatalf("json: exit %d %q", code, out)
 	}
 	std, _ := filepath.Abs("../../../../std")

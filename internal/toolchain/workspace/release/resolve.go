@@ -7,6 +7,7 @@ import (
 
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/module/acquire"
+	"kigumi/internal/toolchain/version"
 )
 
 func (c *candidate) resolve() error {
@@ -98,7 +99,7 @@ func (c *candidate) consumer(id string, targets []Target, seed externalPins) err
 		return err
 	}
 	mf := module.ModFile{Name: "release.consumer/" + id}
-	text := fmt.Sprintf("Module { name: %q, kigumi: \"0.1\" }\n", mf.Name)
+	text := fmt.Sprintf("Module { name: %q }\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n    zig: Zig { version: %q }\n}\n", mf.Name, version.Zig)
 	for _, t := range targets {
 		r := module.Require{Name: t.Name, Version: t.Version}
 		mf.Requires = append(mf.Requires, r)

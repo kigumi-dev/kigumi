@@ -12,7 +12,7 @@ import (
 const ManifestFile = "manifest.json"
 
 // Manifest records one installed version: what was fetched, for what host,
-// and how, so `kigumi zig list` and `which` can explain it without re-deriving it.
+// and how, so the managed store can be inspected without re-deriving it.
 type Manifest struct {
 	Version     string    `json:"version"`
 	OS          string    `json:"os"`

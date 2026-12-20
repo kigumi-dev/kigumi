@@ -19,18 +19,25 @@ import (
 // PATH); an unsatisfied pin fetches it on demand unless m.offline (E1563).
 func (m *Module) ResolveZig() (string, error) {
 	storeRoot, _ := m.compiler.ZigStoreRoot(m.zigHome)
-	r := zig.ForModule(m.compiler.ToolLookup(), storeRoot, m.explicitZig, m.Manifest.Zig)
+	want := m.Manifest.ZigVersion()
+	r := zig.ForModule(m.compiler.ToolLookup(), storeRoot, m.explicitZig, want)
 	switch {
 	case r.Want == "":
 		return r.Path, r.Err
 	case r.Err == nil && !r.Mismatch:
 		return r.Path, nil
+	case r.Source == "$KIGUMI_ZIG" && r.Err != nil && r.Path == "":
+		return "", m.zigPinError(sem.ZigMissing, want, r.Err.Error())
+	case r.Source == "$KIGUMI_ZIG" && r.Err != nil:
+		return "", m.zigPinError(sem.ZigVersionUnknown, r.Path, r.Err.Error(), want)
+	case r.Source == "$KIGUMI_ZIG" && r.Mismatch:
+		return "", m.zigPinError(sem.ZigVersionMismatch, r.Path, r.Version, want)
 	case m.offline:
-		return "", m.zigPinError(sem.ZigOfflineUnresolved, r.Want, r.Want)
+		return "", m.zigPinError(sem.ZigOfflineUnresolved, want, want)
 	}
-	path, err := m.fetchZigOnDemand(storeRoot, r.Want)
+	path, err := m.fetchZigOnDemand(storeRoot, want)
 	if err != nil {
-		return "", m.zigPinError(sem.ZigFetchUnavailable, r.Want, err.Error(), r.Want)
+		return "", m.zigPinError(sem.ZigFetchUnavailable, want, err.Error(), want)
 	}
 	return path, nil
 }
@@ -45,7 +52,7 @@ func (m *Module) fetchZigOnDemand(storeRoot, want string) (string, error) {
 	if notice == nil {
 		notice = os.Stderr
 	}
-	fmt.Fprintf(notice, "kigumi: zig %s is pinned but not installed; fetching it now (run `kigumi zig install` to do this ahead of time)\n", want)
+	fmt.Fprintf(notice, "kigumi: zig %s is pinned but not installed; fetching it now\n", want)
 	if _, err := fetch.InstallRelease(fetch.Options{IndexURL: m.zigIndexURL, StoreRoot: storeRoot, Version: want, Stderr: notice, PublicKey: m.zigPublicKey, Lookup: m.compiler.ToolLookup()}); err != nil {
 		return "", err
 	}
@@ -69,7 +76,11 @@ func (m *Module) zigPinError(c sem.Code, args ...any) error {
 		return fmt.Errorf("%s: %s: %s", path, c.Name, msg)
 	}
 	f := token.NewFile(name, src)
-	d := diag.Errorf(diag.At(f, m.Manifest.ZigSpan), msg).WithHelp(help)
+	span := m.Manifest.Toolchain.Zig.Span
+	if span.Start == 0 && span.End == 0 {
+		span = m.Manifest.Toolchain.Span
+	}
+	d := diag.Errorf(diag.At(f, span), msg).WithHelp(help)
 	d.Code = c.Num
 	return fmt.Errorf("%s: %s", path, diag.RenderAll(f, []diag.Diagnostic{d}))
 }
@@ -90,7 +101,7 @@ func CCompilerFor(m *Module) ([]string, error) {
 // noCCompilerError adds the unpinned-store hint when the module has no zig pin to read the store with.
 func noCCompilerError(m *Module) error {
 	const msg = "no C compiler found (need zig or clang)"
-	if m.Manifest.Zig != "" {
+	if m.Manifest.ZigVersion() != "" {
 		return errors.New(msg)
 	}
 	storeRoot, _ := m.compiler.ZigStoreRoot(m.zigHome)

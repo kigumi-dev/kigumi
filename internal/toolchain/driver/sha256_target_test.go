@@ -19,7 +19,7 @@ const sha256Export = "import sha256 from std/crypto/sha256\n\nexport(C) {\n    p
 func sha256IR(t *testing.T, triple, sys string, sizeMin ...bool) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"shatarget\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"shatarget\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(sha256Export), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), triple, sys)
 	if err != nil {

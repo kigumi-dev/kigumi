@@ -69,7 +69,7 @@ func TestTarget32CrossBuildRuns(t *testing.T) {
 			t.Parallel()
 			runner := target32Runner(t, c.arch, c.qemu)
 			root := t.TempDir()
-			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"run32\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+			os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"run32\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 			os.WriteFile(filepath.Join(root, "main.kg"), []byte(target32Program), 0o644)
 			target, err := buildconfig.ParseTarget(testCompiler(), c.triple, "")
 			if err != nil {

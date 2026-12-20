@@ -41,7 +41,7 @@ print "${form.BUFSIZ} ${form.FOPEN_MAX} ${size} ${compiled} ${found} ${group.rm_
 func headerModule(t *testing.T, header, main string) string {
 	t.Helper()
 	root := t.TempDir()
-	mod := "Module {\n    name: \"libcform\"\n    kigumi: \"0.1\"\n}\n\nHeader {\n    path: \"libc_form.h\"\n    package: \"form\"\n}\n"
+	mod := "Module {\n    name: \"libcform\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n\nHeader {\n    path: \"libc_form.h\"\n    package: \"form\"\n}\n"
 	for name, src := range map[string]string{"mod.kg": mod, "libc_form.h": header, "main.kg": main} {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(src), 0o644); err != nil {
 			t.Fatal(err)

@@ -15,7 +15,7 @@ func docSnippetModule(t *testing.T, comment string) (string, string) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg":     "Module { name: \"example\", kigumi: \"0.1\" }\n",
+		"mod.kg":     "Module { name: \"example\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg": "/// " + strings.ReplaceAll(strings.TrimSuffix(comment, "\n"), "\n", "\n/// ") + "\npub fn answer() -> Int { 42 }\n",
 	}, time.Now())
 	return std, root

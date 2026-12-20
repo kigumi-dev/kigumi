@@ -24,7 +24,7 @@ func TestCheckInternalSubpackageKeepsModule(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"example.com/app\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"example.com/app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n")
 	write("other/other.kg", "pub fn other() -> Int {\n    1\n}\n")
 	write("util/a.kg", "import {other} from example.com/app/other\n\npub fn a() -> Int {\n    other()\n}\n")
 	write("util/b.kg", "pub fn b() -> Int {\n    2\n}\n")

@@ -52,7 +52,7 @@ func compileGolden(t *testing.T, fixture string) string {
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	mod := "Module {\n    name: \"" + irGoldenModule + "\"\n    kigumi: \"0.1\"\n}\n"
+	mod := "Module {\n    name: \"" + irGoldenModule + "\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 	for file, data := range map[string][]byte{"mod.kg": []byte(mod), "main.kg": src} {
 		if err := os.WriteFile(filepath.Join(root, file), data, 0o644); err != nil {
 			t.Fatal(err)

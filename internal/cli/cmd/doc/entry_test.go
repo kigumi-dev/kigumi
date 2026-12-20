@@ -14,7 +14,7 @@ func TestDocOfAnEntryFileDescribesTheWholeModule(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg":          "Module {\n    name: \"settle\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"settle\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n",
 		"lib/lib.kg":      "// one is the number one.\npub fn one() -> Int {\n    1\n}\n",
 		"extra/extra.kg":  "// two is the number two.\npub fn two() -> Int {\n    2\n}\n",
 		"cmd/app/main.kg": "import lib from settle/lib\n\nprint \"${lib.one()}\"\n",

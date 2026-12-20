@@ -118,12 +118,12 @@ func TestScriptLoadKeepsParserDiagnosticsOnTree(t *testing.T) {
 	}{
 		{
 			name: "warning",
-			src:  "Kigumi { version: \"0.1\" }\npub pub fn helper() -> Void {}\nprint \"ok\"\n",
+			src:  "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\npub pub fn helper() -> Void {}\nprint \"ok\"\n",
 			code: "W201",
 		},
 		{
 			name:      "body parse error",
-			src:       "Kigumi { version: \"0.1\" }\nlet x =\n",
+			src:       "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nlet x =\n",
 			wantError: true,
 		},
 	} {

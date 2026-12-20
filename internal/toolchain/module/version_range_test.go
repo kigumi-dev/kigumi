@@ -10,7 +10,7 @@ import (
 )
 
 func TestVersionRequestDistinguishesExactFromRange(t *testing.T) {
-	for _, v := range []string{"v1.2.3", "v1.2.3-rc.1", "v1.2.3+meta", "0123456abcdef"} {
+	for _, v := range []string{"v1.2.3", "v1.2.3-rc.1", "v1.2.3+meta", lockCommit('a')} {
 		rng, err := module.ParseVersionRequest(v)
 		if err != nil || rng != nil {
 			t.Errorf("ParseVersionRequest(%q) = %v, %v; want exact", v, rng, err)
@@ -182,7 +182,7 @@ func TestLockResolverUsesLockedVersion(t *testing.T) {
 
 func TestManifestAcceptsRangeButRejectsMalformed(t *testing.T) {
 	root := t.TempDir()
-	src := "Module { name: \"app\", kigumi: \"0.1\" }\nRequire { name: \"example.com/dep\", version: \"^1.2.0\" }\n"
+	src := "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"example.com/dep\", version: \"^1.2.0\" }\n"
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func TestManifestAcceptsRangeButRejectsMalformed(t *testing.T) {
 	if len(mf.Requires) != 1 || !mf.Requires[0].IsRange() || mf.Requires[0].Version != "^1.2.0" {
 		t.Fatalf("range lost: %+v", mf.Requires)
 	}
-	bad := "Module { name: \"app\", kigumi: \"0.1\" }\nRequire { name: \"example.com/dep\", version: \"^\" }\n"
+	bad := "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"example.com/dep\", version: \"^\" }\n"
 	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte(bad), 0o644); err != nil {
 		t.Fatal(err)
 	}

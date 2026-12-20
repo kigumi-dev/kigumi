@@ -31,9 +31,9 @@ func TestWorkspaceSharedResolutionAndLock(t *testing.T) {
 	req := func(version string) string {
 		return fmt.Sprintf("Require { name: \"github.com/kigumilang/exp/web\", version: %q, url: %q }\n", version, "file://"+repo)
 	}
-	write("workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"b\" }\nMember { path: \"a\" }\nMember { path: \"c\" }\n")
+	write("workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"b\" }\nMember { path: \"a\" }\nMember { path: \"c\" }\n")
 	write("a/mod.kg", string(clitest.Manifest("example.com/a", req("v0.3.0"))))
-	write("b/mod.kg", string(clitest.Manifest("example.com/b", req("v0.4.0")+"Require { name: \"example.com/c\", version: \"abcdef0\" }\n")))
+	write("b/mod.kg", string(clitest.Manifest("example.com/b", req("v0.4.0")+"Require { name: \"example.com/c\", version: \"v0.0.0\" }\n")))
 	write("c/mod.kg", string(clitest.Manifest("example.com/c", "")))
 	write("a/mod.lock.kg", "member lock must stay unchanged\n")
 	run := func(args ...string) string {

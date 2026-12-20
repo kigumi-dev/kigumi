@@ -22,7 +22,7 @@ func TestToolEnvAllowlist(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"te\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"te\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("kigumi.framework.kg", "Framework { name: \"t/env\", version: \"1\" }\nTool { name: \"env\", program: \"tools/env.sh\" }\n")
 	write("tools/env.sh", "#!/bin/sh\nprintf 'HOME=%s SECRET=%s TRIPLE=%s' \"$HOME\" \"$KIGUMI_SECRET_x\" \"$KIGUMI_TARGET_TRIPLE\" > \"$1\"\n")
 	os.Chmod(filepath.Join(root, "tools", "env.sh"), 0o755)

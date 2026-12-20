@@ -19,7 +19,7 @@ func TestPlanJSONPerArtifactProvenance(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"planprov\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"planprov\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/app/main.kg", "type Point = {\n    pub x Int\n}\n\nfn useEq(a: Point, b: Point) -> Bool {\n    a == b\n}\n\nprint \"${useEq(Point { x: 1 }, Point { x: 1 })}\"\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let app = b.executable(\"app\", \"cmd/app\", b.request().target())?\n}\n")
 	std, _ := filepath.Abs("../../../std")
@@ -69,7 +69,7 @@ func TestPlanJSONPerArtifactProvenanceScoped(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"planprovscoped\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"planprovscoped\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/a/main.kg", "type Point = {\n    pub x Int\n}\n\nfn useEq(a: Point, b: Point) -> Bool {\n    a == b\n}\n\nprint \"${useEq(Point { x: 1 }, Point { x: 1 })}\"\n")
 	write("cmd/b/main.kg", "print \"no eq here\"\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"a\", \"cmd/a\", b.request().target())?\n    let bb = b.executable(\"b\", \"cmd/b\", b.request().target())?\n}\n")
@@ -118,7 +118,7 @@ func TestPlanJSONProvenanceSurvivesAFailedArtifactCheck(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"planprovfail\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"planprovfail\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/a/main.kg", "type Point = {\n    pub x Int\n}\n\nfn useEq(a: Point, b: Point) -> Bool {\n    a == b\n}\n\nprint \"${useEq(Point { x: 1 }, Point { x: 1 })}\"\n")
 	write("cmd/b/main.kg", "let broken: Int = \"not an int\"\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"a\", \"cmd/a\", b.request().target())?\n    let bb = b.executable(\"b\", \"cmd/b\", b.request().target())?\n}\n")
@@ -167,7 +167,7 @@ func TestPlanJSONProvenanceOfOneEntryForTwoTargets(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"planprovtargets\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"planprovtargets\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/a/main.kg", "type Point = {\n    pub x Int\n}\n\nfn useEq(a: Point, b: Point) -> Bool {\n    a == b\n}\n\nprint \"${useEq(Point { x: 1 }, Point { x: 1 })}\"\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"a\", \"cmd/a\", b.target(\"x86_64-linux-musl\"))?\n    let bb = b.executable(\"b\", \"cmd/a\", b.target(\"x86_64-linux-gnu\"))?\n}\n")
 	std, _ := filepath.Abs("../../../std")
@@ -214,7 +214,7 @@ func TestPlanReportsAnArtifactWithoutAnEntryFile(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"planentry\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"planentry\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/other/main.kg", "print \"x\"\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"a\", \"cmd/nope\", b.request().target())?\n}\n")
 	std, _ := filepath.Abs("../../../std")

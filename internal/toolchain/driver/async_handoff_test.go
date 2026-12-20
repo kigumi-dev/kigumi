@@ -48,7 +48,7 @@ print "${ex.runToCompletion(root(pool))}"
 func handoffModule(t *testing.T, call string) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"handoff\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"handoff\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(strings.Replace(handoffSrc, "PINNED", call, 1)), 0o644)
 	return root
 }

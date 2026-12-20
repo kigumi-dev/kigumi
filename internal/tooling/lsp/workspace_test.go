@@ -111,7 +111,7 @@ func TestEditorWorkspaceUnsavedManifestAndLockRepair(t *testing.T) {
 func TestEditorWorkspaceMemberChangesAndWatchedLock(t *testing.T) {
 	root, s, ctx, rec := editorWorkspaceFixture(t)
 	workspaceSnapshot(t, s, ctx, root)
-	workspaceFile(t, root, "extra/mod.kg", "Module { name: \"example.com/extra\", kigumi: \"0.1\" }\n")
+	workspaceFile(t, root, "extra/mod.kg", "Module { name: \"example.com/extra\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	workspaceFile(t, root, "extra/extra.kg", "pub fn extra() -> Int { 0 }\n")
 	file := filepath.Join(root, "workspace.kg")
 	saved, _ := os.ReadFile(file)
@@ -203,7 +203,7 @@ func TestEditorWorkspaceInvalidAddedMemberDoesNotFallBack(t *testing.T) {
 	if snap.mod != nil || snap.err == nil {
 		t.Fatal("invalid added member got a module snapshot")
 	}
-	openWorkspaceDocument(t, s, ctx, manifest, "Module { name: \"example.com/extra\", kigumi: \"0.1\" }\n")
+	openWorkspaceDocument(t, s, ctx, manifest, "Module { name: \"example.com/extra\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	lock := workspaceLock(t, root, s.openOverlay(), false)
 	openWorkspaceDocument(t, s, ctx, filepath.Join(root, "workspace.lock.kg"), string(lock))
 	snap = s.loadDocFresh(ctx, uri.File(source))

@@ -61,20 +61,20 @@ func TestSelectVersionsOracleMerge(t *testing.T) {
 	for _, c := range []selectOracleCase{
 		{
 			id:      "R-T01/hash-vs-tag-conflicts",
-			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: "abcdef1"}, {Name: base, Version: "v1.0.0"}}},
+			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: lockCommit('a')}, {Name: base, Version: "v1.0.0"}}},
 			wantErr: "has no recorded revision",
 		},
 		{
 			id:      "R-T01/two-hashes-conflict",
-			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: "abcdef1"}, {Name: base, Version: "1234567"}}},
+			root:    module.ModFile{Name: "example.com/app", Requires: []module.Require{{Name: base, Version: lockCommit('a')}, {Name: base, Version: lockCommit('b')}}},
 			wantErr: "has no recorded revision",
 		},
 		{
 			id:        "R-T01/identical-hash-needs-evidence",
-			manifests: []oracleManifest{{name: base, version: "abcdef1"}},
+			manifests: []oracleManifest{{name: base, version: lockCommit('a')}},
 			root: module.ModFile{Name: "example.com/app", Requires: []module.Require{
-				{Name: base, Version: "abcdef1"},
-				{Name: base, Version: "abcdef1", URL: "https://good.example/x.git"},
+				{Name: base, Version: lockCommit('a')},
+				{Name: base, Version: lockCommit('a'), URL: "https://good.example/x.git"},
 			}},
 			wantErr: "has no recorded revision",
 		},

@@ -1,12 +1,12 @@
 -- src --
-ModuleLock { format: "1", resolver: "ordered-v1", inputs: "h1:00" }
+ModuleLock { format: "2", resolver: "ordered-v1", inputs: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" }
 
 Source { id: "a" }
 -- expect --
 ModuleLock {
-    format: "1"
+    format: "2"
     resolver: "ordered-v1"
-    inputs: "h1:00"
+    inputs: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 }
 
 Source { id: "a" }

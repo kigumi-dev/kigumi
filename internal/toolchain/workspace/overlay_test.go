@@ -20,7 +20,7 @@ func TestWorkspaceOverlayReadsWithoutWriting(t *testing.T) {
 	}
 	before, _ := os.ReadFile(saved.LockPath)
 	file := filepath.Join(root, "a/mod.kg")
-	overlay := map[string][]byte{file: []byte("Module { name: \"example.com/edited\", kigumi: \"0.1\" }\n")}
+	overlay := map[string][]byte{file: []byte("Module { name: \"example.com/edited\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")}
 	edited, err := workspace.ReadOverlay(saved.File, workspace.Options{}, overlay)
 	if err != nil {
 		t.Fatal(err)

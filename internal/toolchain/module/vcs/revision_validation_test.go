@@ -180,7 +180,7 @@ func TestResolveRevisionSHA256(t *testing.T) {
 	if !strings.HasSuffix(got.Version.String(), "-"+head[:12]) {
 		t.Fatalf("pseudo-version = %s", got.Version)
 	}
-	for _, version := range []string{head[:7], got.Version.String()} {
+	for _, version := range []string{module.TagCommit(head), got.Version.String()} {
 		if other := r.resolve("repo", version); other.Commit != got.Commit || !other.Version.Equal(got.Version) {
 			t.Fatalf("SHA-256 %s = %+v, want %+v", version, other, got)
 		}
@@ -204,12 +204,13 @@ func TestResolveRevisionNestedMajorPseudoBase(t *testing.T) {
 	}
 }
 
-func TestResolveRevisionCommitPrefixIgnoresBranchName(t *testing.T) {
+func TestResolveRevisionPseudoPrefixIgnoresBranchName(t *testing.T) {
 	r := newRevisionRepo(t, "sha1")
 	first := r.commit()
 	head := r.commit()
-	r.run("branch", first[:7], head)
-	got := r.resolve("repo", first[:7])
+	r.run("branch", first[:12], head)
+	version := "v0.0.0-20261218000000-" + first[:12]
+	got := r.resolve("repo", version)
 	if got.Commit.Hex != first {
 		t.Fatalf("branch shadowed commit prefix: %s, want %s", got.Commit.Hex, first)
 	}

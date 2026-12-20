@@ -8,7 +8,7 @@ import (
 // CLI: a second analysis of an unchanged tree reads its file metadata from the memo.
 func TestServerUsesThePackageCache(t *testing.T) {
 	root := writeModule(t, map[string]string{
-		"mod.kg":          "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg":      "pub fn one() -> Int {\n    1\n}\n",
 		"cmd/app/main.kg": "import {one} from app/lib\nprint \"${one()}\"\n",
 	})

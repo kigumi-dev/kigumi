@@ -72,7 +72,12 @@ print "loop returned"
 -- mod.kg --
 Module {
     name: "driverloop"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 
 Source { c: "loop.c" }

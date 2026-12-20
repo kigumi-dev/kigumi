@@ -24,7 +24,12 @@ print "calls ${unsafe { c_add(40, 2) }} ${unsafe { c_scale(6, 7) }}"
 -- mod.kg --
 Module {
     name: "cints"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }
 
 Source { c: "helper.c" }

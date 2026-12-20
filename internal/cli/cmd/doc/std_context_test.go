@@ -41,7 +41,7 @@ func TestDocStdChecksSelectedTarget(t *testing.T) {
 	for _, target := range []string{"x86_64-linux-musl", "x86_64-windows-gnu"} {
 		t.Run(target, func(t *testing.T) {
 			code, out, errOut := clitest.Execute(t, "--std", std, "--target", target, "doc", "--check-snippets", "std")
-			if code != 0 || !strings.Contains(out, "# std/os\n") || !strings.Contains(errOut, "checked 0 documentation snippets") {
+			if code != 0 || !strings.Contains(out, "# std/os\n") || !strings.Contains(errOut, "checked 5 documentation snippets") {
 				t.Fatalf("doc std: exit %d, stderr %q", code, errOut)
 			}
 		})

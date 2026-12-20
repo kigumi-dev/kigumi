@@ -1,10 +1,9 @@
 package module
 
 import (
-	"fmt"
-	"regexp"
-	"strconv"
 	"strings"
+
+	"kigumi/internal/toolchain/sri"
 )
 
 // knownHosts are forges where the first three path segments name the repo;
@@ -103,24 +102,17 @@ func TagOf(subdir, version string) string {
 	return subdir + "/" + version
 }
 
-// commitHash goes up to a sha256 digest's width, not just sha1's 40, so a
-// repository using the newer object format still reads as a commit.
-var commitHash = regexp.MustCompile(`^[0-9a-f]{7,64}$`)
+// IsCommitHash tells a commit version from a tag: a full SRI commit id.
+func IsCommitHash(version string) bool { return sri.ValidCommit(version) }
 
-// IsCommitHash tells a commit version from a tag: hex only, 7 to 64 digits.
-func IsCommitHash(version string) bool { return commitHash.MatchString(version) }
-
-// TagCommit labels a full commit id with its hash algorithm (40 hex digits
-// is sha1, 64 is sha256); a width it does not recognize passes through.
+// TagCommit converts a full hexadecimal Git object id to SRI form; an
+// unrecognized value passes through for callers to report.
 func TagCommit(full string) string {
-	switch len(full) {
-	case 40:
-		return "sha1:" + full
-	case 64:
-		return "sha256:" + full
-	default:
+	s, err := sri.CommitFromHex(full)
+	if err != nil {
 		return full
 	}
+	return s
 }
 
 // OwnerOf picks the module a path belongs to: the longest name that is the
@@ -133,29 +125,6 @@ func OwnerOf(path string, names []string) string {
 		}
 	}
 	return best
-}
-
-// versionAtLeast compares dotted numeric versions; want is a manifest's kigumi field, so a non-numeric component is reported instead of compared as 0.
-func versionAtLeast(have, want string) (bool, error) {
-	h, w := strings.Split(have, "."), strings.Split(want, ".")
-	for i := 0; i < len(h) || i < len(w); i++ {
-		var a, b int
-		var err error
-		if i < len(h) {
-			if a, err = strconv.Atoi(h[i]); err != nil {
-				return false, fmt.Errorf("version %q: component %q is not a number", have, h[i])
-			}
-		}
-		if i < len(w) {
-			if b, err = strconv.Atoi(w[i]); err != nil {
-				return false, fmt.Errorf("version %q: component %q is not a number", want, w[i])
-			}
-		}
-		if a != b {
-			return a > b, nil
-		}
-	}
-	return true, nil
 }
 
 // stripAuthorityPort removes the :port from a URL authority without turning

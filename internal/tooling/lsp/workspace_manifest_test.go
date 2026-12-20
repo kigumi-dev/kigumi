@@ -12,9 +12,10 @@ import (
 
 func TestWorkspaceManifestDiagnostics(t *testing.T) {
 	for _, tc := range []struct{ text, want string }{
-		{"Workspace { format: \"1\" }\nMember { path: \".\" }\n", ""},
-		{"Workspace { format: \"1\" }\nMember { path: \"missing\" }\n", "missing"},
-		{"Workspace { format: \"1\", default: \".\" }\nMember { path: \".\" }\n", "default"},
+		{"Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \".\" }\n", ""},
+		{"Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"missing\" }\n", "missing"},
+		{"Workspace { format: \"1\", default: \".\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \".\" }\n", "default"},
+		{"Workspace { format: \"1\" }\nMember { path: \".\" }\n", "needs a Toolchain record"},
 		{"fn ordinarySource() {}\n", "rename ordinary source"},
 	} {
 		root := manifestRoot(t)

@@ -24,7 +24,7 @@ func TestCheckReportsBuildFileDiagnostics(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n")
 	write("cmd/app/main.kg", "let n: String = 1\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let n: Int = \"x\"\n}\n")
 
@@ -46,7 +46,7 @@ func TestCheckReportsBuildFileDiagnostics(t *testing.T) {
 func TestCheckReportsBuildFileParseError(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let n: String = 1\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte("import build from std/build\n\nfn configure(\n"), 0o644)
 
@@ -60,7 +60,7 @@ func TestCheckReportsBuildFileParseError(t *testing.T) {
 func TestCheckAcceptsValidBuildFile(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let n = 1\nprint \"${n}\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte("import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let app = b.executable(\"app\", \"\", b.request().target())?\n}\n"), 0o644)
 

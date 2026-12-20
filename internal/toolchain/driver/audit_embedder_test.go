@@ -50,7 +50,7 @@ func TestAuditAcceptsEmbedderSymbols(t *testing.T) {
 func TestEmbedderRecordParses(t *testing.T) {
 	t.Parallel()
 	parse := func(src string) (module.ModFile, []diag.Diagnostic) {
-		return module.ParseModFile(token.NewFile("mod.kg", []byte("Module { name: \"a\", kigumi: \"0.1\" }\n"+src)))
+		return module.ParseModFile(token.NewFile("mod.kg", []byte("Module { name: \"a\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"+src)))
 	}
 	mf, ds := parse("Embedder { symbol: \"hal_gpio_write\" }\nEmbedder { symbol: \"_start\" }\n")
 	if len(ds) != 0 || len(mf.Embedder) != 2 || mf.Embedder[0] != "hal_gpio_write" || mf.Embedder[1] != "_start" {

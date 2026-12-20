@@ -27,7 +27,7 @@ func TestBuildProgramRootsFollowSelection(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		lock.Entries[name] = module.LockEntry{Version: version, Commit: "cafebabe", Hash: hash}
+		lock.Entries[name] = module.LockEntry{Version: version, Commit: testCommit("cafebabe"), Hash: hash}
 	}
 	put("github.com/acme/c", "v1.0.0", "")
 	put("github.com/acme/c", "v1.1.0", "")

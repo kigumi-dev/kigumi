@@ -38,7 +38,11 @@ func TestBuildReleaseNativeDeclarations(t *testing.T) {
 	write(filepath.Join(sdk, "value.h"), "#define SDK_VALUE 4\n")
 	write(filepath.Join(root, "native.c"), "#include <value.h>\n#if FEATURE != 7\n#error missing feature\n#endif\nint library_value(void);\nint selected(void) { return SDK_VALUE + library_value(); }\n")
 	write(filepath.Join(root, "main.kg"), "extern(C) { fn selected() -> i32 }\nlet value = unsafe { selected() }\nprint \"${value}\"\n")
-	write(filepath.Join(root, "mod.kg"), fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	write(filepath.Join(root, "mod.kg"), fmt.Sprintf(`Module { name: "app" }
+Toolchain {
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
+}
 Source { c: "native.c", package: ".", when: "linux" }
 Native { package: ".", when: "linux", include: [%q], define: ["FEATURE=7"], ldflags: ["-Wl,--export-dynamic"] }
 Link { library: "sample", search: "lib", package: ".", when: "linux" }

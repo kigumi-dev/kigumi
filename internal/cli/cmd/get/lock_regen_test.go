@@ -18,11 +18,11 @@ func TestGetReplacesUnreadableLock(t *testing.T) {
 	}{
 		{
 			name: "headerless old lock",
-			lock: "Lock {\n    name: \"github.com/kigumilang/exp/sgx\"\n    version: \"v0.1.0\"\n    commit: \"sha1:" + strings.Repeat("a", 40) + "\"\n    hash: \"h1:" + strings.Repeat("b", 64) + "\"\n}\n",
+			lock: "Lock {\n    name: \"github.com/kigumilang/exp/sgx\"\n    version: \"v0.1.0\"\n    commit: \"sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n    hash: \"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n}\n",
 		},
 		{
 			name: "unknown future format",
-			lock: "ModuleLock {\n    format: \"9\"\n    resolver: \"ordered-v1\"\n    inputs: \"h1:" + strings.Repeat("c", 64) + "\"\n}\n",
+			lock: "ModuleLock {\n    format: \"9\"\n    resolver: \"ordered-v1\"\n    inputs: \"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n}\n",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -43,7 +43,7 @@ func TestGetReplacesUnreadableLock(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if !strings.HasPrefix(string(lock), "ModuleLock {\n    format: \"1\"") {
+			if !strings.HasPrefix(string(lock), "ModuleLock {\n    format: \"2\"") {
 				t.Fatalf("get did not replace the old lock:\n%s", lock)
 			}
 			std, _ := filepath.Abs("../../../../std")

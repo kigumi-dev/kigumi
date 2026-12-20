@@ -3,6 +3,8 @@ package module
 import (
 	"strings"
 	"testing"
+
+	"kigumi/internal/toolchain/sri"
 )
 
 // A /vN suffix is the major version in the module's identity; v0 and v1
@@ -58,12 +60,16 @@ func TestRepoOfMajorSuffix(t *testing.T) {
 
 func TestCheckVersionForName(t *testing.T) {
 	t.Parallel()
+	commitID, err := sri.CommitFromHex("0123456abcdef" + strings.Repeat("0", 27))
+	if err != nil {
+		t.Fatal(err)
+	}
 	good := [][2]string{
 		{"example.com/mod", "v0.9.0"},
 		{"example.com/mod", "v1.0.0"},
 		{"example.com/mod/v2", "v2.0.0"},
 		{"example.com/mod/v2", "v2.3.1-rc.1"},
-		{"example.com/mod/v2", "0123456abcdef"},
+		{"example.com/mod/v2", commitID},
 	}
 	for _, c := range good {
 		if err := CheckVersionForName(c[0], c[1]); err != nil {

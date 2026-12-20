@@ -24,28 +24,32 @@ func write(t *testing.T, root, name, text string) {
 
 func member(t *testing.T, root, path, name string) {
 	t.Helper()
-	write(t, root, filepath.Join(path, "mod.kg"), fmt.Sprintf("Module { name: %q, kigumi: \"0.1\" }\n", name))
+	write(t, root, filepath.Join(path, "mod.kg"), fmt.Sprintf("Module { name: %q }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n", name))
 }
 
 func TestWorkspaceManifest(t *testing.T) {
 	t.Parallel()
 	good := `Workspace { format: "1" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Member { path: "." }
 Member { path: "./lib//nested" }
 `
 	got, ds := workspace.Parse(token.NewFile("workspace.kg", []byte(good)))
-	if len(ds) != 0 || got.Format != 1 || len(got.Members) != 2 || got.Members[1].Path != "lib/nested" {
+	if len(ds) != 0 || got.Format != 1 || len(got.Members) != 2 || got.Members[1].Path != "lib/nested" || got.Toolchain.Kigumi.Version != ">=0.1" {
 		t.Fatalf("%+v %+v", got, ds)
 	}
+	const toolchain = `; Toolchain { kigumi: Kigumi { version: ">=0.1" } }`
 	for _, text := range []string{
-		`Workspace { format: "2" }; Member { path: "a" }`,
-		`Workspace { format: "1", name: "extra" }; Member { path: "a" }`,
-		`Workspace { format: "1" }; Member { path: "a", alias: "b" }`,
-		`Workspace { format: "1" }; Member { path: "a", version: "v1.0.0" }`,
-		`Member { path: "a" }`,
-		`Workspace { format: "1" }`,
-		`Workspace { format: "1" }; Workspace { format: "1" }; Member { path: "a" }`,
-		`Workspace { format: "1" }; Member { path: "a" }; Member { path: "./a" }`,
+		`Workspace { format: "2" }` + toolchain + `; Member { path: "a" }`,
+		`Workspace { format: "1", name: "extra" }` + toolchain + `; Member { path: "a" }`,
+		`Workspace { format: "1" }` + toolchain + `; Member { path: "a", alias: "b" }`,
+		`Workspace { format: "1" }` + toolchain + `; Member { path: "a", version: "v1.0.0" }`,
+		`Member { path: "a" }` + toolchain,
+		`Workspace { format: "1" }; Member { path: "a" }`,
+		`Workspace { format: "1" }` + toolchain,
+		`Workspace { format: "1" }` + toolchain + `; Workspace { format: "1" }; Member { path: "a" }`,
+		`Workspace { format: "1" }` + toolchain + `; Member { path: "a" }; Member { path: "./a" }`,
+		`Workspace { format: "1" }; Member { path: "a" }` + toolchain + `; Toolchain { kigumi: Kigumi { version: ">=0.1" } }`,
 		`let x = 1`,
 	} {
 		if _, ds := workspace.Parse(token.NewFile("workspace.kg", []byte(text))); len(ds) == 0 {
@@ -66,8 +70,8 @@ func TestWorkspaceMembers(t *testing.T) {
 	member(t, root, "parent", "example.com/parent")
 	member(t, root, "parent/child", "example.com/child")
 	member(t, root, "parent/unlisted", "example.com/unlisted")
-	write(t, root, "parent/workspace.kg", `Workspace { format: "1" }; Member { path: "unlisted" }`)
-	write(t, root, "workspace.kg", `Workspace { format: "1" }; Member { path: "." }; Member { path: "parent" }; Member { path: "parent/child" }`)
+	write(t, root, "parent/workspace.kg", `Workspace { format: "1" }; Toolchain { kigumi: Kigumi { version: ">=0.1" } }; Member { path: "unlisted" }`)
+	write(t, root, "workspace.kg", `Workspace { format: "1" }; Toolchain { kigumi: Kigumi { version: ">=0.1" } }; Member { path: "." }; Member { path: "parent" }; Member { path: "parent/child" }`)
 	c, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -110,12 +114,14 @@ func TestWorkspaceMemberBoundaries(t *testing.T) {
 				t.Skip(err)
 			}
 		}, "mod.kg outside"},
-		{"toolchain", `Member { path: "a" }`, func(t *testing.T, r string) { write(t, r, "a/mod.kg", `Module { name: "a", kigumi: "999.0" }`) }, "needs kigumi"},
+		{"toolchain", `Member { path: "a" }`, func(t *testing.T, r string) {
+			write(t, r, "a/mod.kg", "Module { name: \"a\" }\nToolchain { kigumi: Kigumi { version: \"999.0\" } }\n")
+		}, "needs kigumi"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()
 			tc.setup(t, root)
-			write(t, root, "workspace.kg", `Workspace { format: "1" }; `+tc.paths)
+			write(t, root, "workspace.kg", `Workspace { format: "1" }; Toolchain { kigumi: Kigumi { version: ">=0.1" } }; `+tc.paths)
 			_, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("error %v, want %s", err, tc.want)
@@ -129,7 +135,7 @@ func TestWorkspaceLocalBoundary(t *testing.T) {
 	parent := t.TempDir()
 	root := filepath.Join(parent, "workspace")
 	member(t, root, "a", "a")
-	write(t, root, "workspace.kg", `Workspace { format: "1" }; Member { path: "a" }`)
+	write(t, root, "workspace.kg", `Workspace { format: "1" }; Toolchain { kigumi: Kigumi { version: ">=0.1" } }; Member { path: "a" }`)
 	write(t, parent, "mod.local.kg", `Replace { name: "outside", path: "missing" }`)
 	file := filepath.Join(root, "workspace.kg")
 	if _, err := workspace.Read(file, workspace.Options{}); err != nil {

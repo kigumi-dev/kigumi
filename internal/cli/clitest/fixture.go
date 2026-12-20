@@ -11,7 +11,7 @@ import (
 	"kigumi/internal/cli/session"
 )
 
-const modHead = "Module {\n    name: \"%s\"\n    kigumi: \"0.1\"\n}\n"
+const modHead = "Module { name: \"%s\" }\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n    zig: Zig { version: \"0.17.0\" }\n}\n"
 
 // Manifest is a mod.kg naming the module, followed by rest.
 func Manifest(name, rest string) []byte {

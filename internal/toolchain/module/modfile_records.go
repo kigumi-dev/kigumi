@@ -17,6 +17,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 	var mf ModFile
 	var ds []diag.Diagnostic
 	seenModule := false
+	seenToolchain := false
 	for _, r := range recs {
 		ds = append(ds, nativeWhenDiags(r)...)
 		switch r.Kind {
@@ -25,22 +26,19 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "only one Module record is allowed"))
 			}
 			seenModule = true
-			mf.Name, mf.Kigumi = r.Fields["name"], r.Fields["kigumi"]
+			mf.Name = r.Fields["name"]
 			if err := ValidModuleName(mf.Name); err != nil && mf.Name != "" {
 				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, err.Error()))
 			}
-			if mf.Kigumi == "" {
-				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "Module needs `kigumi`, the toolchain version the module is written for"))
+		case "Toolchain":
+			if seenToolchain {
+				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, "only one Toolchain record is allowed"))
+				continue
 			}
-			if mf.Zig = r.Fields["zig"]; mf.Zig != "" {
-				mf.ZigSpan = r.Span
-			}
-		case "Kigumi":
-			mf.Kigumi = r.Fields["version"]
-		case "Zig":
-			if mf.Zig = r.Fields["version"]; mf.Zig != "" {
-				mf.ZigSpan = r.Span
-			}
+			seenToolchain = true
+			tc, tds := ToolchainFromRecord(r)
+			mf.Toolchain = tc
+			ds = append(ds, tds...)
 		case "Require":
 			versionOK := true
 			rawVersion := r.Fields["version"]
@@ -99,17 +97,15 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 		}
 	}
 	ds = append(ds, requireAliasDiags(mf, recs)...)
-	if mf.Kigumi != "" {
-		if atLeast, err := versionAtLeast(version.Toolchain, mf.Kigumi); err != nil {
-			ds = append(ds, diag.Errorf(diag.Location{Span: recs[0].Span}, err.Error()))
-		} else if !atLeast {
-			ds = append(ds, diag.Errorf(diag.Location{Span: recs[0].Span}, fmt.Sprintf("this module needs kigumi %s; this toolchain is %s", mf.Kigumi, version.Toolchain)))
-		}
+	if mf.KigumiVersion() != "" {
+		ds = append(ds, ToolchainCompatibilityDiags(mf.Toolchain, version.Release)...)
 	}
-	if mf.Zig != "" {
-		if err := ValidZigVersion(mf.Zig); err != nil {
-			ds = append(ds, diag.Errorf(diag.Location{Span: mf.ZigSpan}, err.Error()))
+	if module && !seenToolchain {
+		span := token.Span{}
+		if len(recs) > 0 {
+			span = recs[0].Span
 		}
+		ds = append(ds, diag.Errorf(diag.Location{Span: span}, "the manifest needs a Toolchain record").WithHelp(`add Toolchain { kigumi: Kigumi { version: ">=0.1" } }`))
 	}
 	if module && !seenModule {
 		span := token.Span{}

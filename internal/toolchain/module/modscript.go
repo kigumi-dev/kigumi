@@ -11,11 +11,15 @@ import (
 )
 
 var scriptFields = map[string][]string{
-	"Kigumi":  {"version"},
-	"Zig":     {"version"},
 	"Require": {"name", "version", "url", "alias"},
 	"Link":    {"library", "search", "framework", "frameworkSearch", "rpath", "when"},
 	"Native":  {"when", "sysroot"},
+}
+
+func scriptSpecs() map[string]RecordSpec {
+	specs := specsFromStrings(scriptFields, manifestLists)
+	specs["Toolchain"] = ToolchainRecordSpec()
+	return specs
 }
 
 // ScriptManifest decodes the leading manifest records of a parsed script; n is how many top-level statements they take.
@@ -25,13 +29,14 @@ func ScriptManifest(t *syntax.Tree) (mf ModFile, n int, ds []diag.Diagnostic) {
 	if n == 0 {
 		return ModFile{}, 0, nil
 	}
-	recs, ds := recordsWithLists(t, t.List(t.Root), n, scriptFields, manifestLists)
+	recs, ds := recordsWithSpec(t, t.List(t.Root), n, scriptSpecs())
 	mf, more := modFileOf(recs, false)
 	return mf, n, append(ds, more...)
 }
 
 // leadingRecords counts the manifest records at the top of a file.
 func leadingRecords(t *syntax.Tree) int {
+	specs := scriptSpecs()
 	n := 0
 	for st := range t.List(t.Root).Views() {
 		if st.Kind() != syntax.ExprStmt {
@@ -45,7 +50,7 @@ func leadingRecords(t *syntax.Tree) int {
 		if head.Kind() != syntax.Ident {
 			break
 		}
-		if _, ok := scriptFields[head.Tok().Text()]; !ok {
+		if _, ok := specs[head.Tok().Text()]; !ok {
 			break
 		}
 		n++

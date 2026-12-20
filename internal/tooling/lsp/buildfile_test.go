@@ -15,7 +15,7 @@ import (
 // the editor overlay, without running configure or the build graph.
 func TestBuildFileDiagnostics(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	main := "let x = 1\nprint \"${x}\"\n"
 	mainPath := filepath.Join(root, "main.kg")
 	os.WriteFile(mainPath, []byte(main), 0o644)
@@ -59,7 +59,7 @@ func TestBuildFileDiagnostics(t *testing.T) {
 // source.organizeImports removes unused imports and formats, matching fmt --fix.
 func TestOrganizeImportsCodeAction(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	src := "import json from std/json\nimport text from std/text\n\nlet  s = text.trim(\" a \")\nprint \"${s}\"\n"
 	path := filepath.Join(root, "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
@@ -108,7 +108,7 @@ func TestOrganizeImportsCodeAction(t *testing.T) {
 // the declarations whose bindings are all unused.
 func TestOrganizeImportsKeepsUsedSelectedNames(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	src := "import {floor, sqrt} from std/math\nimport {decode, encode} from std/json\n\nlet x = sqrt(4.0)\nprint \"${x}\"\n"
 	path := filepath.Join(root, "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
@@ -157,7 +157,7 @@ func TestOrganizeImportsKeepsUsedSelectedNames(t *testing.T) {
 // list when it drops the unused names around them.
 func TestOrganizeImportsKeepsImportComments(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	src := "import {\n    floor, /* drop this name */\n    // sqrt is the one we need\n    sqrt,\n} from std/math\n\nlet x = sqrt(4.0)\nprint \"${x}\"\n"
 	path := filepath.Join(root, "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)

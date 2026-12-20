@@ -74,8 +74,8 @@ func TestModRenameRequiredModule(t *testing.T) {
 	if err := locktest.Write(app, module.Lock{Entries: map[string]module.LockEntry{
 		"github.com/acme/dep": {
 			Version: "v1.0.0",
-			Commit:  "sha1:" + strings.Repeat("0", 40),
-			Hash:    "h1:" + strings.Repeat("0", 64),
+			Commit:  strings.Repeat("0", 40),
+			Hash:    "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
 		},
 	}}); err != nil {
 		t.Fatal(err)

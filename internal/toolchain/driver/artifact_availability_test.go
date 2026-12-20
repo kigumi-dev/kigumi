@@ -21,7 +21,7 @@ func artifactAvailabilityModule(t *testing.T, entryBody, deny, ceiling string) (
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"av\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"av\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/art/main.kg", entryBody)
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +
 		"    let a = b.executable(\"art\", \"cmd/art\", b.request().target())?\n" +

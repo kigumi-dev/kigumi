@@ -55,7 +55,7 @@ func (r *revisionRepo) manifest(subdir, name string) []byte {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		r.t.Fatal(err)
 	}
-	data := []byte(fmt.Sprintf("Module { name: %q, kigumi: %q }\n", name, version.Toolchain))
+	data := []byte(fmt.Sprintf("Module { name: %q }\nToolchain { kigumi: Kigumi { version: %q } }\n", name, ">="+version.Toolchain))
 	if err := os.WriteFile(filepath.Join(dir, module.ManifestName), data, 0o644); err != nil {
 		r.t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func (r *revisionRepo) commit() string {
 }
 
 func (r *revisionRepo) require(name, version string) module.Require {
-	return module.Require{Name: name, Version: version, URL: "file://" + filepath.ToSlash(r.dir)}
+	return module.Require{Name: name, Version: module.TagCommit(version), URL: "file://" + filepath.ToSlash(r.dir)}
 }
 
 func (r *revisionRepo) resolve(name, version string) module.ResolvedRevision {
@@ -100,7 +100,7 @@ func TestResolveRevisionCanonicalTagAndCommit(t *testing.T) {
 	head := r.commit()
 	r.run("tag", "v1.1.0")
 	r.run("tag", "-a", "v1.2.0", "-m", "release")
-	for _, request := range []string{head, head[:7], "v1.2.0", "v1.1.0"} {
+	for _, request := range []string{module.TagCommit(head), "v1.2.0", "v1.1.0"} {
 		t.Run(request, func(t *testing.T) {
 			r := *r
 			r.t = t

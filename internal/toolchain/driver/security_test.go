@@ -25,10 +25,10 @@ func TestReplaceIgnoredBeyondRoot(t *testing.T) {
 	os.MkdirAll(mid, 0o755)
 	os.MkdirAll(secret, 0o755)
 	os.WriteFile(filepath.Join(secret, "secret.kg"), []byte("pub const key: String = \"leaked\"\n"), 0o644)
-	os.WriteFile(filepath.Join(mid, "mod.kg"), []byte("Module {\n    name: \"mid\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"secret\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(mid, "mod.kg"), []byte("Module {\n    name: \"mid\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"secret\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(mid, "mod.local.kg"), []byte("Replace { name: \"secret\", path: \""+filepath.ToSlash(secret)+"\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(mid, "mid.kg"), []byte("pub fn noop() -> Int {\n    0\n}\n"), 0o644)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"mid\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"mid\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "mod.local.kg"), []byte("Replace { name: \"mid\", path: \""+filepath.ToSlash(mid)+"\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {key} from secret\nprint key\n"), 0o644)
 
@@ -47,7 +47,7 @@ func TestLoadRejectsTamperedCache(t *testing.T) {
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	cache := t.TempDir()
@@ -57,7 +57,7 @@ func TestLoadRejectsTamperedCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "greet.kg"), []byte("pub fn greeting() -> String {\n    \"hello\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("deadbeef\n"), 0o644)
 
@@ -66,7 +66,7 @@ func TestLoadRejectsTamperedCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := locktest.Write(app, module.Lock{Entries: map[string]module.LockEntry{
-		"greet": {Version: "v1.0.0", Commit: "deadbeef", Hash: hash},
+		"greet": {Version: "v1.0.0", Commit: testCommit("deadbeef"), Hash: hash},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestLoadRejectsMissingLockEntry(t *testing.T) {
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	cache := t.TempDir()
@@ -103,7 +103,7 @@ func TestLoadRejectsMissingLockEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "greet.kg"), []byte("pub fn greeting() -> String {\n    \"hello\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("deadbeef\n"), 0o644)
 
@@ -123,7 +123,7 @@ func TestLoadRejectsStaleLockVersion(t *testing.T) {
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	cache := t.TempDir()
@@ -133,12 +133,12 @@ func TestLoadRejectsStaleLockVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "greet.kg"), []byte("pub fn greeting() -> String {\n    \"TAMPERED\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("deadbeef\n"), 0o644)
 
 	if err := locktest.Write(app, module.Lock{Entries: map[string]module.LockEntry{
-		"greet": {Version: "v0.9.0", Commit: "deadbeef", Hash: "h1:0000000000000000000000000000000000000000000000000000000000000000"},
+		"greet": {Version: "v0.9.0", Commit: testCommit("deadbeef"), Hash: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -158,7 +158,7 @@ func TestLoadRejectsStaleLockVersion(t *testing.T) {
 func TestScriptRunsWithoutLockFile(t *testing.T) {
 	root := t.TempDir()
 	script := filepath.Join(root, "tool.kg")
-	os.WriteFile(script, []byte("Kigumi { version: \"0.1\" }\nRequire { name: \"greet\", version: \"v1.0.0\" }\nimport {greeting} from greet\nprint greeting()\n"), 0o644)
+	os.WriteFile(script, []byte("Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\nimport {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	cache := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache)
@@ -167,7 +167,7 @@ func TestScriptRunsWithoutLockFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "greet.kg"), []byte("pub fn greeting() -> String {\n    \"hello\"\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("deadbeef\n"), 0o644)
 
@@ -176,7 +176,7 @@ func TestScriptRunsWithoutLockFile(t *testing.T) {
 	}
 
 	if err := locktest.WriteFile(script+".lock.kg", module.Lock{Entries: map[string]module.LockEntry{
-		"greet": {Version: "v0.9.0", Commit: "deadbeef", Hash: "h1:0000000000000000000000000000000000000000000000000000000000000000"},
+		"greet": {Version: "v0.9.0", Commit: testCommit("deadbeef"), Hash: "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -197,7 +197,7 @@ func TestBuildSurfacesCCompilerDiagnostics(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"t\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"t\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("extern(C) {\n    fn call_it() -> i32\n}\nprint \"${unsafe { call_it() }}\"\n"), 0o644)
 	helper := filepath.Join(root, "helper.c")
 	os.WriteFile(helper, []byte("int call_it(void) { return undeclared_helper(); }\n"), 0o644)
@@ -240,9 +240,9 @@ func TestNativeSymlinkEscapeRejected(t *testing.T) {
 			if err := os.Symlink(filepath.Join(outside, "evil.c"), filepath.Join(dep, tc.link)); err != nil {
 				t.Skip(err)
 			}
-			os.WriteFile(filepath.Join(dep, "mod.kg"), []byte("Module {\n    name: \"dep\"\n    kigumi: \"0.1\"\n}\nSource { c: \""+tc.source+"\" }\n"), 0o644)
+			os.WriteFile(filepath.Join(dep, "mod.kg"), []byte("Module {\n    name: \"dep\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \""+tc.source+"\" }\n"), 0o644)
 			os.WriteFile(filepath.Join(dep, "dep.kg"), []byte("pub fn greet() -> Int {\n    1\n}\n"), 0o644)
-			os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"dep\", version: \"v1.0.0\" }\n"), 0o644)
+			os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"dep\", version: \"v1.0.0\" }\n"), 0o644)
 			os.WriteFile(filepath.Join(app, "mod.local.kg"), []byte("Replace { name: \"dep\", path: \""+filepath.ToSlash(dep)+"\" }\n"), 0o644)
 			os.WriteFile(filepath.Join(app, "main.kg"), []byte("import dep from dep\nprint \"${dep.greet()}\"\n"), 0o644)
 

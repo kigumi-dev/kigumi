@@ -33,7 +33,7 @@ func TestNoCompilerErrorNamesTheUnpinnedStore(t *testing.T) {
 	}
 	m := cwdModule(t, o)
 	_, err = driver.BuildWith(m, "prog", &bytes.Buffer{}, driver.BuildOptions{})
-	if err == nil || !strings.Contains(err.Error(), "no C compiler found") || !strings.Contains(err.Error(), "0.9.0, 0.17.0") || !strings.Contains(err.Error(), `zig: "0.17.0"`) {
+	if err == nil || !strings.Contains(err.Error(), "no C compiler found") || !strings.Contains(err.Error(), "0.9.0, 0.17.0") || !strings.Contains(err.Error(), `zig: Zig { version: "0.17.0" }`) {
 		t.Fatalf("want the store's versions and the pin to add, got %v", err)
 	}
 }

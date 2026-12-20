@@ -13,7 +13,7 @@ import (
 	"kigumi/internal/tooling/lsp"
 )
 
-const validManifest = "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"
+const validManifest = "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 
 func manifestRoot(t *testing.T) string {
 	t.Helper()

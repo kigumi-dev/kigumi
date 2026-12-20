@@ -5,9 +5,11 @@ package version
 import (
 	"runtime/debug"
 	"time"
+
+	"kigumi/internal/toolchain/sri"
 )
 
-// Toolchain is compared with `Module { kigumi }`, separate from Release below.
+// Toolchain is the compatibility series compared with Toolchain.kigumi.version, separate from Release below.
 const Toolchain = "0.1"
 
 // Release is the human-facing release version.
@@ -51,16 +53,22 @@ func Display() string {
 	p := Current()
 	out := p.Release
 	if p.Commit != "" && p.Commit != "unknown" {
-		commit := p.Commit
-		if len(commit) > 12 {
-			commit = commit[:12]
-		}
-		out += " " + commit
+		out += " " + shortCommit(p.Commit)
 	}
 	if p.Dirty {
 		out += " dirty"
 	}
 	return out
+}
+
+func shortCommit(commit string) string {
+	if hex, err := sri.CommitHex(commit); err == nil {
+		commit = hex
+	}
+	if len(commit) > 12 {
+		return commit[:12]
+	}
+	return commit
 }
 
 // Provenance identifies the exact build: commit, dirty working tree and Go
@@ -83,12 +91,10 @@ func (p Provenance) Label() string {
 	if commit == "" || commit == "unknown" {
 		return "unknown"
 	}
-	if len(commit) > 12 {
-		commit = commit[:12]
-	}
-	out := commit
+	short := shortCommit(commit)
+	out := short
 	if !p.CommitTime.IsZero() {
-		out = p.CommitTime.UTC().Format("2006-01-02") + "-" + commit
+		out = p.CommitTime.UTC().Format("2006-01-02") + "-" + short
 	}
 	if p.Dirty {
 		out += "-dirty"
@@ -133,7 +139,11 @@ func fromBuildInfo(info *debug.BuildInfo) Provenance {
 	for _, s := range info.Settings {
 		switch s.Key {
 		case "vcs.revision":
-			p.Commit = s.Value
+			if encoded, err := sri.CommitFromHex(s.Value); err == nil {
+				p.Commit = encoded
+			} else {
+				p.Commit = s.Value
+			}
 		case "vcs.modified":
 			p.Dirty = s.Value == "true"
 		case "vcs.time":

@@ -39,9 +39,9 @@ func workspaceFile(t *testing.T, root, path, text string) string {
 func editorWorkspaceFixture(t *testing.T) (string, *Server, context.Context, *workspaceRecorder) {
 	t.Helper()
 	root := t.TempDir()
-	workspaceFile(t, root, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"app\" }\nMember { path: \"lib\" }\n")
-	workspaceFile(t, root, "app/mod.kg", "Module { name: \"example.com/app\", kigumi: \"0.1\" }\nRequire { name: \"example.com/lib\", version: \"abcdef0\" }\n")
-	workspaceFile(t, root, "lib/mod.kg", "Module { name: \"example.com/lib\", kigumi: \"0.1\" }\n")
+	workspaceFile(t, root, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"app\" }\nMember { path: \"lib\" }\n")
+	workspaceFile(t, root, "app/mod.kg", "Module { name: \"example.com/app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"example.com/lib\", version: \"v0.1.0\" }\n")
+	workspaceFile(t, root, "lib/mod.kg", "Module { name: \"example.com/lib\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	workspaceFile(t, root, "app/main.kg", "import {value} from example.com/lib\nlet n: Int = value()\nprint \"${n}\"\n")
 	workspaceFile(t, root, "lib/lib.kg", "pub fn value() -> Int { 42 }\n")
 	workspaceFile(t, root, "app/mod.lock.kg", "broken member lock\n")

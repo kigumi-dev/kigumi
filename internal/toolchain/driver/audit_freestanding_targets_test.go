@@ -67,7 +67,7 @@ func TestBuildFreestandingTargetsPassAudit(t *testing.T) {
 			t.Run(triple+"/"+p.name, func(t *testing.T) {
 				t.Parallel()
 				root := t.TempDir()
-				os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"audit\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+				os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"audit\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 				os.WriteFile(filepath.Join(root, "main.kg"), []byte(p.src), 0o644)
 				target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
 				if err != nil {

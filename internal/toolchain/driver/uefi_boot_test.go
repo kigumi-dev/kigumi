@@ -68,7 +68,7 @@ func bootUEFI(t *testing.T, c uefiBootCase) {
 		fwArgs = []string{"-bios", ovmf}
 	}
 
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefiboot\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"uefiboot\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(uefiBootProgram), 0o644)
 	target, err := buildconfig.ParseTarget(testCompiler(), c.triple, "")
 	if err != nil {

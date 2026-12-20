@@ -39,7 +39,7 @@ fn main() {
     print "${seenChar.value} ${seenChar2.value}"
 }
 `
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cvaluedefined\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cvaluedefined\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	exe := buildAndRun(t, root)
 	out, err := exec.Command(exe).CombinedOutput()
@@ -74,7 +74,7 @@ fn main() {
     print "${f}"
 }
 `
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"widestatic\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"widestatic\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	exe := buildAndRun(t, root)
 	out, err := exec.Command(exe).CombinedOutput()
@@ -110,7 +110,7 @@ fn main() {
     print "ok"
 }
 `
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"staticstore\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"staticstore\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	helper := filepath.Join(root, "helper.c")
 	os.WriteFile(helper, []byte("const unsigned char *sink = 0;\n"), 0o644)

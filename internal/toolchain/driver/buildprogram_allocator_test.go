@@ -15,7 +15,7 @@ import (
 // executable that calls a default-allocating std fn, under dir.
 func writeAllocatorFixture(t *testing.T, dir string) {
 	t.Helper()
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"allocbp\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"allocbp\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "build.kg"), []byte(strings.Join([]string{
 		"import build from std/build",
 		"",
@@ -66,7 +66,7 @@ func TestBuildProgramAllocatorNoneRejected(t *testing.T) {
 func TestBuildProgramAllocatorNoneSurvivesHostTarget(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocbp3\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocbp3\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte(strings.Join([]string{
 		"import build from std/build",
 		"",
@@ -108,7 +108,7 @@ func TestBuildProgramAllocatorNoneSurvivesHostTarget(t *testing.T) {
 func TestBuildProgramAllocatorNoneSurvivesExplicitTarget(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocbp2\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"allocbp2\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "build.kg"), []byte(strings.Join([]string{
 		"import build from std/build",
 		"",

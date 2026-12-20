@@ -15,7 +15,7 @@ import (
 func writeDepModule(t *testing.T, dir, name string) {
 	t.Helper()
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \""+name+"\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \""+name+"\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, name+".kg"), []byte("pub fn greeting() -> String {\n    \"hi\"\n}\n"), 0o644)
 }
 
@@ -28,7 +28,7 @@ func TestLocalReplaceReleasePolicy(t *testing.T) {
 	dep := filepath.Join(root, "dep")
 	os.MkdirAll(app, 0o755)
 	writeDepModule(t, dep, "greet")
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "mod.local.kg"), []byte("Replace { name: \"greet\", path: \""+filepath.ToSlash(dep)+"\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {greeting} from greet\nprint greeting()\n"), 0o644)
 
@@ -69,7 +69,7 @@ func TestUnlockedScriptReleasePolicy(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("deadbeef\n"), 0o644)
 
 	script := filepath.Join(root, "main.kg")
-	os.WriteFile(script, []byte("Kigumi { version: \"0.1\" }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n\nimport {greeting} from greet\nprint greeting()\n"), 0o644)
+	os.WriteFile(script, []byte("Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n\nimport {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), Policy: policy.Development()})
 	if err != nil {
@@ -94,7 +94,7 @@ func TestUnlockedScriptReleasePolicy(t *testing.T) {
 func TestNativeLinkUnresolvedReleasePolicy(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nLink { library: \"foo\", search: \"libs\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nLink { library: \"foo\", search: \"libs\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"hi\"\n"), 0o644)
 
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()})
@@ -117,7 +117,7 @@ func TestLoadRejectsTamperedNativeDeclaration(t *testing.T) {
 	root := t.TempDir()
 	app := filepath.Join(root, "app")
 	os.MkdirAll(app, 0o755)
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {greeting} from greet\nprint greeting()\n"), 0o644)
 
 	cache := t.TempDir()
@@ -134,7 +134,7 @@ func TestLoadRejectsTamperedNativeDeclaration(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := locktest.Write(app, module.Lock{Entries: map[string]module.LockEntry{
-		"greet": {Version: "v1.0.0", Commit: "deadbeef", Hash: hash},
+		"greet": {Version: "v1.0.0", Commit: testCommit("deadbeef"), Hash: hash},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestLoadRejectsTamperedNativeDeclaration(t *testing.T) {
 
 	// Add a Link declaration to the dependency's manifest without
 	// updating the lock: the tree hash no longer matches.
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n    kigumi: \"0.1\"\n}\nLink { library: \"m\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"greet\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nLink { library: \"m\" }\n"), 0o644)
 
 	for _, pol := range []policy.BuildPolicy{policy.Development(), policy.Release()} {
 		_, err = driver.LoadModule(app, driver.LoadOptions{Compiler: testCompiler(), Policy: pol})

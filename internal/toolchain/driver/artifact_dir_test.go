@@ -25,7 +25,7 @@ func TestArtifactDirNormalization(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("mod.kg", "Module {\n    name: \"dirnorm\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"dirnorm\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/app/main.kg", "print \"dir ok\"\n")
 	std, _ := filepath.Abs("../../../std")
 	for _, dir := range []string{".", "./cmd/app", "cmd//app"} {

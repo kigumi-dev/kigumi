@@ -313,7 +313,7 @@ pub type Holder layout(C) = { pub e Empty }
 func TestEmitCHeaderTypeAndSymbolCollision(t *testing.T) {
 	root := t.TempDir()
 	std, _ := filepath.Abs("../../../../std")
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	os.MkdirAll(filepath.Join(root, "a"), 0o755)

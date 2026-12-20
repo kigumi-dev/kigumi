@@ -67,7 +67,7 @@ match n.connect("127.0.0.1", %d) {
 	std, _ := filepath.Abs("../../../std")
 	writeMain := func(t *testing.T, port int) string {
 		root := t.TempDir()
-		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"netconnectprobe\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+		os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"netconnectprobe\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 		os.WriteFile(filepath.Join(root, "main.kg"), []byte(fmt.Sprintf(srcTmpl, port)), 0o644)
 		return root
 	}

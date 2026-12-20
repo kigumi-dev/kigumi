@@ -16,12 +16,19 @@ type manifestJSON struct {
 	Toolchain     version.Provenance    `json:"toolchain"`
 	Name          string                `json:"name"`
 	Kigumi        string                `json:"kigumi"`
+	KigumiSource  *sourceJSON           `json:"kigumiSource,omitempty"`
 	Zig           string                `json:"zig,omitempty"`
 	Requires      []requireJSON         `json:"requires"`
 	Links         []module.Link         `json:"links"`
 	Sources       []module.NativeSource `json:"sources"`
 	Local         map[string]string     `json:"local"`
 	Lock          map[string]lockJSON   `json:"lock"`
+}
+
+type sourceJSON struct {
+	Repo   string `json:"repo"`
+	Tag    string `json:"tag,omitempty"`
+	Commit string `json:"commit,omitempty"`
 }
 
 type requireJSON struct {
@@ -56,7 +63,10 @@ func runJSON(io session.IO, opts options) error {
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
 	}
-	out := manifestJSON{FormatVersion: version.ModJSONFormatVersion, Toolchain: version.Current(), Name: mf.Name, Kigumi: mf.Kigumi, Zig: mf.Zig, Requires: []requireJSON{}, Links: mf.Links, Sources: mf.Sources, Local: local.Replaces, Lock: map[string]lockJSON{}}
+	out := manifestJSON{FormatVersion: version.ModJSONFormatVersion, Toolchain: version.Current(), Name: mf.Name, Kigumi: mf.KigumiVersion(), Zig: mf.ZigVersion(), Requires: []requireJSON{}, Links: mf.Links, Sources: mf.Sources, Local: local.Replaces, Lock: map[string]lockJSON{}}
+	if src := mf.Toolchain.Kigumi.Source; src != nil {
+		out.KigumiSource = &sourceJSON{Repo: src.Repo, Tag: src.Tag, Commit: src.Commit}
+	}
 	for _, r := range mf.Requires {
 		out.Requires = append(out.Requires, requireJSON{Name: r.Name, Alias: r.Alias, Version: r.Version, URL: r.URL})
 	}

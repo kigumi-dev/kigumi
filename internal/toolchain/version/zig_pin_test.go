@@ -21,7 +21,7 @@ func TestZigPinSingleSource(t *testing.T) {
 	if len(mods) == 0 {
 		t.Fatal("no examples/*/mod.kg found")
 	}
-	pin := regexp.MustCompile(`zig:\s*"([^"]*)"`)
+	pin := regexp.MustCompile(`zig:\s*Zig\s*\{\s*version:\s*"([^"]*)"`)
 	for _, m := range mods {
 		src, err := os.ReadFile(m)
 		if err != nil {

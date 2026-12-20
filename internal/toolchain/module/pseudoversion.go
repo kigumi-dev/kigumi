@@ -254,13 +254,13 @@ func (k RequestVersionKind) String() string {
 }
 
 // ParsedRequestVersion is a syntactically valid request version. Exactly one
-// of Tag, Pseudo, and CommitHex is populated according to Kind.
+// of Tag, Pseudo, and Commit is populated according to Kind.
 type ParsedRequestVersion struct {
-	Raw       string
-	Kind      RequestVersionKind
-	Tag       VersionTag
-	Pseudo    PseudoVersion
-	CommitHex string
+	Raw    string
+	Kind   RequestVersionKind
+	Tag    VersionTag
+	Pseudo PseudoVersion
+	Commit CommitID
 }
 
 // ParseRequestVersion classifies a raw request version without resolving it.
@@ -270,7 +270,11 @@ func ParseRequestVersion(v string) (ParsedRequestVersion, error) {
 	out := ParsedRequestVersion{Raw: v}
 	switch {
 	case IsCommitHash(v):
-		out.Kind, out.CommitHex = RequestVersionCommit, v
+		commit, err := ParseCommitID(v)
+		if err != nil {
+			return ParsedRequestVersion{}, err
+		}
+		out.Kind, out.Commit = RequestVersionCommit, commit
 		return out, nil
 	case xmod.IsPseudoVersion(v):
 		p, err := ParsePseudoVersion(v)

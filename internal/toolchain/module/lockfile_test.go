@@ -25,7 +25,7 @@ func TestLockViewRoundTrip(t *testing.T) {
 	}
 	named := got.Entries["example.com/lib/a"]
 	if named.Name != "example.com/lib/a" || named.Alias != "" || named.Version != "v1.2.3" ||
-		named.Commit != "sha1:"+strings.Repeat("a", 40) || named.Hash != lockDigest('3') {
+		named.Commit != lockCommit('a') || named.Hash != lockDigest('3') {
 		t.Fatalf("named entry = %+v", named)
 	}
 	aliased := got.Entries["libalias"]
@@ -54,14 +54,14 @@ func TestLockViewExposesCanonicalResolution(t *testing.T) {
 		requested string
 		version   module.CanonicalVersion
 	}{
-		{name: "short hash", requested: "aaaaaaa", version: mustCanonical(t, "v1.2.3")},
+		{name: "commit", requested: lockCommit('a'), version: mustCanonical(t, "v1.2.3")},
 		{name: "pseudo-version", requested: pseudo.String(), version: pseudo},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			state := module.LockState{
 				Kind:     module.LockKindModule,
-				Format:   module.LockFormat1,
+				Format:   module.LockFormat2,
 				Resolver: module.LockResolverOrderedV1,
 				Inputs:   lockDigest('1'),
 				Sources:  []module.LockSource{{ID: sourceID, Identity: identity}},
@@ -122,7 +122,7 @@ func TestLockZeroDependencyDocumentKept(t *testing.T) {
 	root := t.TempDir()
 	state := module.LockState{
 		Kind:     module.LockKindModule,
-		Format:   module.LockFormat1,
+		Format:   module.LockFormat2,
 		Resolver: module.LockResolverOrderedV1,
 		Inputs:   lockDigest('1'),
 	}
@@ -133,7 +133,7 @@ func TestLockZeroDependencyDocumentKept(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a zero-dependency lock must keep its file: %v", err)
 	}
-	if !strings.HasPrefix(string(src), "ModuleLock {\n    format: \"1\"") {
+	if !strings.HasPrefix(string(src), "ModuleLock {\n    format: \"2\"") {
 		t.Fatalf("lock does not start with the header:\n%s", src)
 	}
 	got, err := module.ReadLock(root)
@@ -167,7 +167,7 @@ func TestTreeHashFollowsContent(t *testing.T) {
 	h1, _ := module.TreeHash(dir)
 	os.WriteFile(filepath.Join(dir, "sub", "x.kg"), []byte("b"), 0o644)
 	h2, _ := module.TreeHash(dir)
-	if h1 == h2 || !strings.HasPrefix(h1, "h1:") {
+	if h1 == h2 || !strings.HasPrefix(h1, "sha256-") {
 		t.Fatalf("tree hash should follow content: %s %s", h1, h2)
 	}
 }

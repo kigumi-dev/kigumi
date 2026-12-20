@@ -88,7 +88,7 @@ func TestRenameTouchesEveryFileOfTheModule(t *testing.T) {
 // under the file it points into, with the span of that file.
 func TestDiagnosticsArePublishedUnderTheirOwnFile(t *testing.T) {
 	root := writeModule(t, map[string]string{
-		"mod.kg":          "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg":      "pub fn one() -> Int {\n    1\n}\n",
 		"cmd/app/main.kg": "import {one} from app/lib\nprint \"${one()}\"\n",
 	})
@@ -143,7 +143,7 @@ func TestRenameKeepsImportAliases(t *testing.T) {
 	lib := "pub fn one() -> Int {\n    1\n}\n"
 	app := "import {one as uno} from app/lib\nprint \"${uno()}\"\n"
 	root := writeModule(t, map[string]string{
-		"mod.kg":          "Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg":      lib,
 		"cmd/app/main.kg": app,
 	})

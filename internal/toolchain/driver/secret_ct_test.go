@@ -21,7 +21,7 @@ func TestSecretPrimitivesHaveNoSecretBranches(t *testing.T) {
 		t.Skip("neither clang nor zig is on PATH")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ct\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(`import secret from std/secret
 import aead from std/crypto/chacha20poly1305
 import sha256 from std/crypto/sha256

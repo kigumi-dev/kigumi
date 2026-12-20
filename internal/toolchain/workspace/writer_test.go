@@ -15,7 +15,7 @@ func lockFixture(t *testing.T) (string, *workspace.ResolutionContext) {
 	t.Helper()
 	root := t.TempDir()
 	member(t, root, "a", "example.com/a")
-	write(t, root, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \"a\" }\n")
+	write(t, root, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"a\" }\n")
 	ctx, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +56,7 @@ func TestWorkspaceLockInputsAndWriter(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer writer.Close()
-	write(t, root, "a/mod.kg", "Module { name: \"example.com/a\", kigumi: \"0.1\" }\nRequire { name: \"example.com/x\", version: \"v1.0.0\" }\n")
+	write(t, root, "a/mod.kg", "Module { name: \"example.com/a\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"example.com/x\", version: \"v1.0.0\" }\n")
 	if err := writer.Save(state); err == nil || !strings.Contains(err.Error(), "inputs changed") {
 		t.Fatalf("manifest mutation: %v", err)
 	}

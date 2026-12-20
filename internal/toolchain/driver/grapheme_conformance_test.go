@@ -56,7 +56,7 @@ fn check(i: Int, s: String, want: String) -> Int {
 func TestGraphemeBreakConformance(t *testing.T) {
 	src, cases := graphemeConformanceProgram(t)
 	root := t.TempDir()
-	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"gbt\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"gbt\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(root, "main"), 0o755); err != nil {

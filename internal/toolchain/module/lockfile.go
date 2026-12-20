@@ -2,7 +2,6 @@ package module
 
 import (
 	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -10,6 +9,7 @@ import (
 	"path/filepath"
 
 	"kigumi/internal/base/fsx"
+	"kigumi/internal/toolchain/sri"
 )
 
 // Lock is the selected-entry view of a decoded lock file, keyed by
@@ -118,8 +118,8 @@ func WriteLockStateFile(path string, state LockState) error {
 	return fsx.WriteFileAtomic(path, data, 0o644)
 }
 
-// TreeHash digests every regular file under dir (path and content) into
-// "h1:<sha256 hex>", so a tampered or truncated cache entry is detectable.
+// TreeHash digests every regular file under dir (path and content) into a
+// sha256 SRI digest, so a tampered or truncated cache entry is detectable.
 func TreeHash(dir string) (string, error) { return treeHash(dir, nil) }
 
 // ContentTreeHash digests a module's content the way TreeHash does but
@@ -151,5 +151,6 @@ func treeHash(dir string, skip func(rel string) bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return "h1:" + hex.EncodeToString(h.Sum(nil)), nil
+	out, _ := sri.Format(sri.SHA256, h.Sum(nil))
+	return out, nil
 }

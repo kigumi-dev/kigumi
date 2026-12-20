@@ -253,7 +253,7 @@ print "${mp.x} ${mp.y} ${mp.inner.tag} ${mp.inner.weight} ${sum} ${scaled.x} ${s
 let pin = ffi.Pin.new(Counter { base: 100 })
 print "${unsafe { with_userdata(kg_cb, pin.ptr(), 5) }}"
 `
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ffi\"\n    kigumi: \"0.1\"\n}\nLink { library: \"m\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"ffi\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nLink { library: \"m\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	helper := filepath.Join(root, "helper.c")
 	cHelper := "#include <stddef.h>\nint kg_twice(int);\nint call_twice(int x) { return kg_twice(x); }\n" +

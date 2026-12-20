@@ -83,7 +83,7 @@ func TestSecretSanRefusesNativeOnlyPrograms(t *testing.T) {
 	t.Parallel()
 	std, _ := filepath.Abs("../../../std")
 	root := t.TempDir()
-	mod := "Module {\n    name: \"secretsanasm\"\n    kigumi: \"0.1\"\n}\n"
+	mod := "Module {\n    name: \"secretsanasm\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte(mod), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(asmNumericLabelSrc), 0o644)
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})

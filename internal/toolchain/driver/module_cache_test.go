@@ -18,7 +18,7 @@ func cacheEntry(t *testing.T, name, version string, ready bool) string {
 		t.Fatal(err)
 	}
 	os.MkdirAll(dir, 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \""+name+"\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \""+name+"\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "lib.kg"), []byte("pub fn v() -> Int {\n    1\n}\n"), 0o644)
 	if ready {
 		os.WriteFile(filepath.Join(dir, module.OriginFileName), []byte("abcdef0\n"), 0o644)
@@ -32,7 +32,7 @@ func cacheEntry(t *testing.T, name, version string, ready bool) string {
 func TestCacheEntryChecks(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	app := t.TempDir()
-	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(app, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {v} from greet\nprint \"${v()}\"\n"), 0o644)
 
 	cacheEntry(t, "greet", "v1.0.0", false)
@@ -45,7 +45,7 @@ func TestCacheEntryChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := locktest.Write(app, module.Lock{Entries: map[string]module.LockEntry{
-		"greet": {Version: "v1.0.0", Commit: "abcdef0", Hash: hash},
+		"greet": {Version: "v1.0.0", Commit: testCommit("abcdef0"), Hash: hash},
 	}}); err != nil {
 		t.Fatal(err)
 	}

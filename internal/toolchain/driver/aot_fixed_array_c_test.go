@@ -112,7 +112,7 @@ func TestAotFixedArrayCLayout(t *testing.T) {
 		t.Skip("no C compiler")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fixedc\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fixedc\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(fixedArrayCSrc), 0o644)
 	helper := filepath.Join(root, "helper.c")
 	os.WriteFile(helper, []byte(fixedArrayCHelper), 0o644)

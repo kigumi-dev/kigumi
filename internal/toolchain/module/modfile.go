@@ -27,7 +27,7 @@ import (
 //	    path: "../greet"
 //	}
 //
-// `zig` (on Module, or a standalone `Zig { version: "..." }` record) pins the exact zig version a native build or Header import must resolve.
+// Toolchain { zig: Zig { version: "..." } } pins the exact zig version a native build or Header import must resolve.
 const ManifestName = "mod.kg"
 
 // LockName records what each Require resolved to.
@@ -48,8 +48,8 @@ func IsManifest(name string) bool {
 
 type ModFile struct {
 	Name string
-	// Kigumi is the toolchain version the module was written for.
-	Kigumi       string
+	// Toolchain is the manifest's Toolchain record.
+	Toolchain    Toolchain
 	Requires     []Require
 	RequireSpans []token.Span
 	Links        []Link
@@ -58,13 +58,7 @@ type ModFile struct {
 	// them), relative to the module directory; see Source.
 	Sources []NativeSource
 	// Headers are C headers to import as generated packages.
-	Headers []HeaderImport
-	// Zig is the version a native build or Header import must resolve ("" unpinned);
-	// only the root module's pin is consulted, never a dependency's.
-	Zig string
-	// ZigSpan is where Zig was declared (the Module record's `zig` field,
-	// or a standalone Zig record), for a build-time resolution diagnostic.
-	ZigSpan  token.Span
+	Headers  []HeaderImport
 	Embedder []string
 	// Interrupt is the interrupt configuration of `Interrupt` records; the root module's is the limit, a dependency's only narrows its own handlers.
 	Interrupt isr.Config
@@ -141,16 +135,21 @@ type HeaderImport struct {
 }
 
 var manifestFields = map[string][]string{
-	"Module":    {"name", "kigumi", "zig"},
+	"Module":    {"name"},
 	"Require":   {"name", "version", "url", "alias"},
 	"Replace":   {"name", "path"},
 	"Link":      {"library", "search", "framework", "frameworkSearch", "rpath", "package", "when"},
 	"Native":    {"package", "when", "sysroot"},
 	"Source":    {"c", "asm", "cxx", "objc", "objcxx", "package", "when", "compiler", "cxx_std", "cxx_runtime"},
 	"Header":    {"path", "package", "when", "sysroot"},
-	"Zig":       {"version"},
 	"Interrupt": {"handler", "allow"},
 	"Embedder":  {"symbol"},
+}
+
+func manifestSpecs() map[string]RecordSpec {
+	specs := specsFromStrings(manifestFields, manifestLists)
+	specs["Toolchain"] = ToolchainRecordSpec()
+	return specs
 }
 
 // ReadModFile parses root/mod.kg; ok is false when there is none.
@@ -173,7 +172,7 @@ func ReadModFile(root string) (ModFile, bool, error) {
 // ParseModFile decodes a manifest; every problem becomes a diagnostic
 // positioned in f so editors can show it.
 func ParseModFile(f *token.File) (ModFile, []diag.Diagnostic) {
-	recs, ds := ParseRecordsWithStringLists(f, manifestFields, manifestLists)
+	recs, ds := ParseRecordsWithSpec(f, manifestSpecs())
 	mf, more := modFileOf(recs, true)
 	return mf, append(ds, more...)
 }

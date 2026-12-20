@@ -61,7 +61,7 @@ func TestOrdinaryFmtStillTraversesNestedModules(t *testing.T) {
 
 func TestWorkspaceFmtRootMemberKeepsChildSeparate(t *testing.T) {
 	root := t.TempDir()
-	workspaceWrite(t, root, "workspace.kg", "Workspace { format: \"1\" }\nMember { path: \".\" }\nMember { path: \"child\" }\n")
+	workspaceWrite(t, root, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \".\" }\nMember { path: \"child\" }\n")
 	workspaceWrite(t, root, "mod.kg", string(clitest.Manifest("example.com/root", "")))
 	workspaceWrite(t, root, "workspace.lock.kg", "invalid shared lock {\n")
 	manifest := fmtRead(t, root, "workspace.kg")

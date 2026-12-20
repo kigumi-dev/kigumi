@@ -14,7 +14,7 @@ func TestConcurrentClonesOfAnIncompleteDirNeverYieldAWrongTree(t *testing.T) {
 	repo := filepath.Join(t.TempDir(), "repo")
 	os.MkdirAll(repo, 0o755)
 	gitOrSkip(t, repo, "init", "--quiet", "--initial-branch=main", ".")
-	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\", kigumi: \"0.1\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(repo, module.ManifestName), []byte("Module { name: \"example.com/dep\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	for i := 0; i < 300; i++ {
 		os.WriteFile(filepath.Join(repo, "f"+string(rune('a'+i%26))+string(rune('a'+i/26))+".kg"), []byte("pub fn f() -> Int {\n    1\n}\n"), 0o644)
 	}

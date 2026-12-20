@@ -61,7 +61,8 @@ func sourceBuildError(t *testing.T, root string) error {
 func TestSourceLanguageArtifactConflict(t *testing.T) {
 	compiler := sourceCompiler(t, "g++")
 	root := t.TempDir()
-	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app", kigumi: "0.1" }
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
 Source { cxx: "shared.cpp", package: "a", compiler: %q, cxx_std: "c++17", cxx_runtime: "libstdc++" }
 Source { cxx: "shared.cpp", package: "b", compiler: %q, cxx_std: "c++20", cxx_runtime: "libstdc++" }
 `, compiler, compiler))

@@ -16,7 +16,7 @@ func TestPackageEntry(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, p)), 0o755)
 		os.WriteFile(filepath.Join(root, p), []byte("print 1\n"), 0o644)
 	}
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	for dir, want := range map[string]string{
 		"cmd/app":  "cmd/app/main.kg",
 		"cmd/tool": "cmd/tool/tool.kg",
@@ -48,7 +48,7 @@ func TestResolveDirTargetIgnoresCmdOnlyAncestor(t *testing.T) {
 		t.Errorf("resolveDirTarget(%s) = %s, %s, scriptOnly=%v; want its own main.kg", dir, gotRoot, entry, scriptOnly)
 	}
 	// The same tree with a manifest does declare the module, so the package names its entry file in that module.
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	gotRoot, entry, scriptOnly, err = resolveDirTarget(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -112,7 +112,7 @@ func TestResolveDirTargetInternalPackageKeepsModuleRoot(t *testing.T) {
 // A mod.kg directory keeps package=directory: the target stays the module root, and all its .kg files stay in the load.
 func TestResolveDirTargetModuleStaysDirectory(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "main.kg"), []byte("print 1\n"), 0o644)
 	os.WriteFile(filepath.Join(dir, "other.kg"), []byte("pub fn two() -> Int { 2 }\n"), 0o644)
 	root, entry, scriptOnly, err := resolveDirTarget(dir)
@@ -136,7 +136,7 @@ func TestResolveFileTargetScriptOnly(t *testing.T) {
 	if root != dir || entry != "a.kg" || !scriptOnly {
 		t.Fatalf("manifest-less file = %s, %q, scriptOnly=%v; want its own directory and a script", root, entry, scriptOnly)
 	}
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	root, entry, scriptOnly, err = resolveFileTarget(file)
 	if err != nil {
 		t.Fatal(err)

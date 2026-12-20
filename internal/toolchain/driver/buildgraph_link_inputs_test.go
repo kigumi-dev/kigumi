@@ -32,7 +32,8 @@ func TestBuildProgramGeneratedLinkInput(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			write("mod.kg", `Module { name: "generatedlink", kigumi: "0.1" }`)
+			write("mod.kg", `Module { name: "generatedlink" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }`)
 			write("cmd/app/main.kg", "extern(C) {\n    fn generated() -> Int\n    fn bonus() -> Int\n}\nlet value = unsafe { generated() + bonus() }\nprint \"${value}\"\n")
 			write("native.c", "long long generated(void) { return 37; }\n")
 			write("bonus.c", "long long bonus(void) { return EXTRA_VALUE; }\n")

@@ -13,7 +13,8 @@ import (
 // TestParseRequireAlias covers the manifest and script syntax, the effective
 // key, and the alias diagnostics.
 func TestParseRequireAlias(t *testing.T) {
-	src := "Module { name: \"github.com/acme/app\", kigumi: \"0.1\" }\n" +
+	src := "Module { name: \"github.com/acme/app\" }\n" +
+		"Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\n" +
 		"Require { name: \"github.com/acme/lib\", version: \"v1.0.0\", alias: \"lib1\" }\n" +
 		"Require { name: \"github.com/acme/lib\", version: \"v1.1.0\", alias: \"lib2\" }\n"
 	mf, ds := module.ParseModFile(token.NewFile("mod.kg", []byte(src)))
@@ -27,7 +28,7 @@ func TestParseRequireAlias(t *testing.T) {
 		t.Fatalf("effective keys: %q %q", mf.Requires[0].Key(), mf.Requires[1].Key())
 	}
 
-	script := "Kigumi { version: \"0.1\" }\n" +
+	script := "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\n" +
 		"Require { name: \"github.com/acme/lib\", version: \"v1.0.0\", alias: \"lib1\" }\n" +
 		"print \"hi\"\n"
 	smf, has, err := module.ReadScriptManifest(writeScript(t, script))
@@ -87,7 +88,7 @@ func TestAppendRequireAliasRoundTrip(t *testing.T) {
 	}
 
 	script := filepath.Join(root, "tool.kg")
-	os.WriteFile(script, []byte("Kigumi { version: \"0.1\" }\nprint \"hi\"\n"), 0o644)
+	os.WriteFile(script, []byte("Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nprint \"hi\"\n"), 0o644)
 	if err := module.AppendScriptRequire(script, lib); err != nil {
 		t.Fatal(err)
 	}
@@ -165,7 +166,8 @@ func TestSelectVersionsAliases(t *testing.T) {
 // the alias and does not rewrite imports that use it.
 func TestRenamePreservesAlias(t *testing.T) {
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module { name: \"app\", kigumi: \"0.1\" }\n"+
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module { name: \"app\" }\n"+
+		"Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"+
 		"Require { name: \"github.com/acme/lib\", version: \"v1.0.0\", alias: \"lib1\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import {one} from lib1\nprint \"${one()}\"\n"), 0o644)
 	if _, _, err := module.RenameModule(root, "github.com/acme/lib", "github.com/acme/lib2"); err != nil {
@@ -213,7 +215,7 @@ func TestLockAliasRoundTripAndDisagreements(t *testing.T) {
 	res2, lock2 := binding("lib2", "v1.1.0")
 	state := module.LockState{
 		Kind:        module.LockKindModule,
-		Format:      module.LockFormat1,
+		Format:      module.LockFormat2,
 		Resolver:    module.LockResolverOrderedV1,
 		Inputs:      lockDigest('1'),
 		Sources:     []module.LockSource{{ID: sourceID, Identity: identity}},

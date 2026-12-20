@@ -18,7 +18,6 @@ var siteLine = regexp.MustCompile(`(?m) \(main\.kg:\d+\)$`)
 const nativeSrc = `import test from std/test
 
 test "alpha" {
-    print "from alpha"
 }
 
 test "beta" {
@@ -44,7 +43,9 @@ func TestTestNativeMatchesTheVM(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
+			os.WriteFile(filepath.Join(dir, "mod.kg"), clitest.Manifest("tests", ""), 0o644)
 			os.WriteFile(filepath.Join(dir, "main.kg"), []byte(tc.src), 0o644)
+
 			var outs [2]string
 			for i, args := range [][]string{{"--std", std, "test", dir}, {"--std", std, "test", "--native", dir}} {
 				code, out, errOut := clitest.Execute(t, args...)
@@ -82,7 +83,6 @@ extern(C) {
 }
 
 test "pure" {
-    print "from pure"
 }
 
 test "libc abs" {
@@ -96,6 +96,7 @@ test "libc abs" {
 func TestTestSkipsNativeOnlyOnTheVM(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "mod.kg"), clitest.Manifest("tests", ""), 0o644)
 	os.WriteFile(filepath.Join(dir, "main.kg"), []byte(nativeOnlySrc), 0o644)
 	for _, tc := range []struct {
 		name  string

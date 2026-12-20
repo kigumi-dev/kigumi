@@ -53,7 +53,7 @@ func TestBuildProgramSandbox(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"sb\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"sb\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("kigumi.framework.kg", "Framework { name: \"t/cp\", version: \"1\" }\nTool { name: \"cp\", program: \"tools/cp.sh\" }\n")
 	write("tools/cp.sh", "#!/bin/sh\ncp \"$1\" \"$2\"\n")
 	os.Chmod(filepath.Join(root, "tools", "cp.sh"), 0o755)

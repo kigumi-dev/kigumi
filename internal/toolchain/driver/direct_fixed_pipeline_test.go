@@ -14,7 +14,7 @@ import (
 func pipelineIR(t *testing.T, src string) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"probe\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"probe\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
 	os.WriteFile(filepath.Join(root, "main", "main.kg"), []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")

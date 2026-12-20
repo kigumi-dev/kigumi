@@ -18,8 +18,8 @@ func fixture(t *testing.T) string {
 		t.Fatal(err)
 	}
 	for path, text := range map[string]string{
-		"workspace.kg": "Workspace { format: \"1\" }\nMember { path: \"a\" }\n",
-		"a/mod.kg":     "Module { name: \"example.com/a\", kigumi: \"0.1\" }\n",
+		"workspace.kg": "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"a\" }\n",
+		"a/mod.kg":     "Module { name: \"example.com/a\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"a/main.kg":    "print \"hello\"\n",
 	} {
 		if err := os.WriteFile(filepath.Join(root, path), []byte(text), 0o644); err != nil {

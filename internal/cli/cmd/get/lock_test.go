@@ -81,14 +81,14 @@ func TestGetLock(t *testing.T) {
 		t.Fatalf("run after -u: exit %d out %q", code, out)
 	}
 
-	hash := clitest.Git(t, repo, "rev-parse", "--short=9", "HEAD")
+	hash := module.TagCommit(clitest.Git(t, repo, "rev-parse", "HEAD"))
 	os.WriteFile(filepath.Join(app, "mod.kg"), clitest.Manifest("app", "Require {\n    name: \"github.com/kigumilang/exp/sgx\"\n    version: \""+hash+"\"\n    url: \"file://"+repo+"\"\n}\n"), 0o644)
 	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
 		t.Fatalf("get by commit: %s", errOut)
 	}
 	lock, _ = os.ReadFile(filepath.Join(app, "mod.lock.kg"))
-	if !strings.Contains(string(lock), "requested: \""+hash+"\"") || strings.Contains(string(lock), "commit: \""+hash+"\"") {
-		t.Fatalf("lock should keep the short request and the full commit:\n%s", lock)
+	if !strings.Contains(string(lock), "requested: \""+hash+"\"") || !strings.Contains(string(lock), "commit: \""+hash+"\"") {
+		t.Fatalf("lock should record the commit request and its SRI commit:\n%s", lock)
 	}
 	if code, out, _ := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "moved\n" {
 		t.Fatalf("run by commit: exit %d out %q", code, out)
@@ -119,7 +119,7 @@ func TestGetAdd(t *testing.T) {
 		t.Fatalf("get add script: %s", errOut)
 	}
 	src, _ := os.ReadFile(script)
-	if !strings.HasPrefix(string(src), "#!/usr/bin/env kigumi\nKigumi { version:") {
+	if !strings.HasPrefix(string(src), "#!/usr/bin/env kigumi\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n") {
 		t.Fatalf("script records:\n%s", src)
 	}
 	if _, err := os.Stat(script + ".lock.kg"); err != nil {

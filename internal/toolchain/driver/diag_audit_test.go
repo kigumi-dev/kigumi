@@ -13,7 +13,7 @@ import (
 func moduleOf(t *testing.T, name string, files map[string]string, opts driver.LoadOptions) *driver.Module {
 	t.Helper()
 	root := t.TempDir()
-	files["mod.kg"] = "Module {\n    name: \"" + name + "\"\n    kigumi: \"0.1\"\n}\n"
+	files["mod.kg"] = "Module {\n    name: \"" + name + "\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
 	for rel, body := range files {
 		path := filepath.Join(root, rel)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -91,7 +91,7 @@ func TestNestedModuleImportSaysItIsAModule(t *testing.T) {
 	t.Parallel()
 	m := moduleOf(t, "outer", map[string]string{
 		"main.kg":      "import inner from outer/inner\nprint \"${inner.hi()}\"\n",
-		"inner/mod.kg": "Module {\n    name: \"inner\"\n    kigumi: \"0.1\"\n}\n",
+		"inner/mod.kg": "Module {\n    name: \"inner\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"inner/in.kg":  "pub fn hi() -> Int { 1 }\n",
 	}, driver.LoadOptions{})
 	res, err := driver.Check(m)

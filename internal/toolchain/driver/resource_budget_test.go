@@ -14,7 +14,7 @@ import (
 func checkStrict(t *testing.T, main string, strict bool, budgetKiB int) string {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"budget\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"budget\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(main), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target := buildconfig.HostTarget()
@@ -140,7 +140,7 @@ func TestStrictStackHostedDefaultUnchanged(t *testing.T) {
 func analyzeModule(t *testing.T, main string, strict bool, budgetKiB int) *driver.Analysis {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"budget\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"budget\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(main), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target := buildconfig.HostTarget()

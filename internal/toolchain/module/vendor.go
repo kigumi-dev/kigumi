@@ -68,8 +68,11 @@ func ReadVendor(root string) (Vendor, bool, error) {
 		if err := CheckVersionForName(name, version); err != nil {
 			return Vendor{}, true, fmt.Errorf("%s:%d: %w", file, i+1, err)
 		}
-		if !strings.HasPrefix(hash, "h1:") {
-			return Vendor{}, true, fmt.Errorf("%s:%d: %q is not an h1 tree hash", file, i+1, hash)
+		if !ValidLockDigest(hash) {
+			return Vendor{}, true, fmt.Errorf("%s:%d: %q is not a sha256 SRI tree hash", file, i+1, hash)
+		}
+		if _, err := ParseCommitID(commit); err != nil {
+			return Vendor{}, true, fmt.Errorf("%s:%d: commit %q is not an SRI commit id: %v", file, i+1, commit, err)
 		}
 		if _, dup := v.Entries[name]; dup {
 			return Vendor{}, true, fmt.Errorf("%s:%d: %s is listed twice", file, i+1, name)

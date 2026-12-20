@@ -61,7 +61,7 @@ fn main() -> Void! {
 func TestPlannedCopyInAnAllocatorBlockNeedsNoDefaultAllocator(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"scopedcopy\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"scopedcopy\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(scopedCopySrc), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	target := buildconfig.HostTarget()

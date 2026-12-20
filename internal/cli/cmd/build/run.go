@@ -1,10 +1,12 @@
 package build
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
 	"kigumi/internal/base/errors"
+	"kigumi/internal/cli/cmd/get"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/driver"
@@ -12,6 +14,24 @@ import (
 )
 
 func run(io session.IO, opts options) error {
+	if opts.session.WorkspaceFile != "" {
+		ctx, err := opts.session.WorkspaceContext(opts.session.WorkspaceFile)
+		if err != nil {
+			return err
+		}
+		if err := get.Workspace(context.Background(), io, ctx, get.WorkspaceOptions{Offline: opts.session.Offline}); err != nil {
+			return errors.WrapErr(err, "get workspace dependencies")
+		}
+		s, target, err := opts.session.WorkspaceTarget(opts.root)
+		if err != nil {
+			return err
+		}
+		opts.session, opts.root = s, target
+	} else {
+		if err := get.AutoFetch(io, opts.root, opts.session); err != nil {
+			return errors.WrapErr(err, "get dependencies")
+		}
+	}
 	if !strings.HasSuffix(opts.root, ".kg") {
 		if _, hasProgram, err := driver.ReadBuildFile(opts.root); err != nil {
 			fmt.Fprint(io.Err, err.Error())

@@ -52,7 +52,7 @@ func TestFreestandingWarnsAtAQuarterOfAMegabyte(t *testing.T) {
 		t.Fatal(err)
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fs\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"fs\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("export(C) {\n    pub fn work(k: usize) -> i64 {\n        let mut a = [1; 65536]\n        a[k % 65536] = 7\n        a[k % 65536] + a[65535]\n    }\n}\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})

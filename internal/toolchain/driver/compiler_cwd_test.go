@@ -16,7 +16,7 @@ import (
 func cwdModule(t *testing.T, o buildconfig.CompilerOptions) *driver.Module {
 	t.Helper()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cwdmod\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"cwdmod\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"cwd ok\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	m, err := driver.LoadModule(root, driver.LoadOptions{StdRoot: std, Compiler: o})
@@ -82,7 +82,7 @@ func TestBuildFindsToolsOnlyInCompilerPathDirs(t *testing.T) {
 func TestLoadModuleResolvesRelativeRootAgainstCompilerCwd(t *testing.T) {
 	a, b := t.TempDir(), t.TempDir()
 	os.Mkdir(filepath.Join(a, "m"), 0o755)
-	os.WriteFile(filepath.Join(a, "m", "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(a, "m", "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(a, "m", "main.kg"), []byte("print \"x\"\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	t.Chdir(a)
@@ -151,7 +151,7 @@ func TestLoadBuildProgramResolvesRelativeRootAgainstCompilerCwd(t *testing.T) {
 	a, b := t.TempDir(), t.TempDir()
 	m := filepath.Join(b, "m")
 	os.Mkdir(m, 0o755)
-	os.WriteFile(filepath.Join(m, "mod.kg"), []byte("Module {\n    name: \"m\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(m, "mod.kg"), []byte("Module {\n    name: \"m\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(m, "main.kg"), []byte("print \"x\"\n"), 0o644)
 	os.WriteFile(filepath.Join(m, "build.kg"), []byte("fn configure(b: build.Builder) -> Void! {\n}\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")

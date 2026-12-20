@@ -14,8 +14,12 @@ func (o CompilerOptions) ToolLookup() zig.Lookup { return zig.InDirs(o.PathDirs)
 // the runner image's clang.
 const noCCompilerEnv = "KIGUMI_TEST_NO_CC"
 
-// CCompiler finds a C compiler able to consume LLVM IR: zig cc or clang.
+// CCompiler finds a C compiler able to consume LLVM IR: the module's resolved
+// pin when present, else zig cc or clang from the search path.
 func (o CompilerOptions) CCompiler() []string {
+	if len(o.CCompilerArgv) > 0 {
+		return append([]string(nil), o.CCompilerArgv...)
+	}
 	if os.Getenv(noCCompilerEnv) != "" {
 		return nil
 	}

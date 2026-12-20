@@ -23,7 +23,7 @@ func TestCheckReplaysUnchangedModuleAndNoticesEdits(t *testing.T) {
 		old := time.Now().Add(-time.Hour)
 		os.Chtimes(full, old, old)
 	}
-	write("mod.kg", "Module {\n    name: \"settle\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"settle\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n")
 	write("lib/lib.kg", "pub fn one() -> Int {\n    1\n}\n")
 	write("cmd/app/main.kg", "import lib from settle/lib\n\nprint \"${lib.one()}\"\n")
 	code, _, first := clitest.Execute(t, "--std", std, "check", root)
@@ -46,7 +46,7 @@ func TestCheckReplaysUnchangedModuleAndNoticesEdits(t *testing.T) {
 
 func warnOnlyModule() map[string]string {
 	return map[string]string{
-		"mod.kg":          "Module {\n    name: \"settle\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"settle\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n",
 		"cmd/app/main.kg": "import map from std/map\n\nprint \"hi\"\n",
 	}
 }
@@ -80,7 +80,7 @@ func TestCheckNoticesSameSizeEditWithRestoredMtime(t *testing.T) {
 	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
 	stamp := time.Now().Add(-time.Hour)
 	files := map[string]string{
-		"mod.kg":          "Module {\n    name: \"settle\"\n    kigumi: \"0.1\"\n}\n",
+		"mod.kg":          "Module {\n    name: \"settle\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n",
 		"lib/lib.kg":      "pub fn one() -> Int {\n    1\n}\n",
 		"cmd/app/main.kg": "import lib from settle/lib\n\nprint \"${lib.one()}\"\n",
 	}

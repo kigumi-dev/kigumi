@@ -25,7 +25,7 @@ func TestBuildProgramExplicitMainArtifact(t *testing.T) {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o755)
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
-	write("mod.kg", "Module {\n    name: \"explicitmain\"\n    kigumi: \"0.1\"\n}\n")
+	write("mod.kg", "Module {\n    name: \"explicitmain\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("cmd/app/main.kg", "fn main() -> Void! {\n    print(\"explicit main artifact\")\n}\n")
 	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"+
 		"    let app = b.executable(\"app\", \"cmd/app\", b.request().target())?\n"+

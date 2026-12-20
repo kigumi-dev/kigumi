@@ -26,7 +26,7 @@ func TestRecoverableMapIntKeySurvivesSweep(t *testing.T) {
 	_, src, _ := strings.Cut(string(data), "-- src --\n")
 	src, _, _ = strings.Cut(src, "\n-- ")
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"mapkey\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"mapkey\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
 	target := buildconfig.HostTarget()
 	target.Profile = "recoverable-only"

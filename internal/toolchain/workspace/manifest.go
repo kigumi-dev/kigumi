@@ -8,6 +8,7 @@ import (
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
+	"kigumi/internal/toolchain/version"
 )
 
 const FileName = module.WorkspaceFileName
@@ -19,19 +20,25 @@ type MemberPath struct {
 }
 
 type Manifest struct {
-	Format  int
-	Members []MemberPath
+	Format    int
+	Members   []MemberPath
+	Toolchain module.Toolchain
 }
 
 func Parse(f *token.File) (Manifest, []diag.Diagnostic) {
-	records, ds := module.ParseRecords(f, map[string][]string{"Workspace": {"format"}, "Member": {"path"}})
+	records, ds := module.ParseRecordsWithSpec(f, map[string]module.RecordSpec{
+		"Workspace": {Fields: []string{"format"}},
+		"Member":    {Fields: []string{"path"}},
+		"Toolchain": module.ToolchainRecordSpec(),
+	})
 	for i := range ds {
 		if len(ds[i].Help) == 0 {
-			ds[i] = ds[i].WithHelp("write Workspace { format: \"1\" } and Member { path: \"lib\" } records; rename ordinary source files named workspace.kg")
+			ds[i] = ds[i].WithHelp("write Workspace { format: \"1\" }, Member { path: \"lib\" } and Toolchain { kigumi: Kigumi { version: \">=0.1\" } } records; rename ordinary source files named workspace.kg")
 		}
 	}
 	var m Manifest
 	seenHeader := false
+	seenToolchain := false
 	seenPaths := map[string]bool{}
 	for _, r := range records {
 		switch r.Kind {
@@ -45,6 +52,16 @@ func Parse(f *token.File) (Manifest, []diag.Diagnostic) {
 			} else {
 				m.Format = 1
 			}
+		case "Toolchain":
+			if seenToolchain {
+				ds = append(ds, workspaceDiag(r.Span, "workspace.kg needs at most one Toolchain record", `keep one Toolchain { kigumi: Kigumi { version: ">=0.1" } } record`))
+				continue
+			}
+			seenToolchain = true
+			tc, tds := module.ToolchainFromRecord(r)
+			m.Toolchain = tc
+			ds = append(ds, tds...)
+			ds = append(ds, module.ToolchainCompatibilityDiags(tc, version.Release)...)
 		case "Member":
 			name, err := NormalizeMemberPath(r.Fields["path"])
 			if err != nil {
@@ -61,6 +78,9 @@ func Parse(f *token.File) (Manifest, []diag.Diagnostic) {
 	}
 	if !seenHeader {
 		ds = append(ds, workspaceDiag(token.Span{}, "workspace.kg needs a Workspace record", "add Workspace { format: \"1\" }; rename ordinary source files named workspace.kg"))
+	}
+	if !seenToolchain {
+		ds = append(ds, workspaceDiag(token.Span{}, "workspace.kg needs a Toolchain record", `add Toolchain { kigumi: Kigumi { version: ">=0.1" } }`))
 	}
 	if len(m.Members) == 0 {
 		ds = append(ds, workspaceDiag(token.Span{}, "workspace needs at least one member", "add Member { path: \"lib\" } naming a module directory"))

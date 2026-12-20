@@ -16,7 +16,7 @@ func TestSourceDirectoryPermissionErrorFailsLoad(t *testing.T) {
 		t.Skip("root ignores directory permissions")
 	}
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"native\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"x\"\n"), 0o644)
 	nativeDir := filepath.Join(root, "native")
 	os.MkdirAll(nativeDir, 0o755)
@@ -40,7 +40,7 @@ func TestSourceDirectoryPermissionErrorFailsLoad(t *testing.T) {
 func TestSourceEmptyDirectoryIsZeroSources(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n    kigumi: \"0.1\"\n}\nSource { c: \"empty\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"empty\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"x\"\n"), 0o644)
 	os.MkdirAll(filepath.Join(root, "empty"), 0o755)
 

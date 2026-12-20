@@ -28,7 +28,7 @@ func TestLibraryCheckKeepsMIRDiagnostics(t *testing.T) {
 			lib := libraryOf(t, fixturePath(t, "sem/"+c.fixture))
 			check := func(lowerAll bool) string {
 				root := t.TempDir()
-				os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"lib\"\n    kigumi: \"0.1\"\n}\n"), 0o644)
+				os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"lib\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
 				os.MkdirAll(filepath.Join(root, "lib"), 0o755)
 				os.WriteFile(filepath.Join(root, "lib", "lib.kg"), []byte(lib), 0o644)
 				if c.test != "" {

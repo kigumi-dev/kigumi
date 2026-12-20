@@ -1,4 +1,9 @@
 Module {
     name: "units"
-    kigumi: "0.1"
+}
+
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+    }
 }

@@ -24,9 +24,9 @@ func TestDependencyPackageUnderConsumerCmdIsNotAnEntry(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("lib", "mod.kg", "Module {\n    name: \"example.com/app/cmd/lib\"\n    kigumi: \"0.1\"\n}\n")
+	write("lib", "mod.kg", "Module {\n    name: \"example.com/app/cmd/lib\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
 	write("lib", "lib.kg", "pub fn n() -> Int {\n    1\n}\nprint \"dep\"\n")
-	write("app", "mod.kg", "Module {\n    name: \"example.com/app\"\n    kigumi: \"0.1\"\n}\nRequire { name: \"example.com/app/cmd/lib\", version: \"v1.0.0\" }\n")
+	write("app", "mod.kg", "Module {\n    name: \"example.com/app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"example.com/app/cmd/lib\", version: \"v1.0.0\" }\n")
 	write("app", "mod.local.kg", "Replace { name: \"example.com/app/cmd/lib\", path: \"../lib\" }\n")
 	write("app", "main.kg", "import {n} from example.com/app/cmd/lib\nprint \"${n()}\"\n")
 

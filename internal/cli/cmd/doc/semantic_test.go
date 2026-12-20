@@ -14,7 +14,7 @@ func TestDocRejectsSemanticErrorsBeforePublishing(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg": "Module { name: \"example\", kigumi: \"0.1\" }\n",
+		"mod.kg": "Module { name: \"example\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib.kg": "pub fn broken() -> Int { \"wrong\" }\n",
 	}, time.Now())
 	for _, mode := range []string{"stdout", "markdown", "html"} {
@@ -48,7 +48,7 @@ func TestDocAllowIncompleteReportsSemanticErrors(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg": "Module { name: \"example\", kigumi: \"0.1\" }\n",
+		"mod.kg": "Module { name: \"example\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib.kg": "pub fn broken() -> Int { \"wrong\" }\n",
 	}, time.Now())
 	code, out, errOut := clitest.Execute(t, "--std", std, "doc", "--allow-incomplete", root)
@@ -61,7 +61,7 @@ func TestDocAllowIncompleteRejectsParseErrors(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg": "Module { name: \"example\", kigumi: \"0.1\" }\n",
+		"mod.kg": "Module { name: \"example\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib.kg": "pub fn broken(\n",
 	}, time.Now())
 	code, out, errOut := clitest.Execute(t, "--std", std, "doc", "--allow-incomplete", root)
@@ -74,7 +74,7 @@ func TestDocEntryChecksUnimportedPackages(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	clitest.WriteFiles(t, root, map[string]string{
-		"mod.kg":          "Module { name: \"example\", kigumi: \"0.1\" }\n",
+		"mod.kg":          "Module { name: \"example\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
 		"lib/lib.kg":      "pub fn broken() -> Int { \"wrong\" }\n",
 		"cmd/app/main.kg": "print \"ok\"\n",
 	}, time.Now())

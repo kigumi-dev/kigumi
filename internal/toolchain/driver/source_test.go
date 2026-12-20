@@ -16,7 +16,7 @@ import (
 func TestSourceCandidates(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native\" }\nSource { asm: \"boot\" }\nSource { c: \"one.c\" }\nSource { c: \"only_arm64.c\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"native\" }\nSource { asm: \"boot\" }\nSource { c: \"one.c\" }\nSource { c: \"only_arm64.c\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"x\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "one.c"), nil, 0o644)
 	os.WriteFile(filepath.Join(root, "only_arm64.c"), nil, 0o644)
@@ -47,7 +47,7 @@ func TestSourceCandidates(t *testing.T) {
 func TestSourceDirectoryWarnsAboutSkippedFiles(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
-	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n    kigumi: \"0.1\"\n}\nSource { c: \"native\" }\nSource { asm: \"boot\" }\nSource { c: \"clean\" }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"native\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nSource { c: \"native\" }\nSource { asm: \"boot\" }\nSource { c: \"clean\" }\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print \"x\"\n"), 0o644)
 	for _, f := range []string{"native/a.c", "native/a.h", "native/a.hpp", "native/a.inc", "native/b.cpp", "native/boot.s", "native/NOTES", "native/Makefile", "native/.DS_Store", "native/.hidden", "boot/start.S", "boot/x.c", "clean/ok.c", "clean/ok.h"} {
 		os.MkdirAll(filepath.Join(root, filepath.Dir(f)), 0o755)

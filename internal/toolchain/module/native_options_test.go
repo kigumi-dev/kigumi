@@ -64,7 +64,7 @@ func TestNativeDeclarationsScriptAndEdit(t *testing.T) {
 
 func TestNativeDeclarationsScriptRecords(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "script.kg")
-	source := "Kigumi { version: \"0.1\" }\nNative { define: [\"VALUE=1\"], when: \"linux\" }\nprint 1\n"
+	source := "Toolchain { kigumi: Kigumi { version: \">=0.1\" } }\nNative { define: [\"VALUE=1\"], when: \"linux\" }\nprint 1\n"
 	if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
 		t.Fatal(err)
 	}

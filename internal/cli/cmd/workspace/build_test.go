@@ -21,8 +21,8 @@ func buildFixture(t *testing.T) (string, string) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("KIGUMI_PKG_CACHE", filepath.Join(t.TempDir(), "packages"))
 	for path, text := range map[string]string{
-		"workspace.kg":    "Workspace { format: \"1\" }\nMember { path: \"app\" }\nMember { path: \"lib\" }\nMember { path: \"other\" }\n",
-		"app/mod.kg":      string(clitest.Manifest("example.com/app", "Require { name: \"example.com/lib\", version: \"abcdef0\" }\n")),
+		"workspace.kg":    "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"app\" }\nMember { path: \"lib\" }\nMember { path: \"other\" }\n",
+		"app/mod.kg":      string(clitest.Manifest("example.com/app", "Require { name: \"example.com/lib\", version: \"v0.0.0\" }\n")),
 		"app/main.kg":     "import {value} from example.com/lib\nprint \"${value()}\"\n",
 		"app/app_test.kg": "import test from std/test\nimport {value} from example.com/lib\ntest \"application\" { test.expectEq(value(), 42)? }\n",
 		"app/mod.lock.kg": "unused member lock\n",

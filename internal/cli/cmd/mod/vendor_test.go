@@ -64,7 +64,7 @@ func TestModVendorIsReproducibleAndUsable(t *testing.T) {
 	}
 	vendor := filepath.Join(app, "vendor")
 	manifest := readFile(t, filepath.Join(vendor, module.VendorFileName))
-	if !strings.Contains(manifest, "github.com/kigumilang/exp/sgx v0.1.0 sha1:") || !strings.Contains(manifest, " h1:") {
+	if !strings.Contains(manifest, "github.com/kigumilang/exp/sgx v0.1.0 sha1-") || !strings.Contains(manifest, " sha256-") {
 		t.Fatalf("vendor manifest should record the version, commit and content hash:\n%s", manifest)
 	}
 	if _, err := os.Stat(filepath.Join(vendor, "github.com", "kigumilang", "exp", "sgx", "enclave", "enclave.kg")); err != nil {

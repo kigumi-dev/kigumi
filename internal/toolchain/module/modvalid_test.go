@@ -22,7 +22,7 @@ func TestCompareVersions(t *testing.T) {
 			t.Errorf("Compare(%s, %s) = %d, want %d", a, b, got, want)
 		}
 	}
-	for _, v := range []string{"v1.0.0", "v1.0.0-alpha.1+meta", "0123456abcdef"} {
+	for _, v := range []string{"v1.0.0", "v1.0.0-alpha.1+meta", lockCommit('a')} {
 		if err := module.ValidVersion(v); err != nil {
 			t.Errorf("%s should be valid: %v", v, err)
 		}
@@ -52,7 +52,7 @@ func writeModule(t *testing.T, dir, manifest string) {
 }
 
 func manifestFor(name string, requires ...string) string {
-	s := "Module {\n    name: \"" + name + "\"\n    kigumi: \"0.1\"\n}\n"
+	s := "Module {\n    name: \"" + name + "\"\n}\n\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"
 	for i := 0; i+1 < len(requires); i += 2 {
 		s += "Require { name: \"" + requires[i] + "\", version: \"" + requires[i+1] + "\" }\n"
 	}

@@ -15,7 +15,7 @@ func TestSelectRootsSharesVersionsAndReachability(t *testing.T) {
 	putManifest(t, "external", "v1.2.0", "")
 	roots := []module.SelectionRoot{
 		{Directory: t.TempDir(), Manifest: module.ModFile{Name: "a", Requires: []module.Require{{Name: "external", Version: "v1.0.0"}}}},
-		{Directory: t.TempDir(), Manifest: module.ModFile{Name: "b", Requires: []module.Require{{Name: "external", Version: "v1.2.0"}, {Name: "c", Version: "abc1234"}}}},
+		{Directory: t.TempDir(), Manifest: module.ModFile{Name: "b", Requires: []module.Require{{Name: "external", Version: "v1.2.0"}, {Name: "c", Version: lockCommit('a')}}}},
 		{Directory: t.TempDir(), Manifest: module.ModFile{Name: "c"}},
 	}
 	first, err := module.SelectRoots(testCompiler(), roots, nil)
@@ -48,7 +48,7 @@ func TestSelectRootsMemberAliasesAndCycles(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	a := module.SelectionRoot{Directory: t.TempDir(), Manifest: module.ModFile{Name: "a"}}
 	b := module.SelectionRoot{Directory: t.TempDir(), Manifest: module.ModFile{Name: "b"}}
-	a.Manifest.Requires = []module.Require{{Name: "b", Alias: "other", Version: "abc1234"}, {Name: "b", Version: "v1.0.0"}}
+	a.Manifest.Requires = []module.Require{{Name: "b", Alias: "other", Version: lockCommit('a')}, {Name: "b", Version: "v1.0.0"}}
 	sel, err := module.SelectRoots(testCompiler(), []module.SelectionRoot{a, b}, nil)
 	if err != nil {
 		t.Fatal(err)

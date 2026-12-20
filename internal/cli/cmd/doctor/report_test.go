@@ -64,7 +64,7 @@ func TestDoctorZig(t *testing.T) {
 	}
 	std, _ := filepath.Abs("../../../../std")
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"doctorzig\"\n    kigumi: \"0.1\"\n    zig: \"0.17.0\"\n}\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"doctorzig\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n    zig: Zig {\n        version: \"0.17.0\"\n    }\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	binDir := t.TempDir()
@@ -120,14 +120,14 @@ func TestDoctorModuleRequirement(t *testing.T) {
 		status     string
 		diagnostic bool
 	}{
-		{"equal", version.Toolchain, "ok", false},
-		{"older", "0.0", "ok", false},
-		{"newer", "99.0", "mismatch", true},
+		{"equal", ">=" + version.Release, "ok", false},
+		{"older", ">=0.0.0", "ok", false},
+		{"newer", ">=99.0.0", "mismatch", true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
-			manifest := "Module {\n    name: \"probe\"\n    kigumi: \"" + tc.kigumi + "\"\n}\n"
+			manifest := "Module {\n    name: \"probe\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \"" + tc.kigumi + "\"\n    }\n}\n"
 			if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte(manifest), 0o644); err != nil {
 				t.Fatal(err)
 			}
@@ -175,9 +175,9 @@ func TestDoctorModuleRequirement(t *testing.T) {
 				if len(envelope.Data.Diagnostics) != 1 || envelope.Data.Diagnostics[0].Code != "toolchain-mismatch" || envelope.Data.Diagnostics[0].Severity != "error" {
 					t.Errorf("diagnostics = %+v, want one toolchain-mismatch error", envelope.Data.Diagnostics)
 				}
-				if envelope.Data.Module.RequiredKigumi != tc.kigumi || envelope.Data.Module.Toolchain != version.Toolchain {
+				if envelope.Data.Module.RequiredKigumi != tc.kigumi || envelope.Data.Module.Toolchain != version.Release {
 					t.Errorf("module requirement = %q toolchain = %q, want %q/%q",
-						envelope.Data.Module.RequiredKigumi, envelope.Data.Module.Toolchain, tc.kigumi, version.Toolchain)
+						envelope.Data.Module.RequiredKigumi, envelope.Data.Module.Toolchain, tc.kigumi, version.Release)
 				}
 			}
 		})

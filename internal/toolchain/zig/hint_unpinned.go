@@ -25,7 +25,7 @@ func UnpinnedStoreHint(storeRoot string) string {
 	if len(versions) > 1 {
 		them, one = "them", "one"
 	}
-	return fmt.Sprintf("the managed store has zig %s, but this module has no `zig` pin so it does not use %s; add `zig: %q` to mod.kg to use %s",
+	return fmt.Sprintf("the managed store has zig %s, but this module has no Toolchain.zig pin so it does not use %s; add `Toolchain { zig: Zig { version: %q } }` to mod.kg to use %s",
 		strings.Join(versions, ", "), them, versions[len(versions)-1], one)
 }
 
