@@ -13,8 +13,14 @@ type TraceStore = resource {
 
 fn TraceStore.new(leaves: usize, blockBytes: usize) -> TraceStore {
     let total = 2 * leaves - 1
+    let mut buckets = Array.tryWithCapacity[oram.Bucket](total).expect("oram buckets")
+    let mut i: usize = 0
+    for i < total {
+        buckets.push(oram.Bucket.empty(blockBytes))
+        i = i + 1
+    }
     TraceStore {
-        buckets: Array.fill[oram.Bucket](oram.Bucket.empty(blockBytes), total)
+        buckets: buckets
         depth: oram.levelOf(leaves)
         log: Array.empty[usize]()
     }
@@ -36,11 +42,20 @@ fn TraceStore.readBucket(mut self, level: usize, index: secret.SecretU32) -> ora
     let want = unsafe { index.declassify() }.toU64()
     let count = self.bucketCount(level)
     let mut out = oram.Bucket.empty(8)
+    let empty = oram.Bucket.empty(8)
     let mut j: usize = 0
     for j < count {
         self.log.push(level * 1000000 + j * 2)
-        let candidate = self.buckets.get(oram.levelOffset(level) + j) || oram.Bucket.empty(8)
-        out = out.combine(oram.maskEq(j.toU64(), want), &candidate)
+        let at = oram.levelOffset(level) + j
+        let mask = oram.maskEq(j.toU64(), want)
+        let picked = self.buckets.with(at, (c: &oram.Bucket) => out.combine(mask, c))
+        match picked {
+            Some(v) -> { out = v }
+            None -> {
+                let next = out.combine(mask, &empty)
+                out = next
+            }
+        }
         j = j + 1
     }
     Ok(out)
@@ -53,8 +68,11 @@ fn TraceStore.writeBucket(mut self, level: usize, index: secret.SecretU32, bucke
     for j < count {
         self.log.push(level * 1000000 + j * 2 + 1)
         let at = oram.levelOffset(level) + j
-        let mut current = self.buckets.get(at) || oram.Bucket.empty(8)
-        self.buckets[at] = current.combine(oram.maskEq(j.toU64(), want), &bucket)
+        let mask = oram.maskEq(j.toU64(), want)
+        let updated = self.buckets.with(at, (current: &oram.Bucket) => current.combine(mask, &bucket))
+        if updated is Some(v) {
+            self.buckets[at] = v
+        }
         j = j + 1
     }
 }
@@ -273,4 +291,3 @@ sealed=77
 tamper=true
 path-oram-ok
 -- secret-san --
-panic: SecretSan: secret value reaches a conditional branch in main

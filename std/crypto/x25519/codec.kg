@@ -1,5 +1,5 @@
 // Byte encoding of the limbs defined in `field.kg`.
-import array from std/array
+import secret from std/secret
 
 /// Reads a 32-byte little-endian u-coordinate. Only bits 0..254 are read, so
 /// the RFC 7748 requirement to mask the top bit holds by construction.
@@ -41,8 +41,8 @@ pure fn fromBytes(src: Bytes) -> Fe {
     }
 }
 
-/// Writes the unique representative in [0, p) as 32 little-endian bytes.
-pure fn toBytes(v: Fe) -> Bytes {
+/// Writes the unique representative in [0, p) as four little-endian u64 words.
+pure fn packWords(v: Fe) -> [u64; 4] {
     // Fold the bits above 254 with 2^255 = 19 mod p, then carry. The carry
     // from this step can lift the top limb by at most one, so it stays in the
     // thirteen-bit top range and the value is below 2^255.
@@ -173,7 +173,7 @@ pure fn toBytes(v: Fe) -> Bytes {
     }
     _ = limbs.set(limbCount - 1, limbs[limbCount - 1] & topMask)
 
-    let mut bytes: [u8; 32] = [0; 32]
+    let mut words: [u64; 4] = [0; 4]
     let mut acc: Int = 0
     let mut bits: usize = 0
     let mut at: usize = 0
@@ -182,12 +182,37 @@ pure fn toBytes(v: Fe) -> Bytes {
         acc = acc | (limbs[t] << bits)
         bits = bits + limbBits
         for bits >= 8 && at < 32 {
-            _ = bytes.set(at, (acc & 0xff).toU8().expect("masked to one byte"))
+            let word = at / 8
+            let shift = ((at % 8) * 8).toU64()
+            let byte = (acc & 0xff).toU8().expect("masked to one byte")
+            _ = words.set(word, words[word] | byte.toU64().wrappingShiftLeft(shift))
             acc = acc >> 8
             bits = bits - 8
             at = at + 1
         }
         t = t + 1
     }
-    array.toBytes(bytes)
+    words
+}
+
+/// The unique representative as public 32-byte little-endian Bytes.
+pure fn toBytes(v: Fe) -> Bytes {
+    let words = packWords(v)
+    let mut out = ByteBuffer.tryNew(32) || panic("x25519: out of memory")
+    out.setU64(0, words[0])
+    out.setU64(1, words[1])
+    out.setU64(2, words[2])
+    out.setU64(3, words[3])
+    out.freeze()
+}
+
+/// The unique representative written straight into a wipeable SecretBuffer.
+pure fn toSecretBytes(v: Fe) -> secret.SecretBuffer {
+    let words = packWords(v)
+    let mut out = secret.SecretBuffer.zeros(32)
+    out.setU64LE(0, words[0])
+    out.setU64LE(8, words[1])
+    out.setU64LE(16, words[2])
+    out.setU64LE(24, words[3])
+    out
 }

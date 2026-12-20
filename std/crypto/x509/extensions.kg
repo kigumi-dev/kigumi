@@ -3,6 +3,7 @@
 // identifier and authority key identifier. Any other critical extension is
 // recorded and makes path validation fail.
 import asn1 from std/crypto/asn1
+import map from std/map
 
 type Extensions = {
     basicConstraints BasicConstraints
@@ -243,7 +244,7 @@ pure fn parseExtensions(e: asn1.Element) -> Result[Extensions, ParseError] {
     let mut subjectKeyId: Bytes? = None
     let mut authorityKeyId: Bytes? = None
     let mut unsupported = Array.empty[String]()
-    let mut seen = Array.empty[String]()
+    let mut seen = map.empty[String, Bool]()
 
     let mut i: usize = 0
     for i < entries.len() {
@@ -252,10 +253,10 @@ pure fn parseExtensions(e: asn1.Element) -> Result[Extensions, ParseError] {
             fail parseFailure("Extension must have two or three fields")
         }
         let oid = oidOf(parts[0])?
-        if seen.contains(oid) {
+        if seen.contains(&oid) {
             fail parseFailure("duplicate extension ${oid}")
         }
-        seen.push(oid)
+        seen.set(oid, true)
         let mut critical = false
         let mut valueIndex: usize = 1
         if parts.len() == 3 {

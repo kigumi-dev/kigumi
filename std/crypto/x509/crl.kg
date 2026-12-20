@@ -36,12 +36,13 @@ pure fn crlVersion(e: asn1.Element) -> Result[Int, ParseError] {
     Ok(2)
 }
 
-pure fn revokedEntry(e: asn1.Element, unsupported: &mut Array[String]) -> Result[RevokedCertificate, ParseError] {
+pure fn revokedEntry(e: asn1.Element, unsupported: &mut Array[String], hasExtensions: &mut Bool) -> Result[RevokedCertificate, ParseError] {
     let fields = sequence(e)?
     if fields.len() < 2 || fields.len() > 3 {
         fail parseFailure("revoked certificate entry must have two or three fields")
     }
     if fields.len() == 3 {
+        *hasExtensions = true
         for extension in extensionList(fields[2])? {
             if extension.critical && !unsupported.contains(extension.oid) {
                 unsupported.push(extension.oid)
@@ -112,9 +113,10 @@ pure fn parseTbsCertList(der: Bytes, tbs: asn1.Element, outerAlgorithm: Signatur
     }
     let mut unsupported = Array.empty[String]()
     let mut revoked = Array.empty[RevokedCertificate]()
+    let mut hasRevokedExtensions = false
     if at < fields.len() && universal(fields[at]) && fields[at].tag == 16 {
         for entry in sequence(fields[at])? {
-            revoked.push(revokedEntry(entry, &mut unsupported)?)
+            revoked.push(revokedEntry(entry, &mut unsupported, &mut hasRevokedExtensions)?)
         }
         at = at + 1
     }
@@ -122,14 +124,16 @@ pure fn parseTbsCertList(der: Bytes, tbs: asn1.Element, outerAlgorithm: Signatur
         crlNumber: None
         authorityKeyId: None
     }
+    let mut hasListExtensions = false
     if at < fields.len() {
         extensions = listExtensions(fields[at], &mut unsupported)?
+        hasListExtensions = true
         at = at + 1
     }
     if at != fields.len() {
         fail parseFailure("unexpected field after crlExtensions")
     }
-    if version == 1 && (unsupported.len() != 0 || extensions.crlNumber is Some(_) || extensions.authorityKeyId is Some(_)) {
+    if version == 1 && (hasRevokedExtensions || hasListExtensions) {
         fail parseFailure("a v1 CRL cannot carry extensions")
     }
     Ok(RevocationList {

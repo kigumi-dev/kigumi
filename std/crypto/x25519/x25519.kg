@@ -44,7 +44,7 @@ fn clampedScalar(scalar: &secret.SecretBuffer) -> [u8; keySize] {
     e
 }
 
-fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, Error] {
+fn scalarMultFe(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Fe, Error] {
     if scalar.len() != keySize {
         return Err(Error.BadScalarSize)
     }
@@ -54,6 +54,10 @@ fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, 
     Ok(ladder(clampedScalar(scalar), point))
 }
 
+fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, Error] {
+    Ok(toBytes(scalarMultFe(scalar, point)?))
+}
+
 /// Multiplies `point` by the clamped secret `scalar`, as RFC 7748 defines
 /// X25519. The result stays secret. Both arguments must be 32 bytes; the
 /// u-coordinate's top bit is masked.
@@ -61,8 +65,7 @@ fn scalarMultBytes(scalar: &secret.SecretBuffer, point: Bytes) -> Result[Bytes, 
 /// An all-zero output means the peer point had small order; callers that need
 /// contributory behaviour MUST reject it.
 pub fn scalarMult(scalar: &secret.SecretBuffer, point: Bytes) -> Result[secret.SecretBuffer, Error] {
-    let out = scalarMultBytes(scalar, point)?
-    Ok(secret.SecretBuffer.fromBytes(out))
+    Ok(toSecretBytes(scalarMultFe(scalar, point)?))
 }
 
 /// Multiplies the Curve25519 base point (u = 9) by the secret `scalar`. The
@@ -90,7 +93,7 @@ pure fn basePoint() -> Bytes {
 }
 
 // e is taken by value: a borrow would box it, and the ladder would load each scalar byte through a pointer.
-pure fn ladder(e: [u8; keySize], point: Bytes) -> Bytes {
+pure fn ladder(e: [u8; keySize], point: Bytes) -> Fe {
     let x1 = fromBytes(point)
     let mut x2 = one()
     let mut z2 = zero()
@@ -129,5 +132,5 @@ pure fn ladder(e: [u8; keySize], point: Bytes) -> Bytes {
     let (finalZ, finalW) = cswap(z2, z3, swap)
     _ = finalY
     _ = finalW
-    toBytes(mul(finalX, invert(finalZ)))
+    mul(finalX, invert(finalZ))
 }

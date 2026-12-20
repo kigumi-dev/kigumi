@@ -124,7 +124,7 @@ pure fn htVerify(p: Params, message: Bytes, sig: Bytes, mid: [u32; 8], treeIndex
 }
 
 /// SLH-DSA.Sign_internal(M, SK, addrand) (Algorithm 19).
-pub pure fn signInternal(p: Params, message: Bytes, secretKey: Bytes, addrand: Bytes) -> Bytes {
+pure fn signInternal(p: Params, message: Bytes, secretKey: Bytes, addrand: Bytes) -> Bytes {
     let skSeed = exactSlice(secretKey, 0, n)
     let skPrf = exactSlice(secretKey, n, 2 * n)
     let pkSeed = exactSlice(secretKey, 2 * n, 3 * n)
@@ -203,6 +203,12 @@ pub pure fn signDeterministic128f(message: Bytes, ctx: Bytes, secretKey: Bytes) 
 
 /// The deterministic signing variant, shared by both parameter sets.
 pure fn signDeterministic(p: Params, message: Bytes, ctx: Bytes, secretKey: Bytes) -> Result[Bytes, Error] {
+    if ctx.len() > 255 {
+        return Err(Error.ContextTooLong)
+    }
+    if secretKey.len() != secretKeySize {
+        return Err(Error.BadSecretKeySize)
+    }
     checkedSign(p, message, ctx, secretKey, exactSlice(secretKey, 2 * n, 3 * n))
 }
 
