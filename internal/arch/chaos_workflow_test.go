@@ -316,7 +316,7 @@ func TestChaosWorkflowContract(t *testing.T) {
 		"if: always()",
 		"timeout-minutes:",
 		"needs: [plan, zig-version]",
-		"go run . zig install ${{ needs.zig-version.outputs.version }}",
+		`bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .`,
 		"kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}",
 	} {
 		if !strings.Contains(text, want) {

@@ -104,7 +104,7 @@ jobs:
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
-      - run: go run . zig install ${{ needs.zig-version.outputs.version }}
+      - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
         if: matrix.toolchain == 'zig'
       - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
         if: matrix.toolchain == 'zig'

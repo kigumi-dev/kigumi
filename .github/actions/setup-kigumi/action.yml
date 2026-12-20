@@ -6,7 +6,7 @@ inputs:
     default: master
   repository:
     description: Repository holding the toolchain, as owner/name.
-    default: kigumi-org/kigumi
+    default: kigumi-dev/kigumi
   go-version:
     description: Go version used when the toolchain is built from source.
     default: "1.26"
@@ -182,6 +182,6 @@ runs:
             _ = b.executable("setup", ".", b.request().target())?
         }
         EOF
-        kigumi build --plan --out-dir "$tmp/out" "$tmp" >/dev/null
+        (cd "$tmp" && kigumi build --plan --out-dir "$tmp/out" "$tmp" >/dev/null)
     - shell: bash
       run: kigumi --version

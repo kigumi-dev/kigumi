@@ -157,15 +157,16 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: "1.26"
-      # Native driver tests compile the Zig float runtime, but they still pick
-      # clang from PATH for C, so install zig in its store without adding it to
-      # PATH. Other packages do not build native code.
+      # Native driver tests compile Zig's runtime and musl targets; keep the
+      # pinned Zig in the managed store and expose it on PATH for those tests.
       - uses: actions/cache@v4
         if: matrix.pkg == 'toolchain/driver'
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
-      - run: go run . zig install ${{ needs.zig-version.outputs.version }}
+      - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
+        if: matrix.pkg == 'toolchain/driver'
+      - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
         if: matrix.pkg == 'toolchain/driver'
       # The race detector's shadow memory makes the corpus runs several times
       # slower than a plain build, so the default 10m test timeout is too short.
@@ -399,7 +400,7 @@ jobs:
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
-      - run: go run . zig install ${{ needs.zig-version.outputs.version }}
+      - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
         if: matrix.zig == 'yes'
       # The driver tests pick their C compiler from PATH; the installed store
       # holds the pinned zig, not the runner image's clang.
@@ -449,7 +450,7 @@ jobs:
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
-      - run: go run . zig install ${{ needs.zig-version.outputs.version }}
+      - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
       - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
       - run: |
           for _ in 1 2 3; do
@@ -480,7 +481,7 @@ jobs:
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
-      - run: go run . zig install ${{ needs.zig-version.outputs.version }}
+      - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
       # The Go microbenchmarks, as Go's own versioned test2json.
       - run: go test -run '^$' -bench . -benchtime=1x -json ./internal/compiler/syntax/ ./internal/compiler/sem/ ./internal/compiler/mir/ ./internal/backend/vm/ ./internal/backend/llgen/ > bench-micro.json
       # The process-level runner, as versioned JSON Lines.

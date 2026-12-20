@@ -1,6 +1,6 @@
 # Reusable: format check, type check and `test` blocks of a Kigumi module.
 # Call it from another repository with
-#   uses: kigumi-org/kigumi/.github/workflows/kigumi-test.yml@master
+#   uses: kigumi-dev/kigumi/.github/workflows/kigumi-test.yml@master
 name: kigumi test
 
 on:
@@ -32,7 +32,7 @@ jobs:
     runs-on: ${{ inputs.runs-on }}
     steps:
       - uses: actions/checkout@v7
-      - uses: kigumi-org/kigumi/.github/actions/setup-kigumi@master
+      - uses: kigumi-dev/kigumi/.github/actions/setup-kigumi@master
         with:
           version: ${{ inputs.kigumi-version }}
           zig-version: ${{ inputs.zig-version }}
