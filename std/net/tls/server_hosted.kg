@@ -231,9 +231,13 @@ async fn Session.runServerHandshake(mut self, config: ServerConfig) -> Result[Vo
     if requireClientAuth && clientAnchors.len() == 0 {
         fail Error.BadCertificate("client authentication needs trust anchors")
     }
-    let ticketStore: TicketStore? = match &offeredStore {
-        Some(value) -> Some(value.clone())
-        None -> None
+    let ticketStore: TicketStore? = if ticketCount > 0 {
+        match &offeredStore {
+            Some(value) -> Some(value.clone())
+            None -> None
+        }
+    } else {
+        None
     }
 
     let serverRandom = match randomFn(32) {

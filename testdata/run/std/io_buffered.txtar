@@ -20,6 +20,39 @@ fn summer() -> Void! {
     print "wrote ${hits.get()}"
 }
 
+type Flaky = {
+    pub calls alloc.Shared[Int]
+    pub hits alloc.Shared[Int]
+}
+
+fn Flaky.write(mut self, data: Bytes) -> usize! {
+    let call = self.calls.get()
+    self.calls.set(call + 1)
+    if call == 0 {
+        fail io.IoError { text: "try again" }
+    }
+    let n = if call == 1 && data.len() > 2 {
+        2
+    } else {
+        data.len()
+    }
+    self.hits.set(self.hits.get() + (n.toInt() || 0))
+    n
+}
+
+fn retry() -> Void! {
+    let calls = alloc.Shared.new(0)
+    let hits = alloc.Shared.new(0)
+    let mut w = io.BufWriter.new(Flaky { calls: calls.clone(), hits: hits.clone() })
+    let _ = w.write("abcdef".toBytes())?
+    match w.flush() {
+        Ok(_) -> print "unexpected"
+        Err(_) -> print "flush1=err"
+    }
+    w.flush()?
+    print "retried=${hits.get()} calls=${calls.get()}"
+}
+
 let mut r = io.BytesReader.new("hello".toBytes())
 print "full ${(io.readFull(&mut r, 3)?).len()} ${(io.readFull(&mut r, 2)?).len()}"
 match io.readFull(&mut r, 1) {
@@ -27,7 +60,10 @@ match io.readFull(&mut r, 1) {
     Err(_) -> print "short"
 }
 summer()?
+retry()?
 -- stdout --
 full 3 2
 short
 wrote 7
+flush1=err
+retried=6 calls=3

@@ -509,7 +509,9 @@ async fn Session.nextHandshake(mut self) -> Result[Message, Error] {
         if let Some(message) = self.takeHandshake()? {
             return message
         }
-        if self.hsBuf.len() > self.maxHandshakeBytes {
+        // hsBuf may hold the header plus a full maxHandshakeBytes body while arriving;
+        // takeHandshake bounds the declared length.
+        if self.hsBuf.len() > 4 && self.hsBuf.len() - 4 > self.maxHandshakeBytes {
             fail Error.HandshakeOverflow
         }
         let record = (await self.readRecord())?
@@ -534,22 +536,12 @@ async fn Session.nextHandshake(mut self) -> Result[Message, Error] {
 }
 
 async fn Session.sendHandshake(mut self, message: Bytes) -> Result[Void, Error] {
-    if !self.writeProtected {
-        (await self.writeRaw((sealPlaintext(handshakeType, message))?))?
-        return Ok(())
-    }
-    if self.writeSeq == 18446744073709551615 {
-        fail Error.BadRecord("record sequence number exhausted")
-    }
-    let record = sealRecord(&self.writeKeys, self.writeSeq, handshakeType, &sec.SecretBuffer.fromBytes(message))?
-    self.writeSeq = self.writeSeq.wrappingAdd(1)
-    await self.writeRaw(record)
+    (await self.sendHandshakeFlight(message))?
+    Ok(())
 }
 
-// Sends a run of handshake messages as consecutive protected records,
-// fragmenting at the plaintext cap so a large certificate chain still
-// fits. A handshake message may span records (RFC 8446 §5.1); the peer
-// reassembles it from the stream.
+// Sends a handshake message as consecutive records, plaintext before ServerHello and
+// protected afterwards, fragmenting at the plaintext cap so large flights still fit.
 async fn Session.sendHandshakeFlight(mut self, flight: Bytes) -> Result[Void, Error] {
     let mut off: usize = 0
     for off < flight.len() {
@@ -559,12 +551,17 @@ async fn Session.sendHandshakeFlight(mut self, flight: Bytes) -> Result[Void, Er
         } else {
             maxPlaintext
         }
-        if self.writeSeq == 18446744073709551615 {
-            fail Error.BadRecord("record sequence number exhausted")
-        }
         let chunk = flight.slice(off, off + take) || fail Error.BadRecord("flight slice out of bounds")
-        let record = sealRecord(&self.writeKeys, self.writeSeq, handshakeType, &sec.SecretBuffer.fromBytes(chunk))?
-        self.writeSeq = self.writeSeq.wrappingAdd(1)
+        let record = if !self.writeProtected {
+            (sealPlaintext(handshakeType, chunk))?
+        } else {
+            if self.writeSeq == 18446744073709551615 {
+                fail Error.BadRecord("record sequence number exhausted")
+            }
+            let sealed = sealRecord(&self.writeKeys, self.writeSeq, handshakeType, &sec.SecretBuffer.fromBytes(chunk))?
+            self.writeSeq = self.writeSeq.wrappingAdd(1)
+            sealed
+        }
         (await self.writeRaw(record))?
         off = off + take
     }
@@ -664,7 +661,7 @@ async fn Session.runHandshake(mut self, config: Config) -> Result[Void, Error] {
         Some(offer) -> clientHelloPsk(group, random, sessionId, public, None, serverName, offeredAlpn.clone(), offer)?
         None -> clientHello(random, sessionId, public, serverName, offeredAlpn.clone())?
     }
-    (await self.writeRaw((sealPlaintext(handshakeType, hello))?))?
+    (await self.sendHandshake(hello))?
 
     // 0-RTT records follow the ClientHello immediately, under the early
     // traffic secret, which is the only key the server can use before it
@@ -972,6 +969,14 @@ async fn Session.drainEarlyData(mut self, limit: usize, keep: Bool) -> Result[Vo
     let mut total: usize = 0
     for true {
         let raw = (await self.readRawRecord())?
+        if raw.typ == changeCipherSpecType {
+            // RFC 8446 allows a compatibility change_cipher_spec between early-data records
+            // and the handshake flight.
+            if raw.payload.len() != 1 || raw.payload[0] != 1 {
+                fail Error.BadRecord("change_cipher_spec must carry exactly one 0x01 byte")
+            }
+            continue
+        }
         if raw.typ != protectedType {
             // Not a 0-RTT record: replay it to the handshake path.
             self.pendingRaw = Some(raw)
@@ -1132,11 +1137,9 @@ pub async fn Session.write(mut self, data: &sec.SecretBuffer) -> Result[Void, Er
         match await self.writeRaw(record) {
             Ok(_) -> {}
             Err(e) -> {
-                // A timed-out send may have left part of this record on the
+                // The sequence number advanced and part of this record may have reached the
                 // wire, so no later TLS write can be framed.
-                if e.timedOut() {
-                    self.open = false
-                }
+                self.open = false
                 fail e
             }
         }

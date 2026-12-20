@@ -107,6 +107,9 @@ func TestStdinReadLineUTF8AndEOF(t *testing.T) {
 	}{
 		{"invalid_utf8", []byte{0xff, 0xfe, 0xfd, '\n'}, "ERR"},
 		{"valid_line", []byte("hello\n"), "SOME len=5"},
+		{"crlf_line", []byte("hello\r\n"), "SOME len=5"},
+		{"bare_cr_data", []byte("abc\r"), "SOME len=4"},
+		{"cr_before_crlf", []byte("abc\r\r\n"), "SOME len=4"},
 		{"closed_writer_no_data", nil, "NONE"},
 	}
 

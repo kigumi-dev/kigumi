@@ -56,6 +56,14 @@ fn hasControlOrSpace(text: String) -> Bool {
     false
 }
 
+fn isRegNameByte(c: u8) -> Bool {
+    let d = c.toInt()
+    if (d >= 48 && d <= 57) || (d >= 65 && d <= 90) || (d >= 97 && d <= 122) {
+        return true
+    }
+    "-._~!$&'()*+,;=".bytes().contains(Bytes.fill(c, 1))
+}
+
 // validHost checks the RFC 9112 Host grammar: an IPv4/reg-name or a bracketed
 // IPv6 literal, optionally followed by a decimal port.
 fn validHost(v: String) -> Bool {
@@ -89,9 +97,23 @@ fn validHost(v: String) -> Bool {
     if host == "" {
         return false
     }
-    for i in 0..host.len() {
-        let c = host[i]
-        if c <= 32 || c >= 127 || c == 47 || c == 92 || c == 64 || c == 91 || c == 93 || c == 35 || c == 63 || c == 58 {
+    let hb = host.bytes()
+    let mut i: usize = 0
+    for i < hb.len() {
+        let c = hb.get(i) || 0
+        if c == 37 {
+            if hb.len() - i < 3 {
+                return false
+            }
+            let hi = hexValue(hb.get(i + 1) || 0)
+            let lo = hexValue(hb.get(i + 2) || 0)
+            if hi is None || lo is None {
+                return false
+            }
+            i = i + 3
+        } else if isRegNameByte(c) {
+            i = i + 1
+        } else {
             return false
         }
     }

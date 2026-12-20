@@ -411,22 +411,26 @@ pub fn BufWriter.write(mut self, data: Bytes) -> usize! {
     data.len()
 }
 
-/// Sends the current batch and clears it.
+/// Sends the current batch and clears it; on a failure the unwritten bytes stay buffered to retry.
 pub fn BufWriter.flush(mut self) -> Void! {
-    if self.buf.len() == 0 {
-        return
-    }
-    let data = Bytes.fromArray(&self.buf)
-    self.buf = Array.empty[u8]()
-    let mut off: usize = 0
-    for off < data.len() {
-        let given = data.slice(off, data.len()) || "".toBytes()
-        let n = self.inner.write(given)?
-        checkWriteLaw(n, given.len())?
+    for self.buf.len() > 0 {
+        let data = Bytes.fromArray(&self.buf)
+        let n = self.inner.write(data)?
+        checkWriteLaw(n, data.len())?
         if n == 0 {
             fail IoError { text: "BufWriter: write returned 0 with data remaining" }
         }
-        off = off + n
+        if n < self.buf.len() {
+            let mut rest = Array.empty[u8]()
+            let mut i = n
+            for i < self.buf.len() {
+                rest.push(self.buf[i])
+                i = i + 1
+            }
+            self.buf = rest
+        } else {
+            self.buf = Array.empty()
+        }
     }
 }
 

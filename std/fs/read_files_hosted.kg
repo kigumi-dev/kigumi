@@ -194,10 +194,11 @@ pub fn ReadFiles.size(self, path: Path) -> i64! {
     let end = unsafe {
         ftell(file.f)
     }
-    if end < 0 {
+    let size = end.toIsize().toInt()
+    if size < 0 {
         fail ffi.lastError()
     }
-    end.toInt()
+    size
 }
 
 /// Metadata for path: directory, regular file with its byte size, or another entry.

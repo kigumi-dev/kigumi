@@ -20,9 +20,9 @@ note: calls `read`
   5 |     host.files().read(Path.fromString("x")?)?
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `read`
-   --> std/fs/fs_hosted.kg:179:5
+   --> std/fs/fs_hosted.kg:195:5
     |
-179 |     self.readOnly().read(path)
+195 |     self.readOnly().read(path)
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `readBytesUpTo`
    --> std/fs/read_files_hosted.kg:9:22

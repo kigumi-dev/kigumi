@@ -119,7 +119,14 @@ fn parseHead(raw: Bytes, maxFields: usize, side: HeadSide) -> Head! {
         if !isToken(name) {
             fail failure(400, "invalid header name")
         }
-        let value = obsText(line.slice(colon + 1, line.len()) || "".toBytes()).trim()
+        let rawValue = line.slice(colon + 1, line.len()) || "".toBytes()
+        for i in 0..rawValue.len() {
+            let c = rawValue.get(i) || 0
+            if c == 13 || c == 10 {
+                fail failure(400, "invalid header value")
+            }
+        }
+        let value = obsText(rawValue).trim()
         if !isFieldValue(value) {
             fail failure(400, "invalid header value")
         }

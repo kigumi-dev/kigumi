@@ -24,10 +24,14 @@ pub pure fn SystemTime.since(self, earlier: SystemTime) -> Duration {
 // d in whole milliseconds, rounded half away from zero.
 pure fn roundedMillis(d: Duration) -> i64 {
     let ns = d.asNanos()
-    if ns >= 0 {
-        ns.saturatingAdd(500000) / 1000000
+    let whole = ns / 1000000
+    let rem = ns - whole * 1000000
+    if rem >= 500000 {
+        whole.saturatingAdd(1)
+    } else if rem <= -500000 {
+        whole.saturatingSub(1)
     } else {
-        0 - (0 - ns).saturatingAdd(500000) / 1000000
+        whole
     }
 }
 

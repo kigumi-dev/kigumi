@@ -46,8 +46,13 @@ let d = files.open(dir)?
 let mut buf = ByteBuffer.tryNew(4).unwrap()
 print "directory: ${failure(d.readAt(0, &mut buf))}"
 
-let out = files.create(p)?
+let mut out = files.create(p)?
 print "write only: ${failure(out.readAt(0, &mut buf))}"
+let mut empty = Array.empty[u8]()
+print "write only read: ${failure(out.read(&mut empty, 4))}"
+let mut ro = files.open(p)?
+print "read only write: ${failure(ro.write("z".toBytes()))}"
+ro.close()?
 out.close()?
 files.remove(p)?
 -- stdout --
@@ -65,3 +70,5 @@ off=0 want=3 got=3 [abc]
 huge offset: err Invalid argument
 directory: err Is a directory
 write only: err Bad file descriptor
+write only read: err Bad file descriptor
+read only write: err Bad file descriptor

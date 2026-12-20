@@ -130,6 +130,7 @@ pub fn Stdin.readLine(self) -> String?! {
     }
     let mut acc = "".toBytes()
     let mut any = false
+    let mut sawLf = false
     for true {
         let got = unsafe {
             read(0, buf, 1)
@@ -150,6 +151,7 @@ pub fn Stdin.readLine(self) -> String?! {
         if unsafe {
             ffi.readU8(ffi.toConst(buf))
         } == 10 {
+            sawLf = true
             break
         }
         acc = acc.concat(unsafe {
@@ -163,7 +165,7 @@ pub fn Stdin.readLine(self) -> String?! {
         return Ok(None)
     }
     let mut text = String.fromBytes(acc)?
-    for text.endsWith("\r") {
+    if sawLf && text.endsWith("\r") {
         text = text.sliceBytes(0, text.len() - 1) || ""
     }
     Ok(Some(text))

@@ -27,7 +27,11 @@ pub pure noalloc fn fract(x: Float) -> Float {
     if !isFinite(x) {
         return invalid(x)
     }
-    x - trunc(x)
+    let r = x - trunc(x)
+    if r == 0.0 && (toBits(x) >> 63) != 0 {
+        return fromBits(0x8000000000000000)
+    }
+    r
 }
 
 /// The quiet NaN with a clear sign and an empty payload.

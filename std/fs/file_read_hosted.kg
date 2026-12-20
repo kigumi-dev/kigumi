@@ -1,4 +1,5 @@
 import ffi from std/ffi
+import platform from std/platform
 
 /// Appends up to max bytes read from the file to into and returns how many; 0 means end of file (std/io's Reader).
 /// One call reads at most `defaultReadLimit` bytes, and may return fewer than max.
@@ -28,13 +29,29 @@ pub fn File.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
                 text: "out of memory"
             }
         }
+        ffi.clearErrno()
         let got = unsafe {
             fread(buf, 1, n, self.f)
         }
+        let code = ffi.errno()
         if got == 0 && unsafe {
             ferror(self.f)
         } != 0 {
-            let err = ffi.lastError()
+            // stdio can set its error flag without an errno on mode/direction errors.
+            // EBADF is 8 on WASI (the only platform whose ENOENT is 44) and 9 elsewhere.
+            let errCode = if code == 0 {
+                if platform.enoent() == 44 {
+                    8
+                } else {
+                    9
+                }
+            } else {
+                code
+            }
+            let err = ffi.CError {
+                code: errCode
+                text: ffi.errorText(errCode)
+            }
             unsafe {
                 free(buf)
             }
@@ -51,7 +68,7 @@ pub fn File.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
         }
         if chunk.tryAppendTo(into) is Err(_) {
             _ = unsafe {
-                fseek(self.f, (0 - (got.toInt() || 0)).toIsize(), 1)
+                fseek(self.f, (0 - (got.toInt() || 0)).toIsize().truncate[ffi.c_long](), 1)
             }
             if total > 0 {
                 break

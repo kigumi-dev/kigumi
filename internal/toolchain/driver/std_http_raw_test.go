@@ -66,6 +66,12 @@ print "stopped"
 // httpRawCases are requests the std/net/http client refuses to produce; each is sent on its own connection.
 var httpRawCases = []struct{ name, send, want string }{
 	{"nul in value", "GET / HTTP/1.1\r\nHost: t\r\nX: a\x00b\r\n\r\n", "HTTP/1.1 400 "},
+	{"bare CR in value", "GET / HTTP/1.1\r\nHost: t\r\nX: a\r\r\nConnection: close\r\n\r\n", "HTTP/1.1 400 "},
+	{"invalid host character", "GET / HTTP/1.1\r\nHost: a|b\r\nConnection: close\r\n\r\n", "HTTP/1.1 400 "},
+	{"invalid host quote", "GET / HTTP/1.1\r\nHost: a\"b\r\nConnection: close\r\n\r\n", "HTTP/1.1 400 "},
+	{"invalid host escape", "GET / HTTP/1.1\r\nHost: a%zz\r\nConnection: close\r\n\r\n", "HTTP/1.1 400 "},
+	{"short host escape", "GET / HTTP/1.1\r\nHost: a%2\r\nConnection: close\r\n\r\n", "HTTP/1.1 400 "},
+	{"valid percent host", "GET / HTTP/1.1\r\nHost: a%20b\r\nConnection: close\r\n\r\n", "HTTP/1.1 200 "},
 	{"obs text", "GET / HTTP/1.1\r\nHost: t\r\nX: \xff\xfe\r\n\r\n", "HTTP/1.1 200 "},
 	{"too many fields", "GET / HTTP/1.1\r\nHost: t\r\nA: 1\r\nB: 2\r\nC: 3\r\nD: 4\r\n\r\n", "HTTP/1.1 431 "},
 	{"space in host", "GET / HTTP/1.1\r\nHost: a b\r\n\r\n", "HTTP/1.1 400 "},

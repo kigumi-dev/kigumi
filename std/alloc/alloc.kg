@@ -100,12 +100,13 @@ pub fn Shared.tryNew[T](value: T) -> Result[Shared[T], AllocError]
 /// Another handle to the same cell.
 pub fn Shared[T].clone(self) -> Shared[T]
 
-/// A copy of the current content.
+/// A copy of the current content. Panics while a `withMut` of the same cell is running.
 pub fn Shared[T: Copy].get(self) -> T {
     self.tryGet() || panic("out of memory")
 }
 
 /// A copy of the current content, or AllocError when the allocator refuses (get panics instead).
+/// Panics while a `withMut` of the same cell is running.
 pub fn Shared[T: Copy].tryGet(self) -> Result[T, AllocError]
 
 /// Replaces the content; the old value is dropped. Panics while a `with` or `withMut` of the same cell is running.

@@ -61,6 +61,7 @@ let sigRun = math.fromBits(text.parseUint("18443366373989024035") || 0)
 print "round ${math.toBits(math.floor(sig))} ${math.toBits(math.ceil(sig))} ${math.toBits(math.round(sig))} ${math.toBits(math.trunc(sig))} ${math.toBits(math.fract(sig))}"
 print "round ${math.toBits(math.floor(sigRun))} ${math.toBits(math.ceil(sigRun))} ${math.toBits(math.round(sigRun))} ${math.toBits(math.trunc(sigRun))} ${math.toBits(math.fract(sigRun))}"
 print "fract ${math.toBits(math.fract(math.inf()))} ${math.toBits(math.fract(-math.inf()))} ${math.toBits(math.fract(minusOne / 0.0))}"
+print "fract-sign ${math.toBits(math.fract(-1.0))} ${math.toBits(math.fract(-0.0))} ${math.toBits(math.fract(0.0))} ${math.toBits(math.fract(-2.5))}"
 let posRun = math.fromBits(text.parseUint("9221120237041090561") || 0)
 let negRun = math.fromBits(text.parseUint("18444492273895866370") || 0)
 print "pow ${math.toBits(math.pow(posRun, negRun))} ${math.toBits(math.pow(negRun, posRun))} ${math.toBits(math.pow(math.fromBits(0x7FF8000000000005), math.fromBits(0xFFF8000000000006)))}"
@@ -120,4 +121,5 @@ run 9221120237041090560 9221120237041090560 9221120237041090560 9221120237041090
 round 18445618173802709283 18445618173802709283 18445618173802709283 18445618173802709283 18445618173802709283
 round 18445618173802709283 18445618173802709283 18445618173802709283 18445618173802709283 18445618173802709283
 fract 9221120237041090560 9221120237041090560 9221120237041090560
+fract-sign 9223372036854775808 9223372036854775808 0 13826050856027422720
 pow 9221120237041090561 18444492273895866370 9221120237041090565

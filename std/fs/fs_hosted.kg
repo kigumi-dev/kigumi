@@ -75,13 +75,13 @@ fn openFile(path: &Path, mode: String) -> File! {
 
 /// Creates the file at path, truncating an existing one, and opens it for writing.
 pub fn Files.create(self, path: Path) -> File! {
-    openFile(&path, "w")
+    openFile(&path, "wb")
 }
 
 /// Opens the file at path for writing at its end, creating it when missing;
 /// unlike create it never truncates, so a redirected /dev/stdout keeps its content.
 pub fn Files.append(self, path: Path) -> File! {
-    openFile(&path, "a")
+    openFile(&path, "ab")
 }
 
 /// Creates the file at path like `create`, with permission bits mode (before the umask is applied), for example 0o600 for a file only its owner can read.
@@ -94,7 +94,7 @@ pub fn Files.createWithMode(self, path: Path, mode: u32) -> File! {
     if fd < 0 {
         fail ffi.lastError()
     }
-    let m = ffi.CString.new(&platform.fopenMode("w"))?
+    let m = ffi.CString.new(&platform.fopenMode("wb"))?
     let f = unsafe {
         fdopen(fd, m.ptr())
     }
@@ -137,13 +137,29 @@ pub fn File.write(mut self, data: Bytes) -> usize! {
     if n == 0 {
         return 0
     }
+    ffi.clearErrno()
     let got = unsafe {
         fwrite(ffi.bytesPtr(&data), 1, n, self.f)
     }
+    let code = ffi.errno()
     if got < n && unsafe {
         ferror(self.f)
     } != 0 {
-        fail ffi.lastError()
+        // stdio can set its error flag without an errno on mode/direction errors.
+        // EBADF is 8 on WASI (the only platform whose ENOENT is 44) and 9 elsewhere.
+        let errCode = if code == 0 {
+            if platform.enoent() == 44 {
+                8
+            } else {
+                9
+            }
+        } else {
+            code
+        }
+        fail ffi.CError {
+            code: errCode
+            text: ffi.errorText(errCode)
+        }
     }
     got
 }
@@ -293,8 +309,8 @@ pub fn Files.rename(self, from: Path, to: Path) -> Void! {
 
 extern(C) {
     fn rename(old_path: *const u8, new_path: *const u8) -> i32
-    fn fseek(f: *mut u8, offset: isize, whence: i32) -> i32
-    fn ftell(f: *mut u8) -> isize
+    fn fseek(f: *mut u8, offset: ffi.c_long, whence: i32) -> i32
+    fn ftell(f: *mut u8) -> ffi.c_long
 }
 
 /// Moves the file cursor to offset bytes from the start and returns the new absolute offset.
@@ -313,8 +329,8 @@ pub fn File.seekEnd(self, offset: i64) -> i64! {
 }
 
 fn seekTo(f: *mut u8, offset: i64, whence: i32) -> i64! {
-    let off = offset.toIsize()
-    if off.toInt() != offset {
+    let off: ffi.c_long = offset.toIsize().truncate[ffi.c_long]()
+    if off.toIsize().toInt() != offset {
         fail ffi.CError {
             code: 22
             text: "seek offset is outside the platform range"
@@ -328,10 +344,11 @@ fn seekTo(f: *mut u8, offset: i64, whence: i32) -> i64! {
     let at = unsafe {
         ftell(f)
     }
-    if at < 0 {
+    let placed = at.toIsize().toInt()
+    if placed < 0 {
         fail ffi.lastError()
     }
-    at.toInt()
+    placed
 }
 
 extern(C) {

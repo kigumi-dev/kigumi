@@ -177,11 +177,20 @@ fn decodeEscapes(text: String, plusIsSpace: Bool) -> String? {
 // path, with any query retained.
 fn absolutePath(target: String, start: usize) -> String {
     let rest = target.sliceBytes(start, target.len()) || ""
-    match indexOfByte(rest, 47) {
-        Some(i) -> "/${rest.sliceBytes(i + 1, rest.len()) || ""}"
-        None -> match indexOfByte(rest, 63) {
-            Some(i) -> "/${rest.sliceBytes(i, rest.len()) || ""}"
-            None -> "/"
+    let bytes = rest.bytes()
+    let mut i: usize = 0
+    for i < bytes.len() {
+        let c = bytes.get(i) || 0
+        if c == 47 {
+            return "/${rest.sliceBytes(i + 1, rest.len()) || ""}"
         }
+        if c == 63 {
+            return "/${rest.sliceBytes(i, rest.len()) || ""}"
+        }
+        if c == 35 {
+            return "/"
+        }
+        i = i + 1
     }
+    "/"
 }

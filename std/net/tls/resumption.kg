@@ -26,6 +26,41 @@ pub type TicketState = {
     mut entries Array[StoredTicket]
 }
 
+// Cap on retained tickets so a busy server cannot grow without bound or turn
+// every resumption lookup into an arbitrarily long scan.
+const maxTicketEntries: usize = 1024
+
+fn ticketExpired(entry: &StoredTicket, nowMillis: Int) -> Bool {
+    let age = nowMillis - entry.issuedAtMillis
+    entry.lifetimeMillis <= 0 || age > entry.lifetimeMillis
+}
+
+// Drops expired tickets, then evicts the oldest issued tickets down to the cap.
+fn trimTicketEntries(state: &mut TicketState, nowMillis: Int) {
+    let mut i = state.entries.len()
+    for i > 0 {
+        i = i - 1
+        let live = state.entries.with(i, (entry: &StoredTicket) => !ticketExpired(entry, nowMillis)) is Some(true)
+        if !live {
+            _ = state.entries.takeAt(i)
+        }
+    }
+    for state.entries.len() > maxTicketEntries {
+        let mut oldest: usize = 0
+        let mut oldestAt = state.entries[0].issuedAtMillis
+        let mut j: usize = 1
+        for j < state.entries.len() {
+            let at = state.entries[j].issuedAtMillis
+            if at < oldestAt {
+                oldest = j
+                oldestAt = at
+            }
+            j = j + 1
+        }
+        _ = state.entries.takeAt(oldest)
+    }
+}
+
 /// The server's ticket table. `Shared` lets one table serve every accepted
 /// connection without being moved into the first handshake.
 pub type TicketStore = {
@@ -45,7 +80,9 @@ pub fn TicketStore.new() -> TicketStore {
 /// Records a freshly issued ticket. The caller generates a unique identity.
 pub fn TicketStore.insert(self, value: StoredTicket) {
     self.inner.withMut[Void]((state: &mut TicketState) => {
+        let nowMillis = value.issuedAtMillis
         state.entries.push(value)
+        trimTicketEntries(state, nowMillis)
     })
 }
 
@@ -58,15 +95,19 @@ pub fn TicketStore.insert(self, value: StoredTicket) {
 pub fn TicketStore.consume(self, ticket: Bytes, nowMillis: Int, early: Bool, maxEarlyAgeMillis: Int) -> Result[StoredTicket?, Error] {
     self.inner.withMut[Result[StoredTicket?, Error]]((state: &mut TicketState) => {
         let mut index: usize? = None
-        let mut i: usize = 0
-        for i < state.entries.len() {
+        let mut i: usize = state.entries.len()
+        for i > 0 {
+            i = i - 1
             if state.entries[i].ticket.equals(&ticket) {
                 index = Some(i)
+                break
             }
-            i = i + 1
         }
         match index {
-            None -> Ok(None)
+            None -> {
+                trimTicketEntries(state, nowMillis)
+                Ok(None)
+            }
             Some(at) -> {
                 let entry = match state.entries.takeAt(at) {
                     Some(value) -> value
@@ -74,18 +115,22 @@ pub fn TicketStore.consume(self, ticket: Bytes, nowMillis: Int, early: Bool, max
                 }
                 let age = nowMillis - entry.issuedAtMillis
                 if entry.lifetimeMillis <= 0 || age < 0 || age > entry.lifetimeMillis {
+                    trimTicketEntries(state, nowMillis)
                     fail Error.TicketExpired
                 }
                 if early && entry.used {
                     state.entries.push(entry)
+                    trimTicketEntries(state, nowMillis)
                     fail Error.TicketReplay
                 }
                 if early && entry.maxEarlyData == 0 {
                     state.entries.push(entry)
+                    trimTicketEntries(state, nowMillis)
                     fail Error.EarlyDataRejected("the ticket does not allow early data")
                 }
                 if early && age > maxEarlyAgeMillis {
                     state.entries.push(entry)
+                    trimTicketEntries(state, nowMillis)
                     fail Error.TicketExpired
                 }
                 let mut kept = entry
@@ -103,6 +148,7 @@ pub fn TicketStore.consume(self, ticket: Bytes, nowMillis: Int, early: Bool, max
                     used: kept.used
                 }
                 state.entries.push(kept)
+                trimTicketEntries(state, nowMillis)
                 Ok(Some(result))
             }
         }

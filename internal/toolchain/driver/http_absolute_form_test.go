@@ -24,12 +24,14 @@ async fn check() -> Void! {
     let a = http.Request.new("GET", "http://example.com?x=1")
     let b = http.Request.new("GET", "http://example.com")
     let c = http.Request.new("GET", "http://example.com/p?q=2")
-    print "[${a.path}][${a.query}] [${b.path}][${b.query}] [${c.path}][${c.query}]"
+    let d = http.Request.new("GET", "http://example.com?next=/foo")
+    let e = http.Request.new("GET", "https://example.com?next=/foo")
+    print "[${a.path}][${a.query}] [${b.path}][${b.query}] [${c.path}][${c.query}] [${d.path}][${d.query}] [${e.path}][${e.query}]"
 }
 
 task.currentThreadExecutor().runToCompletion(check())?
 `
-	if got, want := runKigumiProgram(t, src), "[/][x=1] [/][] [/p][q=2]\n"; got != want {
+	if got, want := runKigumiProgram(t, src), "[/][x=1] [/][] [/p][q=2] [/][next=/foo] [/][next=/foo]\n"; got != want {
 		t.Fatalf("stdout %q, want %q", got, want)
 	}
 }
@@ -116,6 +118,18 @@ func TestHttpServerAbsoluteFormAuthority(t *testing.T) {
 	reply, _ := io.ReadAll(conn)
 	conn.Close()
 	want := "/a|b=1|target.example:8080"
+	if !bytes.Contains(reply, []byte(want)) {
+		t.Errorf("response %q does not carry %q", reply, want)
+	}
+	conn, err = net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn.SetDeadline(time.Now().Add(20 * time.Second))
+	fmt.Fprint(conn, "GET http://target.example:8080?next=/foo HTTP/1.1\r\nHost: other.example\r\nConnection: close\r\n\r\n")
+	reply, _ = io.ReadAll(conn)
+	conn.Close()
+	want = "/|next=/foo|target.example:8080"
 	if !bytes.Contains(reply, []byte(want)) {
 		t.Errorf("response %q does not carry %q", reply, want)
 	}

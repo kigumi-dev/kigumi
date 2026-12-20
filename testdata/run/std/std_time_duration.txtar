@@ -27,6 +27,9 @@ fn main() {
     print "instant=${t1.since(t0).asMillis()} ${t0.sub(a).since(t0).asMillis()} ${t0.since(t0).asNanos()}"
     print "systime=${i.add(a).since(i).asMillis()} ${i.since(i.add(a)).asMillis()}"
     print "round=${i.add(time.Duration.nanos(499999)).unixMillis()} ${i.add(time.Duration.nanos(500000)).unixMillis()} ${i.sub(time.Duration.nanos(1500000)).unixMillis()} ${i.sub(time.Duration.nanos(-500000)).unixMillis()}"
+    let minDur = time.Duration.nanos(-9223372036854775807 - 1)
+    let maxDur = time.Duration.nanos(9223372036854775807)
+    print "round-extremes=${i.add(minDur).unixMillis()} ${i.sub(minDur).unixMillis()} ${i.add(maxDur).unixMillis()} ${i.sub(maxDur).unixMillis()}"
     print "order=${t0 < t1} ${t1 < t0} ${i < i.add(a)} ${i.add(a) <= i}"
 }
 -- stdout --
@@ -39,4 +42,5 @@ saturate=true true true
 instant=2000 -2000 0
 systime=2000 -2000
 round=1000 1001 998 1001
+round-extremes=-9223372035855 9223372037855 9223372037855 -9223372035855
 order=true false true false
