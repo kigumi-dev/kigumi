@@ -30,11 +30,20 @@ defer(fail) _ = files.remove(path)
 _ = f.write("written".toBytes())?
 f.close()?
 files.remove(path)?
+let redirect = Path.fromString("redirect-only.txt")?
+files.writeText(redirect, "old")?
+let outResult = ($">redirect-only.txt" |> shell.run(sh))?
+print "redirect-only=${outResult.statuses.len()}:${files.read(redirect)?.len()}"
+let inResult = ($"<redirect-only.txt" |> shell.run(sh))?
+print "input-only=${inResult.statuses.len()}"
+files.remove(redirect)?
 let row = Row { name: "a", count: 2, tags: Array.of("x", "y"), note: None }
 print json.encode(row)?
 print "args=${host.args().get(1) || "?"} ${host.args().get(5) || "none"}"
 -- stdout --
 got: needle one
 got: needle two
+redirect-only=1:0
+input-only=1
 {"n":"a","count":2,"tags":["x","y"],"note":null}
 args=one none

@@ -474,6 +474,14 @@ fn runChild(st: &ProcessStage, infd: i32, outfd: i32, errfd: i32, statusfd: i32)
             other -> runFilter(other, statusfd)
         }
     }
+    if st.argv.len() == 0 {
+        _ = unsafe {
+            close(statusfd)
+        }
+        unsafe {
+            _exit(0)
+        }
+    }
     let n = st.argv.len()
     let nullPtr = ffi.null[u8]()
     let ptrSize = ffi.sizeOf(&nullPtr)

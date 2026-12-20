@@ -40,7 +40,7 @@ fn Building.endWord(mut self) {
 
 fn Building.endStage(mut self, filter: Filter?) {
     self.endWord()
-    if self.argv.len() > 0 || filter is Some(_) {
+    if self.argv.len() > 0 || self.redirs.len() > 0 || filter is Some(_) {
         self.out.push(ProcessStage {
             argv: self.argv.clone()
             redirs: self.redirs.clone()

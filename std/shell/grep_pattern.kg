@@ -140,6 +140,7 @@ fn GrepScan.sequence(mut self, depth: Int) -> String {
                 return "unbalanced parenthesis"
             }
             self.pos += 1
+            self.interval = false
         } else if c == 91 {
             let err = self.bracket()
             if err != "" {

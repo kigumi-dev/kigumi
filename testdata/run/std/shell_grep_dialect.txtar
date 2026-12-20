@@ -35,6 +35,8 @@ print grepOut(sh, "ab\\n", "a**")
 print grepOut(sh, "ab\\n", "\\<a")
 print grepOut(sh, "a.b\\naxb\\n", "a\\.b")
 print grepOut(sh, "ab\\n", "")
+print grepOut(sh, "aaaaaa\\n", "(a{2}){3}")
+print grepOut(sh, "aabb\\n", "(a{2}|b){3}")
 -- stdout --
 [a
 ab
@@ -77,4 +79,8 @@ err: invalid grep pattern: unsupported escape
 [a.b
 ]
 [ab
+]
+[aaaaaa
+]
+[aabb
 ]

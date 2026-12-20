@@ -1,11 +1,15 @@
-/// open(2) flags for creating a file for writing on this platform.
+/// open(2) flags for creating a file for writing on this platform, in binary mode.
 pub fn createFlags() -> i32 {
-    769
+    33537
 }
 
 /// fopen mode with close-on-exec on POSIX; other targets ignore the flag.
 pub fn fopenMode(mode: String) -> String {
-    mode
+    if mode.contains("b") {
+        mode
+    } else {
+        mode.concat("b")
+    }
 }
 
 /// Whether the OS keeps a file name's bytes exactly as given. Windows entry

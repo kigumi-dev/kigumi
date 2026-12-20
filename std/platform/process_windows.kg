@@ -374,7 +374,11 @@ fn exitCodeOf(handle: usize) -> Int! {
         }
         fail ProcessError { text: "process wait failed: ${winErrorText(why)}" }
     }
-    code.toInt()
+    let result = code.toInt()
+    _ = unsafe {
+        CloseHandle(handle)
+    }
+    result
 }
 
 /// Waits for the child the token names and returns its exit code. A child
