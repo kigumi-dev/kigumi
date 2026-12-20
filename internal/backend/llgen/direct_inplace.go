@@ -29,11 +29,13 @@ func (e *emitter) inPlaceParams(f *midir.Func) map[midir.LocalID]bool {
 	return out
 }
 
-// elideCopies lets a call read a copied aggregate in place; a counted one only for a read-only callee.
+// elideCopies lets a call read a copied aggregate in place; a counted one only
+// for a read-only callee that takes it by pointer, since a by-value callee owns
+// and drops its copy of the bits.
 func (e *emitter) elideCopies(f *midir.Func) map[midir.LocalID]midir.LocalID {
 	return e.p.ElidedCopies(f, func(g *midir.Func, k int) bool {
 		a := e.directSig(g).param(k)
-		return a != nil && (!a.counted() || e.p.ReadOnlyParam(g, k))
+		return a != nil && (!a.counted() || !e.byValueAgg(a) && e.p.ReadOnlyParam(g, k))
 	})
 }
 

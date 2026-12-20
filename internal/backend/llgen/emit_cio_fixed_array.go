@@ -14,7 +14,11 @@ func (e *emitter) descSym(ent sem.EntityID) string {
 
 // The C ABI treats FixedArray[elem, N] as inline elem[N].
 func (e *emitter) fixedArrayShape(t sem.TypeID) (elem sem.TypeID, n int64, ok bool) {
-	return e.r.FixedElem(t)
+	elem, n, ok = e.r.FixedElem(e.r.UnderlyingRepr(t))
+	if !ok {
+		return 0, 0, false
+	}
+	return e.r.UnderlyingRepr(elem), n, true
 }
 
 // A direct array of integers or floats the C side lays out at the same width has the bytes of its C form.

@@ -9,8 +9,14 @@ import (
 )
 
 func (e *emitter) isCRecord(t sem.TypeID) bool {
-	n := e.r.Types.Node(t)
+	n := e.r.Types.Node(e.r.UnderlyingRepr(t))
 	return n.Kind == sem.KNamed && e.r.Entity(n.Ent).File != 0 && e.r.TypeDecl(n.Ent).Layout != ""
+}
+
+// cRecordEnt is the canonical layout(C) record entity behind t, which may be
+// a defined alias of one.
+func (e *emitter) cRecordEnt(t sem.TypeID) sem.EntityID {
+	return e.r.Types.Node(e.r.UnderlyingRepr(t)).Ent
 }
 
 // byValue calls go through the C shim because struct classification is
@@ -86,7 +92,7 @@ func (e *emitter) shimCall(sb *strings.Builder, shim string, sig sem.TypeID, ext
 		if e.isCRecord(pt) {
 			size, align := e.cLayoutOf(pt)
 			b := e.stackSlot(sb, recordSlot(size, align))
-			fmt.Fprintf(sb, "  call void %s(ptr %s, ptr %s)\n", e.cWriter(e.r.Types.Node(pt).Ent, 0), b, args[i])
+			fmt.Fprintf(sb, "  call void %s(ptr %s, ptr %s)\n", e.cWriter(e.cRecordEnt(pt), 0), b, args[i])
 			vals = append(vals, "ptr "+b)
 			continue
 		}
@@ -95,7 +101,7 @@ func (e *emitter) shimCall(sb *strings.Builder, shim string, sig sem.TypeID, ext
 	}
 	if out != "" {
 		fmt.Fprintf(sb, "  call void @%s(%s)\n", shim, strings.Join(vals, ", "))
-		return e.call(sb, strings.TrimPrefix(e.cReader(e.r.Types.Node(sn.Elem).Ent, 0), "@"), []string{"ptr " + out})
+		return e.call(sb, strings.TrimPrefix(e.cReader(e.cRecordEnt(sn.Elem), 0), "@"), []string{"ptr " + out})
 	}
 	ret := e.cType(sn.Elem)
 	if ret == "void" {
@@ -134,7 +140,7 @@ func (e *emitter) exportByval(f *midir.Func) string {
 	for i, pt := range sn.Args {
 		a := fmt.Sprintf("%%a%d", i)
 		if e.isCRecord(pt) && !deadParam(f, i) {
-			vals = append(vals, "ptr "+e.call(&sb, strings.TrimPrefix(e.cReader(e.r.Types.Node(pt).Ent, 0), "@"), []string{"ptr " + a}))
+			vals = append(vals, "ptr "+e.call(&sb, strings.TrimPrefix(e.cReader(e.cRecordEnt(pt), 0), "@"), []string{"ptr " + a}))
 			continue
 		}
 		vals = append(vals, e.exportArg(&sb, f, i, pt, a, e.cType(pt)))
@@ -143,7 +149,7 @@ func (e *emitter) exportByval(f *midir.Func) string {
 	case outRet:
 		r := e.newTmp()
 		fmt.Fprintf(&sb, "  %s = call ptr %s(%s)\n", r, e.sym(f), strings.Join(vals, ", "))
-		fmt.Fprintf(&sb, "  call void %s(ptr %%out, ptr %s)\n", e.cWriter(e.r.Types.Node(sn.Elem).Ent, 0), r)
+		fmt.Fprintf(&sb, "  call void %s(ptr %%out, ptr %s)\n", e.cWriter(e.cRecordEnt(sn.Elem), 0), r)
 		fmt.Fprintf(&sb, "  call void @rt_release(ptr %s)\n", r)
 		e.exportLeave(&sb, f)
 		sb.WriteString("  ret void\n}\n\n")

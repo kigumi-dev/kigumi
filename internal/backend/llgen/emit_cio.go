@@ -50,7 +50,7 @@ func (e *emitter) cReader(ent sem.EntityID, cap int64) string {
 		if elem, fixedN, ok := e.fixedArrayShape(t); ok {
 			v = e.readFixedArray(&sb, at, t, elem, fixedN, aligns[i])
 		} else if e.isCRecord(t) {
-			v = e.call(&sb, strings.TrimPrefix(e.cReader(e.r.Types.Node(t).Ent, aligns[i]), "@"), []string{"ptr " + at})
+			v = e.call(&sb, strings.TrimPrefix(e.cReader(e.cRecordEnt(t), aligns[i]), "@"), []string{"ptr " + at})
 		} else {
 			ct := e.cType(t)
 			raw := e.newTmp()
@@ -85,7 +85,7 @@ func (e *emitter) cWriter(ent sem.EntityID, cap int64) string {
 		if elem, fixedN, ok := e.fixedArrayShape(t); ok {
 			e.writeFixedArray(&sb, at, fv, t, elem, fixedN, aligns[i])
 		} else if e.isCRecord(t) {
-			fmt.Fprintf(&sb, "  call void %s(ptr %s, ptr %s)\n", e.cWriter(e.r.Types.Node(t).Ent, aligns[i]), at, fv)
+			fmt.Fprintf(&sb, "  call void %s(ptr %s, ptr %s)\n", e.cWriter(e.cRecordEnt(t), aligns[i]), at, fv)
 		} else {
 			ct := e.cType(t)
 			raw := e.unbox(&sb, fv, t, ct)
@@ -107,7 +107,7 @@ func (e *emitter) ffiRecordCall(sb *strings.Builder, key string, args []string, 
 		}
 		return t
 	}
-	recOf := func(t sem.TypeID) sem.EntityID { return tt.Node(elem(t)).Ent }
+	recOf := func(t sem.TypeID) sem.EntityID { return e.cRecordEnt(elem(t)) }
 	handle := func(cv string) string {
 		h := e.irb(sb).Call(rtField, vptr(cv), vi64(0)).Text
 		raw := e.irb(sb).Call(rtIntVal, vptr(h)).Text

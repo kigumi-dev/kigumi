@@ -28,7 +28,7 @@ func (e *emitter) directCall(sb *strings.Builder, f *midir.Func, in midir.Inst, 
 		}
 		e.callInto(sb, in.Dst, e.sym(fn), args, ret, out)
 	}
-	e.dropLentCounted(sb, in, fn, s)
+	e.dropLentCounted(sb, f, in, fn, s)
 	for i, v := range lent {
 		if v != "" {
 			e.unslot(sb, in.Args[i])
@@ -114,11 +114,15 @@ func (e *emitter) requireDirect(l midir.LocalID, what string) {
 	}
 }
 
-// A read-only callee never drops a counted parameter, so the caller releases the copy it did not elide.
-func (e *emitter) dropLentCounted(sb *strings.Builder, in midir.Inst, fn *midir.Func, s *aggSig) {
+// A read-only callee that takes a counted parameter by pointer never drops it,
+// so the caller releases the copy it did not elide. A by-value parameter is a
+// copy the callee owns and drops itself, and a named local stays owned by the
+// caller's scope.
+func (e *emitter) dropLentCounted(sb *strings.Builder, f *midir.Func, in midir.Inst, fn *midir.Func, s *aggSig) {
 	for i, l := range in.Args {
 		a := s.param(i)
-		if _, elided := e.elide[l]; a == nil || !a.counted() || elided || !e.p.ReadOnlyParam(fn, i) {
+		local := f.Locals[l]
+		if _, elided := e.elide[l]; a == nil || !a.counted() || e.byValueAgg(a) || elided || local.Ent != 0 || local.Borrowed || !e.p.ReadOnlyParam(fn, i) {
 			continue
 		}
 		e.refCall(sb, a, refDrop, aggPtr(e.copySource(l)))

@@ -53,3 +53,17 @@ func TestCountedResultBuildsInline(t *testing.T) {
 		t.Errorf("the drop helper releases other than the Err slot's String once:\n%s", drop)
 	}
 }
+
+func TestLargeCountedSelfParameterDropsOnce(t *testing.T) {
+	t.Parallel()
+	ir := emitIR(t, `
+fn main() -> Void! {
+    let p: [String; 3] = ["a", "b", "c"]
+    print "${p.len()}"
+}
+`)
+	body := fnBody(t, ir, "main.main")
+	if got := strings.Count(body, "kg.drop"); got != 1 {
+		t.Fatalf("caller drops the named receiver %d times, want its one scope drop:\n%s", got, body)
+	}
+}

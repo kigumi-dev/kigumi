@@ -63,6 +63,7 @@ func (e *emitter) cStruct(ent sem.EntityID) string {
 
 func (e *emitter) cLang(t sem.TypeID) string {
 	tt := e.r.Types
+	t = e.r.UnderlyingRepr(t)
 	switch {
 	case t == sem.TyUnit, t == sem.TyNever:
 		return "void"
@@ -86,7 +87,7 @@ func (e *emitter) cLang(t sem.TypeID) string {
 	case tt.IsInteger(t):
 		return fmt.Sprintf("uint%d_t", tt.Width(t))
 	case e.isCRecord(t):
-		return "struct " + e.cStruct(tt.Node(t).Ent)
+		return "struct " + e.cStruct(e.cRecordEnt(t))
 	}
 	return "void *"
 }

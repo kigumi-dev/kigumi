@@ -29,6 +29,7 @@ func (e *emitter) usesInt128() bool {
 
 // holdsInt128 looks inside records, whose 128-bit fields are boxed and unboxed by the runtime wherever the record crosses.
 func (e *emitter) holdsInt128(t sem.TypeID, seen map[sem.TypeID]bool) bool {
+	t = e.r.UnderlyingRepr(t)
 	if t == 0 || seen[t] {
 		return false
 	}
@@ -41,7 +42,7 @@ func (e *emitter) holdsInt128(t sem.TypeID, seen map[sem.TypeID]bool) bool {
 		return e.holdsInt128(elem, seen)
 	}
 	if e.isCRecord(t) {
-		for _, f := range e.r.TypeDecl(tt.Node(t).Ent).Fields {
+		for _, f := range e.r.TypeDecl(e.cRecordEnt(t)).Fields {
 			if e.holdsInt128(e.r.Entity(f).Type, seen) {
 				return true
 			}
