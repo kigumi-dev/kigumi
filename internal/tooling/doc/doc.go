@@ -24,7 +24,11 @@ func Module(m *driver.Module, opts Options) map[string]string {
 	out := map[string]string{}
 	for _, path := range m.Order {
 		p := m.Packages[path]
-		if p.Std != opts.Std {
+		if opts.Std {
+			if !p.Std {
+				continue
+			}
+		} else if p.Std || p.Module != "" {
 			continue
 		}
 		if text := renderPackage(p, opts, m.Packages); text != "" {
@@ -115,6 +119,12 @@ func renderPackage(p *driver.Package, opts Options, pkgs map[string]*driver.Pack
 					fns = append(fns, e)
 				case e.kind == syntax.TypeDecl:
 					types = append(types, e)
+				case e.kind == syntax.InterfaceDecl:
+					ifaces = append(ifaces, e)
+				case e.kind == syntax.ConstDecl:
+					consts = append(consts, e)
+				case e.kind == syntax.StaticDecl:
+					statics = append(statics, e)
 				}
 			}
 		}
@@ -183,10 +193,15 @@ func reexportedEntries(t *syntax.Tree, d syntax.NodeID, pkgs map[string]*driver.
 	if target == nil {
 		return nil
 	}
-	want := map[string]bool{}
+	want := map[string]string{}
 	for n := range t.List(imp.Binding().ID()).IDs() {
-		if t.Kind(n) == syntax.Ident {
-			want[t.View(n).AsIdent().Name().Text()] = true
+		switch t.Kind(n) {
+		case syntax.Ident:
+			name := t.View(n).AsIdent().Name().Text()
+			want[name] = name
+		case syntax.ImportAlias:
+			ia := t.View(n).AsImportAlias()
+			want[ia.Name().Name().Text()] = ia.Alias().Name().Text()
 		}
 	}
 	var out []entry
@@ -203,9 +218,16 @@ func reexportedEntries(t *syntax.Tree, d syntax.NodeID, pkgs map[string]*driver.
 				if e.recv != "" {
 					owner = e.recv
 				}
-				if e.kind != syntax.ImportDecl && want[owner] {
-					out = append(out, e)
+				exported, ok := want[owner]
+				if e.kind == syntax.ImportDecl || !ok {
+					continue
 				}
+				if e.recv != "" {
+					e.recv = exported
+				} else {
+					e.name = exported
+				}
+				out = append(out, e)
 			}
 		}
 	}

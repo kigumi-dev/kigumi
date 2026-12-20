@@ -82,6 +82,37 @@ func TestPublishDedicatedThroughSymlink(t *testing.T) {
 	}
 }
 
+func TestPublishIgnoresUnsafeManifestPaths(t *testing.T) {
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "site")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	victim := filepath.Join(parent, "victim.txt")
+	if err := os.WriteFile(victim, []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte("foreign"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".kigumi-doc-manifest.json"), []byte(`{"files":["../victim.txt"]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.Publish(dir, map[string][]byte{"index.html": []byte("ok")}, noValidate); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(victim); err != nil || string(data) != "keep" {
+		t.Fatalf("victim outside output directory was touched: %q, %v", data, err)
+	}
+}
+
+func TestPublishRejectsUnsafeInputPath(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "site")
+	if err := doc.Publish(dir, map[string][]byte{"../victim.txt": []byte("bad")}, noValidate); err == nil {
+		t.Fatal("accepted a doc output path escaping the destination")
+	}
+}
+
 func TestPublishMixedKeepsUserFile(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "README.md"), []byte("user content"), 0o644); err != nil {

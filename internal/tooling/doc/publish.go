@@ -2,10 +2,13 @@ package doc
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"kigumi/internal/base/errors"
 	"kigumi/internal/base/fsx"
@@ -21,6 +24,11 @@ type siteManifest struct {
 // before it goes live. A dir holding only a previous run's own output is
 // replaced wholesale; a shared dir is updated path-by-path via its manifest.
 func Publish(dir string, files map[string][]byte, validate func(stagingDir string) error) error {
+	for name := range files {
+		if !safeSitePath(name) {
+			return fmt.Errorf("unsafe doc output path %q", name)
+		}
+	}
 	full := withManifest(files)
 	if err := os.MkdirAll(filepath.Dir(dir), 0o755); err != nil {
 		return errors.WrapErr(err, "create doc output parent")
@@ -78,7 +86,20 @@ func readManifest(dir string) ([]string, bool) {
 	if json.Unmarshal(b, &m) != nil {
 		return nil, false
 	}
+	for _, name := range m.Files {
+		if !safeSitePath(name) {
+			return nil, false
+		}
+	}
 	return m.Files, true
+}
+
+func safeSitePath(name string) bool {
+	if name == "" || name == "." || name == ".." || path.IsAbs(name) || strings.ContainsAny(name, "\\\x00") {
+		return false
+	}
+	clean := path.Clean(name)
+	return clean == name && !strings.HasPrefix(clean, "../")
 }
 
 // isDedicated reports whether dir can be replaced wholesale: it is absent,
@@ -150,7 +171,7 @@ func overlay(dir string, full map[string][]byte, owned []string) error {
 		}
 	}
 	for _, name := range owned {
-		if _, ok := full[name]; ok {
+		if _, ok := full[name]; ok || !safeSitePath(name) {
 			continue
 		}
 		p := filepath.Join(dir, filepath.FromSlash(name))
@@ -163,7 +184,13 @@ func overlay(dir string, full map[string][]byte, owned []string) error {
 // removeEmptyParents removes dir and its ancestors up to (not including)
 // root as long as each is empty; os.Remove no-ops on a non-empty one.
 func removeEmptyParents(dir, root string) {
+	root = filepath.Clean(root)
+	dir = filepath.Clean(dir)
 	for dir != root && dir != "." && dir != string(filepath.Separator) {
+		rel, err := filepath.Rel(root, dir)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return
+		}
 		if os.Remove(dir) != nil {
 			return
 		}

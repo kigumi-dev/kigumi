@@ -76,3 +76,20 @@ func TestValidateMarkdownSiteBalancedParenTarget(t *testing.T) {
 		t.Errorf("missing target: err = %v, want it named", err)
 	}
 }
+
+func TestValidateMarkdownSiteChecksFragmentTarget(t *testing.T) {
+	dir := t.TempDir()
+	page := filepath.Join(dir, "a.md")
+	if err := os.WriteFile(page, []byte("click [x](missing.md#intro)\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateMarkdownSite(dir); err == nil || !strings.Contains(err.Error(), "missing.md#intro") {
+		t.Fatalf("missing fragment target accepted: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "missing.md"), []byte("# intro\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateMarkdownSite(dir); err != nil {
+		t.Fatalf("existing fragment target rejected: %v", err)
+	}
+}

@@ -128,10 +128,17 @@ func ValidateMarkdownSite(dir string) error {
 			return err
 		}
 		for _, target := range linkTargets(string(b)) {
-			if _, ok := uriScheme(target); ok || !strings.HasSuffix(target, ".md") {
+			if _, ok := uriScheme(target); ok {
 				continue
 			}
-			if !markdownTargetExists(dir, p, target) {
+			targetPath := target
+			if i := strings.IndexByte(targetPath, '#'); i >= 0 {
+				targetPath = targetPath[:i]
+			}
+			if !strings.HasSuffix(targetPath, ".md") {
+				continue
+			}
+			if !markdownTargetExists(dir, p, targetPath) {
 				return fmt.Errorf("%s: broken link %q", rel, target)
 			}
 		}
