@@ -4010,6 +4010,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/aes.Key.rawWords",
+    "signature": "pure fn() -\u003e [u64; 4]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/aes.Key.rounds",
     "signature": "pure fn() -\u003e usize",
     "has_body": true,
@@ -4042,6 +4052,16 @@
   {
     "key": "crypto/aes.Key.runXts",
     "signature": "pure fn(\u0026mut ByteBuffer, usize, usize, Block128, Bool) -\u003e Block128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/aes.Key.sameKey",
+    "signature": "fn(\u0026Key) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12751,7 +12771,7 @@
   },
   {
     "key": "crypto/x25519.ladder",
-    "signature": "pure fn([u8; 32], Bytes) -\u003e Bytes",
+    "signature": "pure fn([u8; 32], Bytes) -\u003e Fe",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12800,6 +12820,16 @@
     "status": "ok"
   },
   {
+    "key": "crypto/x25519.packWords",
+    "signature": "pure fn(Fe) -\u003e [u64; 4]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "crypto/x25519.publicKey",
     "signature": "fn(\u0026SecretBuffer) -\u003e Result[Bytes, Error]",
     "has_body": true,
@@ -12822,6 +12852,16 @@
   {
     "key": "crypto/x25519.scalarMultBytes",
     "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Bytes, Error]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x25519.scalarMultFe",
+    "signature": "fn(\u0026SecretBuffer, Bytes) -\u003e Result[Fe, Error]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12872,6 +12912,16 @@
   {
     "key": "crypto/x25519.toBytes",
     "signature": "pure fn(Fe) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "crypto/x25519.toSecretBytes",
+    "signature": "pure fn(Fe) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13621,7 +13671,7 @@
   },
   {
     "key": "crypto/x509.revokedEntry",
-    "signature": "pure fn(Element, \u0026mut Array[String]) -\u003e Result[RevokedCertificate, ParseError]",
+    "signature": "pure fn(Element, \u0026mut Array[String], \u0026mut Bool) -\u003e Result[RevokedCertificate, ParseError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20904,6 +20954,16 @@
     "status": "ok"
   },
   {
+    "key": "net/http.isRegNameByte",
+    "signature": "fn(u8) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/http.isToken",
     "signature": "fn(String) -\u003e Bool",
     "has_body": true,
@@ -22594,8 +22654,28 @@
     "status": "ok"
   },
   {
+    "key": "net/tls.ticketExpired",
+    "signature": "fn(\u0026StoredTicket, Int) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "net/tls.timeoutIn",
     "signature": "fn(Duration) -\u003e Timeout",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "net/tls.trimTicketEntries",
+    "signature": "fn(\u0026mut TicketState, Int) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29685,6 +29765,36 @@
     "status": "ok"
   },
   {
+    "key": "secret.SecretBuffer.readU64LE",
+    "signature": "pure noalloc fn(usize) -\u003e SecretU64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretBuffer.setByte",
+    "signature": "pure noalloc fn(usize, SecretU8) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretBuffer.setU64LE",
+    "signature": "pure noalloc fn(usize, u64) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "secret.SecretBuffer.sliceSecret",
     "signature": "pure fn(usize, usize) -\u003e SecretBuffer",
     "has_body": true,
@@ -29727,6 +29837,16 @@
   {
     "key": "secret.SecretBuffer.xorByte",
     "signature": "pure fn(u8) -\u003e SecretBuffer",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret.SecretBuffer.zeros",
+    "signature": "pure fn(usize) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31506,7 +31626,7 @@
   },
   {
     "key": "secret/oram.Payload.select",
-    "signature": "pure fn(u64, Payload, Payload) -\u003e Payload",
+    "signature": "pure fn(u64, \u0026Payload, \u0026Payload) -\u003e Payload",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31676,7 +31796,7 @@
   },
   {
     "key": "secret/oram.Tree.blockBad",
-    "signature": "fn(Block, u64, u64, u64, u64, u64) -\u003e u64",
+    "signature": "fn(\u0026Block, u64, u64, u64, u64, u64) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31746,7 +31866,7 @@
   },
   {
     "key": "secret/oram.Tree.payloadOk",
-    "signature": "fn(Payload, u64, u64) -\u003e u64",
+    "signature": "fn(\u0026Payload, u64, u64) -\u003e u64",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31806,7 +31926,17 @@
   },
   {
     "key": "secret/oram.decodeBucket",
-    "signature": "pure fn(Bytes, usize) -\u003e Bucket!",
+    "signature": "pure fn(\u0026SecretBuffer, usize) -\u003e Bucket!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret/oram.emptyBlocks",
+    "signature": "pure fn(usize) -\u003e [Block; N]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31816,7 +31946,7 @@
   },
   {
     "key": "secret/oram.encodeBucket",
-    "signature": "pure fn(Bucket, usize) -\u003e Bytes",
+    "signature": "pure fn(\u0026Bucket, usize) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -31997,6 +32127,16 @@
   {
     "key": "secret/oram.selectBytes",
     "signature": "pure fn(u64, Bytes, Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "secret/oram.selectSecret",
+    "signature": "pure fn(u64, \u0026SecretBuffer, \u0026SecretBuffer) -\u003e SecretBuffer",
     "has_body": true,
     "kind": "",
     "vm": "gap",
