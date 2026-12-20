@@ -177,7 +177,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	scope := m.buildScope()
 	for _, path := range m.Order {
 		p := m.Packages[path]
-		if scope != nil && !p.Std && !scope[path] {
+		if scope != nil && !p.Std && !p.Header && !scope[path] {
 			continue
 		}
 		if keep != nil && !p.Std && !keep(path) {

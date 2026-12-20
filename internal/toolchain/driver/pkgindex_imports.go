@@ -26,14 +26,29 @@ func scanImports(src []byte, toks []token.Token) []string {
 			continue
 		}
 		depth := 0
-		for j := i + 1; j < len(toks) && toks[j].Kind != token.EOF && (depth > 0 || toks[j].Kind != token.Newline); j++ {
+		bindingSeen := false
+		for j := i + 1; j < len(toks) && toks[j].Kind != token.EOF && (depth > 0 || (toks[j].Kind != token.Newline && toks[j].Kind != token.Semicolon)); j++ {
 			switch toks[j].Kind {
 			case token.LBrace:
 				depth++
+				if depth == 1 {
+					bindingSeen = true
+				}
+				continue
 			case token.RBrace:
-				depth--
+				if depth > 0 {
+					depth--
+				}
+				continue
 			}
-			if depth > 0 || toks[j].Kind != token.Ident || toks[j].Text(src) != "from" {
+			if depth > 0 {
+				continue
+			}
+			if !bindingSeen {
+				bindingSeen = true
+				continue
+			}
+			if toks[j].Kind != token.Ident || toks[j].Text(src) != "from" {
 				continue
 			}
 			from := int(toks[j].End)

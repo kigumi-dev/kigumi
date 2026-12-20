@@ -107,3 +107,53 @@ func TestModuleStillCompilesSiblings(t *testing.T) {
 		t.Fatalf("a module must report its sibling's top-level statement as E915, got:\n%s", out)
 	}
 }
+
+func TestScriptLoadKeepsParserDiagnosticsOnTree(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		src       string
+		code      string
+		wantError bool
+	}{
+		{
+			name: "warning",
+			src:  "Kigumi { version: \"0.1\" }\npub pub fn helper() -> Void {}\nprint \"ok\"\n",
+			code: "W201",
+		},
+		{
+			name:      "body parse error",
+			src:       "Kigumi { version: \"0.1\" }\nlet x =\n",
+			wantError: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			root := t.TempDir()
+			if err := os.WriteFile(filepath.Join(root, "main.kg"), []byte(tc.src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			m, err := driver.LoadModule(root, driver.LoadOptions{
+				Entry:      "main.kg",
+				ScriptOnly: true,
+				Compiler:   testCompilerAt(root),
+			})
+			if err != nil {
+				t.Fatalf("LoadModule must keep parser diagnostics on the tree, got %v", err)
+			}
+			if m.ScriptFile != "main.kg" {
+				t.Fatalf("ScriptFile = %q, want main.kg", m.ScriptFile)
+			}
+			if got := m.HasParseErrors(); got != tc.wantError {
+				t.Fatalf("HasParseErrors = %v, want %v", got, tc.wantError)
+			}
+			pkg := m.Packages["main"]
+			if pkg == nil || len(pkg.Files) != 1 || len(pkg.Files[0].Diags) == 0 {
+				t.Fatalf("main package lost parser diagnostics: %+v", pkg)
+			}
+			if tc.code != "" && pkg.Files[0].Diags[0].Code != tc.code {
+				t.Fatalf("first parse diagnostic code = %q, want %q", pkg.Files[0].Diags[0].Code, tc.code)
+			}
+		})
+	}
+}

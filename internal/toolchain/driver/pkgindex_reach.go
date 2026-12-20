@@ -16,6 +16,10 @@ func (m *Module) rootPackages() []string {
 	for _, path := range m.index.order {
 		ip := m.index.pkgs[path]
 		switch {
+		case m.Packages[path] != nil && m.Packages[path].Header:
+			// Header packages stay in diagnostic scope even when unimported,
+			// so their sources must stay in the key/settled graph too.
+			roots = append(roots, path)
 		case ip.std || m.allPackages:
 			roots = append(roots, path)
 		case ip.module != "":
@@ -42,6 +46,7 @@ func (m *Module) rootPackages() []string {
 func (m *Module) underRootDirs(path string) bool {
 	rel := m.Rel(path)
 	return slices.ContainsFunc(m.rootDirs, func(dir string) bool {
+		dir = cleanArtifactDir(dir)
 		return dir == "" || rel == dir || strings.HasPrefix(rel, dir+"/")
 	})
 }
@@ -104,17 +109,26 @@ func (m *Module) translateImport(pkgPath, imp string) string {
 
 // TranslateImportPrefixes rewrites imp when it names one of the module
 // prefixes in prefixes, matching whole segments only. An empty map returns
-// imp unchanged.
+// imp unchanged, and when prefixes nest the longest matching prefix wins so
+// map iteration order can never change the translation.
 func TranslateImportPrefixes(prefixes map[string]string, imp string) string {
+	bestFrom, bestTo := "", ""
+	found := false
 	for from, to := range prefixes {
-		if imp == from {
-			return to
+		if imp != from && !strings.HasPrefix(imp, from+"/") {
+			continue
 		}
-		if rest, ok := strings.CutPrefix(imp, from+"/"); ok {
-			return to + "/" + rest
+		if !found || len(from) > len(bestFrom) || len(from) == len(bestFrom) && from < bestFrom {
+			bestFrom, bestTo, found = from, to, true
 		}
 	}
-	return imp
+	if !found {
+		return imp
+	}
+	if imp == bestFrom {
+		return bestTo
+	}
+	return bestTo + imp[len(bestFrom):]
 }
 
 // reach follows imports from the roots over the index, parsing what it reaches when asked; a path nothing indexes yet is found by a later call.
