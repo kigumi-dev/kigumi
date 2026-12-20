@@ -9,20 +9,22 @@ import (
 	"kigumi/internal/cli/clitest"
 )
 
-// An old headerless lock, or one written by a format this build cannot read,
-// must not block `get`: get is exactly what regenerates it.
+// An old headerless lock must not block `get`: get is exactly what regenerates
+// it. A lock from a newer format is refused rather than downgraded.
 func TestGetReplacesUnreadableLock(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		lock string
+		name    string
+		lock    string
+		refused bool
 	}{
 		{
 			name: "headerless old lock",
 			lock: "Lock {\n    name: \"github.com/kigumilang/exp/sgx\"\n    version: \"v0.1.0\"\n    commit: \"sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n    hash: \"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n}\n",
 		},
 		{
-			name: "unknown future format",
-			lock: "ModuleLock {\n    format: \"9\"\n    resolver: \"ordered-v1\"\n    inputs: \"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n}\n",
+			name:    "unknown future format",
+			lock:    "ModuleLock {\n    format: \"9\"\n    resolver: \"ordered-v1\"\n    inputs: \"sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"\n}\n",
+			refused: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -36,6 +38,19 @@ func TestGetReplacesUnreadableLock(t *testing.T) {
 			t.Setenv("XDG_CACHE_HOME", t.TempDir())
 
 			code, out, errOut := clitest.Execute(t, "get", app)
+			if tc.refused {
+				if code == 0 {
+					t.Fatalf("get downgraded a future-format lock: out %q err %q", out, errOut)
+				}
+				lock, err := os.ReadFile(filepath.Join(app, "mod.lock.kg"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if string(lock) != tc.lock {
+					t.Fatalf("future-format lock was changed:\n%s", lock)
+				}
+				return
+			}
 			if code != 0 {
 				t.Fatalf("get over an unreadable lock: exit %d out %q err %q", code, out, errOut)
 			}
