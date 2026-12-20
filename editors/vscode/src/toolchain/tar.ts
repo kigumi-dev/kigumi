@@ -110,8 +110,10 @@ export interface ExtractResult {
 }
 
 export interface ExtractLimits {
-    // Total bytes of file data allowed.
+    // Total decompressed bytes allowed: headers, metadata, file data and trailer.
     maxTotal: number;
+    // Maximum number of headers/entries; defaults to what maxTotal can hold.
+    maxEntries?: number;
     // Entry names (after cleaning) that may appear; others are an error.
     allow?: (name: string, isDir: boolean) => boolean;
 }
@@ -135,9 +137,18 @@ export async function extractTar(
     limits: ExtractLimits = { maxTotal: 512 << 20 },
 ): Promise<ExtractResult> {
     let total = 0;
+    let entries = 0;
     const seen = new Set<string>();
     const rd = new ChunkReader(source);
     const files: string[] = [];
+    const maxEntries =
+        limits.maxEntries ?? Math.max(1, Math.floor(limits.maxTotal / block));
+    const charge = (bytes: number) => {
+        total += bytes;
+        if (total > limits.maxTotal) {
+            throw new Error("archive expands beyond the size limit");
+        }
+    };
     let longName: string | undefined;
     let pax: Record<string, string> = {};
     let globalPax: Record<string, string> = {};
@@ -147,6 +158,7 @@ export async function extractTar(
         if (h.length < block) {
             throw new Error("truncated tar: missing end-of-archive marker");
         }
+        charge(block);
         if (h.every((x) => x === 0)) {
             let drained = 0;
             for (;;) {
@@ -155,10 +167,17 @@ export async function extractTar(
                     return { files };
                 }
                 drained += got.length;
+                charge(got.length);
                 if (drained > maxTrailer) {
                     throw new Error("unexpected data after end of archive");
                 }
             }
+        }
+        entries++;
+        if (entries > maxEntries) {
+            throw new Error(
+                "archive expands beyond the size limit (too many entries)",
+            );
         }
         if (!checksumOk(h)) {
             throw new Error("bad tar header checksum");
@@ -183,6 +202,7 @@ export async function extractTar(
             if (data.length < padded) {
                 throw new Error("truncated tar entry");
             }
+            charge(padded);
             const body = data.subarray(0, size);
             if (type === "L") {
                 longName = cstr(body);
@@ -226,10 +246,7 @@ export async function extractTar(
             await fsp.mkdir(target, { recursive: true });
             continue;
         }
-        total += size;
-        if (total > limits.maxTotal) {
-            throw new Error("archive expands beyond the size limit");
-        }
+        charge(size);
         await fsp.mkdir(path.dirname(target), { recursive: true });
         const fh = await fsp.open(target, "w", mode & 0o777 || 0o644);
         try {
@@ -245,7 +262,9 @@ export async function extractTar(
         } finally {
             await fh.close();
         }
-        await skip(rd, Math.ceil(size / block) * block - size);
+        const pad = Math.ceil(size / block) * block - size;
+        charge(pad);
+        await skip(rd, pad);
         files.push(rel);
     }
 }

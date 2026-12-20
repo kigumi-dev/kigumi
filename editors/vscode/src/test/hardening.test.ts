@@ -234,6 +234,98 @@ test("extraction stops at the expansion cap", async () => {
     }
 });
 
+function paxPath(pathName: string): string {
+    const rec = ` path=${pathName}\n`;
+    let len = rec.length + 2;
+    while (String(len).length + rec.length !== len) {
+        len = String(len).length + rec.length;
+    }
+    return `${len}${rec}`;
+}
+
+test("repeated metadata headers are charged against the expansion cap", async () => {
+    const root = await tmp();
+    try {
+        const metadata = Array.from({ length: 8 }, (_, i) => ({
+            name: `PaxHeaders/${i}`,
+            type: i % 2 === 0 ? "x" : "L",
+            data: i % 2 === 0 ? paxPath(`f${i}`) : `long-name-${i}\0`,
+        }));
+        const tar = makeTar(metadata);
+        await assert.rejects(
+            extractTar(Readable.from([tar]), path.join(root, "pax"), {
+                maxTotal: 2048,
+            }),
+            /size limit/,
+        );
+        await assert.rejects(
+            extractTar(Readable.from([tar]), path.join(root, "pax-entries"), {
+                maxTotal: 1 << 20,
+                maxEntries: 4,
+            }),
+            /too many entries|size limit/,
+        );
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test("zero-size entries and trailers are charged against the expansion cap", async () => {
+    const root = await tmp();
+    try {
+        const tar = makeTar(
+            Array.from({ length: 20 }, (_, i) => ({
+                name: `empty-${i}`,
+            })),
+        );
+        await assert.rejects(
+            extractTar(Readable.from([tar]), path.join(root, "zero"), {
+                maxTotal: 2048,
+            }),
+            /size limit/,
+        );
+        await assert.rejects(
+            extractTar(Readable.from([tar]), path.join(root, "entries"), {
+                maxTotal: 1 << 20,
+                maxEntries: 3,
+            }),
+            /too many entries|size limit/,
+        );
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test("tar metadata still overrides entry names within the limits", async () => {
+    const root = await tmp();
+    try {
+        const tar = makeTar([
+            { name: "PaxHeaders/a", type: "x", data: paxPath("pax/name.txt") },
+            { name: "placeholder", data: "pax" },
+            { name: "LongLink", type: "L", data: "long/name\0" },
+            { name: "placeholder2", data: "long" },
+        ]);
+        const res = await extractTar(
+            Readable.from([tar]),
+            path.join(root, "meta"),
+        );
+        assert.deepEqual(res.files, ["pax/name.txt", "long/name"]);
+        assert.equal(
+            await fs.readFile(
+                path.join(root, "meta", "pax", "name.txt"),
+                "utf8",
+            ),
+            "pax",
+        );
+        assert.equal(
+            await fs.readFile(path.join(root, "meta", "long", "name"), "utf8"),
+            "long",
+        );
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
 // 3. probe
 test("a binary that ignores SIGTERM is killed at the deadline", async () => {
     if (process.platform === "win32") {

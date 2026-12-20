@@ -6,7 +6,7 @@ import { Readable } from "node:stream";
 import { test } from "node:test";
 import { display } from "../toolchain/buildid";
 import { loadIndex, loadManifest, pickLatest } from "../toolchain/index";
-import { Store } from "../toolchain/store";
+import { lockStaleMs, Store } from "../toolchain/store";
 import { extractTar, safeEntryPath } from "../toolchain/tar";
 import { probeVersion } from "../toolchain/version";
 import { h, makeTar, makeTarGz, startServer, testGet } from "./fixtures";
@@ -166,6 +166,107 @@ test("prune keeps pinned builds and removes the least recently used", async () =
         );
     } finally {
         await srv.close();
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test("concurrent installs serialize across a stale lock takeover", async () => {
+    const root = await tmp();
+    const dir = path.join(root, "toolchains");
+    const build = {
+        ...t2,
+        source: { repository: "https://example.invalid/repo.git" },
+    };
+    let active = 0;
+    let maxActive = 0;
+    const store = new Store(dir, platform, async (opts) => {
+        active++;
+        maxActive = Math.max(maxActive, active);
+        await new Promise((r) => setTimeout(r, 40));
+        await fs.writeFile(opts.destination, "built");
+        active--;
+        return { sha256: "ab".repeat(32) };
+    });
+    try {
+        await fs.mkdir(dir, { recursive: true });
+        const lock = path.join(dir, `.lock-${display(t2)}`);
+        await fs.writeFile(lock, "99999999:stale");
+        const old = new Date(Date.now() - lockStaleMs - 1000);
+        await fs.utimes(lock, old, old);
+        const results = await Promise.all(
+            Array.from({ length: 3 }, () =>
+                store.installSource({ build, verify: async () => {} }),
+            ),
+        );
+        assert.ok(results.every((r) => r.id === display(t2)));
+        assert.equal(maxActive, 1);
+        assert.deepEqual(await fs.readdir(dir), [display(t2)]);
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test("a stale lock owner does not remove a new owner's lock", async () => {
+    const root = await tmp();
+    const dir = path.join(root, "toolchains");
+    const build = {
+        ...t2,
+        source: { repository: "https://example.invalid/repo.git" },
+    };
+    let release!: () => void;
+    const gate = new Promise<void>((r) => {
+        release = r;
+    });
+    let started!: () => void;
+    const compiled = new Promise<void>((r) => {
+        started = r;
+    });
+    const store = new Store(dir, platform, async (opts) => {
+        started();
+        await gate;
+        await fs.writeFile(opts.destination, "built");
+        return { sha256: "ab".repeat(32) };
+    });
+    try {
+        const pending = store.installSource({
+            build,
+            verify: async () => {},
+        });
+        await compiled;
+        const lock = path.join(dir, `.lock-${display(t2)}`);
+        const replacement = `${process.pid}:new-owner-token`;
+        await fs.writeFile(lock, replacement);
+        const now = new Date();
+        await fs.utimes(lock, now, now);
+        release();
+        const done = await pending;
+        assert.equal(done.id, display(t2));
+        assert.equal(await fs.readFile(lock, "utf8"), replacement);
+    } finally {
+        await fs.rm(root, { recursive: true, force: true });
+    }
+});
+
+test("a lock read error waits until the deadline instead of spinning", async () => {
+    const root = await tmp();
+    const dir = path.join(root, "toolchains");
+    const id = display(t2);
+    try {
+        await fs.mkdir(path.join(dir, `.lock-${id}`), { recursive: true });
+        const store = new Store(dir, platform);
+        const lock = (
+            store as unknown as {
+                lock(
+                    id: string,
+                    waitMs?: number,
+                    signal?: AbortSignal,
+                ): Promise<() => Promise<void>>;
+            }
+        ).lock.bind(store);
+        const start = Date.now();
+        await assert.rejects(lock(id, 250), /timed out waiting/);
+        assert.ok(Date.now() - start < 3000);
+    } finally {
         await fs.rm(root, { recursive: true, force: true });
     }
 });

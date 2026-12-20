@@ -140,7 +140,9 @@ test(
         const build = createSourceBuilder({ run: fixture.run });
         const result = await build({
             ...fixture.opts,
-            onOutput: (text) => (output += text),
+            onOutput: (text) => {
+                output += text;
+            },
         });
         const binary = await fs.readFile(fixture.opts.destination);
         assert.equal(
@@ -227,6 +229,30 @@ test("source builds reject modified checkout files", async (t) => {
         createSourceBuilder({ run })(fixture.opts),
         /modified or untracked/,
     );
+});
+
+test("source builds report a missing output instead of raw ENOENT", async (t) => {
+    const fixture = await gitFixture(t, program, {
+        formatVersion: 1,
+        tools: ["node"],
+        steps: [{ tool: "node", args: ["-e", ""] }],
+    });
+    if (!fixture) return;
+    const build = createSourceBuilder({
+        run: fixture.run,
+        findOnPath: (name, env) =>
+            name === "node"
+                ? Promise.resolve(process.execPath)
+                : findOnPath(name, env),
+    });
+    await assert.rejects(build(fixture.opts), (err: unknown) => {
+        assert.equal((err as NodeJS.ErrnoException).code, undefined);
+        assert.match(
+            (err as Error).message,
+            /source build did not produce an executable file/,
+        );
+        return true;
+    });
 });
 
 test("source builds require an explicit recipe", async (t) => {

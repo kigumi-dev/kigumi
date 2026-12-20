@@ -2,7 +2,7 @@ import * as assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
-import { test, type TestContext } from "node:test";
+import { type TestContext, test } from "node:test";
 import { installManagedBuild } from "../toolchain/install_managed";
 import { binaryName, currentPlatform } from "../toolchain/platform";
 import type { buildSource } from "../toolchain/source";

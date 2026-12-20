@@ -1,3 +1,4 @@
+import type { Stats } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
@@ -139,7 +140,7 @@ export async function loadBuildRecipe(
     sourceRoot: string,
 ): Promise<BuildRecipe> {
     const file = path.join(sourceRoot, recipeName);
-    let stat;
+    let stat: Stats;
     try {
         stat = await fs.lstat(file);
     } catch (err) {

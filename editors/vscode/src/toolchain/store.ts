@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
+import { prepareArchive } from "./archive_install";
 import {
     type BuildId,
     display,
@@ -9,12 +10,11 @@ import {
     validCommit,
     validCommitTime,
 } from "./buildid";
-import { prepareArchive } from "./archive_install";
-import { type IndexBuild, type Manifest } from "./index";
-import { type Get } from "./net";
+import type { IndexBuild, Manifest } from "./index";
+import type { Get } from "./net";
 import { binaryName, type Platform } from "./platform";
 import { buildSource } from "./source";
-import { publishPackage } from "./store_publish";
+import { publishPackage, recoveryPrefix } from "./store_publish";
 
 export const maxInstalled = 5;
 
@@ -71,10 +71,63 @@ export interface SourceInstallOptions extends PackageOptions {
 
 const stagingPrefix = ".staging-";
 const lockPrefix = ".lock-";
+const lockTmpPrefix = ".locktmp-";
+const lockGuardPrefix = ".lockguard-";
 export const lockStaleMs = 10 * 60 * 1000;
 
 function sleep(ms: number): Promise<void> {
     return new Promise((r) => setTimeout(r, ms));
+}
+
+interface LockContent {
+    pid: number;
+    token: string;
+}
+
+function parseLockContent(text: string): LockContent | undefined {
+    const value = text.trim();
+    if (value === "") return undefined;
+    const separator = value.indexOf(":");
+    const rawPid = separator < 0 ? value : value.slice(0, separator);
+    if (!/^\d+$/.test(rawPid)) return undefined;
+    return {
+        pid: Number(rawPid),
+        token: separator < 0 ? "" : value.slice(separator + 1),
+    };
+}
+
+// Puts a displaced lock back only if the destination is still unclaimed.
+async function restoreLockFile(from: string, to: string): Promise<void> {
+    let data: Buffer;
+    try {
+        data = await fsp.readFile(from);
+    } catch {
+        return;
+    }
+    try {
+        await fsp.writeFile(to, data, { flag: "wx" });
+    } catch {
+        return;
+    }
+    await fsp.rm(from, { force: true }).catch(() => {});
+}
+
+async function lockFileActive(file: string): Promise<boolean> {
+    const st = await fsp.stat(file).catch(() => undefined);
+    if (!st) return false;
+    const fresh = Date.now() - st.mtimeMs <= lockStaleMs;
+    let owner: LockContent | undefined;
+    try {
+        owner = parseLockContent(await fsp.readFile(file, "utf8"));
+    } catch {
+        return fresh;
+    }
+    if (owner === undefined) return fresh;
+    return (
+        fresh &&
+        (owner.pid === process.pid ||
+            (owner.pid !== process.pid && pidAlive(owner.pid)))
+    );
 }
 
 // The only way a build id turns into a path component.
@@ -287,8 +340,111 @@ export class Store {
         }
     }
 
-    // O_EXCL lock file per build holding the owner's pid. A lock whose owner
-    // is gone, or that nobody refreshed for lockStaleMs, is taken over.
+    private async acquireTakeover(
+        id: string,
+        deadline: number,
+        signal?: AbortSignal,
+    ): Promise<() => Promise<void>> {
+        const guard = path.join(this.root, `${lockGuardPrefix}${id}`);
+        const token = randomBytes(8).toString("hex");
+        for (;;) {
+            signal?.throwIfAborted();
+            try {
+                await fsp.writeFile(guard, `${process.pid}:${token}`, {
+                    flag: "wx",
+                });
+                return async () => {
+                    try {
+                        const current = parseLockContent(
+                            await fsp.readFile(guard, "utf8"),
+                        );
+                        if (current?.token === token) {
+                            await fsp.rm(guard, { force: true });
+                        }
+                    } catch {}
+                };
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code !== "EEXIST") {
+                    throw err;
+                }
+            }
+            if (Date.now() > deadline) {
+                throw new Error(
+                    `timed out waiting for another install of ${id}`,
+                );
+            }
+            try {
+                const st = await fsp.stat(guard);
+                const owner = parseLockContent(
+                    await fsp.readFile(guard, "utf8"),
+                );
+                const dead =
+                    owner !== undefined &&
+                    owner.pid !== process.pid &&
+                    !pidAlive(owner.pid);
+                if (dead || Date.now() - st.mtimeMs > lockStaleMs) {
+                    await fsp.rm(guard, { force: true });
+                }
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+                    continue;
+                }
+            }
+            await sleep(25);
+        }
+    }
+
+    private async releaseOwnedLock(
+        id: string,
+        token: string,
+    ): Promise<void> {
+        const file = path.join(this.root, `${lockPrefix}${id}`);
+        let releaseTakeover: (() => Promise<void>) | undefined;
+        try {
+            releaseTakeover = await this.acquireTakeover(
+                id,
+                Date.now() + 5000,
+            );
+        } catch {
+            return;
+        }
+        try {
+            let current: LockContent | undefined;
+            try {
+                current = parseLockContent(await fsp.readFile(file, "utf8"));
+            } catch {
+                return;
+            }
+            if (current?.token !== token) return;
+            const trash = path.join(
+                this.root,
+                `${lockTmpPrefix}${process.pid}-${randomBytes(6).toString("hex")}`,
+            );
+            try {
+                await fsp.rename(file, trash);
+            } catch {
+                return;
+            }
+            let moved: LockContent | undefined;
+            try {
+                moved = parseLockContent(await fsp.readFile(trash, "utf8"));
+            } catch {
+                await restoreLockFile(trash, file);
+                return;
+            }
+            if (moved?.token === token) {
+                await fsp.rm(trash, { force: true }).catch(() => {});
+            } else {
+                await restoreLockFile(trash, file);
+            }
+        } finally {
+            await releaseTakeover?.();
+        }
+    }
+
+    // O_EXCL lock file per build holding the owner's pid and a unique token.
+    // Stale takeover and release serialize under a short exclusive guard so
+    // waiters never steal a fresh owner's lock.
     private async lock(
         id: string,
         waitMs = 120_000,
@@ -296,39 +452,141 @@ export class Store {
     ): Promise<() => Promise<void>> {
         const file = path.join(this.root, `${lockPrefix}${id}`);
         const deadline = Date.now() + waitMs;
+        const token = randomBytes(8).toString("hex");
+        const acquire = async (): Promise<() => Promise<void>> => {
+            await fsp.writeFile(file, `${process.pid}:${token}`, {
+                flag: "wx",
+            });
+            const beat = setInterval(() => {
+                void (async () => {
+                    try {
+                        const current = parseLockContent(
+                            await fsp.readFile(file, "utf8"),
+                        );
+                        if (current?.token !== token) return;
+                        const now = new Date();
+                        await fsp.utimes(file, now, now);
+                    } catch {}
+                })();
+            }, lockStaleMs / 4);
+            return async () => {
+                clearInterval(beat);
+                await this.releaseOwnedLock(id, token);
+            };
+        };
         for (;;) {
             signal?.throwIfAborted();
             try {
-                await fsp.writeFile(file, String(process.pid), { flag: "wx" });
-                const beat = setInterval(() => {
-                    const now = new Date();
-                    fsp.utimes(file, now, now).catch(() => {});
-                }, lockStaleMs / 4);
-                return async () => {
-                    clearInterval(beat);
-                    await fsp.rm(file, { force: true });
-                };
+                return await acquire();
             } catch (err) {
                 if ((err as NodeJS.ErrnoException).code !== "EEXIST") {
                     throw err;
                 }
             }
+            if (Date.now() > deadline) {
+                throw new Error(
+                    `timed out waiting for another install of ${id}`,
+                );
+            }
+            let stale = false;
             try {
                 const st = await fsp.stat(file);
-                const owner = Number.parseInt(
-                    await fsp.readFile(file, "utf8").catch(() => ""),
-                    10,
+                const owner = parseLockContent(
+                    await fsp.readFile(file, "utf8"),
                 );
                 const dead =
-                    Number.isFinite(owner) &&
-                    owner !== process.pid &&
-                    !pidAlive(owner);
-                if (dead || Date.now() - st.mtimeMs > lockStaleMs) {
-                    await fsp.rm(file, { force: true });
+                    owner !== undefined &&
+                    owner.pid !== process.pid &&
+                    !pidAlive(owner.pid);
+                stale = dead || Date.now() - st.mtimeMs > lockStaleMs;
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code === "ENOENT") {
                     continue;
                 }
-            } catch {
-                continue;
+            }
+            if (stale) {
+                let releaseTakeover: (() => Promise<void>) | undefined;
+                let acquired: (() => Promise<void>) | undefined;
+                try {
+                    releaseTakeover = await this.acquireTakeover(
+                        id,
+                        deadline,
+                        signal,
+                    );
+                    let staleNow = false;
+                    let missing = false;
+                    try {
+                        const st = await fsp.stat(file);
+                        const owner = parseLockContent(
+                            await fsp.readFile(file, "utf8"),
+                        );
+                        const dead =
+                            owner !== undefined &&
+                            owner.pid !== process.pid &&
+                            !pidAlive(owner.pid);
+                        staleNow = dead || Date.now() - st.mtimeMs > lockStaleMs;
+                    } catch (err) {
+                        if ((err as NodeJS.ErrnoException).code === "ENOENT") {
+                            missing = true;
+                        }
+                    }
+                    let canAcquire = missing;
+                    if (staleNow) {
+                        const snapshot = path.join(
+                            this.root,
+                            `${lockTmpPrefix}${process.pid}-${randomBytes(6).toString("hex")}`,
+                        );
+                        let renamed = false;
+                        try {
+                            await fsp.rename(file, snapshot);
+                            renamed = true;
+                        } catch (err) {
+                            if (
+                                (err as NodeJS.ErrnoException).code ===
+                                "ENOENT"
+                            ) {
+                                canAcquire = true;
+                            }
+                        }
+                        if (renamed) {
+                            try {
+                                const movedSt = await fsp.stat(snapshot);
+                                const moved = parseLockContent(
+                                    await fsp.readFile(snapshot, "utf8"),
+                                );
+                                const movedDead =
+                                    moved !== undefined &&
+                                    moved.pid !== process.pid &&
+                                    !pidAlive(moved.pid);
+                                const movedStale =
+                                    Date.now() - movedSt.mtimeMs > lockStaleMs;
+                                if (movedDead || movedStale) {
+                                    await fsp.rm(snapshot, { force: true });
+                                    canAcquire = true;
+                                } else {
+                                    await restoreLockFile(snapshot, file);
+                                }
+                            } catch {
+                                await restoreLockFile(snapshot, file);
+                            }
+                        }
+                    }
+                    if (canAcquire) {
+                        try {
+                            acquired = await acquire();
+                        } catch (err) {
+                            if (
+                                (err as NodeJS.ErrnoException).code !==
+                                "EEXIST"
+                            ) {
+                                throw err;
+                            }
+                        }
+                    }
+                } finally {
+                    await releaseTakeover?.();
+                }
+                if (acquired) return acquired;
             }
             if (Date.now() > deadline) {
                 throw new Error(
@@ -393,26 +651,133 @@ export class Store {
         } catch {
             return;
         }
+        const errors: unknown[] = [];
         for (const n of names) {
-            if (n.startsWith(lockPrefix)) {
-                const file = path.join(this.root, n);
-                const st = await fsp.stat(file).catch(() => undefined);
-                if (st && Date.now() - st.mtimeMs > lockStaleMs) {
-                    await fsp.rm(file, { force: true });
+            try {
+                if (n.startsWith(lockGuardPrefix)) {
+                    const file = path.join(this.root, n);
+                    const st = await fsp.stat(file).catch(() => undefined);
+                    if (!st) continue;
+                    let owner: LockContent | undefined;
+                    try {
+                        owner = parseLockContent(
+                            await fsp.readFile(file, "utf8"),
+                        );
+                    } catch {
+                        owner = undefined;
+                    }
+                    const dead =
+                        owner !== undefined &&
+                        owner.pid !== process.pid &&
+                        !pidAlive(owner.pid);
+                    if (dead || Date.now() - st.mtimeMs > lockStaleMs) {
+                        await fsp.rm(file, { force: true });
+                    }
+                    continue;
                 }
-                continue;
+                if (n.startsWith(lockPrefix)) {
+                    const file = path.join(this.root, n);
+                    const st = await fsp.stat(file).catch(() => undefined);
+                    if (st && Date.now() - st.mtimeMs > lockStaleMs) {
+                        await fsp.rm(file, { force: true });
+                    }
+                    continue;
+                }
+                if (n.startsWith(lockTmpPrefix)) {
+                    const pid = Number.parseInt(
+                        n.slice(lockTmpPrefix.length),
+                        10,
+                    );
+                    if (
+                        pid !== process.pid &&
+                        Number.isFinite(pid) &&
+                        pidAlive(pid)
+                    ) {
+                        continue;
+                    }
+                    await fsp.rm(path.join(this.root, n), { force: true });
+                    continue;
+                }
+                if (n.startsWith(recoveryPrefix)) {
+                    const match = /^\.recovery-(.+)-[0-9a-f]{8}$/.exec(n);
+                    const targetName = match?.[1];
+                    if (!targetName || !validBuildDir(targetName)) {
+                        continue;
+                    }
+                    const targetLock = path.join(
+                        this.root,
+                        `${lockPrefix}${targetName}`,
+                    );
+                    if (await lockFileActive(targetLock)) {
+                        continue;
+                    }
+                    const target = this.child(targetName);
+                    const recovery = path.join(this.root, n);
+                    let targetExists = true;
+                    try {
+                        await fsp.lstat(target);
+                    } catch (err) {
+                        if ((err as NodeJS.ErrnoException).code !== "ENOENT") {
+                            throw err;
+                        }
+                        targetExists = false;
+                    }
+                    if (!targetExists) {
+                        try {
+                            await fsp.rename(recovery, target);
+                        } catch (err) {
+                            let nowExists = true;
+                            try {
+                                await fsp.lstat(target);
+                            } catch (check) {
+                                if (
+                                    (check as NodeJS.ErrnoException).code ===
+                                    "ENOENT"
+                                ) {
+                                    nowExists = false;
+                                }
+                            }
+                            if (!nowExists) throw err;
+                            await fsp.rm(recovery, {
+                                recursive: true,
+                                force: true,
+                            });
+                        }
+                    } else {
+                        await fsp.rm(recovery, {
+                            recursive: true,
+                            force: true,
+                        });
+                    }
+                    continue;
+                }
+                if (!n.startsWith(stagingPrefix)) {
+                    continue;
+                }
+                const pid = Number.parseInt(
+                    n.slice(n.lastIndexOf("-") + 1),
+                    10,
+                );
+                if (
+                    pid !== process.pid &&
+                    Number.isFinite(pid) &&
+                    pidAlive(pid)
+                ) {
+                    continue;
+                }
+                await fsp.rm(path.join(this.root, n), {
+                    recursive: true,
+                    force: true,
+                });
+            } catch (err) {
+                errors.push(err);
             }
-            if (!n.startsWith(stagingPrefix)) {
-                continue;
-            }
-            const pid = Number.parseInt(n.slice(n.lastIndexOf("-") + 1), 10);
-            if (pid !== process.pid && Number.isFinite(pid) && pidAlive(pid)) {
-                continue;
-            }
-            await fsp.rm(path.join(this.root, n), {
-                recursive: true,
-                force: true,
-            });
+        }
+        if (errors.length > 0) {
+            throw new Error(
+                `failed to clean toolchain store: ${errors.map(String).join("; ")}`,
+                { cause: errors[0] },
+            );
         }
     }
 }

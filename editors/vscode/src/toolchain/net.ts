@@ -2,6 +2,7 @@ import * as http from "node:http";
 import * as https from "node:https";
 import type { Readable } from "node:stream";
 import * as tls from "node:tls";
+import { CancelledError } from "./errors";
 
 export const headersTimeoutMs = 30_000;
 export const idleTimeoutMs = 30_000;
@@ -183,7 +184,7 @@ function once(
                 reject(err);
             }
         };
-        const onAbort = () => stop(new Error("request cancelled"));
+        const onAbort = () => stop(new CancelledError("request cancelled"));
         // These timers settle the promise themselves: destroying a request
         // that is still waiting on its agent socket emits nothing.
         const headerTimer = setTimeout(

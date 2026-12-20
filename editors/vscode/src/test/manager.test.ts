@@ -4,6 +4,7 @@ import * as path from "node:path";
 import { beforeEach, test } from "node:test";
 import type * as vscode from "vscode";
 import { display } from "../toolchain/buildid";
+import { CancelledError } from "../toolchain/errors";
 import type { IndexBuild } from "../toolchain/index";
 import { ToolchainManager } from "../toolchain/manager";
 import type { InstalledBuild } from "../toolchain/store";
@@ -214,6 +215,44 @@ test("disposing during installation prevents a late restart", async () => {
     };
     await manager.installAndSwitch(next);
     assert.equal(restarts(), 0);
+});
+
+test("source build cancellations are not reported as failures", async () => {
+    for (const err of [
+        new CancelledError("source build cancelled"),
+        Object.assign(new Error("language server start cancelled"), {
+            name: "AbortError",
+        }),
+    ]) {
+        reset();
+        const { manager } = harness();
+        manager.installBuild = async () => {
+            throw err;
+        };
+        await manager.installAndSwitch(next);
+        assert.ok(
+            !messages.some((m) => m.includes("failed")),
+            JSON.stringify(messages),
+        );
+        manager.dispose();
+    }
+});
+
+test("a genuine failure mentioning cancellation text is reported", async () => {
+    const { manager } = harness();
+    manager.installBuild = async () => {
+        throw new Error("compiler failed: request cancelled in generated code");
+    };
+    await manager.installAndSwitch(next);
+    assert.ok(
+        messages.some(
+            (m) =>
+                m.includes("install failed") &&
+                m.includes("request cancelled in generated code"),
+        ),
+        JSON.stringify(messages),
+    );
+    manager.dispose();
 });
 
 test("a failed uninstall keeps the current build and reports only failure", async () => {

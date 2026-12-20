@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as fsp from "node:fs/promises";
 import * as path from "node:path";
-import { type BuildId, validCommit, validCommitTime } from "./buildid";
 import { loadBuildRecipe, resolveBuildStep } from "./build_recipe";
+import { type BuildId, validCommit, validCommitTime } from "./buildid";
+import { CancelledError } from "./errors";
 import { checkUrl } from "./net";
 import { findOnPath } from "./pathenv";
 import { sourceEnvironment } from "./source_environment";
@@ -78,7 +79,8 @@ export function createSourceBuilder(deps: SourceDependencies = {}) {
         checkUrl(opts.repository);
         const deadlineAt = Date.now() + (deps.deadlineMs ?? sourceDeadlineMs);
         const checkActive = () => {
-            if (opts.signal?.aborted) throw new Error("source build cancelled");
+            if (opts.signal?.aborted)
+                throw new CancelledError("source build cancelled");
             if (Date.now() >= deadlineAt)
                 throw new Error("source build timed out");
         };
@@ -202,7 +204,16 @@ export function createSourceBuilder(deps: SourceDependencies = {}) {
             }
             await verifyCheckout(git, opts.build);
             checkActive();
-            if (!(await fsp.stat(output)).isFile()) {
+            let produced: fs.Stats;
+            try {
+                produced = await fsp.stat(output);
+            } catch (err) {
+                if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+                throw new Error(
+                    "source build did not produce an executable file",
+                );
+            }
+            if (!produced.isFile()) {
                 throw new Error(
                     "source build did not produce an executable file",
                 );

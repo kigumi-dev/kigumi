@@ -3,6 +3,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 import { type BuildId, display } from "./buildid";
 import { satisfiesCompat } from "./compat";
+import { isCancelled } from "./errors";
 import {
     type Index,
     type IndexBuild,
@@ -973,7 +974,7 @@ export class ToolchainManager implements vscode.Disposable {
 
     private fail(what: string, err: unknown): void {
         this.output.error(`${what} failed: ${err}`);
-        if (String(err).includes("request cancelled")) {
+        if (isCancelled(err)) {
             return;
         }
         void vscode.window.showErrorMessage(`Kigumi: ${what} failed: ${err}`);

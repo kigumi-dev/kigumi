@@ -4,6 +4,8 @@ import * as path from "node:path";
 
 type Files = Pick<typeof fs, "rename" | "lstat" | "rm">;
 
+export const recoveryPrefix = ".recovery-";
+
 export async function publishPackage(
     pkg: string,
     target: string,
@@ -18,7 +20,7 @@ export async function publishPackage(
     }
     const backup = path.join(
         path.dirname(target),
-        `.recovery-${path.basename(target)}-${randomBytes(4).toString("hex")}`,
+        `${recoveryPrefix}${path.basename(target)}-${randomBytes(4).toString("hex")}`,
     );
     if (exists) await files.rename(target, backup);
     try {
@@ -36,9 +38,22 @@ export async function publishPackage(
         throw err;
     }
     if (exists) {
-        // A cleanup failure must not turn a completed installation into a failed update.
-        await files
-            .rm(backup, { recursive: true, force: true })
-            .catch(() => {});
+        try {
+            await files.rm(backup, { recursive: true, force: true });
+        } catch (err) {
+            let remains = true;
+            try {
+                await files.lstat(backup);
+            } catch (check) {
+                if ((check as NodeJS.ErrnoException).code === "ENOENT") {
+                    remains = false;
+                }
+            }
+            if (remains) {
+                throw new Error(
+                    `installed ${target}, but could not remove the previous package backup ${backup}: ${err}`,
+                );
+            }
+        }
     }
 }

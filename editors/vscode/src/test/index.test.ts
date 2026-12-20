@@ -9,6 +9,7 @@ import {
     pickLatest,
     pickPin,
 } from "../toolchain/index";
+import { CancelledError, isCancelled } from "../toolchain/errors";
 import { h, startServer, testGet } from "./fixtures";
 
 const linux = { os: "linux", arch: "amd64" };
@@ -24,6 +25,23 @@ const b = (commit: string, time: string, extra: object = {}) => ({
     manifestSha256: "0".repeat(64),
     unknownField: 1,
     ...extra,
+});
+
+test("loadIndex preserves cancellation when fetch is aborted", async () => {
+    const cancelled = new CancelledError("request cancelled");
+    await assert.rejects(
+        loadIndex(
+            "https://example.invalid/index.json",
+            undefined,
+            async () => {
+                throw cancelled;
+            },
+        ),
+        (err: unknown) =>
+            err instanceof Error &&
+            err.cause === cancelled &&
+            isCancelled(err),
+    );
 });
 
 test("parseIndex sorts newest first with a hash tie-break and ignores unknown fields", () => {

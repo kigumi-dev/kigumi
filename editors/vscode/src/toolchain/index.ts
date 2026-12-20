@@ -348,7 +348,7 @@ export async function loadIndex(
         if (c) {
             return c;
         }
-        throw new Error(`could not fetch ${url}: ${err}`);
+        throw new Error(`could not fetch ${url}: ${err}`, { cause: err });
     }
     if (res.status === 304 && cache) {
         res.body.destroy();
