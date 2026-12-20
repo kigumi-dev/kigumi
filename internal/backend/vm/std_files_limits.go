@@ -7,21 +7,20 @@ import (
 	"syscall"
 	"unicode/utf8"
 
-	"kigumi/internal/backend/vm/host/shell"
 	"kigumi/internal/compiler/sem"
 )
 
 // defaultReadLimit mirrors std/fs.defaultReadLimit.
 const defaultReadLimit = 268435456
 
-func (m *Machine) readLimited(path string, limit int64) ([]byte, string) {
+func (m *Machine) readLimited(path string, limit int64) ([]byte, error) {
 	f, err := os.Open(m.resolvePath(path))
 	if err != nil {
-		return nil, shell.OSErrText(err)
+		return nil, err
 	}
 	defer f.Close()
 	if info, err := f.Stat(); err == nil && info.IsDir() {
-		return nil, shell.OSErrText(syscall.EISDIR)
+		return nil, syscall.EISDIR
 	}
 	var src io.Reader = f
 	if limit >= 0 && limit < 1<<62 {
@@ -30,34 +29,34 @@ func (m *Machine) readLimited(path string, limit int64) ([]byte, string) {
 	b, err := io.ReadAll(src)
 	switch {
 	case err != nil:
-		return nil, shell.OSErrText(err)
+		return nil, err
 	case limit >= 0 && int64(len(b)) > limit:
-		return nil, fmt.Sprintf("file is larger than the read limit of %d bytes", uint64(limit))
+		return nil, &codedError{code: 27, text: fmt.Sprintf("file is larger than the read limit of %d bytes", uint64(limit))}
 	}
-	return b, ""
+	return b, nil
 }
 
 func (m *Machine) registerFileReads() {
 	h := m.host
 	h["fs.ReadFiles.readBytesUpTo"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		b, bad := m.readLimited(pathText(a[1]), deref(a[2]).i)
-		if bad != "" {
-			return m.cErrorMsg(bad)
+		b, err := m.readLimited(pathText(a[1]), m.deref(a[2]).i)
+		if err != nil {
+			return m.cError(err)
 		}
 		return m.ok(mkBytes(b))
 	}
 	h["fs.ReadFiles.readBytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		b, bad := m.readLimited(pathText(a[1]), defaultReadLimit)
-		if bad != "" {
-			return m.cErrorMsg(bad)
+		b, err := m.readLimited(pathText(a[1]), defaultReadLimit)
+		if err != nil {
+			return m.cError(err)
 		}
 		return m.ok(mkBytes(b))
 	}
 	h["fs.ReadFiles.read"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		b, bad := m.readLimited(pathText(a[1]), defaultReadLimit)
+		b, err := m.readLimited(pathText(a[1]), defaultReadLimit)
 		switch {
-		case bad != "":
-			return m.cErrorMsg(bad)
+		case err != nil:
+			return m.cError(err)
 		case !utf8.Valid(b):
 			return m.errMsg("invalid UTF-8")
 		}
@@ -65,19 +64,19 @@ func (m *Machine) registerFileReads() {
 	}
 	h["fs.File.readAt"] = readFileAt
 	h["fs.Files.createWithMode"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		fh, err := os.OpenFile(m.resolvePath(pathText(a[1])), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, unixMode(deref(a[2]).i))
+		fh, err := os.OpenFile(m.resolvePath(pathText(a[1])), os.O_WRONLY|os.O_CREATE|os.O_TRUNC, unixMode(m.deref(a[2]).i))
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.fileRecord(fn, writableFile(fh))
 	}
 	h["fs.Files.remove"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		path := m.resolvePath(pathText(a[1]))
 		if info, err := os.Lstat(path); err == nil && info.IsDir() {
-			return m.cErrorMsg(shell.OSErrText(syscall.EISDIR))
+			return m.cError(syscall.EISDIR)
 		}
 		if err := os.Remove(path); err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
@@ -91,29 +90,29 @@ func (m *Machine) registerFileReads() {
 		return seekFile(m, a, io.SeekEnd)
 	}
 	h["fs.Files.chmod"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if err := os.Chmod(m.resolvePath(pathText(a[1])), unixMode(deref(a[2]).i)); err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+		if err := os.Chmod(m.resolvePath(pathText(a[1])), unixMode(m.deref(a[2]).i)); err != nil {
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
 	h["fs.ReadFiles.isDir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.ok(mkBool(info.IsDir()))
 	}
 	h["fs.ReadFiles.isFile"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.ok(mkBool(info.Mode().IsRegular()))
 	}
 	h["fs.ReadFiles.stat"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		kind, size := "Other", int64(0)
 		switch {
@@ -133,30 +132,30 @@ func (m *Machine) registerFileReads() {
 	}
 	h["fs.Files.rename"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Rename(m.resolvePath(pathText(a[1])), m.resolvePath(pathText(a[2]))); err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
 	h["fs.ReadFiles.size"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		f, err := os.Open(m.resolvePath(pathText(a[1])))
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		defer f.Close()
 		info, err := f.Stat()
 		if err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		if info.IsDir() {
 			// Native's size is fopen + fseek(SEEK_END), which reports EINVAL
 			// for a directory; match it instead of EISDIR.
-			return m.cErrorMsg(shell.OSErrText(syscall.EINVAL))
+			return m.cError(syscall.EINVAL)
 		}
 		return m.ok(mkInt(info.Size(), m.numKind(sem.TyI64)))
 	}
 	h["fs.Files.removeDir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := syscall.Rmdir(m.resolvePath(pathText(a[1]))); err != nil {
-			return m.cErrorMsg(shell.OSErrText(err))
+			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
@@ -171,9 +170,9 @@ func seekFile(m *Machine, a []*obj, whence int) *obj {
 	if err := fh.flush(); err != nil {
 		return m.cError(err)
 	}
-	at, err := fh.f.Seek(deref(a[1]).i, whence)
+	at, err := fh.f.Seek(m.deref(a[1]).i, whence)
 	if err != nil {
-		return m.cErrorMsg(shell.OSErrText(err))
+		return m.cError(err)
 	}
 	return m.ok(mkInt(at, m.numKind(sem.TyI64)))
 }
@@ -193,11 +192,11 @@ func readFileAt(m *Machine, fn sem.EntityID, a []*obj) *obj {
 	if fh == nil {
 		return m.cErrorMsg("file is closed")
 	}
-	dst := deref(a[2]).str()
+	dst := m.deref(a[2]).str()
 	if len(dst) == 0 {
 		return m.ok(mkInt(0, m.numKind(sem.TyUsize)))
 	}
-	off := deref(a[1]).i
+	off := m.deref(a[1]).i
 	if off < 0 {
 		return m.cError(syscall.EINVAL)
 	}

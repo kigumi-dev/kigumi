@@ -26,17 +26,17 @@ func unpackSlot(v int64) (generation, index int64) { return v >> 32, v & 0xFFFFF
 // stale or forged RawHandle must match.
 func (m *Machine) registerFFIHandle() {
 	h := m.host
-	tableIdx := func(v *obj) int64 { return deref(deref(v).fields[0]).i }
+	tableIdx := func(v *obj) int64 { return m.deref(m.deref(v).fields[0]).i }
 	table := func(m *Machine, v *obj) *handleTableState { return m.handleTable(tableIdx(v)) }
 	// Only an unsafe reclaim of a forged/stale RawHandle can fail this
 	// check; a live FfiHandle otherwise always names a live slot.
 	handleLoc := func(m *Machine, self, v *obj) (*handleTableState, int64) {
-		r := deref(v)
-		if deref(r.fields[0]).i != tableIdx(self) {
+		r := m.deref(v)
+		if m.deref(r.fields[0]).i != tableIdx(self) {
 			m.abort("handle belongs to a different HandleTable")
 		}
-		t := m.handleTable(deref(r.fields[0]).i)
-		gen, slot := unpackSlot(deref(r.fields[1]).i)
+		t := m.handleTable(m.deref(r.fields[0]).i)
+		gen, slot := unpackSlot(m.deref(r.fields[1]).i)
 		if slot < 0 || int(slot) >= len(t.slots) || !t.slots[slot].occupied || t.slots[slot].generation != gen {
 			m.abort("this handle does not address a live slot of this table")
 		}
@@ -44,7 +44,7 @@ func (m *Machine) registerFFIHandle() {
 	}
 	// remove/drop zero this (0 is never a real 1-based table) so the
 	// scope-exit FfiHandle.drop a primitive call still lends h to is a no-op (see Pin.release).
-	clearHandle := func(v *obj) { rewriteInt(deref(v), 0, 0) }
+	clearHandle := func(v *obj) { rewriteInt(m.deref(v), 0, 0) }
 	free := func(t *handleTableState, slot int64) *obj {
 		v := t.slots[slot].value
 		t.slots[slot] = handleSlot{generation: t.slots[slot].generation + 1}
@@ -56,7 +56,7 @@ func (m *Machine) registerFFIHandle() {
 		return mkRecord(m.lookup("std/ffi", "HandleTable"), []*obj{mkInt(m.addHandleTable(), m.numKind(sem.TyI64))})
 	}
 	h["ffi.HandleTable.insert"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		ti, t, v := tableIdx(a[0]), table(m, a[0]), retain(deref(a[1]))
+		ti, t, v := tableIdx(a[0]), table(m, a[0]), retain(m.deref(a[1]))
 		var slot int64
 		if n := len(t.free); n > 0 {
 			slot = int64(t.free[n-1])
@@ -82,8 +82,8 @@ func (m *Machine) registerFFIHandle() {
 		return v
 	}
 	h["ffi.HandleTable.reclaim"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		ti, raw := tableIdx(a[0]), deref(a[1])
-		rawTable, rawSlot := deref(raw.fields[0]).i, deref(raw.fields[1]).i
+		ti, raw := tableIdx(a[0]), m.deref(a[1])
+		rawTable, rawSlot := m.deref(raw.fields[0]).i, m.deref(raw.fields[1]).i
 		if rawTable != ti {
 			return m.handleFault("WrongTable")
 		}
@@ -121,11 +121,11 @@ func (m *Machine) registerFFIHandle() {
 		return unitObj
 	}
 	h["ffi.FfiHandle.raw"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		r := deref(a[0])
-		return mkRecord(m.lookup("std/ffi", "RawHandle"), []*obj{mkInt(deref(r.fields[0]).i, m.numKind(sem.TyI64)), mkInt(deref(r.fields[1]).i, m.numKind(sem.TyI64))})
+		r := m.deref(a[0])
+		return mkRecord(m.lookup("std/ffi", "RawHandle"), []*obj{mkInt(m.deref(r.fields[0]).i, m.numKind(sem.TyI64)), mkInt(m.deref(r.fields[1]).i, m.numKind(sem.TyI64))})
 	}
 	h["ffi.FfiHandle.drop"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if deref(a[0]).fields[0].i == 0 {
+		if m.deref(a[0]).fields[0].i == 0 {
 			return unitObj
 		}
 		t, slot := handleLoc(m, a[0], a[0])

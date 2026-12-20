@@ -9,31 +9,31 @@ import (
 // calls the VM cannot make; these are their Go counterparts, built on hostnet's raw-fd sockets.
 func (m *Machine) registerNet() {
 	h := m.host
-	fdOf := func(v *obj) int { return int(deref(deref(v).fields[0]).i) }
+	fdOf := func(v *obj) int { return int(m.deref(m.deref(v).fields[0]).i) }
 	connRecord := func(fn sem.EntityID, fd int) *obj {
 		ent := m.r.Types.Node(m.resultPayload(fn)).Ent
 		return mkRecord(ent, []*obj{mkInt(int64(fd), m.numKind(sem.TyI32))})
 	}
-	dialOrListen := func(dial func(string, int64) (int, error)) hostFn {
+	dialOrListen := func(dial bool, dialFn func(string, int64) (int, error)) hostFn {
 		return func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-			host := string(deref(a[1]).str())
-			port := deref(a[2]).i
+			host := string(m.deref(a[1]).str())
+			port := m.deref(a[2]).i
 			if port < 0 || port > 65535 {
 				return m.errMsg("port must be between 0 and 65535")
 			}
-			fd, err := dial(host, port)
+			fd, err := dialFn(host, port)
 			if err != nil {
-				return m.errMsg(err.Error())
+				return netFailure(m, err, dial)
 			}
 			return m.ok(connRecord(fn, fd))
 		}
 	}
-	h["net.Net.connect"] = dialOrListen(hostnet.Dial)
-	h["net.Net.listen"] = dialOrListen(hostnet.Listen)
+	h["net.Net.connect"] = dialOrListen(true, hostnet.Dial)
+	h["net.Net.listen"] = dialOrListen(false, hostnet.Listen)
 	h["net.Listener.accept"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		fd, err := hostnet.Accept(fdOf(a[0]))
 		if err != nil {
-			return m.errMsg(err.Error())
+			return netFailure(m, err, false)
 		}
 		return m.ok(connRecord(fn, fd))
 	}
@@ -41,25 +41,25 @@ func (m *Machine) registerNet() {
 		return mkInt(int64(hostnet.Port(fdOf(a[0]))), m.numKind(sem.TyI64))
 	}
 	h["net.Conn.read"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		max := deref(a[2]).i
+		max := m.deref(a[2]).i
 		if max < 0 || uint64(max) >= maxVMAlloc {
 			return m.errMsg("out of memory")
 		}
 		buf := make([]byte, max)
 		got, err := hostnet.Read(fdOf(a[0]), buf)
 		if err != nil {
-			return m.errMsg(err.Error())
+			return netFailure(m, err, false)
 		}
-		arr := deref(a[1])
+		arr := m.deref(a[1])
 		for _, b := range buf[:got] {
 			arr.fields = append(arr.fields, mkInt(int64(b), 8))
 		}
 		return m.ok(mkInt(int64(got), m.numKind(sem.TyUsize)))
 	}
 	h["net.Conn.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		sent, err := hostnet.Write(fdOf(a[0]), deref(a[1]).str())
+		sent, err := hostnet.Write(fdOf(a[0]), m.deref(a[1]).str())
 		if err != nil {
-			return m.errMsg(err.Error())
+			return netFailure(m, err, false)
 		}
 		return m.ok(mkInt(int64(sent), m.numKind(sem.TyUsize)))
 	}

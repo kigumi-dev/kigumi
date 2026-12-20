@@ -17,9 +17,9 @@ func (m *Machine) tryText(key string, a []*obj, a0, a1, a2 *obj) *obj {
 	}
 	switch key {
 	case "text.StringBuilder.tryFreeze":
-		raw := make([]byte, 0, len(deref(a0.fields[0]).fields))
-		for _, x := range deref(a0.fields[0]).fields {
-			raw = append(raw, byte(deref(x).i))
+		raw := make([]byte, 0, len(m.deref(a0.fields[0]).fields))
+		for _, x := range m.deref(a0.fields[0]).fields {
+			raw = append(raw, byte(m.deref(x).i))
 		}
 		if !utf8.Valid(raw) {
 			return m.errMsg("invalid UTF-8")

@@ -4,6 +4,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"unsafe"
+
+	"kigumi/internal/compiler/mir"
 )
 
 type fixedObj struct {
@@ -13,6 +15,9 @@ type fixedObj struct {
 	nk     int
 	packed atomic.Bool
 	view   atomic.Bool
+	// owner is the machine whose memory budget must be charged when a packed
+	// array expands into per-element objects; nil when no machine made it.
+	owner *Machine
 }
 
 var packMin = 64
@@ -57,14 +62,6 @@ func (r *fixedObj) at(i int64) *obj {
 	return mkBool(w != 0)
 }
 
-func (r *fixedObj) borrowed(i int64) *obj {
-	v := r.at(i)
-	if atomic.LoadInt32(&v.rc) > 0 {
-		setImmortal(v)
-	}
-	return v
-}
-
 func (r *fixedObj) fits(v *obj) bool {
 	if v == nil || v.k != r.elem {
 		return false
@@ -89,7 +86,7 @@ func (r *fixedObj) store(i int64, v *obj) bool {
 }
 
 // raw is kept so a reader that already saw the packed form can finish.
-func (v *obj) expand() {
+func (v *obj) expand(site mir.Site) {
 	r := v.fixed()
 	if !r.packed.Load() {
 		return
@@ -105,4 +102,9 @@ func (v *obj) expand() {
 	}
 	v.fields = items
 	r.packed.Store(false)
+	owner := r.owner
+	r.owner = nil
+	if owner != nil {
+		owner.chargeMemoryDetached(v, site)
+	}
 }

@@ -6,7 +6,7 @@ import "kigumi/internal/compiler/sem"
 func (m *Machine) registerMem() {
 	h := m.host
 	handle := func(m *Machine, what string, p *obj) int64 {
-		hd, ok := deref(p).opaqueData().(int64)
+		hd, ok := m.deref(p).opaqueData().(int64)
 		if !ok {
 			m.abort("this pointer does not address a CValue, so the VM cannot " + what + " through it; run the program with `kigumi build`")
 		}
@@ -20,7 +20,7 @@ func (m *Machine) registerMem() {
 		return m.copy(v)
 	}
 	h["mem.volatileWrite"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.replaceCValue(handle(m, "write", a[0]), m.copy(deref(a[1])))
+		m.replaceCValue(handle(m, "write", a[0]), m.copy(m.deref(a[1])))
 		return unitObj
 	}
 	for _, key := range []string{"volatileReadAt", "volatileWriteAt", "atomicLoad", "atomicStore", "atomicExchange", "atomicCompareExchange", "atomicAdd", "atomicSub", "atomicAnd", "atomicOr", "atomicXor"} {

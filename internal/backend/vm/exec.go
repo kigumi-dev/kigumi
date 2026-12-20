@@ -80,11 +80,11 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = m.field(loc[in.Args[0]], in.Index)
 		return
 	case midir.OpIsVariant:
-		v := deref(loc[in.Args[0]])
+		v := m.deref(loc[in.Args[0]])
 		loc[in.Dst] = m.tagTest(loc[in.Args[0]], v.k == kVariant && v.ent == in.Ent)
 		return
 	case midir.OpPayload:
-		loc[in.Dst] = m.deriveTaint(retain(deref(loc[in.Args[0]]).fields[in.Index]), m.chainLabel(loc[in.Args[0]]))
+		loc[in.Dst] = m.deriveTaint(retain(m.deref(loc[in.Args[0]]).fields[in.Index]), m.chainLabel(loc[in.Args[0]]))
 		return
 	case midir.OpIndex:
 		m.inflateView(f, in, loc[in.Args[0]])

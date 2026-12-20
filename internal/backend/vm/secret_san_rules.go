@@ -3,7 +3,7 @@ package vm
 // selectShadow labels (mask ? a : b) by bit: a bit where a and b agree does not depend on the mask.
 func (m *Machine) selectShadow(mask, a, b *obj) shadow {
 	tm, ta, tb := m.taintOf(mask), m.taintOf(a), m.taintOf(b)
-	av, bv := widen(deref(a)), widen(deref(b))
+	av, bv := widen(m.deref(a)), widen(m.deref(b))
 	eq := wide{lo: ^(av.lo ^ bv.lo), hi: ^(av.hi ^ bv.hi)}
 	t := shadow{
 		lo: (ta.lo|tb.lo)&eq.lo | (tm.lo|ta.lo|tb.lo)&^eq.lo,
@@ -22,7 +22,7 @@ func (m *Machine) binopShadow(c bop, op string, a, b *obj) shadow {
 	if !ta.tainted() && !tb.tainted() {
 		return shadow{}
 	}
-	s := m.bitsOfBinop(c, ta, tb, deref(a), deref(b))
+	s := m.bitsOfBinop(c, ta, tb, m.deref(a), m.deref(b))
 	s.coarse = s.coarse || ta.coarse || tb.coarse
 	return s
 }
@@ -102,7 +102,7 @@ func (m *Machine) unopShadow(op string, a *obj) shadow {
 	if !ta.tainted() {
 		return shadow{}
 	}
-	da := deref(a)
+	da := m.deref(a)
 	switch {
 	case op[0] == '!' || da.k != kInt:
 		return secretCoarse
@@ -121,7 +121,7 @@ func (m *Machine) castShadow(a *obj, nk int) shadow {
 	if nk&512 != 0 {
 		return secretCoarse
 	}
-	da := deref(a)
+	da := m.deref(a)
 	if da.k != kInt {
 		return secretCoarse
 	}

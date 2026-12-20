@@ -96,7 +96,7 @@ func (m *Machine) closure(in *midir.Inst, ic *instCode, caps []*obj) *obj {
 
 // callValue is rt_callv: the caller hands its arguments over.
 func (m *Machine) callValue(fv *obj, args []*obj) *obj {
-	fv = deref(fv)
+	fv = m.deref(fv)
 	if fv.k == kOpaque && fv.opaqueOp() == "Ptr" {
 		panic(&Unsupported{What: "calling a C function pointer"})
 	}

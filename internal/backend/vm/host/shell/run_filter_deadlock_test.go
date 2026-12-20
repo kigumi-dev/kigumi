@@ -87,6 +87,77 @@ func TestRunHereFilterDownstreamExitsEarly(t *testing.T) {
 	}
 }
 
+// TestRunExternalProducerFilterEarlyExit pins that an external stage followed
+// by a streaming filter marks the pipe it hands over as owned: when head exits,
+// the filter must close the producer's pipe so the producer unblocks.
+func TestRunExternalProducerFilterEarlyExit(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses POSIX sh and head")
+	}
+	plan := &Plan{Stages: []Stage{
+		{Argv: []string{"sh", "-c", "exec yes x"}},
+		{Filter: GrepFilter("x")},
+		{Argv: []string{"head", "-c", "1"}},
+	}}
+	type result struct {
+		out      []byte
+		statuses []int
+		err      error
+	}
+	done := make(chan result, 1)
+	go func() {
+		out, _, statuses, err := Run(plan, t.TempDir())
+		done <- result{out, statuses, err}
+	}()
+	select {
+	case r := <-done:
+		if r.err != nil {
+			t.Fatalf("pipeline: %v", r.err)
+		}
+		if len(r.statuses) != 3 {
+			t.Fatalf("statuses = %v, want one per stage", r.statuses)
+		}
+		if !bytes.Equal(r.out, []byte("x")) {
+			t.Fatalf("stdout = %q, want x", r.out)
+		}
+	case <-time.After(20 * time.Second):
+		t.Fatal("external producer stayed blocked after the filter exited early")
+	}
+}
+
+// TestRunHereStartupFailureWithBlockedFilterStdin pins that aborting a plan
+// whose earlier filter is blocked reading caller stdin returns the startup
+// error instead of waiting forever for the never-launched filter.
+func TestRunHereStartupFailureWithBlockedFilterStdin(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a POSIX pipe")
+	}
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	defer w.Close()
+	plan := &Plan{Stages: []Stage{
+		{Filter: CatFilter()},
+		{Argv: []string{"/nonexistent-kigumi-run-here"}},
+	}}
+	var out, errOut bytes.Buffer
+	done := make(chan error, 1)
+	go func() {
+		_, err := RunHere(plan, t.TempDir(), r, &out, &errOut)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("a missing program must fail")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("abort hung waiting for a filter blocked on caller stdin")
+	}
+}
+
 // TestRunTeeDevFullReportsWriteError pins ARG3-8 for the VM: tee to a full
 // device must fail the run instead of reporting success.
 func TestRunTeeDevFullReportsWriteError(t *testing.T) {

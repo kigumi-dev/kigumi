@@ -11,7 +11,7 @@ func (m *Machine) callValueAs(fv *obj, args []*obj, lent, given uint32) *obj {
 	if lent == 0 && given == 0 {
 		return m.callValue(fv, args)
 	}
-	borrows, known := m.calleeLent(deref(fv))
+	borrows, known := m.calleeLent(m.deref(fv))
 	for i := 0; known && i < len(args) && i < 31; i++ {
 		if lent>>i&1 == 1 && !borrows(i) {
 			retain(args[i])
@@ -46,7 +46,7 @@ func (m *Machine) calleeLent(fv *obj) (borrows func(int) bool, known bool) {
 	case fv.k != kClosure:
 		return nil, false
 	case fv.creq() != nil:
-		if !fv.creq().witness || !deref(fv.cenv().fields[0]).async {
+		if !fv.creq().witness || !m.deref(fv.cenv().fields[0]).async {
 			return nil, false
 		}
 		return func(int) bool { return false }, true

@@ -7,7 +7,7 @@ import (
 // Mirrors rt_call_slot: the receiver is lent unless the method moves it.
 func (m *Machine) callMethod(recv *obj, name string, args []*obj, kind sem.RecvKind) *obj {
 	var box *obj
-	target, t := deref(recv), sem.TypeID(0)
+	target, t := m.deref(recv), sem.TypeID(0)
 	if target.k == kBox {
 		t, box, target = target.dynType(), target, target.inner
 	}
@@ -34,7 +34,7 @@ func (m *Machine) callMethod(recv *obj, name string, args []*obj, kind sem.RecvK
 	}
 	r := m.dispatchAt(fn, t, append([]*obj{self}, args...))
 	if lentCell {
-		box.inner = deref(box.fields[0])
+		box.inner = m.deref(box.fields[0])
 	}
 	if kind == sem.RecvMove && box != nil {
 		box.inner = nil

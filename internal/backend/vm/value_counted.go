@@ -16,7 +16,7 @@ func (m *Machine) countedPayloads(t sem.TypeID, v *obj) []sem.TypeID {
 
 // crossCopy copies the shell of a counted value and retains its references, the way native's frame copy shares them.
 func (m *Machine) crossCopy(t sem.TypeID, v *obj) *obj {
-	d := deref(v)
+	d := m.deref(v)
 	if elem, ok := m.countedArray(t, d); ok {
 		return m.crossCopyArray(elem, d)
 	}
@@ -44,7 +44,7 @@ func (m *Machine) crossCopy(t sem.TypeID, v *obj) *obj {
 
 // crossTicks counts native's allocations boxing v: a counted value's references go into the box as they are.
 func (m *Machine) crossTicks(t sem.TypeID, v *obj) int {
-	d := deref(v)
+	d := m.deref(v)
 	if elem, ok := m.countedArray(t, d); ok {
 		n := 1
 		for _, e := range d.fields {
@@ -99,7 +99,7 @@ func (m *Machine) crossCopyArray(elem sem.TypeID, d *obj) *obj {
 
 // copyInline copies a value in an inline slot: no shell of its own, each reference copied as rt_copy does.
 func (m *Machine) copyInline(t sem.TypeID, v *obj) (*obj, bool) {
-	d := deref(v)
+	d := m.deref(v)
 	if d == nil || !m.r.CountedAgg(t) {
 		if m.r.DirectAgg(t) {
 			return m.copy(v), true
@@ -122,6 +122,7 @@ func (m *Machine) copyInline(t sem.TypeID, v *obj) (*obj, bool) {
 		return copier{m, false}.value(v)
 	}
 	if len(slots) != len(out.fields) {
+		m.discardShell(out)
 		return copier{m, false}.value(v)
 	}
 	for i, st := range slots {
@@ -130,10 +131,28 @@ func (m *Machine) copyInline(t sem.TypeID, v *obj) (*obj, bool) {
 			for _, f := range out.fields[:i] {
 				m.release(f)
 			}
+			m.discardShell(out)
 			return nil, false
 		}
 		out.fields[i] = c
 	}
 	m.chargeMemory(out)
 	return m.inheritLabel(d, out), true
+}
+
+// discardShell frees an aggregate shell whose untouched fields are still
+// shallow aliases (so a normal release would double-release them). Any copied
+// fields must have been released by the caller first.
+func (m *Machine) discardShell(v *obj) {
+	if m.opts.SecretSan {
+		m.clearLabel(v)
+	}
+	m.unchargeMemory(v)
+	v.fields = nil
+	dropExtension(v)
+	tracked := v.live
+	*v = obj{k: kFree}
+	if liveTrack.Load() {
+		liveDropped(tracked)
+	}
 }

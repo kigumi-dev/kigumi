@@ -82,7 +82,7 @@ func (m *Machine) isStdMap(v *obj) bool {
 
 // displayMap is `Map { k: v, ... }` in insertion order; the hash index is not part of what a map is.
 func (m *Machine) displayMap(sb *strings.Builder, v *obj) {
-	keys, vals := deref(v.fields[0]), deref(v.fields[1])
+	keys, vals := m.deref(v.fields[0]), m.deref(v.fields[1])
 	sb.WriteString("Map {")
 	for i := range keys.fields {
 		if i > 0 {

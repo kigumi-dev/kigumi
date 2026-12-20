@@ -100,11 +100,16 @@ func Accept(fd int) (int, error) {
 	if err != nil {
 		return -1, err
 	}
-	nfd, err := acceptFD(h)
-	if err != nil {
+	for {
+		nfd, err := acceptFD(h)
+		switch {
+		case err == nil:
+			return resultFD(nfd)
+		case interrupted(err):
+			continue
+		}
 		return -1, err
 	}
-	return resultFD(nfd)
 }
 
 // Port is the local port a bound fd holds, or 0 when it cannot be read.
@@ -129,7 +134,12 @@ func Read(fd int, buf []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	return readFD(h, buf)
+	for {
+		n, err := readFD(h, buf)
+		if err == nil || !interrupted(err) {
+			return n, err
+		}
+	}
 }
 
 // Write may send fewer bytes than given, like the POSIX call it wraps.
@@ -138,7 +148,12 @@ func Write(fd int, data []byte) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	return writeFD(h, data)
+	for {
+		n, err := writeFD(h, data)
+		if err == nil || !interrupted(err) {
+			return n, err
+		}
+	}
 }
 
 // Close closes fd; the caller reports the error or ignores it, matching

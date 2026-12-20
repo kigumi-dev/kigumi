@@ -103,7 +103,7 @@ func (m *Machine) checkBinopSinks(c bop, a, b *obj) {
 		m.secretSink("an overflow check", b)
 	case bopShl, bopShr:
 		m.secretSink("a shift count", b)
-		if nk := deref(a).nkind(); c == bopShl && (is128(nk) || isSigned(nk) || bitsOf(nk) < 64) {
+		if nk := m.deref(a).nkind(); c == bopShl && (is128(nk) || isSigned(nk) || bitsOf(nk) < 64) {
 			m.secretSink("an overflow check", a)
 		}
 	}

@@ -67,9 +67,9 @@ func (m *Machine) wakeAll(list *[]*chanWait) {
 
 func (m *Machine) chanWaitFuture(h, v *obj, recv bool) *obj {
 	m.allocHeader()
-	w := &chanWait{ch: chanOf(deref(h)), recv: recv}
+	w := &chanWait{ch: chanOf(m.deref(h)), recv: recv}
 	if v != nil {
-		w.value = retain(deref(v))
+		w.value = retain(m.deref(v))
 	}
 	return mkOpaque("Future", &future{chanWait: w})
 }

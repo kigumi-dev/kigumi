@@ -59,7 +59,7 @@ func (m *Machine) stdinAll() ([]byte, error) {
 // stdinLine reads one line including its '\n', one byte at a time so it never
 // consumes bytes a later spawned child reads from the same descriptor. Native
 // readLine reads one byte per call for the same reason.
-func (m *Machine) stdinLine() (string, error) {
+func (m *Machine) stdinLine() (string, bool, error) {
 	m.sh.in.Lock()
 	defer m.sh.in.Unlock()
 	r := m.stdinSource()
@@ -70,11 +70,11 @@ func (m *Machine) stdinLine() (string, error) {
 		if n > 0 {
 			line = append(line, b[0])
 			if b[0] == '\n' {
-				return string(line), nil
+				return string(line), true, nil
 			}
 		}
 		if err != nil {
-			return string(line), err
+			return string(line), false, err
 		}
 	}
 }

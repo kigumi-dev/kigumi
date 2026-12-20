@@ -55,6 +55,9 @@ type stageRun struct {
 	stderr *bytes.Buffer
 	done   chan error // filter stages only
 	out    io.Closer  // this stage's output pipe reader
+	// start launches a filter goroutine; filters start only after every external stage, so a
+	// later startup failure never leaves a stage-0 filter blocked reading caller stdin on abort.
+	start func()
 }
 
 // Run starts every stage concurrently, chained through pipes, and
@@ -85,27 +88,32 @@ func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, stat
 			fin := input
 			done := make(chan error, 1)
 			f := st.Filter
-			go func() {
-				err := f(fin, pw)
-				pw.CloseWithError(err)
-				// The filter has stopped reading its upstream; release the
-				// descriptor so a producer blocked on a full pipe wakes up
-				// instead of deadlocking the whole pipeline.
-				if owned {
-					closeReader(fin)
-				}
-				done <- err
-			}()
-			runs = append(runs, &stageRun{done: done, out: pr})
+			start := func() {
+				go func() {
+					err := f(fin, pw)
+					pw.CloseWithError(err)
+					// The filter has stopped reading its upstream; close it so a producer blocked on a
+					// full pipe wakes up instead of deadlocking the whole pipeline.
+					if owned {
+						closeReader(fin)
+					}
+					done <- err
+				}()
+			}
+			runs = append(runs, &stageRun{done: done, out: pr, start: start})
 			input = pr
 			ownedInput = true
 			continue
 		}
-		if len(st.Argv) == 0 {
+		if len(st.Argv) == 0 && len(st.Redirs) == 0 {
 			continue
 		}
-		cmd := execCommand(st.Argv, pathSet)
-		cmd.Dir = cwd
+		redirectOnly := len(st.Argv) == 0
+		var cmd *exec.Cmd
+		if !redirectOnly {
+			cmd = execCommand(st.Argv, pathSet)
+			cmd.Dir = cwd
+		}
 		var stderrBuf bytes.Buffer
 		pr, pw, perr := os.Pipe()
 		if perr != nil {
@@ -121,14 +129,27 @@ func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, stat
 		}
 		// A redirect can take stdin away from the pipeline. Nothing will read
 		// this stage's input then, so close it now or the upstream stage
-		// blocks forever on a pipe with no reader.
-		if ownedInput && any(input) != fds[0] {
+		// blocks forever on a pipe with no reader. A redirect-only stage
+		// never reads input either, so it releases owned input the same way.
+		if ownedInput && (redirectOnly || any(input) != fds[0]) {
 			closeReader(input)
 			ownedInput = false
 			if upstream != nil {
 				upstream.Close()
 				upstream = nil
 			}
+		}
+		if redirectOnly {
+			// The stage only applies its redirects and exits 0, like native's
+			// empty-argv child: nothing is written to its pipeline output.
+			pw.Close()
+			closeAll(opened)
+			done := make(chan error)
+			close(done)
+			runs = append(runs, &stageRun{done: done, out: pr})
+			input, upstream = pr, pr
+			ownedInput = true
+			continue
 		}
 		stdin, pump, perr := stageStdin(fds[0], ownedInput && any(input) == fds[0])
 		if perr != nil {
@@ -158,6 +179,13 @@ func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, stat
 		}
 		runs = append(runs, &stageRun{cmd: cmd, stderr: &stderrBuf, out: pr})
 		input, upstream = pr, pr
+		ownedInput = true
+	}
+	for _, r := range runs {
+		if r.start != nil {
+			r.start()
+			r.start = nil
+		}
 	}
 	out, rerr := io.ReadAll(input)
 	var errBuf bytes.Buffer
@@ -290,35 +318,43 @@ func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Wri
 			f := st.Filter
 			done := make(chan error, 1)
 			if final {
+				start := func() {
+					go func() {
+						ferr := f(fin, stdout)
+						if owned {
+							closeReader(fin)
+						}
+						done <- ferr
+					}()
+				}
+				runs = append(runs, &stageRun{done: done, start: start})
+				continue
+			}
+			pr, pw := io.Pipe()
+			start := func() {
 				go func() {
-					ferr := f(fin, stdout)
+					ferr := f(fin, pw)
+					pw.CloseWithError(ferr)
 					if owned {
 						closeReader(fin)
 					}
 					done <- ferr
 				}()
-				runs = append(runs, &stageRun{done: done})
-				continue
 			}
-			pr, pw := io.Pipe()
-			go func() {
-				ferr := f(fin, pw)
-				pw.CloseWithError(ferr)
-				if owned {
-					closeReader(fin)
-				}
-				done <- ferr
-			}()
-			runs = append(runs, &stageRun{done: done, out: pr})
+			runs = append(runs, &stageRun{done: done, out: pr, start: start})
 			input = pr
 			ownedInput = true
 			continue
 		}
-		if len(st.Argv) == 0 {
+		if len(st.Argv) == 0 && len(st.Redirs) == 0 {
 			continue
 		}
-		cmd := execCommand(st.Argv, pathSet)
-		cmd.Dir = cwd
+		redirectOnly := len(st.Argv) == 0
+		var cmd *exec.Cmd
+		if !redirectOnly {
+			cmd = execCommand(st.Argv, pathSet)
+			cmd.Dir = cwd
+		}
 		var pr, pw *os.File
 		out := any(stdout)
 		if !final {
@@ -342,14 +378,31 @@ func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Wri
 			return nil, abortRunHere(runs, rerr)
 		}
 		// As in Run: a redirect can take stdin away from the pipeline, so
-		// release the input this stage will never read.
-		if ownedInput && any(input) != fds[0] {
+		// release the input this stage will never read. A redirect-only
+		// stage never reads input either.
+		if ownedInput && (redirectOnly || any(input) != fds[0]) {
 			closeReader(input)
 			ownedInput = false
 			if upstream != nil {
 				upstream.Close()
 				upstream = nil
 			}
+		}
+		if redirectOnly {
+			// The stage only applies its redirects and exits 0, like native's
+			// empty-argv child: nothing is written to its pipeline output.
+			if pw != nil {
+				pw.Close()
+			}
+			closeAll(opened)
+			done := make(chan error)
+			close(done)
+			runs = append(runs, &stageRun{done: done, out: pr})
+			if !final {
+				input, upstream = pr, pr
+				ownedInput = true
+			}
+			continue
 		}
 		stdin, pump, perr := stageStdin(fds[0], ownedInput && any(input) == fds[0])
 		if perr != nil {
@@ -387,6 +440,12 @@ func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Wri
 		if !final {
 			input, upstream = pr, pr
 			ownedInput = true
+		}
+	}
+	for _, r := range runs {
+		if r.start != nil {
+			r.start()
+			r.start = nil
 		}
 	}
 	for _, r := range runs {
@@ -452,7 +511,7 @@ func abortPlan(runs []*stageRun, rerr error) (stdout, stderr []byte, statuses []
 			r.cmd.Process.Kill()
 			r.cmd.Wait()
 		}
-		if r.done != nil {
+		if r.done != nil && r.start == nil {
 			<-r.done
 		}
 	}

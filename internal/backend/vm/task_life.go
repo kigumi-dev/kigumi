@@ -95,7 +95,7 @@ func (m *Machine) unawait(v *obj) {
 	if v == nil || m.cur == nil {
 		return
 	}
-	d := deref(v)
+	d := m.deref(v)
 	if fu, ok := d.opaqueData().(*future); d.k == kOpaque && ok && fu.anyOf != nil {
 		m.sh.sched.Lock()
 		fu.anyOf.unlink()

@@ -11,7 +11,7 @@ import (
 // std/build primitives record into the graph behind the Builder value.
 func (m *Machine) registerBuild() {
 	h := m.host
-	str := func(v *obj) string { return string(deref(v).str()) }
+	str := func(v *obj) string { return string(m.deref(v).str()) }
 	h["build.Builder.request"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		return mkOpaque("build.Request", m.graphOf(a[0]))
 	}
@@ -76,7 +76,7 @@ func (m *Machine) registerBuild() {
 	}
 	h["build.Artifact.cflags"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g, id := m.currentGraph(), m.handleOf(a[0], "build.Artifact")
-		for _, e := range deref(a[1]).fields {
+		for _, e := range m.deref(a[1]).fields {
 			g.Artifacts[id].CFlags = append(g.Artifacts[id].CFlags, str(e))
 		}
 		return unitObj
@@ -108,7 +108,7 @@ func (m *Machine) registerBuild() {
 	}
 	h["build.Artifact.linkFlags"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g, id := m.currentGraph(), m.handleOf(a[0], "build.Artifact")
-		for _, e := range deref(a[1]).fields {
+		for _, e := range m.deref(a[1]).fields {
 			g.Artifacts[id].LinkFlags = append(g.Artifacts[id].LinkFlags, str(e))
 		}
 		return unitObj
@@ -127,7 +127,7 @@ func (m *Machine) registerBuild() {
 			}
 			g.Artifacts[id].Ceiling = ceiling
 		}
-		for _, e := range deref(a[1]).fields {
+		for _, e := range m.deref(a[1]).fields {
 			path := str(e)
 			if pkg := m.r.PackageByPath(path); pkg == 0 || !m.r.Packages[pkg].Std {
 				m.abort(`availability deny "` + path + `" is not a std package path`)
@@ -141,7 +141,7 @@ func (m *Machine) registerBuild() {
 
 func (m *Machine) declareArtifact(a []*obj, kind string) *obj {
 	g := m.graphOf(a[0])
-	name, dir := string(deref(a[1]).str()), filepath.ToSlash(string(deref(a[2]).str()))
+	name, dir := string(m.deref(a[1]).str()), filepath.ToSlash(string(m.deref(a[2]).str()))
 	for _, art := range g.Artifacts {
 		if art.Name == name {
 			return m.errMsg("artifact " + name + " is declared twice")
@@ -150,7 +150,7 @@ func (m *Machine) declareArtifact(a []*obj, kind string) *obj {
 	if !bareOutputName(name) || hasParentSegment(dir) || filepath.IsAbs(dir) || hasReservedPathComponent(dir) {
 		return m.errMsg("artifact needs a bare name and a root-relative directory")
 	}
-	target, _ := deref(a[3]).opaqueData().(buildgraph.Target)
+	target, _ := m.deref(a[3]).opaqueData().(buildgraph.Target)
 	physical := name
 	if kind == "library" {
 		physical += ".a"

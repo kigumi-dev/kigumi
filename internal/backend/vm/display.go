@@ -26,7 +26,7 @@ func (m *Machine) hashDisplay(v *obj) string {
 }
 
 func (m *Machine) displayIntoCanon(sb *strings.Builder, v *obj, canon bool) {
-	v = deref(v)
+	v = m.deref(v)
 	switch v.k {
 	case kInt:
 		if is128(v.nkind()) {
@@ -96,7 +96,7 @@ func (m *Machine) displayIntoCanon(sb *strings.Builder, v *obj, canon bool) {
 }
 
 func (m *Machine) equal(a, b *obj) bool {
-	a, b = deref(a), deref(b)
+	a, b = m.deref(a), m.deref(b)
 	if a.k != b.k {
 		return false
 	}

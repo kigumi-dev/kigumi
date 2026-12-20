@@ -40,7 +40,7 @@ func (m *Machine) tryFilterItems(key string, src, keep *obj) *obj {
 	done := false
 	defer m.releaseProducedOnPanic(len(m.frames), &done, func() []*obj { return out.fields })
 	for _, x := range src.fields {
-		if !deref(m.callValueLent(keep, []*obj{x})).b {
+		if !m.deref(m.callValueLent(keep, []*obj{x})).b {
 			continue
 		}
 		if !m.growFor(key, out, nil) {

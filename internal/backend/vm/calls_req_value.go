@@ -6,7 +6,7 @@ func (m *Machine) callRequirementValue(fv *obj, args []*obj) *obj {
 	env := fv.cenv().fields
 	if fv.creq().witness {
 		recv := env[1]
-		if fv.creq().move || deref(env[0]).async {
+		if fv.creq().move || m.deref(env[0]).async {
 			recv = m.copy(recv)
 		}
 		return m.callValue(env[0], append([]*obj{recv}, args...))

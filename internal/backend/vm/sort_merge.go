@@ -12,7 +12,7 @@ func (m *Machine) mergeSort(order *obj, items, tmp []*obj) {
 	l, r, o := 0, mid, 0
 	for l < mid && r < n {
 		verdict := m.callValueLent(order, []*obj{items[r], items[l]})
-		less := m.r.Entity(deref(verdict).ent).Name == "Less"
+		less := m.r.Entity(m.deref(verdict).ent).Name == "Less"
 		m.release(verdict)
 		if less {
 			tmp[o] = items[r]

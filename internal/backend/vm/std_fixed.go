@@ -24,7 +24,7 @@ func (m *Machine) fixedStd(key string, a0, a1 *obj) *obj {
 		m.tick(1)
 		out := make([]byte, len(a0.fields))
 		for i, x := range a0.fields {
-			out[i] = byte(deref(x).i)
+			out[i] = byte(m.deref(x).i)
 		}
 		return mkBytes(out)
 	}
@@ -75,9 +75,14 @@ func (m *Machine) generateFixed(f *obj, n int64) *obj {
 	for i := range n {
 		idx := mkInt(i, 64)
 		m.scalarTick(idx)
-		b.add(m.callValueLent(f, []*obj{idx}))
+		b.add(m.generateItem(f, idx))
 	}
 	return m.pack(b.finish())
+}
+
+func (m *Machine) generateItem(f, idx *obj) (item *obj) {
+	defer m.release(idx)
+	return m.callValueLent(f, []*obj{idx})
 }
 
 func (m *Machine) copyFixed(key string, src *obj) *obj {

@@ -100,8 +100,6 @@ func (m *Machine) adoptProc(vp *vmProcess) *obj {
 // byte a prior read did not take; an *os.File source is passed through so the
 // child gets the descriptor itself, as native fork/exec inherits fd 0.
 func (m *Machine) childStdin() io.Reader {
-	m.sh.in.Lock()
-	defer m.sh.in.Unlock()
 	return m.stdinSource()
 }
 
@@ -114,11 +112,11 @@ func (m *Machine) registerProc() {
 		return
 	}
 	m.host["proc.Processes.spawn"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		program := string(deref(a[1]).str())
-		args := deref(a[2]).fields
+		program := string(m.deref(a[1]).str())
+		args := m.deref(a[2]).fields
 		argv := make([]string, 0, len(args))
 		for _, arg := range args {
-			argv = append(argv, string(deref(arg).str()))
+			argv = append(argv, string(m.deref(arg).str()))
 		}
 		// Native rejects a NUL in the program or an argument before forking,
 		// so the VM reports the same error instead of an exec failure.
@@ -131,6 +129,7 @@ func (m *Machine) registerProc() {
 			}
 		}
 		cmd := exec.Command(program, argv...)
+		cmd.Dir = m.machineCwd()
 		cmd.Stdin = m.childStdin()
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
@@ -154,11 +153,11 @@ func (m *Machine) registerProc() {
 		return m.ok(m.adoptProc(vp))
 	}
 	m.host["proc.Process.wait"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		rec := deref(a[0])
+		rec := m.deref(a[0])
 		if rec.fields[1].b {
 			return m.ok(mkInt(rec.fields[2].i, m.numKind(sem.TyI64)))
 		}
-		pid := deref(rec.fields[0]).i
+		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
 			return m.errMsg("process wait: unknown process")
@@ -173,11 +172,11 @@ func (m *Machine) registerProc() {
 		return m.ok(mkInt(code, m.numKind(sem.TyI64)))
 	}
 	m.host["proc.Process.tryWait"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		rec := deref(a[0])
+		rec := m.deref(a[0])
 		if rec.fields[1].b {
 			return m.ok(m.some(mkInt(rec.fields[2].i, m.numKind(sem.TyI64))))
 		}
-		pid := deref(rec.fields[0]).i
+		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
 			return m.errMsg("process wait: unknown process")
@@ -196,11 +195,11 @@ func (m *Machine) registerProc() {
 		}
 	}
 	m.host["proc.Process.signal"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		rec := deref(a[0])
+		rec := m.deref(a[0])
 		if rec.fields[1].b {
 			return m.ok(unitObj)
 		}
-		pid := deref(rec.fields[0]).i
+		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
 			return m.errMsg("process signal: unknown process")
@@ -210,7 +209,7 @@ func (m *Machine) registerProc() {
 			// left to signal and a native signal on it would find it gone.
 			return m.ok(unitObj)
 		}
-		name := m.r.Entity(deref(a[1]).ent).Name
+		name := m.r.Entity(m.deref(a[1]).ent).Name
 		var sig syscall.Signal
 		switch name {
 		case "Interrupt":

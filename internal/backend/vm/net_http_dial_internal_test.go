@@ -17,6 +17,7 @@ func TestDialErrorUsesNativeWording(t *testing.T) {
 		{"not found", &net.DNSError{Err: "no such host", Name: "x.invalid", IsNotFound: true}, "cannot resolve host: Name or service not known"},
 		{"temporary", &net.DNSError{Err: "server misbehaving", IsTemporary: true}, "cannot resolve host: Temporary failure in name resolution"},
 		{"other lookup", &net.DNSError{Err: "bad query"}, "cannot resolve host: Bad query"},
+		{"lookup timeout", &net.DNSError{Err: "i/o timeout", IsTimeout: true}, "cannot resolve host: I/o timeout"},
 		{"timeout", &net.OpError{Op: "dial", Err: timeoutErr{}}, "connect timed out"},
 	}
 	for _, tc := range tests {

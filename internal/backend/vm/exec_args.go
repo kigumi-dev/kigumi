@@ -27,7 +27,7 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 	case midir.OpCall:
 		m.siteRt = 0
 		if len(in.Rt) > 0 {
-			m.siteRt = sem.TypeID(deref(fr.locals[in.Rt[0]]).i)
+			m.siteRt = sem.TypeID(m.deref(fr.locals[in.Rt[0]]).i)
 		}
 		m.callTicks(f, in, fr.locals)
 		m.tryBare = in.DPrim == opdef.DPTryRef || in.DPrim == opdef.DPTryOpt
@@ -97,7 +97,7 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		res = m.fieldMove(args[0], in.Index)
 	case midir.OpSetField:
 		m.storeTick(f, in, in.Args[1], args[1])
-		r := deref(m.ownDirect(fr, in.Args[0], args[0]))
+		r := m.deref(m.ownDirect(fr, in.Args[0], args[0]))
 		old := r.fields[in.Index]
 		r.fields[in.Index] = args[1]
 		m.joinWrite(r, args[1])
@@ -123,7 +123,7 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		m.dropChecked(fr, m.setIndex(m.ownDirect(fr, in.Args[0], args[0]), args[1], args[2]))
 		return
 	case midir.OpIsType:
-		v := deref(args[0])
+		v := m.deref(args[0])
 		test, pat := m.typeTestOf(in, ic), sem.TypeID(0)
 		if test == instance.TestExact {
 			pat = m.siteType(fr, in, ic, in.Type)
@@ -145,7 +145,7 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		}
 		res = v
 	case midir.OpLendBox:
-		res = &obj{k: kBox, rc: -1, i: int64(m.siteType(fr, in, ic, in.Type)), inner: deref(args[0]), b: true}
+		res = &obj{k: kBox, rc: -1, i: int64(m.siteType(fr, in, ic, in.Type)), inner: m.deref(args[0]), b: true}
 		if args[0].k == kCell {
 			res.fields = []*obj{args[0]}
 		}

@@ -45,7 +45,7 @@ func (m *Machine) memStd(key string, a []*obj, a0, a1 *obj) *obj {
 			return unitObj
 		}
 		for i, x := range a0.fields {
-			a0.fields[i] = mkInt(0, deref(x).nkind())
+			a0.fields[i] = mkInt(0, m.deref(x).nkind())
 			m.release(x)
 		}
 		return unitObj

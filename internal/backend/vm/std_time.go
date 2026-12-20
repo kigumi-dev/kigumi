@@ -16,7 +16,7 @@ func (m *Machine) registerTime() {
 		return mkRecord(m.r.Types.Node(m.retType(fn)).Ent, []*obj{mkInt(time.Now().UnixMilli(), m.numKind(sem.TyI64))})
 	}
 	h["time.sleep"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		time.Sleep(time.Duration(deref(deref(a[0]).fields[0]).i))
+		time.Sleep(time.Duration(m.deref(m.deref(a[0]).fields[0]).i))
 		return unitObj
 	}
 	h["time/core.monotonicNanos"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {

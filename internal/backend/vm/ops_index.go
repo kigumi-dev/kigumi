@@ -11,10 +11,10 @@ func (m *Machine) index(base, idx *obj) *obj {
 }
 
 func (m *Machine) indexCore(base, idx *obj) *obj {
-	base, idx = derefRaw(base), deref(idx)
+	base, idx = derefRaw(base), m.deref(idx)
 	if base.isPacked() {
 		if idx.k == kRecord {
-			base = deref(base)
+			base = m.deref(base)
 		} else {
 			r := base.fixed()
 			if idx.i < 0 || idx.i >= int64(len(r.raw)) {
@@ -24,8 +24,8 @@ func (m *Machine) indexCore(base, idx *obj) *obj {
 		}
 	}
 	if idx.k == kRecord {
-		lo, hi := deref(idx.fields[0]).i, deref(idx.fields[1]).i
-		if deref(idx.fields[2]).b {
+		lo, hi := m.deref(idx.fields[0]).i, m.deref(idx.fields[1]).i
+		if m.deref(idx.fields[2]).b {
 			hi++
 		}
 		if base.k == kStr || base.k == kBytes {
@@ -76,7 +76,7 @@ func (m *Machine) setIndex(base, idx, v *obj) *obj {
 
 func (m *Machine) setIndexCore(base, idx, v *obj) *obj {
 	base = derefRaw(base)
-	i := deref(idx).i
+	i := m.deref(idx).i
 	if base.isPacked() {
 		r := base.fixed()
 		if i < 0 || i >= int64(len(r.raw)) {
@@ -87,7 +87,7 @@ func (m *Machine) setIndexCore(base, idx, v *obj) *obj {
 			m.release(v)
 			return old
 		}
-		base.expand()
+		base.expand(m.abortSite())
 		prev := base.fields[i]
 		base.fields[i] = v
 		m.release(old)

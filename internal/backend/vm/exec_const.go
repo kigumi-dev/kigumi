@@ -78,7 +78,7 @@ func (m *Machine) typeEnt(t sem.TypeID) sem.EntityID {
 func (m *Machine) field(r *obj, i int) *obj {
 	m.traceIndex("field", r, int64(i))
 	pt := m.chainLabel(r)
-	r = deref(r)
+	r = m.deref(r)
 	if r.k == kBox {
 		r = r.inner
 	}
@@ -90,7 +90,7 @@ func (m *Machine) field(r *obj, i int) *obj {
 func (m *Machine) fieldMove(r *obj, i int) *obj {
 	m.traceIndex("fieldmove", r, int64(i))
 	pt := m.chainLabel(r)
-	r = deref(r)
+	r = m.deref(r)
 	if r.k == kBox {
 		r = r.inner
 	}

@@ -23,7 +23,7 @@ func (m *Machine) std(key string, a []*obj) *obj {
 	}
 	arg := func(i int) *obj {
 		if i < len(a) {
-			return deref(a[i])
+			return m.deref(a[i])
 		}
 		return nil
 	}

@@ -20,7 +20,7 @@ func settleRun(code int, err error, errOut io.Writer) (int, error) {
 }
 
 func (m *Machine) exitCode(res *obj) int {
-	res = deref(res)
+	res = m.deref(res)
 	if res != nil && res.k == kVariant && res.ent == m.variantOf(m.r.Types.ResultEnt(), "Err") {
 		if code, ok := m.exitStatus(res.fields[0]); ok {
 			return code

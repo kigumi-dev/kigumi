@@ -97,7 +97,7 @@ func evalComptimeBounded(prog *mir.Program, cf *mir.ComptimeFunc, memoryLimit in
 		args[i] = m.constant(&midir.Inst{Lit: lit, Type: cf.Func.Locals[cf.Func.Params[i]].Type})
 	}
 	var v *obj
-	cerr := m.catchAtUser(func() { v = deref(m.call(cf.Func, args)) })
+	cerr := m.catchAtUser(func() { v = m.deref(m.call(cf.Func, args)) })
 	if cerr != nil {
 		if p, ok := cerr.(*Panic); ok {
 			return lit, int(out), &ComptimeFailure{Msg: p.Msg, Site: p.Site, Limit: p.Limit}
@@ -122,7 +122,7 @@ func (m *Machine) literalOf(v *obj, t sem.TypeID) (sem.Literal, error) {
 // literalOfAt is literalOf carrying the path to a value nested in the result,
 // so a non-finite record field is named in its diagnostic.
 func (m *Machine) literalOfAt(v *obj, t sem.TypeID, path string) (sem.Literal, error) {
-	v = deref(v)
+	v = m.deref(v)
 	switch v.k {
 	case kInt:
 		if is128(v.nkind()) {

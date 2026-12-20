@@ -35,7 +35,11 @@ func (m *Machine) tryFamily(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		m.chargeMemory(a0)
 		return m.ok(mkBool(true))
 	case "alloc.Shared.tryGet":
-		return m.copiedResult(key, a0.opaqueData().(*sharedCtrl).cell.inner)
+		c := a0.opaqueData().(*sharedCtrl)
+		if c.borrow < 0 {
+			m.abort("Shared is exclusively borrowed")
+		}
+		return m.copiedResult(key, c.cell.inner)
 	case "alloc.Shared.tryDowngrade":
 		if m.planRefused(key) {
 			return m.allocError()
@@ -116,7 +120,7 @@ func copyItems(m *Machine, src *obj, start, end int64) *obj {
 }
 
 func (m *Machine) tryMapEntries(key string, mp *obj) *obj {
-	keys, values := deref(mp.fields[0]), deref(mp.fields[1])
+	keys, values := m.deref(mp.fields[0]), m.deref(mp.fields[1])
 	if m.birthRefused(key, int64(len(keys.fields))) {
 		return m.allocError()
 	}

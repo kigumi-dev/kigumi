@@ -10,7 +10,7 @@ func (m *Machine) registerError() {
 		var opt sem.TypeID
 		switch {
 		case len(a) == 2:
-			opt, a = sem.TypeID(deref(a[0]).i), a[1:]
+			opt, a = sem.TypeID(m.deref(a[0]).i), a[1:]
 		case m.siteRt != 0 && len(m.site.Rt) > 0:
 			opt = m.siteRt
 		default:
@@ -19,7 +19,7 @@ func (m *Machine) registerError() {
 		}
 		want, test := m.r.Types.Node(opt).Ent, instance.TestExact
 		ctxEnt := m.r.LangItem("Context")
-		cur := deref(a[0])
+		cur := m.deref(a[0])
 		owned := false
 		for {
 			if cur.k != kBox {
@@ -37,7 +37,7 @@ func (m *Machine) registerError() {
 				break
 			}
 			idx := m.r.Field(m.r.FindField(ctxEnt, "wrapped")).Index
-			next := deref(m.field(cur, idx))
+			next := m.deref(m.field(cur, idx))
 			if owned {
 				m.release(cur)
 			}

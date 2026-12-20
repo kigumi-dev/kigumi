@@ -33,33 +33,33 @@ func (m *Machine) registerHost() {
 	h["os.Host.entropy"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Entropy", nil) }
 	h["os.Args.len"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkInt(int64(len(m.opts.Args)), 64) }
 	h["os.Args.get"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		i := deref(a[1]).i
+		i := m.deref(a[1]).i
 		if i < 0 || i >= int64(len(m.opts.Args)) || !utf8.ValidString(m.opts.Args[i]) {
 			return m.none()
 		}
 		return m.some(mkStr([]byte(m.opts.Args[i])))
 	}
 	h["os.Host.env"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if v, ok := os.LookupEnv(string(deref(a[1]).str())); ok && utf8.ValidString(v) {
+		if v, ok := os.LookupEnv(string(m.deref(a[1]).str())); ok && utf8.ValidString(v) {
 			return m.some(mkStr([]byte(v)))
 		}
 		return m.none()
 	}
 	h["os.Args.getBytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		i := deref(a[1]).i
+		i := m.deref(a[1]).i
 		if i < 0 || i >= int64(len(m.opts.Args)) {
 			return m.none()
 		}
 		return m.some(mkBytes([]byte(m.opts.Args[i])))
 	}
 	h["os.Host.envBytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if v, ok := os.LookupEnv(string(deref(a[1]).str())); ok {
+		if v, ok := os.LookupEnv(string(m.deref(a[1]).str())); ok {
 			return m.some(mkBytes([]byte(v)))
 		}
 		return m.none()
 	}
 	h["os.Host.chdir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		target := m.resolvePath(string(deref(a[1]).str()))
+		target := m.resolvePath(string(m.deref(a[1]).str()))
 		if err := os.Chdir(target); err != nil {
 			return m.cError(err)
 		}
@@ -81,13 +81,13 @@ func (m *Machine) registerHost() {
 		return mkStr([]byte(utf8Lossy(dir)))
 	}
 	h["os.Host.setEnv"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if err := os.Setenv(string(deref(a[1]).str()), string(deref(a[2]).str())); err != nil {
+		if err := os.Setenv(string(m.deref(a[1]).str()), string(m.deref(a[2]).str())); err != nil {
 			return m.cError(err)
 		}
 		return m.ok(unitObj)
 	}
 	h["os.Host.unsetEnv"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if err := os.Unsetenv(string(deref(a[1]).str())); err != nil {
+		if err := os.Unsetenv(string(m.deref(a[1]).str())); err != nil {
 			return m.cError(err)
 		}
 		return m.ok(unitObj)
@@ -103,14 +103,22 @@ func (m *Machine) registerHost() {
 		return m.ok(mkStr(out))
 	}
 	h["os.Stdin.readLine"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		line, err := m.stdinLine()
+		line, sawLF, err := m.stdinLine()
 		if err != nil && err != io.EOF {
 			return m.cError(err)
 		}
 		if line == "" {
 			return m.ok(m.none())
 		}
-		trimmed := strings.TrimRight(line, "\r\n")
+		trimmed := line
+		if sawLF {
+			// Drop the LF the reader consumed, then at most one CR before it,
+			// as native readLine does; a lone CR is ordinary line data.
+			trimmed = trimmed[:len(trimmed)-1]
+			if strings.HasSuffix(trimmed, "\r") {
+				trimmed = trimmed[:len(trimmed)-1]
+			}
+		}
 		if !utf8.ValidString(trimmed) {
 			return m.errMsg("invalid UTF-8")
 		}
@@ -118,7 +126,7 @@ func (m *Machine) registerHost() {
 	}
 	h["os.Host.stdout"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Stdout", nil) }
 	h["os.Stdout.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		n, err := m.writeOut(deref(a[1]).str())
+		n, err := m.writeOut(m.deref(a[1]).str())
 		if err != nil {
 			return m.cError(err)
 		}
@@ -126,14 +134,14 @@ func (m *Machine) registerHost() {
 	}
 	h["os.Host.stderr"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Stderr", nil) }
 	h["os.Stderr.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		n, err := m.writeErr(deref(a[1]).str())
+		n, err := m.writeErr(m.deref(a[1]).str())
 		if err != nil {
 			return m.cError(err)
 		}
 		return m.ok(mkInt(int64(n), m.numKind(sem.TyUsize)))
 	}
 	h["os.Stdin.read"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		max := deref(a[2]).i
+		max := m.deref(a[2]).i
 		if max < 0 || uint64(max) >= maxVMAlloc {
 			return m.cErrorCode(12, "out of memory")
 		}
@@ -152,14 +160,14 @@ func (m *Machine) registerHost() {
 		if err != nil && err != io.EOF {
 			return m.cError(err)
 		}
-		arr := deref(a[1])
+		arr := m.deref(a[1])
 		for _, b := range buf[:got] {
 			arr.fields = append(arr.fields, mkInt(int64(b), 8))
 		}
 		return m.ok(mkInt(int64(got), m.numKind(sem.TyUsize)))
 	}
 	h["os.Stdin.readSomeMillis"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		b, err := m.readSome(deref(a[1]).i)
+		b, err := m.readSome(m.deref(a[1]).i)
 		if err != nil {
 			if err == io.EOF {
 				return m.cErrorCode(0, "stdin is closed")
@@ -176,13 +184,13 @@ func (m *Machine) registerHost() {
 // read ahead would hold bytes a later spawned child expects on its inherited
 // stdin, which native's one-byte readLine never does.
 func (m *Machine) stdinSource() io.Reader {
-	if m.sh.stdinSrc == nil {
+	m.sh.stdinOnce.Do(func() {
 		r := m.opts.Stdin
 		if r == nil {
 			r = os.Stdin
 		}
 		m.sh.stdinSrc = r
-	}
+	})
 	return m.sh.stdinSrc
 }
 

@@ -119,8 +119,8 @@ type Machine struct {
 	curLane int
 	// pending holds releases this lane owes once it leaves the scheduler lock.
 	pending []*obj
-	// wakePending is a driver hook owed once the lane leaves the scheduler lock.
-	wakePending *wakeHook
+	// wakePending are driver hooks owed once the lane leaves the scheduler lock.
+	wakePending []*wakeHook
 	// closing is set while a driver's close runs.
 	closing bool
 	// cancelTicks counts instructions for the session's cancellation check;
@@ -132,10 +132,9 @@ type Machine struct {
 	witnessed map[[2]sem.EntityID]bool
 	// trace is the SecretSan two-run trace, nil unless Options.Trace is set.
 	trace *traceLog
-	// allocStack is the active `allocator` blocks' arenas, innermost last;
-	// rootArena backs allocation outside any block.
-	allocStack []*arenaState
-	rootArena  *arenaState
+	// allocScope is the active `allocator` blocks' stack for execution
+	// outside a task on this lane; a task carries its own stack across lanes.
+	allocScope *allocScopeStack
 }
 
 // ErrNoEntry is a program the VM was asked to run without an entry function; callers name the missing file instead of

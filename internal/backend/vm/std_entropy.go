@@ -12,7 +12,7 @@ import (
 func (m *Machine) registerEntropy() {
 	h := m.host
 	h["entropy.Entropy.bytes"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		n := deref(a[1]).i
+		n := m.deref(a[1]).i
 		if n < 0 || uint64(n) >= maxVMAlloc {
 			return m.errMsg("out of memory")
 		}

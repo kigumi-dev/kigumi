@@ -30,12 +30,20 @@ func (m *Machine) runBlocking(job *blockJob, work *obj) {
 		result = m.callValue(work, nil)
 	}()
 	m.release(work)
+	m.finishBlocking(job, result, failure)
+}
+
+func (m *Machine) finishBlocking(job *blockJob, result *obj, failure any) {
 	m.sh.sched.Lock()
 	job.done, job.result, job.failure = true, result, failure
 	if job.abandoned {
-		job.linger.lingering.Add(-1)
 		m.sh.sched.Unlock()
+		m.release(result)
+		job.result = nil
+		job.failure = nil
+		job.linger.lingering.Add(-1)
 		m.wakerWake(job.linger)
+		m.wakerUnref(job.linger)
 		close(job.fin)
 		return
 	}
@@ -67,10 +75,13 @@ func (m *Machine) pollJob(fu *future) (*obj, polled) {
 	}
 	m.sh.sched.Unlock()
 	fu.done = true
+	fu.job = nil
 	m.dropAdmission(fu)
-	r := fu.job.result
-	fu.job.result = nil
-	if f := fu.job.failure; f != nil {
+	r := job.result
+	job.result = nil
+	f := job.failure
+	job.failure = nil
+	if f != nil {
 		m.rethrow(f)
 	}
 	return r, ready
@@ -107,7 +118,7 @@ func (m *Machine) abandonJob(job *blockJob) bool {
 		return false
 	}
 	d := m.cur.ex.driver
-	job.abandoned, job.linger = true, d.wake
+	job.abandoned, job.linger = true, m.wakerRef(d.wake)
 	d.wake.lingering.Add(1)
 	if ex := job.waitEx; ex != nil {
 		ex.external--

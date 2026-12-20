@@ -7,10 +7,14 @@ import (
 
 const driverCloseNs = 5_000_000_000
 
-// The hook of a driver; the driver and each Waker share it, and wake is a no-op once it closed.
+// The hook of a driver; the driver, each Waker and each queued wake share a
+// counted reference, and wake is a no-op once it closed.
 type wakeHook struct {
-	hook   *obj
+	hook   atomic.Pointer[obj]
 	closed atomic.Bool
+	// refs counts the driver, each Waker handle, pending wake notifications
+	// and abandoned jobs that still reach the hook; the last drop releases hook.
+	refs atomic.Int32
 	// lingering counts abandoned blocking jobs; the driver cannot finish while any runs.
 	lingering atomic.Int32
 }
@@ -35,7 +39,7 @@ func (e *executor) peek(lane int) *task {
 }
 
 func (m *Machine) driverOf(v *obj) *driver {
-	d := deref(v)
+	d := m.deref(v)
 	dr, ok := d.opaqueData().(*driver)
 	if d.k != kOpaque || !ok {
 		m.abort("value is not a Driver")
@@ -45,21 +49,27 @@ func (m *Machine) driverOf(v *obj) *driver {
 
 func (m *Machine) newDriver(ex *executor, hook *obj) *obj {
 	if m.cur != nil {
+		m.release(hook)
 		m.abort("`Executor.driver` cannot run inside a task")
 	}
 	if ex.workers > 0 {
+		m.release(hook)
 		m.abort("a driver needs a `currentThreadExecutor`; the tasks of a pool run on its worker threads, out of the host loop's reach")
 	}
 	m.sh.sched.Lock()
 	if ex.driving || ex.driver != nil {
 		has := ex.driver != nil
 		m.sh.sched.Unlock()
+		m.release(hook)
 		if has {
 			m.abort("this executor already has a driver; one driver serves a whole host loop, so share it between windows or use another executor")
 		}
 		m.abort("this executor is already running a task tree")
 	}
-	d := &driver{root: &task{ex: ex, inert: true, state: taskSuspended}, ex: ex, wake: &wakeHook{hook: hook}, owner: m}
+	w := &wakeHook{}
+	w.hook.Store(hook)
+	w.refs.Store(1)
+	d := &driver{root: &task{ex: ex, inert: true, state: taskSuspended}, ex: ex, wake: w, owner: m}
 	ex.driver = d
 	m.sh.sched.Unlock()
 	m.allocHeader()
@@ -212,7 +222,7 @@ func (m *Machine) driverCloseWithin(d *driver, limit int64) int64 {
 		if lingering && (until < 0 || now+5_000_000 < until) {
 			waitTo = now + 5_000_000
 		}
-		if !m.idleWait(e, lingering, waitTo) {
+		if !m.idleWait(e, e.external > 0 || lingering, waitTo) {
 			break
 		}
 	}
@@ -233,29 +243,68 @@ func (m *Machine) driverCloseWithin(d *driver, limit int64) int64 {
 func (m *Machine) dropDriver(d *driver) {
 	open := m.driverCloseWithin(d, driverCloseNs)
 	d.wake.closed.Store(true)
-	m.release(d.wake.hook)
+	if open > 0 {
+		m.sh.sched.Lock()
+		if d.ex.driver == d {
+			d.ex.driver = nil
+		}
+		d.closed = true
+		m.sh.sched.Unlock()
+	}
+	m.wakerUnref(d.wake)
 	if open > 0 {
 		m.abort("a driver went out of scope with tasks that did not end after being cancelled")
 	}
 }
 
-func (m *Machine) wakerWake(w *wakeHook) {
-	if w.closed.Load() {
-		return
+// wakerRef adds a counted reference to a driver's wake hook.
+func (m *Machine) wakerRef(w *wakeHook) *wakeHook {
+	if w != nil {
+		w.refs.Add(1)
 	}
-	m.release(m.callValue(w.hook, nil))
+	return w
 }
 
-// noteWake runs under sched; the hook itself runs once the lock is released, in flushWakes.
+// wakerUnref drops one reference; the last releases the hook.
+func (m *Machine) wakerUnref(w *wakeHook) {
+	if w == nil {
+		return
+	}
+	if w.refs.Add(-1) == 0 {
+		m.release(w.hook.Swap(nil))
+	}
+}
+
+func (m *Machine) wakerWake(w *wakeHook) {
+	if w == nil || w.closed.Load() {
+		return
+	}
+	hook := w.hook.Load()
+	if hook == nil {
+		return
+	}
+	m.release(m.callValue(hook, nil))
+}
+
+// noteWake runs under sched; every distinct hook runs once the lock is released, in flushWakes.
 func (m *Machine) noteWake(e *executor) {
 	if d := e.driver; d != nil && d.owner != m && !d.closed {
-		m.wakePending = d.wake
+		for _, w := range m.wakePending {
+			if w == d.wake {
+				return
+			}
+		}
+		m.wakePending = append(m.wakePending, m.wakerRef(d.wake))
 	}
 }
 
 func (m *Machine) flushWakes() {
-	if w := m.wakePending; w != nil {
+	for len(m.wakePending) > 0 {
+		pending := m.wakePending
 		m.wakePending = nil
-		m.wakerWake(w)
+		for _, w := range pending {
+			m.wakerWake(w)
+			m.wakerUnref(w)
+		}
 	}
 }

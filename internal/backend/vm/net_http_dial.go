@@ -11,13 +11,13 @@ import (
 
 // dialError renders a connect failure like native: connectSocket's poll(2) timeout wording, getaddrinfo's gai_strerror text for a failed lookup, else the errno's strerror text.
 func dialError(err error) error {
-	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() {
-		return errors.New("connect timed out")
-	}
 	var dns *net.DNSError
 	if errors.As(err, &dns) {
 		return errors.New("cannot resolve host: " + gaiText(dns))
+	}
+	var ne net.Error
+	if errors.As(err, &ne) && ne.Timeout() {
+		return errors.New("connect timed out")
 	}
 	return ioError(err)
 }
@@ -47,4 +47,18 @@ func ioError(err error) error {
 		return errors.New(shell.OSErrText(errno))
 	}
 	return err
+}
+
+// netFailure turns a Go socket error into the VM's Err value with native
+// wording and classification: dial errors are plain failures, while an errno
+// from another socket operation is a CError carrying the OS code.
+func netFailure(m *Machine, err error, dial bool) *obj {
+	if dial {
+		return m.errMsg(dialError(err).Error())
+	}
+	var errno syscall.Errno
+	if errors.As(err, &errno) {
+		return m.cError(err)
+	}
+	return m.errMsg(ioError(err).Error())
 }

@@ -29,6 +29,7 @@ func (m *Machine) pack(a *obj) *obj {
 	}
 	r := a.fixed()
 	r.elem, r.nk = elem, nk
+	r.owner = m
 	r.raw = make([]int64, len(a.fields))
 	for i, e := range a.fields {
 		if elem == kBool {
@@ -55,6 +56,7 @@ func (m *Machine) copyPacked(v *obj) *obj {
 	r.elem, r.nk, r.raw = src.elem, src.nk, slices.Clone(src.raw)
 	r.packed.Store(true)
 	r.view.Store(src.view.Load())
+	r.owner = m
 	out.i = v.i
 	m.chargeMemory(out)
 	return m.inheritLabel(v, out)
@@ -65,7 +67,7 @@ func (m *Machine) packedWithMut(a []*obj) *obj {
 	if !base.isPacked() {
 		return nil
 	}
-	r, i := base.fixed(), deref(a[1]).i
+	r, i := base.fixed(), m.deref(a[1]).i
 	if i < 0 || i >= int64(len(r.raw)) {
 		return m.none()
 	}
@@ -79,7 +81,7 @@ func (m *Machine) packedWithMut(a []*obj) *obj {
 			m.release(cell)
 			return
 		}
-		base.expand()
+		base.expand(m.abortSite())
 		base.fields[i] = inner
 		m.release(cell)
 	}()

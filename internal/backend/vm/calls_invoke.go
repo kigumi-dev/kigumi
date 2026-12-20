@@ -14,7 +14,7 @@ func entryOf(f *midir.Func) *midir.Func {
 
 // callDirectValue calls an unboxed closure straight into its body, as native does.
 func (m *Machine) callDirectValue(fv *obj, args []*obj) *obj {
-	fv = deref(fv)
+	fv = m.deref(fv)
 	if fv.k != kClosure || fv.cfn() == nil || fv.creq() != nil || fv.async || fv.cstd() != "" {
 		return m.callValue(fv, args)
 	}

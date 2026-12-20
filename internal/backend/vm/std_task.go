@@ -3,7 +3,7 @@ package vm
 import "kigumi/internal/compiler/sem"
 
 func (m *Machine) executorOf(v *obj) *executor {
-	d := deref(v)
+	d := m.deref(v)
 	ex, ok := d.opaqueData().(*executor)
 	if d.k != kOpaque || !ok {
 		m.abort("value is not an Executor")
@@ -12,7 +12,7 @@ func (m *Machine) executorOf(v *obj) *executor {
 }
 
 func (m *Machine) taskOf(v *obj) *task {
-	d := deref(v)
+	d := m.deref(v)
 	t, ok := d.opaqueData().(*task)
 	if d.k != kOpaque || !ok {
 		m.abort("value is not a Task")
@@ -45,16 +45,16 @@ func (m *Machine) registerTask() {
 		return mkOpaque("Executor", m.newExecutor(0))
 	}
 	h["task.threadPoolExecutor"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return m.threadPool(deref(a[0]).i)
+		return m.threadPool(m.deref(a[0]).i)
 	}
 	h["task.Executor.handoff"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return m.handoffTask(m.executorOf(a[0]), retain(deref(a[1])))
+		return m.handoffTask(m.executorOf(a[0]), retain(m.deref(a[1])))
 	}
 	h["task.Executor.runToCompletion"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return m.runToCompletion(m.executorOf(a[0]), retain(deref(a[1])))
+		return m.runToCompletion(m.executorOf(a[0]), retain(m.deref(a[1])))
 	}
 	h["task.spawn"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return m.spawnTask(retain(deref(a[0])))
+		return m.spawnTask(retain(m.deref(a[0])))
 	}
 	h["task.Task.cancel"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		m.requestCancel(m.taskOf(a[0]))
@@ -66,17 +66,17 @@ func (m *Machine) registerTask() {
 	}
 	h["task.waitAny"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		m.allocHeader()
-		return mkOpaque("Future", &future{anyOf: &anyWait{tasks: retain(deref(a[0]))}})
+		return mkOpaque("Future", &future{anyOf: &anyWait{tasks: retain(m.deref(a[0]))}})
 	}
 	h["task.sleepFuture"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		m.allocHeader()
-		return mkOpaque("Future", &future{sleep: &sleepWait{at: deref(a[0]).i}})
+		return mkOpaque("Future", &future{sleep: &sleepWait{at: m.deref(a[0]).i}})
 	}
 	h["task.Executor.driver"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return m.newDriver(m.executorOf(a[0]), retain(deref(a[1])))
+		return m.newDriver(m.executorOf(a[0]), retain(m.deref(a[1])))
 	}
 	h["task.Driver.spawn"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.driverSpawn(m.driverOf(a[0]), retain(deref(a[1])))
+		m.driverSpawn(m.driverOf(a[0]), retain(m.deref(a[1])))
 		return unitObj
 	}
 	h["task.Driver.pollCode"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
@@ -86,14 +86,14 @@ func (m *Machine) registerTask() {
 		return mkInt(m.driverNextDeadline(m.driverOf(a[0])), m.numKind(m.retType(fn)))
 	}
 	h["task.Driver.closeOpen"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		return mkInt(m.driverClose(m.driverOf(a[0]), deref(a[1]).i), m.numKind(m.retType(fn)))
+		return mkInt(m.driverClose(m.driverOf(a[0]), m.deref(a[1]).i), m.numKind(m.retType(fn)))
 	}
 	h["task.Driver.waker"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		m.allocHeader()
-		return mkOpaque("Waker", m.driverOf(a[0]).wake)
+		return mkOpaque("Waker", m.wakerRef(m.driverOf(a[0]).wake))
 	}
 	h["task.Waker.wake"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.wakerWake(deref(a[0]).opaqueData().(*wakeHook))
+		m.wakerWake(m.deref(a[0]).opaqueData().(*wakeHook))
 		return unitObj
 	}
 	h["sync.Sender.sendWait"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {

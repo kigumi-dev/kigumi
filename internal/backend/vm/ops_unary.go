@@ -13,7 +13,7 @@ func (m *Machine) unop(op string, a *obj) *obj {
 }
 
 func (m *Machine) unopCore(op string, a *obj) *obj {
-	a = deref(a)
+	a = m.deref(a)
 	switch op[0] {
 	case '!':
 		return mkBool(!a.b)
@@ -44,7 +44,7 @@ func (m *Machine) cast(a *obj, nk int) *obj {
 }
 
 func (m *Machine) castCore(a *obj, nk int) *obj {
-	a = deref(a)
+	a = m.deref(a)
 	if nk&512 != 0 {
 		if a.k == kFloat {
 			return m.newFloat(a.fl(), nk)

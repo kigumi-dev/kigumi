@@ -258,3 +258,36 @@ func TestComptimePureTimeStillWorks(t *testing.T) {
 		t.Fatalf("got %v, want 1000", lit)
 	}
 }
+
+// alloc.Block.tryNew charges its payload to the sandbox memory budget instead
+// of allocating unbounded host memory.
+func TestComptimeMemoryLimitCatchesBlockTryNew(t *testing.T) {
+	t.Parallel()
+	_, err := evalOneComptimeLimited(t, "import alloc from std/alloc\nlet x = comptime {\n    match alloc.Block.tryNew(1048576) {\n        Ok(b) -> b.len()\n        Err(_) -> 999\n    }\n}\nprint \"${x}\"\n", 1024)
+	if err == nil || !strings.Contains(err.Error(), "memory limit") {
+		t.Fatalf("err = %v, want a memory-budget diagnostic", err)
+	}
+}
+
+func TestComptimePackedExpansionCarriesSite(t *testing.T) {
+	t.Parallel()
+	const src = `let x = comptime {
+    let a: [u64; 100] = [1; 100]
+    let c: [u64; 30] = [3; 30]
+    let mut n: u64 = 0
+    for v in a {
+        n = n + v
+    }
+    n
+}
+print "${x}"
+`
+	_, err := evalOneComptimeLimited(t, src, 4250)
+	fail, ok := err.(*vm.ComptimeFailure)
+	if !ok || fail.Limit == "" {
+		t.Fatalf("err = %#v, want a memory-limit ComptimeFailure", err)
+	}
+	if fail.Site.File == "" || fail.Site.Line != 5 {
+		t.Fatalf("packed expansion failure site = %+v, want the for loop on line 5 (err %v)", fail.Site, err)
+	}
+}

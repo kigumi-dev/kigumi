@@ -17,7 +17,7 @@ func (m *Machine) bytesStd(key string, a0, a1, a2 *obj) *obj {
 		}
 		out := make([]byte, len(a0.fields))
 		for i, x := range a0.fields {
-			out[i] = byte(deref(x).i)
+			out[i] = byte(m.deref(x).i)
 		}
 		return m.okPlanned(key, mkBytes(out))
 	case "prelude.Bytes.get", "prelude.ByteBuffer.get":

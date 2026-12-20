@@ -9,17 +9,17 @@ func (m *Machine) registerArrayAccel() {
 	}
 	h := m.host
 	h["array.Array.tryCopyRange"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
-		src := deref(a[0])
+		src := m.deref(a[0])
 		n := uint64(len(src.fields))
-		lo := min(uint64(deref(a[1]).i), n)
-		hi := max(lo, min(uint64(deref(a[2]).i), n))
+		lo := min(uint64(m.deref(a[1]).i), n)
+		hi := max(lo, min(uint64(m.deref(a[2]).i), n))
 		if hi-lo >= maxVMAlloc {
 			return m.allocError()
 		}
 		return m.ok(m.sized(mkArray(m.copyElems(src.fields[lo:hi]))))
 	}
 	h["array.Array.tryReverse"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
-		src := deref(a[0]).fields
+		src := m.deref(a[0]).fields
 		if uint64(len(src)) >= maxVMAlloc {
 			return m.allocError()
 		}
@@ -30,7 +30,7 @@ func (m *Machine) registerArrayAccel() {
 		return m.ok(m.sized(mkArray(out)))
 	}
 	h["array.Array.tryConcat"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
-		head, tail := deref(a[0]).fields, deref(a[1]).fields
+		head, tail := m.deref(a[0]).fields, m.deref(a[1]).fields
 		if uint64(len(head))+uint64(len(tail)) >= maxVMAlloc {
 			return m.allocError()
 		}

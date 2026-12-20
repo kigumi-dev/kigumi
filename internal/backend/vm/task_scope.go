@@ -11,7 +11,7 @@ func (m *Machine) closeScopeAt(fr *frame) {
 	if t == nil || t.fut == nil {
 		return
 	}
-	if fu, ok := deref(t.fut).opaqueData().(*future); !ok || fu.co == nil || &fu.co.fr != fr {
+	if fu, ok := m.deref(t.fut).opaqueData().(*future); !ok || fu.co == nil || &fu.co.fr != fr {
 		return
 	}
 	m.closeScopeNow(t)

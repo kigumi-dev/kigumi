@@ -64,7 +64,7 @@ func (m *Machine) futureOf(v *obj) *future {
 // A value that is not a compiler-built Future (a BlockingPool result) has
 // no mobility summary, so it stays on the lane that created it.
 func (m *Machine) futureMobile(v *obj) bool {
-	d := deref(v)
+	d := m.deref(v)
 	if d.k != kOpaque || d.opaqueOp() != "Future" {
 		return false
 	}
@@ -72,7 +72,7 @@ func (m *Machine) futureMobile(v *obj) bool {
 	if !ok || fu.fn == nil {
 		return false
 	}
-	fv := deref(fu.fn)
+	fv := m.deref(fu.fn)
 	if fv.k != kClosure || fv.cfn() == nil {
 		return false
 	}
@@ -81,7 +81,7 @@ func (m *Machine) futureMobile(v *obj) bool {
 }
 
 func (m *Machine) pollValue(v *obj) (*obj, polled) {
-	d := deref(v)
+	d := m.deref(v)
 	if d.k == kOpaque && d.opaqueOp() == "Task" {
 		return m.pollTask(d.opaqueData().(*task))
 	}
@@ -119,7 +119,7 @@ func (m *Machine) pollFuture(fu *future) (*obj, polled) {
 // startCoro lays out an async body's frame: the environment supplies the
 // captured leading parameters and the Future's arguments the rest, moved.
 func (m *Machine) startCoro(fu *future) *coro {
-	fv := deref(fu.fn)
+	fv := m.deref(fu.fn)
 	if fv.k != kClosure || fv.cfn() == nil {
 		m.abort("this Future has no async body to run")
 	}

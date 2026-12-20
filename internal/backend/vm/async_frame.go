@@ -137,7 +137,7 @@ func (m *Machine) dropFrame(fu *future) {
 func (m *Machine) unwindFutures(root *obj) {
 	var chain []*future
 	for v := root; v != nil; {
-		d := deref(v)
+		d := m.deref(v)
 		fu, ok := d.opaqueData().(*future)
 		if d.k != kOpaque || !ok || fu.co == nil {
 			break
@@ -171,10 +171,10 @@ func (m *Machine) freeFuture(fu *future) {
 		m.release(a)
 	}
 	fu.fn, fu.args = nil, nil
+	m.dropAdmission(fu)
 	if fu.job != nil {
 		m.dropJob(fu)
 	}
-	m.dropAdmission(fu)
 	m.release(fu.result)
 	fu.result = nil
 	if fu.chanWait != nil {

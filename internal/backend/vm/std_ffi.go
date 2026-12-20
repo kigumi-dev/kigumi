@@ -6,9 +6,9 @@ import "kigumi/internal/compiler/sem"
 // Foreign memory support stops with a pointer to `kigumi build`, gated by Supports.
 func (m *Machine) registerFFI() {
 	h := m.host
-	handleOf := func(v *obj) int64 { return deref(deref(v).fields[0]).i }
+	handleOf := func(v *obj) int64 { return m.deref(m.deref(v).fields[0]).i }
 	ptrHandle := func(m *Machine, v *obj) int64 {
-		hd, ok := deref(v).opaqueData().(int64)
+		hd, ok := m.deref(v).opaqueData().(int64)
 		if !ok {
 			m.abort("this pointer does not address a CValue; run the program with `kigumi build`")
 		}
@@ -20,19 +20,19 @@ func (m *Machine) registerFFI() {
 		return mkRecord(m.lookup("std/ffi", name), []*obj{mkInt(m.addCValue(v), m.numKind(sem.TyI64))})
 	}
 	h["ffi.null"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Ptr", nil) }
-	h["ffi.isNull"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkBool(deref(a[0]).opaqueData() == nil) }
+	h["ffi.isNull"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkBool(m.deref(a[0]).opaqueData() == nil) }
 	for _, k := range []string{"ffi.toConst", "ffi.toMut"} {
-		h[k] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return retain(deref(a[0])) }
+		h[k] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return retain(m.deref(a[0])) }
 	}
 	// A function value has no address in the VM, so its pointer is a non-null handle that names the function; calling it is native-only.
 	h["ffi.cast"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if v := deref(a[0]); v.k == kClosure && v.cfn() != nil {
+		if v := m.deref(a[0]); v.k == kClosure && v.cfn() != nil {
 			return mkOpaque("Ptr", int64(1)<<40+int64(v.cfn().Ent))
 		}
-		return retain(deref(a[0]))
+		return retain(m.deref(a[0]))
 	}
 	h["ffi.ptrToInt"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		switch d := deref(a[0]).opaqueData().(type) {
+		switch d := m.deref(a[0]).opaqueData().(type) {
 		case nil:
 			return mkInt(0, m.numKind(sem.TyUsize))
 		case int64:
@@ -42,7 +42,7 @@ func (m *Machine) registerFFI() {
 		return nil
 	}
 	h["ffi.intToPtr"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if n := deref(a[0]).i; n != 0 {
+		if n := m.deref(a[0]).i; n != 0 {
 			return mkOpaque("Ptr", n)
 		}
 		return mkOpaque("Ptr", nil)
@@ -57,8 +57,8 @@ func (m *Machine) registerFFI() {
 		_, align := m.cLayout(m.r.Types.Node(ref).Elem)
 		return mkInt(align, m.numKind(sem.TyUsize))
 	}
-	h["ffi.CValue.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "CValue", m.copy(deref(a[0]))) }
-	h["ffi.Pin.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "Pin", retain(deref(a[0]))) }
+	h["ffi.CValue.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "CValue", m.copy(m.deref(a[0]))) }
+	h["ffi.Pin.new"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return newHandle(m, "Pin", retain(m.deref(a[0]))) }
 	for _, k := range []string{"ffi.CValue.ptr", "ffi.Pin.ptr"} {
 		h[k] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Ptr", handleOf(a[0])) }
 	}
@@ -69,12 +69,12 @@ func (m *Machine) registerFFI() {
 	// addressing the same live value.
 	h["ffi.Pin.release"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		hd := handleOf(a[0])
-		rewriteInt(deref(a[0]), 0, 0)
+		rewriteInt(m.deref(a[0]), 0, 0)
 		return mkOpaque("Ptr", hd)
 	}
 	h["ffi.CValue.get"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return m.copy(m.cvalue(handleOf(a[0]))) }
 	h["ffi.CValue.set"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.replaceCValue(handleOf(a[0]), m.copy(deref(a[1])))
+		m.replaceCValue(handleOf(a[0]), m.copy(m.deref(a[1])))
 		return unitObj
 	}
 	h["ffi.CValue.drop"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
@@ -83,11 +83,11 @@ func (m *Machine) registerFFI() {
 	}
 	h["ffi.readRecord"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return m.copy(m.cvalue(ptrHandle(m, a[0]))) }
 	h["ffi.writeRecord"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.replaceCValue(ptrHandle(m, a[0]), m.copy(deref(a[1])))
+		m.replaceCValue(ptrHandle(m, a[0]), m.copy(m.deref(a[1])))
 		return unitObj
 	}
 	h["ffi.Pin.with"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		hd, ok := deref(a[0]).opaqueData().(int64)
+		hd, ok := m.deref(a[0]).opaqueData().(int64)
 		if !ok {
 			m.abort("this pointer does not address a Pin; run the program with `kigumi build`")
 		}
@@ -104,19 +104,23 @@ func (m *Machine) registerFFI() {
 	// lease back; withAddressConst stays read-only.
 	address := func(writeBack bool) hostFn {
 		return func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-			hd := m.addCValue(retain(deref(a[0])))
-			r := m.callValue(a[1], []*obj{mkOpaque("Ptr", hd)})
-			v := m.takeCValue(hd)
-			if v == nil {
-				return r
-			}
-			if writeBack {
-				if c := addressCell(a[0]); c != nil {
-					m.cellSet(c, v)
-					return r
+			hd := m.addCValue(retain(m.deref(a[0])))
+			completed := false
+			defer func() {
+				v := m.takeCValue(hd)
+				if v == nil {
+					return
 				}
-			}
-			m.release(v)
+				if completed && writeBack {
+					if c := addressCell(a[0]); c != nil {
+						m.cellSet(c, v)
+						return
+					}
+				}
+				m.release(v)
+			}()
+			r := m.callValue(a[1], []*obj{mkOpaque("Ptr", hd)})
+			completed = true
 			return r
 		}
 	}
@@ -131,7 +135,7 @@ func (m *Machine) registerFFI() {
 		return unitObj
 	}
 	h["ffi.Pin.reclaim"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		hd, ok := deref(a[0]).opaqueData().(int64)
+		hd, ok := m.deref(a[0]).opaqueData().(int64)
 		if !ok {
 			m.abort("this pointer does not address a Pin; run the program with `kigumi build`")
 		}

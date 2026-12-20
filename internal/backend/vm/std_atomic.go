@@ -17,22 +17,22 @@ func (m *Machine) atomicApply(op string, get func() *obj, set func(*obj), boxes 
 	}
 	in, was := m.joinTaint(args), m.taintOf(old)
 	if op == "store" {
-		set(m.withTaint(scalarCopy(deref(args[0])), in))
+		set(m.withTaint(scalarCopy(m.deref(args[0])), in))
 		return unitObj
 	}
 	res := m.withTaint(scalarCopy(old), was)
 	switch op {
 	case "load":
 	case "exchange":
-		set(m.withTaint(scalarCopy(deref(args[0])), in))
+		set(m.withTaint(scalarCopy(m.deref(args[0])), in))
 	case "compareExchange":
-		if scalarEqual(old, deref(args[0])) {
-			set(m.withTaint(scalarCopy(deref(args[1])), in.merge(was)))
+		if scalarEqual(old, m.deref(args[0])) {
+			set(m.withTaint(scalarCopy(m.deref(args[1])), in.merge(was)))
 		} else if in.tainted() {
 			set(m.withTaint(scalarCopy(old), in.merge(was)))
 		}
 	default:
-		set(m.withTaint(mkInt(atomicInt(op, old.i, deref(args[0]).i, old.nkind()), old.nkind()), in.merge(was)))
+		set(m.withTaint(mkInt(atomicInt(op, old.i, m.deref(args[0]).i, old.nkind()), old.nkind()), in.merge(was)))
 	}
 	return res
 }

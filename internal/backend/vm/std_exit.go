@@ -12,7 +12,7 @@ func (m *Machine) registerExit() {
 		if m.opts.DenyExit {
 			m.abort("`host.exit` is not available under `kigumi test`, which runs in the same process as the runner")
 		}
-		panic(&exitSignal{code: int(deref(a[1]).i)})
+		panic(&exitSignal{code: int(m.deref(a[1]).i)})
 	}
 }
 
@@ -23,16 +23,16 @@ func (m *Machine) exitStatus(e *obj) (int, bool) {
 		return 0, false
 	}
 	ctxEnt := m.r.LangItem("Context")
-	for cur := deref(e); cur.k == kBox; {
+	for cur := m.deref(e); cur.k == kBox; {
 		et := m.typeEnt(cur.dynType())
 		if et == want {
 			idx := m.r.Field(m.r.FindField(want, "code")).Index
-			return int(deref(m.field(cur, idx)).i), true
+			return int(m.deref(m.field(cur, idx)).i), true
 		}
 		if ctxEnt == 0 || et != ctxEnt {
 			break
 		}
-		cur = deref(m.field(cur, m.r.Field(m.r.FindField(ctxEnt, "wrapped")).Index))
+		cur = m.deref(m.field(cur, m.r.Field(m.r.FindField(ctxEnt, "wrapped")).Index))
 	}
 	return 0, false
 }

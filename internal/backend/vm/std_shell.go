@@ -40,12 +40,12 @@ func (m *Machine) shellPlan(in *midir.Inst, args []*obj) *obj {
 		case s == " ":
 			it = variant("Word", nil)
 		case s == "$":
-			if deref(args[ai]).k == kArray {
+			if m.deref(args[ai]).k == kArray {
 				plan = m.callStd("std/shell", "planPushWords", []*obj{plan, args[ai]})
 				ai++
 				continue
 			}
-			if deref(args[ai]).k == kBytes {
+			if m.deref(args[ai]).k == kBytes {
 				it = variant("RawText", []*obj{m.copy(args[ai])})
 			} else {
 				it = variant("Text", []*obj{mkStr([]byte(m.display(args[ai])))})
@@ -76,20 +76,20 @@ func (m *Machine) planOf(v *obj, cwd string) (*shell.Plan, string) {
 	stages := m.callStd("std/shell", "processStages", []*obj{v})
 	defer m.release(stages)
 	p := &shell.Plan{}
-	for _, sv := range deref(stages).fields {
-		rec := deref(sv)
+	for _, sv := range m.deref(stages).fields {
+		rec := m.deref(sv)
 		var st shell.Stage
-		for _, a := range deref(rec.fields[0]).fields {
-			st.Argv = append(st.Argv, string(deref(a).str()))
+		for _, a := range m.deref(rec.fields[0]).fields {
+			st.Argv = append(st.Argv, string(m.deref(a).str()))
 		}
-		for _, r := range deref(rec.fields[1]).fields {
-			rr := deref(r)
-			st.Redirs = append(st.Redirs, shell.Redirect{Op: uint32(deref(rr.fields[0]).i), Fd: int(deref(rr.fields[1]).i), Target: string(deref(rr.fields[2]).str())})
+		for _, r := range m.deref(rec.fields[1]).fields {
+			rr := m.deref(r)
+			st.Redirs = append(st.Redirs, shell.Redirect{Op: uint32(m.deref(rr.fields[0]).i), Fd: int(m.deref(rr.fields[1]).i), Target: string(m.deref(rr.fields[2]).str())})
 		}
-		if opt := deref(rec.fields[2]); len(opt.fields) == 1 {
-			f := deref(opt.fields[0])
+		if opt := m.deref(rec.fields[2]); len(opt.fields) == 1 {
+			f := m.deref(opt.fields[0])
 			problem := m.callStd("std/shell", "filterProblem", []*obj{f})
-			text := string(deref(problem).str())
+			text := string(m.deref(problem).str())
 			m.release(problem)
 			if text != "" {
 				return nil, text
@@ -109,7 +109,7 @@ func (m *Machine) planOf(v *obj, cwd string) (*shell.Plan, string) {
 // The payloads are the primitives the ADT declares, in declaration order.
 func (m *Machine) filterOf(f *obj, cwd string) (func(io.Reader, io.Writer) error, string) {
 	name := m.r.Entity(f.ent).Name
-	field := func(i int) *obj { return deref(f.fields[i]) }
+	field := func(i int) *obj { return m.deref(f.fields[i]) }
 	boolAt := func(i int) bool { return field(i).b }
 	intAt := func(i int) int64 { return field(i).i }
 	strAt := func(i int) string { return string(field(i).str()) }
@@ -131,7 +131,7 @@ func (m *Machine) filterOf(f *obj, cwd string) (func(io.Reader, io.Writer) error
 	case "Cut":
 		fields := []int64{}
 		for _, v := range field(1).fields {
-			fields = append(fields, deref(v).i)
+			fields = append(fields, m.deref(v).i)
 		}
 		return shell.CutFilter([]byte(strAt(0)), fields), ""
 	case "Tr":

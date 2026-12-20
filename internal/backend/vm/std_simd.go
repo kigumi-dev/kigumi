@@ -95,7 +95,7 @@ func simdLanesOf(v *obj) []*obj {
 // simdCopyLane makes a lane value the result owns; lanes are scalars, so a
 // fresh box is enough.
 func (m *Machine) simdCopyLane(v *obj) *obj {
-	v = deref(v)
+	v = m.deref(v)
 	switch v.k {
 	case kFloat:
 		return m.newFloat(v.fl(), v.nkind())
@@ -108,7 +108,7 @@ func (m *Machine) simdCopyLane(v *obj) *obj {
 
 // simdBinLane applies one lane operation, wrapping at the lane's width.
 func (m *Machine) simdBinLane(op string, a, b *obj) *obj {
-	a, b = deref(a), deref(b)
+	a, b = m.deref(a), m.deref(b)
 	if a.k == kFloat {
 		x, y := a.fl(), b.fl()
 		switch op {

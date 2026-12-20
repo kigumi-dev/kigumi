@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"runtime/debug"
 	"sync/atomic"
+
+	"kigumi/internal/compiler/mir"
 )
 
 // objOverhead approximates one obj allocation's fixed bookkeeping cost.
@@ -64,6 +66,9 @@ func approxSize(v *obj) int64 {
 		}
 		return n
 	case kCell, kBox, kOpaque:
+		if b, ok := v.opaqueData().(*blockState); ok && v.opaqueOp() == "Block" {
+			return int64(len(b.data)) + objOverhead
+		}
 		return objOverhead
 	}
 	return 0
@@ -75,23 +80,48 @@ func approxSize(v *obj) int64 {
 // a one-shot flag, so re-charging the same size is a no-op and a primitive
 // that grows a live receiver in place (Array.push) can bill the growth too.
 func (m *Machine) chargeMemory(v *obj) {
+	if m.chargeMemoryDelta(v) {
+		m.limitAbort(m.memoryLimitText())
+	}
+}
+
+// chargeMemoryDetached charges v from a context (packed-array expansion in
+// deref) that may run outside the machine's own instruction decoder; site is
+// the expanding instruction's location so sandbox diagnostics can name it.
+func (m *Machine) chargeMemoryDetached(v *obj, site mir.Site) {
+	if !m.chargeMemoryDelta(v) {
+		return
+	}
+	limit := m.memoryLimitText()
+	what := m.opts.SandboxWhat
+	if what == "" {
+		what = "comptime block"
+	}
+	panic(&Panic{Msg: what + " exceeded its " + limit, Site: site, Sandbox: true, Limit: limit})
+}
+
+// chargeMemoryDelta brings v's share of the sandboxed run's live total up to
+// date, reporting whether the new total crossed the configured limit.
+func (m *Machine) chargeMemoryDelta(v *obj) bool {
 	if m.trace != nil {
 		m.trace.alloc(v)
 	}
 	if !m.opts.Sandbox || m.opts.MemoryLimit <= 0 || v == nil {
-		return
+		return false
 	}
 	size := approxSize(v)
 	delta := size - v.charged()
 	if delta == 0 {
-		return
+		return false
 	}
 	v.setCharged(size)
 	if live := m.sh.mem.Add(delta); live < 0 {
 		m.sh.mem.Store(0)
+		return false
 	} else if delta > 0 && live > m.opts.MemoryLimit {
-		m.limitAbort(m.memoryLimitText())
+		return true
 	}
+	return false
 }
 
 // reserveMemory aborts a sandboxed run before it allocates n bytes the memory limit would refuse.

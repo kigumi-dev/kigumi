@@ -159,7 +159,7 @@ func (m *Machine) traceIndexAt(op string, base, idx *obj) {
 		return
 	}
 	var i int64
-	if d := deref(idx); d != nil {
+	if d := m.deref(idx); d != nil {
 		i = d.i
 	}
 	m.trace.index(op, base, i)

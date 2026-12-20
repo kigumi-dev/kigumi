@@ -22,7 +22,7 @@ func (m *Machine) fillFixed(key string, value *obj, n int64) *obj {
 
 // fillPacked builds a long scalar run straight into the packed form, with no object per element.
 func (m *Machine) fillPacked(value *obj, n int64) *obj {
-	v := deref(value)
+	v := m.deref(value)
 	if n < int64(packMin) || uint64(n) > maxVMAlloc/8 {
 		return nil
 	}
@@ -33,6 +33,7 @@ func (m *Machine) fillPacked(value *obj, n int64) *obj {
 	out := newObj(kFixed)
 	r := out.fixed()
 	r.elem, r.nk = v.k, v.nkind()
+	r.owner = m
 	w := v.i
 	if v.k == kBool {
 		w = 0

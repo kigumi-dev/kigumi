@@ -17,7 +17,7 @@ func (m *Machine) canon(t sem.TypeID) sem.TypeID {
 // identity, cached on the instruction.
 func (m *Machine) siteType(fr *frame, in *midir.Inst, ic *instCode, t sem.TypeID) sem.TypeID {
 	if len(in.Rt) > 0 {
-		return sem.TypeID(deref(fr.locals[in.Rt[0]]).i)
+		return sem.TypeID(m.deref(fr.locals[in.Rt[0]]).i)
 	}
 	if ic != nil {
 		if c := ic.canon.Load(); c != 0 {

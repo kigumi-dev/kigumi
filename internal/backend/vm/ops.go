@@ -34,7 +34,7 @@ func (m *Machine) binopAs(c bop, op string, a, b *obj) *obj {
 }
 
 func (m *Machine) binopCore(c bop, op string, a, b *obj) *obj {
-	a, b = deref(a), deref(b)
+	a, b = m.deref(a), m.deref(b)
 	switch c {
 	case bopEq:
 		return mkBool(m.equal(a, b))

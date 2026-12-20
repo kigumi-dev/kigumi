@@ -11,7 +11,7 @@ import (
 
 func (m *Machine) registerBuildFiles() {
 	h := m.host
-	str := func(v *obj) string { return string(deref(v).str()) }
+	str := func(v *obj) string { return string(m.deref(v).str()) }
 	h["build.Builder.file"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g := m.graphOf(a[0])
 		path := str(a[1])
@@ -40,10 +40,10 @@ func (m *Machine) registerBuildFiles() {
 	h["build.Builder.runTool"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		g := m.graphOf(a[0])
 		step := buildgraph.ToolStep{ID: len(g.ToolSteps), Framework: m.handleOf(a[1], "build.Framework"), Tool: str(a[2]), Provenance: m.provenance()}
-		for _, e := range deref(a[3]).fields {
+		for _, e := range m.deref(a[3]).fields {
 			step.Args = append(step.Args, str(e))
 		}
-		for _, e := range deref(a[4]).fields {
+		for _, e := range m.deref(a[4]).fields {
 			step.Inputs = append(step.Inputs, m.handleOf(e, "build.FilePath"))
 		}
 		outs, ids, errObj := m.recordToolOutputs(g, step.ID, a[5])
@@ -51,7 +51,7 @@ func (m *Machine) registerBuildFiles() {
 			return errObj
 		}
 		step.Outputs = ids
-		for _, e := range deref(a[6]).fields {
+		for _, e := range m.deref(a[6]).fields {
 			step.Secrets = append(step.Secrets, m.handleOf(e, "build.Secret"))
 		}
 		g.ToolSteps = append(g.ToolSteps, step)
@@ -61,14 +61,14 @@ func (m *Machine) registerBuildFiles() {
 		g := m.graphOf(a[0])
 		step := buildgraph.ToolStep{ID: len(g.ToolSteps), Kind: "artifact", Artifact: m.handleOf(a[1], "build.Artifact"), Provenance: m.provenance()}
 		if len(a) > 5 {
-			for _, e := range deref(a[5]).fields {
+			for _, e := range m.deref(a[5]).fields {
 				step.EnvNames = append(step.EnvNames, str(e))
 			}
 		}
-		for _, e := range deref(a[2]).fields {
+		for _, e := range m.deref(a[2]).fields {
 			step.Args = append(step.Args, str(e))
 		}
-		for _, e := range deref(a[3]).fields {
+		for _, e := range m.deref(a[3]).fields {
 			step.Inputs = append(step.Inputs, m.handleOf(e, "build.FilePath"))
 		}
 		outs, ids, errObj := m.recordToolOutputs(g, step.ID, a[4])
@@ -85,8 +85,8 @@ func (m *Machine) registerBuildFiles() {
 // recordToolOutputs registers each declared output name as a new file
 // produced by stepID, shared by runTool and runArtifact.
 func (m *Machine) recordToolOutputs(g *buildgraph.Graph, stepID int, names *obj) (outs []*obj, ids []int, errObj *obj) {
-	for _, e := range deref(names).fields {
-		name := string(deref(e).str())
+	for _, e := range m.deref(names).fields {
+		name := string(m.deref(e).str())
 		if !bareOutputName(name) {
 			return nil, nil, m.errMsg("tool outputs are bare file names, not " + name)
 		}

@@ -20,9 +20,10 @@ type shared struct {
 	pools    []*executor
 	// out covers stdout and stderr, in the single stdin reader; they are
 	// separate so a lane parked on a read does not hold the printers.
-	out      sync.Mutex
-	in       sync.Mutex
-	stdinSrc io.Reader
+	out       sync.Mutex
+	in        sync.Mutex
+	stdinOnce sync.Once
+	stdinSrc  io.Reader
 	// cwd is the directory the program's relative paths resolve against. It
 	// starts at Options.Cwd (the process directory when empty) and Host.chdir
 	// moves it; every lane sees the move.
@@ -94,9 +95,11 @@ func newShared() *shared {
 func (m *Machine) lane() *Machine {
 	w := *m
 	w.stack, w.pending, w.spare, w.pool, w.slab, w.frames = nil, nil, nil, nil, nil, nil
+	w.wakePending = nil
 	w.stepsLeft, w.depth = 0, 0
 	w.site, w.siteFn, w.curFn, w.curInst, w.valueSites, w.boxFacts, w.boxParams = nil, nil, nil, nil, nil, nil, nil
 	w.cur, w.curLane = nil, 0
+	w.allocScope = nil
 	return &w
 }
 

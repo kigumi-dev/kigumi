@@ -31,7 +31,7 @@ func (m *Machine) registerSignal() {
 		return m.ok(mkRecord(m.lookup("std/os", "Watch"), []*obj{mkInt(int64(signalCodeOf(name)), 32)}))
 	}
 	h["os.Watch.drop"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		m.unwatchSignal(int(deref(deref(a[0]).fields[0]).i))
+		m.unwatchSignal(int(m.deref(m.deref(a[0]).fields[0]).i))
 		return unitObj
 	}
 	h["os.Signals.pending"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
@@ -44,7 +44,7 @@ func (m *Machine) registerSignal() {
 }
 
 // signalName reads the Signal variant's tag (Interrupt, Terminate, ...).
-func (m *Machine) signalName(a *obj) string { return m.r.Entity(deref(a).ent).Name }
+func (m *Machine) signalName(a *obj) string { return m.r.Entity(m.deref(a).ent).Name }
 
 // signalChan installs os/signal.Notify on the first watch of name and counts
 // the ones already live; pending() only reports while a watch is held.

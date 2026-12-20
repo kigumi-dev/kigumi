@@ -105,7 +105,7 @@ func (m *Machine) watchBranching(roles []primArg, args []*obj) func() {
 	n := len(m.branching)
 	for _, a := range roles {
 		if a.role == roleBranches && a.at < len(args) {
-			m.branching = append(m.branching, deref(args[a.at]))
+			m.branching = append(m.branching, m.deref(args[a.at]))
 		}
 	}
 	return func() { m.branching = m.branching[:n] }
@@ -115,7 +115,7 @@ func (m *Machine) watchBranching(roles []primArg, args []*obj) func() {
 // a branch sink, and a decision in the two-run trace.
 func (m *Machine) checkCallbackBranch(fv, r *obj) {
 	for i := len(m.branching) - 1; i >= 0; i-- {
-		if m.branching[i] == deref(fv) {
+		if m.branching[i] == m.deref(fv) {
 			m.checkBranch(r)
 			m.trace.decision(r)
 			return

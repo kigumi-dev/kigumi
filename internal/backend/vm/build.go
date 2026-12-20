@@ -19,7 +19,7 @@ func EvalBuild(prog *mir.Program, configure sem.EntityID, req buildgraph.Request
 	m.sh.graph = g
 	var failure string
 	cerr := m.catchAtUser(func() {
-		res := deref(m.call(prog.ByEnt[configure], []*obj{mkOpaque("build.Builder", g)}))
+		res := m.deref(m.call(prog.ByEnt[configure], []*obj{mkOpaque("build.Builder", g)}))
 		if res != nil && res.k == kVariant && res.ent == m.variantOf(m.r.Types.ResultEnt(), "Err") {
 			failure = m.display(m.errorMessage(res.fields[0]))
 		}
@@ -65,14 +65,14 @@ func (m *Machine) currentGraph() *buildgraph.Graph {
 // graphOf checks that a Builder value is this build program's capability.
 func (m *Machine) graphOf(v *obj) *buildgraph.Graph {
 	g := m.currentGraph()
-	if d := deref(v); d.k != kOpaque || d.opaqueData() != any(g) {
+	if d := m.deref(v); d.k != kOpaque || d.opaqueData() != any(g) {
 		m.abort("not the build capability of this build program")
 	}
 	return g
 }
 
 func (m *Machine) handleOf(v *obj, kind string) int {
-	d := deref(v)
+	d := m.deref(v)
 	if d.k != kOpaque || d.opaqueOp() != kind {
 		m.abort(fmt.Sprintf("expected a %s handle, got %s", kind, m.display(d)))
 	}

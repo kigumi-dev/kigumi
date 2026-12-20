@@ -10,7 +10,7 @@ import (
 func (v *obj) isRawView() bool { return v != nil && v.k == kFixed && v.fixed().view.Load() }
 
 func (m *Machine) markRawView(t sem.TypeID, v *obj) {
-	d := deref(v)
+	d := m.deref(v)
 	if d == nil || !m.r.DirectAgg(t) || m.r.CountedAgg(t) && d.k == kFixed {
 		return
 	}

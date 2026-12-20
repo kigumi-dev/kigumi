@@ -8,7 +8,7 @@ const (
 )
 
 func (m *Machine) directEq(a, b *obj) bool {
-	a, b = unboxed(a), unboxed(b)
+	a, b = m.unboxed(a), m.unboxed(b)
 	switch a.k {
 	case kInt:
 		return a.i == b.i
@@ -32,7 +32,7 @@ func (m *Machine) directEq(a, b *obj) bool {
 }
 
 func (m *Machine) directHash(v *obj) uint64 {
-	v = unboxed(v)
+	v = m.unboxed(v)
 	h := uint64(fnvOffset)
 	if v.k == kVariant {
 		h = uint64(m.variantTag(v)) + 1
@@ -46,15 +46,15 @@ func (m *Machine) directHash(v *obj) uint64 {
 	return h
 }
 
-func unboxed(v *obj) *obj {
-	if v = deref(v); v.k == kBox {
-		return deref(v.inner)
+func (m *Machine) unboxed(v *obj) *obj {
+	if v = m.deref(v); v.k == kBox {
+		return m.deref(v.inner)
 	}
 	return v
 }
 
 func (m *Machine) leafHash(v *obj) uint64 {
-	if v = deref(v); v.k == kRecord || v.k == kVariant || v.k == kArray || v.k == kFixed {
+	if v = m.deref(v); v.k == kRecord || v.k == kVariant || v.k == kArray || v.k == kFixed {
 		return m.directHash(v)
 	}
 	return hashkey.Sum64([]byte(m.hashDisplay(v)))

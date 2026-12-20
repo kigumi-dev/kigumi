@@ -58,9 +58,21 @@ func (h *fileHandle) flush() error {
 	return h.w.Flush()
 }
 
+// codedError is a VM-generated file failure with a native errno code.
+type codedError struct {
+	code int64
+	text string
+}
+
+func (e *codedError) Error() string { return e.text }
+
 // cError is the VM fast path's CError result, matching the Kigumi std/fs body
 // that fails with ffi.lastError() on the same OS error.
 func (m *Machine) cError(err error) *obj {
+	var ce *codedError
+	if errors.As(err, &ce) {
+		return m.cErrorCode(ce.code, ce.text)
+	}
 	var errno syscall.Errno
 	code := int64(0)
 	if errors.As(err, &errno) {
@@ -108,14 +120,14 @@ func readFile(m *Machine, fn sem.EntityID, a []*obj) *obj {
 	if fh == nil {
 		return m.cErrorMsg("file is closed")
 	}
-	want := deref(a[2]).i
+	want := m.deref(a[2]).i
 	if want < 0 || want > defaultReadLimit {
 		want = defaultReadLimit
 	}
 	if want == 0 {
 		return m.ok(mkInt(0, m.numKind(sem.TyUsize)))
 	}
-	arr := deref(a[1])
+	arr := m.deref(a[1])
 	total, step := int64(0), int64(readStepMin)
 	for total < want {
 		buf := make([]byte, min(want-total, step))
@@ -180,7 +192,7 @@ func (m *Machine) registerFiles() {
 		if fh.w == nil {
 			return m.cError(syscall.EBADF)
 		}
-		n, err := fh.write(deref(a[1]).str())
+		n, err := fh.write(m.deref(a[1]).str())
 		if err != nil {
 			return m.cError(err)
 		}

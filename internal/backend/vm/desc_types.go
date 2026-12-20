@@ -36,9 +36,9 @@ func (m *Machine) immortal(v *obj) *obj {
 func (m *Machine) typeBuiltin(in *midir.Inst, args []*obj) *obj {
 	switch in.Str {
 	case "type.param":
-		return m.typeValue(m.r.Types.Node(sem.TypeID(deref(args[0]).i)).Args[in.Index])
+		return m.typeValue(m.r.Types.Node(sem.TypeID(m.deref(args[0]).i)).Args[in.Index])
 	case "type.arg", "type.const":
-		v := deref(args[0])
+		v := m.deref(args[0])
 		if v.k != kBox || m.typeEnt(v.dynType()) != in.Ent {
 			m.abort("internal error: a type test opened a box of another type")
 		}
@@ -55,7 +55,7 @@ func (m *Machine) typeBuiltin(in *midir.Inst, args []*obj) *obj {
 func (m *Machine) typeOf(in *midir.Inst, args []*obj) *obj {
 	sub := make(map[sem.EntityID]sem.TypeID, len(in.Holes))
 	for i, p := range in.Holes {
-		a := deref(args[i])
+		a := m.deref(args[i])
 		if m.r.Types.IsRtType(m.siteFn.Locals[in.Args[i]].Type) {
 			sub[p] = sem.TypeID(a.i)
 		} else {

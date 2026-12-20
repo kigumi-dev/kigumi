@@ -1,6 +1,10 @@
 package vm
 
-import "kigumi/internal/compiler/sem"
+import (
+	"sync/atomic"
+
+	"kigumi/internal/compiler/sem"
+)
 
 // Shared handles are freely copied, so borrowing is checked dynamically:
 // borrow is 0 when free, -1 for an exclusive borrow, or the shared borrow count.
@@ -14,10 +18,20 @@ type sharedCtrl struct {
 
 // arenaState models an arena in the VM: Go owns every allocation, so only
 // explicit Blocks are attributed to it, which is what reset/close count.
+// Counters are atomic because a Block or scope can outlive the task that made it.
 type arenaState struct {
-	live   int64
-	bytes  int64
-	closed bool
+	live   atomic.Int64
+	bytes  atomic.Int64
+	closed atomic.Bool
+}
+
+// allocScopeStack is one task's (or one host lane's) dynamic `allocator` scopes;
+// root is the arena for blocks allocated outside any scope. Keeping it per task
+// stops a suspended task's scope from capturing another task's allocations and
+// lets the scope travel with a task that resumes on another lane.
+type allocScopeStack struct {
+	arenas []*arenaState
+	root   *arenaState
 }
 
 // blockState is one Block: Go-owned zeroed bytes plus the arena they count
@@ -27,16 +41,47 @@ type blockState struct {
 	data  []byte
 }
 
+// allocGuardState is one AllocGuard: it pops exactly the entry it pushed, from
+// the stack of the task (or host lane) that entered the allocator block.
+type allocGuardState struct {
+	scope *obj
+	arena *arenaState
+	stack *allocScopeStack
+}
+
+func (s *allocScopeStack) remove(a *arenaState) {
+	for i := len(s.arenas) - 1; i >= 0; i-- {
+		if s.arenas[i] == a {
+			s.arenas = append(s.arenas[:i], s.arenas[i+1:]...)
+			return
+		}
+	}
+}
+
+func (m *Machine) allocScopes() *allocScopeStack {
+	if t := m.cur; t != nil {
+		if t.allocScope == nil {
+			t.allocScope = &allocScopeStack{}
+		}
+		return t.allocScope
+	}
+	if m.allocScope == nil {
+		m.allocScope = &allocScopeStack{}
+	}
+	return m.allocScope
+}
+
 // currentArena is the innermost `allocator` block's arena, or the root arena
-// the VM makes for allocation outside one.
+// this execution context makes for allocation outside one.
 func (m *Machine) currentArena() *arenaState {
-	if n := len(m.allocStack); n > 0 {
-		return m.allocStack[n-1]
+	s := m.allocScopes()
+	if n := len(s.arenas); n > 0 {
+		return s.arenas[n-1]
 	}
-	if m.rootArena == nil {
-		m.rootArena = &arenaState{}
+	if s.root == nil {
+		s.root = &arenaState{}
 	}
-	return m.rootArena
+	return s.root
 }
 
 func (m *Machine) busyError(outstanding int64) *obj {
@@ -59,7 +104,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		}
 		return m.ok(mkOpaque("AllocatorHandle", &arenaState{}))
 	case "alloc.AllocatorHandle.scope":
-		if a0.opaqueData().(*arenaState).closed {
+		if a0.opaqueData().(*arenaState).closed.Load() {
 			m.abort("arena is closed")
 		}
 		// rt_std_dispatch.inc OP_ALLOCATOR_SCOPE builds the handle with
@@ -70,20 +115,21 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		return mkInt(0, 64|256)
 	case "alloc.AllocatorHandle.reset":
 		st := a0.opaqueData().(*arenaState)
-		if st.closed {
+		if st.closed.Load() {
 			m.abort("arena is closed")
 		}
-		if st.live > 0 {
-			return m.busyError(st.live)
+		if live := st.live.Load(); live > 0 {
+			return m.busyError(live)
 		}
-		st.bytes = 0
+		st.bytes.Store(0)
 		return m.ok(unitObj)
 	case "alloc.AllocatorHandle.close":
 		st := a0.opaqueData().(*arenaState)
-		if st.live > 0 {
-			return m.busyError(st.live)
+		if live := st.live.Load(); live > 0 {
+			return m.busyError(live)
 		}
-		st.closed, st.bytes = true, 0
+		st.closed.Store(true)
+		st.bytes.Store(0)
 		return m.ok(unitObj)
 	case "alloc.Block.tryNew":
 		n := a0.i
@@ -91,16 +137,19 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 			return m.allocError()
 		}
 		st := m.currentArena()
-		if st.closed {
+		if st.closed.Load() {
 			m.abort("arena is closed")
 		}
 		if m.planRefused(key) {
 			return m.allocError()
 		}
+		m.reserveMemory(uint64(n) + objOverhead)
 		b := &blockState{arena: st, data: make([]byte, n)}
-		st.live++
-		st.bytes += n
-		return m.okPlanned(key, mkOpaque("Block", b))
+		st.live.Add(1)
+		st.bytes.Add(n)
+		out := mkOpaque("Block", b)
+		m.chargeMemory(out)
+		return m.okPlanned(key, out)
 	case "alloc.Block.len":
 		b := a0.opaqueData().(*blockState)
 		return mkInt(int64(len(b.data)), m.numKind(sem.TyUsize))
@@ -112,7 +161,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		return mkInt(int64(b.data[a1.i]), 8)
 	case "alloc.Block.set":
 		b := a0.opaqueData().(*blockState)
-		value := deref(a[2])
+		value := m.deref(a[2])
 		if a1.i < 0 || a1.i >= int64(len(b.data)) {
 			m.abortIndex(a1.i, int64(len(b.data)))
 		}
@@ -187,12 +236,6 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 	return nil
 }
 
-func (m *Machine) popArena() {
-	if n := len(m.allocStack); n > 0 {
-		m.allocStack = m.allocStack[:n-1]
-	}
-}
-
 func (m *Machine) opaqueOwned(v *obj) *obj {
 	switch v.opaqueOp() {
 	case "Shared":
@@ -207,9 +250,11 @@ func (m *Machine) opaqueOwned(v *obj) *obj {
 	case "AllocGuard":
 		// The guard marks the dynamic extent of one allocator block; its
 		// final release is where that extent ends.
-		m.popArena()
-		scope, _ := v.opaqueData().(*obj)
-		return scope
+		g, _ := v.opaqueData().(*allocGuardState)
+		if g != nil {
+			g.stack.remove(g.arena)
+			return g.scope
+		}
 	}
 	return nil
 }
@@ -220,8 +265,10 @@ func (m *Machine) freeOpaqueAt(v *obj, d int) {
 		m.releaseAt(m.opaqueOwned(v), d)
 	case "Block":
 		b := v.opaqueData().(*blockState)
-		b.arena.live--
+		b.arena.live.Add(-1)
 		b.data = nil
+	case "Waker":
+		m.wakerUnref(v.opaqueData().(*wakeHook))
 	case "Uninit":
 		cell := v.opaqueData().(*obj)
 		cell.inner = nil

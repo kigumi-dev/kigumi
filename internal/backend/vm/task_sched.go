@@ -53,6 +53,8 @@ type task struct {
 
 	// awaitingAny is the task.waitAny Future this one is suspended on; every task of it has this one as waiter.
 	awaitingAny *anyWait
+	// allocScope is this task's active `allocator` scope stack, carried across lanes when it migrates or resumes.
+	allocScope *allocScopeStack
 
 	// inert marks a driver's root, which has no body to poll.
 	timed, inert bool
