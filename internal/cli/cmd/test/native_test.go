@@ -39,15 +39,16 @@ func TestTestNativeMatchesTheVM(t *testing.T) {
 	}{
 		{"passing", strings.Replace(nativeSrc, "1 != 2", "1 != 1", 1), 0, []string{`ok   "alpha"`, `ok   "beta"`, "ok: 2 passed, 0 failed, 0 skipped"}},
 		{"exit zero in a test", "test \"leaves\" {\n    host.exit(0)\n}\n", 1, []string{`FAIL "leaves"`}},
-		{"failing", nativeSrc, 1, []string{`ok   "alpha"`, `FAIL "beta"`, "FAIL: 1 passed, 1 failed, 0 skipped", `failed main::"beta"`}},
+		{"failing", nativeSrc, 1, []string{`ok   "alpha"`, `FAIL "beta"`, "FAIL: 1 passed, 1 failed, 0 skipped", `failed tests::"beta"`}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			os.WriteFile(filepath.Join(dir, "mod.kg"), clitest.Manifest("tests", ""), 0o644)
 			os.WriteFile(filepath.Join(dir, "main.kg"), []byte(tc.src), 0o644)
+			target := filepath.Join(dir, "main.kg")
 
 			var outs [2]string
-			for i, args := range [][]string{{"--std", std, "test", dir}, {"--std", std, "test", "--native", dir}} {
+			for i, args := range [][]string{{"--std", std, "test", target}, {"--std", std, "test", "--native", target}} {
 				code, out, errOut := clitest.Execute(t, args...)
 				if code != tc.code {
 					t.Fatalf("%v: exit %d, want %d\nstdout %q\nstderr %q", args, code, tc.code, out, errOut)
