@@ -76,57 +76,76 @@ fn Xts.build(key: &secret.SecretBuffer, soft: Bool) -> Result[Xts, Error] {
     })
 }
 
+type RawWords = {
+    w0 u64
+    w1 u64
+    w2 u64
+    w3 u64
+}
+
 /// The original key bytes of an expanded key as four little-endian u64 words.
-pure fn Key.rawWords(self) -> [u64; 4] {
-    let mut words: [u64; 4] = [0; 4]
-    let n: usize = if self.nr() == 10 {
-        2
-    } else {
-        4
-    }
+pure fn Key.rawWords(self) -> RawWords {
     if self.hw() {
-        let mut i: usize = 0
-        for i < n {
-            _ = words.set(i, self.keys.getU64(i))
-            i = i + 1
+        if self.nr() == 10 {
+            return RawWords {
+                w0: self.keys.getU64(0)
+                w1: self.keys.getU64(1)
+                w2: 0
+                w3: 0
+            }
         }
-        return words
+        return RawWords {
+            w0: self.keys.getU64(0)
+            w1: self.keys.getU64(1)
+            w2: self.keys.getU64(2)
+            w3: self.keys.getU64(3)
+        }
     }
-    let mut r: usize = 0
-    for r < n / 2 {
-        let at = r * 8
-        let w = fromPlanes(Planes {
-            q0: self.keys.getU64(at)
-            q1: self.keys.getU64(at + 1)
-            q2: self.keys.getU64(at + 2)
-            q3: self.keys.getU64(at + 3)
-            q4: self.keys.getU64(at + 4)
-            q5: self.keys.getU64(at + 5)
-            q6: self.keys.getU64(at + 6)
-            q7: self.keys.getU64(at + 7)
-        })
-        _ = words.set(r * 2, w.q0)
-        _ = words.set(r * 2 + 1, w.q1)
-        r = r + 1
+    let a = fromPlanes(Planes {
+        q0: self.keys.getU64(0)
+        q1: self.keys.getU64(1)
+        q2: self.keys.getU64(2)
+        q3: self.keys.getU64(3)
+        q4: self.keys.getU64(4)
+        q5: self.keys.getU64(5)
+        q6: self.keys.getU64(6)
+        q7: self.keys.getU64(7)
+    })
+    if self.nr() == 10 {
+        return RawWords {
+            w0: a.q0
+            w1: a.q1
+            w2: 0
+            w3: 0
+        }
     }
-    words
+    let b = fromPlanes(Planes {
+        q0: self.keys.getU64(8)
+        q1: self.keys.getU64(9)
+        q2: self.keys.getU64(10)
+        q3: self.keys.getU64(11)
+        q4: self.keys.getU64(12)
+        q5: self.keys.getU64(13)
+        q6: self.keys.getU64(14)
+        q7: self.keys.getU64(15)
+    })
+    RawWords {
+        w0: a.q0
+        w1: a.q1
+        w2: b.q0
+        w3: b.q1
+    }
 }
 
 /// Whether two expanded keys have the same original key bytes, whichever core expanded them.
 fn Key.sameKey(self, other: &Key) -> Bool {
     let a = self.rawWords()
     let b = other.rawWords()
-    let n: usize = if self.nr() == 10 {
-        2
-    } else {
-        4
-    }
     let mut same = secret.SecretU64.classify(0).ctIsZero()
-    let mut i: usize = 0
-    for i < n {
-        same = same & secret.SecretU64.classify(a[i] ^ b[i]).ctIsZero()
-        i = i + 1
-    }
+    same = same & secret.SecretU64.classify(a.w0 ^ b.w0).ctIsZero()
+    same = same & secret.SecretU64.classify(a.w1 ^ b.w1).ctIsZero()
+    same = same & secret.SecretU64.classify(a.w2 ^ b.w2).ctIsZero()
+    same = same & secret.SecretU64.classify(a.w3 ^ b.w3).ctIsZero()
     unsafe {
         same.declassify()
     }

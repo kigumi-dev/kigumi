@@ -3981,7 +3981,7 @@
   },
   {
     "key": "crypto/aes.Key.rawWords",
-    "signature": "pure fn() -\u003e [u64; 4]",
+    "signature": "pure fn() -\u003e RawWords",
     "has_body": true,
     "kind": "",
     "vm": "gap",
