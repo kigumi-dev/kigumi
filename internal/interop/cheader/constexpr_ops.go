@@ -14,6 +14,11 @@ func (p *cparser) apply(op string, a, b cval) cval {
 		}
 	}
 	x, y := new(big.Int).Set(a.v), new(big.Int).Set(b.v)
+	if !res.signed {
+		mod := new(big.Int).Lsh(big.NewInt(1), uint(res.bits))
+		x.Mod(x, mod)
+		y.Mod(y, mod)
+	}
 	z := new(big.Int)
 	switch op {
 	case "|":

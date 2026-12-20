@@ -131,6 +131,39 @@ pub const struct_PackTwo = extern struct {
 
 // A header may name a function-pointer typedef's parameters
 // (`(*fn)(const char *s, void *p)`); the name is not part of the type.
+func TestPackedFieldOnOneMemberIsNotWholeRecordPacked(t *testing.T) {
+	full := `pub const struct_Partial = extern struct {
+    a: c_int align(1) = 0,
+    b: c_char = 0,
+    c: c_int = 0,
+};
+`
+	src, skipped := Generate(full, "", ABIFor("linux", "amd64"))
+	if strings.Contains(src, "Partial") {
+		t.Errorf("partial field packing must not be classified as whole-record packed:\n%s", src)
+	}
+	if joined := strings.Join(skipped, "\n"); !strings.Contains(joined, "Partial") {
+		t.Errorf("partial field packing skip not reported:\n%s", joined)
+	}
+}
+
+func TestStringMacrosWithClassificationMarkersDoNotPanic(t *testing.T) {
+	abi := ABIFor("linux", "amd64")
+	for _, chunk := range []string{
+		`pub const S = "= extern struct {";`,
+		`pub const S = "= opaque {";`,
+		`pub const S = "@compileError(oops";`,
+	} {
+		it := classify(chunk, map[string]string{}, map[string]bool{}, nil, abi, nil)
+		if it.skip != "" {
+			t.Errorf("string macro %s classified as skipped: %s", chunk, it.skip)
+		}
+	}
+	if it := classify(`pub const E = @compileError("unsupported");`, map[string]string{}, map[string]bool{}, nil, abi, nil); it.skip == "" {
+		t.Error("an actual compileError declaration must be skipped")
+	}
+}
+
 func TestNamedFunctionPointerParameters(t *testing.T) {
 	full := `pub const FnPtr2 = ?*const fn (s: [*c]const u8, p: ?*anyopaque) callconv(.c) c_int;
 pub const FnPtr = ?*const fn (c_int, ...) callconv(.c) c_int;

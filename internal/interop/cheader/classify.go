@@ -22,6 +22,7 @@ type item struct {
 	link string
 }
 
+var reCompileError = regexp.MustCompile(`^pub const (?:\w+|@"[^"]+") = @compileError\(`)
 var reConstTyped = regexp.MustCompile(`^pub const (\w+): (\w+) = (.+);$`)
 var reConstBare = regexp.MustCompile(`(?s)^pub const (\w+) = (.+);$`)
 var reExternVar = regexp.MustCompile(`^pub extern var (\w+):`)
@@ -35,7 +36,7 @@ var reBodiedFn = regexp.MustCompile(`^pub (?:inline )?fn (\w+)\(`)
 func classify(chunk string, known map[string]string, opaque map[string]bool, vals map[string]cval, abi ABI, renames map[string]string) item {
 	chunk = unquoteConstName(chunk)
 	switch {
-	case strings.Contains(chunk, "@compileError("):
+	case reCompileError.MatchString(chunk):
 		return item{name: declName(chunk), skip: "unsupported C construct (zig could not translate it)"}
 	case reExternVar.MatchString(chunk):
 		name := reExternVar.FindStringSubmatch(chunk)[1]
@@ -45,9 +46,9 @@ func classify(chunk string, known map[string]string, opaque map[string]bool, val
 		return item{name: name, skip: "inline function or function-like macro (not a plain declaration)"}
 	case reExternFn.MatchString(chunk):
 		return classifyFn(chunk, known, opaque, abi, renames)
-	case strings.Contains(chunk, "= extern struct {") || strings.Contains(chunk, "= extern union {"):
+	case reRecord.MatchString(chunk):
 		return classifyRecord(chunk, known, opaque, abi, renames)
-	case strings.Contains(chunk, "= opaque {"):
+	case reOpaqueName.MatchString(chunk):
 		return classifyOpaque(chunk, known, opaque, renames)
 	case reConstTyped.MatchString(chunk):
 		m := reConstTyped.FindStringSubmatch(chunk)

@@ -67,6 +67,8 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 	guard := opt.Guard
 	if guard == "" {
 		guard = defaultGuard(mod)
+	} else {
+		guard = safeCIdentifier(guard)
 	}
 
 	var opaques, records, fns, statics []*Declaration
@@ -104,15 +106,35 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 	var decls []CHeaderDecl
 	var body []string
 	seenType := map[string]bool{}
+	emittedType := map[string]bool{}
 	for _, d := range opaques {
 		if !w.claimName(seenType, d) {
 			continue
 		}
 		body = append(body, w.opaqueText(d))
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "opaque", Symbol: d.Name})
+		emittedType[d.Name] = true
 	}
+	claimed := make([]*Declaration, 0, len(ordered))
+	claimedIDs := map[string]bool{}
 	for _, d := range ordered {
 		if !w.claimName(seenType, d) {
+			continue
+		}
+		claimed = append(claimed, d)
+		claimedIDs[d.ID] = true
+	}
+	w.markBadRecords(claimed)
+	for _, d := range ordered {
+		if !claimedIDs[d.ID] {
+			continue
+		}
+		if w.bad[d.ID] {
+			// Report this record's own first field failure without letting
+			// its precomputed bad mark reject a self-pointer field.
+			delete(w.bad, d.ID)
+			_, _ = w.structText(d)
+			w.bad[d.ID] = true
 			continue
 		}
 		text, ok := w.structText(d)
@@ -121,11 +143,16 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 		}
 		body = append(body, text)
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "struct", Symbol: d.Name})
+		emittedType[d.Name] = true
 	}
 	seenSymbol := map[string]string{}
 	for _, d := range statics {
 		text, symbol, ok := w.staticText(d)
 		if !ok {
+			continue
+		}
+		if emittedType[symbol] {
+			w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by a C type", symbol)
 			continue
 		}
 		if prev, dup := seenSymbol[symbol]; dup {
@@ -141,6 +168,10 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 	for _, d := range fns {
 		text, symbol, ok := w.fnText(d)
 		if !ok {
+			continue
+		}
+		if emittedType[symbol] {
+			w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by a C type", symbol)
 			continue
 		}
 		if prev, dup := seenSymbol[symbol]; dup {
@@ -180,10 +211,10 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 		sb.WriteString("[")
 		sb.WriteString(d.Code)
 		sb.WriteString("]: ")
-		sb.WriteString(d.Message)
+		sb.WriteString(safeCComment(d.Message))
 		if d.Source != "" {
 			sb.WriteString(" (")
-			sb.WriteString(d.Source)
+			sb.WriteString(safeCComment(d.Source))
 			sb.WriteString(")")
 		}
 		sb.WriteString(" */")
@@ -204,6 +235,36 @@ type headerWriter struct {
 
 func (w *headerWriter) report(code string, d *Declaration, format string, args ...any) {
 	w.diags = append(w.diags, Diagnostic{Code: code, Severity: "warning", Message: fmt.Sprintf(format, args...), Source: d.ID})
+}
+
+// markBadRecords marks every claimed record that cannot emit, including those
+// that reference another bad record through a pointer, before emission order
+// can affect the result.
+func (w *headerWriter) markBadRecords(records []*Declaration) {
+	for _, d := range records {
+		if len(d.Fields) == 0 {
+			w.bad[d.ID] = true
+		}
+	}
+	usedBool, usedInt, usedSize := w.usedBool, w.usedInt, w.usedSize
+	defer func() {
+		w.usedBool, w.usedInt, w.usedSize = usedBool, usedInt, usedSize
+	}()
+	for changed := true; changed; {
+		changed = false
+		for _, d := range records {
+			if w.bad[d.ID] {
+				continue
+			}
+			for _, f := range d.Fields {
+				if _, ok := w.declType(f.Type, "f", 0); !ok {
+					w.bad[d.ID] = true
+					changed = true
+					break
+				}
+			}
+		}
+	}
 }
 
 func (w *headerWriter) includes() []string {
@@ -256,17 +317,16 @@ func (w *headerWriter) opaqueText(d *Declaration) string {
 func (w *headerWriter) structText(d *Declaration) (string, bool) {
 	if len(d.Fields) == 0 {
 		w.report(DiagCHeaderEmptyRecord, d, "an empty layout(C) record has no C representation (C has no zero-size struct)")
+		w.bad[d.ID] = true
 		return "", false
 	}
+	names := sanitizedNames(d.Fields, "f")
 	var fields []string
 	for i, f := range d.Fields {
-		name := f.Name
-		if !isCIdent(name) || cKeyword(name) {
-			name = "f" + strconv.Itoa(i)
-		}
-		text, ok := w.declType(f.Type, name, 0)
+		text, ok := w.declType(f.Type, names[i], 0)
 		if !ok {
 			w.report(DiagCHeaderUnsupportedType, d, "field `%s` has type `%s`, which has no C representation", f.Name, displayOf(f.Type))
+			w.bad[d.ID] = true
 			return "", false
 		}
 		fields = append(fields, "    "+text+";")
@@ -304,13 +364,10 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 		w.report(DiagCHeaderVariadicAlone, d, "`%s` is variadic with no named parameter, which C cannot declare", d.Name)
 		return "", "", false
 	}
+	names := sanitizedNames(d.Params, "arg")
 	var params []string
 	for i, p := range d.Params {
-		name := p.Name
-		if !isCIdent(name) || cKeyword(name) {
-			name = "arg" + strconv.Itoa(i)
-		}
-		text, ok := w.declType(p.Type, name, 0)
+		text, ok := w.declType(p.Type, names[i], 0)
 		if !ok {
 			w.report(DiagCHeaderUnsupportedType, d, "parameter `%s` has type `%s`, which has no C representation", p.Name, displayOf(p.Type))
 			return "", "", false
@@ -419,6 +476,7 @@ func (w *headerWriter) orderRecords(records []*Declaration) []*Declaration {
 		case 1:
 			w.report(DiagCHeaderCycle, d, "`%s` is contained by value inside itself", d.Name)
 			state[d.ID] = 3
+			w.bad[d.ID] = true
 			return false
 		case 2:
 			return true
@@ -436,6 +494,7 @@ func (w *headerWriter) orderRecords(records []*Declaration) []*Declaration {
 					w.report(DiagCHeaderCycle, d, "field `%s` makes `%s` contain itself by value", f.Name, d.Name)
 				}
 				state[d.ID] = 3
+				w.bad[d.ID] = true
 				return false
 			}
 		}
@@ -575,7 +634,11 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 		}
 		elem := w.resolve(tr.Elem, depth)
 		if elem != nil && elem.Kind == TRFn {
-			return w.fnPointer(elem, name, depth)
+			ptr := "*" + name
+			if !tr.Mutable {
+				ptr = "const " + ptr
+			}
+			return w.fnPointer(elem, ptr, depth)
 		}
 		if base, ok := w.opaqueStruct(elem); ok {
 			if tr.Mutable {
@@ -605,6 +668,9 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 			n := "0"
 			if tr.Args[1] != nil && tr.Args[1].Value != "" {
 				n = tr.Args[1].Value
+			}
+			if n == "0" {
+				return "", false
 			}
 			return w.declType(tr.Args[0], name+"["+n+"]", depth+1)
 		}
@@ -729,7 +795,30 @@ func originComment(d *Declaration) string {
 	case d.Kind == KindType && d.Layout != "":
 		kind = "layout(" + d.Layout + ")"
 	}
-	return fmt.Sprintf("%s %s (%s:%d)", kind, d.ID, d.Origin.File, d.Origin.Line)
+	return fmt.Sprintf("%s %s (%s:%d)", safeCComment(kind), safeCComment(d.ID), safeCComment(d.Origin.File), d.Origin.Line)
+}
+
+func safeCComment(s string) string {
+	s = strings.ReplaceAll(s, "*/", "* /")
+	return strings.ReplaceAll(s, "\n", " ")
+}
+
+func safeCIdentifier(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r == '_' || r >= 'A' && r <= 'Z' || r >= 'a' && r <= 'z' || r >= '0' && r <= '9' {
+			b.WriteRune(r)
+		} else {
+			b.WriteByte('_')
+		}
+	}
+	if b.Len() == 0 {
+		return "KIGUMI_INCLUDE_GUARD"
+	}
+	if b.String()[0] >= '0' && b.String()[0] <= '9' {
+		return "_" + b.String()
+	}
+	return b.String()
 }
 
 func defaultGuard(mod *Module) string {
@@ -748,6 +837,30 @@ func defaultGuard(mod *Module) string {
 	}
 	b.WriteString("_H")
 	return b.String()
+}
+
+func sanitizedNames(members []*Member, prefix string) []string {
+	names := make([]string, len(members))
+	used := map[string]bool{}
+	for i, m := range members {
+		if isCIdent(m.Name) && !cKeyword(m.Name) {
+			names[i] = m.Name
+			used[m.Name] = true
+		}
+	}
+	for i := range names {
+		if names[i] != "" {
+			continue
+		}
+		base := prefix + strconv.Itoa(i)
+		name := base
+		for n := 2; used[name]; n++ {
+			name = base + "_" + strconv.Itoa(n)
+		}
+		used[name] = true
+		names[i] = name
+	}
+	return names
 }
 
 func isCIdent(name string) bool {
@@ -772,7 +885,11 @@ func cKeyword(name string) bool {
 		"double", "else", "enum", "extern", "float", "for", "goto", "if",
 		"inline", "int", "long", "register", "restrict", "return", "short",
 		"signed", "sizeof", "static", "struct", "switch", "typedef", "union",
-		"unsigned", "void", "volatile", "while", "_Bool", "_Alignas", "_Noreturn":
+		"unsigned", "void", "volatile", "while", "_Bool", "_Alignas", "_Noreturn",
+		"_Alignof", "_Atomic", "_Complex", "_Generic", "_Imaginary", "_Static_assert",
+		"_Thread_local", "alignas", "alignof", "bool", "constexpr", "false",
+		"nullptr", "static_assert", "thread_local", "true", "typeof", "typeof_unqual",
+		"_BitInt", "_Decimal32", "_Decimal64", "_Decimal128":
 		return true
 	}
 	return false

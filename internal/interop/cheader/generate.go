@@ -41,15 +41,17 @@ func cutFieldAlign(s string) (typ string, align int, ok bool) {
 // and `layout(C, align: N)` (raise the record's alignment), but no per-field
 // alignment override, and `#pragma pack(N)` for N>1 lowers field alignment
 // instead of raising the record's, so those shapes stay E994.
-func recordLayout(aligns []fieldAlign) (clause string, ok bool) {
+func recordLayout(aligns []fieldAlign, fieldCount int) (clause string, ok bool) {
 	if len(aligns) == 0 {
 		return "", true
 	}
-	packed := true
-	for _, a := range aligns {
-		if a.n != 1 {
-			packed = false
-			break
+	packed := len(aligns) == fieldCount
+	if packed {
+		for _, a := range aligns {
+			if a.n != 1 {
+				packed = false
+				break
+			}
 		}
 	}
 	if packed {
@@ -59,7 +61,7 @@ func recordLayout(aligns []fieldAlign) (clause string, ok bool) {
 	// record's alignment (the field stays at offset 0), which is what
 	// `layout(C, align: N)` reproduces; any other field would need its own
 	// rounded-up offset.
-	if len(aligns) == 1 && aligns[0].first && isPow2(int64(aligns[0].n)) && aligns[0].n <= 16 {
+	if len(aligns) == 1 && aligns[0].first && aligns[0].n > 1 && isPow2(int64(aligns[0].n)) && aligns[0].n <= 16 {
 		return fmt.Sprintf(", align: %d", aligns[0].n), true
 	}
 	return "", false
@@ -109,7 +111,7 @@ func classifyRecord(chunk string, known map[string]string, opaque map[string]boo
 	}
 	friendly := stripTagPrefix(name)
 	out := emittedName(friendly, renames)
-	clause, layoutOK := recordLayout(aligns)
+	clause, layoutOK := recordLayout(aligns, len(fields))
 	if !layoutOK {
 		return item{name: out, skip: "`" + friendly + "`'s field alignment overrides (pack(N) or a member alignment) are not expressible as a Kigumi layout"}
 	}

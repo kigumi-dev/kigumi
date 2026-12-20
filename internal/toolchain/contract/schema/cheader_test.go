@@ -1,10 +1,13 @@
 package schema_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"kigumi/internal/toolchain/contract/schema"
+	"kigumi/internal/toolchain/driver"
 )
 
 const headerSrc = `
@@ -269,6 +272,160 @@ export(C) {
 	}
 }
 
+func TestEmitCHeaderStaticLinkName(t *testing.T) {
+	m, res := loadModule(t, `
+export(C) {
+    @linkName("plugin_version")
+    pub static mut pluginVersion: u32 = 7
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	if !strings.Contains(h.Text, "extern uint32_t plugin_version;") {
+		t.Fatalf("static link name missing:\n%s", h.Text)
+	}
+}
+
+func TestEmitCHeaderEmptyRecordReferenceIsDropped(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Empty layout(C) = {}
+pub type Holder layout(C) = { pub e Empty }
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	found := false
+	for _, d := range h.Diagnostics {
+		if d.Code == schema.DiagCHeaderEmptyRecord {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing empty-record diagnostic: %+v", h.Diagnostics)
+	}
+	if strings.Contains(h.Text, "struct Holder") || strings.Contains(h.Text, "struct Empty") {
+		t.Fatalf("header references an omitted record:\n%s", h.Text)
+	}
+}
+
+func TestEmitCHeaderTypeAndSymbolCollision(t *testing.T) {
+	root := t.TempDir()
+	std, _ := filepath.Abs("../../../../std")
+	if err := os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n    kigumi: \"0.1\"\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	os.MkdirAll(filepath.Join(root, "a"), 0o755)
+	os.MkdirAll(filepath.Join(root, "b"), 0o755)
+	os.WriteFile(filepath.Join(root, "a", "a.kg"), []byte("pub type Foo layout(C) = { pub x i32 }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "b", "b.kg"), []byte("export(C) { pub fn Foo() {} }\n"), 0o644)
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := driver.Check(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.HasErrors() {
+		t.Fatal(res.Render())
+	}
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	found := false
+	for _, d := range h.Diagnostics {
+		if d.Code == schema.DiagCHeaderDuplicateName {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("missing collision diagnostic: %+v", h.Diagnostics)
+	}
+	if strings.Contains(h.Text, "void Foo(void);") {
+		t.Fatalf("colliding function emitted:\n%s", h.Text)
+	}
+}
+
+func TestEmitCHeaderSanitizedNameCollisions(t *testing.T) {
+	m, res := loadModule(t, `
+pub type R layout(C) = {
+    pub f1 i32
+    pub int i32
+}
+extern(C) {
+    fn f(arg1: i32, int: i32) -> Void
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{"int32_t f1;", "int32_t f1_2;", "void f(int32_t arg1, int32_t arg1_2);"} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}
+
+func TestEmitCHeaderC11ReservedWords(t *testing.T) {
+	m, res := loadModule(t, `
+extern(C) {
+    fn _Atomic() -> Void
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	found := false
+	for _, d := range h.Diagnostics {
+		if d.Code == schema.DiagCHeaderReservedName {
+			found = true
+		}
+	}
+	if !found || strings.Contains(h.Text, "void _Atomic(void);") {
+		t.Fatalf("C11 keyword accepted: diagnostics=%+v\n%s", h.Diagnostics, h.Text)
+	}
+}
+
+func TestEmitCHeaderPointerToFunction(t *testing.T) {
+	m, res := loadModule(t, `
+pub type CB layout(C) = { pub f *mut extern(C) fn(i32) -> i32 }
+extern(C) {
+    fn take(cb: *mut extern(C) fn(i32) -> i32) -> Void
+    fn get() -> *mut extern(C) fn(i32) -> i32
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	for _, want := range []string{
+		"int32_t (**f)(int32_t arg0);",
+		"void take(int32_t (**cb)(int32_t arg0));",
+		"int32_t (**get(void))(int32_t arg0);",
+	} {
+		if !strings.Contains(h.Text, want) {
+			t.Errorf("missing %q in:\n%s", want, h.Text)
+		}
+	}
+}
+
+func TestEmitCHeaderZeroArrayAndGuardSanitization(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Zero layout(C) = { pub x [u8; 0] }
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{Guard: "API-H"})
+	if strings.Contains(h.Text, "[0]") {
+		t.Fatalf("emitted a zero-length C array:\n%s", h.Text)
+	}
+	if !strings.Contains(h.Text, "#ifndef API_H") {
+		t.Fatalf("guard was not sanitized:\n%s", h.Text)
+	}
+}
+
 func TestEmitCHeaderReservedWords(t *testing.T) {
 	m, res := loadModule(t, `
 extern(C) {
@@ -401,5 +558,65 @@ export(C) {
 		if !strings.Contains(h.Text, want) {
 			t.Errorf("missing %q in:\n%s", want, h.Text)
 		}
+	}
+}
+
+func TestEmitCHeaderEmptyTypeDoesNotClaimSymbolName(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Foo layout(C) = {}
+export(C) {
+    @linkName("Foo")
+    pub fn foo() -> Void {}
+}
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	for _, d := range h.Diagnostics {
+		if d.Code == schema.DiagCHeaderDuplicateName {
+			t.Fatalf("omitted type claimed the symbol name: %+v", h.Diagnostics)
+		}
+	}
+	if !strings.Contains(h.Text, "void Foo(void);") {
+		t.Fatalf("function sharing an omitted type name was dropped:\n%s", h.Text)
+	}
+}
+
+func TestEmitCHeaderPointerToOmittedRecordIsOrderIndependent(t *testing.T) {
+	cases := map[string]string{
+		"empty-first":  "pub type Empty layout(C) = {}\npub type Holder layout(C) = { pub p *mut Empty }\n",
+		"holder-first": "pub type Holder layout(C) = { pub p *mut ZEmpty }\npub type ZEmpty layout(C) = {}\n",
+	}
+	for name, src := range cases {
+		t.Run(name, func(t *testing.T) {
+			m, res := loadModule(t, src)
+			mod, _ := schema.Build(m, res, schema.Options{})
+			h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+			if strings.Contains(h.Text, "struct Holder") {
+				t.Fatalf("record pointing at an omitted type was emitted:\n%s", h.Text)
+			}
+			codes := map[string]bool{}
+			for _, d := range h.Diagnostics {
+				codes[d.Code] = true
+			}
+			for _, want := range []string{schema.DiagCHeaderEmptyRecord, schema.DiagCHeaderUnsupportedType} {
+				if !codes[want] {
+					t.Errorf("missing diagnostic %s: %+v", want, h.Diagnostics)
+				}
+			}
+		})
+	}
+}
+
+func TestEmitCHeaderSelfPointerRecordIsKept(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Node layout(C) = { pub next *mut Node }
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	h := schema.EmitCHeader(mod, schema.CHeaderOptions{})
+	if len(h.Diagnostics) != 0 {
+		t.Fatalf("diagnostics: %+v", h.Diagnostics)
+	}
+	if !strings.Contains(h.Text, "struct Node *next;") {
+		t.Fatalf("self-pointer record missing:\n%s", h.Text)
 	}
 }

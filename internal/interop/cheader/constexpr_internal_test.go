@@ -51,6 +51,9 @@ func TestEvalConst(t *testing.T) {
 		{"'\\n'", "i32", "10"},
 		{"'\\x41'", "i32", "65"},
 		{"__helpers.cast(u8, @as(c_int, 200))", "u8", "200"},
+		{"@as(c_int, -1) / @as(c_uint, 2)", "u32", "2147483647"},
+		{"@as(c_int, -1) % @as(c_uint, 3)", "u32", "0"},
+		{"@as(c_uint, 0xffffffff) >> @as(c_int, 1)", "u32", "2147483647"},
 	}
 	for _, c := range cases {
 		typ, lit, ok := evalConst(c.in, abi)
