@@ -20,7 +20,7 @@ import (
 var stdFS embed.FS
 
 func main() {
-	if reexec, code, err := manager.MaybeReexec(os.Args, os.Stderr); reexec {
+	if reexec, code, err := manager.MaybeReexec(os.Args, session.ManagerOptions(), os.Stderr); reexec {
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

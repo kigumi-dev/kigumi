@@ -90,7 +90,7 @@ func ReadLockFile(path string) (Lock, error) {
 func LockRegenerable(err error) bool {
 	return errors.Is(err, ErrLockMissingHeader) ||
 		errors.Is(err, ErrLockEmpty) ||
-		errors.Is(err, ErrLockUnsupportedFormat) ||
+		(errors.Is(err, ErrLockUnsupportedFormat) && !errors.Is(err, ErrLockFutureFormat)) ||
 		errors.Is(err, ErrLockUnknownResolver)
 }
 

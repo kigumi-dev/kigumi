@@ -90,7 +90,7 @@ func TestMaybeReexecInstallsPinnedCompilerAndReusesStore(t *testing.T) {
 	}
 	t.Chdir(dir)
 	var buf bytes.Buffer
-	reexec, code, err := MaybeReexec([]string{"kigumi", "version"}, &buf)
+	reexec, code, err := MaybeReexec([]string{"kigumi", "version"}, testOptions(), &buf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -104,7 +104,7 @@ func TestMaybeReexecInstallsPinnedCompilerAndReusesStore(t *testing.T) {
 	// A second invocation must reuse the installed artifact even with no network.
 	server.Close()
 	t.Setenv("KIGUMI_INDEX_URL", "http://127.0.0.1:1/index.json")
-	reexec, code, err = MaybeReexec([]string{"kigumi", "version"}, &buf)
+	reexec, code, err = MaybeReexec([]string{"kigumi", "version"}, testOptions(), &buf)
 	if err != nil {
 		t.Fatalf("offline reuse failed: %v", err)
 	}
@@ -189,7 +189,7 @@ os.chmod(sys.argv[1], 0o755)
 		t.Fatal(err)
 	}
 	t.Chdir(dir)
-	reexec, code, err := MaybeReexec([]string{"kigumi", "run"}, &bytes.Buffer{})
+	reexec, code, err := MaybeReexec([]string{"kigumi", "run"}, testOptions(), &bytes.Buffer{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -211,18 +211,24 @@ func TestLocalModeRejectsMismatchAndOfflineDoesNotFetch(t *testing.T) {
 	}
 	t.Chdir(dir)
 	t.Setenv("KIGUMI_TOOLCHAIN", "local")
-	if _, _, err := MaybeReexec([]string{"kigumi", "version"}, &bytes.Buffer{}); err == nil {
+	if _, _, err := MaybeReexec([]string{"kigumi", "version"}, testOptions(), &bytes.Buffer{}); err == nil {
 		t.Fatal("local mode accepted an unsatisfied manifest")
 	}
 	t.Setenv("KIGUMI_TOOLCHAIN", "auto")
-	if _, _, err := MaybeReexec([]string{"kigumi", "version", "--offline"}, &bytes.Buffer{}); err == nil {
+	if _, _, err := MaybeReexec([]string{"kigumi", "version", "--offline"}, testOptions(), &bytes.Buffer{}); err == nil {
 		t.Fatal("offline mode tried to resolve a missing compiler")
 	}
 }
 
+func testOptions() Options {
+	cwd, _ := os.Getwd()
+	home, _ := os.UserHomeDir()
+	return Options{Cwd: cwd, Home: home, Env: os.Environ(), LookPath: exec.LookPath}
+}
+
 func mustStoreRoot(t *testing.T) string {
 	t.Helper()
-	root, err := storeRoot()
+	root, err := testOptions().storeRoot()
 	if err != nil {
 		t.Fatal(err)
 	}

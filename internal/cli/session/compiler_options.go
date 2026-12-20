@@ -3,10 +3,12 @@ package session
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 
 	buildconfig "kigumi/internal/toolchain/config"
+	"kigumi/internal/toolchain/manager"
 )
 
 // CompilerOptions reads the machine facts once so nothing below internal/cli asks the process.
@@ -21,6 +23,14 @@ func CompilerOptions() buildconfig.CompilerOptions {
 		PathDirs: filepath.SplitList(os.Getenv("PATH")),
 		Home:     home,
 	}
+}
+
+// ManagerOptions reads the process facts the toolchain manager needs before
+// the CLI owns the process.
+func ManagerOptions() manager.Options {
+	cwd, _ := os.Getwd()
+	home, _ := os.UserHomeDir()
+	return manager.Options{Cwd: cwd, Home: home, Env: os.Environ(), LookPath: exec.LookPath}
 }
 
 // LookPath resolves a program against the CompilerOptions search path, so

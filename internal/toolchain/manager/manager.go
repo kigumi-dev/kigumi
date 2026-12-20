@@ -11,7 +11,6 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"runtime"
 	"strings"
@@ -92,15 +91,22 @@ type buildRef struct {
 // MaybeReexec selects and runs the target compiler when the project or
 // KIGUMI_TOOLCHAIN requires a different one. It reports whether a child was
 // run and its exit code.
-func MaybeReexec(args []string, stderr io.Writer) (bool, int, error) {
-	if os.Getenv("KIGUMI_TOOLCHAIN_REEXEC") != "" {
+func MaybeReexec(args []string, opts Options, stderr io.Writer) (bool, int, error) {
+	if opts.getenv("KIGUMI_TOOLCHAIN_REEXEC") != "" {
 		return false, 0, nil
 	}
-	mode := os.Getenv("KIGUMI_TOOLCHAIN")
+	mode := opts.getenv("KIGUMI_TOOLCHAIN")
 	if mode == "" {
 		mode = "auto"
 	}
-	path, hasManifest, err := locateManifest(args)
+	inv, err := parseInvocation(args, opts.Cwd)
+	if err != nil {
+		return false, 0, err
+	}
+	if inv.skipped() {
+		return false, 0, nil
+	}
+	path, hasManifest, err := inv.locate()
 	if err != nil {
 		return false, 0, err
 	}
@@ -126,31 +132,31 @@ func MaybeReexec(args []string, stderr io.Writer) (bool, int, error) {
 		if !hasManifest || currentSatisfies(tc, current) {
 			return false, 0, nil
 		}
-		ref, err := resolveManifest(tc, current, offline)
+		ref, err := resolveManifest(tc, current, offline, opts)
 		if err != nil {
 			return false, 0, err
 		}
 		if currentMatches(ref, current) {
 			return false, 0, nil
 		}
-		bin, err := ensureBuild(ref, offline)
+		bin, err := ensureBuild(ref, offline, opts)
 		if err != nil {
 			return false, 0, err
 		}
-		return runChild(bin, args, stderr)
+		return runChild(bin, args, opts, stderr)
 	}
-	ref, local, err := resolveExplicit(mode, current, offline)
+	ref, local, err := resolveExplicit(mode, current, offline, opts)
 	if err != nil {
 		return false, 0, err
 	}
 	if local {
 		return false, 0, nil
 	}
-	bin, err := ensureBuild(ref, offline)
+	bin, err := ensureBuild(ref, offline, opts)
 	if err != nil {
 		return false, 0, err
 	}
-	return runChild(bin, args, stderr)
+	return runChild(bin, args, opts, stderr)
 }
 
 func compilerIdentity(p version.Provenance) string {
@@ -158,99 +164,6 @@ func compilerIdentity(p version.Provenance) string {
 		return p.Release
 	}
 	return p.Release + " " + p.Commit
-}
-
-// locateManifest finds the workspace or module manifest that selects the
-// compiler for this invocation.
-func locateManifest(args []string) (string, bool, error) {
-	base, _ := os.Getwd()
-	start := base
-	workspace := ""
-	for i := 1; i < len(args); i++ {
-		a := args[i]
-		switch {
-		case a == "--workspace" && i+1 < len(args):
-			workspace = args[i+1]
-			i++
-		case strings.HasPrefix(a, "--workspace="):
-			workspace = strings.TrimPrefix(a, "--workspace=")
-		case (a == "-C" || a == "--chdir" || a == "--directory") && i+1 < len(args):
-			if filepath.IsAbs(args[i+1]) {
-				start = args[i+1]
-			} else {
-				start = filepath.Join(base, args[i+1])
-			}
-			i++
-		case strings.HasPrefix(a, "--chdir="):
-			start = argsValue(base, strings.TrimPrefix(a, "--chdir="))
-		case strings.HasPrefix(a, "-C="):
-			start = argsValue(base, strings.TrimPrefix(a, "-C="))
-		}
-	}
-	if workspace != "" {
-		path := argsValue(start, workspace)
-		if _, err := os.Stat(path); err == nil {
-			return path, true, nil
-		}
-		return "", false, nil
-	}
-	if path, ok := walkManifest(start); ok {
-		return path, true, nil
-	}
-	for i := 1; i < len(args); i++ {
-		a := args[i]
-		if a == "" || strings.HasPrefix(a, "-") {
-			continue
-		}
-		p := argsValue(start, a)
-		st, err := os.Stat(p)
-		if err != nil {
-			continue
-		}
-		if st.IsDir() {
-			if path, ok := walkManifest(p); ok {
-				return path, true, nil
-			}
-			continue
-		}
-		base := filepath.Base(p)
-		if base == module.WorkspaceFileName || base == module.ManifestName {
-			return p, true, nil
-		}
-		if strings.HasSuffix(base, ".kg") {
-			if root, ok := module.FindModuleRoot(filepath.Dir(p)); ok {
-				return filepath.Join(root, module.ManifestName), true, nil
-			}
-		}
-	}
-	return "", false, nil
-}
-
-func argsValue(base, value string) string {
-	if filepath.IsAbs(value) {
-		return filepath.Clean(value)
-	}
-	return filepath.Clean(filepath.Join(base, value))
-}
-
-func walkManifest(start string) (string, bool) {
-	abs, err := filepath.Abs(start)
-	if err != nil {
-		abs = start
-	}
-	for dir := abs; ; dir = filepath.Dir(dir) {
-		ws := filepath.Join(dir, module.WorkspaceFileName)
-		if _, err := os.Stat(ws); err == nil {
-			return ws, true
-		}
-		mod := filepath.Join(dir, module.ManifestName)
-		if _, err := os.Stat(mod); err == nil {
-			return mod, true
-		}
-		if filepath.Dir(dir) == dir {
-			return "", false
-		}
-	}
 }
 
 func flagPresent(args []string, name string) bool {
@@ -270,11 +183,15 @@ func currentSatisfies(tc module.Toolchain, p version.Provenance) bool {
 	if src == nil {
 		return true
 	}
+	if p.Dirty {
+		return false
+	}
 	if src.Commit != "" {
-		return !p.Dirty && p.Commit == src.Commit
+		return p.Commit == src.Commit
 	}
 	if src.Tag != "" {
-		return !p.Dirty && p.Tag == src.Tag
+		want, ok := releaseFromTag(src.Tag)
+		return ok && p.Tag == src.Tag && p.Release == want
 	}
 	return false
 }
@@ -305,18 +222,23 @@ func releaseFromTag(tag string) (string, bool) {
 	return strings.TrimPrefix(t.Version.String(), "v"), true
 }
 
-func resolveManifest(tc module.Toolchain, current version.Provenance, offline bool) (buildRef, error) {
+const officialToolchainRepo = "github.com/kigumi-dev/kigumi"
+
+func resolveManifest(tc module.Toolchain, current version.Provenance, offline bool, opts Options) (buildRef, error) {
 	src := tc.Kigumi.Source
 	constraint := tc.Kigumi.Version
 	if src != nil {
+		if src.Repo != officialToolchainRepo {
+			return buildRef{}, fmt.Errorf("Toolchain source repo %q is not supported by the compiler index; use %q", src.Repo, officialToolchainRepo)
+		}
 		if src.Commit != "" {
-			if ref, ok, err := refFromInstalledCommit(src.Commit, constraint); ok || err != nil {
+			if ref, ok, err := refFromInstalledCommit(src.Commit, constraint, opts); ok || err != nil {
 				return ref, err
 			}
 			if offline {
 				return buildRef{}, fmt.Errorf("kigumi %s is not installed and --offline forbids fetching it", src.Commit)
 			}
-			entry, err := indexByCommit(src.Commit)
+			entry, err := indexByCommit(src.Commit, opts)
 			if err != nil {
 				return buildRef{}, err
 			}
@@ -327,13 +249,13 @@ func resolveManifest(tc module.Toolchain, current version.Provenance, offline bo
 			return ref, nil
 		}
 		if src.Tag != "" {
-			if ref, ok, err := refFromInstalledTag(src.Tag, constraint); ok || err != nil {
+			if ref, ok, err := refFromInstalledTag(src.Tag, constraint, opts); ok || err != nil {
 				return ref, err
 			}
 			if offline {
 				return buildRef{}, fmt.Errorf("kigumi tag %s is not installed and --offline forbids fetching it", src.Tag)
 			}
-			entry, err := indexByTag(src.Tag)
+			entry, err := indexByTag(src.Tag, opts)
 			if err != nil {
 				return buildRef{}, err
 			}
@@ -344,26 +266,26 @@ func resolveManifest(tc module.Toolchain, current version.Provenance, offline bo
 			return ref, nil
 		}
 	}
-	if ref, ok, err := refFromInstalledConstraint(constraint); ok || err != nil {
+	if ref, ok, err := refFromInstalledConstraint(constraint, opts); ok || err != nil {
 		return ref, err
 	}
 	if offline {
 		return buildRef{}, fmt.Errorf("no installed compiler satisfies %s and --offline forbids fetching one", constraint)
 	}
-	entry, err := indexForConstraint(constraint)
+	entry, err := indexForConstraint(constraint, opts)
 	if err != nil {
 		return buildRef{}, err
 	}
 	return refFromIndex(entry), nil
 }
 
-func resolveExplicit(selector string, current version.Provenance, offline bool) (buildRef, bool, error) {
+func resolveExplicit(selector string, current version.Provenance, offline bool, opts Options) (buildRef, bool, error) {
 	sel := strings.TrimSpace(selector)
 	sel = strings.TrimPrefix(sel, "kigumi@")
 	switch sel {
 	case "release", "latest":
 		if offline {
-			ref, ok, err := newestInstalledRelease("")
+			ref, ok, err := newestInstalledRelease("", opts)
 			if err != nil {
 				return buildRef{}, false, err
 			}
@@ -372,14 +294,14 @@ func resolveExplicit(selector string, current version.Provenance, offline bool) 
 			}
 			return ref, false, nil
 		}
-		entry, err := indexNewestRelease("")
+		entry, err := indexNewestRelease("", opts)
 		if err != nil {
 			return buildRef{}, false, err
 		}
 		return refFromIndex(entry), false, nil
 	case "dev":
 		if offline {
-			ref, ok, err := newestInstalledAny()
+			ref, ok, err := newestInstalledAny(opts)
 			if err != nil {
 				return buildRef{}, false, err
 			}
@@ -388,7 +310,7 @@ func resolveExplicit(selector string, current version.Provenance, offline bool) 
 			}
 			return ref, false, nil
 		}
-		entry, err := indexNewestAny()
+		entry, err := indexNewestAny(opts)
 		if err != nil {
 			return buildRef{}, false, err
 		}
@@ -398,13 +320,13 @@ func resolveExplicit(selector string, current version.Provenance, offline bool) 
 		if !current.Dirty && current.Commit == sel {
 			return buildRef{}, true, nil
 		}
-		if ref, ok, err := refFromInstalledCommit(sel, ""); ok || err != nil {
+		if ref, ok, err := refFromInstalledCommit(sel, "", opts); ok || err != nil {
 			return ref, false, err
 		}
 		if offline {
 			return buildRef{}, false, fmt.Errorf("kigumi %s is not installed and --offline forbids fetching it", sel)
 		}
-		entry, err := indexByCommit(sel)
+		entry, err := indexByCommit(sel, opts)
 		if err != nil {
 			return buildRef{}, false, err
 		}
@@ -414,20 +336,30 @@ func resolveExplicit(selector string, current version.Provenance, offline bool) 
 	if !strings.HasPrefix(tag, "v") {
 		tag = "v" + tag
 	}
-	if !current.Dirty && "v"+current.Release == tag {
+	if !current.Dirty && current.Tag == tag {
 		return buildRef{}, true, nil
 	}
-	if ref, ok, err := refFromInstalledTag(tag, ""); ok || err != nil {
-		return ref, false, err
+	if ref, ok, err := refFromInstalledTag(tag, "", opts); ok || err != nil {
+		if err != nil {
+			return buildRef{}, false, err
+		}
+		if currentMatches(ref, current) {
+			return buildRef{}, true, nil
+		}
+		return ref, false, nil
 	}
 	if offline {
 		return buildRef{}, false, fmt.Errorf("kigumi %s is not installed and --offline forbids fetching it", tag)
 	}
-	entry, err := indexByTag(tag)
+	entry, err := indexByTag(tag, opts)
 	if err != nil {
 		return buildRef{}, false, err
 	}
-	return refFromIndex(entry), false, nil
+	ref := refFromIndex(entry)
+	if currentMatches(ref, current) {
+		return buildRef{}, true, nil
+	}
+	return ref, false, nil
 }
 
 func currentMatches(ref buildRef, p version.Provenance) bool {
@@ -466,8 +398,8 @@ func checkRefConstraint(ref buildRef, constraint string) error {
 	return nil
 }
 
-func fetchIndex() (indexFile, error) {
-	u := os.Getenv("KIGUMI_INDEX_URL")
+func fetchIndex(opts Options) (indexFile, error) {
+	u := opts.getenv("KIGUMI_INDEX_URL")
 	if u == "" {
 		u = defaultIndexURL
 	}
@@ -483,14 +415,14 @@ func fetchIndex() (indexFile, error) {
 		return indexFile{}, fmt.Errorf("unsupported kigumi toolchain index format %d", idx.FormatVersion)
 	}
 	for i := range idx.Builds {
-		if err := validateIndexBuild(idx.Builds[i]); err != nil {
+		if err := validateIndexBuild(idx.Builds[i], opts); err != nil {
 			return indexFile{}, fmt.Errorf("toolchain index build %d: %w", i, err)
 		}
 	}
 	return idx, nil
 }
 
-func validateIndexBuild(b indexBuild) error {
+func validateIndexBuild(b indexBuild, opts Options) error {
 	if !sri.ValidCommit(b.Commit) {
 		return fmt.Errorf("commit %q is not an SRI commit id", b.Commit)
 	}
@@ -502,7 +434,7 @@ func validateIndexBuild(b indexBuild) error {
 		return fmt.Errorf("compat %q is not major.minor", b.Compat)
 	}
 	if b.Source != nil {
-		if err := validateSourceRepo(b.Source.Repository); err != nil {
+		if err := validateSourceRepo(opts, b.Source.Repository); err != nil {
 			return fmt.Errorf("source repository: %w", err)
 		}
 		if b.Tag != "" || b.ManifestURL != "" || b.ManifestSHA256 != "" || len(b.Platforms) != 0 {
@@ -526,8 +458,8 @@ func validateIndexBuild(b indexBuild) error {
 	return nil
 }
 
-func indexEntries() ([]indexBuild, error) {
-	idx, err := fetchIndex()
+func indexEntries(opts Options) ([]indexBuild, error) {
+	idx, err := fetchIndex(opts)
 	if err != nil {
 		return nil, err
 	}
@@ -544,11 +476,26 @@ func indexEntries() ([]indexBuild, error) {
 	return out, nil
 }
 
-func entryUsable(e indexBuild, platform string) bool {
+const officialToolchainRepoURL = "https://github.com/kigumi-dev/kigumi.git"
+
+// releaseForHost returns a usable entry for this host: a binary matching the
+// host, a source entry, or a tagged release rebuilt from the official source
+// recipe when no binary covers this platform.
+func releaseForHost(e indexBuild) (indexBuild, bool) {
 	if e.Source != nil && e.ManifestURL == "" {
-		return true
+		return e, true
 	}
-	return entryHasPlatform(e, platform)
+	if e.ManifestURL != "" && entryHasPlatform(e, hostPlatform()) {
+		return e, true
+	}
+	if e.ManifestURL != "" {
+		src := e
+		src.ManifestURL = ""
+		src.ManifestSHA256 = ""
+		src.Source = &indexSource{Repository: officialToolchainRepoURL}
+		return src, true
+	}
+	return indexBuild{}, false
 }
 
 func entryHasPlatform(e indexBuild, platform string) bool {
@@ -562,55 +509,70 @@ func entryHasPlatform(e indexBuild, platform string) bool {
 
 func hostPlatform() string { return runtime.GOOS + "_" + runtime.GOARCH }
 
-func indexByCommit(commit string) (indexBuild, error) {
-	entries, err := indexEntries()
+func indexByCommit(commit string, opts Options) (indexBuild, error) {
+	entries, err := indexEntries(opts)
 	if err != nil {
 		return indexBuild{}, err
 	}
-	var sourceFallback *indexBuild
-	for i := range entries {
-		e := entries[i]
-		if e.Commit != commit || !entryUsable(e, hostPlatform()) {
+	var fallback indexBuild
+	haveFallback := false
+	for _, e := range entries {
+		if e.Commit != commit {
 			continue
 		}
-		if e.ManifestURL != "" {
+		if e.Source != nil && e.ManifestURL == "" {
+			if !haveFallback {
+				fallback, haveFallback = e, true
+			}
+			continue
+		}
+		if e.ManifestURL != "" && entryHasPlatform(e, hostPlatform()) {
 			return e, nil
 		}
-		if e.Source != nil && sourceFallback == nil {
-			sourceFallback = &entries[i]
+		if us, ok := releaseForHost(e); ok && !haveFallback {
+			fallback, haveFallback = us, true
 		}
 	}
-	if sourceFallback != nil {
-		return *sourceFallback, nil
+	if haveFallback {
+		return fallback, nil
 	}
 	return indexBuild{}, fmt.Errorf("kigumi toolchain index has no %s build for %s", commit, hostPlatform())
 }
 
-func indexByTag(tag string) (indexBuild, error) {
-	entries, err := indexEntries()
+func indexByTag(tag string, opts Options) (indexBuild, error) {
+	entries, err := indexEntries(opts)
 	if err != nil {
 		return indexBuild{}, err
 	}
 	var found []indexBuild
 	for _, e := range entries {
-		if e.Tag == tag && entryHasPlatform(e, hostPlatform()) {
-			found = append(found, e)
+		if e.Tag != tag || e.ManifestURL == "" {
+			continue
 		}
+		if entryHasPlatform(e, hostPlatform()) {
+			return e, nil
+		}
+		found = append(found, e)
 	}
 	if len(found) == 0 {
 		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no %s for %s", tag, hostPlatform())
 	}
-	return newestBuild(found), nil
+	chosen := newestBuild(found)
+	out, ok := releaseForHost(chosen)
+	if !ok {
+		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no usable %s for %s", tag, hostPlatform())
+	}
+	return out, nil
 }
 
-func indexForConstraint(constraint string) (indexBuild, error) {
-	entries, err := indexEntries()
+func indexForConstraint(constraint string, opts Options) (indexBuild, error) {
+	entries, err := indexEntries(opts)
 	if err != nil {
 		return indexBuild{}, err
 	}
 	var candidates []indexBuild
 	for _, e := range entries {
-		if e.Tag == "" || !entryHasPlatform(e, hostPlatform()) {
+		if e.Tag == "" || e.ManifestURL == "" {
 			continue
 		}
 		release, ok := releaseFromTag(e.Tag)
@@ -628,17 +590,21 @@ func indexForConstraint(constraint string) (indexBuild, error) {
 			best = e
 		}
 	}
-	return best, nil
+	out, ok := releaseForHost(best)
+	if !ok {
+		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no usable release satisfying %s for %s", constraint, hostPlatform())
+	}
+	return out, nil
 }
 
-func indexNewestRelease(tag string) (indexBuild, error) {
-	entries, err := indexEntries()
+func indexNewestRelease(tag string, opts Options) (indexBuild, error) {
+	entries, err := indexEntries(opts)
 	if err != nil {
 		return indexBuild{}, err
 	}
 	var candidates []indexBuild
 	for _, e := range entries {
-		if e.Tag == "" || !entryHasPlatform(e, hostPlatform()) {
+		if e.Tag == "" || e.ManifestURL == "" {
 			continue
 		}
 		if tag != "" && e.Tag != tag {
@@ -655,24 +621,34 @@ func indexNewestRelease(tag string) (indexBuild, error) {
 			best = e
 		}
 	}
-	return best, nil
+	out, ok := releaseForHost(best)
+	if !ok {
+		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no usable release for %s", hostPlatform())
+	}
+	return out, nil
 }
 
-func indexNewestAny() (indexBuild, error) {
-	entries, err := indexEntries()
+func indexNewestAny(opts Options) (indexBuild, error) {
+	entries, err := indexEntries(opts)
 	if err != nil {
+		// Keep the caller's diagnostic narrow while still allowing source-only indexes.
 		return indexBuild{}, err
 	}
 	var candidates []indexBuild
 	for _, e := range entries {
-		if entryHasPlatform(e, hostPlatform()) {
+		if entryHasPlatform(e, hostPlatform()) || e.Source != nil && e.ManifestURL == "" || e.ManifestURL != "" {
 			candidates = append(candidates, e)
 		}
 	}
 	if len(candidates) == 0 {
 		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no build for %s", hostPlatform())
 	}
-	return newestBuild(candidates), nil
+	best := newestBuild(candidates)
+	out, ok := releaseForHost(best)
+	if !ok {
+		return indexBuild{}, fmt.Errorf("kigumi toolchain index has no usable build for %s", hostPlatform())
+	}
+	return out, nil
 }
 
 func newestBuild(entries []indexBuild) indexBuild {
@@ -725,12 +701,12 @@ func fetchBytes(raw string, limit int64) ([]byte, error) {
 	return data, nil
 }
 
-func runChild(bin string, args []string, stderr io.Writer) (bool, int, error) {
+func runChild(bin string, args []string, opts Options, stderr io.Writer) (bool, int, error) {
 	cmd := exec.Command(bin, args[1:]...)
 	if len(args) > 0 {
 		cmd.Args[0] = args[0]
 	}
-	cmd.Env = append(os.Environ(), "KIGUMI_TOOLCHAIN_REEXEC=1")
+	cmd.Env = append(append([]string(nil), opts.Env...), "KIGUMI_TOOLCHAIN_REEXEC=1")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = stderr
 	cmd.Stdin = os.Stdin

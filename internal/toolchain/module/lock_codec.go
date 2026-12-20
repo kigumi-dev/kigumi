@@ -76,6 +76,9 @@ func (c *LockCodecs) Decode(name string, kind LockKind, src []byte) (LockState, 
 	}
 	codec, ok := c.byFormat[header.Format]
 	if !ok {
+		if header.Format > LockFormat2 {
+			return LockState{}, fmt.Errorf("%s: %w: %w: %d", name, ErrLockUnsupportedFormat, ErrLockFutureFormat, header.Format)
+		}
 		return LockState{}, fmt.Errorf("%s: %w: %d", name, ErrLockUnsupportedFormat, header.Format)
 	}
 	state, err := codec.Decode(name, kind, header, src)

@@ -12,7 +12,9 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"time"
@@ -20,6 +22,31 @@ import (
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/sri"
 )
+
+var manifestTargetPartPattern = regexp.MustCompile(`^[a-z0-9]+$`)
+
+func validateManifestTarget(target string) (string, string, error) {
+	goos, goarch, ok := strings.Cut(target, "/")
+	if !ok || strings.Contains(goarch, "/") || !manifestTargetPartPattern.MatchString(goos) || !manifestTargetPartPattern.MatchString(goarch) {
+		return "", "", fmt.Errorf("invalid kigumi manifest target %q", target)
+	}
+	return goos, goarch, nil
+}
+
+func manifestAssetName(commit, commitTime, goos, goarch string) (string, error) {
+	date, err := time.Parse(time.RFC3339, commitTime)
+	if err != nil || date.UTC().Format(time.RFC3339) != commitTime {
+		return "", fmt.Errorf("manifest commitTime %q is not UTC RFC3339", commitTime)
+	}
+	hex, err := sri.CommitHex(commit)
+	if err != nil {
+		return "", err
+	}
+	if len(hex) < 12 {
+		return "", fmt.Errorf("commit %q is too short for a manifest asset name", commit)
+	}
+	return fmt.Sprintf("kigumi_%s-%s_%s_%s.tar.gz", date.UTC().Format("20060102"), hex[:12], goos, goarch), nil
+}
 
 type storedArtifact struct {
 	FormatVersion  int       `json:"formatVersion"`
@@ -36,20 +63,6 @@ type storedArtifact struct {
 	BinarySHA256   string    `json:"binarySha256"`
 	TreeSHA256     string    `json:"treeSha256"`
 	InstalledAt    time.Time `json:"installedAt"`
-}
-
-func storeRoot() (string, error) {
-	if v := os.Getenv("KIGUMI_TOOLCHAIN_HOME"); v != "" {
-		return v, nil
-	}
-	if xdg := os.Getenv("XDG_DATA_HOME"); xdg != "" {
-		return filepath.Join(xdg, "kigumi", "toolchains"), nil
-	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "", fmt.Errorf("resolve toolchain store: %w", err)
-	}
-	return filepath.Join(home, ".local", "share", "kigumi", "toolchains"), nil
 }
 
 func artifactDir(root, commit string) (string, error) {
@@ -81,8 +94,8 @@ func readStored(root, commit string) (string, storedArtifact, bool) {
 	return bin, m, true
 }
 
-func allInstalled() []storedArtifact {
-	root, err := storeRoot()
+func allInstalled(opts Options) []storedArtifact {
+	root, err := opts.storeRoot()
 	if err != nil {
 		return nil
 	}
@@ -115,8 +128,8 @@ func refFromStored(m storedArtifact) buildRef {
 	return buildRef{Commit: m.Commit, CommitTime: m.CommitTime, Compat: m.Compat, Tag: m.Tag, ManifestURL: m.ManifestURL, ManifestSHA256: m.ManifestSHA256, SourceRepo: m.SourceRepo}
 }
 
-func refFromInstalledCommit(commit, constraint string) (buildRef, bool, error) {
-	root, err := storeRoot()
+func refFromInstalledCommit(commit, constraint string, opts Options) (buildRef, bool, error) {
+	root, err := opts.storeRoot()
 	if err != nil {
 		return buildRef{}, false, err
 	}
@@ -131,9 +144,9 @@ func refFromInstalledCommit(commit, constraint string) (buildRef, bool, error) {
 	return ref, true, nil
 }
 
-func refFromInstalledTag(tag, constraint string) (buildRef, bool, error) {
+func refFromInstalledTag(tag, constraint string, opts Options) (buildRef, bool, error) {
 	var found []storedArtifact
-	for _, m := range allInstalled() {
+	for _, m := range allInstalled(opts) {
 		if m.Tag == tag {
 			found = append(found, m)
 		}
@@ -154,9 +167,9 @@ func refFromInstalledTag(tag, constraint string) (buildRef, bool, error) {
 	return ref, true, nil
 }
 
-func refFromInstalledConstraint(constraint string) (buildRef, bool, error) {
+func refFromInstalledConstraint(constraint string, opts Options) (buildRef, bool, error) {
 	var candidates []storedArtifact
-	for _, m := range allInstalled() {
+	for _, m := range allInstalled(opts) {
 		ref := refFromStored(m)
 		if m.Tag == "" {
 			continue
@@ -177,9 +190,9 @@ func refFromInstalledConstraint(constraint string) (buildRef, bool, error) {
 	return refFromStored(best), true, nil
 }
 
-func newestInstalledRelease(tag string) (buildRef, bool, error) {
+func newestInstalledRelease(tag string, opts Options) (buildRef, bool, error) {
 	var candidates []storedArtifact
-	for _, m := range allInstalled() {
+	for _, m := range allInstalled(opts) {
 		if m.Tag == "" || (tag != "" && m.Tag != tag) {
 			continue
 		}
@@ -197,8 +210,8 @@ func newestInstalledRelease(tag string) (buildRef, bool, error) {
 	return refFromStored(best), true, nil
 }
 
-func newestInstalledAny() (buildRef, bool, error) {
-	all := allInstalled()
+func newestInstalledAny(opts Options) (buildRef, bool, error) {
+	all := allInstalled(opts)
 	if len(all) == 0 {
 		return buildRef{}, false, nil
 	}
@@ -211,8 +224,8 @@ func newestInstalledAny() (buildRef, bool, error) {
 	return refFromStored(best), true, nil
 }
 
-func ensureBuild(ref buildRef, offline bool) (string, error) {
-	root, err := storeRoot()
+func ensureBuild(ref buildRef, offline bool, opts Options) (string, error) {
+	root, err := opts.storeRoot()
 	if err != nil {
 		return "", err
 	}
@@ -229,7 +242,7 @@ func ensureBuild(ref buildRef, offline bool) (string, error) {
 		if err := os.MkdirAll(root, 0o755); err != nil {
 			return "", fmt.Errorf("create toolchain store: %w", err)
 		}
-		if err := buildFromSource(root, ref); err != nil {
+		if err := buildFromSource(opts, root, ref); err != nil {
 			return "", err
 		}
 		bin, _, ok := readStored(root, ref.Commit)
@@ -256,7 +269,7 @@ func ensureBuild(ref buildRef, offline bool) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := installArtifact(root, ref, manifest, asset, rawURL); err != nil {
+	if err := installArtifact(opts, root, ref, manifest, asset, rawURL); err != nil {
 		return "", err
 	}
 	bin, _, ok := readStored(root, ref.Commit)
@@ -276,8 +289,58 @@ func validateManifest(m toolchainManifest, ref buildRef) error {
 	if ref.Tag != "" && m.Tag != "" && m.Tag != ref.Tag {
 		return fmt.Errorf("kigumi manifest tag %q does not match index tag %q", m.Tag, ref.Tag)
 	}
+	if !sri.ValidCommit(m.Commit) {
+		return fmt.Errorf("kigumi manifest commit %q is not an SRI commit id", m.Commit)
+	}
+	if !compatPattern.MatchString(m.Compat) {
+		return fmt.Errorf("kigumi manifest compat %q is not major.minor", m.Compat)
+	}
 	if len(m.Targets) == 0 || len(m.Assets) == 0 {
 		return fmt.Errorf("kigumi manifest has no targets or assets")
+	}
+	if len(m.Targets) != len(m.Assets) {
+		return fmt.Errorf("kigumi manifest must carry one archive per target (%d targets, %d assets)", len(m.Targets), len(m.Assets))
+	}
+	seenTargets := make(map[string]bool, len(m.Targets))
+	expectedAssets := make(map[string]bool, len(m.Targets))
+	for _, target := range m.Targets {
+		goos, goarch, err := validateManifestTarget(target)
+		if err != nil {
+			return err
+		}
+		if seenTargets[target] {
+			return fmt.Errorf("duplicate kigumi manifest target %q", target)
+		}
+		seenTargets[target] = true
+		name, err := manifestAssetName(m.Commit, m.CommitTime, goos, goarch)
+		if err != nil {
+			return fmt.Errorf("kigumi manifest target %s: %w", target, err)
+		}
+		expectedAssets[name] = true
+	}
+	seenAssets := make(map[string]bool, len(m.Assets))
+	for _, asset := range m.Assets {
+		if asset.Name == "" || strings.ContainsRune(asset.Name, 0) || strings.ContainsAny(asset.Name, `/\:`) {
+			return fmt.Errorf("invalid kigumi manifest asset name %q", asset.Name)
+		}
+		if seenAssets[asset.Name] {
+			return fmt.Errorf("duplicate kigumi manifest asset %q", asset.Name)
+		}
+		seenAssets[asset.Name] = true
+		if !expectedAssets[asset.Name] {
+			return fmt.Errorf("kigumi manifest asset %q does not match any target", asset.Name)
+		}
+		if asset.Size <= 0 || asset.Size > maxArchiveBytes || asset.UnpackedSize <= 0 || asset.UnpackedSize > maxArchiveBytes {
+			return fmt.Errorf("kigumi asset %s has invalid size bounds", asset.Name)
+		}
+		if !sri.ValidSHA256(asset.SHA256) {
+			return fmt.Errorf("kigumi asset %s has invalid sha256", asset.Name)
+		}
+		if asset.URL != "" {
+			if err := validateURL(asset.URL); err != nil {
+				return fmt.Errorf("kigumi asset %s has invalid url: %w", asset.Name, err)
+			}
+		}
 	}
 	return nil
 }
@@ -294,38 +357,45 @@ func manifestAssetForHost(m toolchainManifest, manifestURL string) (toolchainAss
 	if !found {
 		return toolchainAsset{}, "", fmt.Errorf("kigumi release has no %s target", target)
 	}
-	suffix := "_" + runtime.GOOS + "_" + runtime.GOARCH + ".tar.gz"
+	name, err := manifestAssetName(m.Commit, m.CommitTime, runtime.GOOS, runtime.GOARCH)
+	if err != nil {
+		return toolchainAsset{}, "", err
+	}
+	var matched []toolchainAsset
 	for _, a := range m.Assets {
-		if !strings.HasSuffix(a.Name, suffix) {
-			continue
+		if a.Name == name {
+			matched = append(matched, a)
 		}
-		if a.Size <= 0 || a.Size > maxArchiveBytes || a.UnpackedSize <= 0 || a.UnpackedSize > maxArchiveBytes {
-			return toolchainAsset{}, "", fmt.Errorf("kigumi asset %s has invalid size bounds", a.Name)
-		}
-		if !sri.ValidSHA256(a.SHA256) {
-			return toolchainAsset{}, "", fmt.Errorf("kigumi asset %s has invalid sha256", a.Name)
-		}
-		raw := a.URL
-		if raw == "" {
-			base, err := url.Parse(manifestURL)
-			if err != nil {
-				return toolchainAsset{}, "", err
-			}
-			rel, err := url.Parse(a.Name)
-			if err != nil {
-				return toolchainAsset{}, "", err
-			}
-			raw = base.ResolveReference(rel).String()
-		}
-		if err := validateURL(raw); err != nil {
+	}
+	if len(matched) != 1 {
+		return toolchainAsset{}, "", fmt.Errorf("kigumi release has %d archives for %s, want 1", len(matched), target)
+	}
+	a := matched[0]
+	if a.Size <= 0 || a.Size > maxArchiveBytes || a.UnpackedSize <= 0 || a.UnpackedSize > maxArchiveBytes {
+		return toolchainAsset{}, "", fmt.Errorf("kigumi asset %s has invalid size bounds", a.Name)
+	}
+	if !sri.ValidSHA256(a.SHA256) {
+		return toolchainAsset{}, "", fmt.Errorf("kigumi asset %s has invalid sha256", a.Name)
+	}
+	raw := a.URL
+	if raw == "" {
+		base, err := url.Parse(manifestURL)
+		if err != nil {
 			return toolchainAsset{}, "", err
 		}
-		return a, raw, nil
+		rel, err := url.Parse(a.Name)
+		if err != nil {
+			return toolchainAsset{}, "", err
+		}
+		raw = base.ResolveReference(rel).String()
 	}
-	return toolchainAsset{}, "", fmt.Errorf("kigumi release has no archive for %s", target)
+	if err := validateURL(raw); err != nil {
+		return toolchainAsset{}, "", err
+	}
+	return a, raw, nil
 }
 
-func installArtifact(root string, ref buildRef, manifest toolchainManifest, asset toolchainAsset, rawURL string) error {
+func installArtifact(opts Options, root string, ref buildRef, manifest toolchainManifest, asset toolchainAsset, rawURL string) error {
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		return fmt.Errorf("create toolchain store: %w", err)
 	}
@@ -360,7 +430,7 @@ func installArtifact(root string, ref buildRef, manifest toolchainManifest, asse
 	if err := os.Chmod(bin, 0o755); err != nil && runtime.GOOS != "windows" {
 		return err
 	}
-	if err := verifyBinaryIdentity(bin, manifest); err != nil {
+	if err := verifyBinaryIdentity(opts, bin, manifest); err != nil {
 		return err
 	}
 	tree, err := module.TreeHash(extractDir)
@@ -452,6 +522,40 @@ func downloadToFile(raw, path string, limit int64) (int64, string, error) {
 	return n, sum, nil
 }
 
+func archiveEntryName(raw string) (string, error) {
+	name := strings.TrimSuffix(strings.TrimPrefix(raw, "./"), "/")
+	if name == "" || name == "." || name == ".." || strings.ContainsRune(name, 0) || strings.ContainsAny(name, "\\:<>\"|?*") {
+		return "", fmt.Errorf("unsafe archive entry %q", raw)
+	}
+	if path.IsAbs(name) || path.Clean(name) != name || strings.HasPrefix(name, "../") {
+		return "", fmt.Errorf("unsafe archive entry %q", raw)
+	}
+	for _, r := range name {
+		if r < 0x20 || r == 0x7f {
+			return "", fmt.Errorf("unsafe archive entry %q", raw)
+		}
+	}
+	for _, segment := range strings.Split(name, "/") {
+		if strings.HasSuffix(segment, ".") || strings.HasSuffix(segment, " ") || isWindowsReservedArchiveName(segment) {
+			return "", fmt.Errorf("unsafe archive entry %q", raw)
+		}
+	}
+	return name, nil
+}
+
+var windowsReservedArchiveNames = map[string]bool{
+	"CON": true, "PRN": true, "AUX": true, "NUL": true,
+	"COM0": true, "COM1": true, "COM2": true, "COM3": true, "COM4": true,
+	"COM5": true, "COM6": true, "COM7": true, "COM8": true, "COM9": true,
+	"LPT0": true, "LPT1": true, "LPT2": true, "LPT3": true, "LPT4": true,
+	"LPT5": true, "LPT6": true, "LPT7": true, "LPT8": true, "LPT9": true,
+}
+
+func isWindowsReservedArchiveName(name string) bool {
+	base, _, _ := strings.Cut(name, ".")
+	return windowsReservedArchiveNames[strings.ToUpper(base)]
+}
+
 func extractTarGz(archive, dest string, maxBytes int64) error {
 	f, err := os.Open(archive)
 	if err != nil {
@@ -464,6 +568,7 @@ func extractTarGz(archive, dest string, maxBytes int64) error {
 	}
 	defer gz.Close()
 	tr := tar.NewReader(gz)
+	seen := map[string]bool{}
 	var total int64
 	entries := 0
 	for {
@@ -478,15 +583,15 @@ func extractTarGz(archive, dest string, maxBytes int64) error {
 		if entries > 256 {
 			return fmt.Errorf("archive has too many entries")
 		}
-		name := hdr.Name
-		if name == "" || strings.ContainsRune(name, 0) {
-			return fmt.Errorf("archive entry has an invalid name")
+		name, err := archiveEntryName(hdr.Name)
+		if err != nil {
+			return err
 		}
-		clean := filepath.Clean(filepath.FromSlash(name))
-		if clean == "." || filepath.IsAbs(clean) || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) || strings.Contains(name, "\\") {
-			return fmt.Errorf("archive entry %q escapes the destination", name)
+		if seen[name] {
+			return fmt.Errorf("archive has duplicate entry %q", hdr.Name)
 		}
-		target := filepath.Join(dest, clean)
+		seen[name] = true
+		target := filepath.Join(dest, filepath.FromSlash(name))
 		switch hdr.Typeflag {
 		case tar.TypeDir:
 			if err := os.MkdirAll(target, 0o755); err != nil {
@@ -497,7 +602,7 @@ func extractTarGz(archive, dest string, maxBytes int64) error {
 				return err
 			}
 			mode := os.FileMode(0o644)
-			if hdr.FileInfo().Mode()&0o111 != 0 || filepath.Base(clean) == "kigumi" || filepath.Base(clean) == "kigumi.exe" {
+			if hdr.FileInfo().Mode()&0o111 != 0 || filepath.Base(target) == "kigumi" || filepath.Base(target) == "kigumi.exe" {
 				mode = 0o755
 			}
 			out, err := os.OpenFile(target, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, mode)
@@ -529,35 +634,33 @@ func extractTarGz(archive, dest string, maxBytes int64) error {
 }
 
 func findBinary(dir string) (string, error) {
-	names := []string{"kigumi", "kigumi.exe"}
-	for _, name := range names {
-		p := filepath.Join(dir, name)
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p, nil
-		}
-	}
 	var found []string
-	filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+	err := filepath.WalkDir(dir, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
 			return nil
 		}
-		base := d.Name()
-		if base == "kigumi" || base == "kigumi.exe" {
-			found = append(found, path)
+		if d.Name() == "kigumi" || d.Name() == "kigumi.exe" {
+			found = append(found, p)
 		}
 		return nil
 	})
+	if err != nil {
+		return "", err
+	}
 	if len(found) != 1 {
 		return "", fmt.Errorf("kigumi archive contains %d compiler binaries, want 1", len(found))
 	}
 	return found[0], nil
 }
 
-func verifyBinaryIdentity(bin string, manifest toolchainManifest) error {
+func verifyBinaryIdentity(opts Options, bin string, manifest toolchainManifest) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, bin, "version", "--json")
-	cmd.Env = append(os.Environ(), "KIGUMI_TOOLCHAIN_REEXEC=1")
+	cmd.Env = append(append([]string(nil), opts.Env...), "KIGUMI_TOOLCHAIN_REEXEC=1")
 	data, err := cmd.Output()
 	if err != nil {
 		return fmt.Errorf("verify downloaded kigumi binary: %w", err)

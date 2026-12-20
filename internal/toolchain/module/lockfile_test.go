@@ -153,6 +153,21 @@ func TestWriteLockStateRejectsIncompleteDocument(t *testing.T) {
 	}
 }
 
+func TestLockFutureFormatIsNotRegenerable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), module.LockName)
+	src := `ModuleLock { format: "3", resolver: "ordered-v1", inputs: "` + lockDigest('1') + `" }` + "\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := module.ReadLockStateFile(path, module.LockKindModule)
+	if err == nil || !errors.Is(err, module.ErrLockFutureFormat) || !errors.Is(err, module.ErrLockUnsupportedFormat) {
+		t.Fatalf("future format error = %v", err)
+	}
+	if module.LockRegenerable(err) {
+		t.Fatal("future format lock must not be regenerated/downgraded")
+	}
+}
+
 func TestReadLockStateMissingIsDistinct(t *testing.T) {
 	root := t.TempDir()
 	if _, err := module.ReadLockState(root, module.LockKindModule); !errors.Is(err, module.ErrLockMissing) {

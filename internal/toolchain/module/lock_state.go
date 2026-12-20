@@ -194,6 +194,9 @@ var (
 	ErrLockMissingHeader = errors.New("lock file has no format header")
 	// ErrLockUnsupportedFormat is a header naming a format no codec handles.
 	ErrLockUnsupportedFormat = errors.New("unsupported lock format")
+	// ErrLockFutureFormat marks a lock written by a newer compiler; get must
+	// reject it instead of downgrading the document.
+	ErrLockFutureFormat = errors.New("lock format is newer than this compiler")
 	// ErrLockUnknownResolver is a resolver whose meaning this build does not
 	// know. It is never mapped onto a newer comparator.
 	ErrLockUnknownResolver = errors.New("unknown lock resolver")
