@@ -18,7 +18,9 @@ func run(io session.IO, opts options) error {
 	fmt.Fprint(io.Out, tree.Dump())
 	if rendered != "" {
 		fmt.Fprint(io.Err, rendered)
-		return exit.Code(1)
+		if tree.HasErrors() {
+			return exit.Code(1)
+		}
 	}
 	return nil
 }

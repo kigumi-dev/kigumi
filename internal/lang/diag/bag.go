@@ -11,10 +11,24 @@ type Bag struct {
 	Limit int
 	items []Diagnostic
 	drop  int
+	// err records an error even if the limit leaves no room to keep it.
+	err bool
 }
 
 func (b *Bag) Add(d Diagnostic) {
+	if d.Severity == Error {
+		b.err = true
+	}
 	if b.Limit > 0 && len(b.items) >= b.Limit {
+		if d.Severity == Error {
+			for i := len(b.items) - 1; i >= 0; i-- {
+				if b.items[i].Severity != Error {
+					b.drop++
+					b.items[i] = d
+					return
+				}
+			}
+		}
 		b.drop++
 		return
 	}
@@ -26,7 +40,7 @@ func (b *Bag) Len() int { return len(b.items) }
 func (b *Bag) Dropped() int { return b.drop }
 
 func (b *Bag) HasErrors() bool {
-	return slices.ContainsFunc(b.items, func(d Diagnostic) bool { return d.Severity == Error })
+	return b.err || slices.ContainsFunc(b.items, func(d Diagnostic) bool { return d.Severity == Error })
 }
 
 // Sorted returns diagnostics ordered by position, errors before warnings at
