@@ -31,7 +31,7 @@ fn body() -> Int {
 
 func planTime(t *testing.T, groups int) time.Duration {
 	best := time.Duration(1<<62 - 1)
-	for range 2 {
+	for range 4 {
 		prog := mirfixture.Built(t, scaleSrc(groups))
 		start := time.Now()
 		if err := mirplan.RC(prog); err != nil {
