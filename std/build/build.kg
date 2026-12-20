@@ -121,8 +121,10 @@ pub fn Builder.runArtifact(self, artifact: Artifact, args: Array[String], inputs
 /// The plan records names only, while the tool cache key includes their execution-time values.
 pub fn Builder.runArtifactWithEnv(self, artifact: Artifact, args: Array[String], inputs: Array[FilePath], outputs: Array[String], env: Array[String]) -> Array[FilePath]!
 
-/// The `cc` and `ld` of the toolchain `kigumi build` itself links with (zig, when installed), as a Framework
-/// named `"toolchain"`; the same value `b.framework("toolchain", "")` would return.
+/// The `cc` and `ld` of the toolchain `kigumi build` itself links with, resolved like the
+/// compiler's Zig: the module's Zig pin in the managed store, then `KIGUMI_ZIG`, then PATH
+/// (`zig cc` or clang). Returns a Framework named `"toolchain"`; the same value
+/// `b.framework("toolchain", "")` would return.
 pub fn Builder.toolchain(self) -> Framework {
     self.framework("toolchain", "")
 }

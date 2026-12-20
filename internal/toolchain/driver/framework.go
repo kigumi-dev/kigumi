@@ -31,6 +31,14 @@ type ToolProgram struct {
 // builtinToolchainName is the Framework name ResolveGraph answers for Builder.toolchain from the driver's own linked compiler, not a kigumi.framework.kg.
 const builtinToolchainName = "toolchain"
 
+func isBuiltinToolchainTool(name string) bool {
+	switch name {
+	case "cc", "ld", "lld-link", "objcopy":
+		return true
+	}
+	return false
+}
+
 func toolchainDescriptor(o buildconfig.CompilerOptions, cacheDir string) FrameworkDescriptor {
 	fd := FrameworkDescriptor{Name: builtinToolchainName, Tools: map[string]ToolProgram{}}
 	cc := o.CCompiler()
