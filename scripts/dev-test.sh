@@ -279,7 +279,7 @@ cmd_env() {
 	printf 'sgx sdk     sdk %s, enclave_common %s (informational; std/tee tests do not need it)\n' \
 		"$([ -d /opt/intel/sgxsdk ] && echo ok || echo missing)" \
 		"$([ -e /usr/lib/x86_64-linux-gnu/libsgx_enclave_common.so.1 ] && echo ok || echo missing)"
-	printf 'pnpm        %s (editor checks)\n' "$(command -v pnpm 2>/dev/null || echo missing)"
+	printf 'pnpm        %s (JS/JSON format and lint)\n' "$(command -v pnpm 2>/dev/null || echo missing)"
 	if mkdir -p -- "$tmpdir" 2>/dev/null; then
 		tmpdir=$(cd -- "$tmpdir" && pwd)
 		printf 'TMPDIR      %s (%s MiB free, %s needed by full/aot)\n' "$tmpdir" \

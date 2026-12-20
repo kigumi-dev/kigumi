@@ -1,9 +1,6 @@
 node_modules
 /out
 /dist
-editors/*/out
-editors/*/.vscode-test
 *.vsix
 a.out
 /kigumi
-editors/*/LICENSE
