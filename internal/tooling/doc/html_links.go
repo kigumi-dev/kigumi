@@ -6,11 +6,17 @@ import (
 	"strings"
 )
 
-// inline turns `code` spans and [text](href) links in text into HTML,
-// resolving hrefs relative to selfDir. pages holds every page the site
-// publishes: a relative link to anything else is rendered as plain text, so no
-// shipped page carries an href that leads nowhere.
-func inline(text, selfDir string, pages map[string]bool) string {
+// linkContext resolves Markdown links from one package page to the pages the
+// site publishes, using canonical package paths and their output paths.
+type linkContext struct {
+	selfDir    string
+	selfOutDir string
+	pages      map[string]bool
+	out        map[string]string
+}
+
+// inline turns `code` spans and [text](href) links in text into HTML.
+func inline(text string, links linkContext) string {
 	var sb strings.Builder
 	for len(text) > 0 {
 		switch {
@@ -29,7 +35,7 @@ func inline(text, selfDir string, pages map[string]bool) string {
 				text = text[1:]
 				continue
 			}
-			if href, ok := resolveHref(l.dest, selfDir, pages); ok {
+			if href, ok := resolveHref(l.dest, links); ok {
 				sb.WriteString("<a href=\"" + html.EscapeString(href) + "\">" + html.EscapeString(l.label) + "</a>")
 			} else {
 				sb.WriteString(html.EscapeString(l.label))
@@ -51,7 +57,7 @@ func inline(text, selfDir string, pages map[string]bool) string {
 // it unusable: only http, https and mailto stay clickable, so a doc comment
 // can't carry a javascript: URL, and a relative target is clickable only when
 // pages holds the page it names.
-func resolveHref(target, selfDir string, pages map[string]bool) (string, bool) {
+func resolveHref(target string, links linkContext) (string, bool) {
 	if target == "" {
 		return "", false
 	}
@@ -74,11 +80,15 @@ func resolveHref(target, selfDir string, pages map[string]bool) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	site, ok := publishedTarget(page, selfDir, pages)
+	site, ok := publishedTarget(page, links.selfDir, links.pages)
 	if !ok {
 		return "", false
 	}
-	return relHref(selfDir, site+".html") + frag, true
+	out, ok := links.out[site]
+	if !ok {
+		return "", false
+	}
+	return relHref(links.selfOutDir, out) + frag, true
 }
 
 // publishedTarget maps the page path a link names to the page the site serves:

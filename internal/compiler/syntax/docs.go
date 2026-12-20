@@ -40,6 +40,20 @@ func declSource(t *Tree, n NodeID) (int, []string) {
 	return first, strings.Split(strings.TrimSpace(text), "\n")
 }
 
+// DeclLine returns the 1-based line where a declaration starts, skipping its doc lines.
+func DeclLine(t *Tree, n NodeID) int {
+	first, lines := declSource(t, n)
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" || strings.HasPrefix(trimmed, "///") {
+			first++
+			continue
+		}
+		return first
+	}
+	return first
+}
+
 func capHead(lines []string) string {
 	for len(lines) > 0 && strings.HasPrefix(strings.TrimSpace(lines[0]), "///") {
 		lines = lines[1:]

@@ -19,9 +19,34 @@ type Options struct {
 	Std bool
 }
 
+// SourceRef locates a rendered declaration heading in its source file.
+type SourceRef struct {
+	Level   int
+	Heading string
+	Path    string
+	Line    int
+}
+
+// Document is one rendered package page and the source locations of its
+// declaration headings, in heading order.
+type Document struct {
+	Markdown string
+	Sources  []SourceRef
+}
+
 // Module renders every selected package, keyed by package path.
 func Module(m *driver.Module, opts Options) map[string]string {
-	out := map[string]string{}
+	docs := ModuleDocuments(m, opts)
+	out := make(map[string]string, len(docs))
+	for path, d := range docs {
+		out[path] = d.Markdown
+	}
+	return out
+}
+
+// ModuleDocuments is Module with the source location of every declaration.
+func ModuleDocuments(m *driver.Module, opts Options) map[string]Document {
+	out := map[string]Document{}
 	for _, path := range m.Order {
 		p := m.Packages[path]
 		if opts.Std {
@@ -31,8 +56,8 @@ func Module(m *driver.Module, opts Options) map[string]string {
 		} else if p.Std || p.Module != "" {
 			continue
 		}
-		if text := renderPackage(p, opts, m.Packages); text != "" {
-			out[path] = text
+		if text, sources := renderPackage(p, opts, m.Packages); text != "" {
+			out[path] = Document{Markdown: text, Sources: sources}
 		}
 	}
 	return out
@@ -73,11 +98,12 @@ func Index(pages map[string]string) string {
 
 // Package renders one package; "" when it has nothing to show.
 func Package(p *driver.Package, opts Options) string {
-	return renderPackage(p, opts, nil)
+	text, _ := renderPackage(p, opts, nil)
+	return text
 }
 
 // renderPackage also lists what `pub import {A} from path` re-exports, taken from the named package.
-func renderPackage(p *driver.Package, opts Options, pkgs map[string]*driver.Package) string {
+func renderPackage(p *driver.Package, opts Options, pkgs map[string]*driver.Package) (string, []SourceRef) {
 	var types, ifaces, fns, consts, statics, reexports []entry
 	methods := map[string][]entry{}
 	var owners []string
@@ -130,49 +156,53 @@ func renderPackage(p *driver.Package, opts Options, pkgs map[string]*driver.Pack
 		}
 	}
 	if len(types)+len(ifaces)+len(fns)+len(consts)+len(statics)+len(reexports)+len(methods) == 0 {
-		return ""
+		return "", nil
 	}
 	var sb strings.Builder
+	var sources []SourceRef
 	sb.WriteString("# " + p.Path + "\n")
-	section(&sb, "Types", types, func(e entry) {
+	section(&sb, "Types", types, &sources, func(e entry) {
 		for _, m := range methods[e.name] {
-			write(&sb, "#### ", m)
+			write(&sb, "#### ", m, &sources)
 		}
 		delete(methods, e.name)
 	})
-	section(&sb, "Interfaces", ifaces, nil)
+	section(&sb, "Interfaces", ifaces, &sources, nil)
 	for _, owner := range owners {
 		if ms, ok := methods[owner]; ok {
 			sb.WriteString("\n## Methods of " + owner + "\n")
 			for _, m := range ms {
-				write(&sb, "### ", m)
+				write(&sb, "### ", m, &sources)
 			}
 		}
 	}
-	section(&sb, "Functions", fns, nil)
-	section(&sb, "Constants", consts, nil)
-	section(&sb, "Statics", statics, nil)
-	section(&sb, "Re-exports", reexports, nil)
-	return sb.String()
+	section(&sb, "Functions", fns, &sources, nil)
+	section(&sb, "Constants", consts, &sources, nil)
+	section(&sb, "Statics", statics, &sources, nil)
+	section(&sb, "Re-exports", reexports, &sources, nil)
+	return sb.String(), sources
 }
 
-func section(sb *strings.Builder, title string, es []entry, after func(entry)) {
+func section(sb *strings.Builder, title string, es []entry, sources *[]SourceRef, after func(entry)) {
 	if len(es) == 0 {
 		return
 	}
 	sb.WriteString("\n## " + title + "\n")
 	for _, e := range es {
-		write(sb, "### ", e)
+		write(sb, "### ", e, sources)
 		if after != nil {
 			after(e)
 		}
 	}
 }
 
-func write(sb *strings.Builder, prefix string, e entry) {
+func write(sb *strings.Builder, prefix string, e entry, sources *[]SourceRef) {
 	name := e.name
 	if e.recv != "" {
 		name = e.recv + "." + name
+	}
+	if e.source.path != "" && e.source.line > 0 {
+		*sources = append(*sources, SourceRef{Level: strings.Count(prefix, "#"), Heading: name, Path: e.source.path, Line: e.source.line})
 	}
 	sb.WriteString("\n" + prefix + name + "\n\n```kigumi\n" + e.head + "\n```\n")
 	if e.doc != "" {

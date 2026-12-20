@@ -30,7 +30,7 @@ compile-fail. --allow-incomplete cannot be combined with --check-snippets.`,
 	}
 	cmd.Flags().StringP("output", "o", "", "directory for one .md per package plus README.md (default: stdout)")
 	cmd.Flags().Bool("all", false, "include declarations without pub")
-	cmd.Flags().Bool("html", false, "write a static HTML site (index.html and one page per package) instead of Markdown")
+	cmd.Flags().Bool("html", false, "write a static HTML site (index.html and one page per package; std is mounted at docs/std) instead of Markdown")
 	cmd.Flags().Bool("allow-incomplete", false, "render declarations despite semantic errors (parse and load errors still fail)")
 	cmd.Flags().Bool("check-snippets", false, "check compile/run/compile-fail doc fences; run examples in the bounded VM sandbox")
 	cmd.MarkFlagsMutuallyExclusive("allow-incomplete", "check-snippets")

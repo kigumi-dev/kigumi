@@ -1,16 +1,23 @@
 package doc
 
 import (
+	"path/filepath"
 	"strings"
 
 	"kigumi/internal/compiler/syntax"
 )
+
+type declLocation struct {
+	path string
+	line int
+}
 
 type entry struct {
 	head, doc string
 	kind      syntax.NodeKind
 	name      string
 	recv      string
+	source    declLocation
 	// scoped marks `pub(module)` or `pub(super)`: part of std's own surface, not of the API it documents.
 	scoped bool
 }
@@ -43,7 +50,13 @@ func declEntry(t *syntax.Tree, d syntax.NodeID, all bool, abi string) (entry, bo
 	if !name.Valid() {
 		return entry{}, false
 	}
-	e := entry{kind: kind, name: name.Text(), head: declHead(t, d, all), doc: syntax.DocText(t, d)}
+	e := entry{
+		kind:   kind,
+		name:   name.Text(),
+		head:   declHead(t, d, all),
+		doc:    syntax.DocText(t, d),
+		source: declLocation{path: filepath.ToSlash(t.File.Name), line: syntax.DeclLine(t, d)},
+	}
 	if syntax.IsArrayHead(t, d) {
 		e.name = syntax.ArrayTypeName
 	}
@@ -86,7 +99,12 @@ func importEntry(t *syntax.Tree, d syntax.NodeID) (entry, bool) {
 	lines := t.File.LineSpan(t.File.Line(sp.Start))
 	end := t.File.LineSpan(t.File.Line(max(sp.End, sp.Start+1) - 1))
 	head := strings.TrimSpace(string(t.File.Src[lines.Start:end.End]))
-	return entry{kind: syntax.ImportDecl, name: imp.Path().Join("/"), head: head}, true
+	return entry{
+		kind:   syntax.ImportDecl,
+		name:   imp.Path().Join("/"),
+		head:   head,
+		source: declLocation{path: filepath.ToSlash(t.File.Name), line: t.File.Line(sp.Start)},
+	}, true
 }
 
 // declHead is the declaration as written, minus the private fields of a record when all is unset.

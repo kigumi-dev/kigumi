@@ -29,7 +29,11 @@ func run(io session.IO, opts options) error {
 		fmt.Fprintln(io.Err, "help: fix the semantic errors, or use --allow-incomplete to render unfinished declarations")
 		return exit.Code(1)
 	}
-	pages := docgen.Module(m, gen)
+	docs := docgen.ModuleDocuments(m, gen)
+	pages := make(map[string]string, len(docs))
+	for p, d := range docs {
+		pages[p] = d.Markdown
+	}
 	if opts.checkSnippets {
 		count, err := docgen.CheckSnippets(m, pages)
 		if err != nil {
@@ -45,11 +49,24 @@ func run(io session.IO, opts options) error {
 		if !gen.Std {
 			title = m.Name
 		}
-		files := make(map[string][]byte)
-		site, err := docgen.HTML(pages, title)
+		var site map[string]string
+		if gen.Std {
+			site, err = docgen.HTMLSite(docs, docgen.HTMLSiteOptions{
+				Title:        "Standard Library",
+				SiteTitle:    "Kigumi",
+				SidebarTitle: "Standard Library",
+				Mount:        "docs/std",
+				StripPrefix:  "std/",
+				SourceBase:   "https://github.com/kigumi-dev/kigumi/blob/master/",
+				Website:      true,
+			})
+		} else {
+			site, err = docgen.HTML(pages, title)
+		}
 		if err != nil {
 			return errors.WrapErr(err, "render doc site")
 		}
+		files := make(map[string][]byte, len(site))
 		for name, text := range site {
 			files[name] = []byte(text)
 		}

@@ -56,7 +56,7 @@ func TestSnippetRequiresExactErrorSet(t *testing.T) {
 
 func TestHTMLSnippetFenceRendering(t *testing.T) {
 	text := "````kigumi run\nprint \"```\"\n// ```\n````\n~~~text stdout\n```\n~~~\n"
-	page, _ := markdownPage(text, "", nil)
+	page, _ := markdownPage(text, linkContext{}, nil, "")
 	if strings.Count(page, "<pre><code") != 2 || !strings.Contains(page, `<span class="tok-lit">`) || !strings.Contains(page, "// ```") {
 		t.Fatalf("snippet fences rendered incorrectly:\n%s", page)
 	}
@@ -73,7 +73,7 @@ func TestSnippetFenceWhitespace(t *testing.T) {
 			if err != nil || len(got) != 1 || got[0].source != "print \"ok\"\n" || got[0].output != "ok\n" {
 				t.Fatalf("ending %q, indent %d: %#v, %v", ending, indent, got, err)
 			}
-			page, _ := markdownPage(text, "", nil)
+			page, _ := markdownPage(text, linkContext{}, nil, "")
 			if !strings.Contains(page, `class="language-kigumi"`) || strings.Contains(page, "\r") ||
 				!strings.Contains(page, "<code class=\"language-text\">ok\n</code>") {
 				t.Fatalf("ending %q, indent %d: %s", ending, indent, page)

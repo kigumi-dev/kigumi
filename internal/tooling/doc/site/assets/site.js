@@ -57,8 +57,7 @@
 
   const search = document.querySelector("#kg-search");
   const navEmpty = document.querySelector(".nav-empty");
-  const packages = document.querySelectorAll("[data-search]");
-  const groups = document.querySelectorAll(".nav-group");
+  const navRoots = document.querySelectorAll(".nav-tree > .nav-node");
   const cards = document.querySelectorAll("[data-card-search]");
   const cardGroups = document.querySelectorAll("[data-card-group]");
   const cardEmpty = document.querySelector("[data-card-empty]");
@@ -67,26 +66,36 @@
     return !el.hidden;
   }
 
+  function navChildren(li) {
+    const ul = li.querySelector(":scope > details > .nav-children, :scope > .nav-children");
+    if (!ul) return [];
+    return Array.from(ul.children).filter(function (el) {
+      return el.matches && el.matches(".nav-node");
+    });
+  }
+
+  function filterNavNode(li, q) {
+    const path = (li.getAttribute("data-path") || "").toLowerCase();
+    const ownHit = !q || path.indexOf(q) !== -1;
+    let childHit = false;
+    for (const child of navChildren(li)) {
+      if (filterNavNode(child, q)) childHit = true;
+    }
+    const show = ownHit || childHit;
+    li.hidden = !show;
+    const details = li.querySelector(":scope > details");
+    if (details && q && show) details.open = true;
+    return show;
+  }
+
   function filterPackages() {
     if (!search) return;
     const q = search.value.trim().toLowerCase();
-    let shown = 0;
-    for (const pkg of packages) {
-      const hit = !q || (pkg.getAttribute("data-search") || "").indexOf(q) !== -1;
-      pkg.hidden = !hit;
-      if (hit) shown++;
+    let navShown = 0;
+    for (const root of navRoots) {
+      if (filterNavNode(root, q)) navShown++;
     }
-    for (const group of groups) {
-      let any = false;
-      for (const item of group.querySelectorAll("[data-search]")) {
-        if (visible(item)) {
-          any = true;
-          break;
-        }
-      }
-      group.hidden = !any;
-    }
-    if (navEmpty) navEmpty.hidden = shown !== 0;
+    if (navEmpty) navEmpty.hidden = navShown !== 0;
 
     let cardShown = 0;
     for (const card of cards) {
@@ -108,6 +117,12 @@
   }
 
   if (search) search.addEventListener("input", filterPackages);
+
+  for (const link of document.querySelectorAll(".nav-branch-summary a")) {
+    link.addEventListener("click", function (e) {
+      e.stopPropagation();
+    });
+  }
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) {

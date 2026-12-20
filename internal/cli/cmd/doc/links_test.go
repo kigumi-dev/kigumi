@@ -31,7 +31,7 @@ func TestDocPublishesBalancedParenLinks(t *testing.T) {
 	}
 	for _, want := range []string{
 		`href="https://en.wikipedia.org/wiki/Foo_(bar)"`,
-		`href="../parens/notes_(v2).html"`,
+		`href="notes_(v2).html"`,
 	} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("missing %q in:\n%s", want, page)

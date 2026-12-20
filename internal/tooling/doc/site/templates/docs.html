@@ -1,0 +1,10 @@
+{{define "main"}}
+<header class="front-head">
+<p class="eyebrow">Reference</p>
+<h1>Documentation</h1>
+<p class="lead">Reference documentation for Kigumi.</p>
+</header>
+<div class="doc-hub-grid">
+{{range .Sections}}<a class="doc-hub-card" href="{{.Href}}"><span class="doc-hub-name">{{.Name}}</span><span class="doc-hub-meta">{{.Meta}}</span><span class="doc-hub-desc">{{.Description}}</span></a>{{end}}
+</div>
+{{end}}

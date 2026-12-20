@@ -6,31 +6,6 @@ import (
 	"unicode"
 )
 
-// trimTOC drops third-level entries when a package has enough symbols that the
-// TOC would become a second copy of the page. Second-level sections stay, so
-// the TOC keeps overview entries for large pages.
-func trimTOC(entries []tocEntry) []tocEntry {
-	h2, h3 := 0, 0
-	for _, e := range entries {
-		switch e.Level {
-		case 2:
-			h2++
-		case 3:
-			h3++
-		}
-	}
-	if h2 == 0 || h3 <= 40 {
-		return entries
-	}
-	out := make([]tocEntry, 0, h2)
-	for _, e := range entries {
-		if e.Level == 2 {
-			out = append(out, e)
-		}
-	}
-	return out
-}
-
 // plainInline strips the inline forms that would be wrong inside a TOC link or
 // an aria-label: `code` keeps its text, [label](target) keeps the label.
 func plainInline(text string) string {

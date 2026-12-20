@@ -1,90 +1,223 @@
 package doc
 
 import (
+	"fmt"
 	"html/template"
 	"path"
+	"path/filepath"
 	"sort"
 	"strings"
 )
 
-// HTML renders the Markdown pages as a static site: one page per package
-// plus index.html. The site is self-contained (inline CSS and JS) so it works
-// offline and from any directory depth. Every href is relative to the page
-// that carries it.
-//
-// Markup lives in site/templates and assets in site/assets; this file only
-// shapes the view data. The templates are parsed from the embedded copy and
-// execute through html/template, which applies contextual escaping.
+// HTMLSiteOptions controls a rendered static site. Mount is the output path
+// prefix, and StripPrefix is the package-key prefix removed under it. Website
+// also emits the site home and documentation hub.
+type HTMLSiteOptions struct {
+	Title        string
+	SiteTitle    string
+	SidebarTitle string
+	Mount        string
+	StripPrefix  string
+	SourceBase   string
+	Website      bool
+}
+
+// HTML renders the Markdown pages as a static site at the output root.
 func HTML(pages map[string]string, title string) (map[string]string, error) {
+	docs := make(map[string]Document, len(pages))
+	for p, md := range pages {
+		docs[p] = Document{Markdown: md}
+	}
+	return HTMLSite(docs, HTMLSiteOptions{Title: title})
+}
+
+// HTMLSite renders package documentation, optionally mounted below a URL path
+// and accompanied by the website entry pages.
+func HTMLSite(docs map[string]Document, opts HTMLSiteOptions) (map[string]string, error) {
 	renderer, err := newSiteRenderer()
 	if err != nil {
 		return nil, err
 	}
-	paths := make([]string, 0, len(pages))
-	for p := range pages {
-		paths = append(paths, p)
+	if opts.SiteTitle == "" {
+		opts.SiteTitle = opts.Title
 	}
-	sort.Strings(paths)
-	indexName := IndexFileName(paths, ".html", "index.html")
-	groups := groupPackages(paths)
-	published := publishedPages(paths, indexName)
+	if opts.SidebarTitle == "" {
+		opts.SidebarTitle = "Packages"
+	}
+	keys := make([]string, 0, len(docs))
+	for p := range docs {
+		keys = append(keys, p)
+	}
+	sort.Strings(keys)
 
-	out := make(map[string]string, len(paths)+1)
-	for _, p := range paths {
-		selfDir := pageDir(p)
-		body, toc := markdownPage(pages[p], selfDir, published)
-		navGroups, navTitles := navView(groups, selfDir, p)
+	relKeys := make([]string, len(keys))
+	for i, p := range keys {
+		relKeys[i] = strings.TrimPrefix(p, opts.StripPrefix)
+	}
+	indexName := IndexFileName(relKeys, ".html", "index.html")
+	indexOut := indexName
+	if opts.Mount != "" {
+		indexOut = path.Join(opts.Mount, indexName)
+	}
+	outPaths := make(map[string]string, len(keys)+1)
+	for i, p := range keys {
+		out := relKeys[i] + ".html"
+		if opts.Mount != "" {
+			out = path.Join(opts.Mount, out)
+		}
+		outPaths[p] = out
+	}
+	published := make(map[string]bool, len(keys)+1)
+	for _, p := range keys {
+		published[p] = true
+	}
+	indexKey := strings.TrimSuffix(indexName, ".html")
+	if !published[indexKey] {
+		published[indexKey] = true
+		outPaths[indexKey] = indexOut
+	}
+
+	out := make(map[string]string, len(keys)+3)
+	for _, p := range keys {
+		outPath := outPaths[p]
+		selfOutDir := path.Dir(outPath)
+		body, toc := markdownPage(docs[p].Markdown, linkContext{
+			selfDir:    pageDir(p),
+			selfOutDir: selfOutDir,
+			pages:      published,
+			out:        outPaths,
+		}, docs[p].Sources, opts.SourceBase)
 		html, err := renderer.render(renderer.page, pageData{
-			Title:     p + " - " + title,
-			SiteTitle: title,
-			IndexHref: relHref(selfDir, indexName),
-			Current:   p,
-			NavTitles: navTitles,
-			NavGroups: navGroups,
-			TOC:       toc,
-			Body:      template.HTML(body),
-			CSS:       renderer.css,
-			JS:        renderer.js,
-			ThemeInit: renderer.themeInit,
+			Title:        pageTitle(p, opts),
+			SiteTitle:    opts.SiteTitle,
+			IndexHref:    relHref(selfOutDir, indexOut),
+			DocsHref:     docsHref(opts, selfOutDir),
+			HomeHref:     homeHref(opts, selfOutDir, indexOut),
+			Current:      p,
+			SidebarTitle: opts.SidebarTitle,
+			IndexLabel:   indexLabel(opts),
+			NavTree:      navTreeView(keys, outPaths, selfOutDir, p),
+			TOC:          toc,
+			Body:         template.HTML(body),
+			CSS:          renderer.css,
+			JS:           renderer.js,
+			ThemeInit:    renderer.themeInit,
 		})
 		if err != nil {
 			return nil, err
 		}
-		out[p+".html"] = html
+		out[outPath] = html
 	}
-	navGroups, navTitles := navView(groups, "", "")
-	html, err := renderer.render(renderer.index, pageData{
-		Title:        title,
-		SiteTitle:    title,
-		IndexHref:    relHref("", indexName),
-		NavTitles:    navTitles,
-		NavGroups:    navGroups,
+
+	indexDir := path.Dir(indexOut)
+	indexNav := navTreeView(keys, outPaths, indexDir, "")
+	indexHTML, err := renderer.render(renderer.index, pageData{
+		Title:        titleWithSite(opts.Title, opts.SiteTitle),
+		SiteTitle:    opts.SiteTitle,
+		IndexHref:    relHref(indexDir, indexOut),
+		DocsHref:     docsHref(opts, indexDir),
+		HomeHref:     homeHref(opts, indexDir, indexOut),
+		SidebarTitle: opts.SidebarTitle,
+		IndexLabel:   indexLabel(opts),
+		IndexHeading: opts.Title,
+		NavTree:      indexNav,
 		CSS:          renderer.css,
 		JS:           renderer.js,
 		ThemeInit:    renderer.themeInit,
-		PackageCount: len(paths),
-		IndexGroups:  indexView(groups),
+		PackageCount: len(keys),
+		IndexTree:    indexTreeView(indexNav),
 	})
 	if err != nil {
 		return nil, err
 	}
-	out[indexName] = html
+	out[indexOut] = indexHTML
+
+	if opts.Website {
+		if err := addWebsite(out, renderer, opts, len(keys), indexOut); err != nil {
+			return nil, err
+		}
+	}
 	return out, nil
 }
 
-// publishedPages is the set of page paths the site serves: every package page
-// plus the generated index, under the name it was given after collision
-// resolution.
-func publishedPages(paths []string, indexName string) map[string]bool {
-	published := make(map[string]bool, len(paths)+1)
-	for _, p := range paths {
-		published[p] = true
+func pageTitle(pkg string, opts HTMLSiteOptions) string {
+	title := pkg + " - " + opts.Title
+	if opts.Website {
+		title = titleWithSite(title, opts.SiteTitle)
 	}
-	published[strings.TrimSuffix(indexName, ".html")] = true
-	return published
+	return title
 }
 
-// pageDir is the root-relative directory a page's file lives in; "" at the site root.
+func titleWithSite(title, site string) string {
+	if title == "" {
+		return site
+	}
+	if site == "" || site == title {
+		return title
+	}
+	return title + " - " + site
+}
+
+func docsHref(opts HTMLSiteOptions, selfOutDir string) string {
+	if !opts.Website {
+		return ""
+	}
+	return relHref(selfOutDir, "docs/index.html")
+}
+
+func homeHref(opts HTMLSiteOptions, selfOutDir, indexOut string) string {
+	if !opts.Website {
+		return relHref(selfOutDir, indexOut)
+	}
+	return relHref(selfOutDir, "index.html")
+}
+
+func indexLabel(opts HTMLSiteOptions) string {
+	if opts.Website {
+		return "Standard Library"
+	}
+	return "All packages"
+}
+
+func addWebsite(out map[string]string, renderer *siteRenderer, opts HTMLSiteOptions, packages int, indexOut string) error {
+	home, err := renderer.render(renderer.home, frontData{
+		Title:     opts.SiteTitle,
+		SiteTitle: opts.SiteTitle,
+		HomeHref:  "index.html",
+		DocsHref:  relHref("", "docs/index.html"),
+		Current:   "home",
+		CSS:       renderer.css,
+		JS:        renderer.js,
+		ThemeInit: renderer.themeInit,
+	})
+	if err != nil {
+		return err
+	}
+	out["index.html"] = home
+	docs, err := renderer.render(renderer.docs, frontData{
+		Title:     titleWithSite("Documentation", opts.SiteTitle),
+		SiteTitle: opts.SiteTitle,
+		HomeHref:  relHref("docs", "index.html"),
+		DocsHref:  relHref("docs", "docs/index.html"),
+		Current:   "docs",
+		Sections: []frontSectionView{{
+			Name:        opts.Title,
+			Meta:        fmt.Sprintf("%d packages", packages),
+			Description: "Reference generated from public declarations and doc comments.",
+			Href:        relHref("docs", indexOut),
+		}},
+		CSS:       renderer.css,
+		JS:        renderer.js,
+		ThemeInit: renderer.themeInit,
+	})
+	if err != nil {
+		return err
+	}
+	out["docs/index.html"] = docs
+	return nil
+}
+
+// pageDir is the canonical package directory a page lives in; "" at the root.
 func pageDir(p string) string {
 	if d := path.Dir(p); d != "." {
 		return d
@@ -92,11 +225,16 @@ func pageDir(p string) string {
 	return ""
 }
 
-// relHref makes target (a root-relative site path, e.g. "std/array.html")
-// relative to a page living in selfDir.
-func relHref(selfDir, target string) string {
-	if selfDir == "" {
+// relHref returns target as a path relative to the directory fromDir.
+func relHref(fromDir, target string) string {
+	fromDir = path.Clean(fromDir)
+	target = path.Clean(target)
+	if fromDir == "." {
 		return target
 	}
-	return strings.Repeat("../", strings.Count(selfDir, "/")+1) + target
+	rel, err := filepath.Rel(filepath.FromSlash(fromDir), filepath.FromSlash(target))
+	if err != nil {
+		return target
+	}
+	return filepath.ToSlash(rel)
 }

@@ -13,7 +13,7 @@
 {{template "topbar" .}}
 <div class="layout{{if .TOC}} has-toc{{end}}">
 <aside class="sidebar" id="kg-sidebar">
-<div class="sidebar-head"><span>Packages</span><button class="icon-button" type="button" data-nav-close aria-label="Close packages">{{template "icon-close"}}</button></div>
+<div class="sidebar-head"><span>{{.SidebarTitle}}</span><button class="icon-button" type="button" data-nav-close aria-label="Close navigation">{{template "icon-close"}}</button></div>
 {{template "nav" .}}
 </aside>
 <main class="content" id="kg-content">

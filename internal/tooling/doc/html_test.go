@@ -37,6 +37,7 @@ func TestHTMLSite(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
+		`<title>shapes - demo</title>`,
 		`<h2 id="types"><a class="heading-anchor" href="#types" aria-label="Permalink: Types" tabindex="-1">#</a>Types</h2>`,
 		`<div class="code-block" data-lang="kigumi"><pre><code class="language-kigumi"><span class="tok-kw">pub</span> <span class="tok-kw">type</span> Square = {` + "\n" + `    <span class="tok-kw">pub</span> side Int` + "\n" + `}` + "\n" + `</code></pre>` + "\n" + `</div>`,
 		"<p>Axis-aligned <code>square</code> with &lt;side&gt;.</p>",
@@ -65,12 +66,12 @@ func TestHTMLSiteShell(t *testing.T) {
 	page := site["a/b.html"]
 	for _, want := range []string{
 		`<a class="skip-link" href="#kg-content">Skip to content</a>`,
-		`<a class="nav-link is-current" aria-current="page" href="../a/b.html" title="a/b">`,
+		`<a class="nav-link is-current" aria-current="page" href="b.html" title="a/b">`,
 		`<span class="nav-label">b</span>`,
-		`<div class="nav-group">`,
-		`<p class="nav-group-title" title="a"><span>a</span><span class="nav-count">1</span></p>`,
-		`<details class="toc-mobile"><summary>On this page</summary>`,
-		`data-search="a/b"`,
+		`<ul class="nav-tree">`,
+		`<details class="nav-branch" open>`,
+		`<span class="nav-dir" title="a">a/</span>`,
+		`<nav class="toc-mobile" aria-label="On this page">`,
 		`<p class="toc-title">On this page</p>`,
 		`<li class="toc-depth-2"><a href="#types">Types</a></li>`,
 		`<li class="toc-depth-3"><a href="#t">T</a></li>`,
@@ -86,7 +87,7 @@ func TestHTMLSiteShell(t *testing.T) {
 	}
 }
 
-func TestHTMLSiteTOCCollapsesLongSymbolLists(t *testing.T) {
+func TestHTMLSiteTOCSharesLongSymbolLists(t *testing.T) {
 	var b strings.Builder
 	b.WriteString("# big\n\n## Types\n")
 	for i := range 41 {
@@ -94,8 +95,8 @@ func TestHTMLSiteTOCCollapsesLongSymbolLists(t *testing.T) {
 	}
 	site := renderSite(t, map[string]string{"big": b.String()}, "demo")
 	page := site["big.html"]
-	if strings.Contains(page, `class="toc-depth-3"`) {
-		t.Errorf("a long symbol list should collapse the TOC to its sections:\n%s", page)
+	if !strings.Contains(page, `<li class="toc-depth-3"><a href="#t40">T40</a></li>`) {
+		t.Errorf("a long symbol list should keep its TOC entries:\n%s", page)
 	}
 	if !strings.Contains(page, `<li class="toc-depth-2"><a href="#types">Types</a></li>`) {
 		t.Errorf("TOC lost the section entry:\n%s", page)
@@ -142,12 +143,12 @@ func TestHTMLSiteNestedNav(t *testing.T) {
 			t.Errorf("root.html missing %q:\n%s", want, site["root.html"])
 		}
 	}
-	for _, want := range []string{`href="../index.html"`, `href="../root.html"`, `href="../a/x.html"`, `href="../a/b/leaf.html"`} {
+	for _, want := range []string{`href="../index.html"`, `href="../root.html"`, `href="x.html"`, `href="b/leaf.html"`} {
 		if !strings.Contains(site["a/x.html"], want) {
 			t.Errorf("a/x.html missing %q:\n%s", want, site["a/x.html"])
 		}
 	}
-	for _, want := range []string{`href="../../index.html"`, `href="../../root.html"`, `href="../../a/x.html"`} {
+	for _, want := range []string{`href="../../index.html"`, `href="../../root.html"`, `href="../x.html"`} {
 		if !strings.Contains(site["a/b/leaf.html"], want) {
 			t.Errorf("a/b/leaf.html missing %q:\n%s", want, site["a/b/leaf.html"])
 		}
@@ -202,8 +203,8 @@ func TestHTMLSiteLinkClassification(t *testing.T) {
 		`href="https://example.com"`,
 		`href="mailto:x@example.com"`,
 		`href="#section"`,
-		`href="../a/other.html"`,
-		`href="../a/other.html#section"`,
+		`href="other.html"`,
+		`href="other.html#section"`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q in:\n%s", want, page)
@@ -235,6 +236,108 @@ func TestHTMLSiteIndexNameCollision(t *testing.T) {
 	}
 	if err := doc.Publish(t.TempDir(), toBytes(site), doc.ValidateSite); err != nil {
 		t.Errorf("Publish: %v", err)
+	}
+}
+
+func TestHTMLSiteMountedStandardLibrary(t *testing.T) {
+	docs := map[string]doc.Document{
+		"std/crypto/aes": {
+			Markdown: "# std/crypto/aes\n\n## Functions\n\n### encrypt\n\n```kigumi\npub fn encrypt() {}\n```\n",
+			Sources:  []doc.SourceRef{{Level: 3, Heading: "encrypt", Path: "std/crypto/aes/aes.kg", Line: 12}},
+		},
+		"std/tee/sgx": {
+			Markdown: "# std/tee/sgx\n\n## Types\n\n### Appraisal\n\n```kigumi\npub type Appraisal = {}\n```\n\n## Functions\n\n### verify\n\n```kigumi\npub fn verify() {}\n```\n",
+			Sources: []doc.SourceRef{
+				{Level: 3, Heading: "Appraisal", Path: "std/tee/sgx.kg", Line: 42},
+				{Level: 3, Heading: "verify", Path: "std/tee/sgx.kg", Line: 50},
+			},
+		},
+	}
+	site, err := doc.HTMLSite(docs, doc.HTMLSiteOptions{
+		Title:        "Standard Library",
+		SiteTitle:    "Kigumi",
+		SidebarTitle: "Standard Library",
+		Mount:        "docs/std",
+		StripPrefix:  "std/",
+		SourceBase:   "https://github.com/kigumi-dev/kigumi/blob/master/",
+		Website:      true,
+	})
+	if err != nil {
+		t.Fatalf("HTMLSite: %v", err)
+	}
+	for _, name := range []string{
+		"index.html", "docs/index.html", "docs/std/index.html",
+		"docs/std/tee/sgx.html", "docs/std/crypto/aes.html",
+	} {
+		if _, ok := site[name]; !ok {
+			t.Errorf("missing site page %s", name)
+		}
+	}
+	page := site["docs/std/tee/sgx.html"]
+	for _, want := range []string{
+		`<title>std/tee/sgx - Standard Library - Kigumi</title>`,
+		`<nav class="package-nav" aria-label="Standard Library">`,
+		`<span class="nav-dir" title="std">std/</span>`,
+		`<span class="nav-dir" title="std/crypto">crypto/</span>`,
+		`<a class="nav-link is-current" aria-current="page" href="sgx.html" title="std/tee/sgx">`,
+		`<a class="brand" href="../../../index.html">`,
+		`<a href="../../index.html">Docs</a>`,
+		`<a href="../index.html">Standard Library</a>`,
+		`<a class="source-link" href="https://github.com/kigumi-dev/kigumi/blob/master/std/tee/sgx.kg#L42" title="std/tee/sgx.kg:42" aria-label="View source for Appraisal">source</a>`,
+		`<a class="source-link" href="https://github.com/kigumi-dev/kigumi/blob/master/std/tee/sgx.kg#L50" title="std/tee/sgx.kg:50" aria-label="View source for verify">source</a>`,
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("mounted page missing %q in:\n%s", want, page)
+		}
+	}
+	if strings.Contains(page, `href="/std/`) || strings.Contains(page, `href="std/`) {
+		t.Errorf("mounted page should not use root-absolute or unshifted package links:\n%s", page)
+	}
+	index := site["docs/std/index.html"]
+	for _, want := range []string{
+		`<div class="package-tree">`,
+		`data-path="std/crypto"`,
+		`<span class="index-branch-name">crypto/</span>`,
+		`href="crypto/aes.html"`,
+		`href="tee/sgx.html"`,
+	} {
+		if !strings.Contains(index, want) {
+			t.Errorf("std index tree missing %q in:\n%s", want, index)
+		}
+	}
+	if !strings.Contains(site["docs/index.html"], `href="std/index.html"`) {
+		t.Errorf("docs hub should link the standard library:\n%s", site["docs/index.html"])
+	}
+	if !strings.Contains(site["index.html"], `href="docs/index.html"`) {
+		t.Errorf("home should link the documentation hub:\n%s", site["index.html"])
+	}
+	if err := doc.Publish(t.TempDir(), toBytes(site), doc.ValidateSite); err != nil {
+		t.Errorf("Publish: %v", err)
+	}
+}
+
+func TestHTMLSiteSourceLinksRequireBase(t *testing.T) {
+	docs := map[string]doc.Document{"lib": {
+		Markdown: "# lib\n\n## Functions\n\n### f\n\n```kigumi\npub fn f() {}\n```\n",
+		Sources:  []doc.SourceRef{{Level: 3, Heading: "f", Path: "lib/lib.kg", Line: 9}},
+	}}
+	site, err := doc.HTMLSite(docs, doc.HTMLSiteOptions{Title: "local"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(site["lib.html"], `class="source-link"`) {
+		t.Errorf("source link rendered without a source base:\n%s", site["lib.html"])
+	}
+	docs["lib"] = doc.Document{
+		Markdown: docs["lib"].Markdown,
+		Sources:  docs["lib"].Sources,
+	}
+	site, err = doc.HTMLSite(docs, doc.HTMLSiteOptions{Title: "local", SourceBase: "https://example.com/src/"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(site["lib.html"], `href="https://example.com/src/lib/lib.kg#L9"`) {
+		t.Errorf("source link missing expected URL:\n%s", site["lib.html"])
 	}
 }
 

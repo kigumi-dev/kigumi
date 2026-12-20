@@ -6,42 +6,6 @@ import (
 	"strings"
 )
 
-type navItemView struct {
-	Path    string
-	Label   string
-	Href    string
-	Search  string
-	Current bool
-}
-
-type navGroupView struct {
-	Label string
-	Count int
-	Items []navItemView
-}
-
-func navView(groups []packageGroup, selfDir, current string) ([]navGroupView, bool) {
-	out := make([]navGroupView, 0, len(groups))
-	for _, g := range groups {
-		items := make([]navItemView, 0, len(g.items))
-		for _, it := range g.items {
-			items = append(items, navItemView{
-				Path:    it.path,
-				Label:   it.label,
-				Href:    relHref(selfDir, it.path+".html"),
-				Search:  strings.ToLower(it.path),
-				Current: it.path == current,
-			})
-		}
-		out = append(out, navGroupView{
-			Label: groupLabel(g),
-			Count: len(g.items),
-			Items: items,
-		})
-	}
-	return out, showGroupTitles(groups)
-}
-
 type indexItemView struct {
 	Name     string
 	Path     string
@@ -50,32 +14,52 @@ type indexItemView struct {
 	ShowPath bool
 }
 
-type indexGroupView struct {
-	Label string
-	Count int
-	Items []indexItemView
+type indexNodeView struct {
+	Label    string
+	Path     string
+	Count    int
+	Branch   bool
+	Cards    []indexItemView
+	Branches []indexNodeView
 }
 
-func indexView(groups []packageGroup) []indexGroupView {
-	out := make([]indexGroupView, 0, len(groups))
-	for _, g := range groups {
-		items := make([]indexItemView, 0, len(g.items))
-		for _, it := range g.items {
-			items = append(items, indexItemView{
-				Name:     it.label,
-				Path:     it.path,
-				Href:     it.path + ".html",
-				Search:   strings.ToLower(it.path),
-				ShowPath: it.label != it.path,
-			})
-		}
-		out = append(out, indexGroupView{
-			Label: groupLabel(g),
-			Count: len(g.items),
-			Items: items,
-		})
+func indexTreeView(items []navItemView) []indexNodeView {
+	out := make([]indexNodeView, 0, len(items))
+	for _, item := range items {
+		out = append(out, indexBranchView(item))
 	}
 	return out
+}
+
+func indexBranchView(n navItemView) indexNodeView {
+	v := indexNodeView{
+		Label:  n.Label,
+		Path:   n.Path,
+		Count:  n.Count,
+		Branch: n.Href == "" || len(n.Children) > 0,
+	}
+	if n.Href != "" {
+		v.Cards = append(v.Cards, indexCard(n))
+	}
+	for _, child := range n.Children {
+		if len(child.Children) > 0 {
+			v.Branches = append(v.Branches, indexBranchView(child))
+		} else {
+			v.Cards = append(v.Cards, indexCard(child))
+		}
+	}
+	return v
+}
+
+func indexCard(n navItemView) indexItemView {
+	name := strings.TrimSuffix(n.Label, "/")
+	return indexItemView{
+		Name:     name,
+		Path:     n.Path,
+		Href:     n.Href,
+		Search:   n.Search,
+		ShowPath: name != n.Path,
+	}
 }
 
 type tocEntry struct {
@@ -95,10 +79,14 @@ type pageData struct {
 	Title     string
 	SiteTitle string
 	IndexHref string
+	DocsHref  string
+	HomeHref  string
 	Current   string
 
-	NavTitles bool
-	NavGroups []navGroupView
+	SidebarTitle string
+	IndexLabel   string
+	IndexHeading string
+	NavTree      []navItemView
 
 	TOC  []tocEntry
 	Body template.HTML
@@ -108,5 +96,24 @@ type pageData struct {
 	ThemeInit template.JS
 
 	PackageCount int
-	IndexGroups  []indexGroupView
+	IndexTree    []indexNodeView
+}
+
+type frontSectionView struct {
+	Name        string
+	Meta        string
+	Description string
+	Href        string
+}
+
+type frontData struct {
+	Title     string
+	SiteTitle string
+	HomeHref  string
+	DocsHref  string
+	Current   string
+	Sections  []frontSectionView
+	CSS       template.CSS
+	JS        template.JS
+	ThemeInit template.JS
 }

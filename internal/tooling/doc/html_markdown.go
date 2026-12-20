@@ -11,7 +11,7 @@ import (
 // of pages the site publishes; a relative link outside it renders as text. It
 // also returns the second- and third-level headings for the on-page table of
 // contents.
-func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry) {
+func markdownPage(md string, links linkContext, sources []SourceRef, sourceBase string) (string, []tocEntry) {
 	var sb strings.Builder
 	lines := markdownLines(md)
 	inCode, inList, inPara := false, false, false
@@ -20,6 +20,7 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 	var codeWidth, codeIndent int
 	var codeLines []string
 	var toc []tocEntry
+	srcIndex := 0
 	seen := map[string]int{"kg-content": 1}
 	closePara := func() {
 		if inPara {
@@ -63,22 +64,35 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 				base = "section"
 			}
 			id := uniqueAnchor(seen, base)
+			plain := plainInline(text)
 			if level >= 2 && level <= 3 {
-				toc = append(toc, tocEntry{ID: id, Text: plainInline(text), Level: level})
+				toc = append(toc, tocEntry{ID: id, Text: plain, Level: level})
+			}
+			var source *SourceRef
+			if srcIndex < len(sources) {
+				candidate := sources[srcIndex]
+				if candidate.Level == level && candidate.Heading == plain {
+					source = &candidate
+					srcIndex++
+				}
 			}
 			tag := "h" + strconv.Itoa(level)
 			sb.WriteString("<" + tag + " id=\"" + html.EscapeString(id) + "\">")
 			if level >= 2 && level <= 4 {
-				sb.WriteString(`<a class="heading-anchor" ` + string(fragmentHref(id)) + ` aria-label="Permalink: ` + html.EscapeString(plainInline(text)) + `" tabindex="-1">#</a>`)
+				sb.WriteString(`<a class="heading-anchor" ` + string(fragmentHref(id)) + ` aria-label="Permalink: ` + html.EscapeString(plain) + `" tabindex="-1">#</a>`)
 			}
-			sb.WriteString(inline(text, selfDir, pages) + "</" + tag + ">\n")
+			sb.WriteString(inline(text, links))
+			if source != nil {
+				sb.WriteString(sourceLinkHTML(sourceBase, *source, plain))
+			}
+			sb.WriteString("</" + tag + ">\n")
 		case strings.HasPrefix(line, "- "):
 			closePara()
 			if !inList {
 				sb.WriteString("<ul>\n")
 				inList = true
 			}
-			sb.WriteString("<li>" + inline(strings.TrimPrefix(line, "- "), selfDir, pages) + "</li>\n")
+			sb.WriteString("<li>" + inline(strings.TrimPrefix(line, "- "), links) + "</li>\n")
 		case strings.TrimSpace(line) == "":
 			closePara()
 			closeList()
@@ -90,7 +104,7 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 			} else {
 				sb.WriteString(" ")
 			}
-			sb.WriteString(inline(line, selfDir, pages))
+			sb.WriteString(inline(line, links))
 		}
 	}
 	closePara()
@@ -98,7 +112,6 @@ func markdownPage(md, selfDir string, pages map[string]bool) (string, []tocEntry
 	if inCode {
 		flushCode()
 	}
-	toc = trimTOC(toc)
 	return sb.String(), toc
 }
 

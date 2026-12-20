@@ -1,6 +1,7 @@
 package doc_test
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -33,6 +34,36 @@ func TestDocStdCleansTemporaryContext(t *testing.T) {
 				t.Fatalf("temporary documentation context remains: %v, %v", left, err)
 			}
 		})
+	}
+}
+
+func TestDocStdHTMLMountedAtDocsStd(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	outDir := t.TempDir()
+	code, _, errOut := clitest.Execute(t, "--std", std, "doc", "--html", "-o", outDir, "std")
+	if code != 0 {
+		t.Fatalf("doc std --html: exit %d, stderr %q", code, errOut)
+	}
+	for _, name := range []string{"index.html", "docs/index.html", "docs/std/index.html", "docs/std/tee/sgx.html"} {
+		if _, err := os.Stat(filepath.Join(outDir, filepath.FromSlash(name))); err != nil {
+			t.Errorf("missing %s: %v", name, err)
+		}
+	}
+	page, err := os.ReadFile(filepath.Join(outDir, "docs", "std", "tee", "sgx.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`href="sgx.html" title="std/tee/sgx"`,
+		`href="https://github.com/kigumi-dev/kigumi/blob/master/std/tee/sgx/appraise.kg#L3"`,
+		`<aside class="toc" aria-label="On this page">`,
+	} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("sgx page missing %q", want)
+		}
+	}
+	if strings.Contains(string(page), `href="../../std/tee/sgx.html"`) {
+		t.Errorf("sgx page kept the old root-level package link")
 	}
 }
 
