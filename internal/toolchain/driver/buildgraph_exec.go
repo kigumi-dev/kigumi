@@ -78,6 +78,9 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 	}
 	canonicalOutDir := keyPath(outDir)
 	checkOutput := func(what, path string) error {
+		if fi, err := os.Lstat(path); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("%s is a symlink; refusing to write through it", what)
+		}
 		clean := keyPath(path)
 		rel, err := filepath.Rel(canonicalOutDir, clean)
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
