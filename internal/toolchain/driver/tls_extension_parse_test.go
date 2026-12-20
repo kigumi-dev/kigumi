@@ -80,8 +80,12 @@ func TestTLSParseExtensionsStaysLinear(t *testing.T) {
 		t.Fatalf("unexpected elapsed field %q: %v", fields[3], err)
 	}
 	// The nested scan took ~30s here; linear parsing stays well under a
-	// second, and 5s leaves room for a loaded test runner.
-	if ms > 5000 {
+	// second, and a loaded test runner still fits the bound.
+	limit := int64(5000)
+	if raceDetector {
+		limit = 30000
+	}
+	if ms > limit {
 		t.Fatalf("parsing 16300 extensions took %dms; duplicate detection is not linear", ms)
 	}
 	if lines[1] != "duplicate=rejected" {

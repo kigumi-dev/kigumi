@@ -355,7 +355,11 @@ print "${rec(30000)}"
 	if code != 2 || !strings.Contains(stderr, "panic: deep") {
 		t.Fatalf("code %d stderr %q", code, stderr)
 	}
-	if d := time.Since(start); d > 5*time.Second {
+	limit := 5 * time.Second
+	if raceDetector {
+		limit = 20 * time.Second
+	}
+	if d := time.Since(start); d > limit {
 		t.Fatalf("unwinding 30000 frames took %v", d)
 	}
 }

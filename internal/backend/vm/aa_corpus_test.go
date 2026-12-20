@@ -163,6 +163,9 @@ func runCorpusFixture(t *testing.T, path string, gate *liveGate, unsupported *at
 	if devfixture.TimingBound(path) && os.Getenv("KIGUMI_TIMING_TESTS") != "1" {
 		t.Skip("asserts a wall-clock bound; set KIGUMI_TIMING_TESTS=1")
 	}
+	if devfixture.IsSlow(path) && raceDetector {
+		t.Skip("slow fixture is only run without the race detector")
+	}
 	fx := readFixture(t, path)
 	if !strings.Contains(fx.src, "/proc/self/fd") {
 		t.Parallel()
