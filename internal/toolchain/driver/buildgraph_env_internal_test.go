@@ -8,6 +8,26 @@ import (
 	buildconfig "kigumi/internal/toolchain/config"
 )
 
+// TestWithinSandboxResolvesDanglingSymlinkAncestors covers a missing path
+// reachable only through a symlinked ancestor: lexical cleanliness must not
+// accept it when the ancestor points outside the sandbox.
+func TestWithinSandboxResolvesDanglingSymlinkAncestors(t *testing.T) {
+	t.Parallel()
+	root, outside := t.TempDir(), t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, "link")); err != nil {
+		t.Fatal(err)
+	}
+	if withinSandbox([]string{root}, filepath.Join(root, "link", "new", "file.txt")) {
+		t.Fatal("a missing path under a symlinked ancestor escaped the sandbox")
+	}
+	if !withinSandbox([]string{root}, filepath.Join(root, "new", "file.txt")) {
+		t.Fatal("a missing path under the real root must stay inside")
+	}
+	if withinSandbox([]string{root}, filepath.Join(root, "link")) {
+		t.Fatal("a symlink pointing outside resolves outside the sandbox")
+	}
+}
+
 // TestResolveProgram covers the rule a bare tool name follows: it is searched
 // in the compiler options' path directories, never the driver's environment,
 // and an absolute or relative path naming a file is used as given.

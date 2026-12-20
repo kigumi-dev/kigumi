@@ -34,6 +34,80 @@ test "bad one" {
 	return m
 }
 
+// TestRunTestsForwardsVMOptions checks that RunTestsWith and
+// RunTestsReportingWith pass SecretSan/FaultInjectAt through to the VM.
+func TestRunTestsForwardsVMOptions(t *testing.T) {
+	t.Parallel()
+	std, _ := filepath.Abs("../../../std")
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "main.kg"), []byte(`import test from std/test
+
+test "alloc" {
+    let xs = Array.of(1, 2, 3)
+    if xs.len() != 3 {
+        fail test.failure("bad length")
+    }
+}
+`), 0o644)
+	m, err := driver.LoadModule(dir, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Test: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runBoth := func(mod *driver.Module, opts driver.RunOptions) (int, int, error) {
+		var out, errOut bytes.Buffer
+		code, err := driver.RunTestsWith(mod, opts, &out, &errOut)
+		if err != nil {
+			return code, 0, err
+		}
+		code2, err2 := driver.RunTestsReportingWith(mod, driver.TestRunOptions{RunOptions: opts}, &out, &errOut)
+		return code, code2, err2
+	}
+	if code, code2, err := runBoth(m, driver.RunOptions{}); err != nil || code != 0 || code2 != 0 {
+		t.Fatalf("plain tests: codes %d/%d err %v", code, code2, err)
+	}
+	code, code2, err := runBoth(m, driver.RunOptions{FaultInjectAt: 1})
+	if err != nil {
+		t.Fatalf("fault-injected tests returned hard error: %v", err)
+	}
+	if code == 0 || code2 == 0 {
+		t.Fatalf("FaultInjectAt was dropped: codes %d/%d, want both failing", code, code2)
+	}
+
+	// A secret-dependent branch fails only when SecretSan reaches the VM.
+	secretDir := t.TempDir()
+	os.WriteFile(filepath.Join(secretDir, "main.kg"), []byte(`import secret from std/secret
+import test from std/test
+
+fn secretSeven() -> u64 {
+    let mut t: [u64; 4] = [0; 4]
+    _ = t.set(2, 7)
+    secret.ctLookupU64(&t, secret.SecretIndex[4].from(secret.SecretU32.classify(2)))
+}
+
+test "filter" {
+    let x = secretSeven()
+    let ys = Array.of[u64](1, 7, 3).filter((v: &u64) => v == x)
+    if ys.len() != 1 {
+        fail test.failure("bad filter")
+    }
+}
+`), 0o644)
+	sm, err := driver.LoadModule(secretDir, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Test: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if code, code2, err := runBoth(sm, driver.RunOptions{}); err != nil || code != 0 || code2 != 0 {
+		t.Fatalf("plain secret test: codes %d/%d err %v", code, code2, err)
+	}
+	code, code2, err = runBoth(sm, driver.RunOptions{SecretSan: true})
+	if err != nil {
+		t.Fatalf("SecretSan tests returned hard error: %v", err)
+	}
+	if code == 0 || code2 == 0 {
+		t.Fatalf("SecretSan was dropped: codes %d/%d, want both failing", code, code2)
+	}
+}
+
 func TestRunTestsReportingWithList(t *testing.T) {
 	t.Parallel()
 	m := loadReportingFixture(t)

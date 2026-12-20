@@ -191,11 +191,34 @@ func toolAction(cache *actionCache, rg *ResolvedGraph, s buildgraph.ToolStep, pr
 	}
 	action.Digest = digest
 	for _, in := range s.Inputs {
+		if in < 0 || in >= len(rg.Graph.Files) {
+			return action, false
+		}
 		d, ok := cache.digestFile(filePath(in))
 		if !ok {
 			return action, false
 		}
-		action.Inputs = append(action.Inputs, d)
+		logical := rg.Graph.Files[in].Path
+		action.Inputs = append(action.Inputs, fmt.Sprintf("path=%s\nname=%s\ndigest=%s", inputPathIdentity(rg, in, filePath), logical, d))
 	}
 	return action, true
+}
+
+// inputPathIdentity names a declared input by the path the tool can observe:
+// a literal keeps its full path (different module roots split), while an
+// output of this build is named logically so moving the output directory does
+// not move the action key.
+func inputPathIdentity(rg *ResolvedGraph, id int, filePath func(int) string) string {
+	f := rg.Graph.Files[id]
+	switch f.Kind {
+	case "literal":
+		return "literal:" + filepath.Clean(filePath(id))
+	case "artifactOutput":
+		if f.Artifact >= 0 && f.Artifact < len(rg.Graph.Artifacts) {
+			return "artifactOutput:" + rg.Graph.Artifacts[f.Artifact].Name
+		}
+		return "artifactOutput:" + f.Path
+	default:
+		return f.Kind + ":" + f.Path
+	}
 }

@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"kigumi/internal/toolchain/artifact"
+	"kigumi/internal/toolchain/buildgraph"
+	"kigumi/internal/toolchain/module"
 )
 
 // ExecOptions is what the CLI resolved for one build: secret files by
@@ -61,6 +63,9 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 			return fmt.Errorf("file %s is outside the module, its dependencies and the build output directory", f.Path)
 		}
 	}
+	foldCase := pathCaseInsensitive(root) || pathCaseInsensitive(outDir)
+	keyPath := func(path string) string { return buildPathKey(path, foldCase) }
+	protected := buildProtectedPaths(root, g, keyPath)
 	filePath := func(id int) string {
 		f := g.Files[id]
 		switch f.Kind {
@@ -70,6 +75,36 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 			return artifactOut(outDir, g.Artifacts[f.Artifact])
 		}
 		return filepath.Join(outDir, f.Path)
+	}
+	canonicalOutDir := keyPath(outDir)
+	checkOutput := func(what, path string) error {
+		clean := keyPath(path)
+		rel, err := filepath.Rel(canonicalOutDir, clean)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return fmt.Errorf("%s writes outside the output directory", what)
+		}
+		if owner, ok := protected[clean]; ok {
+			return fmt.Errorf("%s would overwrite %s", what, owner)
+		}
+		for _, f := range g.Files {
+			if f.Kind == "literal" && keyPath(filepath.Join(root, filepath.FromSlash(f.Path))) == clean {
+				return fmt.Errorf("%s would overwrite input file %s", what, f.Path)
+			}
+		}
+		return nil
+	}
+	for _, f := range g.Files {
+		switch f.Kind {
+		case "generated", "toolOutput":
+			if err := checkOutput("build output "+f.Path, filepath.Join(outDir, f.Path)); err != nil {
+				return err
+			}
+		}
+	}
+	for _, a := range g.Artifacts {
+		if err := checkOutput("artifact "+a.Name, artifactOut(outDir, a)); err != nil {
+			return err
+		}
 	}
 	for _, f := range g.Files {
 		if f.Kind == "generated" {
@@ -92,6 +127,84 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 		}
 	}
 	return nil
+}
+
+func buildProtectedPaths(root string, g *buildgraph.Graph, keyPath func(string) string) map[string]string {
+	out := map[string]string{}
+	add := func(path, what string) {
+		out[keyPath(path)] = what
+	}
+	for _, name := range []string{module.ManifestName, module.LocalName, module.FrameworkFileName, BuildFileName, "mod.lock.kg", ".kigumi-toolchain-build.json"} {
+		add(filepath.Join(root, name), "module file "+name)
+	}
+	if entries, err := os.ReadDir(root); err == nil {
+		for _, e := range entries {
+			name := e.Name()
+			if e.IsDir() {
+				continue
+			}
+			if strings.HasSuffix(name, ".kg") || strings.HasPrefix(name, ".kigumi-") {
+				add(filepath.Join(root, name), "module file "+name)
+			}
+		}
+	}
+	for _, f := range g.Files {
+		if f.Kind == "literal" {
+			add(filepath.Join(root, filepath.FromSlash(f.Path)), "input file "+f.Path)
+		}
+	}
+	return out
+}
+
+// buildPathKey resolves symlinks on the longest existing prefix so aliases to one
+// file share a key; case-insensitive filesystems fold the remainder to lowercase.
+func buildPathKey(path string, foldCase bool) string {
+	key := resolveExisting(filepath.Clean(path))
+	if foldCase {
+		key = strings.ToLower(key)
+	}
+	return key
+}
+
+// pathCaseInsensitive probes an existing path component for a case alias, so a
+// case-sensitive host may still keep MOD.KG distinct from mod.kg.
+func pathCaseInsensitive(path string) bool {
+	resolved := resolveExisting(filepath.Clean(path))
+	for {
+		base := filepath.Base(resolved)
+		alt := flipASCIICase(base)
+		if alt != base {
+			info, err := os.Stat(resolved)
+			if err == nil {
+				other, altErr := os.Stat(filepath.Join(filepath.Dir(resolved), alt))
+				if altErr == nil {
+					return os.SameFile(info, other)
+				}
+			}
+		}
+		parent := filepath.Dir(resolved)
+		if parent == resolved {
+			return false
+		}
+		resolved = parent
+	}
+}
+
+func flipASCIICase(s string) string {
+	b := []byte(s)
+	changed := false
+	for i, c := range b {
+		switch {
+		case 'a' <= c && c <= 'z':
+			b[i], changed = c-'a'+'A', true
+		case 'A' <= c && c <= 'Z':
+			b[i], changed = c-'A'+'a', true
+		}
+	}
+	if !changed {
+		return s
+	}
+	return string(b)
 }
 
 // runToolStep runs one registered tool or earlier-built artifact with $in/$out/$secret filled in; a secret is copied to a private file for the run and removed afterward.
@@ -118,10 +231,12 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	}()
 	args := make([]string, 0, len(s.Args))
 	display := make([]string, 0, len(s.Args))
+	keyStep := make([]string, 0, len(s.Args))
 	for _, a := range s.Args {
 		if a != "" && (strings.Contains(a[1:], "$in:") || strings.Contains(a[1:], "$out:") || strings.Contains(a[1:], "$secret:")) {
 			return fmt.Errorf("tool %s: a placeholder must be a whole argument, not part of %q", name, a)
 		}
+		key := a
 		d := a
 		switch {
 		case strings.HasPrefix(a, "$in:"):
@@ -131,6 +246,7 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 			}
 			a = filePath(s.Inputs[i])
 			d = a
+			key = inputPathIdentity(rg, s.Inputs[i], filePath)
 		case strings.HasPrefix(a, "$out:"):
 			i, err := placeholderIndex(a, len(s.Outputs))
 			if err != nil {
@@ -138,6 +254,8 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 			}
 			a = filePath(s.Outputs[i])
 			d = a
+			// Keep outputs symbolic in the action key so moving the output
+			// directory does not move the key; the output names are keyed.
 		case strings.HasPrefix(a, "$secret:"):
 			i, err := placeholderIndex(a, len(s.Secrets))
 			if err != nil {
@@ -174,6 +292,7 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 		}
 		args = append(args, a)
 		display = append(display, d)
+		keyStep = append(keyStep, key)
 	}
 	outPaths := make([]string, len(s.Outputs))
 	outNames := make([]string, len(s.Outputs))
@@ -194,10 +313,9 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	env := artifact.CanonicalEnv(append(toolEnv(opts.ToolEnv, rg.Graph.Request.Target), extraEnv...))
 	fullArgs := append(append([]string{}, prefix...), args...)
 	fullDisplay := append(append([]string{}, prefix...), display...)
-	// The key hashes the step's arguments with their placeholders intact:
-	// resolved paths move with the output directory, while the content they
-	// name is covered by the input digests and the declared output names.
-	keyArgs := append(append([]string{}, prefix...), s.Args...)
+	// The key expands input placeholders to path identity and leaves output placeholders symbolic,
+	// so identical bytes at different paths split the key while moving outDir does not.
+	keyArgs := append(append([]string{}, prefix...), keyStep...)
 	// A step that takes a secret is never cached: the secret's bytes are not
 	// part of the key, and hashing them would record a fingerprint of it.
 	cacheable := cache != nil && resolvable && len(s.Secrets) == 0

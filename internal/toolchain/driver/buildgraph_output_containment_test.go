@@ -46,6 +46,51 @@ func TestBuildOutputDotDotName(t *testing.T) {
 	}
 }
 
+// TestBuildOutputCollisionPreflight covers outDir == root: a generated output
+// must not overwrite a source/manifest or a declared literal input, while the
+// same graph with a separate output directory succeeds.
+func TestBuildOutputCollisionPreflight(t *testing.T) {
+	root, out := t.TempDir(), t.TempDir()
+	write := func(rel, body string) {
+		t.Helper()
+		path := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", "Module {\n    name: \"oc5\"\n    kigumi: \"0.1\"\n}\n")
+	write("notes.txt", "original\n")
+	write("cmd/app/main.kg", "print \"ok\"\n")
+	head := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"
+	for name, body := range map[string][2]string{
+		"mod.kg":    {head + "    let w = b.write(\"mod.kg\", \"PWNED\")?\n}\n", "module file"},
+		"notes.txt": {head + "    let f = b.file(\"notes.txt\")?\n    let w = b.write(\"notes.txt\", \"PWNED\")?\n}\n", "input file"},
+	} {
+		err := buildWith(t, root, root, body[0])
+		if err == nil || !strings.Contains(err.Error(), "overwrite "+body[1]) {
+			t.Errorf("write(%s) with outDir=root: expected %s overwrite refusal, got %v", name, body[1], err)
+		}
+	}
+	if got, err := os.ReadFile(filepath.Join(root, "notes.txt")); err != nil || string(got) != "original\n" {
+		t.Fatalf("literal input was overwritten: %q %v", got, err)
+	}
+	if got, err := os.ReadFile(filepath.Join(root, "mod.kg")); err != nil || !strings.Contains(string(got), "Module") {
+		t.Fatalf("manifest was overwritten: %q %v", got, err)
+	}
+	if testCompiler().CCompiler() == nil {
+		return
+	}
+	if err := buildWith(t, root, out, head+"    let f = b.file(\"notes.txt\")?\n    let w = b.write(\"gen.txt\", \"generated\")?\n    let a = b.executable(\"app\", \"cmd/app\", b.request().target())?\n}\n"); err != nil {
+		t.Fatalf("separate outDir must succeed: %v", err)
+	}
+	if got, err := os.ReadFile(filepath.Join(out, "gen.txt")); err != nil || string(got) != "generated" {
+		t.Fatalf("generated output = %q %v", got, err)
+	}
+}
+
 // TestBuildToolOutputDirectory covers BUILD-004: a tool step that leaves a
 // directory at its declared output must fail the build, not proceed with
 // a directory masquerading as a produced file.
@@ -134,5 +179,45 @@ func TestBuildGraphGeneratedOutputIgnoresStaleMode(t *testing.T) {
 	}
 	if got := fi.Mode().Perm(); got != 0o644 {
 		t.Fatalf("rebuild must reset gen.txt to the declared mode 0644, got %#o (stale mode leaked through)", got)
+	}
+}
+
+func TestBuildOutputCollisionPreflightSymlinkAliases(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write := func(rel, body string) {
+		t.Helper()
+		path := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", "Module {\n    name: \"oc6\"\n    kigumi: \"0.1\"\n}\n")
+	write("notes.txt", "original\n")
+	if err := os.Symlink("notes.txt", filepath.Join(root, "link.txt")); err != nil {
+		t.Fatal(err)
+	}
+	head := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n"
+	err := buildWith(t, root, root, head+
+		"    let f = b.file(\"link.txt\")?\n    let w = b.write(\"notes.txt\", \"PWNED\")?\n}\n")
+	if err == nil || !strings.Contains(err.Error(), "overwrite input file") {
+		t.Fatalf("symlinked literal collision: expected input overwrite refusal, got %v", err)
+	}
+	if got, readErr := os.ReadFile(filepath.Join(root, "notes.txt")); readErr != nil || string(got) != "original\n" {
+		t.Fatalf("literal target was overwritten: %q %v", got, readErr)
+	}
+	alias := filepath.Join(t.TempDir(), "alias")
+	if err := os.Symlink(root, alias); err != nil {
+		t.Fatal(err)
+	}
+	err = buildWith(t, root, alias, head+"    let w = b.write(\"mod.kg\", \"PWNED\")?\n}\n")
+	if err == nil || !strings.Contains(err.Error(), "overwrite module file") {
+		t.Fatalf("symlinked outDir collision: expected module overwrite refusal, got %v", err)
+	}
+	if got, readErr := os.ReadFile(filepath.Join(root, "mod.kg")); readErr != nil || !strings.Contains(string(got), "Module") {
+		t.Fatalf("manifest was overwritten: %q %v", got, readErr)
 	}
 }

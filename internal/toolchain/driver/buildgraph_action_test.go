@@ -99,6 +99,35 @@ func actionRuns(t *testing.T, out string) int {
 	return strings.Count(string(b), "run\n")
 }
 
+// TestBuildActionSplitsWhenRootMoves covers two modules with identical input
+// bytes building into the same output directory: the cached output of the
+// first root must not be reused for the second.
+func TestBuildActionSplitsWhenRootMoves(t *testing.T) {
+	t.Parallel()
+	out := t.TempDir()
+	script := "#!/bin/sh\nprintf '%s' \"$1\" > \"$2\"\nprintf 'run\\n' >> runs.log\n"
+	a, b := actionRoot(t), actionRoot(t)
+	if err := os.WriteFile(filepath.Join(a, "note.txt"), []byte("same\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(b, "note.txt"), []byte("same\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	actionBuild(t, a, out, "1", script)
+	first, err := os.ReadFile(filepath.Join(out, "copy.txt"))
+	if err != nil || string(first) != filepath.Join(a, "note.txt") {
+		t.Fatalf("first output = %q %v", first, err)
+	}
+	actionBuild(t, b, out, "1", script)
+	second, err := os.ReadFile(filepath.Join(out, "copy.txt"))
+	if err != nil || string(second) != filepath.Join(b, "note.txt") {
+		t.Fatalf("second root reused stale output %q, want %q (%v)", second, filepath.Join(b, "note.txt"), err)
+	}
+	if actionRuns(t, out) != 2 {
+		t.Fatalf("two roots with identical bytes ran %d times, want 2", actionRuns(t, out))
+	}
+}
+
 // TestBuildActionReuseAndSplit covers ARCH-12 end to end: an identical
 // tool/argv/env/input action is reused, while a changed input, a rewritten
 // tool executable or a changed tool version each produce a new action, so no

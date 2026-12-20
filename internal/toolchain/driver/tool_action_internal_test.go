@@ -335,6 +335,56 @@ func TestToolActionSkipsSecrets(t *testing.T) {
 	}
 }
 
+// TestToolActionSplitsOnInputPath pins path identity: identical bytes at a
+// different path must not reuse an output tied to the old path.
+func TestToolActionSplitsOnInputPath(t *testing.T) {
+	t.Parallel()
+	r := newToolRun(t, "1")
+	if err := r.run(t); err != nil {
+		t.Fatal(err)
+	}
+	otherDir := t.TempDir()
+	other := filepath.Join(otherDir, "src.txt")
+	if err := os.WriteFile(other, []byte("one\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	before := r.action(t)
+	r.paths[0] = other
+	after := r.action(t)
+	if before.Key() == after.Key() {
+		t.Fatal("identical input bytes at another path kept the action key")
+	}
+	// Full args in runToolStep expand the input path too; the same check
+	// through runToolStep must rerun the tool.
+	r.paths[0] = r.input
+	if err := r.run(t); err != nil {
+		t.Fatal(err)
+	}
+	r.paths[0] = other
+	if err := r.run(t); err != nil {
+		t.Fatal(err)
+	}
+	if r.runs(t) != 2 {
+		t.Fatalf("changed input path reused the cached output (%d runs)", r.runs(t))
+	}
+}
+
+// TestToolActionIgnoresOutDirMovement keeps the output-directory invariant:
+// the same inputs and symbolic outputs key the same when only outDir moves.
+func TestToolActionIgnoresOutDirMovement(t *testing.T) {
+	t.Parallel()
+	r := newToolRun(t, "1")
+	before := r.action(t)
+	other := newToolRun(t, "1")
+	other.paths[0] = r.input
+	other.paths[1] = filepath.Join(t.TempDir(), "copy.txt")
+	other.rg.Graph.ToolSteps[0].Args[1] = r.counter
+	after := other.action(t)
+	if before.Key() != after.Key() {
+		t.Fatal("moving the output directory moved the action key")
+	}
+}
+
 // TestToolActionUnavailableIdentityRuns checks that a step whose executable
 // cannot be resolved is not cached, rather than keyed from partial identity.
 func TestToolActionUnavailableIdentityRuns(t *testing.T) {

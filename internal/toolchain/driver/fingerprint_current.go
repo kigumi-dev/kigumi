@@ -1,17 +1,22 @@
 package driver
 
 import (
+	"strconv"
+
 	"kigumi/internal/backend/llgen"
 	"kigumi/internal/toolchain/artifact"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/version"
 )
 
-// targetIdentity is the target's Name(), plus Sys, because HostTarget leaves
-// Triple empty and OS/Arch alone would make every layer the same build.
+// targetIdentity names every target axis that changes the produced binary:
+// the host form keeps its Sys suffix, and an explicit triple records Sys too
+// when it is not the default posix layer (so hosted x86_64-linux and its
+// --sys none archive differ), while profile fields move the runtime and
+// lowering the same way.
 func targetIdentity(t buildconfig.Target) string {
 	id := t.Name()
-	if t.Triple == "" {
+	if t.Triple == "" || t.Sys != "posix" {
 		id += "-" + t.Sys
 	}
 	if t.Allocator != "" {
@@ -19,6 +24,18 @@ func targetIdentity(t buildconfig.Target) string {
 	}
 	if t.Profile != "" {
 		id += "+profile=" + t.Profile
+	}
+	if t.BlockingExecutor != "" {
+		id += "+blocking=" + t.BlockingExecutor
+	}
+	if t.StrictStack {
+		id += "+strict-stack"
+	}
+	if t.StackBudgetKiB != 0 {
+		id += "+stack-kib=" + strconv.Itoa(t.StackBudgetKiB)
+	}
+	if t.Tier != "" {
+		id += "+tier=" + t.Tier
 	}
 	return id
 }

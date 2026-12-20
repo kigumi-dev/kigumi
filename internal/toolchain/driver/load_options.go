@@ -106,11 +106,12 @@ type LoadOptions struct {
 func (m *Module) loadOptions() LoadOptions {
 	return LoadOptions{
 		StdRoot:      m.opts.StdRoot,
-		Policy:       m.opts.Policy,
 		ScriptOnly:   m.opts.ScriptOnly,
 		NoLocal:      m.opts.NoLocal,
 		Workspace:    m.opts.Workspace,
 		Validation:   m.opts.Validation,
+		SizeMin:      m.opts.SizeMin,
+		Policy:       m.opts.Policy,
 		Target:       m.target,
 		ZigPath:      m.opts.ZigPath,
 		ZigHome:      m.opts.ZigHome,

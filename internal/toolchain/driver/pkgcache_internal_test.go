@@ -59,7 +59,8 @@ func TestCacheEnvCoversTargetAndFeatureFlags(t *testing.T) {
 }
 
 func TestCacheEnvMovesWithCompilerAndRuntimeAbi(t *testing.T) {
-	t.Parallel()
+	// Mutates the package-level identity hooks, so it must not run beside
+	// parallel tests that hash the environment.
 	m := &Module{target: buildconfig.HostTarget()}
 	base := m.cacheEnv()
 	defer func(c func() version.Provenance, a func() string, e func() (string, error)) {

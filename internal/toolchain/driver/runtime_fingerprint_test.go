@@ -42,6 +42,55 @@ func TestRuntimeFingerprintCoversTargetAndLayout(t *testing.T) {
 	}
 }
 
+// TestTargetIdentityDistinguishesLayerAndProfiles pins that --sys none and
+// hosted explicit triples, plus blocking/strict-stack/budget profiles, never
+// share a target fingerprint or match each other's artifacts.
+func TestTargetIdentityDistinguishesLayerAndProfiles(t *testing.T) {
+	t.Parallel()
+	o := buildconfig.CompilerOptions{Host: buildconfig.HostTarget()}
+	hosted, err := buildconfig.ParseTarget(o, "x86_64-linux", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bare, err := buildconfig.ParseTarget(o, "x86_64-linux", "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if targetIdentity(hosted) == targetIdentity(bare) {
+		t.Fatalf("hosted and --sys none share target identity %q", targetIdentity(hosted))
+	}
+	fpHosted, fpBare := CurrentFingerprint(hosted, ""), CurrentFingerprint(bare, "")
+	if fpHosted.Target == fpBare.Target || fpHosted.AbiBase == fpBare.AbiBase {
+		t.Fatalf("hosted and --sys none share fingerprint: %+v vs %+v", fpHosted, fpBare)
+	}
+	if reasons := ToolchainMatch(fpHosted, hosted); len(reasons) != 0 {
+		t.Fatalf("hosted fingerprint did not match hosted target: %v", reasons)
+	}
+	if reasons := ToolchainMatch(fpHosted, bare); len(reasons) == 0 {
+		t.Fatal("a hosted artifact matched a --sys none target")
+	}
+	if reasons := ToolchainMatch(fpBare, hosted); len(reasons) == 0 {
+		t.Fatal("a --sys none artifact matched a hosted target")
+	}
+	base := targetIdentity(hosted)
+	for name, change := range map[string]func(*buildconfig.Target){
+		"blocking executor": func(t *buildconfig.Target) { t.BlockingExecutor = "isr" },
+		"strict stack":      func(t *buildconfig.Target) { t.StrictStack = true },
+		"stack budget":      func(t *buildconfig.Target) { t.StackBudgetKiB = 64 },
+		"allocator":         func(t *buildconfig.Target) { t.Allocator = "none" },
+		"profile":           func(t *buildconfig.Target) { t.Profile = "recoverable-only" },
+	} {
+		next := hosted
+		change(&next)
+		if targetIdentity(next) == base {
+			t.Errorf("%s did not change target identity", name)
+		}
+		if CurrentFingerprint(next, "").AbiBase == CurrentFingerprint(hosted, "").AbiBase {
+			t.Errorf("%s did not change abiBase", name)
+		}
+	}
+}
+
 // TestLinkedArtifactsResolvesLibraryFlags: an archive reached through -l is ABI-checked wherever the search path holds it, in the forms
 // the driver passes through.
 func TestLinkedArtifactsResolvesLibraryFlags(t *testing.T) {

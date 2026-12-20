@@ -45,22 +45,28 @@ func placeholderIndex(a string, n int) (int, error) {
 }
 
 // withinSandbox mirrors the VM's check for the executing side: symlinks
-// are followed on both the path and the roots.
+// are followed on both the path and the roots, and a missing/dangling final
+// path is judged by its nearest existing ancestor.
 func withinSandbox(roots []string, path string) bool {
-	resolve := func(p string) string {
-		if r, err := filepath.EvalSymlinks(p); err == nil {
-			return r
-		}
-		return filepath.Clean(p)
-	}
-	path = resolve(path)
+	path = resolveExisting(filepath.Clean(path))
 	for _, r := range roots {
-		rel, err := filepath.Rel(resolve(r), path)
+		rel, err := filepath.Rel(resolveExisting(r), path)
 		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			return true
 		}
 	}
 	return false
+}
+
+func resolveExisting(path string) string {
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		return resolved
+	}
+	dir, base := filepath.Split(filepath.Clean(path))
+	if dir == "" || dir == path {
+		return path
+	}
+	return filepath.Join(resolveExisting(filepath.Clean(dir)), base)
 }
 
 // toolEnv is the allowlisted environment plus the target as explicit

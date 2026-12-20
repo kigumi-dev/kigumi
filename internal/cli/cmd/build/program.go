@@ -19,7 +19,7 @@ func runProgram(io session.IO, opts options) error {
 	if err != nil {
 		return &exit.ValueError{Err: err}
 	}
-	p, ok, err := driver.LoadBuildProgram(opts.root, driver.LoadOptions{Workspace: s.Workspace, StdRoot: s.StdRoot(), NoLocal: s.NoLocal || session.LocalOff(), Offline: s.Offline, Policy: pol, ZigPath: session.ZigPath(), ZigHome: session.ZigHome(), PackageCache: session.PackageCache(), VerifyPasses: session.VerifyPasses(), Compiler: session.CompilerOptions()})
+	p, ok, err := driver.LoadBuildProgram(opts.root, driver.LoadOptions{Workspace: s.Workspace, StdRoot: s.StdRoot(), NoLocal: s.NoLocal || session.LocalOff(), SizeMin: opts.shape.sizeMin, Offline: s.Offline, Policy: pol, ZigPath: session.ZigPath(), ZigHome: session.ZigHome(), PackageCache: session.PackageCache(), VerifyPasses: session.VerifyPasses(), Compiler: session.CompilerOptions()})
 	if err != nil {
 		fmt.Fprint(io.Err, err.Error())
 		if !strings.HasSuffix(err.Error(), "\n") {
