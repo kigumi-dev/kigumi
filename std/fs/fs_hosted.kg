@@ -164,17 +164,65 @@ pub fn File.write(mut self, data: Bytes) -> usize! {
     got
 }
 
-/// Flushes the file and reports any error; the drop then closes it.
+/// Flushes and closes the file, returning any `fflush` or `fclose` error. The handle is marked closed
+/// before the call so the implicit drop does not close it a second time.
 pub fn File.close(move self) -> Void! {
-    if unsafe {
-        fflush(self.f)
-    } != 0 {
-        fail ffi.lastError()
+    let f = self.f
+    if ffi.isNull(ffi.toConst(f)) {
+        return
+    }
+    // fclose releases the stream even when it reports a failure, so mark it closed first.
+    self.f = unsafe {
+        ffi.toMut(ffi.null[u8]())
+    }
+    ffi.clearErrno()
+    let flushRc = unsafe {
+        fflush(f)
+    }
+    let flushCode = if flushRc != 0 {
+        ffi.errno()
+    } else {
+        0
+    }
+    ffi.clearErrno()
+    let closeRc = unsafe {
+        fclose(f)
+    }
+    let closeCode = if closeRc != 0 {
+        ffi.errno()
+    } else {
+        0
+    }
+    if flushRc != 0 {
+        let code = if flushCode != 0 {
+            flushCode
+        } else {
+            5
+        }
+        fail ffi.CError {
+            code: code
+            text: ffi.errorText(code)
+        }
+    }
+    if closeRc != 0 {
+        let code = if closeCode != 0 {
+            closeCode
+        } else {
+            5
+        }
+        fail ffi.CError {
+            code: code
+            text: ffi.errorText(code)
+        }
     }
 }
 
-/// Closes the file when it goes out of scope, ignoring errors.
+/// Closes the file on a best-effort basis when it goes out of scope; errors from this implicit
+/// close (including a failed final flush) are discarded. Call `File.close` when the result matters.
 pub fn File.drop(move self) {
+    if ffi.isNull(ffi.toConst(self.f)) {
+        return
+    }
     _ = unsafe {
         fclose(self.f)
     }
@@ -238,6 +286,26 @@ pub fn Files.isDir(self, path: Path) -> Bool! {
 /// Whether path names a regular file.
 pub fn Files.isFile(self, path: Path) -> Bool! {
     self.readOnly().isFile(path)
+}
+
+/// Metadata for path without following its final symbolic link; see `ReadFiles.lstat`.
+pub fn Files.lstat(self, path: Path) -> Stat! {
+    self.readOnly().lstat(path)
+}
+
+/// Target of the symbolic link at path; see `ReadFiles.readLink`.
+pub fn Files.readLink(self, path: Path) -> Path! {
+    self.readOnly().readLink(path)
+}
+
+/// Canonical absolute path with symbolic links resolved; see `ReadFiles.realpath`.
+pub fn Files.realpath(self, path: Path) -> Path! {
+    self.readOnly().realpath(path)
+}
+
+/// Whether a and b resolve to the same canonical path; see `ReadFiles.sameFile`.
+pub fn Files.sameFile(self, a: Path, b: Path) -> Bool! {
+    self.readOnly().sameFile(a, b)
 }
 
 /// Creates the directory at path and any missing parents; an existing directory is fine, an existing file is an error.

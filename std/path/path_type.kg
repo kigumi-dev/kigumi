@@ -85,7 +85,8 @@ pub pure fn Path.extension(self) -> String {
     rawPath(rawExt(rawBase(self.raw))).toString()
 }
 
-/// other appended below this path, with redundant separators and `.`/`..` cleaned.
+/// other appended below this path, with redundant separators and `.`/`..` cleaned lexically;
+/// this never resolves symbolic links or checks the file system (use `std/fs.Files.realpath` for that).
 pub fn Path.join(self, other: Path) -> Path {
     if self.raw.len() == 0 {
         return rawPath(rawClean(other.raw))
@@ -96,7 +97,8 @@ pub fn Path.join(self, other: Path) -> Path {
     rawPath(rawClean(self.raw.concat(b"/").concat(other.raw)))
 }
 
-/// The lexical form with redundant separators and `.`/`..` removed.
+/// The lexical form with redundant separators and `.`/`..` removed; symbolic links are not
+/// resolved and the file system is not consulted (use `std/fs.Files.realpath` for that).
 pub pure fn Path.normalize(self) -> Path {
     rawPath(rawClean(self.raw))
 }

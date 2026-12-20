@@ -250,3 +250,46 @@ pub fn ReadFiles.isFile(self, path: Path) -> Bool! {
     let st = self.stat(path)?
     st.kind is Kind.Regular
 }
+
+/// Metadata for path without following its final symbolic link: a symbolic link (including a
+/// dangling one) has `Kind.Symlink`; any other entry has the same kind and metadata as `stat`.
+pub fn ReadFiles.lstat(self, path: Path) -> Stat! {
+    requireExactPath(&path)?
+    let c = pathCString(&path)
+    match platform.readLink(c.ptr()) {
+        Ok(target) -> Stat {
+            kind: Kind.Symlink
+            size: target.len().toInt() || 0
+            mode: 0
+            mtime: time.fromUnixMillis(0)
+        }
+        Err(_) -> self.stat(path)
+    }
+}
+
+/// Reads the target path of the symbolic link at path without following it, whether or not the
+/// target exists. Fails when path is not a symbolic link or cannot be read.
+pub fn ReadFiles.readLink(self, path: Path) -> Path! {
+    requireExactPath(&path)?
+    let c = pathCString(&path)
+    let target = platform.readLink(c.ptr())?
+    Path.fromBytes(target)
+}
+
+/// Resolves path to its canonical absolute path, following every symbolic link; fails when a
+/// component or the final target is missing, so a dangling link is not canonicalized.
+/// The comparison is on resolved names; hard links to one file still have different canonical paths.
+pub fn ReadFiles.realpath(self, path: Path) -> Path! {
+    requireExactPath(&path)?
+    let c = pathCString(&path)
+    let resolved = platform.realPath(c.ptr())?
+    Path.fromBytes(resolved)
+}
+
+/// Whether two paths resolve to the same canonical path. Symbolic links to one target compare
+/// equal; hard links to one file do not (their canonical names differ).
+pub fn ReadFiles.sameFile(self, a: Path, b: Path) -> Bool! {
+    let ca = self.realpath(a)?
+    let cb = self.realpath(b)?
+    ca.toBytes().equals(&cb.toBytes())
+}

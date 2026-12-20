@@ -1,7 +1,10 @@
 import text from std/text
 
-/// Lexical manipulation of slash-separated paths. Nothing here touches the file system, so
-/// the answers depend on the string alone: `dir("a/b")` is `"a"` whether or not `a` exists.
+/// Lexical manipulation of slash-separated paths. Nothing here touches the file system or resolves
+/// symbolic links, so every answer depends on the string alone: `dir("a/b")` is `"a"` whether or not
+/// `a` exists, and `clean`/`Path.normalize` cancel `.` and `..` lexically rather than against real
+/// directory entries. Use `std/fs` (`Files.realpath`, `Files.lstat`, `Files.readLink`) for
+/// file-system-aware canonicalization and link targets.
 /// Windows separators and drive letters are out of scope.
 pub const separator: String = "/"
 
@@ -82,9 +85,10 @@ pub pure fn join2(a: String, b: String) -> String {
     join(&Array.of(a, b))
 }
 
-/// The shortest path with the same meaning: runs of separators collapse, `.` elements go away,
-/// and `..` cancels the element before it. A leading `..` is kept on a relative path and dropped
-/// on an absolute one, because the root has no parent. `""` cleans to `"."`.
+/// The shortest lexical path with the same meaning: runs of separators collapse, `.` elements go away,
+/// and `..` cancels the element before it as text, without consulting the file system or following
+/// symbolic links. A leading `..` is kept on a relative path and dropped on an absolute one, because
+/// the root has no parent. `""` cleans to `"."`.
 pub pure fn clean(p: String) -> String {
     let abs = isAbs(p)
     let mut kept = Array.empty[String]()

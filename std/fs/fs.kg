@@ -17,11 +17,13 @@ pub type ReadFiles = {
 /// The most bytes `Files.read` and `Files.readBytes` load; `Files.readBytesUpTo` takes another limit.
 pub const defaultReadLimit: usize = 268435456
 
-/// Open file, from `Files.open` (read) or `Files.create` / `Files.append` (write); close it explicitly or let the drop close it.
+/// Open file, from `Files.open` (read) or `Files.create` / `Files.append` (write); call `File.close` for
+/// the final flush and close result, or let the drop close it on a best-effort basis and discard errors.
+/// After `File.close` (whether it succeeds or fails) the file is closed once and the drop does nothing.
 /// Safety: the handle names one open file and moving it to another thread transfers that one owner.
 @unsafeGuarantee(Send)
 pub type File = resource {
-    f *mut u8
+    mut f *mut u8
 }
 
 /// A path for entry bytes; a platform whose entry points take text rather than bytes also
@@ -36,13 +38,18 @@ fn checkedRawPath(raw: Bytes) -> Path! {
     Path.fromBytes(raw)
 }
 
-/// The portable kind of a file-system entry.
+/// The portable kind of a file-system entry. `Symlink` is reported by `lstat` for a symbolic link
+/// without following it, including one whose target is missing; `stat` always follows links.
 pub type Kind =
     | Regular
     | Directory
     | Other
+    | Symlink
 
 /// Portable metadata for a path: its kind and, for a regular file, its size in bytes.
+/// `stat` follows symbolic links; `lstat` does not and reports `Kind.Symlink` for a link.
+/// For `Kind.Symlink` returned by `lstat`, `size` is the byte length of the link target,
+/// `mode` is 0 and `mtime` is the Unix epoch; call `readLink` for the target itself.
 pub type Stat = {
     pub kind Kind
     pub size i64

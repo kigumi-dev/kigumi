@@ -1,0 +1,34 @@
+import ffi from std/ffi
+
+extern(C) {
+    fn readlink(path: *const u8, buf: *mut u8, bufsiz: usize) -> isize
+    fn realpath(path: *const u8, resolved: *mut u8) -> *mut u8
+    fn strlen(s: *const u8) -> usize
+}
+
+/// One readlink(2) call: the number of bytes placed in buf, or the errno error.
+pub fn readLinkRaw(path: *const u8, buf: *mut u8, cap: usize) -> Result[usize, ffi.CError] {
+    ffi.clearErrno()
+    let n = unsafe {
+        readlink(path, buf, cap)
+    }
+    if n < 0 {
+        return Err(ffi.lastError())
+    }
+    Ok(n.toUsize() || 0)
+}
+
+/// realpath(3) into buf: the byte length of the canonical path, or the errno error.
+pub fn realPathRaw(path: *const u8, buf: *mut u8, cap: usize) -> Result[usize, ffi.CError] {
+    _ = cap
+    ffi.clearErrno()
+    let p = unsafe {
+        realpath(path, buf)
+    }
+    if ffi.isNull(ffi.toConst(p)) {
+        return Err(ffi.lastError())
+    }
+    Ok(unsafe {
+        strlen(ffi.toConst(buf))
+    })
+}

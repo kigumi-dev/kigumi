@@ -1,0 +1,23 @@
+import ffi from std/ffi
+
+/// Symbolic-link targets are not exposed by this target's platform layer.
+pub fn readLinkRaw(path: *const u8, buf: *mut u8, cap: usize) -> Result[usize, ffi.CError] {
+    _ = path
+    _ = buf
+    _ = cap
+    Err(ffi.CError {
+        code: 0
+        text: "reading symbolic links is not supported on this target"
+    })
+}
+
+/// Canonical path resolution is not exposed by this target's platform layer.
+pub fn realPathRaw(path: *const u8, buf: *mut u8, cap: usize) -> Result[usize, ffi.CError] {
+    _ = path
+    _ = buf
+    _ = cap
+    Err(ffi.CError {
+        code: 0
+        text: "realpath is not supported on this target"
+    })
+}

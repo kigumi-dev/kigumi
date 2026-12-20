@@ -1,0 +1,97 @@
+import ffi from std/ffi
+
+extern(C) {
+    @linkName("malloc")
+    fn linkMalloc(n: usize) -> *mut u8
+    @linkName("realloc")
+    fn linkRealloc(p: *mut u8, n: usize) -> *mut u8
+    @linkName("free")
+    fn linkFree(p: *mut u8)
+}
+
+/// Reads the target of the symbolic link at path (NUL-terminated) without following it,
+/// as raw bytes. Fails with the platform error when path is not a symbolic link or cannot be read.
+pub fn readLink(path: *const u8) -> Bytes! {
+    let mut cap: usize = 256
+    let mut buf = unsafe {
+        linkMalloc(cap)
+    }
+    if ffi.isNull(ffi.toConst(buf)) {
+        fail ffi.CError {
+            code: 12
+            text: "out of memory"
+        }
+    }
+    for true {
+        let got = match readLinkRaw(path, buf, cap) {
+            Ok(n) -> n
+            Err(e) -> {
+                unsafe {
+                    linkFree(buf)
+                }
+                fail e
+            }
+        }
+        if got < cap {
+            let out = unsafe {
+                ffi.bytesFrom(ffi.toConst(buf), got)
+            }
+            unsafe {
+                linkFree(buf)
+            }
+            return out
+        }
+        // A full buffer may be an exact-length target or truncated; grow and read again.
+        let next = cap * 2
+        let grown = unsafe {
+            linkRealloc(buf, next)
+        }
+        if ffi.isNull(ffi.toConst(grown)) {
+            unsafe {
+                linkFree(buf)
+            }
+            fail ffi.CError {
+                code: 12
+                text: "out of memory"
+            }
+        }
+        buf = grown
+        cap = next
+    }
+    fail ffi.CError {
+        code: 0
+        text: "unreachable"
+    }
+}
+
+/// Resolves every symbolic link in path (NUL-terminated) to a canonical absolute path and
+/// returns its raw bytes. Fails when a component or target is missing.
+pub fn realPath(path: *const u8) -> Bytes! {
+    let cap: usize = 4096
+    let buf = unsafe {
+        linkMalloc(cap)
+    }
+    if ffi.isNull(ffi.toConst(buf)) {
+        fail ffi.CError {
+            code: 12
+            text: "out of memory"
+        }
+    }
+    match realPathRaw(path, buf, cap) {
+        Ok(n) -> {
+            let out = unsafe {
+                ffi.bytesFrom(ffi.toConst(buf), n)
+            }
+            unsafe {
+                linkFree(buf)
+            }
+            out
+        }
+        Err(e) -> {
+            unsafe {
+                linkFree(buf)
+            }
+            fail e
+        }
+    }
+}

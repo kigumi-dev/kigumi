@@ -24,8 +24,9 @@ const fileWriteBufSize = 4096
 // handle opened read-only, so a write fails immediately like fwrite on a
 // read-only stdio stream.
 type fileHandle struct {
-	f *os.File
-	w *bufio.Writer
+	f      *os.File
+	w      *bufio.Writer
+	closed bool
 }
 
 // writableFile wraps an open file the way the hosted runtime's fopen("w")
@@ -100,6 +101,9 @@ func pathText(v *obj) string { return string(pathRaw(v)) }
 
 func fileOf(v *obj) *fileHandle {
 	fh, _ := deref(deref(v).fields[0]).opaqueData().(*fileHandle)
+	if fh == nil || fh.closed {
+		return nil
+	}
 	return fh
 }
 
@@ -199,17 +203,26 @@ func (m *Machine) registerFiles() {
 		return m.ok(mkInt(int64(n), m.numKind(sem.TyUsize)))
 	}
 	h["fs.File.close"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if fh := fileOf(a[0]); fh != nil {
-			if err := fh.flush(); err != nil {
-				return m.cError(err)
-			}
+		fh := fileOf(a[0])
+		if fh == nil {
+			return m.ok(unitObj)
+		}
+		fh.closed = true
+		flushErr := fh.flush()
+		closeErr := fh.f.Close()
+		if flushErr != nil {
+			return m.cError(flushErr)
+		}
+		if closeErr != nil {
+			return m.cError(closeErr)
 		}
 		return m.ok(unitObj)
 	}
 	h["fs.File.drop"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if fh := fileOf(a[0]); fh != nil {
+			fh.closed = true
 			_ = fh.flush()
-			fh.f.Close()
+			_ = fh.f.Close()
 		}
 		return unitObj
 	}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"syscall"
 	"unicode/utf8"
 
@@ -114,21 +115,47 @@ func (m *Machine) registerFileReads() {
 		if err != nil {
 			return m.cError(err)
 		}
-		kind, size := "Other", int64(0)
-		switch {
-		case info.IsDir():
-			kind = "Directory"
-		case info.Mode().IsRegular():
-			kind, size = "Regular", info.Size()
+		return m.ok(m.statFromInfo(fn, info))
+	}
+	h["fs.ReadFiles.lstat"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		path := m.resolvePath(pathText(a[1]))
+		info, err := os.Lstat(path)
+		if err != nil {
+			return m.cError(err)
 		}
-		stat := m.r.Types.Node(m.resultPayload(fn)).Ent
-		k := mkVariant(m.variantOf(m.lookup("std/fs", "Kind"), kind), nil)
-		mode := int64(info.Mode().Perm())
-		// The hosted runtime truncates st_mtime to seconds and multiplies it;
-		// report the same value so a program sees one precision on both engines.
-		mtime := info.ModTime().Unix() * 1000
-		when := mkRecord(m.lookup("std/time", "SystemTime"), []*obj{mkInt(mtime, 64)})
-		return m.ok(mkRecord(stat, []*obj{k, mkInt(size, m.numKind(sem.TyI64)), mkInt(mode, 32), when}))
+		if info.Mode()&os.ModeSymlink != 0 {
+			target, err := os.Readlink(path)
+			if err != nil {
+				return m.cError(err)
+			}
+			return m.ok(m.statObj(fn, "Symlink", int64(len(target)), 0, 0))
+		}
+		return m.ok(m.statFromInfo(fn, info))
+	}
+	h["fs.ReadFiles.readLink"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		target, err := os.Readlink(m.resolvePath(pathText(a[1])))
+		if err != nil {
+			return m.cError(err)
+		}
+		return m.ok(m.pathValue([]byte(target)))
+	}
+	h["fs.ReadFiles.realpath"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		resolved, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[1])))
+		if err != nil {
+			return m.cError(err)
+		}
+		return m.ok(m.pathValue([]byte(resolved)))
+	}
+	h["fs.ReadFiles.sameFile"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		left, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[1])))
+		if err != nil {
+			return m.cError(err)
+		}
+		right, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[2])))
+		if err != nil {
+			return m.cError(err)
+		}
+		return m.ok(mkBool(left == right))
 	}
 	h["fs.Files.rename"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		if err := os.Rename(m.resolvePath(pathText(a[1])), m.resolvePath(pathText(a[2]))); err != nil {
@@ -209,7 +236,36 @@ func readFileAt(m *Machine, fn sem.EntityID, a []*obj) *obj {
 
 // aliasReadFiles serves Files' read methods with the ReadFiles entries directly, so a call through Files costs no extra frame.
 func (m *Machine) aliasReadFiles() {
-	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readBytes", "read", "isDir", "isFile", "stat", "size"} {
+	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readBytes", "read", "isDir", "isFile", "stat", "lstat", "readLink", "realpath", "sameFile", "size"} {
 		m.host["fs.Files."+name] = m.host["fs.ReadFiles."+name]
 	}
+}
+
+func (m *Machine) statFromInfo(fn sem.EntityID, info os.FileInfo) *obj {
+	kind, size := "Other", int64(0)
+	switch {
+	case info.IsDir():
+		kind = "Directory"
+	case info.Mode().IsRegular():
+		kind, size = "Regular", info.Size()
+	}
+	mode := int64(info.Mode().Perm())
+	// The hosted runtime truncates st_mtime to seconds and multiplies it;
+	// report the same value so a program sees one precision on both engines.
+	mtime := info.ModTime().Unix() * 1000
+	return m.statObj(fn, kind, size, mode, mtime)
+}
+
+func (m *Machine) statObj(fn sem.EntityID, kind string, size, mode, mtime int64) *obj {
+	stat := m.r.Types.Node(m.resultPayload(fn)).Ent
+	k := mkVariant(m.variantOf(m.lookup("std/fs", "Kind"), kind), nil)
+	when := mkRecord(m.lookup("std/time", "SystemTime"), []*obj{mkInt(mtime, 64)})
+	return mkRecord(stat, []*obj{k, mkInt(size, m.numKind(sem.TyI64)), mkInt(mode, 32), when})
+}
+
+func (m *Machine) pathValue(raw []byte) *obj {
+	return mkRecord(m.lookup("std/path", "Path"), []*obj{
+		mkStr([]byte(utf8Lossy(string(raw)))),
+		mkBytes(append([]byte(nil), raw...)),
+	})
 }
