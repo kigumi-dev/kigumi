@@ -91,6 +91,10 @@ func TestDoctorZig(t *testing.T) {
 			Zig struct {
 				Status string `json:"status"`
 			} `json:"zig"`
+			CCompiler struct {
+				Status string `json:"status"`
+				Value  string `json:"value"`
+			} `json:"cCompiler"`
 		} `json:"data"`
 	}
 	if err := json.Unmarshal([]byte(out), &envelope); err != nil {
@@ -98,6 +102,59 @@ func TestDoctorZig(t *testing.T) {
 	}
 	if envelope.Data.Zig.Status != "mismatch" {
 		t.Errorf("zig.status = %q, want \"mismatch\"", envelope.Data.Zig.Status)
+	}
+	if envelope.Data.CCompiler.Status != "mismatch" {
+		t.Errorf("cCompiler.status = %q, want \"mismatch\"", envelope.Data.CCompiler.Status)
+	}
+	if !strings.Contains(envelope.Data.CCompiler.Value, "0.16.0-dev.2287+eb3f16db5") || !strings.Contains(envelope.Data.CCompiler.Value, "0.17.0") {
+		t.Errorf("cCompiler.value = %q, want resolved version and unsatisfied pin", envelope.Data.CCompiler.Value)
+	}
+}
+
+func TestDoctorCCompilerZigVersionUnknown(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake zig script needs a POSIX shell")
+	}
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"doctorzig\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n    zig: Zig {\n        version: \"0.17.0\"\n    }\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	binDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(binDir, "zig"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("KIGUMI_ZIG_HOME", t.TempDir())
+	t.Setenv("KIGUMI_ZIG", "")
+	t.Chdir(dir)
+
+	code, out, _ := clitest.Execute(t, "--std", std, "doctor", "--format", "json")
+	if code != 0 {
+		t.Fatalf("doctor --format json: exit %d", code)
+	}
+	var envelope struct {
+		Data struct {
+			Zig struct {
+				Status string `json:"status"`
+			} `json:"zig"`
+			CCompiler struct {
+				Status string `json:"status"`
+				Value  string `json:"value"`
+			} `json:"cCompiler"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &envelope); err != nil {
+		t.Fatalf("doctor --format json did not parse: %v\n%s", err, out)
+	}
+	if envelope.Data.Zig.Status != "unknown" {
+		t.Errorf("zig.status = %q, want \"unknown\"", envelope.Data.Zig.Status)
+	}
+	if envelope.Data.CCompiler.Status != "unknown" {
+		t.Errorf("cCompiler.status = %q, want \"unknown\"", envelope.Data.CCompiler.Status)
+	}
+	if !strings.Contains(envelope.Data.CCompiler.Value, "version unknown") {
+		t.Errorf("cCompiler.value = %q, want version unknown", envelope.Data.CCompiler.Value)
 	}
 }
 
@@ -181,6 +238,56 @@ func TestDoctorModuleRequirement(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestDoctorInvalidKigumiConstraint checks an unparsable kigumi constraint is
+// reported as an invalid manifest rather than as a toolchain mismatch.
+func TestDoctorInvalidKigumiConstraint(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	manifest := "Module {\n    name: \"probe\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \"not-a-range\"\n    }\n}\n"
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+
+	code, out, errOut := clitest.Execute(t, "--std", std, "doctor")
+	if code != 0 {
+		t.Fatalf("doctor: exit %d, stderr %q", code, errOut)
+	}
+	if !strings.Contains(out, "[invalid]") || !strings.Contains(out, "diagnostic:") || !strings.Contains(out, "manifest-invalid") {
+		t.Fatalf("doctor text output missing the invalid-constraint diagnostic:\n%s", out)
+	}
+	if strings.Contains(out, "toolchain-mismatch") {
+		t.Fatalf("doctor text output reported a toolchain mismatch for invalid syntax:\n%s", out)
+	}
+	code, out, errOut = clitest.Execute(t, "--std", std, "doctor", "--format", "json")
+	if code != 0 {
+		t.Fatalf("doctor --format json: exit %d, stderr %q", code, errOut)
+	}
+	var envelope struct {
+		Data struct {
+			Module struct {
+				Status         string `json:"status"`
+				RequiredKigumi string `json:"requiredKigumi"`
+			} `json:"module"`
+			Diagnostics []struct {
+				Code string `json:"code"`
+			} `json:"diagnostics"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &envelope); err != nil {
+		t.Fatalf("doctor --format json did not parse: %v\n%s", err, out)
+	}
+	if envelope.Data.Module.Status != "invalid" {
+		t.Errorf("module.status = %q, want \"invalid\"", envelope.Data.Module.Status)
+	}
+	if envelope.Data.Module.RequiredKigumi != "" {
+		t.Errorf("module.requiredKigumi = %q, want empty on an invalid constraint", envelope.Data.Module.RequiredKigumi)
+	}
+	if len(envelope.Data.Diagnostics) != 1 || envelope.Data.Diagnostics[0].Code != "manifest-invalid" {
+		t.Errorf("diagnostics = %+v, want one manifest-invalid", envelope.Data.Diagnostics)
 	}
 }
 

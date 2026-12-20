@@ -111,10 +111,16 @@ func ccompilerField() field {
 			root = ""
 		}
 		r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
-		if r.Path != "" && r.Err == nil && !r.Mismatch {
+		switch {
+		case r.Path == "":
+			return field{Value: fmt.Sprintf("pin %s not resolved: %s", want, r.Err), Source: r.Source, Status: "missing"}
+		case r.Mismatch:
+			return field{Value: fmt.Sprintf("%s cc (%s, pin %s not satisfied)", r.Path, r.Version, want), Source: "Toolchain.zig (" + r.Source + ")", Status: "mismatch"}
+		case r.Err != nil:
+			return field{Value: fmt.Sprintf("%s cc (version unknown: %s; pin %s)", r.Path, r.Err, want), Source: "Toolchain.zig (" + r.Source + ")", Status: "unknown"}
+		default:
 			return field{Value: r.Path + " cc", Source: "Toolchain.zig (" + r.Source + ")", Status: "ok"}
 		}
-		return field{Value: fmt.Sprintf("pin %s not resolved: %v", want, r.Err), Source: r.Source, Status: "missing"}
 	}
 	argv := session.CompilerOptions().CCompiler()
 	if len(argv) == 0 {
@@ -178,7 +184,18 @@ func manifestField() (manifest, []diagnostic) {
 	// the loader with exactly this requirement.
 	pin := mf.KigumiVersion()
 	if pin != "" {
-		if !mf.KigumiVersionAccepts(version.Release) {
+		rng, parseErr := module.ParseVersionRange(pin)
+		if parseErr != nil {
+			// An unparsable constraint is a malformed manifest, not a
+			// requirement this release fails to satisfy.
+			msg := firstLine(parseErr.Error())
+			if err != nil {
+				msg = firstLine(err.Error())
+			}
+			return manifest{field: field{Value: msg, Source: source, Status: "invalid"}},
+				[]diagnostic{{Code: "manifest-invalid", Severity: "error", Message: msg, Source: source}}
+		}
+		if !rng.AcceptsString("v" + version.Release) {
 			msg := fmt.Sprintf("mod.kg requires kigumi %s; this toolchain is %s (schema=%d modJson=%d buildPlan=%d testEvent=%d)",
 				pin, version.Release, version.SchemaFormatVersion, version.ModJSONFormatVersion,
 				version.BuildPlanFormatVersion, driver.TestEventFormatVersion)
