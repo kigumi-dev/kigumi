@@ -227,7 +227,7 @@ fn thenPush[T](x: T, buf: &mut Array[Int], g: fn(T, &mut Array[Int]) -> T) -> T 
 
 fn twiceShow(x: Show, buf: &mut Array[Int], g: fn(Show, &mut Array[Int]) -> Show) -> Show {
     let y = g(x, buf)
-    g(y, buf) //~ ERROR `buf` is exclusively borrowed and cannot be used here
+    g(y, buf)
 }
 
 fn upd[T](x: T, r: &mut Rec, h: fn(T, &mut Rec) -> T) -> T {
@@ -1108,18 +1108,6 @@ error[E2330]: `c` is borrowed and cannot be moved or dropped here
 204 |     c = Array.of("q", "q", "q") //~ ERROR `c` is exclusively borrowed and cannot be used here //~ ERROR `c` is borrowed and cannot be moved or dropped here
     |     ^
     = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
-
-error[E2198]: `buf` is exclusively borrowed and cannot be used here
-   --> main.kg:227:5
-    |
-227 |     g(y, buf) //~ ERROR `buf` is exclusively borrowed and cannot be used here
-    |     ^^^^^^^^
-    = help: end the borrow first or use a copy
-note: `buf` is borrowed here
-   --> main.kg:226:13
-    |
-226 |     let y = g(x, buf)
-    |             ^^^^^^^^
 
 error[E2198]: `c` is exclusively borrowed and cannot be used here
    --> main.kg:276:5

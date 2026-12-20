@@ -82,9 +82,9 @@ fn lib.H.keepG(%self: H, %x: &String, %k: K, %$w:K:pushRef: fn(&'a String) -> Vo
 }
 fn lib.genericItem(%k: Sink['a]) -> Void {
   b0:
-    %t2 = bind lib.Sink.pushRef
-    %t1 = bind lib.keepK(%t2)
-    %g = copy(%t1)
+    %t1 = bind lib.Sink.pushRef
+    %t2 = bind lib.keepK(%t1)
+    %g = copy(%t2)
     %t5 = const 42: Int
     %t4 = interp "local-\x00"(%t5)
     %loc = copy(%t4)
@@ -101,9 +101,9 @@ fn lib.appliedMethod(%k: Sink['a]) -> Void {
     %t1 = const 1: Int
     %t2 = record lib.H(%t1)
     %h = copy(%t2)
-    %t5 = bind lib.Sink.pushRef
-    %t4 = bind lib.H.keepG(%t5)
-    %t6 = closure lib.H.keepG applied(%t4, %h)
+    %t4 = bind lib.Sink.pushRef
+    %t5 = bind lib.H.keepG(%t4)
+    %t6 = closure lib.H.keepG applied(%t5, %h)
     %g = copy(%t6)
     %t9 = const 42: Int
     %t8 = interp "local-\x00"(%t9)
@@ -126,9 +126,9 @@ fn lib.genericHolder(%k0: Sink['b]) -> usize {
     %t5 = array(%t4)
     %t6 = call std/array.Array.of(%t5)
     %items = copy(%t6)
-    %t9 = bind lib.Sink.pushRef
-    %t8 = bind lib.keepK(%t9)
-    %g = copy(%t8)
+    %t8 = bind lib.Sink.pushRef
+    %t9 = bind lib.keepK(%t8)
+    %g = copy(%t9)
     %t12 = const 42: Int
     %t11 = interp "local-\x00"(%t12)
     %loc = copy(%t11)
@@ -161,9 +161,9 @@ fn lib.appliedHolder(%k0: Sink['b]) -> usize {
     %t8 = const 1: Int
     %t9 = record lib.H(%t8)
     %h = copy(%t9)
-    %t12 = bind lib.Sink.pushRef
-    %t11 = bind lib.H.keepG(%t12)
-    %t13 = closure lib.H.keepG applied(%t11, %h)
+    %t11 = bind lib.Sink.pushRef
+    %t12 = bind lib.H.keepG(%t11)
+    %t13 = closure lib.H.keepG applied(%t12, %h)
     %g = copy(%t13)
     %t16 = const 42: Int
     %t15 = interp "local-\x00"(%t16)

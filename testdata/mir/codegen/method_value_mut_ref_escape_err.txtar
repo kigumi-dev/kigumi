@@ -67,9 +67,9 @@ fn lib.Tally.step(%self: Tally, %k: Int) -> Int {
 fn lib.viaRef(%t: &mut Tally) -> String {
   b0:
     %t1 = newcell(%t)
-    %t3 = bind lib.Tag.show
-    %t2 = bind lib.Tally.bump(%t3)
-    %t4 = closure lib.Tally.bump applied(%t2, %t1)
+    %t2 = bind lib.Tag.show
+    %t3 = bind lib.Tally.bump(%t2)
+    %t4 = closure lib.Tally.bump applied(%t3, %t1)
     %b = copy(%t4)
     %t6 = const "r": String
     %t7 = record lib.Tag(%t6)

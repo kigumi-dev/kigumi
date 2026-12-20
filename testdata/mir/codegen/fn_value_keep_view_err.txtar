@@ -276,9 +276,9 @@ fn lib.pickApplied(%x: &String) -> &String {
     %t5 = const 42: Int
     %t4 = interp "local-\x00"(%t5)
     %loc = copy(%t4)
-    %t8 = bind lib.H.tag
-    %t7 = bind lib.H.pickG(%t8)
-    %t9 = closure lib.H.pickG applied(%t7, %h)
+    %t7 = bind lib.H.tag
+    %t8 = bind lib.H.pickG(%t7)
+    %t9 = closure lib.H.pickG applied(%t8, %h)
     %m = copy(%t9)
     %t11 = borrow 0(%loc)
     %t12 = copy(%x)
