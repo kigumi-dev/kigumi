@@ -67,3 +67,50 @@ func TestResolveFlagPathForms(t *testing.T) {
 		}
 	}
 }
+
+func TestResolveFlagPathAdditionalLinkerForms(t *testing.T) {
+	cwd := t.TempDir()
+	o := buildconfig.CompilerOptions{Cwd: cwd}
+	abs := func(p string) string { return filepath.Join(cwd, p) }
+	cases := []struct{ in, want []string }{
+		{[]string{"-imacros", "macro.h"}, []string{"-imacros", abs("macro.h")}},
+		{[]string{"-imacrosmacro.h"}, []string{"-imacros" + abs("macro.h")}},
+		{[]string{"-Wl,-Llib"}, []string{"-Wl,-L" + abs("lib")}},
+		{[]string{"-Wl,--library-path=lib"}, []string{"-Wl,--library-path=" + abs("lib")}},
+		{[]string{"-Wl,--library-path,lib"}, []string{"-Wl,--library-path," + abs("lib")}},
+		{[]string{"-Wl,--library-path", "-Wl,lib"}, []string{"-Wl,--library-path", "-Wl," + abs("lib")}},
+		{[]string{"-Wl,-Ts.ld"}, []string{"-Wl,-T" + abs("s.ld")}},
+		{[]string{"-Wl,--script", "s.ld"}, []string{"-Wl,--script", abs("s.ld")}},
+		{[]string{"-Wl,--script=s.ld"}, []string{"-Wl,--script=" + abs("s.ld")}},
+		{[]string{"-Wl,--version-script=vers.map"}, []string{"-Wl,--version-script=" + abs("vers.map")}},
+		{[]string{"-Wl,--version-script,vers.map"}, []string{"-Wl,--version-script," + abs("vers.map")}},
+		{[]string{"-Wl,--version-script", "-Wl,vers.map"}, []string{"-Wl,--version-script", "-Wl," + abs("vers.map")}},
+		{[]string{"-Wl,--version-script=vers.map,--gc-sections"}, []string{"-Wl,--version-script=" + abs("vers.map") + ",--gc-sections"}},
+		{[]string{"-Wl,-Llib,--version-script,vers.map"}, []string{"-Wl,-L" + abs("lib") + ",--version-script," + abs("vers.map")}},
+		{[]string{"--version-script", "vers.map"}, []string{"--version-script", abs("vers.map")}},
+		{[]string{"--version-script=vers.map"}, []string{"--version-script=" + abs("vers.map")}},
+		{[]string{"--script", "s.ld"}, []string{"--script", abs("s.ld")}},
+		{[]string{"--script=s.ld"}, []string{"--script=" + abs("s.ld")}},
+		{[]string{"-Xlinker", "-Llib"}, []string{"-Xlinker", "-L" + abs("lib")}},
+		{[]string{"-Xlinker", "-Ts.ld"}, []string{"-Xlinker", "-T" + abs("s.ld")}},
+		{[]string{"-Xlinker", "--version-script=v.map"}, []string{"-Xlinker", "--version-script=" + abs("v.map")}},
+		{[]string{"-Xlinker", "--version-script", "-Xlinker", "v.map"}, []string{"-Xlinker", "--version-script", "-Xlinker", abs("v.map")}},
+		{[]string{"-Xlinker", "--version-script=v.map,--gc-sections"}, []string{"-Xlinker", "--version-script=" + abs("v.map") + ",--gc-sections"}},
+		{[]string{"mod.S", "lib.so", "obj.obj", "foo.lib"}, []string{abs("mod.S"), abs("lib.so"), abs("obj.obj"), abs("foo.lib")}},
+		// Runtime paths and option arguments that are not build inputs stay put.
+		{[]string{"-Wl,-rpath,libfoo.so"}, []string{"-Wl,-rpath,libfoo.so"}},
+		{[]string{"-Wl,-soname,libfoo.so"}, []string{"-Wl,-soname,libfoo.so"}},
+		{[]string{"-Wl,-Ttext=0x1000"}, []string{"-Wl,-Ttext=0x1000"}},
+		{[]string{"-Wl,-L=lib"}, []string{"-Wl,-L=lib"}},
+		{[]string{"-Xlinker", "-soname", "-Xlinker", "libfoo.so"}, []string{"-Xlinker", "-soname", "-Xlinker", "libfoo.so"}},
+		{[]string{"-Xlinker", "-L=lib"}, []string{"-Xlinker", "-L=lib"}},
+		{[]string{"-Xlinker", "-rpath", "-Xlinker", "foo.so"}, []string{"-Xlinker", "-rpath", "-Xlinker", "foo.so"}},
+		{[]string{"-Xlinker", "-Ttext=0x1000"}, []string{"-Xlinker", "-Ttext=0x1000"}},
+	}
+	for _, c := range cases {
+		got, err := ResolveFlagPaths(o, c.in)
+		if err != nil || !reflect.DeepEqual(got, c.want) {
+			t.Errorf("ResolveFlagPaths(%q) = %q, %v\nwant %q", c.in, got, err, c.want)
+		}
+	}
+}

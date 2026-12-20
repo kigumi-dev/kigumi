@@ -31,9 +31,29 @@ func PrefixMapFlag(o buildconfig.CompilerOptions) []string {
 		return flags
 	}
 	for _, m := range o.PrefixMaps {
-		add(m.Dir, m.Prefix)
+		add(normalizeDir(o, m.Dir), m.Prefix)
 	}
 	return flags
+}
+
+// normalizeDir resolves a relative directory against CompilerOptions.Cwd.
+// Module roots and replacement roots are often relative to where the command
+// was invoked, while compiler inputs are absolute so the prefix map can match
+// them.
+func normalizeDir(o buildconfig.CompilerOptions, dir string) string {
+	if dir == "" {
+		return ""
+	}
+	dir = filepath.Clean(dir)
+	if filepath.IsAbs(dir) {
+		return dir
+	}
+	if o.Cwd != "" {
+		if abs, err := o.Abs(dir); err == nil {
+			return filepath.Clean(abs)
+		}
+	}
+	return dir
 }
 
 func under(dir, p string) bool {
@@ -48,7 +68,7 @@ func mapped(o buildconfig.CompilerOptions, p string) bool {
 		return o.Cwd != "" && under(filepath.Clean(o.Cwd), p)
 	}
 	for _, m := range o.PrefixMaps {
-		if dir := filepath.Clean(m.Dir); dir != "." && under(dir, p) {
+		if dir := normalizeDir(o, m.Dir); dir != "" && dir != "." && under(dir, p) {
 			return true
 		}
 	}
@@ -63,6 +83,7 @@ func PinnedInput(o buildconfig.CompilerOptions, dir, in string) (string, error) 
 	if err != nil {
 		return "", err
 	}
+	dir = normalizeDir(o, dir)
 	if !under(dir, abs) && mapped(o, abs) {
 		return abs, nil
 	}

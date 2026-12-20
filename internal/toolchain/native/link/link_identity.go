@@ -82,6 +82,14 @@ func defaultLibraryDirs(hostOS, arch string) []string {
 // search list is the running host's own, which does not apply to a different target.
 func IsHostTarget(o buildconfig.CompilerOptions, t buildconfig.Target) bool {
 	h := o.HostOrAmbient()
+	if t.Sys == "none" {
+		// A bare (--sys none) archive has no host C library or dynamic
+		// linker to resolve against, even when it keeps the host OS/arch.
+		return false
+	}
+	if t.Sys != "" && h.Sys != "" && t.Sys != h.Sys {
+		return false
+	}
 	return t.Triple == "" && (t.OS == "" || t.OS == h.OS) && (t.Arch == "" || t.Arch == h.Arch)
 }
 
@@ -108,7 +116,13 @@ func ResolveLinkIdentity(o buildconfig.CompilerOptions, lib Library, t buildconf
 	}
 	dirs := append([]string{}, lib.SearchPaths...)
 	if lib.Search != "" {
-		dirs = append([]string{lib.Search}, dirs...)
+		search := lib.Search
+		// Search is written relative to CompilerOptions.Cwd, like -L from
+		// build_link, so resolve it before joining library names.
+		if abs, err := o.Abs(search); err == nil {
+			search = abs
+		}
+		dirs = append([]string{search}, dirs...)
 	}
 	if lib.Sysroot != "" {
 		for _, dir := range defaultLibraryDirs(osName, arch) {

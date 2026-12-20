@@ -53,3 +53,40 @@ func TestResolveLinkIdentityUnresolved(t *testing.T) {
 		t.Error("a non-host Target should not resolve against this host's search list")
 	}
 }
+
+func TestResolveLinkIdentityRelativeSearch(t *testing.T) {
+	cwd := t.TempDir()
+	libDir := filepath.Join(cwd, "libs")
+	if err := os.MkdirAll(libDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	lib := filepath.Join(libDir, "libfoo.so")
+	if err := os.WriteFile(lib, []byte("relative"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	o := testCompiler()
+	o.Cwd = cwd
+	id, ok := link.ResolveLinkIdentity(o, link.Library{Name: "foo", Search: "libs"}, buildconfig.Target{})
+	if !ok {
+		t.Fatal("relative Search should resolve against CompilerOptions.Cwd")
+	}
+	if id.ResolvedPath != lib {
+		t.Errorf("ResolvedPath = %q, want %q", id.ResolvedPath, lib)
+	}
+	if id.Digest == "" {
+		t.Error("expected a non-empty digest")
+	}
+}
+
+func TestIsHostTargetSysNone(t *testing.T) {
+	host := buildconfig.HostTarget()
+	if link.IsHostTarget(testCompiler(), buildconfig.Target{OS: host.OS, Arch: host.Arch, Sys: "none"}) {
+		t.Error("a --sys none target must not use the host link search path")
+	}
+	if !link.IsHostTarget(testCompiler(), buildconfig.Target{OS: host.OS, Arch: host.Arch, Sys: "posix"}) {
+		t.Error("a hosted target with matching OS/arch should remain host-linkable")
+	}
+	if link.IsHostTarget(testCompiler(), buildconfig.Target{Triple: "x86_64-linux-none"}) {
+		t.Error("a bare triple is not host-linkable")
+	}
+}

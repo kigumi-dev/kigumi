@@ -7,11 +7,17 @@ import (
 )
 
 const (
-	wasmSymUndefined    = 0x10
-	wasmSymExplicitName = 0x40
-	wasmSymTLS          = 0x100
-	wasmKindData        = 1
-	wasmKindSection     = 3
+	wasmSymBindingMask    = 0x3
+	wasmSymBindingWeak    = 0x1
+	wasmSymBindingLocal   = 0x2
+	wasmSymBindingCommon  = 0x3
+	wasmSymVisibilityMask = 0xc
+	wasmSymVisibilityHid  = 0x4
+	wasmSymUndefined      = 0x10
+	wasmSymExplicitName   = 0x40
+	wasmSymTLS            = 0x100
+	wasmKindData          = 1
+	wasmKindSection       = 3
 )
 
 var errWasmTruncated = errors.New("truncated wasm object")
@@ -134,14 +140,26 @@ func readWasmSymtab(r *wasmReader, imports [5][]string) ([]Symbol, error) {
 		for n := sub.uvar(); n > 0 && sub.err == nil; n-- {
 			kind, flags := sub.byte(), sub.uvar()
 			undefined := flags&wasmSymUndefined != 0
+			binding := wasmBinding(flags & wasmSymBindingMask)
+			visibility := VisibilityDefault
+			if flags&wasmSymVisibilityMask == wasmSymVisibilityHid {
+				visibility = VisibilityHidden
+			}
 			var name string
 			switch kind {
 			case wasmKindData:
 				name = sub.name()
 				if !undefined {
-					sub.uvar()
-					sub.uvar()
-					sub.uvar()
+					if flags&wasmSymBindingMask == wasmSymBindingCommon {
+						// A common data symbol carries only its size and
+						// log2 alignment, not a segment, offset and size.
+						sub.uvar() // size
+						sub.byte() // alignment
+					} else {
+						sub.uvar() // segment index
+						sub.uvar() // offset
+						sub.uvar() // size
+					}
 				}
 			case wasmKindSection:
 				sub.uvar()
@@ -155,7 +173,13 @@ func readWasmSymtab(r *wasmReader, imports [5][]string) ([]Symbol, error) {
 				}
 			}
 			if name != "" {
-				out = append(out, Symbol{Name: name, Defined: !undefined, TLS: flags&wasmSymTLS != 0})
+				out = append(out, Symbol{
+					Name:       name,
+					Defined:    !undefined,
+					TLS:        flags&wasmSymTLS != 0,
+					Binding:    binding,
+					Visibility: visibility,
+				})
 			}
 		}
 		if sub.err != nil {
@@ -163,6 +187,21 @@ func readWasmSymtab(r *wasmReader, imports [5][]string) ([]Symbol, error) {
 		}
 	}
 	return out, r.err
+}
+
+func wasmBinding(b uint64) Binding {
+	switch b {
+	case 0:
+		return BindingGlobal
+	case wasmSymBindingWeak:
+		return BindingWeak
+	case wasmSymBindingLocal:
+		return BindingLocal
+	case wasmSymBindingCommon:
+		return BindingCommon
+	default:
+		return BindingUnknown
+	}
 }
 
 // wasmImportSpace maps a symbol kind (function, data, global, section, event, table) to the import kind of the same index space.

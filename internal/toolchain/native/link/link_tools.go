@@ -8,8 +8,13 @@ import (
 	"kigumi/internal/toolchain/zig"
 )
 
+func isZigProgram(path string) bool {
+	base := strings.ToLower(filepath.Base(path))
+	return base == "zig" || base == "zig.exe"
+}
+
 func IsZig(cc []string) bool {
-	return len(cc) > 0 && (strings.HasSuffix(cc[0], "zig") || filepath.Base(cc[0]) == "zig")
+	return len(cc) > 0 && isZigProgram(cc[0])
 }
 
 // Archiver is the archiver for cc: zig's own, since a plain system `ar`
@@ -28,7 +33,7 @@ func Archiver(o buildconfig.CompilerOptions, cc []string) ([]string, error) {
 // ZigVersionOf is "" unless cc is a zig invocation, for the artifact fingerprint
 // and the cheader cache key's zig axis.
 func ZigVersionOf(cc []string) string {
-	if len(cc) == 0 || filepath.Base(cc[0]) != "zig" {
+	if len(cc) == 0 || !isZigProgram(cc[0]) {
 		return ""
 	}
 	v, err := zig.Version(cc[0])

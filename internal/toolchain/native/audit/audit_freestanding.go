@@ -42,7 +42,9 @@ func Archive(o buildconfig.CompilerOptions, ar []string, archive, name string, a
 			return fmt.Errorf("auditing %s: %w", name, err)
 		}
 		for _, s := range syms {
-			if s.Defined {
+			// Only a global/weak (or common wasm) definition is visible to other archive members;
+			// a local/static symbol of the same name must not mask another member's reference.
+			if s.SatisfiesUndefined() {
 				defined[s.Name] = true
 			}
 		}
