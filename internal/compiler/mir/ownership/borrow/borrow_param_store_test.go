@@ -3,7 +3,6 @@ package borrow
 import (
 	"fmt"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -88,13 +87,7 @@ func buildSites(t *testing.T, src string, budget time.Duration) (*fixture, *midi
 }
 
 // cpuTime is the process's CPU time so far, which other load on the machine does not inflate.
-func cpuTime() time.Duration {
-	var u syscall.Rusage
-	if syscall.Getrusage(syscall.RUSAGE_SELF, &u) != nil {
-		return 0
-	}
-	return time.Duration(u.Utime.Nano() + u.Stime.Nano())
-}
+func cpuTime() time.Duration { return processCPUTime() }
 
 // The summaries of one call-graph component are solved together, so their cost grows with its size, not its paths.
 func TestParamStoreSitesComponentCost(t *testing.T) {

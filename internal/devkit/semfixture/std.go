@@ -34,6 +34,9 @@ func load(t testing.TB, root, only string) []*sem.Package {
 		if err != nil || d.IsDir() || !strings.HasSuffix(d.Name(), ".kg") {
 			return err
 		}
+		if strings.HasSuffix(d.Name(), "_test.kg") {
+			return nil
+		}
 		if platform.Small(d.Name()) {
 			return nil
 		}

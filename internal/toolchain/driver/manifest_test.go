@@ -89,6 +89,7 @@ func staticStage(t *testing.T, kind, path string) string {
 		t.Fatal(err)
 	}
 	section := ""
+	driver, planned := false, false
 	for _, line := range strings.SplitAfter(string(data), "\n") {
 		trimmed := strings.TrimRight(line, "\n")
 		if strings.HasPrefix(trimmed, "-- ") && strings.HasSuffix(trimmed, " --") {
@@ -100,10 +101,16 @@ func staticStage(t *testing.T, kind, path string) string {
 		}
 		switch strings.TrimSpace(trimmed) {
 		case "stage: driver":
-			return "driver"
+			driver = true
 		case "mir: planned":
-			return "planned"
+			planned = true
 		}
+	}
+	if driver {
+		return "driver"
+	}
+	if planned {
+		return "planned"
 	}
 	return "check"
 }

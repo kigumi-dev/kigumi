@@ -111,12 +111,18 @@ need_go() {
 	command -v go >/dev/null 2>&1 || die "missing required tool 'go'; install Go $(gomod_go_version)+"
 	local want=${1:-$(gomod_go_version)}
 	local got major minor want_major want_minor
-	got=$(go env GOVERSION | sed 's/^go//')
+	got=$(go env GOVERSION)
+	got=${got#devel }
+	got=${got#go}
 	major=${got%%.*}
 	minor=${got#*.}
-	minor=${minor%%.*}
+	minor=${minor%%[!0-9]*}
 	want_major=${want%%.*}
 	want_minor=${want#*.}
+	want_minor=${want_minor%%[!0-9]*}
+	if ! [[ $major =~ ^[0-9]+$ && $minor =~ ^[0-9]+$ && $want_major =~ ^[0-9]+$ && $want_minor =~ ^[0-9]+$ ]]; then
+		die "cannot parse Go version '$got' against go.mod directive $want"
+	fi
 	if ((major < want_major || (major == want_major && minor < want_minor))); then
 		die "go $got is older than the go.mod directive $want"
 	fi
