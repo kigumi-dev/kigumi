@@ -15,7 +15,7 @@ func (s Session) WorkspaceContext(file string) (*workspace.ResolutionContext, er
 	if s.Release {
 		return nil, fmt.Errorf("--release cannot use a development workspace; build the module independently without workspace selection")
 	}
-	return workspace.Read(file, workspace.Options{NoLocal: s.NoLocal || LocalOff()})
+	return workspace.Read(file, workspace.Options{NoLocal: s.NoLocal || LocalOff(), Compiler: CompilerOptions()})
 }
 
 func ValidateWorkspaceFlags(cmd *cobra.Command) error {

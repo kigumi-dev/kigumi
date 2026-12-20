@@ -8,6 +8,7 @@ import (
 
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
+	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -19,14 +20,14 @@ type Member struct {
 	manifestBytes []byte
 }
 
-func Members(root string, manifest Manifest) ([]Member, []diag.Diagnostic) {
-	return membersFrom(root, manifest, nil)
+func Members(root string, manifest Manifest, compiler buildconfig.CompilerOptions) ([]Member, []diag.Diagnostic) {
+	return membersFrom(root, manifest, nil, compiler)
 }
 
-func membersFrom(root string, manifest Manifest, overlay map[string][]byte) ([]Member, []diag.Diagnostic) {
+func membersFrom(root string, manifest Manifest, overlay map[string][]byte, compiler buildconfig.CompilerOptions) ([]Member, []diag.Diagnostic) {
 	var members []Member
 	var ds []diag.Diagnostic
-	absolute, err := filepath.Abs(root)
+	absolute, err := compiler.Abs(root)
 	if err == nil {
 		root, err = filepath.EvalSymlinks(absolute)
 	}

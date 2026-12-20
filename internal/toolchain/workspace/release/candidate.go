@@ -98,7 +98,7 @@ func (c *candidate) prepare() error {
 	if len(ds) != 0 {
 		return fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	c.members, ds = workspace.Members(filepath.Dir(filepath.Join(c.source, file)), manifest)
+	c.members, ds = workspace.Members(filepath.Dir(filepath.Join(c.source, file)), manifest, c.opts.Compiler)
 	if len(ds) != 0 {
 		return fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
@@ -112,7 +112,7 @@ func (c *candidate) prepareOutput() error {
 	if c.opts.Output == "" {
 		return fmt.Errorf("--output is required; choose a new evidence directory outside the candidate repository")
 	}
-	output, err := filepath.Abs(c.opts.Output)
+	output, err := c.opts.Compiler.Abs(c.opts.Output)
 	if err != nil {
 		return err
 	}

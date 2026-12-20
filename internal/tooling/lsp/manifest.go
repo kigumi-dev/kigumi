@@ -32,7 +32,7 @@ func (s *Server) manifestDiagnostics(u uri.URI) []protocol.Diagnostic {
 		var manifest workspace.Manifest
 		manifest, ds = workspace.Parse(f)
 		if len(ds) == 0 {
-			_, ds = workspace.Members(filepath.Dir(path), manifest)
+			_, ds = workspace.Members(filepath.Dir(path), manifest, s.compiler)
 		}
 	case f.Name == module.LocalName:
 		_, ds = module.ParseLocal(f, filepath.Dir(path))

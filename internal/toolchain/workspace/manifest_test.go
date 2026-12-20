@@ -153,3 +153,92 @@ func TestWorkspaceLocalBoundary(t *testing.T) {
 		t.Fatalf("expected vendor conflict: %v", err)
 	}
 }
+
+func TestWorkspaceToolchainMergeIntoMemberManifest(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write(t, root, "workspace.kg", `Workspace { format: "1" }
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+        source: Source { repo: "github.com/kigumi-dev/kigumi", tag: "v0.1.0" }
+    }
+    zig: Zig { version: "0.17.0" }
+}
+Member { path: "plain" }
+Member { path: "pinned" }
+`)
+	write(t, root, "plain/mod.kg", "Module { name: \"plain\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
+	write(t, root, "pinned/mod.kg", `Module { name: "pinned" }
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+        source: Source { repo: "github.com/other/kigumi", tag: "v9.0.0" }
+    }
+    zig: Zig { version: "0.16.0" }
+}
+`)
+	ctx, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{NoLocal: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ctx.Toolchain.Zig.Version != "0.17.0" {
+		t.Fatalf("context toolchain = %+v", ctx.Toolchain)
+	}
+	for _, member := range ctx.Members {
+		mf := ctx.MemberManifest(member)
+		if mf.ZigVersion() != "0.17.0" {
+			t.Errorf("%s: zig pin = %q, want workspace root pin 0.17.0", member.Path, mf.ZigVersion())
+		}
+		src := mf.Toolchain.Kigumi.Source
+		if src == nil || src.Repo != "github.com/kigumi-dev/kigumi" || src.Tag != "v0.1.0" {
+			t.Errorf("%s: source = %+v, want workspace root source", member.Path, src)
+		}
+		if mf.KigumiVersion() != ">=0.1" {
+			t.Errorf("%s: kigumi constraint = %q, want member constraint preserved", member.Path, mf.KigumiVersion())
+		}
+		if member.Path == "pinned" && member.Manifest.ZigVersion() != "0.16.0" {
+			t.Errorf("pinned: raw member manifest zig pin = %q, want 0.16.0", member.Manifest.ZigVersion())
+		}
+		if member.Path == "plain" && member.Manifest.ZigVersion() != "" {
+			t.Errorf("plain: raw member manifest zig pin = %q, want empty", member.Manifest.ZigVersion())
+		}
+	}
+}
+
+func TestWorkspaceToolchainFallsBackToMemberPins(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	write(t, root, "workspace.kg", `Workspace { format: "1" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
+Member { path: "a" }
+Member { path: "b" }
+`)
+	write(t, root, "a/mod.kg", `Module { name: "a" }
+Toolchain {
+    kigumi: Kigumi {
+        version: ">=0.1"
+        source: Source { repo: "github.com/other/kigumi", tag: "v9.0.0" }
+    }
+    zig: Zig { version: "0.16.0" }
+}
+`)
+	write(t, root, "b/mod.kg", "Module { name: \"b\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
+	ctx, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{NoLocal: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, member := range ctx.Members {
+		mf := ctx.MemberManifest(member)
+		if mf.Toolchain.Kigumi.Source != nil {
+			t.Errorf("%s: member exact source leaked into workspace build: %+v", member.Path, mf.Toolchain.Kigumi.Source)
+		}
+		if member.Path == "a" {
+			if mf.ZigVersion() != "0.16.0" {
+				t.Errorf("member zig pin lost when workspace has none: %q", mf.ZigVersion())
+			}
+		} else if mf.ZigVersion() != "" {
+			t.Errorf("unpinned member got zig pin %q", mf.ZigVersion())
+		}
+	}
+}

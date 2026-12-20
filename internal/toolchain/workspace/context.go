@@ -6,6 +6,8 @@ import (
 
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
+	buildconfig "kigumi/internal/toolchain/config"
+	"kigumi/internal/toolchain/module"
 )
 
 type ResolutionContext struct {
@@ -17,12 +19,18 @@ type ResolutionContext struct {
 	LockPath      string   `json:"lockPath"`
 	Members       []Member `json:"members"`
 	Inputs        string   `json:"inputs"`
+	// Toolchain is the workspace root's Toolchain record; member builds inherit
+	// its exact pins (see MemberManifest) without changing workspace JSON.
+	Toolchain     module.Toolchain `json:"-"`
 	options       Options
 	manifestBytes []byte
 	overlay       map[string][]byte
 }
 
-type Options struct{ NoLocal bool }
+type Options struct {
+	NoLocal  bool
+	Compiler buildconfig.CompilerOptions
+}
 
 func Read(file string, opts Options) (*ResolutionContext, error) {
 	return read(file, opts, nil)
@@ -33,7 +41,7 @@ func ReadOverlay(file string, opts Options, overlay map[string][]byte) (*Resolut
 }
 
 func read(file string, opts Options, overlay map[string][]byte) (*ResolutionContext, error) {
-	file, err := filepath.Abs(file)
+	file, err := opts.Compiler.Abs(file)
 	if err != nil {
 		return nil, err
 	}
@@ -57,11 +65,11 @@ func read(file string, opts Options, overlay map[string][]byte) (*ResolutionCont
 	if len(ds) != 0 {
 		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	members, ds := membersFrom(root, manifest, overlay)
+	members, ds := membersFrom(root, manifest, overlay, opts.Compiler)
 	if len(ds) != 0 {
 		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
 	}
-	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, options: opts, manifestBytes: src, overlay: overlay}
+	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, Toolchain: manifest.Toolchain, options: opts, manifestBytes: src, overlay: overlay}
 	if err := ctx.checkLocalSettings(opts); err != nil {
 		return nil, err
 	}

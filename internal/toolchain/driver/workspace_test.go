@@ -13,11 +13,12 @@ import (
 	"kigumi/internal/toolchain/module/acquire"
 	"kigumi/internal/toolchain/policy"
 	"kigumi/internal/toolchain/workspace"
+	"kigumi/internal/toolchain/zig/store"
 )
 
 func resolvedWorkspace(t *testing.T, root string, compiler buildconfig.CompilerOptions) *workspace.Resolved {
 	t.Helper()
-	ctx, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{NoLocal: true})
+	ctx, err := workspace.Read(filepath.Join(root, "workspace.kg"), workspace.Options{NoLocal: true, Compiler: compiler})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,5 +121,110 @@ func TestWorkspaceDriverCacheAndReleaseIsolation(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(app, "mod.lock.kg")); !os.IsNotExist(err) {
 		t.Fatalf("member lock was written: %v", err)
+	}
+}
+
+func TestWorkspaceZigPinErrorUsesWorkspaceFile(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeFile(t, root, "workspace.kg", []byte(`Workspace { format: "1" }
+Toolchain {
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
+}
+Member { path: "app" }
+`))
+	app := filepath.Join(root, "app")
+	writeFile(t, app, "mod.kg", []byte("Module {\n    name: \"example.com/app\"\n}\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n    zig: Zig { version: \"0.16.0\" }\n}\n"))
+	writeFile(t, app, "main.kg", []byte("print \"ok\"\n"))
+	compiler := testCompiler()
+	compiler.CacheDir = t.TempDir()
+	compiler.Home = t.TempDir()
+	compiler.PathDirs = nil
+	compiler.CCompilerArgv = nil
+	storeRoot, err := compiler.ZigStoreRoot("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved := resolvedWorkspace(t, root, compiler)
+	m, err := driver.LoadModule(app, driver.LoadOptions{
+		Compiler: compiler, Workspace: resolved, NoLocal: true, Offline: true, ZigHome: storeRoot,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = m.ResolveZig()
+	if err == nil || !strings.Contains(err.Error(), "workspace.kg") || !strings.Contains(err.Error(), "0.17.0") {
+		t.Fatalf("ResolveZig error = %v, want workspace.kg and workspace pin 0.17.0", err)
+	}
+}
+
+func stageWorkspaceZig(t *testing.T, storeRoot, version string) string {
+	t.Helper()
+	st, err := store.Stage(storeRoot, version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bin := store.BinaryPath(st.Dir)
+	writeFakeZig(t, bin, version)
+	if err := st.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	return store.BinaryPath(store.VersionDir(storeRoot, version))
+}
+
+func TestWorkspaceMemberZigPinPrecedence(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name      string
+		memberZig string
+	}{
+		{"workspace supplies missing member pin", ""},
+		{"workspace root wins conflicting member pin", "0.16.0"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			root := t.TempDir()
+			writeFile(t, root, "workspace.kg", []byte(`Workspace { format: "1" }
+Toolchain {
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
+}
+Member { path: "app" }
+`))
+			app := filepath.Join(root, "app")
+			memberManifest := "Module {\n    name: \"example.com/app\"\n}\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n"
+			if tc.memberZig != "" {
+				memberManifest += "    zig: Zig { version: \"" + tc.memberZig + "\" }\n"
+			}
+			memberManifest += "}\n"
+			writeFile(t, app, "mod.kg", []byte(memberManifest))
+			writeFile(t, app, "main.kg", []byte("print \"ok\"\n"))
+			compiler := testCompiler()
+			compiler.CacheDir = t.TempDir()
+			compiler.Home = t.TempDir()
+			compiler.PathDirs = nil
+			compiler.CCompilerArgv = nil
+			storeRoot, err := compiler.ZigStoreRoot("")
+			if err != nil {
+				t.Fatal(err)
+			}
+			stageWorkspaceZig(t, storeRoot, "0.16.0")
+			wantPath := stageWorkspaceZig(t, storeRoot, "0.17.0")
+			resolved := resolvedWorkspace(t, root, compiler)
+			m, err := driver.LoadModule(app, driver.LoadOptions{
+				Compiler: compiler, Workspace: resolved, NoLocal: true, Offline: true, ZigHome: storeRoot,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := m.Manifest.ZigVersion(); got != "0.17.0" {
+				t.Fatalf("effective zig pin = %q, want workspace pin 0.17.0", got)
+			}
+			path, err := m.ResolveZig()
+			if err != nil || path != wantPath {
+				t.Fatalf("ResolveZig = %q, %v; want %q", path, err, wantPath)
+			}
+		})
 	}
 }

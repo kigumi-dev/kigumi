@@ -45,8 +45,30 @@ func (c *ResolutionContext) MemberPath(path string) (Member, error) {
 	return Member{}, fmt.Errorf("%q is not a declared Member.path; choose a member with `kigumi workspace list`", path)
 }
 
+// MemberManifest returns member's manifest with the workspace root Toolchain
+// applied. Compatibility stays with the member's own constraint (each member
+// was validated when loaded); exact selection pins prefer the workspace root,
+// matching the documented root-priority rule. A member's exact source never
+// applies while a workspace is selected, and a missing workspace Zig pin falls
+// back to the member's own.
+func (c *ResolutionContext) MemberManifest(member Member) module.ModFile {
+	mf := member.Manifest
+	mf.Toolchain = c.EffectiveToolchain(member.Manifest.Toolchain)
+	return mf
+}
+
+// EffectiveToolchain merges the workspace root's exact pins into member.
+func (c *ResolutionContext) EffectiveToolchain(member module.Toolchain) module.Toolchain {
+	out := member
+	out.Kigumi.Source = c.Toolchain.Kigumi.Source
+	if c.Toolchain.Zig.Version != "" {
+		out.Zig = c.Toolchain.Zig
+	}
+	return out
+}
+
 func (r *Resolved) MemberRoot(root string) (Member, error) {
-	abs, err := filepath.Abs(root)
+	abs, err := r.Context.options.Compiler.Abs(root)
 	if err == nil {
 		abs, err = filepath.EvalSymlinks(abs)
 	}
@@ -55,6 +77,7 @@ func (r *Resolved) MemberRoot(root string) (Member, error) {
 	}
 	for _, member := range r.Context.Members {
 		if abs == member.Directory {
+			member.Manifest = r.Context.MemberManifest(member)
 			return member, nil
 		}
 	}

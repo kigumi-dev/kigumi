@@ -71,6 +71,10 @@ func (m *Module) zigPinError(c sem.Code, args ...any) error {
 	if m.ScriptFile != "" {
 		name, path = filepath.Base(m.ScriptFile), filepath.Join(m.Root, filepath.FromSlash(m.ScriptFile))
 	}
+	if m.opts.Workspace != nil && m.opts.Workspace.Context.Toolchain.Zig.Version != "" {
+		path = m.opts.Workspace.Context.File
+		name = filepath.Base(path)
+	}
 	src, err := os.ReadFile(path)
 	if err != nil {
 		return fmt.Errorf("%s: %s: %s", path, c.Name, msg)
