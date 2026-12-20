@@ -21,8 +21,7 @@ var residueAllowed = map[string]bool{
 	"toolchain/zig/fetch/host_triple.go runtime.GOOS": true, "toolchain/zig/fetch/host_triple.go runtime.GOARCH": true,
 	"toolchain/zig/fetch/install_release.go runtime.GOOS": true, "toolchain/zig/fetch/install_release.go runtime.GOARCH": true,
 	"toolchain/zig/store/root_dir.go runtime.GOOS": true,
-	"toolchain/zig/source/build.go runtime.GOOS":   true, "toolchain/zig/source/build.go runtime.GOARCH": true,
-	"base/platform/platform.go runtime.GOOS": true, "base/platform/platform.go runtime.GOARCH": true,
+	"base/platform/platform.go runtime.GOOS":       true, "base/platform/platform.go runtime.GOARCH": true,
 	"lang/target/target.go runtime.GOOS": true, "lang/target/target.go runtime.GOARCH": true,
 }
 

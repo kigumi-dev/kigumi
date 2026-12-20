@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -14,20 +15,20 @@ type ValidationDependencies struct {
 	lock                   module.Lock
 }
 
-func ReadValidationDependencies(root, lockPath string) (*ValidationDependencies, error) {
-	root, err := filepath.EvalSymlinks(root)
+func ReadValidationDependencies(root, lockPath string, compiler buildconfig.CompilerOptions) (*ValidationDependencies, error) {
+	root, err := compiler.Abs(root)
 	if err != nil {
 		return nil, err
 	}
-	root, err = filepath.Abs(root)
+	root, err = filepath.EvalSymlinks(root)
+	if err != nil {
+		return nil, err
+	}
+	lockPath, err = compiler.Abs(lockPath)
 	if err != nil {
 		return nil, err
 	}
 	lockPath, err = filepath.EvalSymlinks(lockPath)
-	if err != nil {
-		return nil, err
-	}
-	lockPath, err = filepath.Abs(lockPath)
 	if err != nil {
 		return nil, err
 	}
@@ -62,11 +63,11 @@ func (v *ValidationDependencies) verify(root string, opts LoadOptions) error {
 	if opts.Workspace != nil || opts.NoDeps {
 		return fmt.Errorf("release validation dependencies cannot be combined with workspace or disabled dependency resolution")
 	}
-	actual, err := filepath.EvalSymlinks(root)
+	actual, err := opts.Compiler.Abs(root)
 	if err != nil {
 		return err
 	}
-	actual, err = filepath.Abs(actual)
+	actual, err = filepath.EvalSymlinks(actual)
 	if err != nil {
 		return err
 	}

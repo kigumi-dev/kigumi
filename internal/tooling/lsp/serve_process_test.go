@@ -18,7 +18,7 @@ func TestServeHelperProcess(t *testing.T) {
 	if os.Getenv("KIGUMI_LSP_SERVE_HELPER") == "" {
 		t.Skip("helper for the process tests")
 	}
-	if err := Serve("", buildconfig.HostTarget(), "", internalTestCompiler(), false); err != nil {
+	if err := Serve("", buildconfig.HostTarget(), "", internalTestCompiler(), false, false); err != nil {
 		os.Exit(1)
 	}
 	os.Exit(0)

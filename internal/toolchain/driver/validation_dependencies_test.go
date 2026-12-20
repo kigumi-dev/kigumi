@@ -26,7 +26,7 @@ func TestValidationDependenciesStayOutsideCandidate(t *testing.T) {
 	if err := module.WriteLockStateFile(lock, state); err != nil {
 		t.Fatal(err)
 	}
-	deps, err := driver.ReadValidationDependencies(root, lock)
+	deps, err := driver.ReadValidationDependencies(root, lock, testCompiler())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestValidationDependenciesStayOutsideCandidate(t *testing.T) {
 	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler()}); err == nil {
 		t.Fatal("normal load ignored invalid metadata")
 	}
-	if _, err := driver.ReadValidationDependencies(root, filepath.Join(root, module.LockName)); err == nil || !strings.Contains(err.Error(), "outside") {
+	if _, err := driver.ReadValidationDependencies(root, filepath.Join(root, module.LockName), testCompiler()); err == nil || !strings.Contains(err.Error(), "outside") {
 		t.Fatalf("internal lock: %v", err)
 	}
 	writeFile(t, root, "mod.kg", manifest("example.com/changed", ""))

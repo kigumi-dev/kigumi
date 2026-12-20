@@ -6,8 +6,8 @@ import (
 	"strings"
 
 	"kigumi/internal/base/errors"
-	"kigumi/internal/cli/cmd/get"
 	"kigumi/internal/cli/exit"
+	"kigumi/internal/cli/ops"
 	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/policy"
@@ -19,7 +19,7 @@ func run(io session.IO, opts options) error {
 		if err != nil {
 			return err
 		}
-		if err := get.Workspace(context.Background(), io, ctx, get.WorkspaceOptions{Offline: opts.session.Offline}); err != nil {
+		if err := ops.WorkspaceGet(context.Background(), io, ctx, ops.WorkspaceGetOptions{Offline: opts.session.Offline}); err != nil {
 			return errors.WrapErr(err, "get workspace dependencies")
 		}
 		s, target, err := opts.session.WorkspaceTarget(opts.root)
@@ -27,8 +27,8 @@ func run(io session.IO, opts options) error {
 			return err
 		}
 		opts.session, opts.root = s, target
-	} else {
-		if err := get.AutoFetch(io, opts.root, opts.session); err != nil {
+	} else if !opts.session.Release {
+		if err := ops.AutoFetch(io, opts.root, opts.session); err != nil {
 			return errors.WrapErr(err, "get dependencies")
 		}
 	}

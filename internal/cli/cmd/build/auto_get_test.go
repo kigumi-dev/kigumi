@@ -60,3 +60,40 @@ func TestBuildRunsGetAutomatically(t *testing.T) {
 		t.Fatalf("auto-created lock is not format 2 SRI:\n%s", data)
 	}
 }
+
+func TestBuildReleaseDoesNotAutoFetchUnlockedDependency(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	dep := filepath.Join(root, "dep")
+	app := filepath.Join(root, "app")
+	for _, dir := range []string{dep, app} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dep, "mod.kg"), clitest.Manifest("example.com/dep", ""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dep, "dep.kg"), []byte("pub fn v() -> Int {\n    7\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	clitest.Git(t, dep, "init", "-q")
+	clitest.Git(t, dep, "add", "-A")
+	clitest.Git(t, dep, "commit", "-q", "-m", "one")
+	clitest.Git(t, dep, "tag", "v1.0.0")
+	appManifest := clitest.Manifest("app", "Require {\n    name: \"example.com/dep\"\n    version: \"v1.0.0\"\n    url: \"file://"+dep+"\"\n}\n")
+	if err := os.WriteFile(filepath.Join(app, "mod.kg"), appManifest, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(app, "main.kg"), []byte("import dep from example.com/dep\nprint \"${dep.v()}\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	std, _ := filepath.Abs("../../../../std")
+	code, _, errOut := clitest.Execute(t, "--std", std, "build", "--release", "--emit-llvm", app)
+	if code == 0 {
+		t.Fatalf("release build accepted an unlocked dependency:\n%s", errOut)
+	}
+	if _, err := os.Stat(filepath.Join(app, module.LockName)); err == nil {
+		t.Fatal("release build must not auto-create mod.lock.kg")
+	}
+}

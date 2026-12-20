@@ -4,40 +4,30 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/spf13/cobra"
-
 	"kigumi/internal/cli/session"
 	"kigumi/internal/toolchain/module"
 	workspaceconfig "kigumi/internal/toolchain/workspace"
 )
 
-func verifyCommand() *cobra.Command {
-	return &cobra.Command{Use: "verify", Short: "Verify the shared lock and cached external dependencies", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		ctx, err := readContext(cmd)
-		if err != nil {
-			return err
+func runVerify(io session.IO, opts options) error {
+	ctx, err := readContext(opts)
+	if err != nil {
+		return err
+	}
+	sel, err := ctx.Resolve(session.CompilerOptions())
+	if err != nil {
+		return err
+	}
+	for _, key := range sel.Names() {
+		source := sel.Sources[key]
+		if source.Kind == "member" {
+			fmt.Fprintf(io.Out, "%s: workspace member (mutable)\n", key)
+		} else {
+			fmt.Fprintf(io.Out, "%s %s: ok\n", key, sel.Requires[key].Version)
 		}
-		sel, err := ctx.Resolve(session.CompilerOptions())
-		if err != nil {
-			return err
-		}
-		for _, key := range sel.Names() {
-			source := sel.Sources[key]
-			if source.Kind == "member" {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s: workspace member (mutable)\n", key)
-			} else {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s %s: ok\n", key, sel.Requires[key].Version)
-			}
-		}
-		fmt.Fprintln(cmd.OutOrStdout(), "workspace lock: ok")
-		return nil
-	}}
-}
-
-func graphCommand() *cobra.Command {
-	cmd := &cobra.Command{Use: "graph", Short: "Show shared selections and each member's reachable dependencies", Args: cobra.NoArgs, RunE: runGraph}
-	cmd.Flags().Bool("json", false, "print selected sources and declared dependency edges as JSON")
-	return cmd
+	}
+	fmt.Fprintln(io.Out, "workspace lock: ok")
+	return nil
 }
 
 type graphNode struct {
@@ -69,8 +59,8 @@ type graphEdge struct {
 	Source    module.SelectedSource `json:"source"`
 }
 
-func runGraph(cmd *cobra.Command, _ []string) error {
-	ctx, err := readContext(cmd)
+func runGraph(io session.IO, opts options) error {
+	ctx, err := readContext(opts)
 	if err != nil {
 		return err
 	}
@@ -92,9 +82,8 @@ func runGraph(cmd *cobra.Command, _ []string) error {
 		}
 		report.Selected = append(report.Selected, node)
 	}
-	jsonOutput, _ := cmd.Flags().GetBool("json")
-	if jsonOutput {
-		enc := json.NewEncoder(cmd.OutOrStdout())
+	if opts.json {
+		enc := json.NewEncoder(io.Out)
 		enc.SetIndent("", "  ")
 		return enc.Encode(report)
 	}
@@ -102,9 +91,9 @@ func runGraph(cmd *cobra.Command, _ []string) error {
 		for _, key := range sel.Reachable[member.Name] {
 			source := sel.Sources[key]
 			if source.Kind == "member" {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s -> %s (workspace)\n", member.Name, key)
+				fmt.Fprintf(io.Out, "%s -> %s (workspace)\n", member.Name, key)
 			} else {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s -> %s %s\n", member.Name, key, sel.Requires[key].Version)
+				fmt.Fprintf(io.Out, "%s -> %s %s\n", member.Name, key, sel.Requires[key].Version)
 			}
 		}
 	}

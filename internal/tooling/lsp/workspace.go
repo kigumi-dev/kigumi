@@ -39,7 +39,7 @@ func (s *Server) configureWorkspace(file string, noLocal bool) error {
 		}
 		file = filepath.Join(root, file)
 	}
-	s.dependencyWorkspace = &editorWorkspace{file: filepath.Clean(file), noLocal: noLocal || os.Getenv("KIGUMI_LOCAL") == "off", dirty: true}
+	s.dependencyWorkspace = &editorWorkspace{file: filepath.Clean(file), noLocal: noLocal || s.localOff, dirty: true}
 	return nil
 }
 
@@ -67,7 +67,7 @@ func (w *editorWorkspace) refresh(o buildconfig.CompilerOptions, overlay map[str
 	w.dirty = false
 	w.resolved = nil
 	w.declared = w.declaredMembers(overlay)
-	next, err := workspace.ReadOverlay(w.file, workspace.Options{NoLocal: w.noLocal}, overlay)
+	next, err := workspace.ReadOverlay(w.file, workspace.Options{NoLocal: w.noLocal, Compiler: o}, overlay)
 	if err == nil {
 		w.context = next
 		w.resolved, err = next.ResolveForBuild(o)

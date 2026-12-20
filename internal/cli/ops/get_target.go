@@ -1,4 +1,4 @@
-package get
+package ops
 
 import (
 	"fmt"
@@ -59,7 +59,7 @@ func AutoFetch(io session.IO, path string, s session.Session) error {
 			return nil
 		}
 	} else if strings.HasSuffix(path, ".kg") {
-		abs, err := filepath.Abs(path)
+		abs, err := session.CompilerOptions().Abs(path)
 		if err != nil {
 			return err
 		}
@@ -75,7 +75,7 @@ func AutoFetch(io session.IO, path string, s session.Session) error {
 	if err != nil {
 		return err
 	}
-	return t.fetch(io, newGit(io), options{session: s, offline: s.Offline})
+	return t.fetch(io, newGit(io), GetOptions{Session: s, Offline: s.Offline})
 }
 
 func findManifestRoot(dir string) (string, bool) {
@@ -138,7 +138,7 @@ func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string) error 
 	return nil
 }
 
-func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
+func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 	if t.script != "" && len(t.manifest.Requires) > 0 {
 		t.lockPath = t.script + ".lock.kg"
 	}
@@ -157,7 +157,7 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 			lock = module.Lock{Entries: map[string]module.LockEntry{}}
 		}
 	}
-	local, err := opts.session.ReadLocal(t.dir)
+	local, err := opts.Session.ReadLocal(t.dir)
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
 	}
@@ -167,13 +167,14 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts options) error {
 		return err
 	}
 	before := snapshotNative(lock)
-	result, err := acquire.Run(acquire.Options{Compiler: session.CompilerOptions(), Git: git, Output: io.Err, Update: opts.update, Refresh: opts.refresh, Offline: opts.offline, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
-		return module.SelectVersionsResolved(session.CompilerOptions(), t.manifest, local, resolve)
+	compiler := session.CompilerOptions()
+	result, err := acquire.Run(acquire.Options{Compiler: compiler, Git: git, Output: io.Err, Update: opts.Update, Refresh: opts.Refresh, Offline: opts.Offline, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
+		return module.SelectVersionsResolved(compiler, t.manifest, local, resolve)
 	}})
 	if err != nil {
 		return err
 	}
-	printNativeChanges(io, diffNative(before, result.Manifests), opts.diffJSON)
+	printNativeChanges(io, diffNative(before, result.Manifests), opts.DiffJSON)
 	if t.lockPath == "" {
 		return nil
 	}

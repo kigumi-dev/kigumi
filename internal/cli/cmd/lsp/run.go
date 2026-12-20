@@ -11,5 +11,5 @@ func run(_ session.IO, opts options) error {
 	if err != nil {
 		return err
 	}
-	return errors.WrapErr(langsrv.Serve(opts.session.StdRoot(), target, session.PackageCache(), session.CompilerOptions(), session.UnitCheck()), "language server")
+	return errors.WrapErr(langsrv.Serve(opts.session.StdRoot(), target, session.PackageCache(), session.CompilerOptions(), session.UnitCheck(), session.LocalOff()), "language server")
 }

@@ -14,14 +14,13 @@ import (
 )
 
 type releaseRunner struct {
-	session      session.Session
 	target       buildconfig.Target
 	std, stdHash string
 	env          []string
 }
 
 func (r releaseRunner) loadOptions(v releaseplan.Validation) (driver.LoadOptions, error) {
-	deps, err := driver.ReadValidationDependencies(v.Root, v.LockPath)
+	deps, err := driver.ReadValidationDependencies(v.Root, v.LockPath, v.Compiler)
 	if err != nil {
 		return driver.LoadOptions{}, err
 	}

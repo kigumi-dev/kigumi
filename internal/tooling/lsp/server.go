@@ -49,6 +49,7 @@ type Server struct {
 	cache    string
 	compiler buildconfig.CompilerOptions
 	lazyStd  bool
+	localOff bool
 	docSyms  map[uri.URI]docSymbols
 	pkgSyms  map[string]pkgSymbols
 	hook     func(stage string, in *analysisInput)
@@ -85,6 +86,12 @@ func (s *Server) WithLazyStd(on bool) *Server {
 	return s
 }
 
+// WithLocalOff ignores mod.local.kg in workspace mode, mirroring KIGUMI_LOCAL=off read by the CLI.
+func (s *Server) WithLocalOff(off bool) *Server {
+	s.localOff = off
+	return s
+}
+
 type stdio struct{}
 
 func (stdio) Read(p []byte) (int, error)  { return os.Stdin.Read(p) }
@@ -98,11 +105,11 @@ func (s *Server) WithTarget(t buildconfig.Target) *Server {
 }
 
 // Serve speaks the protocol on stdin/stdout until the client sends exit or hangs up.
-func Serve(stdRoot string, target buildconfig.Target, cache string, o buildconfig.CompilerOptions, lazyStd bool) error {
+func Serve(stdRoot string, target buildconfig.Target, cache string, o buildconfig.CompilerOptions, lazyStd, localOff bool) error {
 	if o.Cwd == "" {
 		return stderrors.New("lsp: CompilerOptions.Cwd is required; the caller fills it from the process")
 	}
-	s := New(stdRoot).WithTarget(target).WithPackageCache(cache, o).WithLazyStd(lazyStd)
+	s := New(stdRoot).WithTarget(target).WithPackageCache(cache, o).WithLazyStd(lazyStd).WithLocalOff(localOff)
 	return s.serve(stdio{})
 }
 
