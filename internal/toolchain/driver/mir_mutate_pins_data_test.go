@@ -161,4 +161,8 @@ index "main.lendsCapture.closure1" b0/5 release | i2 i5
 operand "main.closure2" b0/3 release | i0 l"counter"
 func "main.compose.closure1" b0/2 callv | i5 i2
 `},
+	{"generic_direct_methods", "ownership", `
+local-flag "main.Slot.put" b0/0 cellget | i1 i1
+local-flag "main.measureBoth" b0/6 share | i4 i2
+`},
 }

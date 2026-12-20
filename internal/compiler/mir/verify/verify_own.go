@@ -25,6 +25,19 @@ const (
 // the function returns. Cells, borrows (bare or inside an Option, Result or tuple), lent receivers and a
 // destructor's own `self` are outside the rule; temporaries follow the runtime plan.
 func (p *verifier) verifyOwnership(f *midir.Func) *Error {
+	for bid, blk := range f.Blocks {
+		for i := range blk.Insts {
+			in := &blk.Insts[i]
+			for k, a := range in.Args {
+				if in.Rest || !f.Locals[a].Borrowed || p.R.IsCopy(f.Locals[a].Type) {
+					continue
+				}
+				if in.Op == midir.OpMove || ownquery.ConsumesArg(p.R, p.ByEnt, in, k) {
+					return fail("ownership", midir.BlockID(bid), i, "%s consumes %%%s, a borrowed value this frame does not own", in.Op, f.Locals[a].Name)
+				}
+			}
+		}
+	}
 	tracked := make([]bool, len(f.Locals))
 	any := false
 	dtorSelf, isDtor := p.destructorSelf(f)
