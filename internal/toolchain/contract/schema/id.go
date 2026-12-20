@@ -23,6 +23,12 @@ func memberID(decl string, name string) string {
 	return decl + "." + name
 }
 
+// typeParamID names a generic binder under its declaration, separate from
+// value members so a type parameter and a field may share a spelling.
+func typeParamID(decl, name string) string {
+	return decl + "#typeparam:" + name
+}
+
 func declKind(res *sem.Result, e sem.EntityID) (Kind, string) {
 	ent := res.Entity(e)
 	switch ent.Kind {
@@ -49,8 +55,22 @@ func declRefOf(res *sem.Result, ent sem.EntityID) *DeclRef {
 		return nil
 	}
 	e := res.Entity(ent)
+	if e.Kind == sem.EntTypeParam {
+		if e.Parent != 0 {
+			if parent := declRefOf(res, e.Parent); parent != nil {
+				return &DeclRef{ID: typeParamID(parent.ID, e.Name), Package: parent.Package, Name: e.Name}
+			}
+		}
+		pkg := builtinPkg
+		if e.Pkg != 0 && int(e.Pkg) < len(res.Packages) {
+			pkg = res.Packages[e.Pkg].Path
+		}
+		return &DeclRef{ID: declID(pkg, "typeparam", e.Name), Package: pkg, Name: e.Name}
+	}
 	pkg := ""
-	if int(e.Pkg) < len(res.Packages) {
+	if e.Pkg == 0 {
+		pkg = builtinPkg
+	} else if int(e.Pkg) < len(res.Packages) {
 		pkg = res.Packages[e.Pkg].Path
 	}
 	_, name := declKind(res, ent)

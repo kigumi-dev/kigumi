@@ -22,8 +22,13 @@ func (g hashGenerator) Generate(decl *Declaration) (*GeneratedUnit, error) {
 // protoVis mirrors the type's own visibility, so the generated method is
 // usable from other packages.
 func protoVis(decl *Declaration) string {
-	if decl.Visibility == VisPub {
+	switch decl.Visibility {
+	case VisPub:
 		return "pub "
+	case VisModule:
+		return "pub(module) "
+	case VisSuper:
+		return "pub(super) "
 	}
 	return ""
 }
@@ -34,7 +39,7 @@ func genericBinder(decl *Declaration, iface string) string {
 	}
 	var ps []string
 	for _, p := range decl.Params {
-		if p.Const {
+		if p.Const || p.Lifetime {
 			ps = append(ps, p.Name)
 			continue
 		}

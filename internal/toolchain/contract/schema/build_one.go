@@ -41,6 +41,7 @@ func buildSynthesizedType(res *sem.Result, ent sem.EntityID) *Declaration {
 	for _, p := range info.Params {
 		m := buildMember(res, nil, p, nil)
 		m.Const = res.TypeParam(p).IsConst
+		m.Lifetime = res.TypeParam(p).IsLifetime
 		decl.Params = append(decl.Params, m)
 	}
 	for _, f := range info.Fields {

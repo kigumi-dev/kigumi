@@ -98,6 +98,7 @@ func buildType(res *sem.Result, t *syntax.Tree, ent sem.EntityID, decl *Declarat
 	for _, p := range info.Params {
 		m := buildMember(res, t, p, nil)
 		m.Const = res.TypeParam(p).IsConst
+		m.Lifetime = res.TypeParam(p).IsLifetime
 		decl.Params = append(decl.Params, m)
 	}
 	for _, f := range info.Fields {
@@ -110,7 +111,12 @@ func buildType(res *sem.Result, t *syntax.Tree, ent sem.EntityID, decl *Declarat
 
 func buildMember(res *sem.Result, t *syntax.Tree, ent sem.EntityID, meta []sem.MetaRef) *Member {
 	e := res.Entity(ent)
-	return &Member{ID: memberID(declRefOf(res, e.Parent).ID, e.Name), Name: e.Name, Type: typeRef(res, e.Type), Metadata: MetadataOf(res, t, meta),
+	parentID := declRefOf(res, e.Parent).ID
+	id := memberID(parentID, e.Name)
+	if e.Kind == sem.EntTypeParam {
+		id = typeParamID(parentID, e.Name)
+	}
+	return &Member{ID: id, Name: e.Name, Type: typeRef(res, e.Type), Metadata: MetadataOf(res, t, meta),
 		Escaping: e.Kind == sem.EntParam && e.Flags&sem.EfEscaping != 0}
 }
 

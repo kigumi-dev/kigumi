@@ -69,9 +69,11 @@ func check(c *Catalog, facts map[string]*facts) error {
 		return err
 	}
 	listed := make(map[string]Entry, len(c.Packages))
-	var problems []error
 	for _, e := range c.Packages {
 		listed[e.Path] = e
+	}
+	var problems []error
+	for _, e := range c.Packages {
 		if e.IsExp() {
 			if e.Layer != LayerNone {
 				problems = append(problems, errors.NewErrf("catalog: exp package %s must not name a std layer", e.Path))
@@ -93,6 +95,12 @@ func check(c *Catalog, facts map[string]*facts) error {
 		f := facts[e.Path]
 		if f == nil {
 			continue
+		}
+		if e.Declarations != f.declarations {
+			problems = append(problems, errors.NewErrf("catalog: %s declaration counts %+v, sources say %+v", e.Path, e.Declarations, f.declarations))
+		}
+		if !slices.Equal(e.SPI, f.spi) {
+			problems = append(problems, errors.NewErrf("catalog: %s SPI entries do not match the source declarations", e.Path))
 		}
 		for _, s := range e.SPI {
 			if !f.declared[s.Name] {

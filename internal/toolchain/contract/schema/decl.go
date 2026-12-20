@@ -101,6 +101,8 @@ type Member struct {
 	// Const marks a `const N: T` type parameter: a derive generator's
 	// generic binder gives it no protocol bound, unlike a type parameter.
 	Const bool `json:"const,omitempty"`
+	// Lifetime marks a `'a` parameter, which also takes no protocol bound.
+	Lifetime bool `json:"lifetime,omitempty"`
 	// Escaping marks a callback parameter the callee may keep after it returns:
 	// declared `escaping`, or implied by async, extern or a bodiless std function.
 	Escaping bool `json:"escaping,omitempty"`

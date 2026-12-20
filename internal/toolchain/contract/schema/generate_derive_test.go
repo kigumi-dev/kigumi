@@ -2,6 +2,7 @@ package schema_test
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"kigumi/internal/backend/vm"
@@ -90,6 +91,47 @@ func TestDeriveGeneratorParity(t *testing.T) {
 	}
 	if legacyOut == "" {
 		t.Fatal("expected non-empty stdout")
+	}
+}
+
+func TestGenerateDeriveVisibilityAndLifetime(t *testing.T) {
+	m, res := loadModule(t, `
+pub type P = { pub x Int }
+pub type Holder['a] = { pub off usize }
+fn f[T](x: T) -> T { x }
+fn g[T](x: T) -> T { x }
+`)
+	_, byEntity := schema.Build(m, res, schema.Options{})
+	ids := map[string]string{}
+	var p, holder sem.EntityID
+	for ent, d := range byEntity {
+		switch d.Name {
+		case "P":
+			p = ent
+		case "Holder":
+			holder = ent
+		case "f", "g":
+			if len(d.Params) > 0 && d.Params[0].Type != nil && d.Params[0].Type.Decl != nil {
+				ids[d.Name] = d.Params[0].Type.Decl.ID
+			}
+		}
+	}
+	if p == 0 || holder == 0 || ids["f"] == "" || ids["f"] == ids["g"] {
+		t.Fatalf("parameter IDs = %v", ids)
+	}
+	text, err := schema.GenerateDerive(res, sem.DeriveRequest{Decl: p, Interface: "Encode"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(text, "pub fn P.toJson") {
+		t.Fatalf("public derive lost visibility:\n%s", text)
+	}
+	text, err = schema.GenerateDerive(res, sem.DeriveRequest{Decl: holder, Interface: "Eq"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(text, "'a:") {
+		t.Fatalf("lifetime parameter received a protocol bound:\n%s", text)
 	}
 }
 

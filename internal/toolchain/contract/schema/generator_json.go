@@ -76,7 +76,7 @@ func jsonOmitNone(f *Member) bool {
 
 func jsonEncodeRecord(decl *Declaration, binder string) string {
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "fn %s.toJson(self) -> json.Value {\n    let mut f = json.Fields.new()\n", binder)
+	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value {\n    let mut f = json.Fields.new()\n", protoVis(decl), binder)
 	for _, f := range decl.Fields {
 		if jsonOmitNone(f) {
 			fmt.Fprintf(&sb, "    if self.%s is Some(_) {\n        f.put(%s, self.%s.toJson())\n    }\n", f.Name, kigumiQuote(jsonKey(f)), f.Name)
@@ -91,7 +91,7 @@ func jsonEncodeRecord(decl *Declaration, binder string) string {
 func jsonDecodeRecord(decl *Declaration, binder string) string {
 	var sb strings.Builder
 	instance := genericInstance(decl)
-	fmt.Fprintf(&sb, "fn %s.fromJson(value: json.Value) -> %s! {\n    let mut o = json.Record.expect(value, %q)?\n    Ok(%s {", binder, instance, decl.Name, decl.Name)
+	fmt.Fprintf(&sb, "%sfn %s.fromJson(value: json.Value) -> %s! {\n    let mut o = json.Record.expect(value, %q)?\n    Ok(%s {", protoVis(decl), binder, instance, decl.Name, decl.Name)
 	for i, f := range decl.Fields {
 		if i > 0 {
 			sb.WriteString(",")
@@ -109,7 +109,7 @@ func jsonDecodeRecord(decl *Declaration, binder string) string {
 func jsonEncodeAdt(decl *Declaration, binder string) string {
 	var sb strings.Builder
 	name := decl.Name
-	fmt.Fprintf(&sb, "fn %s.toJson(self) -> json.Value {\n    match self {\n", binder)
+	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value {\n    match self {\n", protoVis(decl), binder)
 	for _, v := range decl.Variants {
 		n := len(v.Payload)
 		if n == 0 {
@@ -131,7 +131,7 @@ func jsonDecodeAdt(decl *Declaration, binder string) string {
 	var sb strings.Builder
 	name := decl.Name
 	instance := genericInstance(decl)
-	fmt.Fprintf(&sb, "fn %s.fromJson(value: json.Value) -> %s! {\n    let mut t = json.Tagged.expect(value, %q)?\n", binder, instance, name)
+	fmt.Fprintf(&sb, "%sfn %s.fromJson(value: json.Value) -> %s! {\n    let mut t = json.Tagged.expect(value, %q)?\n", protoVis(decl), binder, instance, name)
 	for _, v := range decl.Variants {
 		n := len(v.Payload)
 		if n == 0 {

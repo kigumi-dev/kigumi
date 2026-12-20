@@ -316,3 +316,32 @@ pub fn deep(x: &Deep[170141183460469231731687303715884105727]) -> i128 { x.v }
 		t.Fatalf("missing declarations: %v", want)
 	}
 }
+
+func TestBuildTypeParamMemberIDsMatchReferences(t *testing.T) {
+	m, res := loadModule(t, `
+pub type Holder[T] = { pub x T }
+pub type Maybe[T] = { pub value Option[T] }
+`)
+	mod, _ := schema.Build(m, res, schema.Options{})
+	for _, d := range mod.Declarations {
+		switch d.Name {
+		case "Holder", "Maybe":
+		default:
+			continue
+		}
+		if len(d.Params) != 1 || len(d.Fields) != 1 {
+			t.Fatalf("%s params=%d fields=%d", d.Name, len(d.Params), len(d.Fields))
+		}
+		param := d.Params[0]
+		fieldType := d.Fields[0].Type
+		if d.Name == "Maybe" {
+			if fieldType.Kind != schema.TRNamed || len(fieldType.Args) != 1 {
+				t.Fatalf("%s field type = %+v, want Option[T]", d.Name, fieldType)
+			}
+			fieldType = fieldType.Args[0]
+		}
+		if fieldType.Decl == nil || fieldType.Decl.ID != param.ID {
+			t.Errorf("%s: field reference ID = %+v, want parameter %q", d.Name, fieldType.Decl, param.ID)
+		}
+	}
+}

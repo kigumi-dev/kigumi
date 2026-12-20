@@ -69,7 +69,11 @@ func buildInto(decls *[]*Declaration, byEntity map[sem.EntityID]*Declaration, re
 	}
 	if abi != nil {
 		if decl.ABI == nil {
-			decl.ABI = abi
+			copied := *abi
+			decl.ABI = &copied
+		}
+		if decl.Kind == KindStatic && ent != 0 {
+			decl.ABI.Symbol = res.StaticSymbolOf(ent)
 		}
 		if decl.Kind == KindType && decl.Form == typeFormName(sem.FormOpaque) {
 			decl.Opaque = true

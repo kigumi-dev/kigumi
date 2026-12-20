@@ -42,7 +42,7 @@ const schemaIRProbeGolden = `{
   "envelope": {
     "format": "kigumi.schema",
     "major": 1,
-    "minor": 6,
+    "minor": 7,
     "compiler": "0.1",
     "target": "x86_64-linux",
     "scope": [
