@@ -54,7 +54,7 @@ func runGenerate(args []string) error {
 	commit := fs.String("commit", "", "source commit")
 	goVersion := fs.String("go-version", "", "Go version used to build the binaries")
 	targetsFile := fs.String("targets-file", "targets.txt", "target list file")
-	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	repository := fs.String("repository", "kigumi-dev/kigumi", "source repository")
 	commitTime := fs.String("commit-time", "", "source committer timestamp, UTC RFC3339 (required with toolchain-manifest.json)")
 	releaseBase := fs.String("release-base-url", "", "HTTPS release download directory (required with toolchain-manifest.json)")
 	if err := parse(fs, args); err != nil {
@@ -271,7 +271,7 @@ func runVerify(args []string) error {
 	commit := fs.String("commit", "", "source commit")
 	goVersion := fs.String("go-version", "", "expected Go version (optional)")
 	targetsFile := fs.String("targets-file", "targets.txt", "target list file")
-	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	repository := fs.String("repository", "kigumi-dev/kigumi", "source repository")
 	commitTime := fs.String("commit-time", "", "source committer timestamp, UTC RFC3339 (required with toolchain-manifest.json)")
 	releaseBase := fs.String("release-base-url", "", "HTTPS release download directory (required with toolchain-manifest.json)")
 	if err := parse(fs, args); err != nil {
@@ -313,7 +313,7 @@ type verifyInputs struct {
 
 func verifyRelease(in verifyInputs) error {
 	if in.Repository == "" {
-		in.Repository = "kigumi-org/kigumi"
+		in.Repository = "kigumi-dev/kigumi"
 	}
 	vi, err := readVersion(in.Root)
 	if err != nil {

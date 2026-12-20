@@ -21,7 +21,7 @@ const testVersion = "0.1.0"
 const testTag = "v0.1.0"
 const testCommit = "0123456789abcdef0123456789abcdef01234567"
 const testGo = "go1.26.1"
-const testReleaseBase = "https://github.com/kigumi-org/kigumi/releases/download/" + testTag
+const testReleaseBase = "https://github.com/kigumi-dev/kigumi/releases/download/" + testTag
 
 var testCommitSRI = mustCommitSRI(testCommit)
 
@@ -116,10 +116,10 @@ func fixtureDir(t *testing.T) (dir string, targets []Target, targetsFile string)
 		t.Fatal(err)
 	}
 	prov, err := buildProvenance(dir, filepath.Join(dir, provName), provenanceInputs{
-		Repository: "kigumi-org/kigumi",
+		Repository: "kigumi-dev/kigumi",
 		Ref:        "refs/tags/" + testTag,
 		Commit:     testCommit,
-		Workflow:   "kigumi-org/kigumi/.github/workflows/release.yml@refs/tags/" + testTag,
+		Workflow:   "kigumi-dev/kigumi/.github/workflows/release.yml@refs/tags/" + testTag,
 		RunID:      "42",
 		Version:    testVersion,
 		Tag:        testTag,
@@ -149,7 +149,7 @@ func generate(t *testing.T, dir, root, targetsFile string) manifest {
 		CommitTime:     testIdentity.CommitTime,
 		ReleaseBaseURL: testReleaseBase,
 		GoVersion:      testGo,
-		Repository:     "kigumi-org/kigumi",
+		Repository:     "kigumi-dev/kigumi",
 		Targets:        targets,
 	})
 	if err != nil {
@@ -176,7 +176,7 @@ func verify(t *testing.T, dir, root, targetsFile string) error {
 		CommitTime:     testIdentity.CommitTime,
 		ReleaseBaseURL: testReleaseBase,
 		GoVersion:      testGo,
-		Repository:     "kigumi-org/kigumi",
+		Repository:     "kigumi-dev/kigumi",
 		Targets:        targets,
 	})
 }
@@ -252,7 +252,7 @@ func TestGenerateRejectsMissingAsset(t *testing.T) {
 		t.Fatal(err)
 	}
 	targets, _ := readTargets(targetsFile)
-	_, err := generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-org/kigumi", Targets: targets})
+	_, err := generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-dev/kigumi", Targets: targets})
 	if err == nil || !strings.Contains(err.Error(), "missing release asset") {
 		t.Fatalf("want missing asset error, got %v", err)
 	}
@@ -262,7 +262,7 @@ func TestGenerateRejectsExtraAsset(t *testing.T) {
 	dir, _, targetsFile := fixtureDir(t)
 	writeFile(t, filepath.Join(dir, "kigumi_0.1.0_riscv64_linux.tar.gz"), "extra")
 	targets, _ := readTargets(targetsFile)
-	_, err := generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-org/kigumi", Targets: targets})
+	_, err := generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-dev/kigumi", Targets: targets})
 	if err == nil || !strings.Contains(err.Error(), "unexpected file") {
 		t.Fatalf("want unexpected file error, got %v", err)
 	}
@@ -272,7 +272,7 @@ func TestGenerateRejectsEmptyAssetAndBadIdentity(t *testing.T) {
 	dir, _, targetsFile := fixtureDir(t)
 	writeFile(t, filepath.Join(dir, "kigumi_0.1.0_source.tar.gz"), "")
 	targets, _ := readTargets(targetsFile)
-	base := generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-org/kigumi", Targets: targets}
+	base := generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-dev/kigumi", Targets: targets}
 	if _, err := generateManifest(base); err == nil || !strings.Contains(err.Error(), "empty") {
 		t.Fatalf("want empty asset error, got %v", err)
 	}
@@ -303,7 +303,7 @@ func TestGenerateRejectsDirtySBOM(t *testing.T) {
 	if err := writeJSON(filepath.Join(dir, sbomName), doc); err != nil {
 		t.Fatal(err)
 	}
-	_, err = generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-org/kigumi", Targets: targets})
+	_, err = generateManifest(generateInputs{Dir: dir, Root: versionRoot(t), Version: testVersion, Tag: testTag, Commit: testCommit, GoVersion: testGo, Repository: "kigumi-dev/kigumi", Targets: targets})
 	if err == nil || !strings.Contains(err.Error(), "clean build") {
 		t.Fatalf("want dirty build error, got %v", err)
 	}
@@ -363,7 +363,7 @@ func TestVerifyDetectsTamperingAndExtras(t *testing.T) {
 	err = verifyRelease(verifyInputs{
 		Dir: dir, Root: root, Version: testVersion, Tag: testTag,
 		Commit: strings.Repeat("a", 40), GoVersion: testGo,
-		Repository: "kigumi-org/kigumi", Targets: targets,
+		Repository: "kigumi-dev/kigumi", Targets: targets,
 	})
 	if err == nil {
 		t.Fatal("verify accepted a wrong commit")
@@ -429,7 +429,7 @@ func TestBuildSBOMFromBuildInfo(t *testing.T) {
 	}
 	doc, err := buildSBOMFromInfos(sbomOptions{
 		Version: testVersion, Tag: testTag, Commit: testCommit,
-		Repository: "kigumi-org/kigumi", Created: "2026-11-11T00:00:00Z",
+		Repository: "kigumi-dev/kigumi", Created: "2026-11-11T00:00:00Z",
 	}, []*buildinfo.BuildInfo{info})
 	if err != nil {
 		t.Fatal(err)
@@ -447,7 +447,7 @@ func TestBuildSBOMFromBuildInfo(t *testing.T) {
 		}
 	}
 	want := []string{
-		"pkg:golang/github.com/kigumi-org/kigumi@0.1.0",
+		"pkg:golang/github.com/kigumi-dev/kigumi@0.1.0",
 		"pkg:golang/github.com/spf13/cobra@v1.10.2",
 		"pkg:golang/golang.org/x/text@v0.36.0",
 	}

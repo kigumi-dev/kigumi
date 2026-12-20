@@ -46,10 +46,11 @@ by commit time and then hash, newest first. Identical entries are idempotent.
 The same commit must have the same commit time and compatibility. A binary
 entry replaces its source entry; adding a source entry never replaces a binary.
 Conflicting binary metadata and unknown format versions are errors. Each
-commit appears once. Only index formatVersion 3 is read; older formats are
-rejected without rewriting the output. Output replacement is atomic and limited
-to 1 MiB, as required by the consumer. Exceeding the limit fails without
-pruning.
+commit appears once. Existing formatVersion 1 and 2 indexes are migrated to
+formatVersion 3 on read (hex commits and SHA256 digests become SRI); unknown
+versions are rejected without rewriting the output. Output replacement is
+atomic and limited to 1 MiB, as required by the consumer. Exceeding the limit
+fails without pruning.
 
 For development builds, generate source metadata from a clean checkout:
 
@@ -109,7 +110,10 @@ first successful update, with `--latest=false`. Later updates replace only
 `https://github.com/kigumi-dev/kigumi/releases/download/index/index.json`.
 Identical merged JSON does not trigger an upload. HTTP errors, failed downloads
 and missing assets on an existing release stop the update without resetting
-history. The fixed index release must allow asset updates. GitHub CLI's
+history. A draft with a usable `index.json` asset is completed from that asset
+as the previous index; a malformed draft asset stops the update, and only an
+assetless draft bootstraps from empty history. The fixed index release must
+allow asset updates. GitHub CLI's
 `--clobber` deletes the old asset before uploading its replacement; restore a
 missing asset from the last index if an upload fails. Local JSON generation is
 atomic, but the release-asset replacement is not.

@@ -138,7 +138,14 @@ func TestSourceRecipeMustBeTracked(t *testing.T) {
 
 func TestSourceIndexFailurePreservesOutput(t *testing.T) {
 	root := sourceFixture(t, testSourceRecipe)
-	for _, previous := range []string{`{"builds":[]}`, `{"formatVersion":1,"builds":[]}`, `{"formatVersion":2,"builds":[]}`, `invalid`} {
+	for _, previous := range []string{
+		`{"builds":[]}`,
+		`{"formatVersion":0,"builds":[]}`,
+		`{"formatVersion":4,"builds":[]}`,
+		`{"formatVersion":1,"builds":[{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","source":{"repository":"` + toolchainRepository + `"}}]}`,
+		`{"formatVersion":2,"builds":[{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","tag":"v0.1.0","manifestUrl":"https://example.com/manifest.json","manifestSha256":"not-hex","platforms":["linux_amd64"]}]}`,
+		`invalid`,
+	} {
 		dir := t.TempDir()
 		out := filepath.Join(dir, "index.json")
 		writeFile(t, out, previous)
@@ -149,5 +156,32 @@ func TestSourceIndexFailurePreservesOutput(t *testing.T) {
 		if err != nil || string(data) != previous {
 			t.Fatalf("overwrote previous index: %s, %v", data, err)
 		}
+	}
+}
+
+func TestSourceIndexMigratesLegacyIndex(t *testing.T) {
+	t.Setenv("GIT_AUTHOR_DATE", testIdentity.CommitTime)
+	t.Setenv("GIT_COMMITTER_DATE", testIdentity.CommitTime)
+	root := sourceFixture(t, testSourceRecipe)
+	dir := t.TempDir()
+	previous := filepath.Join(dir, "previous.json")
+	digestHex := strings.Repeat("ab", 32)
+	writeFile(t, previous, `{"formatVersion":2,"builds":[{"commit":"`+testCommit+`","commitTime":"`+testIdentity.CommitTime+`","compat":"0.1","tag":"`+testTag+`","manifestUrl":"https://example.com/manifest.json","manifestSha256":"`+digestHex+`","platforms":["linux_amd64"]}]}`)
+	out := filepath.Join(dir, "index.json")
+	if err := runSourceIndex([]string{"--root", root, "--previous", previous, "--out", out}); err != nil {
+		t.Fatal(err)
+	}
+	index, err := readToolchainIndex(out)
+	if err != nil || index.FormatVersion != 3 || len(index.Builds) != 2 {
+		t.Fatalf("migrated source index: %+v, %v", index, err)
+	}
+	var migrated *toolchainIndexEntry
+	for i := range index.Builds {
+		if index.Builds[i].ManifestURL == "https://example.com/manifest.json" {
+			migrated = &index.Builds[i]
+		}
+	}
+	if migrated == nil || migrated.Commit != testCommitSRI || migrated.ManifestSHA256 != mustSHA256SRI(digestHex) {
+		t.Fatalf("migrated binary entry: %+v", migrated)
 	}
 }

@@ -22,8 +22,8 @@ func TestGenerateAndVerifyCompilerManagerManifest(t *testing.T) {
 		t.Fatal(err)
 	}
 	prov, err := buildProvenance(dir, filepath.Join(dir, provName), provenanceInputs{
-		Repository: "kigumi-org/kigumi", Ref: "refs/tags/" + testTag, Commit: testCommit,
-		Workflow: "kigumi-org/kigumi/.github/workflows/release.yml@refs/tags/" + testTag,
+		Repository: "kigumi-dev/kigumi", Ref: "refs/tags/" + testTag, Commit: testCommit,
+		Workflow: "kigumi-dev/kigumi/.github/workflows/release.yml@refs/tags/" + testTag,
 		RunID:    "42", Version: testVersion, Tag: testTag, Targets: targetNames(targets),
 	})
 	if err != nil {

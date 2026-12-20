@@ -8,7 +8,7 @@ fi
 : "${GH_TOKEN:?GH_TOKEN is required}"
 : "${SOURCE_SHA:?SOURCE_SHA is required}"
 : "${RUNNER_TEMP:?RUNNER_TEMP is required}"
-if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+if [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] && [[ ! "$SOURCE_SHA" =~ ^[0-9a-f]{64}$ ]]; then
   echo "SOURCE_SHA must be a full commit hash" >&2
   exit 1
 fi
@@ -20,7 +20,7 @@ commit_hex() {
     sha256) want=64 ;;
     *) echo "commit must be a sha1 or sha256 SRI digest" >&2; return 1 ;;
   esac
-  hex=$(printf '%s' "$text" | base64 --decode | od -An -tx1 | tr -d ' \n')
+  hex=$(printf '%s' "$text" | base64 --decode | od -An -v -tx1 | tr -d ' \n')
   if [ "${#hex}" -ne "$want" ]; then
     echo "commit is not a canonical SRI digest" >&2
     return 1
@@ -123,19 +123,40 @@ case "$status" in
 esac
 
 if [ "$status" = 200 ]; then
-  jq -e '.tag_name == "index" and .immutable != true and
-    (.draft == true or
-     ([.assets[] | select(.name == "index.json")] |
-       length == 1 and .[0].size > 0 and .[0].size <= 1048576))' \
-    "$work_dir/release.json" >/dev/null || {
-      echo "existing index release is immutable or has no usable index.json; refusing to discard its history" >&2
-      exit 1
-    }
-  if [ "$(jq -r '.draft' "$work_dir/release.json")" = true ]; then
+  jq -e '.tag_name == "index" and .immutable != true' "$work_dir/release.json" >/dev/null || {
+    echo "existing index release is immutable or has an unexpected tag; refusing to discard its history" >&2
+    exit 1
+  }
+  draft=$(jq -r '.draft == true' "$work_dir/release.json")
+  asset_count=$(jq -r '(.assets // []) | length' "$work_dir/release.json")
+  usable_index=$(jq -r '
+    ([ (.assets // [])[] | select(.name == "index.json") ]) as $assets |
+    (($assets | length) == 1) and
+    (($assets[0].size | type) == "number") and
+    ($assets[0].size > 0) and
+    ($assets[0].size <= 1048576)
+  ' "$work_dir/release.json")
+  if [ "$draft" = true ]; then
     # A draft is an unpublished interrupted bootstrap (or a previous
-    # upload/publish failure); replace its candidate asset and publish it.
+    # upload/publish failure). Preserve a usable asset as --previous; only an
+    # assetless draft bootstraps from empty history, and a malformed asset
+    # stops instead of silently replacing history.
     recover_draft=true
+    if [ "$asset_count" -eq 0 ]; then
+      :
+    elif [ "$usable_index" = true ]; then
+      mkdir "$work_dir/previous"
+      gh release download index --repo "$repository" --pattern index.json --dir "$work_dir/previous"
+      previous=(--previous "$work_dir/previous/index.json")
+    else
+      echo "draft index release has a malformed index.json asset; refusing to discard its history" >&2
+      exit 1
+    fi
   else
+    if [ "$usable_index" != true ]; then
+      echo "existing index release has no usable index.json; refusing to discard its history" >&2
+      exit 1
+    fi
     mkdir "$work_dir/previous"
     gh release download index --repo "$repository" --pattern index.json --dir "$work_dir/previous"
     previous=(--previous "$work_dir/previous/index.json")

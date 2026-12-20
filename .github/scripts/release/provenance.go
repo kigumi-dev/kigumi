@@ -67,7 +67,7 @@ func runProvenance(args []string) error {
 	fs := newFlagSet("provenance")
 	dir := fs.String("dir", "dist", "directory holding the release assets")
 	out := fs.String("out", "", "output provenance JSON (must not be inside dir before scanning)")
-	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	repository := fs.String("repository", "kigumi-dev/kigumi", "source repository")
 	ref := fs.String("ref", "", "source ref, e.g. refs/tags/v0.1.0")
 	commit := fs.String("commit", "", "source commit")
 	workflow := fs.String("workflow", "", "workflow ref that built the release")

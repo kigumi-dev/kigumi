@@ -33,14 +33,21 @@ func TestSourceIndexPublisher(t *testing.T) {
 		same          bool
 		downloadFails bool
 		producerFails bool
+		wantPrevious  bool
 		want          string
 		wantEdit      bool
 		fail          bool
 	}{
 		{name: "first release", status: "404", want: "release create index", wantEdit: true},
-		{name: "existing release", status: "200", want: "release upload index"},
-		{name: "unchanged", status: "200", same: true},
-		{name: "recover draft", status: "404", releaseList: `[{"tag_name":"index","draft":true}]`, want: "release upload index", wantEdit: true},
+		{name: "existing release", status: "200", wantPrevious: true, want: "release upload index"},
+		{name: "unchanged", status: "200", same: true, wantPrevious: true},
+		{name: "recover assetless draft", status: "404", releaseList: `[{"tag_name":"index","draft":true}]`, want: "release upload index", wantEdit: true},
+		{name: "recover draft index", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"index.json","size":32}]}]`, wantPrevious: true, want: "release upload index", wantEdit: true},
+		{name: "recover draft zero size", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"index.json","size":0}]}]`, fail: true},
+		{name: "recover draft oversized", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"index.json","size":1048577}]}]`, fail: true},
+		{name: "recover draft duplicate index", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"index.json","size":32},{"name":"index.json","size":32}]}]`, fail: true},
+		{name: "recover draft unrelated asset", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"other.json","size":32}]}]`, fail: true},
+		{name: "recover draft download failure", status: "404", releaseList: `[{"tag_name":"index","draft":true,"assets":[{"name":"index.json","size":32}]}]`, downloadFails: true, fail: true},
 		{name: "auth failure", status: "403", fail: true},
 		{name: "server failure", status: "500", fail: true},
 		{name: "missing index", status: "200", release: `{"tag_name":"index","draft":false,"assets":[]}`, fail: true},
@@ -71,7 +78,7 @@ case "$args" in
 esac
 `)
 			publisherTool(t, bin, "go", `
-printf 'producer\n' >> "$FAKE_CALLS"
+printf 'producer %s\n' "$*" >> "$FAKE_CALLS"
 if [ "$FAKE_PRODUCER_FAILS" = yes ]; then exit 1; fi
 while [ "$#" -gt 0 ]; do
   if [ "$1" = --out ]; then out=$2; shift; fi
@@ -141,6 +148,13 @@ fi
 			edited := strings.Contains(string(data), "release edit index --repo kigumi-dev/kigumi --draft=false --latest=false")
 			if edited != tc.wantEdit {
 				t.Fatalf("draft publication edit = %v, want %v: %s", edited, tc.wantEdit, data)
+			}
+			previousPassed := strings.Contains(string(data), "producer ") && strings.Contains(string(data), "--previous ")
+			if previousPassed != tc.wantPrevious {
+				t.Fatalf("previous index passed = %v, want %v: %s", previousPassed, tc.wantPrevious, data)
+			}
+			if tc.wantPrevious && !strings.Contains(string(data), "release download index --repo kigumi-dev/kigumi --pattern index.json") {
+				t.Fatalf("previous index was not downloaded: %s", data)
 			}
 		})
 	}

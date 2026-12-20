@@ -5,9 +5,13 @@ import (
 	"fmt"
 	"net/url"
 	"reflect"
+	"regexp"
 	"sort"
 	"strings"
 )
+
+var legacyIndexCommitPattern = regexp.MustCompile(`^[0-9a-f]{40}$`)
+var legacyIndexDigestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 type toolchainIndexEntry struct {
 	toolchainIdentity
@@ -27,6 +31,57 @@ const toolchainRepository = "https://github.com/kigumi-dev/kigumi.git"
 type toolchainIndex struct {
 	FormatVersion int                   `json:"formatVersion"`
 	Builds        []toolchainIndexEntry `json:"builds"`
+}
+
+type legacyToolchainIndex struct {
+	FormatVersion int                         `json:"formatVersion"`
+	Builds        []legacyToolchainIndexEntry `json:"builds"`
+}
+
+type legacyToolchainIndexEntry struct {
+	Commit         string           `json:"commit"`
+	CommitTime     string           `json:"commitTime"`
+	Compat         string           `json:"compat"`
+	Tag            string           `json:"tag,omitempty"`
+	ManifestURL    string           `json:"manifestUrl,omitempty"`
+	ManifestSHA256 string           `json:"manifestSha256,omitempty"`
+	Platforms      []string         `json:"platforms,omitempty"`
+	Source         *toolchainSource `json:"source,omitempty"`
+}
+
+func (legacy legacyToolchainIndexEntry) migrate(formatVersion int) (toolchainIndexEntry, error) {
+	if formatVersion == 1 && legacy.Source != nil {
+		return toolchainIndexEntry{}, fmt.Errorf("source entries require index formatVersion 2")
+	}
+	if !legacyIndexCommitPattern.MatchString(legacy.Commit) {
+		return toolchainIndexEntry{}, fmt.Errorf("legacy index commit must be a full 40-digit lowercase SHA-1 hex object id")
+	}
+	commit, err := CommitFromHex(legacy.Commit)
+	if err != nil {
+		return toolchainIndexEntry{}, err
+	}
+	entry := toolchainIndexEntry{
+		toolchainIdentity: toolchainIdentity{Commit: commit, CommitTime: legacy.CommitTime, Compat: legacy.Compat},
+		Tag:               legacy.Tag,
+		ManifestURL:       legacy.ManifestURL,
+		ManifestSHA256:    legacy.ManifestSHA256,
+		Platforms:         legacy.Platforms,
+		Source:            legacy.Source,
+	}
+	if legacy.Source == nil {
+		if !legacyIndexDigestPattern.MatchString(legacy.ManifestSHA256) {
+			return toolchainIndexEntry{}, fmt.Errorf("legacy index entry requires a 64-digit lowercase SHA256 hex digest")
+		}
+		digest, err := sha256SRIFromHex(legacy.ManifestSHA256)
+		if err != nil {
+			return toolchainIndexEntry{}, err
+		}
+		entry.ManifestSHA256 = digest
+	}
+	if err := entry.validate(); err != nil {
+		return toolchainIndexEntry{}, err
+	}
+	return entry, nil
 }
 
 func (entry toolchainIndexEntry) validate() error {
@@ -196,12 +251,38 @@ func readToolchainIndex(previous string) (toolchainIndex, error) {
 	if err != nil {
 		return toolchainIndex{}, err
 	}
-	var index toolchainIndex
-	if err := json.Unmarshal(data, &index); err != nil {
+	return parseToolchainIndex(data)
+}
+
+func parseToolchainIndex(data []byte) (toolchainIndex, error) {
+	var header struct {
+		FormatVersion int `json:"formatVersion"`
+	}
+	if err := json.Unmarshal(data, &header); err != nil {
 		return toolchainIndex{}, err
 	}
-	if index.FormatVersion != 3 {
-		return toolchainIndex{}, fmt.Errorf("unsupported index formatVersion %d", index.FormatVersion)
+	switch header.FormatVersion {
+	case 3:
+		var index toolchainIndex
+		if err := json.Unmarshal(data, &index); err != nil {
+			return toolchainIndex{}, err
+		}
+		return index, nil
+	case 1, 2:
+		var legacy legacyToolchainIndex
+		if err := json.Unmarshal(data, &legacy); err != nil {
+			return toolchainIndex{}, err
+		}
+		index := toolchainIndex{FormatVersion: 3, Builds: make([]toolchainIndexEntry, 0, len(legacy.Builds))}
+		for _, build := range legacy.Builds {
+			entry, err := build.migrate(header.FormatVersion)
+			if err != nil {
+				return toolchainIndex{}, err
+			}
+			index.Builds = append(index.Builds, entry)
+		}
+		return index, nil
+	default:
+		return toolchainIndex{}, fmt.Errorf("unsupported index formatVersion %d", header.FormatVersion)
 	}
-	return index, nil
 }

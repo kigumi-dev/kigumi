@@ -96,7 +96,7 @@ func runSBOM(args []string) error {
 	out := fs.String("out", "", "output SPDX JSON")
 	version := fs.String("version", "", "release version, e.g. 0.1.0")
 	commit := fs.String("commit", "", "expected source commit")
-	repository := fs.String("repository", "kigumi-org/kigumi", "source repository")
+	repository := fs.String("repository", "kigumi-dev/kigumi", "source repository")
 	created := fs.String("created", "", "creation timestamp (RFC3339 or Unix seconds); default SOURCE_DATE_EPOCH or now")
 	var binaries []string
 	fs.Func("binary", "shipped binary (repeatable)", func(v string) error {

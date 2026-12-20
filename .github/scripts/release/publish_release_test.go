@@ -17,12 +17,14 @@ func TestToolchainReleasePublisher(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
-		name, event, runCommit, tagCommit, release, manifest string
-		producerFails, fail                                  bool
+		name, event, commit, runCommit, tagCommit, release, manifest string
+		producerFails, fail                                          bool
 	}{
 		{name: "tag push", event: "push"},
+		{name: "sha256 commit push", event: "push", commit: strings.Repeat("ab", 32)},
 		{name: "manual tag differs from dispatch branch", event: "workflow_dispatch", runCommit: strings.Repeat("f", 40)},
 		{name: "tag push differs from run", event: "push", runCommit: strings.Repeat("f", 40), fail: true},
+		{name: "invalid run commit", event: "workflow_dispatch", runCommit: strings.Repeat("a", 41), fail: true},
 		{name: "tag moved", event: "workflow_dispatch", tagCommit: strings.Repeat("f", 40), fail: true},
 		{name: "missing manifest", event: "push", release: `{"tag_name":"v0.1.0","draft":false,"assets":[]}`, fail: true},
 		{name: "draft release", event: "push", release: `{"tag_name":"v0.1.0","draft":true,"assets":[{"name":"toolchain-manifest.json","size":128}]}`, fail: true},
@@ -75,22 +77,27 @@ elif [ "$2" = download ]; then
   fi
 fi
 `)
+			commit := tc.commit
+			if commit == "" {
+				commit = testCommit
+			}
+			commitSRI := mustCommitSRI(commit)
 			runCommit, tagCommit := tc.runCommit, tc.tagCommit
 			if runCommit == "" {
-				runCommit = testCommit
+				runCommit = commit
 			}
 			if tagCommit == "" {
-				tagCommit = testCommit
+				tagCommit = commit
 			}
 			release, manifest := tc.release, tc.manifest
 			if release == "" {
 				release = `{"tag_name":"v0.1.0","draft":false,"assets":[{"name":"toolchain-manifest.json","size":128}]}`
 			}
 			if manifest == "" {
-				manifest = `{"formatVersion":3,"tag":"v0.1.0","commit":"` + testCommitSRI + `"}`
+				manifest = `{"formatVersion":3,"tag":"v0.1.0","commit":"` + commitSRI + `"}`
 			}
 			marker := filepath.Join(dir, "publication.json")
-			writeFile(t, marker, `{"formatVersion":1,"tag":"v0.1.0","commit":"`+testCommitSRI+`"}`)
+			writeFile(t, marker, `{"formatVersion":1,"tag":"v0.1.0","commit":"`+commitSRI+`"}`)
 			producerFails := "no"
 			if tc.producerFails {
 				producerFails = "yes"
