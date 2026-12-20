@@ -115,9 +115,12 @@ func (m *Machine) builtin(name string, args []*obj) *obj {
 		switch it.k {
 		case kFixed, kArray:
 			if it.isPacked() {
-				// Native's rt_fixed_iter_at inflates the packed array once and
-				// then reads the stored element objects.
-				it.expand(m.abortSite())
+				if name == "iter.at_ref" {
+					// Native's rt_fixed_iter_at inflates the packed array once for a borrowed binding.
+					it.expand(m.abortSite())
+				} else {
+					return it.fixed().at(i)
+				}
 			}
 			switch name {
 			case "iter.at_ref":
