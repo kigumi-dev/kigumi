@@ -18,13 +18,10 @@ func frameBytes(r *sem.Result, f *midir.Func, word uint64) uint64 {
 		locals = locals[:f.RCBase]
 	}
 	var total uint64
-	rename := renames(f)
 	for i, l := range locals {
 		if f.IsDirect(midir.LocalID(i)) {
-			if !rename[midir.LocalID(i)] {
-				size, _ := mirlayout.AggLayout(r, l.Type)
-				total += max(uint64(size), word)
-			}
+			size, _ := mirlayout.AggLayout(r, l.Type)
+			total += max(uint64(size), word)
 			continue
 		}
 		total += localBytes(r, l.Type, word, 0)

@@ -38,12 +38,13 @@ func (b *builder) unwindScope(s *scope, failing bool) {
 		}
 		b.noteCleanup(d.Node)
 		fromBlock, fromInst := b.cur, len(b.block().Insts)
+		newFrom := len(b.fn.Blocks)
 		if d.Block != nil {
 			b.blockExpr(d.Block)
 		} else {
 			b.stmt(d.Body)
 		}
-		b.markMoved(fromBlock, fromInst, consumed)
+		b.markMoved(fromBlock, fromInst, newFrom, consumed)
 	}
 	b.dropOwnedFrom(s, 0, consumed)
 }
@@ -73,22 +74,69 @@ func (b *builder) dropNode(l midir.LocalID) syntax.NodeID {
 	return b.r.Entity(b.fn.Ent).Node
 }
 
-// markMoved records every local a just-lowered defer body (the
-// instructions from fromBlock/fromInst through the current cursor) moves
-// as a whole value, so unwindScope can skip its now-redundant drop.
-func (b *builder) markMoved(fromBlock midir.BlockID, fromInst int, consumed map[midir.LocalID]bool) {
-	for bid := fromBlock; bid <= b.cur; bid++ {
-		insts := b.fn.Blocks[bid].Insts
-		start := 0
-		if bid == fromBlock {
-			start = fromInst
-		}
-		for _, in := range insts[start:] {
+// markMoved records every local a just-lowered defer body moves as a whole
+// value on every path reaching the scope exit, so unwindScope can skip its
+// now-redundant drop. A conditional move still leaves the other path needing
+// the normal drop.
+func (b *builder) markMoved(fromBlock midir.BlockID, fromInst, newFrom int, consumed map[midir.LocalID]bool) {
+	moves := map[midir.BlockID]map[midir.LocalID]bool{}
+	candidates := map[midir.LocalID]bool{}
+	record := func(bid midir.BlockID, start int) {
+		for _, in := range b.fn.Blocks[bid].Insts[start:] {
 			if in.Op == midir.OpMove {
-				consumed[in.Args[0]] = true
+				if moves[bid] == nil {
+					moves[bid] = map[midir.LocalID]bool{}
+				}
+				moves[bid][in.Args[0]] = true
+				candidates[in.Args[0]] = true
 			}
 		}
 	}
+	record(fromBlock, fromInst)
+	if b.cur != fromBlock && int(b.cur) < newFrom {
+		record(b.cur, 0)
+	}
+	for bid := midir.BlockID(newFrom); bid < midir.BlockID(len(b.fn.Blocks)); bid++ {
+		record(bid, 0)
+	}
+	for local := range candidates {
+		if b.alwaysMoved(fromBlock, local, moves) {
+			consumed[local] = true
+		}
+	}
+}
+
+func (b *builder) alwaysMoved(fromBlock midir.BlockID, local midir.LocalID, moves map[midir.BlockID]map[midir.LocalID]bool) bool {
+	exit := b.cur
+	startMoved := moves[fromBlock][local]
+	if fromBlock == exit {
+		return startMoved
+	}
+	type state struct {
+		block midir.BlockID
+		moved bool
+	}
+	seen := map[state]bool{{fromBlock, startMoved}: true}
+	queue := []state{{fromBlock, startMoved}}
+	for len(queue) > 0 {
+		cur := queue[0]
+		queue = queue[1:]
+		for _, next := range b.fn.Blocks[cur.block].Term.Targets {
+			moved := cur.moved || moves[next][local]
+			if next == exit {
+				if !moved {
+					return false
+				}
+				continue
+			}
+			nextState := state{next, moved}
+			if !seen[nextState] {
+				seen[nextState] = true
+				queue = append(queue, nextState)
+			}
+		}
+	}
+	return true
 }
 
 // unwindTo emits the cleanups of every scope down to depth (exclusive),

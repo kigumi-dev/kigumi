@@ -150,14 +150,22 @@ func (p *Program) writesClass(in midir.Inst, src midir.LocalID, class *aliasSet)
 	if in.Op.Yields() && is(in.Dst) {
 		return true
 	}
-	if len(in.Args) == 0 || !is(in.Args[0]) {
+	if len(in.Args) == 0 {
 		return false
 	}
 	switch in.Op {
-	case midir.OpSetIndex, midir.OpSetField:
-		return true
+	case midir.OpSetIndex, midir.OpSetField, midir.OpCellSet, midir.OpCellTake, midir.OpFieldMove:
+		return is(in.Args[0])
+	case midir.OpMove, midir.OpDrop, midir.OpRelease, midir.OpBorrow:
+		return is(in.Args[0])
 	case midir.OpBuiltin:
-		return in.Str == "iter.at_move"
+		return is(in.Args[0]) && (in.Str == "iter.at_move" || in.Str == "iter.at_ref")
+	case midir.OpCall, midir.OpCallValue, midir.OpCallC, midir.OpFutureNew, midir.OpAsm, midir.OpShell:
+		for _, a := range in.Args {
+			if is(a) {
+				return true
+			}
+		}
 	}
 	return false
 }
