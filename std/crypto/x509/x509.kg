@@ -1,3 +1,5 @@
+import asn1 from std/crypto/asn1
+import rsa from std/crypto/rsa
 // X.509 v3 certificate parsing and the small Web PKI subset used for
 // server-certificate path validation.
 //
@@ -10,8 +12,7 @@
 // not implemented. Name attributes are decoded from UTF8String,
 // PrintableString and IA5String only. Callers that need more MUST add it
 // above this layer.
-import asn1 from std/crypto/asn1
-import rsa from std/crypto/rsa
+import error from std/error
 
 /// A public key carried by SubjectPublicKeyInfo. The EC variants hold the
 /// SEC1 uncompressed point.
@@ -118,31 +119,12 @@ pub type Certificate = {
     signature Bytes
 }
 
-/// A DER or PEM decoding failure. `parse` and friends return this type, so
-/// a malformed certificate is never reported as a validation failure.
-pub type ParseError = {
-    pub text String
+pure fn parseFailure(text: String) -> error.TextError {
+    error.text("x509: ${text}")
 }
 
-pub fn ParseError.message(self) -> String {
-    self.text
-}
-
-/// A refusal from signature, hostname, validity or path validation.
-pub type ValidationError = {
-    pub text String
-}
-
-pub fn ValidationError.message(self) -> String {
-    self.text
-}
-
-pure fn parseFailure(text: String) -> ParseError {
-    ParseError { text: "x509: ${text}" }
-}
-
-pure fn validationFailure(text: String) -> ValidationError {
-    ValidationError { text: "x509: ${text}" }
+pure fn validationFailure(text: String) -> error.TextError {
+    error.text("x509: ${text}")
 }
 
 /// The DER bytes of the TBSCertificate, i.e. the signed data.

@@ -36,7 +36,7 @@
     {"path": "std/encoding/binary", "layer": "allocation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/encoding/hex", "layer": "allocation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/entropy", "layer": "platform", "stability": "stable", "audience": "user", "support": "best-effort", "visibility": "public", "availability": {"sys": ["hosted"], "targets": ["all"]}},
-    {"path": "std/error", "layer": "allocation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
+    {"path": "std/error", "layer": "foundation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/ffi", "layer": "foundation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},
     {"path": "std/ffi/dl", "layer": "platform", "stability": "stable", "audience": "user", "support": "best-effort", "visibility": "public", "availability": {"sys": ["hosted"], "targets": ["all"]}},
     {"path": "std/fmt", "layer": "allocation", "stability": "stable", "audience": "user", "support": "supported", "visibility": "public", "availability": {"sys": ["freestanding", "none", "hosted"], "targets": ["all"]}},

@@ -1,6 +1,7 @@
 import {Box} from std/alloc
 import array from std/array
 import base64 from std/encoding/base64
+import error from std/error
 import {Map, empty} from std/map
 import math from std/math
 import text from std/text
@@ -18,9 +19,9 @@ pub fn i64.fromJson(value: Value) -> Int! {
 
 pub fn i64.fromKeyText(s: String) -> Int! {
     if !canonicalIntegerText(s, true) {
-        fail Error { text: "expected an integer key, found \"${s}\"" }
+        fail error.text("expected an integer key, found \"${s}\"")
     }
-    text.parseInt(s) || fail Error { text: "expected an integer key, found \"${s}\"" }
+    text.parseInt(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
 pub fn i32.toJson(self) -> Value {
@@ -29,12 +30,12 @@ pub fn i32.toJson(self) -> Value {
 
 pub fn i32.fromJson(value: Value) -> i32! {
     let n = i64.fromJson(value)?
-    n.toI32() || fail Error { text: "${n} does not fit i32" }
+    n.toI32() || fail error.text("${n} does not fit i32")
 }
 
 pub fn i32.fromKeyText(s: String) -> i32! {
     let n = i64.fromKeyText(s)?
-    n.toI32() || fail Error { text: "${n} does not fit i32" }
+    n.toI32() || fail error.text("${n} does not fit i32")
 }
 
 pub fn i8.toJson(self) -> Value {
@@ -43,12 +44,12 @@ pub fn i8.toJson(self) -> Value {
 
 pub fn i8.fromJson(value: Value) -> i8! {
     let n = i64.fromJson(value)?
-    n.toI8() || fail Error { text: "${n} does not fit i8" }
+    n.toI8() || fail error.text("${n} does not fit i8")
 }
 
 pub fn i8.fromKeyText(s: String) -> i8! {
     let n = i64.fromKeyText(s)?
-    n.toI8() || fail Error { text: "${n} does not fit i8" }
+    n.toI8() || fail error.text("${n} does not fit i8")
 }
 
 pub fn i16.toJson(self) -> Value {
@@ -57,12 +58,12 @@ pub fn i16.toJson(self) -> Value {
 
 pub fn i16.fromJson(value: Value) -> i16! {
     let n = i64.fromJson(value)?
-    n.toI16() || fail Error { text: "${n} does not fit i16" }
+    n.toI16() || fail error.text("${n} does not fit i16")
 }
 
 pub fn i16.fromKeyText(s: String) -> i16! {
     let n = i64.fromKeyText(s)?
-    n.toI16() || fail Error { text: "${n} does not fit i16" }
+    n.toI16() || fail error.text("${n} does not fit i16")
 }
 
 pub fn u8.toJson(self) -> Value {
@@ -71,12 +72,12 @@ pub fn u8.toJson(self) -> Value {
 
 pub fn u8.fromJson(value: Value) -> u8! {
     let n = i64.fromJson(value)?
-    n.toU8() || fail Error { text: "${n} does not fit u8" }
+    n.toU8() || fail error.text("${n} does not fit u8")
 }
 
 pub fn u8.fromKeyText(s: String) -> u8! {
     let n = i64.fromKeyText(s)?
-    n.toU8() || fail Error { text: "${n} does not fit u8" }
+    n.toU8() || fail error.text("${n} does not fit u8")
 }
 
 pub fn u16.toJson(self) -> Value {
@@ -85,12 +86,12 @@ pub fn u16.toJson(self) -> Value {
 
 pub fn u16.fromJson(value: Value) -> u16! {
     let n = i64.fromJson(value)?
-    n.toU16() || fail Error { text: "${n} does not fit u16" }
+    n.toU16() || fail error.text("${n} does not fit u16")
 }
 
 pub fn u16.fromKeyText(s: String) -> u16! {
     let n = i64.fromKeyText(s)?
-    n.toU16() || fail Error { text: "${n} does not fit u16" }
+    n.toU16() || fail error.text("${n} does not fit u16")
 }
 
 pub fn u32.toJson(self) -> Value {
@@ -99,12 +100,12 @@ pub fn u32.toJson(self) -> Value {
 
 pub fn u32.fromJson(value: Value) -> u32! {
     let n = i64.fromJson(value)?
-    n.toU32() || fail Error { text: "${n} does not fit u32" }
+    n.toU32() || fail error.text("${n} does not fit u32")
 }
 
 pub fn u32.fromKeyText(s: String) -> u32! {
     let n = i64.fromKeyText(s)?
-    n.toU32() || fail Error { text: "${n} does not fit u32" }
+    n.toU32() || fail error.text("${n} does not fit u32")
 }
 
 /// Integer when the value fits isize.
@@ -116,7 +117,7 @@ pub fn isize.fromJson(value: Value) -> isize! {
     let n = i64.fromJson(value)?
     let v = n.toIsize()
     if v.toInt() != n {
-        fail Error { text: "${n} does not fit isize" }
+        fail error.text("${n} does not fit isize")
     }
     Ok(v)
 }
@@ -125,7 +126,7 @@ pub fn isize.fromKeyText(s: String) -> isize! {
     let n = i64.fromKeyText(s)?
     let v = n.toIsize()
     if v.toInt() != n {
-        fail Error { text: "${n} does not fit isize" }
+        fail error.text("${n} does not fit isize")
     }
     Ok(v)
 }
@@ -140,18 +141,18 @@ pub fn u64.toJson(self) -> Value {
 
 pub fn u64.fromJson(value: Value) -> u64! {
     match value {
-        Value.Integer(n) -> n.toU64() || fail Error { text: "${n} does not fit u64" }
+        Value.Integer(n) -> n.toU64() || fail error.text("${n} does not fit u64")
         Value.Unsigned(n) -> Ok(n)
-        Value.Wide(negative, m) -> fail Error { text: "${wideText(negative, m)} does not fit u64" }
+        Value.Wide(negative, m) -> fail error.text("${wideText(negative, m)} does not fit u64")
         other -> mismatch("integer", other)
     }
 }
 
 pub fn u64.fromKeyText(s: String) -> u64! {
     if !canonicalIntegerText(s, false) {
-        fail Error { text: "expected an integer key, found \"${s}\"" }
+        fail error.text("expected an integer key, found \"${s}\"")
     }
-    text.parseUint(s) || fail Error { text: "expected an integer key, found \"${s}\"" }
+    text.parseUint(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
 /// Integer when the value fits i64, else Unsigned.
@@ -164,18 +165,18 @@ pub fn usize.toJson(self) -> Value {
 
 pub fn usize.fromJson(value: Value) -> usize! {
     match value {
-        Value.Integer(n) -> n.toUsize() || fail Error { text: "${n} does not fit usize" }
+        Value.Integer(n) -> n.toUsize() || fail error.text("${n} does not fit usize")
         Value.Unsigned(n) -> Ok(n.toUsize())
-        Value.Wide(negative, m) -> fail Error { text: "${wideText(negative, m)} does not fit usize" }
+        Value.Wide(negative, m) -> fail error.text("${wideText(negative, m)} does not fit usize")
         other -> mismatch("integer", other)
     }
 }
 
 pub fn usize.fromKeyText(s: String) -> usize! {
     if !canonicalIntegerText(s, false) {
-        fail Error { text: "expected an integer key, found \"${s}\"" }
+        fail error.text("expected an integer key, found \"${s}\"")
     }
-    let n = text.parseUint(s) || fail Error { text: "expected an integer key, found \"${s}\"" }
+    let n = text.parseUint(s) || fail error.text("expected an integer key, found \"${s}\"")
     Ok(n.toUsize())
 }
 
@@ -209,7 +210,7 @@ pub fn i128.fromJson(value: Value) -> i128! {
         Value.Wide(negative, m) -> {
             let limit: u128 = 170141183460469231731687303715884105728
             if m > limit || (m == limit && !negative) {
-                fail Error { text: "${wideText(negative, m)} does not fit i128" }
+                fail error.text("${wideText(negative, m)} does not fit i128")
             }
             if !negative {
                 return Ok(m.toI128() || 0)
@@ -225,9 +226,9 @@ pub fn i128.fromJson(value: Value) -> i128! {
 
 pub fn i128.fromKeyText(s: String) -> i128! {
     if !canonicalIntegerText(s, true) {
-        fail Error { text: "expected an integer key, found \"${s}\"" }
+        fail error.text("expected an integer key, found \"${s}\"")
     }
-    text.parseI128(s) || fail Error { text: "expected an integer key, found \"${s}\"" }
+    text.parseI128(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
 /// Integer when the value fits i64, Unsigned when it fits u64, else Wide.
@@ -243,11 +244,11 @@ pub fn u128.toJson(self) -> Value {
 
 pub fn u128.fromJson(value: Value) -> u128! {
     match value {
-        Value.Integer(n) -> n.toU128() || fail Error { text: "${n} does not fit u128" }
+        Value.Integer(n) -> n.toU128() || fail error.text("${n} does not fit u128")
         Value.Unsigned(n) -> Ok(n.toU128())
         Value.Wide(negative, m) -> {
             if negative {
-                fail Error { text: "-${m} does not fit u128" }
+                fail error.text("-${m} does not fit u128")
             }
             Ok(m)
         }
@@ -257,9 +258,9 @@ pub fn u128.fromJson(value: Value) -> u128! {
 
 pub fn u128.fromKeyText(s: String) -> u128! {
     if !canonicalIntegerText(s, false) {
-        fail Error { text: "expected an integer key, found \"${s}\"" }
+        fail error.text("expected an integer key, found \"${s}\"")
     }
-    text.parseU128(s) || fail Error { text: "expected an integer key, found \"${s}\"" }
+    text.parseU128(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
 pub fn f64.toJson(self) -> Value {
@@ -296,9 +297,9 @@ pub fn f64.fromKeyText(s: String) -> Float! {
         return Ok(0.0 - math.inf())
     }
     if !canonicalNumberText(s) {
-        fail Error { text: "expected a number key, found \"${s}\"" }
+        fail error.text("expected a number key, found \"${s}\"")
     }
-    text.parseFloat(s) || fail Error { text: "expected a number key, found \"${s}\"" }
+    text.parseFloat(s) || fail error.text("expected a number key, found \"${s}\"")
 }
 
 pub fn f32.toJson(self) -> Value {
@@ -308,7 +309,7 @@ pub fn f32.toJson(self) -> Value {
 pub fn f32.fromJson(value: Value) -> f32! {
     let f = f64.fromJson(value)?
     if f >= 3.4028235677973366e38 || f <= -3.4028235677973366e38 {
-        fail Error { text: "${f} does not fit f32" }
+        fail error.text("${f} does not fit f32")
     }
     Ok(f.toF32())
 }
@@ -316,7 +317,7 @@ pub fn f32.fromJson(value: Value) -> f32! {
 pub fn f32.fromKeyText(s: String) -> f32! {
     let f = f64.fromKeyText(s)?
     if math.isFinite(f) && (f >= 3.4028235677973366e38 || f <= -3.4028235677973366e38) {
-        fail Error { text: "${f} does not fit f32" }
+        fail error.text("${f} does not fit f32")
     }
     Ok(f.toF32())
 }
@@ -339,7 +340,7 @@ pub fn Bool.fromKeyText(s: String) -> Bool! {
     if s == "false" {
         return Ok(false)
     }
-    fail Error { text: "expected a boolean key, found \"${s}\"" }
+    fail error.text("expected a boolean key, found \"${s}\"")
 }
 
 pub fn String.toJson(self) -> Value {
@@ -367,7 +368,7 @@ pub fn Char.fromJson(value: Value) -> Char! {
     if chars.len() == 1 {
         return Ok(chars.get(0) || ' ')
     }
-    fail Error { text: "expected a single character for Char, found \"${s}\"" }
+    fail error.text("expected a single character for Char, found \"${s}\"")
 }
 
 pub fn Char.fromKeyText(s: String) -> Char! {
@@ -375,7 +376,7 @@ pub fn Char.fromKeyText(s: String) -> Char! {
     if chars.len() == 1 {
         return Ok(chars.get(0) || ' ')
     }
-    fail Error { text: "expected a single character key, found \"${s}\"" }
+    fail error.text("expected a single character key, found \"${s}\"")
 }
 
 /// Base64 keeps every byte injective in JSON, including the invalid UTF-8 that a raw string would lose.
@@ -387,14 +388,14 @@ pub fn Bytes.fromJson(value: Value) -> Bytes! {
     let s = String.fromJson(value)?
     match base64.decode(s) {
         Ok(bytes) -> Ok(bytes)
-        Err(e) -> fail Error { text: "bytes are not base64: ${e.message()}" }
+        Err(e) -> fail error.text("bytes are not base64: ${e.message()}")
     }
 }
 
 pub fn Bytes.fromKeyText(s: String) -> Bytes! {
     match base64.decode(s) {
         Ok(bytes) -> Ok(bytes)
-        Err(e) -> fail Error { text: "bytes key is not base64: ${e.message()}" }
+        Err(e) -> fail error.text("bytes key is not base64: ${e.message()}")
     }
 }
 
@@ -431,7 +432,7 @@ pub fn Box[T: Decode].fromJson(value: Value) -> Box[T]! {
     let item = T.fromJson(value)?
     match Box.tryNew(item) {
         Ok(box) -> Ok(box)
-        Err(_) -> fail Error { text: "out of memory while decoding" }
+        Err(_) -> fail error.text("out of memory while decoding")
     }
 }
 
@@ -496,7 +497,7 @@ pub fn Map[K: DecodeKey + Eq + Hash, V: Decode].fromJson(value: Value) -> Map[K,
                 let v = source.take(&key) || Value.Null
                 let k = K.fromKeyText(key)?
                 if out.contains(&k) {
-                    fail Error { text: "JSON member name \"${key}\" names the same map key as an earlier member" }
+                    fail error.text("JSON member name \"${key}\" names the same map key as an earlier member")
                 }
                 out.set(k, V.fromJson(v)?)
             }
@@ -651,13 +652,13 @@ pub fn [T: Decode; const N: usize].fromJson(value: Value) -> [T; N]! {
     match value {
         Value.List(items) -> {
             if items.len() != N {
-                fail Error { text: "expected an array of ${N} elements, found ${items.len()}" }
+                fail error.text("expected an array of ${N} elements, found ${items.len()}")
             }
             let mut out = Array.empty[T]()
             for item in items {
                 out.push(T.fromJson(item)?)
             }
-            array.fromArrayMove(out) || fail Error { text: "expected an array of ${N} elements" }
+            array.fromArrayMove(out) || fail error.text("expected an array of ${N} elements")
         }
         other -> mismatch("array", other)
     }

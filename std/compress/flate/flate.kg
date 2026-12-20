@@ -1,14 +1,7 @@
+import error from std/error
+
 /// Largest output `inflate` and `Inflater.new` accept, in bytes.
 pub const defaultLimit: usize = 268435456
-
-/// Why a stream could not be decoded or a size limit was hit.
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
 
 /// What `inflateFrom` decoded, where the deflate stream ended, and the bytes
 /// that followed it.
@@ -38,12 +31,12 @@ pub fn inflateLimit(data: Bytes, limit: usize) -> Bytes! {
 /// already decoded count toward `limit`, which an overrun error names.
 pub fn inflateFrom(data: Bytes, start: usize, before: usize, limit: usize) -> InflateResult! {
     if start > data.len() {
-        fail Error { text: "flate: start offset ${start} is past the ${data.len()} byte input" }
+        fail error.text("flate: start offset ${start} is past the ${data.len()} byte input")
     }
     let mut inf = Inflater.newLimit(limit)
     inf.reset(data, start, before, limit)?
     if !inf.run()? {
-        fail Error { text: "flate: input ends in the middle of the stream" }
+        fail error.text("flate: input ends in the middle of the stream")
     }
     let end = inf.end()
     let rest = inf.bits.data.slice(end, inf.bits.data.len()) || Bytes.zeros(0)

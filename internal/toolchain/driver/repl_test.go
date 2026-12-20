@@ -185,7 +185,7 @@ func TestReplShellCompositeBindingsStayRecoverable(t *testing.T) {
 		"let st = shell.stages(&p)",
 		"let f = shell.Filter.Cat",
 		`let r = shell.Redir { op: 1, fd: 0, target: "x" }`,
-		`let e = shell.Failure { text: "boom" }`,
+		`let e = shell.PipelineResult { statuses: Array.empty() }`,
 	} {
 		res, err := r.Eval(src, true)
 		if err != nil || res.Status != 0 {
@@ -196,7 +196,7 @@ func TestReplShellCompositeBindingsStayRecoverable(t *testing.T) {
 		{"st.len()", "0"},
 		{"f", "Cat"},
 		{"r.target", "x"},
-		{"e.message()", "boom"},
+		{"e.statuses.len()", "0"},
 	} {
 		res, err := r.Eval(tc.expr, true)
 		if err != nil || res.Status != 0 || res.Display != tc.want {

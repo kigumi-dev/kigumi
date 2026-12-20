@@ -1,3 +1,4 @@
+import error from std/error
 import map from std/map
 
 /// Builder the derived `toJson` of a record uses: fields in declaration order, `omitNone` fields skipped when None.
@@ -43,7 +44,7 @@ pub fn Record.expect(value: Value, typeName: String) -> Record! {
 pub fn Record.field[T: Decode](mut self, key: String) -> T! {
     match self.fields.take(&key) {
         Some(v) -> T.fromJson(v)
-        None -> fail Error { text: "missing field `${key}` of ${self.owner}" }
+        None -> fail error.text("missing field `${key}` of ${self.owner}")
     }
 }
 
@@ -88,7 +89,7 @@ pub fn Tagged.expect(value: Value, typeName: String) -> Tagged! {
             let mut fields = m
             let keys = fields.keys()
             if keys.len() != 1 {
-                fail Error { text: "expected variant for ${typeName}, found object" }
+                fail error.text("expected variant for ${typeName}, found object")
             }
             let name = keys.get(0) || ""
             match fields.take(&name) || Value.Null {
@@ -97,10 +98,10 @@ pub fn Tagged.expect(value: Value, typeName: String) -> Tagged! {
                     name: name
                     payload: items
                 })
-                _ -> fail Error { text: "expected variant for ${typeName}, found object" }
+                _ -> fail error.text("expected variant for ${typeName}, found object")
             }
         }
-        other -> fail Error { text: "expected variant for ${typeName}, found ${kindOf(other)}" }
+        other -> fail error.text("expected variant for ${typeName}, found ${kindOf(other)}")
     }
 }
 
@@ -108,7 +109,7 @@ pub fn Tagged.expect(value: Value, typeName: String) -> Tagged! {
 /// Internal SPI: validates arity in a derived `fromJson`.
 pub fn Tagged.arity(self, count: Int) -> Void! {
     if (self.payload.len().toInt() || 0) != count {
-        fail Error { text: "`${self.name}` takes ${count} payload value(s), found ${self.payload.len()}" }
+        fail error.text("`${self.name}` takes ${count} payload value(s), found ${self.payload.len()}")
     }
 }
 
@@ -117,11 +118,11 @@ pub fn Tagged.arity(self, count: Int) -> Void! {
 pub fn Tagged.next[T: Decode](mut self) -> T! {
     match self.payload.takeAt(0) {
         Some(v) -> T.fromJson(v)
-        None -> fail Error { text: "`${self.name}` is missing a payload value" }
+        None -> fail error.text("`${self.name}` is missing a payload value")
     }
 }
 
 /// Internal SPI: reports an unrecognized variant in a derived `fromJson`.
 pub fn Tagged.unknown[T](self) -> T! {
-    fail Error { text: "`${self.name}` is not a variant of ${self.owner}" }
+    fail error.text("`${self.name}` is not a variant of ${self.owner}")
 }

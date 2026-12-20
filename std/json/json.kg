@@ -1,3 +1,4 @@
+import error from std/error
 import map from std/map
 
 /// Metadata for JSON fields and ADT variants, attached in their trailing `{ ... }` block.
@@ -29,15 +30,6 @@ pub type Value =
     | Text(String)
     | List(Array[Value])
     | Object(map.Map[String, Value])
-
-/// Why an encode or decode failed.
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
 
 /// Types that encode to JSON. Records and ADTs get a structural implementation from the compiler unless they define one.
 @derivable
@@ -89,5 +81,5 @@ pub fn kindOf(value: Value) -> String {
 }
 
 fn mismatch[T](want: String, found: Value) -> T! {
-    fail Error { text: "expected ${want}, found ${kindOf(found)}" }
+    fail error.text("expected ${want}, found ${kindOf(found)}")
 }

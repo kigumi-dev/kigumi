@@ -1,3 +1,5 @@
+import error from std/error
+
 /// Bit cursor over a byte string, least-significant bit first.
 type Bits = {
     mut data Bytes
@@ -27,7 +29,7 @@ fn Bits.take(mut self, n: usize) -> u32?! {
     self.fill(n)
     if self.cnt < n {
         if self.ended {
-            fail Error { text: "flate: input ends in the middle of the stream" }
+            fail error.text("flate: input ends in the middle of the stream")
         }
         return Ok(None)
     }

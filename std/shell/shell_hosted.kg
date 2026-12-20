@@ -1,3 +1,4 @@
+import error from std/error
 import ffi from std/ffi
 import os from std/os
 import platform from std/platform
@@ -80,13 +81,13 @@ pub fn runHere(plan: Plan, sh: Shell) -> PipelineResult! {
     for st in &stages {
         for a in st.argv {
             if hasNul(a) {
-                fail Failure { text: "argument contains a NUL byte" }
+                fail error.text("argument contains a NUL byte")
             }
         }
         if st.filter is Some(f) {
             let problem = filterProblem(f)
             if problem != "" {
-                fail Failure { text: problem }
+                fail error.text(problem)
             }
         }
     }
@@ -136,7 +137,7 @@ pub fn runHere(plan: Plan, sh: Shell) -> PipelineResult! {
                 _ = exitStatus(p)
             }
             closeAllPipes(&linkRd, &linkWr, &errRd, &errWr, &stRd, &stWr, -1)
-            fail Failure { text: text }
+            fail error.text(text)
         }
         if pid == 0 {
             for j in 1..n {
@@ -188,7 +189,7 @@ pub fn runHere(plan: Plan, sh: Shell) -> PipelineResult! {
         statuses.push(exitStatus(fdAt(&pids, j)))
     }
     if failure is Some(text) {
-        fail Failure { text: text }
+        fail error.text(text)
     }
     PipelineResult { statuses: statuses }
 }
@@ -272,7 +273,7 @@ fn makePipe() -> Array[i32]! {
         unsafe {
             free(fds)
         }
-        fail Failure { text: "pipe: ${ffi.errorText(ffi.errno())}" }
+        fail error.text("pipe: ${ffi.errorText(ffi.errno())}")
     }
     let rd = unsafe {
         ffi.readI32(ffi.cast[*const i32](ffi.toConst(fds)))
@@ -710,13 +711,13 @@ fn runPlan(plan: &Plan) -> Run! {
     for st in &stages {
         for a in st.argv {
             if hasNul(a) {
-                fail Failure { text: "argument contains a NUL byte" }
+                fail error.text("argument contains a NUL byte")
             }
         }
         if st.filter is Some(f) {
             let problem = filterProblem(f)
             if problem != "" {
-                fail Failure { text: problem }
+                fail error.text(problem)
             }
         }
     }
@@ -749,7 +750,7 @@ fn runPlan(plan: &Plan) -> Run! {
     if devnull < 0 {
         let text = "cannot open /dev/null: ${ffi.errorText(ffi.errno())}"
         closeAllPipes(&linkRd, &linkWr, &errRd, &errWr, &stRd, &stWr, -1)
-        fail Failure { text: text }
+        fail error.text(text)
     }
     let mut pids: Array[i32] = Array.empty()
     let mut i: usize = 0
@@ -776,7 +777,7 @@ fn runPlan(plan: &Plan) -> Run! {
                 _ = exitStatus(p)
             }
             closeAllPipes(&linkRd, &linkWr, &errRd, &errWr, &stRd, &stWr, devnull)
-            fail Failure { text: text }
+            fail error.text(text)
         }
         if pid == 0 {
             for j in 1..(n + 1) {
@@ -961,7 +962,7 @@ fn drain(linkRd: &Array[i32], errRd: &Array[i32], stRd: &Array[i32], pids: &Arra
         stderr = stderr.concat(stageErr[j])
     }
     if failure is Some(text) {
-        fail Failure { text: text }
+        fail error.text(text)
     }
     Run {
         stdout: stdout

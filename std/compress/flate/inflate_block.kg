@@ -1,3 +1,5 @@
+import error from std/error
+
 fn Inflater.copyStored(mut self, left: usize) -> Bool! {
     if left == 0 {
         self.step = self.blockEnd()
@@ -45,7 +47,7 @@ fn Inflater.readSymbols(mut self) -> Bool! {
             self.step = Step.LengthExtra(sym.toUsize() - 257)
             return Ok(true)
         } else {
-            fail Error { text: "flate: invalid literal/length symbol ${sym}" }
+            fail error.text("flate: invalid literal/length symbol ${sym}")
         }
     }
     Ok(true)
@@ -66,7 +68,7 @@ fn Inflater.readDistance(mut self, length: usize) -> Bool! {
         None -> return Ok(false)
     }
     if sym > 29 {
-        fail Error { text: "flate: invalid distance symbol ${sym}" }
+        fail error.text("flate: invalid distance symbol ${sym}")
     }
     self.step = Step.DistanceExtra(length, sym.toUsize())
     Ok(true)
@@ -79,7 +81,7 @@ fn Inflater.copyMatch(mut self, length: usize, sym: usize) -> Bool! {
     }
     let distance = self.distances.base[sym] + v.toUsize()
     if distance > self.out.len() {
-        fail Error { text: "flate: distance ${distance} reaches before the start of the output" }
+        fail error.text("flate: distance ${distance} reaches before the start of the output")
     }
     self.reserve(length)?
     let mut k: usize = 0

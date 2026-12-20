@@ -1,3 +1,5 @@
+import error from std/error
+
 // UTCTime and GeneralizedTime in their DER forms: digits only, seconds
 // present, and the UTC designator Z. X.690 forbids offsets, fractions and
 // omitted seconds here.
@@ -13,7 +15,7 @@ pub type Time = {
 }
 
 /// UTCTime as YYMMDDHHMMSSZ; years 00-49 are 2000-2049, 50-99 are 1950-1999.
-pub pure fn Element.utcTime(self) -> Result[Time, Error] {
+pub pure fn Element.utcTime(self) -> Result[Time, error.TextError] {
     requirePrimitive(self, 23)?
     let b = self.content
     if b.len() != 13 {
@@ -33,7 +35,7 @@ pub pure fn Element.utcTime(self) -> Result[Time, Error] {
 
 /// GeneralizedTime as YYYYMMDDHHMMSSZ; DER forbids fractional seconds and
 /// omitted seconds.
-pub pure fn Element.generalizedTime(self) -> Result[Time, Error] {
+pub pure fn Element.generalizedTime(self) -> Result[Time, error.TextError] {
     requirePrimitive(self, 24)?
     let b = self.content
     if b.len() != 15 {
@@ -46,7 +48,7 @@ pub pure fn Element.generalizedTime(self) -> Result[Time, Error] {
 }
 
 /// A calendar time checked the same way as a decoded DER time.
-pub pure fn Time.of(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) -> Result[Time, Error] {
+pub pure fn Time.of(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) -> Result[Time, error.TextError] {
     checkedTime(year, month, day, hour, minute, second)
 }
 
@@ -79,7 +81,7 @@ pure fn floorDiv(a: Int, b: Int) -> Int {
     }
 }
 
-pure fn digits(b: Bytes, at: usize, count: usize) -> Result[Int, Error] {
+pure fn digits(b: Bytes, at: usize, count: usize) -> Result[Int, error.TextError] {
     let mut value: Int = 0
     let mut i: usize = 0
     for i < count {
@@ -93,7 +95,7 @@ pure fn digits(b: Bytes, at: usize, count: usize) -> Result[Int, Error] {
     Ok(value)
 }
 
-pure fn checkedTime(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) -> Result[Time, Error] {
+pure fn checkedTime(year: Int, month: Int, day: Int, hour: Int, minute: Int, second: Int) -> Result[Time, error.TextError] {
     if month < 1 || month > 12 {
         fail asn1Error("time month is out of range")
     }

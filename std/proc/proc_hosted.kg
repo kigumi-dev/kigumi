@@ -12,6 +12,7 @@
 /// or `waitAsync` to collect the exit status explicitly. Every target reports
 /// a signalled child as 128 + the signal number, and Windows reports the same
 /// status for a child it terminated.
+import error from std/error
 import platform from std/platform
 import task from std/task
 import time from std/time
@@ -35,14 +36,6 @@ pub fn Signal.number(self) -> i32 {
 
 /// The process-spawning capability obtained from `host.processes()`.
 pub type Processes = {}
-
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
 
 /// A child process created by `spawn`; `pid` is public so a diagnostic can
 /// identify it before the first wait. It is the platform's process token: a
@@ -82,7 +75,7 @@ pub fn Process.exitStatus(self) -> Int? {
 pub fn Processes.spawn(self, program: String, args: Array[String]) -> Process! {
     let pid = match platform.spawnProcess(program, args) {
         Ok(pid) -> pid
-        Err(e) -> fail Error { text: e.message() }
+        Err(e) -> fail error.text(e.message())
     }
     Process {
         pid: pid
@@ -100,7 +93,7 @@ pub fn Process.wait(mut self) -> Int! {
     }
     self.status = match platform.waitProcess(self.pid) {
         Ok(status) -> status
-        Err(e) -> fail Error { text: e.message() }
+        Err(e) -> fail error.text(e.message())
     }
     self.waited = true
     self.status
@@ -115,7 +108,7 @@ pub fn Process.tryWait(mut self) -> Int?! {
     }
     let status = match platform.tryWaitProcess(self.pid) {
         Ok(status) -> status
-        Err(e) -> fail Error { text: e.message() }
+        Err(e) -> fail error.text(e.message())
     }
     match status {
         Some(code) -> {
@@ -181,7 +174,7 @@ pub fn Process.signal(self, signal: Signal) -> Void! {
     }
     match platform.signalProcess(self.pid, signal.number()) {
         Ok(_) -> {}
-        Err(e) -> fail Error { text: e.message() }
+        Err(e) -> fail error.text(e.message())
     }
 }
 

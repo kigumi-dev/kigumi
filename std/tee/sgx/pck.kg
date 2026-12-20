@@ -1,11 +1,12 @@
 import x509 from std/crypto/x509
+import error from std/error
 
 /// A parsed PCK chain, leaf first, optionally including the root.
 pub type Chain = {
     pub certificates Array[x509.Certificate]
 }
 
-pure fn classifyParseError(err: x509.ParseError) -> Error {
+pure fn classifyParseError(err: error.TextError) -> Error {
     let text = err.message()
     if text.contains("P-384") || text.contains("P-256") || text.contains("unsupported") {
         failure(UnsupportedAlgorithm, "PCK certificate: ${text}")

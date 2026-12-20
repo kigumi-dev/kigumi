@@ -1,3 +1,4 @@
+import error from std/error
 import json from std/json
 import net from std/net
 import task from std/task
@@ -57,19 +58,10 @@ pub type Session = resource {
     mut open Bool
 }
 
-// An `Error` box cannot leave the pool thread, so a connect failure crosses back as its text.
-type ConnectFailure = {
-    text String
-}
-
-fn ConnectFailure.message(self) -> String {
-    self.text
-}
-
-fn connectOnPool(n: net.Net, host: String, port: Int) -> Result[net.Conn, ConnectFailure] {
+fn connectOnPool(n: net.Net, host: String, port: Int) -> Result[net.Conn, error.TextError] {
     match n.connect(host, port) {
         Ok(c) -> Ok(c)
-        Err(e) -> Err(ConnectFailure { text: e.message() })
+        Err(e) -> Err(error.text(e.message()))
     }
 }
 

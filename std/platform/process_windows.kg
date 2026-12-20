@@ -1,3 +1,4 @@
+import error from std/error
 import ffi from std/ffi
 
 // Windows process control. A HANDLE is a pointer-sized value, but Windows
@@ -17,14 +18,6 @@ import ffi from std/ffi
 // platform file builds for, and stay expressible without a pointer/integer
 // cast the language does not have. The STARTUPINFOA cb field comes from
 // ffi.sizeOf, so the same source is right with 4-byte and 8-byte pointers.
-pub type ProcessError = {
-    pub text String
-}
-
-pub fn ProcessError.message(self) -> String {
-    self.text
-}
-
 /// The outcome of a `WaitForSingleObject` on a process handle.
 pub type WaitOutcome =
     | Exited
@@ -147,7 +140,7 @@ pub pure fn quoteArgument(arg: String) -> String! {
     if !needsQuoting(arg) {
         return arg
     }
-    let mut out = ByteBuffer.tryNew(quotedLength(arg)) || fail ProcessError { text: "process spawn: out of memory" }
+    let mut out = ByteBuffer.tryNew(quotedLength(arg)) || fail error.text("process spawn: out of memory")
     let mut at: usize = 0
     out.set(at, 34)
     at = at + 1
@@ -196,14 +189,14 @@ pub pure fn quoteArgument(arg: String) -> String! {
 /// caller passes a null lpApplicationName.
 pub pure fn commandLine(program: String, args: Array[String]) -> String! {
     if hasNul(program) {
-        fail ProcessError { text: "process program contains a NUL byte" }
+        fail error.text("process program contains a NUL byte")
     }
     let mut line = quoteArgument(program)?
     let mut i: usize = 0
     for i < args.len() {
         let arg = args.get(i) || ""
         if hasNul(arg) {
-            fail ProcessError { text: "process argument contains a NUL byte" }
+            fail error.text("process argument contains a NUL byte")
         }
         line = "${line} ${quoteArgument(arg)?}"
         i = i + 1
@@ -220,7 +213,7 @@ pub pure fn signalStatus(sig: i32) -> Int! {
     if sig == 15 || sig == 9 {
         return 128 + sig.toInt()
     }
-    fail ProcessError { text: "Windows cannot deliver signal ${sig}; only Terminate and Kill are supported" }
+    fail error.text("Windows cannot deliver signal ${sig}; only Terminate and Kill are supported")
 }
 
 /// Which transition a WaitForSingleObject result describes. Only WAIT_OBJECT_0
@@ -326,7 +319,7 @@ pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
         let why = unsafe {
             GetLastError()
         }
-        fail ProcessError { text: "process spawn failed: ${winErrorText(why)}" }
+        fail error.text("process spawn failed: ${winErrorText(why)}")
     }
     let created = info.get()
     // The thread handle is not needed: the process handle also signals exit.
@@ -352,7 +345,7 @@ pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
         _ = unsafe {
             CloseHandle(created.process)
         }
-        fail ProcessError { text: "process spawn: DuplicateHandle failed: ${winErrorText(duplicateError)}" }
+        fail error.text("process spawn: DuplicateHandle failed: ${winErrorText(duplicateError)}")
     }
     _ = unsafe {
         CloseHandle(created.process)
@@ -372,7 +365,7 @@ fn exitCodeOf(handle: usize) -> Int! {
         _ = unsafe {
             CloseHandle(handle)
         }
-        fail ProcessError { text: "process wait failed: ${winErrorText(why)}" }
+        fail error.text("process wait failed: ${winErrorText(why)}")
     }
     let result = code.toInt()
     _ = unsafe {
@@ -397,7 +390,7 @@ pub fn waitProcess(pid: i32) -> Int! {
         _ = unsafe {
             CloseHandle(handle)
         }
-        fail ProcessError { text: "process wait failed: ${winErrorText(why)}" }
+        fail error.text("process wait failed: ${winErrorText(why)}")
     }
     exitCodeOf(handle)
 }
@@ -421,7 +414,7 @@ pub fn tryWaitProcess(pid: i32) -> Int?! {
             _ = unsafe {
                 CloseHandle(handle)
             }
-            fail ProcessError { text: "process wait failed: ${winErrorText(why)}" }
+            fail error.text("process wait failed: ${winErrorText(why)}")
         }
     }
 }
@@ -444,5 +437,5 @@ pub fn signalProcess(pid: i32, sig: i32) -> Void! {
     if why == errorAccessDenied {
         return
     }
-    fail ProcessError { text: "process signal failed: ${winErrorText(why)}" }
+    fail error.text("process signal failed: ${winErrorText(why)}")
 }

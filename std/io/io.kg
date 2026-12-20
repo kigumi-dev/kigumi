@@ -1,8 +1,10 @@
+import error from std/error
+
 /// Source of bytes. read appends up to max bytes to into and returns how
 /// many; 0 with no error means end of input (POSIX read semantics).
 ///
 /// Law: the returned n must satisfy n <= max, and into must grow by
-/// exactly n elements. readAll/copy check this and fail with IoError
+/// exactly n elements. readAll/copy check this and fail with error.TextError
 /// when it does not hold.
 pub interface Reader {
     fn read(mut self, into: &mut Array[u8], max: usize) -> usize!
@@ -12,18 +14,9 @@ pub interface Reader {
 /// writeAll loops until all of data is sent.
 ///
 /// Law: the returned n must satisfy n <= data.len(). writeAll/copy check
-/// this and fail with IoError when it does not hold.
+/// this and fail with error.TextError when it does not hold.
 pub interface Writer {
     fn write(mut self, data: Bytes) -> usize!
-}
-
-/// An I/O failure not tied to any OS error code.
-pub type IoError = {
-    pub text String
-}
-
-pub fn IoError.message(self) -> String {
-    self.text
 }
 
 /// The most bytes `readAll` collects before it fails.
@@ -48,7 +41,7 @@ pub fn readAll[R: Reader](r: &mut R) -> Bytes! {
     Bytes.fromArray(&buf)
 }
 
-/// Same as readAll, but fails with IoError once more than limit bytes have arrived instead of reading on.
+/// Same as readAll, but fails with error.TextError once more than limit bytes have arrived instead of reading on.
 pub fn readUpTo[R: Reader](r: &mut R, limit: usize) -> Bytes! {
     let mut buf = Array.empty[u8]()
     for true {
@@ -75,22 +68,22 @@ fn readRoom(limit: usize, have: usize) -> usize {
     4096
 }
 
-fn tooLong(limit: usize) -> IoError {
-    IoError { text: "input is larger than the read limit of ${limit} bytes" }
+fn tooLong(limit: usize) -> error.TextError {
+    error.text("input is larger than the read limit of ${limit} bytes")
 }
 
-/// Fails with IoError when a Reader.read call broke its law: see the
+/// Fails with error.TextError when a Reader.read call broke its law: see the
 /// Reader doc comment.
 fn checkReadLaw(n: usize, max: usize, before: usize, after: usize) -> Void! {
     if n > max {
-        fail IoError { text: "Reader.read law violated: returned n=${n} > max=${max}" }
+        fail error.text("Reader.read law violated: returned n=${n} > max=${max}")
     }
     if after < before {
-        fail IoError { text: "Reader.read law violated: into shrank (before=${before}, after=${after})" }
+        fail error.text("Reader.read law violated: into shrank (before=${before}, after=${after})")
     }
     let grew = after - before
     if grew != n {
-        fail IoError { text: "Reader.read law violated: appended ${grew} bytes but returned n=${n}" }
+        fail error.text("Reader.read law violated: appended ${grew} bytes but returned n=${n}")
     }
 }
 
@@ -102,17 +95,17 @@ pub fn writeAll[W: Writer](w: &mut W, data: Bytes) -> Void! {
         let n = w.write(given)?
         checkWriteLaw(n, given.len())?
         if n == 0 {
-            fail IoError { text: "write returned 0 with data remaining" }
+            fail error.text("write returned 0 with data remaining")
         }
         sent += n
     }
 }
 
-/// Fails with IoError when a Writer.write call broke its law: see the
+/// Fails with error.TextError when a Writer.write call broke its law: see the
 /// Writer doc comment.
 fn checkWriteLaw(n: usize, given: usize) -> Void! {
     if n > given {
-        fail IoError { text: "Writer.write law violated: returned n=${n} > data.len()=${given}" }
+        fail error.text("Writer.write law violated: returned n=${n} > data.len()=${given}")
     }
 }
 
@@ -133,7 +126,7 @@ pub fn copy[R: Reader, W: Writer](r: &mut R, w: &mut W) -> usize! {
             let wn = w.write(given)?
             checkWriteLaw(wn, given.len())?
             if wn == 0 {
-                fail IoError { text: "write returned 0 with data remaining" }
+                fail error.text("write returned 0 with data remaining")
             }
             sent += wn
         }
@@ -251,7 +244,7 @@ fn BufReader.fill(mut self) -> usize! {
 /// is an error, since it would never make progress.
 pub fn BufReader.readUntil(mut self, delim: Bytes) -> Bytes?! {
     if delim.len() == 0 {
-        fail IoError { text: "BufReader.readUntil needs a non-empty delimiter" }
+        fail error.text("BufReader.readUntil needs a non-empty delimiter")
     }
     for true {
         match findFrom(&self.buf, delim, self.scanned) {
@@ -370,7 +363,7 @@ pure fn findIn(items: &Array[u8], sub: Bytes) -> usize? {
     findFrom(items, sub, 0)
 }
 
-/// Reads exactly n bytes; fails with IoError when the input ends first.
+/// Reads exactly n bytes; fails with error.TextError when the input ends first.
 pub fn readFull[R: Reader](r: &mut R, n: usize) -> Bytes! {
     let mut buf = Array.empty[u8]()
     for buf.len() < n {
@@ -379,7 +372,7 @@ pub fn readFull[R: Reader](r: &mut R, n: usize) -> Bytes! {
         let got = r.read(&mut buf, max)?
         checkReadLaw(got, max, before, buf.len())?
         if got == 0 {
-            fail IoError { text: "unexpected end of input after ${before} of ${n} bytes" }
+            fail error.text("unexpected end of input after ${before} of ${n} bytes")
         }
     }
     Bytes.fromArray(&buf)
@@ -418,7 +411,7 @@ pub fn BufWriter.flush(mut self) -> Void! {
         let n = self.inner.write(data)?
         checkWriteLaw(n, data.len())?
         if n == 0 {
-            fail IoError { text: "BufWriter: write returned 0 with data remaining" }
+            fail error.text("BufWriter: write returned 0 with data remaining")
         }
         if n < self.buf.len() {
             let mut rest = Array.empty[u8]()

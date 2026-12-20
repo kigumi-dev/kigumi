@@ -1,5 +1,6 @@
 -- src --
 import alloc from std/alloc
+import error from std/error
 import io from std/io
 
 type Sink = {
@@ -29,7 +30,7 @@ fn Flaky.write(mut self, data: Bytes) -> usize! {
     let call = self.calls.get()
     self.calls.set(call + 1)
     if call == 0 {
-        fail io.IoError { text: "try again" }
+        fail error.text("try again")
     }
     let n = if call == 1 && data.len() > 2 {
         2

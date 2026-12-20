@@ -1,7 +1,8 @@
 -- src --
 import base64 from std/encoding/base64
+import error from std/error
 
-fn show(r: Result[Bytes, base64.DecodeError]) -> String {
+fn show(r: Result[Bytes, error.TextError]) -> String {
     match r {
         Ok(b) -> "ok ${b.len()}"
         Err(e) -> "err: ${e.message()}"

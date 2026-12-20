@@ -1,16 +1,8 @@
-/// Error raised by `fail test.failure(...)` inside a `test` block.
-pub type Failure = {
-    pub text String
-}
-
-/// The failure text.
-pub fn Failure.message(self) -> String {
-    self.text
-}
+import error from std/error
 
 /// Creates a test failure carrying text.
-pub pure fn failure(text: String) -> Failure {
-    Failure { text: text }
+pub pure fn failure(text: String) -> error.TextError {
+    error.text(text)
 }
 
 /// Fails with `expected <expected>, got <actual>` unless the two are equal.

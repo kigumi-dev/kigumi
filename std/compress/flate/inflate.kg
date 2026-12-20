@@ -1,3 +1,5 @@
+import error from std/error
+
 /// Where `Inflater.run` resumes: `Stored` carries the bytes left in the block,
 /// `CodeLengthCodes` how many code-length code lengths are read, `Repeat` the
 /// run waiting for its extra bits, `LengthExtra` the length symbol minus 257,
@@ -73,7 +75,7 @@ pub fn Inflater.newLimit(limit: usize) -> Inflater {
 /// range tables are built once for the whole decode rather than per member.
 pub fn Inflater.reset(mut self, data: Bytes, start: usize, before: usize, limit: usize) -> Void! {
     if start > data.len() {
-        fail Error { text: "flate: start offset ${start} is past the ${data.len()} byte input" }
+        fail error.text("flate: start offset ${start} is past the ${data.len()} byte input")
     }
     self.bits = Bits {
         data: data
@@ -103,7 +105,7 @@ pub fn Inflater.update(mut self, chunk: Bytes) -> Void! {
 pub fn Inflater.finish(mut self) -> Bytes! {
     self.bits.ended = true
     if !self.run()? {
-        fail Error { text: "flate: input ends in the middle of the stream" }
+        fail error.text("flate: input ends in the middle of the stream")
     }
     Bytes.fromArray(&self.out)
 }
@@ -178,7 +180,7 @@ fn Inflater.blockEnd(self) -> Step {
 fn Inflater.reserve(self, n: usize) -> Void! {
     let used = self.before + self.out.len()
     if used > self.limit || n > self.limit - used {
-        fail Error { text: "flate: output exceeds the ${self.limit} byte limit" }
+        fail error.text("flate: output exceeds the ${self.limit} byte limit")
     }
 }
 

@@ -1,3 +1,4 @@
+import error from std/error
 import os from std/os
 
 /// Ability to run external commands, obtained from `host.shell()`.
@@ -63,11 +64,6 @@ pub type Redir = {
     pub target String
 }
 
-/// Error from running a pipeline.
-pub type Failure = {
-    pub text String
-}
-
 /// Error from `capture` when any stage exits non-zero; it keeps what was collected.
 pub type CaptureFailure = {
     pub statuses Array[Int]
@@ -114,11 +110,6 @@ pure fn statusList(statuses: &Array[Int]) -> String {
     out
 }
 
-/// The failure text.
-pub fn Failure.message(self) -> String {
-    self.text
-}
-
 /// An empty plan; the compiler starts every `$"..."` literal with one.
 pub pure fn planNew() -> Plan {
     Plan { items: Array.empty() }
@@ -151,7 +142,7 @@ pub pure fn Captured.check(self) -> Void! {
 pure fn checkStatuses(statuses: &Array[Int]) -> Void! {
     for status in statuses {
         if status != 0 {
-            fail Failure { text: "command exited with status ${status}" }
+            fail error.text("command exited with status ${status}")
         }
     }
 }

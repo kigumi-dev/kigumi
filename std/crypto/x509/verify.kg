@@ -10,6 +10,7 @@ import p384 from std/crypto/p384
 import rsa from std/crypto/rsa
 import sha256 from std/crypto/sha256
 import sha512 from std/crypto/sha512
+import error from std/error
 
 pure fn floorDiv(a: Int, b: Int) -> Int {
     let q = a / b
@@ -60,7 +61,7 @@ pub pure fn Validity.containsMillis(self, nowMillis: Int) -> Bool {
 }
 
 /// Refuses a certificate outside its validity interval at `nowMillis`.
-pub fn Certificate.checkValidity(self, nowMillis: Int) -> Result[Void, ValidationError] {
+pub fn Certificate.checkValidity(self, nowMillis: Int) -> Result[Void, error.TextError] {
     if nowMillis < self.validity.notBeforeMillis() {
         fail validationFailure("certificate is not yet valid")
     }
@@ -92,7 +93,7 @@ pure fn fitDigest(digest: Bytes, size: usize) -> Bytes {
     Bytes.zeros(size - digest.len()).concat(digest)
 }
 
-pure fn rsaVerdict(result: Result[Bool, rsa.Error]) -> Result[Void, ValidationError] {
+pure fn rsaVerdict(result: Result[Bool, rsa.Error]) -> Result[Void, error.TextError] {
     match result {
         Ok(true) -> Ok(())
         Ok(false) -> fail validationFailure("signature does not verify")
@@ -100,7 +101,7 @@ pure fn rsaVerdict(result: Result[Bool, rsa.Error]) -> Result[Void, ValidationEr
     }
 }
 
-pure fn verdict(result: Result[Bool, String]) -> Result[Void, ValidationError] {
+pure fn verdict(result: Result[Bool, String]) -> Result[Void, error.TextError] {
     match result {
         Ok(true) -> Ok(())
         Ok(false) -> fail validationFailure("signature does not verify")
@@ -132,7 +133,7 @@ pure fn verifyP384(key: Bytes, digest: Bytes, der: Bytes) -> Result[Bool, String
 
 /// Verifies `signature` over `signed` under `key`, for certificates and CRLs
 /// alike.
-pure fn verifySigned(algorithm: SignatureAlgorithm, key: PublicKey, signed: Bytes, signature: Bytes) -> Result[Void, ValidationError] {
+pure fn verifySigned(algorithm: SignatureAlgorithm, key: PublicKey, signed: Bytes, signature: Bytes) -> Result[Void, error.TextError] {
     match algorithm {
         Sha256WithRsa -> match key {
             PublicKey.Rsa(publicKey) -> rsaVerdict(rsa.verifyPkcs1v15Sha256Digest(publicKey, sha256.sum(signed), signature))
@@ -157,12 +158,12 @@ pure fn verifySigned(algorithm: SignatureAlgorithm, key: PublicKey, signed: Byte
 }
 
 /// Verifies the certificate signature with an explicitly supplied key.
-pub fn Certificate.verifySignature(self, key: PublicKey) -> Result[Void, ValidationError] {
+pub fn Certificate.verifySignature(self, key: PublicKey) -> Result[Void, error.TextError] {
     verifySigned(self.signatureAlgorithm, key, self.tbs, self.signature)
 }
 
 /// Verifies that `issuer` signed this certificate.
-pub fn Certificate.verifySignedBy(self, issuer: &Certificate) -> Result[Void, ValidationError] {
+pub fn Certificate.verifySignedBy(self, issuer: &Certificate) -> Result[Void, error.TextError] {
     self.verifySignature(issuer.publicKey)
 }
 
@@ -233,7 +234,7 @@ pure fn parseIpv4(text: String) -> Bytes? {
 /// comparison is ASCII case-insensitive and one leading `*.` label is
 /// accepted; an IPv4 host must match an iPAddress SAN octet for octet. When
 /// the SAN extension is absent the subject CN is the fallback.
-pub fn Certificate.verifyHostname(self, host: String) -> Result[Void, ValidationError] {
+pub fn Certificate.verifyHostname(self, host: String) -> Result[Void, error.TextError] {
     let name = host.trim().toLower()
     if name.len() == 0 {
         fail validationFailure("hostname is empty")

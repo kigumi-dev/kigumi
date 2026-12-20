@@ -3100,16 +3100,6 @@
     "status": "ok"
   },
   {
-    "key": "compress/flate.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "compress/flate.Huff.decode",
     "signature": "fn(\u0026mut Bits) -\u003e u32?!",
     "has_body": true,
@@ -3630,16 +3620,6 @@
     "status": "ok"
   },
   {
-    "key": "compress/gzip.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "compress/gzip.crc32",
     "signature": "pure fn(Bytes) -\u003e u32",
     "has_body": true,
@@ -3722,16 +3702,6 @@
   {
     "key": "compress/gzip.u32Le",
     "signature": "fn(\u0026Bytes, usize) -\u003e u32?",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "compress/zlib.Error.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4801,7 +4771,7 @@
   },
   {
     "key": "crypto/asn1.Element.bitString",
-    "signature": "pure fn() -\u003e Result[BitString, Error]",
+    "signature": "pure fn() -\u003e Result[BitString, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4811,7 +4781,7 @@
   },
   {
     "key": "crypto/asn1.Element.boolean",
-    "signature": "pure fn() -\u003e Result[Bool, Error]",
+    "signature": "pure fn() -\u003e Result[Bool, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4821,7 +4791,7 @@
   },
   {
     "key": "crypto/asn1.Element.children",
-    "signature": "pure fn() -\u003e Result[Array[Element], Error]",
+    "signature": "pure fn() -\u003e Result[Array[Element], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4831,7 +4801,7 @@
   },
   {
     "key": "crypto/asn1.Element.generalizedTime",
-    "signature": "pure fn() -\u003e Result[Time, Error]",
+    "signature": "pure fn() -\u003e Result[Time, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4841,7 +4811,7 @@
   },
   {
     "key": "crypto/asn1.Element.ia5String",
-    "signature": "pure fn() -\u003e Result[String, Error]",
+    "signature": "pure fn() -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4851,7 +4821,7 @@
   },
   {
     "key": "crypto/asn1.Element.nullValue",
-    "signature": "pure fn() -\u003e Result[Void, Error]",
+    "signature": "pure fn() -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4861,7 +4831,7 @@
   },
   {
     "key": "crypto/asn1.Element.octets",
-    "signature": "pure fn() -\u003e Result[Bytes, Error]",
+    "signature": "pure fn() -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4871,7 +4841,7 @@
   },
   {
     "key": "crypto/asn1.Element.oid",
-    "signature": "pure fn() -\u003e Result[String, Error]",
+    "signature": "pure fn() -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4881,7 +4851,7 @@
   },
   {
     "key": "crypto/asn1.Element.printableString",
-    "signature": "pure fn() -\u003e Result[String, Error]",
+    "signature": "pure fn() -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4901,7 +4871,7 @@
   },
   {
     "key": "crypto/asn1.Element.uint",
-    "signature": "pure fn() -\u003e Result[u64, Error]",
+    "signature": "pure fn() -\u003e Result[u64, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4911,7 +4881,7 @@
   },
   {
     "key": "crypto/asn1.Element.uintBytes",
-    "signature": "pure fn() -\u003e Result[Bytes, Error]",
+    "signature": "pure fn() -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4921,7 +4891,7 @@
   },
   {
     "key": "crypto/asn1.Element.utcTime",
-    "signature": "pure fn() -\u003e Result[Time, Error]",
+    "signature": "pure fn() -\u003e Result[Time, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4931,17 +4901,7 @@
   },
   {
     "key": "crypto/asn1.Element.utf8String",
-    "signature": "pure fn() -\u003e Result[String, Error]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/asn1.Error.message",
-    "signature": "fn() -\u003e String",
+    "signature": "pure fn() -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4951,7 +4911,7 @@
   },
   {
     "key": "crypto/asn1.Time.of",
-    "signature": "pure fn(Int, Int, Int, Int, Int, Int) -\u003e Result[Time, Error]",
+    "signature": "pure fn(Int, Int, Int, Int, Int, Int) -\u003e Result[Time, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4971,7 +4931,7 @@
   },
   {
     "key": "crypto/asn1.asn1Error",
-    "signature": "pure fn(String) -\u003e Error",
+    "signature": "pure fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -4981,7 +4941,7 @@
   },
   {
     "key": "crypto/asn1.checkedTime",
-    "signature": "pure fn(Int, Int, Int, Int, Int, Int) -\u003e Result[Time, Error]",
+    "signature": "pure fn(Int, Int, Int, Int, Int, Int) -\u003e Result[Time, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5011,7 +4971,7 @@
   },
   {
     "key": "crypto/asn1.digits",
-    "signature": "pure fn(Bytes, usize, usize) -\u003e Result[Int, Error]",
+    "signature": "pure fn(Bytes, usize, usize) -\u003e Result[Int, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5031,7 +4991,7 @@
   },
   {
     "key": "crypto/asn1.headerLabel",
-    "signature": "pure fn(String, Bool) -\u003e Result[String, Error]",
+    "signature": "pure fn(String, Bool) -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5061,7 +5021,7 @@
   },
   {
     "key": "crypto/asn1.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[Element, Error]",
+    "signature": "pure fn(Bytes) -\u003e Result[Element, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5071,7 +5031,7 @@
   },
   {
     "key": "crypto/asn1.parseAll",
-    "signature": "pure fn(Bytes) -\u003e Result[Array[Element], Error]",
+    "signature": "pure fn(Bytes) -\u003e Result[Array[Element], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5081,7 +5041,7 @@
   },
   {
     "key": "crypto/asn1.parseAllAt",
-    "signature": "pure fn(Bytes, usize) -\u003e Result[Array[Element], Error]",
+    "signature": "pure fn(Bytes, usize) -\u003e Result[Array[Element], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5091,7 +5051,7 @@
   },
   {
     "key": "crypto/asn1.parseAt",
-    "signature": "pure fn(Bytes, usize) -\u003e Result[Element, Error]",
+    "signature": "pure fn(Bytes, usize) -\u003e Result[Element, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5101,7 +5061,7 @@
   },
   {
     "key": "crypto/asn1.parseElementAt",
-    "signature": "pure fn(\u0026Bytes, usize, usize) -\u003e Result[Element, Error]",
+    "signature": "pure fn(\u0026Bytes, usize, usize) -\u003e Result[Element, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5111,7 +5071,7 @@
   },
   {
     "key": "crypto/asn1.parseHeader",
-    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[Header, Error]",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[Header, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5121,7 +5081,7 @@
   },
   {
     "key": "crypto/asn1.parseHighTag",
-    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[CursorValue, Error]",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[CursorValue, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5131,7 +5091,7 @@
   },
   {
     "key": "crypto/asn1.parseLength",
-    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[CursorValue, Error]",
+    "signature": "pure fn(\u0026Bytes, usize) -\u003e Result[CursorValue, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5141,7 +5101,7 @@
   },
   {
     "key": "crypto/asn1.parsePem",
-    "signature": "pure fn(String) -\u003e Result[Array[PemBlock], Error]",
+    "signature": "pure fn(String) -\u003e Result[Array[PemBlock], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5151,7 +5111,7 @@
   },
   {
     "key": "crypto/asn1.requirePrimitive",
-    "signature": "pure fn(Element, usize) -\u003e Result[Void, Error]",
+    "signature": "pure fn(Element, usize) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5161,7 +5121,7 @@
   },
   {
     "key": "crypto/asn1.sliceOrFail",
-    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, Error]",
+    "signature": "pure fn(Bytes, usize, usize, String) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -5171,7 +5131,7 @@
   },
   {
     "key": "crypto/asn1.stringOrFail",
-    "signature": "pure fn(Bytes, String) -\u003e Result[String, Error]",
+    "signature": "pure fn(Bytes, String) -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8070,18 +8030,8 @@
     "status": "ok"
   },
   {
-    "key": "crypto/hkdf.HkdfError.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/hkdf.derive",
-    "signature": "pure fn(\u0026SecretBuffer, \u0026SecretBuffer, Bytes, usize) -\u003e Result[SecretBuffer, HkdfError]",
+    "signature": "pure fn(\u0026SecretBuffer, \u0026SecretBuffer, Bytes, usize) -\u003e Result[SecretBuffer, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -8091,7 +8041,7 @@
   },
   {
     "key": "crypto/hkdf.expand",
-    "signature": "pure fn(\u0026SecretBuffer, Bytes, usize) -\u003e Result[SecretBuffer, HkdfError]",
+    "signature": "pure fn(\u0026SecretBuffer, Bytes, usize) -\u003e Result[SecretBuffer, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12620,16 +12570,6 @@
     "status": "ok"
   },
   {
-    "key": "crypto/subtle.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "crypto/subtle.constantTimeEq",
     "signature": "pure noalloc fn(Bytes, Bytes) -\u003e Bool",
     "has_body": false,
@@ -12941,7 +12881,7 @@
   },
   {
     "key": "crypto/x509.Certificate.checkValidity",
-    "signature": "fn(Int) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(Int) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12961,7 +12901,7 @@
   },
   {
     "key": "crypto/x509.Certificate.extensionValue",
-    "signature": "pure fn(String) -\u003e Result[Bytes?, ParseError]",
+    "signature": "pure fn(String) -\u003e Result[Bytes?, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -12971,7 +12911,7 @@
   },
   {
     "key": "crypto/x509.Certificate.extensions",
-    "signature": "pure fn() -\u003e Result[Array[Extension], ParseError]",
+    "signature": "pure fn() -\u003e Result[Array[Extension], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13001,7 +12941,7 @@
   },
   {
     "key": "crypto/x509.Certificate.verifyHostname",
-    "signature": "fn(String) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(String) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13011,7 +12951,7 @@
   },
   {
     "key": "crypto/x509.Certificate.verifySignature",
-    "signature": "fn(PublicKey) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(PublicKey) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13021,7 +12961,7 @@
   },
   {
     "key": "crypto/x509.Certificate.verifySignedBy",
-    "signature": "fn(\u0026Certificate) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(\u0026Certificate) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13042,16 +12982,6 @@
   {
     "key": "crypto/x509.HashAlgorithm.sum",
     "signature": "pure fn(Bytes) -\u003e Bytes",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/x509.ParseError.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13101,17 +13031,7 @@
   },
   {
     "key": "crypto/x509.RevocationList.verifySignedBy",
-    "signature": "fn(\u0026Certificate) -\u003e Result[Void, ValidationError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "crypto/x509.ValidationError.message",
-    "signature": "fn() -\u003e String",
+    "signature": "fn(\u0026Certificate) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13151,7 +13071,7 @@
   },
   {
     "key": "crypto/x509.authorityKeyIdValue",
-    "signature": "pure fn(Bytes) -\u003e Result[Bytes, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13161,7 +13081,7 @@
   },
   {
     "key": "crypto/x509.basicConstraintsValue",
-    "signature": "pure fn(Bytes) -\u003e Result[BasicConstraints, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[BasicConstraints, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13181,7 +13101,7 @@
   },
   {
     "key": "crypto/x509.bitStringOf",
-    "signature": "pure fn(Element) -\u003e Result[BitString, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[BitString, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13191,7 +13111,7 @@
   },
   {
     "key": "crypto/x509.booleanOf",
-    "signature": "pure fn(Element) -\u003e Result[Bool, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Bool, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13221,7 +13141,7 @@
   },
   {
     "key": "crypto/x509.checkAnchor",
-    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate, \u0026Certificate, usize, Int, ChainPurpose) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13231,7 +13151,7 @@
   },
   {
     "key": "crypto/x509.checkSupportedExtensions",
-    "signature": "pure fn(\u0026Certificate) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13241,7 +13161,7 @@
   },
   {
     "key": "crypto/x509.crlEnvelope",
-    "signature": "pure fn(Bytes) -\u003e Result[CrlEnvelope, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[CrlEnvelope, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13251,7 +13171,7 @@
   },
   {
     "key": "crypto/x509.crlVersion",
-    "signature": "pure fn(Element) -\u003e Result[Int, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Int, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13271,7 +13191,7 @@
   },
   {
     "key": "crypto/x509.directoryString",
-    "signature": "pure fn(Element) -\u003e Result[String, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13291,7 +13211,7 @@
   },
   {
     "key": "crypto/x509.explicitTag",
-    "signature": "pure fn(Element, usize) -\u003e Result[Element, ParseError]",
+    "signature": "pure fn(Element, usize) -\u003e Result[Element, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13301,7 +13221,7 @@
   },
   {
     "key": "crypto/x509.extKeyUsageValue",
-    "signature": "pure fn(Bytes) -\u003e Result[ExtKeyUsage, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[ExtKeyUsage, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13311,7 +13231,7 @@
   },
   {
     "key": "crypto/x509.extensionList",
-    "signature": "pure fn(Element) -\u003e Result[Array[Extension], ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Array[Extension], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13351,7 +13271,7 @@
   },
   {
     "key": "crypto/x509.ia5Content",
-    "signature": "pure fn(Element) -\u003e Result[String, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13361,7 +13281,7 @@
   },
   {
     "key": "crypto/x509.innerElement",
-    "signature": "pure fn(Bytes) -\u003e Result[Element, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[Element, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13371,7 +13291,7 @@
   },
   {
     "key": "crypto/x509.keyUsageValue",
-    "signature": "pure fn(Bytes) -\u003e Result[KeyUsage, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[KeyUsage, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13381,7 +13301,7 @@
   },
   {
     "key": "crypto/x509.listExtensions",
-    "signature": "pure fn(Element, \u0026mut Array[String]) -\u003e Result[ListExtensions, ParseError]",
+    "signature": "pure fn(Element, \u0026mut Array[String]) -\u003e Result[ListExtensions, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13391,7 +13311,7 @@
   },
   {
     "key": "crypto/x509.malformedCrl",
-    "signature": "pure fn(String) -\u003e ValidationError",
+    "signature": "pure fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13441,7 +13361,7 @@
   },
   {
     "key": "crypto/x509.nullOrAbsent",
-    "signature": "pure fn(Element?) -\u003e Result[Void, ParseError]",
+    "signature": "pure fn(Element?) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13451,7 +13371,7 @@
   },
   {
     "key": "crypto/x509.octetsOf",
-    "signature": "pure fn(Element) -\u003e Result[Bytes, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13461,7 +13381,7 @@
   },
   {
     "key": "crypto/x509.oidOf",
-    "signature": "pure fn(Element) -\u003e Result[String, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[String, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13471,7 +13391,7 @@
   },
   {
     "key": "crypto/x509.parse",
-    "signature": "pure fn(Bytes) -\u003e Result[Certificate, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[Certificate, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13481,7 +13401,7 @@
   },
   {
     "key": "crypto/x509.parseAlgorithmIdentifier",
-    "signature": "pure fn(Element) -\u003e Result[AlgorithmIdentifier, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[AlgorithmIdentifier, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13491,7 +13411,7 @@
   },
   {
     "key": "crypto/x509.parseCrl",
-    "signature": "pure fn(Bytes) -\u003e Result[RevocationList, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[RevocationList, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13501,7 +13421,7 @@
   },
   {
     "key": "crypto/x509.parseExtensions",
-    "signature": "pure fn(Element) -\u003e Result[Extensions, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Extensions, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13511,7 +13431,7 @@
   },
   {
     "key": "crypto/x509.parseFailure",
-    "signature": "pure fn(String) -\u003e ParseError",
+    "signature": "pure fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13531,7 +13451,7 @@
   },
   {
     "key": "crypto/x509.parseName",
-    "signature": "pure fn(Bytes, Element) -\u003e Result[Name, ParseError]",
+    "signature": "pure fn(Bytes, Element) -\u003e Result[Name, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13541,7 +13461,7 @@
   },
   {
     "key": "crypto/x509.parsePem",
-    "signature": "pure fn(String) -\u003e Result[Array[Certificate], ParseError]",
+    "signature": "pure fn(String) -\u003e Result[Array[Certificate], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13551,7 +13471,7 @@
   },
   {
     "key": "crypto/x509.parsePssHash",
-    "signature": "pure fn(Element) -\u003e Result[HashAlgorithm, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[HashAlgorithm, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13561,7 +13481,7 @@
   },
   {
     "key": "crypto/x509.parsePssParameters",
-    "signature": "pure fn(Element?) -\u003e Result[SignatureAlgorithm, ParseError]",
+    "signature": "pure fn(Element?) -\u003e Result[SignatureAlgorithm, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13571,7 +13491,7 @@
   },
   {
     "key": "crypto/x509.parseSignatureAlgorithm",
-    "signature": "pure fn(Element) -\u003e Result[SignatureAlgorithm, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[SignatureAlgorithm, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13581,7 +13501,7 @@
   },
   {
     "key": "crypto/x509.parseSubjectPublicKeyInfo",
-    "signature": "pure fn(Element) -\u003e Result[PublicKey, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[PublicKey, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13591,7 +13511,7 @@
   },
   {
     "key": "crypto/x509.parseTbs",
-    "signature": "pure fn(Bytes, Element, SignatureAlgorithm, Bytes) -\u003e Result[Certificate, ParseError]",
+    "signature": "pure fn(Bytes, Element, SignatureAlgorithm, Bytes) -\u003e Result[Certificate, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13601,7 +13521,7 @@
   },
   {
     "key": "crypto/x509.parseTbsCertList",
-    "signature": "pure fn(Bytes, Element, SignatureAlgorithm, Bytes) -\u003e Result[RevocationList, ParseError]",
+    "signature": "pure fn(Bytes, Element, SignatureAlgorithm, Bytes) -\u003e Result[RevocationList, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13611,7 +13531,7 @@
   },
   {
     "key": "crypto/x509.parseTime",
-    "signature": "pure fn(Element) -\u003e Result[Time, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Time, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13621,7 +13541,7 @@
   },
   {
     "key": "crypto/x509.parseValidity",
-    "signature": "pure fn(Element) -\u003e Result[Validity, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Validity, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13631,7 +13551,7 @@
   },
   {
     "key": "crypto/x509.rawElement",
-    "signature": "pure fn(Bytes, Element) -\u003e Result[Bytes, ParseError]",
+    "signature": "pure fn(Bytes, Element) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13641,7 +13561,7 @@
   },
   {
     "key": "crypto/x509.requireCertificateAuthority",
-    "signature": "pure fn(\u0026Certificate, usize) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate, usize) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13651,7 +13571,7 @@
   },
   {
     "key": "crypto/x509.requireNull",
-    "signature": "pure fn(Element) -\u003e Result[Void, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13661,7 +13581,7 @@
   },
   {
     "key": "crypto/x509.requirePermittedIssuer",
-    "signature": "pure fn(\u0026Certificate, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(\u0026Certificate, ChainPurpose) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13671,7 +13591,7 @@
   },
   {
     "key": "crypto/x509.revokedEntry",
-    "signature": "pure fn(Element, \u0026mut Array[String], \u0026mut Bool) -\u003e Result[RevokedCertificate, ParseError]",
+    "signature": "pure fn(Element, \u0026mut Array[String], \u0026mut Bool) -\u003e Result[RevokedCertificate, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13681,7 +13601,7 @@
   },
   {
     "key": "crypto/x509.rsaVerdict",
-    "signature": "pure fn(Result[Bool, Error]) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(Result[Bool, Error]) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13711,7 +13631,7 @@
   },
   {
     "key": "crypto/x509.sequence",
-    "signature": "pure fn(Element) -\u003e Result[Array[Element], ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Array[Element], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13721,7 +13641,7 @@
   },
   {
     "key": "crypto/x509.setOf",
-    "signature": "pure fn(Element) -\u003e Result[Array[Element], ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Array[Element], TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13731,7 +13651,7 @@
   },
   {
     "key": "crypto/x509.subjectAltNameValue",
-    "signature": "pure fn(Bytes, \u0026mut Array[String], \u0026mut Array[Bytes]) -\u003e Result[Void, ParseError]",
+    "signature": "pure fn(Bytes, \u0026mut Array[String], \u0026mut Array[Bytes]) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13741,7 +13661,7 @@
   },
   {
     "key": "crypto/x509.subjectKeyIdValue",
-    "signature": "pure fn(Bytes) -\u003e Result[Bytes, ParseError]",
+    "signature": "pure fn(Bytes) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13761,7 +13681,7 @@
   },
   {
     "key": "crypto/x509.uintBytesOf",
-    "signature": "pure fn(Element) -\u003e Result[Bytes, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13771,7 +13691,7 @@
   },
   {
     "key": "crypto/x509.uintOf",
-    "signature": "pure fn(Element) -\u003e Result[u64, ParseError]",
+    "signature": "pure fn(Element) -\u003e Result[u64, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13791,7 +13711,7 @@
   },
   {
     "key": "crypto/x509.validationFailure",
-    "signature": "pure fn(String) -\u003e ValidationError",
+    "signature": "pure fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13801,7 +13721,7 @@
   },
   {
     "key": "crypto/x509.verdict",
-    "signature": "pure fn(Result[Bool, String]) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(Result[Bool, String]) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13811,7 +13731,7 @@
   },
   {
     "key": "crypto/x509.verifyChain",
-    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13821,7 +13741,7 @@
   },
   {
     "key": "crypto/x509.verifyChainFor",
-    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], String, Int, ChainPurpose) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13831,7 +13751,7 @@
   },
   {
     "key": "crypto/x509.verifyCrlBytes",
-    "signature": "fn(Bytes, Bytes, SignatureAlgorithm, \u0026Name, \u0026Certificate) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(Bytes, Bytes, SignatureAlgorithm, \u0026Name, \u0026Certificate) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13841,7 +13761,7 @@
   },
   {
     "key": "crypto/x509.verifyCrlSignature",
-    "signature": "fn(Bytes, \u0026Certificate) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(Bytes, \u0026Certificate) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13871,7 +13791,7 @@
   },
   {
     "key": "crypto/x509.verifyPath",
-    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], Int, ChainPurpose) -\u003e Result[Void, ValidationError]",
+    "signature": "fn(\u0026Array[Certificate], \u0026Array[Certificate], Int, ChainPurpose) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13881,7 +13801,7 @@
   },
   {
     "key": "crypto/x509.verifySigned",
-    "signature": "pure fn(SignatureAlgorithm, PublicKey, Bytes, Bytes) -\u003e Result[Void, ValidationError]",
+    "signature": "pure fn(SignatureAlgorithm, PublicKey, Bytes, Bytes) -\u003e Result[Void, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13891,17 +13811,7 @@
   },
   {
     "key": "crypto/x509.versionValue",
-    "signature": "pure fn(Element) -\u003e Result[Int, ParseError]",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "encoding/base64.DecodeError.message",
-    "signature": "fn() -\u003e String",
+    "signature": "pure fn(Element) -\u003e Result[Int, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13911,7 +13821,7 @@
   },
   {
     "key": "encoding/base64.decode",
-    "signature": "pure fn(String) -\u003e Result[Bytes, DecodeError]",
+    "signature": "pure fn(String) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13921,7 +13831,7 @@
   },
   {
     "key": "encoding/base64.decodeUrl",
-    "signature": "pure fn(String) -\u003e Result[Bytes, DecodeError]",
+    "signature": "pure fn(String) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13951,7 +13861,7 @@
   },
   {
     "key": "encoding/base64.parse",
-    "signature": "pure fn(String, String) -\u003e Result[Bytes, DecodeError]",
+    "signature": "pure fn(String, String) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13971,7 +13881,7 @@
   },
   {
     "key": "encoding/base64.value",
-    "signature": "pure fn(u8, String) -\u003e Result[usize, DecodeError]",
+    "signature": "pure fn(u8, String) -\u003e Result[usize, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14140,18 +14050,8 @@
     "status": "ok"
   },
   {
-    "key": "encoding/hex.DecodeError.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "encoding/hex.decode",
-    "signature": "pure fn(String) -\u003e Result[Bytes, DecodeError]",
+    "signature": "pure fn(String) -\u003e Result[Bytes, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -14171,7 +14071,7 @@
   },
   {
     "key": "encoding/hex.nibble",
-    "signature": "pure fn(u8) -\u003e Result[usize, DecodeError]",
+    "signature": "pure fn(u8) -\u003e Result[usize, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -15884,16 +15784,6 @@
     "status": "ok"
   },
   {
-    "key": "io.IoError.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "io.checkReadLaw",
     "signature": "fn(usize, usize, usize, usize) -\u003e Void!",
     "has_body": true,
@@ -15995,7 +15885,7 @@
   },
   {
     "key": "io.tooLong",
-    "signature": "fn(usize) -\u003e IoError",
+    "signature": "fn(usize) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16316,16 +16206,6 @@
   {
     "key": "json.Cursor.value",
     "signature": "fn() -\u003e Value!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "json.Error.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16985,7 +16865,7 @@
   },
   {
     "key": "json.invalid",
-    "signature": "fn() -\u003e Error",
+    "signature": "fn() -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19824,16 +19704,6 @@
     "status": "ok"
   },
   {
-    "key": "net.Failure.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "net.Listener.accept",
     "signature": "fn() -\u003e Conn!",
     "has_body": true,
@@ -19925,7 +19795,7 @@
   },
   {
     "key": "net.fails",
-    "signature": "fn(String) -\u003e Failure",
+    "signature": "fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -19945,7 +19815,7 @@
   },
   {
     "key": "net.gaiFails",
-    "signature": "fn(i32) -\u003e Failure",
+    "signature": "fn(i32) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -20145,16 +20015,6 @@
   },
   {
     "key": "net/http.ClientError.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "net/http.ConnectFailure.message",
     "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
@@ -20845,7 +20705,7 @@
   },
   {
     "key": "net/http.connectOnPool",
-    "signature": "fn(Net, String, Int) -\u003e Result[Conn, ConnectFailure]",
+    "signature": "fn(Net, String, Int) -\u003e Result[Conn, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -22275,7 +22135,7 @@
   },
   {
     "key": "net/tls.expandLabelRaw",
-    "signature": "pure fn(\u0026SecretBuffer, String, Bytes, usize) -\u003e Result[SecretBuffer, HkdfError]",
+    "signature": "pure fn(\u0026SecretBuffer, String, Bytes, usize) -\u003e Result[SecretBuffer, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -23787,16 +23647,6 @@
   {
     "key": "path.stem",
     "signature": "pure fn(String) -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "platform.ProcessError.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -29395,16 +29245,6 @@
     "status": "ok"
   },
   {
-    "key": "proc.Error.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "proc.Process.drop",
     "signature": "fn() -\u003e Void",
     "has_body": true,
@@ -32317,16 +32157,6 @@
   {
     "key": "shell.Captured.check",
     "signature": "pure fn() -\u003e Void!",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
-    "key": "shell.Failure.message",
-    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -36776,7 +36606,7 @@
   },
   {
     "key": "tee/sgx.classifyParseError",
-    "signature": "pure fn(ParseError) -\u003e Error",
+    "signature": "pure fn(TextError) -\u003e Error",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -38085,16 +37915,6 @@
     "status": "ok"
   },
   {
-    "key": "test.Failure.message",
-    "signature": "fn() -\u003e String",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "test.assert",
     "signature": "pure fn(Bool, String) -\u003e Void",
     "has_body": true,
@@ -38126,7 +37946,7 @@
   },
   {
     "key": "test.failure",
-    "signature": "pure fn(String) -\u003e Failure",
+    "signature": "pure fn(String) -\u003e TextError",
     "has_body": true,
     "kind": "",
     "vm": "gap",

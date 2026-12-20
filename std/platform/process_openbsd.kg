@@ -1,13 +1,5 @@
+import error from std/error
 import ffi from std/ffi
-
-/// Why a process wait, spawn or signal failed at the OS layer.
-pub type ProcessError = {
-    pub text String
-}
-
-pub fn ProcessError.message(self) -> String {
-    self.text
-}
 
 extern(C) {
     fn fork() -> i32
@@ -32,14 +24,14 @@ fn hasNul(s: String) -> Bool {
 /// stdin, stdout and stderr. PATH lookup follows execvp.
 pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
     if hasNul(program) {
-        fail ProcessError { text: "process program contains a NUL byte" }
+        fail error.text("process program contains a NUL byte")
     }
     let mut argv = Array.empty[ffi.CString]()
     argv.push(ffi.CString.new(&program)?)
     for i in 0..args.len() {
         let arg = args.get(i) || ""
         if hasNul(arg) {
-            fail ProcessError { text: "process argument contains a NUL byte" }
+            fail error.text("process argument contains a NUL byte")
         }
         argv.push(ffi.CString.new(&arg)?)
     }
@@ -50,7 +42,7 @@ pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
         malloc((n + 1) * ptrSize)
     }
     if ffi.isNull(ffi.toConst(table)) {
-        fail ProcessError { text: "process spawn: out of memory" }
+        fail error.text("process spawn: out of memory")
     }
     let mut i: usize = 0
     for i < n {
@@ -80,7 +72,7 @@ pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
         free(table)
     }
     if pid < 0 {
-        fail ProcessError { text: "process spawn failed: ${ffi.errorText(ffi.errno())}" }
+        fail error.text("process spawn failed: ${ffi.errorText(ffi.errno())}")
     }
     pid
 }
@@ -100,7 +92,7 @@ pub fn waitProcess(pid: i32) -> Int! {
         malloc(4)
     }
     if ffi.isNull(ffi.toConst(status)) {
-        fail ProcessError { text: "process wait: out of memory" }
+        fail error.text("process wait: out of memory")
     }
     let mut got: i32 = -1
     for true {
@@ -116,7 +108,7 @@ pub fn waitProcess(pid: i32) -> Int! {
         unsafe {
             free(status)
         }
-        fail ProcessError { text: "process wait failed: ${why}" }
+        fail error.text("process wait failed: ${why}")
     }
     let raw = unsafe {
         ffi.readI32(ffi.cast[*const i32](ffi.toConst(status)))
@@ -136,7 +128,7 @@ pub fn tryWaitProcess(pid: i32) -> Int?! {
         malloc(4)
     }
     if ffi.isNull(ffi.toConst(status)) {
-        fail ProcessError { text: "process wait: out of memory" }
+        fail error.text("process wait: out of memory")
     }
     let mut got: i32 = -1
     for true {
@@ -159,7 +151,7 @@ pub fn tryWaitProcess(pid: i32) -> Int?! {
         unsafe {
             free(status)
         }
-        fail ProcessError { text: "process wait failed: ${why}" }
+        fail error.text("process wait failed: ${why}")
     }
     let raw = unsafe {
         ffi.readI32(ffi.cast[*const i32](ffi.toConst(status)))
@@ -181,6 +173,6 @@ pub fn signalProcess(pid: i32, sig: i32) -> Void! {
         if ffi.errno() == 3 {
             return
         }
-        fail ProcessError { text: "process signal failed: ${ffi.errorText(ffi.errno())}" }
+        fail error.text("process signal failed: ${ffi.errorText(ffi.errno())}")
     }
 }

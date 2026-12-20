@@ -1,3 +1,5 @@
+import error from std/error
+
 // DER (X.690) element reader: definite lengths only, minimal length and
 // identifier encodings, and content bounds checked against the input.
 /// Class of an ASN.1 tag, from the two high bits of the identifier octet.
@@ -7,17 +9,8 @@ pub type TagClass =
     | Context
     | Private
 
-/// Why DER or PEM decoding was refused.
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
-
-pure fn asn1Error(text: String) -> Error {
-    Error { text: "asn1: ${text}" }
+pure fn asn1Error(text: String) -> error.TextError {
+    error.text("asn1: ${text}")
 }
 
 /// One DER element. `content` is the slice after the identifier and length
@@ -51,30 +44,30 @@ type CursorValue = {
 }
 
 /// Reads one element from the start of `input`; trailing bytes are ignored.
-pub pure fn parse(input: Bytes) -> Result[Element, Error] {
+pub pure fn parse(input: Bytes) -> Result[Element, error.TextError] {
     parseElementAt(&input, 0, 0)
 }
 
 /// Reads one element at byte offset `at`; the returned offset is absolute and
 /// no prefix is copied.
-pub pure fn parseAt(input: Bytes, at: usize) -> Result[Element, Error] {
+pub pure fn parseAt(input: Bytes, at: usize) -> Result[Element, error.TextError] {
     parseElementAt(&input, at, 0)
 }
 
 /// Reads elements until the end of `input`; an empty input has no elements.
-pub pure fn parseAll(input: Bytes) -> Result[Array[Element], Error] {
+pub pure fn parseAll(input: Bytes) -> Result[Array[Element], error.TextError] {
     parseAllAt(input, 0)
 }
 
 /// Reads the elements inside a constructed element's content.
-pub pure fn Element.children(self) -> Result[Array[Element], Error] {
+pub pure fn Element.children(self) -> Result[Array[Element], error.TextError] {
     if !self.constructed {
         fail asn1Error("a primitive element has no children")
     }
     parseAllAt(self.content, self.offset + self.headerLen)
 }
 
-pure fn parseAllAt(input: Bytes, base: usize) -> Result[Array[Element], Error] {
+pure fn parseAllAt(input: Bytes, base: usize) -> Result[Array[Element], error.TextError] {
     let mut out = Array.empty[Element]()
     let mut at: usize = 0
     for at < input.len() {
@@ -87,7 +80,7 @@ pure fn parseAllAt(input: Bytes, base: usize) -> Result[Array[Element], Error] {
 
 // Helpers take `&Bytes`: a by-value Bytes argument costs a copy per call, which made
 // walking a long SEQUENCE quadratic.
-pure fn parseElementAt(input: &Bytes, at: usize, base: usize) -> Result[Element, Error] {
+pure fn parseElementAt(input: &Bytes, at: usize, base: usize) -> Result[Element, error.TextError] {
     let header = parseHeader(input, at)?
     if header.tagClass is Universal && header.tag == 0 {
         fail asn1Error("end-of-contents is not allowed in DER")
@@ -110,7 +103,7 @@ pure fn parseElementAt(input: &Bytes, at: usize, base: usize) -> Result[Element,
     })
 }
 
-pure fn parseHeader(input: &Bytes, at: usize) -> Result[Header, Error] {
+pure fn parseHeader(input: &Bytes, at: usize) -> Result[Header, error.TextError] {
     if at >= input.len() {
         fail asn1Error("truncated element identifier")
     }
@@ -139,7 +132,7 @@ pure fn parseHeader(input: &Bytes, at: usize) -> Result[Header, Error] {
     })
 }
 
-pure fn parseHighTag(input: &Bytes, start: usize) -> Result[CursorValue, Error] {
+pure fn parseHighTag(input: &Bytes, start: usize) -> Result[CursorValue, error.TextError] {
     let mut value: usize = 0
     let mut cursor = start
     let mut first = true
@@ -172,7 +165,7 @@ pure fn parseHighTag(input: &Bytes, start: usize) -> Result[CursorValue, Error] 
     })
 }
 
-pure fn parseLength(input: &Bytes, at: usize) -> Result[CursorValue, Error] {
+pure fn parseLength(input: &Bytes, at: usize) -> Result[CursorValue, error.TextError] {
     if at >= input.len() {
         fail asn1Error("truncated length")
     }

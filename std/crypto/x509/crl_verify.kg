@@ -1,3 +1,5 @@
+import error from std/error
+
 // CRL accessors, signature verification and serial lookup.
 /// The DER bytes of the TBSCertList, i.e. the signed data.
 pub pure fn RevocationList.tbsCertList(self) -> Bytes {
@@ -28,11 +30,11 @@ pub pure fn RevocationList.revokes(self, cert: &Certificate) -> Bool {
     false
 }
 
-pure fn malformedCrl(text: String) -> ValidationError {
+pure fn malformedCrl(text: String) -> error.TextError {
     validationFailure("CRL: ${text}")
 }
 
-fn verifyCrlBytes(tbs: Bytes, signature: Bytes, algorithm: SignatureAlgorithm, issuerName: &Name, issuer: &Certificate) -> Result[Void, ValidationError] {
+fn verifyCrlBytes(tbs: Bytes, signature: Bytes, algorithm: SignatureAlgorithm, issuerName: &Name, issuer: &Certificate) -> Result[Void, error.TextError] {
     if !issuerName.raw.equals(&issuer.subject.raw) {
         fail validationFailure("CRL issuer does not match the certificate subject")
     }
@@ -44,13 +46,13 @@ fn verifyCrlBytes(tbs: Bytes, signature: Bytes, algorithm: SignatureAlgorithm, i
 
 /// Verifies that `issuer` signed the list: the issuer name must equal the
 /// certificate subject and a present keyUsage must allow cRLSign.
-pub fn RevocationList.verifySignedBy(self, issuer: &Certificate) -> Result[Void, ValidationError] {
+pub fn RevocationList.verifySignedBy(self, issuer: &Certificate) -> Result[Void, error.TextError] {
     verifyCrlBytes(self.tbs, self.signature, self.signatureAlgorithm, &self.issuer, issuer)
 }
 
 /// `RevocationList.verifySignedBy` over the DER list before its entries are
 /// decoded, so an unsigned list costs no more than reading its header fields.
-pub fn verifyCrlSignature(der: Bytes, issuer: &Certificate) -> Result[Void, ValidationError] {
+pub fn verifyCrlSignature(der: Bytes, issuer: &Certificate) -> Result[Void, error.TextError] {
     let envelope = match crlEnvelope(der) {
         Ok(value) -> value
         Err(err) -> fail malformedCrl(err.message())

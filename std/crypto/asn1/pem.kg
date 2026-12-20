@@ -1,4 +1,5 @@
 import base64 from std/encoding/base64
+import error from std/error
 import text from std/text
 
 /// One decoded PEM block. `label` is the text between `BEGIN ` and `-----`,
@@ -11,7 +12,7 @@ pub type PemBlock = {
 /// Decodes every PEM block in `input`. Text outside blocks is ignored, lines
 /// are trimmed, empty lines are skipped, and each END label must match its
 /// BEGIN label.
-pub pure fn parsePem(input: String) -> Result[Array[PemBlock], Error] {
+pub pure fn parsePem(input: String) -> Result[Array[PemBlock], error.TextError] {
     let mut out = Array.empty[PemBlock]()
     let mut inBlock = false
     let mut label = ""
@@ -70,7 +71,7 @@ pub pure fn parsePem(input: String) -> Result[Array[PemBlock], Error] {
     Ok(out)
 }
 
-pure fn headerLabel(line: String, begin: Bool) -> Result[String, Error] {
+pure fn headerLabel(line: String, begin: Bool) -> Result[String, error.TextError] {
     let prefix = if begin {
         "-----BEGIN "
     } else {

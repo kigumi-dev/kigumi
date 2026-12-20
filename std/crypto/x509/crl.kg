@@ -1,6 +1,7 @@
+import asn1 from std/crypto/asn1
 // RFC 5280 CRLs. Delta, indirect and partitioned lists carry critical
 // extensions this package does not interpret, so they surface in `unsupportedCritical`.
-import asn1 from std/crypto/asn1
+import error from std/error
 
 /// One revoked certificate.
 pub type RevokedCertificate = {
@@ -29,14 +30,14 @@ type ListExtensions = {
     authorityKeyId Bytes?
 }
 
-pure fn crlVersion(e: asn1.Element) -> Result[Int, ParseError] {
+pure fn crlVersion(e: asn1.Element) -> Result[Int, error.TextError] {
     if uintOf(e)? != 1 {
         fail parseFailure("an explicit CRL version must be v2")
     }
     Ok(2)
 }
 
-pure fn revokedEntry(e: asn1.Element, unsupported: &mut Array[String], hasExtensions: &mut Bool) -> Result[RevokedCertificate, ParseError] {
+pure fn revokedEntry(e: asn1.Element, unsupported: &mut Array[String], hasExtensions: &mut Bool) -> Result[RevokedCertificate, error.TextError] {
     let fields = sequence(e)?
     if fields.len() < 2 || fields.len() > 3 {
         fail parseFailure("revoked certificate entry must have two or three fields")
@@ -55,7 +56,7 @@ pure fn revokedEntry(e: asn1.Element, unsupported: &mut Array[String], hasExtens
     })
 }
 
-pure fn listExtensions(e: asn1.Element, unsupported: &mut Array[String]) -> Result[ListExtensions, ParseError] {
+pure fn listExtensions(e: asn1.Element, unsupported: &mut Array[String]) -> Result[ListExtensions, error.TextError] {
     if !(e.tagClass is asn1.TagClass.Context) || !e.constructed || e.tag != 0 {
         fail parseFailure("crlExtensions must be [0] EXPLICIT")
     }
@@ -89,7 +90,7 @@ pure fn listExtensions(e: asn1.Element, unsupported: &mut Array[String]) -> Resu
     })
 }
 
-pure fn parseTbsCertList(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorithm, signature: Bytes) -> Result[RevocationList, ParseError] {
+pure fn parseTbsCertList(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorithm, signature: Bytes) -> Result[RevocationList, error.TextError] {
     let fields = sequence(tbs)?
     let mut at: usize = 0
     let mut version: Int = 1
@@ -158,7 +159,7 @@ type CrlEnvelope = {
 }
 
 /// The three CertificateList fields, without walking the TBSCertList.
-pure fn crlEnvelope(der: Bytes) -> Result[CrlEnvelope, ParseError] {
+pure fn crlEnvelope(der: Bytes) -> Result[CrlEnvelope, error.TextError] {
     let root = match asn1.parse(der) {
         Ok(value) -> value
         Err(err) -> fail parseFailure(err.message())
@@ -182,7 +183,7 @@ pure fn crlEnvelope(der: Bytes) -> Result[CrlEnvelope, ParseError] {
 }
 
 /// Parses one DER CertificateList; trailing bytes and BER are refused.
-pub pure fn parseCrl(der: Bytes) -> Result[RevocationList, ParseError] {
+pub pure fn parseCrl(der: Bytes) -> Result[RevocationList, error.TextError] {
     let envelope = crlEnvelope(der)?
     parseTbsCertList(der, envelope.tbs, envelope.algorithm, envelope.signature)
 }

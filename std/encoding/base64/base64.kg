@@ -1,3 +1,4 @@
+import error from std/error
 import text from std/text
 
 /// Base64 (RFC 4648). `encode` / `decode` use the standard alphabet with
@@ -7,16 +8,6 @@ import text from std/text
 const stdAlphabet: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 const urlAlphabet: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-
-/// Why a base64 string could not be decoded; `text` is the message.
-pub type DecodeError = {
-    pub text String
-}
-
-/// The failure text.
-pub fn DecodeError.message(self) -> String {
-    self.text
-}
 
 /// Standard alphabet, padded with '='.
 pub pure fn encode(data: Bytes) -> String {
@@ -29,12 +20,12 @@ pub pure fn encodeUrl(data: Bytes) -> String {
 }
 
 /// Bytes of a standard-alphabet string; padding is optional, but a wrong amount of it or nonzero trailing bits are errors.
-pub pure fn decode(text: String) -> Result[Bytes, DecodeError] {
+pub pure fn decode(text: String) -> Result[Bytes, error.TextError] {
     parse(text, stdAlphabet)
 }
 
 /// Bytes of a URL-safe string; padding is optional, but a wrong amount of it or nonzero trailing bits are errors.
-pub pure fn decodeUrl(text: String) -> Result[Bytes, DecodeError] {
+pub pure fn decodeUrl(text: String) -> Result[Bytes, error.TextError] {
     parse(text, urlAlphabet)
 }
 
@@ -72,7 +63,7 @@ pure fn render(data: Bytes, alphabet: String, pad: Bool) -> String {
     String.fromBytes(Bytes.fromArray(&out)) || ""
 }
 
-pure fn parse(text: String, alphabet: String) -> Result[Bytes, DecodeError] {
+pure fn parse(text: String, alphabet: String) -> Result[Bytes, error.TextError] {
     let src = text.toBytes()
     // Trailing '=' only says how many bytes the last group carries; the group
     // length below already encodes that, so drop the padding first.
@@ -83,10 +74,10 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, DecodeError] {
         pad = pad + 1
     }
     if end % 4 == 1 {
-        fail DecodeError { text: "base64: length ${end} leaves a single stray character" }
+        fail error.text("base64: length ${end} leaves a single stray character")
     }
     if pad > 0 && pad != (4 - end % 4) % 4 {
-        fail DecodeError { text: "base64: padding does not fill the last group" }
+        fail error.text("base64: padding does not fill the last group")
     }
     let mut out = Array.empty[u8]()
     let mut i: usize = 0
@@ -108,7 +99,7 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, DecodeError] {
             k = k + 1
         }
         if (take == 2 && (w & 65535) != 0) || (take == 3 && (w & 255) != 0) {
-            fail DecodeError { text: "base64: the last character carries nonzero trailing bits" }
+            fail error.text("base64: the last character carries nonzero trailing bits")
         }
         out.push((w >> 16).truncate[u8]())
         if take >= 3 {
@@ -122,7 +113,7 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, DecodeError] {
     Bytes.fromArray(&out)
 }
 
-pure fn value(c: u8, alphabet: String) -> Result[usize, DecodeError] {
+pure fn value(c: u8, alphabet: String) -> Result[usize, error.TextError] {
     let a = alphabet.bytes()
     let mut i: usize = 0
     for i < 64 {
@@ -131,5 +122,5 @@ pure fn value(c: u8, alphabet: String) -> Result[usize, DecodeError] {
         }
         i = i + 1
     }
-    fail DecodeError { text: "base64: `${text.fromChar(c.toChar())}` is not in the alphabet" }
+    fail error.text("base64: `${text.fromChar(c.toChar())}` is not in the alphabet")
 }

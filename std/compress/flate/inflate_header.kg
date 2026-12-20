@@ -1,3 +1,5 @@
+import error from std/error
+
 /// A run in the code-length sequence: symbol 16 repeats the previous length
 /// 3-6 times, 17 writes 3-10 zeros and 18 writes 11-138 zeros.
 type Run =
@@ -64,7 +66,7 @@ fn Inflater.readBlockHeader(mut self) -> Bool! {
     } else if btype == 2 {
         self.step = Step.DynamicHeader
     } else {
-        fail Error { text: "flate: reserved block type 3" }
+        fail error.text("flate: reserved block type 3")
     }
     Ok(true)
 }
@@ -76,7 +78,7 @@ fn Inflater.readStoredHeader(mut self) -> Bool! {
         None -> return Ok(false)
     }
     if ((v & 65535) ^ 65535) != ((v >> 16) & 65535) {
-        fail Error { text: "flate: stored block length does not match its complement" }
+        fail error.text("flate: stored block length does not match its complement")
     }
     self.step = Step.Stored((v & 65535).toUsize())
     Ok(true)
@@ -90,10 +92,10 @@ fn Inflater.readDynamicHeader(mut self) -> Bool! {
     let hlit = (v & 31).toUsize() + 257
     let hdist = ((v >> 5) & 31).toUsize() + 1
     if hlit > 286 {
-        fail Error { text: "flate: ${hlit} literal/length codes exceeds 286" }
+        fail error.text("flate: ${hlit} literal/length codes exceeds 286")
     }
     if hdist > 30 {
-        fail Error { text: "flate: ${hdist} distance codes exceeds 30" }
+        fail error.text("flate: ${hdist} distance codes exceeds 30")
     }
     self.header = Lengths {
         hlit: hlit
@@ -141,7 +143,7 @@ fn Inflater.readCodeLengths(mut self) -> Bool! {
     }
     let hlit = self.header.hlit
     if self.header.lens[256] == 0 {
-        fail Error { text: "flate: dynamic block has no end-of-block code" }
+        fail error.text("flate: dynamic block has no end-of-block code")
     }
     self.lit = buildHuff(&self.header.lens, 0, hlit)?
     self.dist = buildHuff(&self.header.lens, hlit, hlit + self.header.hdist)?
@@ -154,7 +156,7 @@ fn Inflater.readRepeat(mut self, run: Run) -> Bool! {
     let value = match run {
         Previous -> {
             if at == 0 {
-                fail Error { text: "flate: code length 16 has no previous length to repeat" }
+                fail error.text("flate: code length 16 has no previous length to repeat")
             }
             self.header.lens[at - 1]
         }
@@ -168,7 +170,7 @@ fn Inflater.readRepeat(mut self, run: Run) -> Bool! {
     }
     let count = least + v.toUsize()
     if at + count > self.header.lens.len() {
-        fail Error { text: "flate: code length repeat overflows the table" }
+        fail error.text("flate: code length repeat overflows the table")
     }
     let mut k: usize = 0
     for k < count {

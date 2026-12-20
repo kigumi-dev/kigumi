@@ -28,14 +28,14 @@ var rcCallSites = map[string]*regexp.Regexp{
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
 	"fixtures":         1399,
-	"rt_retain":        48231,
-	"rt_release":       157451,
-	"rt_release_outer": 125715,
-	"rt_drop":          123525,
-	"rt_cell_init":     14791,
-	"rt_cell_take":     5582,
-	"rt_setfield_swap": 1676,
-	"rt_setindex_swap": 2104,
+	"rt_retain":        48618,
+	"rt_release":       157271,
+	"rt_release_outer": 129229,
+	"rt_drop":          122639,
+	"rt_cell_init":     14951,
+	"rt_cell_take":     5608,
+	"rt_setfield_swap": 1741,
+	"rt_setindex_swap": 2135,
 }
 
 // The same call sites over the fixtures that existed before the retain / release elimination, re-measured when a

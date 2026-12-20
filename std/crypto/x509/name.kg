@@ -1,9 +1,10 @@
+import asn1 from std/crypto/asn1
 // Distinguished Name decoding. Path building compares the complete DER
 // encoding, not a canonicalized attribute set; the decoded CN/O/OU fields
 // are for display and hostname fallback.
-import asn1 from std/crypto/asn1
+import error from std/error
 
-pure fn directoryString(e: asn1.Element) -> Result[String, ParseError] {
+pure fn directoryString(e: asn1.Element) -> Result[String, error.TextError] {
     if !universal(e) || e.constructed {
         fail parseFailure("name attribute value is not a primitive string")
     }
@@ -27,7 +28,7 @@ pure fn directoryString(e: asn1.Element) -> Result[String, ParseError] {
 /// Parses a DER `Name` (SEQUENCE OF SET OF AttributeTypeAndValue) and keeps
 /// the first CN, O and OU it sees. Empty RDNs and duplicate attributes are
 /// legal DER but do not add information here.
-pub pure fn parseName(der: Bytes, e: asn1.Element) -> Result[Name, ParseError] {
+pub pure fn parseName(der: Bytes, e: asn1.Element) -> Result[Name, error.TextError] {
     let raw = rawElement(der, e)?
     let rdns = sequence(e)?
     let mut commonName: String? = None

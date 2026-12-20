@@ -1,3 +1,4 @@
+import error from std/error
 import map from std/map
 import text from std/text
 
@@ -27,8 +28,8 @@ pub fn parse(source: String) -> Value! {
     Ok(v)
 }
 
-fn invalid() -> Error {
-    Error { text: "invalid JSON" }
+fn invalid() -> error.TextError {
+    error.text("invalid JSON")
 }
 
 /// The input between two byte offsets as text.
@@ -212,7 +213,7 @@ fn Cursor.number(mut self) -> Value! {
         if text.parseFloat(literal) is Some(f) {
             return Ok(Value.Number(f))
         }
-        fail Error { text: "integer literal ${literal} is out of range for 128-bit integers (magnitude max 340282366920938463463374607431768211455)" }
+        fail error.text("integer literal ${literal} is out of range for 128-bit integers (magnitude max 340282366920938463463374607431768211455)")
     }
     if text.parseFloat(literal) is Some(f) {
         return Ok(Value.Number(f))

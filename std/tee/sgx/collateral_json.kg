@@ -1,5 +1,6 @@
 // JSON mirrors of the TCB Info (v2, v3) and QE Identity (v2) bodies; std cannot
 // use derived codecs, so each mirror decodes field for field.
+import error from std/error
 import json from std/json
 
 type ComponentJson = {
@@ -70,7 +71,7 @@ fn SgxTcbJson.fromJson(value: json.Value) -> SgxTcbJson! {
 
 fn componentSvns(list: &Array[ComponentJson], member: String) -> Bytes! {
     if list.len() != 16 {
-        fail json.Error { text: "${member} must have 16 entries, got ${list.len()}" }
+        fail error.text("${member} must have 16 entries, got ${list.len()}")
     }
     let mut svns = Array.empty[u8]()
     for component in list {

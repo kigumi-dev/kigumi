@@ -1,9 +1,10 @@
-// AlgorithmIdentifier, SubjectPublicKeyInfo and signature-algorithm
-// decoding for the supported Web PKI algorithms.
 import asn1 from std/crypto/asn1
 import p256 from std/crypto/p256
 import p384 from std/crypto/p384
 import rsa from std/crypto/rsa
+// AlgorithmIdentifier, SubjectPublicKeyInfo and signature-algorithm
+// decoding for the supported Web PKI algorithms.
+import error from std/error
 
 const oidMgf1 = "1.2.840.113549.1.1.8"
 
@@ -12,7 +13,7 @@ type AlgorithmIdentifier = {
     params asn1.Element?
 }
 
-pure fn parseAlgorithmIdentifier(e: asn1.Element) -> Result[AlgorithmIdentifier, ParseError] {
+pure fn parseAlgorithmIdentifier(e: asn1.Element) -> Result[AlgorithmIdentifier, error.TextError] {
     let fields = sequence(e)?
     if fields.len() < 1 || fields.len() > 2 {
         fail parseFailure("AlgorithmIdentifier must have one or two fields")
@@ -27,7 +28,7 @@ pure fn parseAlgorithmIdentifier(e: asn1.Element) -> Result[AlgorithmIdentifier,
     })
 }
 
-pure fn nullOrAbsent(e: asn1.Element?) -> Result[Void, ParseError] {
+pure fn nullOrAbsent(e: asn1.Element?) -> Result[Void, error.TextError] {
     match e {
         None -> Ok(())
         Some(value) -> requireNull(value)
@@ -42,7 +43,7 @@ pure fn hashOf(oid: String) -> HashAlgorithm? {
     }
 }
 
-pure fn parsePssHash(e: asn1.Element) -> Result[HashAlgorithm, ParseError] {
+pure fn parsePssHash(e: asn1.Element) -> Result[HashAlgorithm, error.TextError] {
     let algorithm = parseAlgorithmIdentifier(e)?
     let hash = match hashOf(algorithm.oid) {
         Some(value) -> value
@@ -52,7 +53,7 @@ pure fn parsePssHash(e: asn1.Element) -> Result[HashAlgorithm, ParseError] {
     Ok(hash)
 }
 
-pure fn explicitTag(e: asn1.Element, tag: usize) -> Result[asn1.Element, ParseError] {
+pure fn explicitTag(e: asn1.Element, tag: usize) -> Result[asn1.Element, error.TextError] {
     if !(e.tagClass is asn1.TagClass.Context) || !e.constructed || e.tag != tag {
         fail parseFailure("unexpected field in RSASSA-PSS parameters")
     }
@@ -66,7 +67,7 @@ pure fn explicitTag(e: asn1.Element, tag: usize) -> Result[asn1.Element, ParseEr
     Ok(children[0])
 }
 
-pure fn parsePssParameters(params: asn1.Element?) -> Result[SignatureAlgorithm, ParseError] {
+pure fn parsePssParameters(params: asn1.Element?) -> Result[SignatureAlgorithm, error.TextError] {
     let element = match params {
         Some(value) -> value
         None -> fail parseFailure("RSASSA-PSS requires parameters")
@@ -147,7 +148,7 @@ pure fn parsePssParameters(params: asn1.Element?) -> Result[SignatureAlgorithm, 
 
 /// Decodes a signature AlgorithmIdentifier into one of the supported
 /// algorithms, rejecting unknown OIDs and malformed parameters.
-pub pure fn parseSignatureAlgorithm(e: asn1.Element) -> Result[SignatureAlgorithm, ParseError] {
+pub pure fn parseSignatureAlgorithm(e: asn1.Element) -> Result[SignatureAlgorithm, error.TextError] {
     let algorithm = parseAlgorithmIdentifier(e)?
     match algorithm.oid {
         "1.2.840.113549.1.1.11" -> {
@@ -173,7 +174,7 @@ pub pure fn parseSignatureAlgorithm(e: asn1.Element) -> Result[SignatureAlgorith
 
 /// Decodes SubjectPublicKeyInfo for RSA (PKCS#1 RSAPublicKey inside the BIT
 /// STRING) and named-curve P-256 and P-384 (SEC1 uncompressed point).
-pub pure fn parseSubjectPublicKeyInfo(e: asn1.Element) -> Result[PublicKey, ParseError] {
+pub pure fn parseSubjectPublicKeyInfo(e: asn1.Element) -> Result[PublicKey, error.TextError] {
     let fields = sequence(e)?
     if fields.len() != 2 {
         fail parseFailure("SubjectPublicKeyInfo must have two fields")

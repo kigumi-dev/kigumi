@@ -1,3 +1,5 @@
+import error from std/error
+
 /// Renders a value as compact JSON text; fails on a non-finite float, which JSON cannot express, and on
 /// nesting deeper than maxDepth, so a program-built tree cannot overflow the stack.
 pub fn render(value: Value) -> String! {
@@ -67,7 +69,7 @@ fn Buffer.string(mut self, s: String) {
 
 fn Buffer.value(mut self, value: Value, depth: Int) -> Void! {
     if depth >= maxDepth {
-        fail Error { text: "cannot encode JSON nested deeper than ${maxDepth}" }
+        fail error.text("cannot encode JSON nested deeper than ${maxDepth}")
     }
     match value {
         Value.Null -> self.text("null")
@@ -82,7 +84,7 @@ fn Buffer.value(mut self, value: Value, depth: Int) -> Void! {
         }
         Value.Number(f) -> {
             if f != f || f > 1.7976931348623157e308 || f < -1.7976931348623157e308 {
-                fail Error { text: "cannot encode non-finite float ${f} as JSON" }
+                fail error.text("cannot encode non-finite float ${f} as JSON")
             }
             let s = "${f}"
             self.text(s)

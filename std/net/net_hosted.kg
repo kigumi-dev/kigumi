@@ -1,3 +1,4 @@
+import error from std/error
 import ffi from std/ffi
 import platform from std/platform
 
@@ -56,21 +57,13 @@ type Pollfd layout(C) = {
     pub revents i16
 }
 
-type Failure = {
-    text String
-}
-
-fn Failure.message(self) -> String {
-    self.text
-}
-
-fn fails(text: String) -> Failure {
-    Failure { text: text }
+fn fails(text: String) -> error.TextError {
+    error.text(text)
 }
 
 // getaddrinfo reports failure through its own EAI_* code space, not errno,
 // so its text comes from platform.gaiText rather than ffi.lastError().
-fn gaiFails(code: i32) -> Failure {
+fn gaiFails(code: i32) -> error.TextError {
     fails("cannot resolve host: ${platform.gaiText(code)}")
 }
 

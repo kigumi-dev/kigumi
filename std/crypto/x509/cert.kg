@@ -1,7 +1,8 @@
-// Certificate, TBSCertificate and PEM decoding.
 import asn1 from std/crypto/asn1
+// Certificate, TBSCertificate and PEM decoding.
+import error from std/error
 
-pure fn parseTime(e: asn1.Element) -> Result[asn1.Time, ParseError] {
+pure fn parseTime(e: asn1.Element) -> Result[asn1.Time, error.TextError] {
     if !universal(e) || e.constructed {
         fail parseFailure("validity time must be a primitive universal time")
     }
@@ -20,7 +21,7 @@ pure fn parseTime(e: asn1.Element) -> Result[asn1.Time, ParseError] {
     }
 }
 
-pure fn parseValidity(e: asn1.Element) -> Result[Validity, ParseError] {
+pure fn parseValidity(e: asn1.Element) -> Result[Validity, error.TextError] {
     let fields = sequence(e)?
     if fields.len() != 2 {
         fail parseFailure("Validity must have two times")
@@ -31,7 +32,7 @@ pure fn parseValidity(e: asn1.Element) -> Result[Validity, ParseError] {
     })
 }
 
-pure fn versionValue(e: asn1.Element) -> Result[Int, ParseError] {
+pure fn versionValue(e: asn1.Element) -> Result[Int, error.TextError] {
     if !(e.tagClass is asn1.TagClass.Context) || !e.constructed || e.tag != 0 {
         fail parseFailure("version must be [0] EXPLICIT")
     }
@@ -70,7 +71,7 @@ pure fn sameAlgorithm(a: SignatureAlgorithm, b: SignatureAlgorithm) -> Bool {
     }
 }
 
-pure fn parseTbs(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorithm, signature: Bytes) -> Result[Certificate, ParseError] {
+pure fn parseTbs(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorithm, signature: Bytes) -> Result[Certificate, error.TextError] {
     let fields = sequence(tbs)?
     let mut at: usize = 0
     let mut version: Int = 1
@@ -153,7 +154,7 @@ pure fn parseTbs(der: Bytes, tbs: asn1.Element, outerAlgorithm: SignatureAlgorit
 
 /// Parses one DER certificate. The whole input must be exactly one
 /// Certificate; trailing bytes and BER constructs are refused.
-pub pure fn parse(der: Bytes) -> Result[Certificate, ParseError] {
+pub pure fn parse(der: Bytes) -> Result[Certificate, error.TextError] {
     let root = match asn1.parse(der) {
         Ok(value) -> value
         Err(err) -> fail parseFailure(err.message())
@@ -175,7 +176,7 @@ pub pure fn parse(der: Bytes) -> Result[Certificate, ParseError] {
 
 /// Parses every `CERTIFICATE` PEM block in `input`; other block labels are
 /// ignored. At least one certificate must be present.
-pub pure fn parsePem(input: String) -> Result[Array[Certificate], ParseError] {
+pub pure fn parsePem(input: String) -> Result[Array[Certificate], error.TextError] {
     let blocks = match asn1.parsePem(input) {
         Ok(value) -> value
         Err(err) -> fail parseFailure(err.message())

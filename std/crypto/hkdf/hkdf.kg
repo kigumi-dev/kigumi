@@ -1,21 +1,12 @@
 import hash from std/crypto/hash
 import hmac from std/crypto/hmac
+import error from std/error
 // HKDF (RFC 5869) over a secret-input HMAC.
 //
 // The input keying material, the PRK and every output key are
 // `SecretBuffer`s. Salt is an HMAC key, so it is secret-typed too; a public
 // salt is wrapped explicitly with `SecretBuffer.fromBytes` at the caller.
 import secret from std/secret
-
-/// An HKDF failure: a request past the RFC 5869 §2.3 length limit, or a short
-/// final output slice.
-pub type HkdfError = {
-    pub text String
-}
-
-pub fn HkdfError.message(self) -> String {
-    self.text
-}
 
 /// Extract step: a pseudorandom key of one digest from the input keying
 /// material. An empty salt means HashLen zero bytes, as RFC 5869 §2.2
@@ -32,10 +23,10 @@ pub pure fn extract[D: hash.SecretDigest](salt: &secret.SecretBuffer, ikm: &secr
 /// Expand step: `length` bytes of output keyed by the secret `prk` and bound
 /// to public `info`. Fails when `length` exceeds the RFC 5869 §2.3 limit of
 /// 255 digests.
-pub pure fn expand[D: hash.SecretDigest](prk: &secret.SecretBuffer, info: Bytes, length: usize) -> Result[secret.SecretBuffer, HkdfError] {
+pub pure fn expand[D: hash.SecretDigest](prk: &secret.SecretBuffer, info: Bytes, length: usize) -> Result[secret.SecretBuffer, error.TextError] {
     let n = D.size()
     if length > n * 255 {
-        return Err(HkdfError { text: "hkdf: requested length exceeds 255 digests" })
+        return Err(error.text("hkdf: requested length exceeds 255 digests"))
     }
     let mut out = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
     let mut previous = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
@@ -52,6 +43,6 @@ pub pure fn expand[D: hash.SecretDigest](prk: &secret.SecretBuffer, info: Bytes,
 }
 
 /// Extract followed by expand, the usual one-call form.
-pub pure fn derive[D: hash.SecretDigest](salt: &secret.SecretBuffer, ikm: &secret.SecretBuffer, info: Bytes, length: usize) -> Result[secret.SecretBuffer, HkdfError] {
+pub pure fn derive[D: hash.SecretDigest](salt: &secret.SecretBuffer, ikm: &secret.SecretBuffer, info: Bytes, length: usize) -> Result[secret.SecretBuffer, error.TextError] {
     expand[D](&extract[D](salt, ikm), info, length)
 }

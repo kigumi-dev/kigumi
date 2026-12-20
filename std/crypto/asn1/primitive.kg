@@ -1,3 +1,5 @@
+import error from std/error
+
 // Primitive DER contents. Each decoder checks the universal tag, rejects the
 // BER constructed form, and validates the DER-specific content rules.
 /// A BIT STRING: `bytes` omits the unused-bit-count octet, and the last
@@ -7,7 +9,7 @@ pub type BitString = {
     pub unusedBits u8
 }
 
-pure fn requirePrimitive(element: Element, tag: usize) -> Result[Void, Error] {
+pure fn requirePrimitive(element: Element, tag: usize) -> Result[Void, error.TextError] {
     if !(element.tagClass is Universal) {
         fail asn1Error("expected a universal tag, found class ${classText(element.tagClass)}")
     }
@@ -30,7 +32,7 @@ pure fn classText(c: TagClass) -> String {
 
 /// The non-negative INTEGER's big-endian magnitude, with the sign octet and
 /// redundant leading zero octets removed. Zero has empty magnitude.
-pub pure fn Element.uintBytes(self) -> Result[Bytes, Error] {
+pub pure fn Element.uintBytes(self) -> Result[Bytes, error.TextError] {
     requirePrimitive(self, 2)?
     let b = self.content
     if b.len() == 0 {
@@ -52,7 +54,7 @@ pub pure fn Element.uintBytes(self) -> Result[Bytes, Error] {
 }
 
 /// The non-negative INTEGER's magnitude as a u64.
-pub pure fn Element.uint(self) -> Result[u64, Error] {
+pub pure fn Element.uint(self) -> Result[u64, error.TextError] {
     let magnitude = self.uintBytes()?
     if magnitude.len() > 8 {
         fail asn1Error("INTEGER does not fit in 64 bits")
@@ -66,7 +68,7 @@ pub pure fn Element.uint(self) -> Result[u64, Error] {
     Ok(value)
 }
 
-pub pure fn Element.boolean(self) -> Result[Bool, Error] {
+pub pure fn Element.boolean(self) -> Result[Bool, error.TextError] {
     requirePrimitive(self, 1)?
     if self.content.len() != 1 {
         fail asn1Error("BOOLEAN content must be one octet")
@@ -78,21 +80,21 @@ pub pure fn Element.boolean(self) -> Result[Bool, Error] {
     }
 }
 
-pub pure fn Element.nullValue(self) -> Result[Void, Error] {
+pub pure fn Element.nullValue(self) -> Result[Void, error.TextError] {
     requirePrimitive(self, 5)?
     if self.content.len() != 0 {
         fail asn1Error("NULL content must be empty")
     }
 }
 
-pub pure fn Element.octets(self) -> Result[Bytes, Error] {
+pub pure fn Element.octets(self) -> Result[Bytes, error.TextError] {
     requirePrimitive(self, 4)?
     Ok(self.content)
 }
 
 /// The BIT STRING value; DER forbids the constructed form and nonzero
 /// padding bits.
-pub pure fn Element.bitString(self) -> Result[BitString, Error] {
+pub pure fn Element.bitString(self) -> Result[BitString, error.TextError] {
     requirePrimitive(self, 3)?
     let b = self.content
     if b.len() == 0 {
@@ -123,7 +125,7 @@ pub pure fn Element.bitString(self) -> Result[BitString, Error] {
     })
 }
 
-pub pure fn Element.oid(self) -> Result[String, Error] {
+pub pure fn Element.oid(self) -> Result[String, error.TextError] {
     requirePrimitive(self, 6)?
     let b = self.content
     if b.len() == 0 {
@@ -175,7 +177,7 @@ pub pure fn Element.oid(self) -> Result[String, Error] {
     Ok(out)
 }
 
-pub pure fn Element.utf8String(self) -> Result[String, Error] {
+pub pure fn Element.utf8String(self) -> Result[String, error.TextError] {
     requirePrimitive(self, 12)?
     match String.fromBytes(self.content) {
         Ok(value) -> Ok(value)
@@ -183,7 +185,7 @@ pub pure fn Element.utf8String(self) -> Result[String, Error] {
     }
 }
 
-pub pure fn Element.printableString(self) -> Result[String, Error] {
+pub pure fn Element.printableString(self) -> Result[String, error.TextError] {
     requirePrimitive(self, 19)?
     let b = self.content
     let mut i: usize = 0
@@ -196,7 +198,7 @@ pub pure fn Element.printableString(self) -> Result[String, Error] {
     stringOrFail(b, "PrintableString")
 }
 
-pub pure fn Element.ia5String(self) -> Result[String, Error] {
+pub pure fn Element.ia5String(self) -> Result[String, error.TextError] {
     requirePrimitive(self, 22)?
     let b = self.content
     let mut i: usize = 0
@@ -228,14 +230,14 @@ pure fn isPrintable(c: u8) -> Bool {
         || c == 63
 }
 
-pure fn stringOrFail(b: Bytes, what: String) -> Result[String, Error] {
+pure fn stringOrFail(b: Bytes, what: String) -> Result[String, error.TextError] {
     match String.fromBytes(b) {
         Ok(value) -> Ok(value)
         Err(_) -> fail asn1Error("${what} is not valid UTF-8")
     }
 }
 
-pure fn sliceOrFail(b: Bytes, start: usize, end: usize, what: String) -> Result[Bytes, Error] {
+pure fn sliceOrFail(b: Bytes, start: usize, end: usize, what: String) -> Result[Bytes, error.TextError] {
     match b.slice(start, end) {
         Some(value) -> Ok(value)
         None -> fail asn1Error("${what} is out of bounds")

@@ -66,7 +66,7 @@ var stdLayer = map[string]Layer{
 	"std/compress/gzip":           LayerAllocation,
 	"std/compress/zlib":           LayerAllocation,
 	"std/fmt":                     LayerAllocation,
-	"std/error":                   LayerAllocation,
+	"std/error":                   LayerFoundation,
 	"std/array":                   LayerAllocation,
 	"std/map":                     LayerAllocation,
 	"std/sort":                    LayerAllocation,

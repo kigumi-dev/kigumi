@@ -1,15 +1,8 @@
+import error from std/error
+
 /// Reports whether a and b have equal length and bytes, with no data-dependent branch or early exit.
 /// Only the C runtime gives that timing guarantee; the VM makes no such promise.
 pub pure noalloc fn constantTimeEq(a: Bytes, b: Bytes) -> Bool
-
-/// Why a constant-time buffer operation could not run.
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
 
 /// Mask all ones when equal, all zero otherwise, with no data-dependent branch.
 pub pure noalloc fn eqMaskU64(a: u64, b: u64) -> u64 {
@@ -31,7 +24,7 @@ pub pure noalloc fn selectU8(mask: u8, a: u8, b: u8) -> u8 {
 /// Fails when the lengths differ.
 pub pure fn copy(dst: &mut Array[u8], src: &Array[u8], mask: u64) -> Void! {
     if dst.len() != src.len() {
-        fail Error { text: "subtle copy: source and destination lengths differ" }
+        fail error.text("subtle copy: source and destination lengths differ")
     }
     let mut i: usize = 0
     for i < dst.len() {

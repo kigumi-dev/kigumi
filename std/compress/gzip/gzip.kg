@@ -3,19 +3,11 @@
 /// `decode` checks the member header, the CRC32 and the ISIZE of every
 /// member, and accepts concatenated members. `encode` writes a single member
 /// with no name, timestamp or extra field, so its output is deterministic.
+import error from std/error
 import flate from std/compress/flate
 
 /// Largest output `decode` accepts, in bytes.
 pub const defaultLimit: usize = flate.defaultLimit
-
-/// Why a gzip member could not be decoded.
-pub type Error = {
-    pub text String
-}
-
-pub fn Error.message(self) -> String {
-    self.text
-}
 
 /// CRC-32 (ISO-HDLC, the polynomial gzip uses) of `data`.
 pub pure fn crc32(data: Bytes) -> u32 {
@@ -92,27 +84,27 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
     let mut members: usize = 0
     for pos < data.len() {
         if data.len() - pos < 10 {
-            fail Error { text: "gzip: header is shorter than its 10 fixed bytes" }
+            fail error.text("gzip: header is shorter than its 10 fixed bytes")
         }
         if data[pos] != 0x1f || data[pos + 1] != 0x8b {
-            fail Error { text: "gzip: member does not start with 1f 8b" }
+            fail error.text("gzip: member does not start with 1f 8b")
         }
         if data[pos + 2] != 8 {
-            fail Error { text: "gzip: unsupported compression method ${data[pos + 2]}" }
+            fail error.text("gzip: unsupported compression method ${data[pos + 2]}")
         }
         let flags = data[pos + 3]
         if (flags & 0xe0) != 0 {
-            fail Error { text: "gzip: reserved header flag bits are set" }
+            fail error.text("gzip: reserved header flag bits are set")
         }
         let mut p: usize = pos + 10
         if (flags & 4) != 0 {
             if data.len() - p < 2 {
-                fail Error { text: "gzip: extra field length is missing" }
+                fail error.text("gzip: extra field length is missing")
             }
             let xlen = data[p].toUsize() | (data[p + 1].toUsize() << 8)
             p = p + 2
             if xlen > data.len() - p {
-                fail Error { text: "gzip: extra field runs past the input" }
+                fail error.text("gzip: extra field runs past the input")
             }
             p = p + xlen
         }
@@ -127,7 +119,7 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
                 end = end + 1
             }
             if !found {
-                fail Error { text: "gzip: file name is not terminated" }
+                fail error.text("gzip: file name is not terminated")
             }
             p = end + 1
         }
@@ -142,19 +134,19 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
                 end = end + 1
             }
             if !found {
-                fail Error { text: "gzip: comment is not terminated" }
+                fail error.text("gzip: comment is not terminated")
             }
             p = end + 1
         }
         if (flags & 2) != 0 {
             if data.len() - p < 2 {
-                fail Error { text: "gzip: header CRC is missing" }
+                fail error.text("gzip: header CRC is missing")
             }
             let want = data[p].toUsize() | (data[p + 1].toUsize() << 8)
             let header = data.slice(pos, p) || Bytes.zeros(0)
             let got = (crc32With(&table, &header) & 0xffff).toUsize()
             if want != got {
-                fail Error { text: "gzip: header CRC mismatch" }
+                fail error.text("gzip: header CRC mismatch")
             }
             p = p + 2
         }
@@ -164,17 +156,17 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
         let decoded = inf.finish()?
         let end = inf.end()
         if data.len() - end < 8 {
-            fail Error { text: "gzip: trailer is shorter than 8 bytes" }
+            fail error.text("gzip: trailer is shorter than 8 bytes")
         }
         let wantCrc = u32Le(&data, end) || 0
         let gotCrc = crc32With(&table, &decoded)
         if wantCrc != gotCrc {
-            fail Error { text: "gzip: CRC32 mismatch" }
+            fail error.text("gzip: CRC32 mismatch")
         }
         let wantSize = u32Le(&data, end + 4) || 0
         let gotSize = decoded.len().truncate[u32]()
         if wantSize != gotSize {
-            fail Error { text: "gzip: ISIZE mismatch" }
+            fail error.text("gzip: ISIZE mismatch")
         }
         let mut i: usize = 0
         for i < decoded.len() {
@@ -185,7 +177,7 @@ pub fn decodeLimit(data: Bytes, limit: usize) -> Bytes! {
         members = members + 1
     }
     if members == 0 {
-        fail Error { text: "gzip: input holds no member" }
+        fail error.text("gzip: input holds no member")
     }
     Bytes.fromArray(&out)
 }

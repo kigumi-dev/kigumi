@@ -1,3 +1,5 @@
+import error from std/error
+
 // Path building and the policy checks of this package.
 //
 // `chain` is leaf first and does not include the trust anchor. Each adjacent
@@ -34,7 +36,7 @@ pure fn certificateIsSelfSigned(cert: &Certificate) -> Bool {
     }
 }
 
-pure fn requireCertificateAuthority(cert: &Certificate, intermediatesBelow: usize) -> Result[Void, ValidationError] {
+pure fn requireCertificateAuthority(cert: &Certificate, intermediatesBelow: usize) -> Result[Void, error.TextError] {
     if !cert.basicConstraints.present || !cert.basicConstraints.ca {
         fail validationFailure("issuer certificate is not a CA")
     }
@@ -52,7 +54,7 @@ pure fn requireCertificateAuthority(cert: &Certificate, intermediatesBelow: usiz
 // listed purposes are the only ones the key may be used for. anyPurpose
 // (`anyExtendedKeyUsage`) lifts that restriction even when other purposes are
 // listed beside it.
-pure fn requirePermittedIssuer(cert: &Certificate, purpose: ChainPurpose) -> Result[Void, ValidationError] {
+pure fn requirePermittedIssuer(cert: &Certificate, purpose: ChainPurpose) -> Result[Void, error.TextError] {
     if !cert.extKeyUsage.present || cert.extKeyUsage.anyPurpose {
         return Ok(())
     }
@@ -81,7 +83,7 @@ pure fn certificatesIdentical(a: &Certificate, b: &Certificate) -> Bool {
         && sameAlgorithm(a.signatureAlgorithm, b.signatureAlgorithm)
 }
 
-pure fn checkSupportedExtensions(cert: &Certificate) -> Result[Void, ValidationError] {
+pure fn checkSupportedExtensions(cert: &Certificate) -> Result[Void, error.TextError] {
     if cert.unsupportedCritical.len() != 0 {
         fail validationFailure("certificate has an unsupported critical extension")
     }
@@ -90,7 +92,7 @@ pure fn checkSupportedExtensions(cert: &Certificate) -> Result[Void, ValidationE
     }
 }
 
-pure fn checkAnchor(cert: &Certificate, anchor: &Certificate, intermediatesBelow: usize, nowMillis: Int, purpose: ChainPurpose) -> Result[Void, ValidationError] {
+pure fn checkAnchor(cert: &Certificate, anchor: &Certificate, intermediatesBelow: usize, nowMillis: Int, purpose: ChainPurpose) -> Result[Void, error.TextError] {
     match cert.verifySignedBy(anchor) {
         Ok(_) -> {}
         Err(_) -> fail validationFailure("certificate is not signed by a trust anchor")
@@ -104,7 +106,7 @@ pure fn checkAnchor(cert: &Certificate, anchor: &Certificate, intermediatesBelow
 /// Validates `chain` (leaf first, anchor excluded) at `nowMillis` for
 /// `host` as a TLS server path. Equivalent to `verifyChainFor` with
 /// `ChainPurpose.ServerAuth`.
-pub fn verifyChain(anchors: &Array[Certificate], chain: &Array[Certificate], host: String, nowMillis: Int) -> Result[Void, ValidationError] {
+pub fn verifyChain(anchors: &Array[Certificate], chain: &Array[Certificate], host: String, nowMillis: Int) -> Result[Void, error.TextError] {
     verifyChainFor(anchors, chain, host, nowMillis, ChainPurpose.ServerAuth)
 }
 
@@ -116,7 +118,7 @@ pub fn verifyChain(anchors: &Array[Certificate], chain: &Array[Certificate], hos
 /// `anchors`. Every issuer (intermediate or anchor) whose extendedKeyUsage
 /// is present must permit `purpose` or anyPurpose. Leaf extended key usage,
 /// including that of a pinned self-signed leaf, is left to the caller.
-pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], host: String, nowMillis: Int, purpose: ChainPurpose) -> Result[Void, ValidationError] {
+pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], host: String, nowMillis: Int, purpose: ChainPurpose) -> Result[Void, error.TextError] {
     if chain.len() == 0 {
         fail validationFailure("certificate chain is empty")
     }
@@ -131,7 +133,7 @@ pub fn verifyChainFor(anchors: &Array[Certificate], chain: &Array[Certificate], 
 /// of `anchors`, without a hostname: the path checks of `verifyChain` for a
 /// leaf that is not a server certificate, such as an AMD VCEK; `purpose`
 /// is the issuer extendedKeyUsage role to require, `Any` for none.
-pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowMillis: Int, purpose: ChainPurpose) -> Result[Void, ValidationError] {
+pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowMillis: Int, purpose: ChainPurpose) -> Result[Void, error.TextError] {
     if chain.len() == 0 {
         fail validationFailure("certificate chain is empty")
     }
@@ -195,7 +197,7 @@ pub fn verifyPath(anchors: &Array[Certificate], chain: &Array[Certificate], nowM
                     fail validationFailure("leaf certificate is self-signed")
                 }
                 if lastError != "" {
-                    fail ValidationError { text: lastError }
+                    fail error.text(lastError)
                 }
                 fail validationFailure("certificate chain does not reach a trust anchor")
             }

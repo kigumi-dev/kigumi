@@ -1,5 +1,6 @@
-// Extensions this package does not interpret, such as vendor or CRL extensions.
 import asn1 from std/crypto/asn1
+// Extensions this package does not interpret, such as vendor or CRL extensions.
+import error from std/error
 import map from std/map
 
 /// One decoded Extension: its OID, criticality and the OCTET STRING content.
@@ -10,7 +11,7 @@ pub type Extension = {
 }
 
 /// Decodes a `SEQUENCE OF Extension`; a repeated OID is refused.
-pure fn extensionList(e: asn1.Element) -> Result[Array[Extension], ParseError] {
+pure fn extensionList(e: asn1.Element) -> Result[Array[Extension], error.TextError] {
     let entries = sequence(e)?
     let mut out = Array.empty[Extension]()
     let mut seen = map.empty[String, Bool]()
@@ -40,7 +41,7 @@ pure fn extensionList(e: asn1.Element) -> Result[Array[Extension], ParseError] {
 }
 
 /// The extensions of the certificate, interpreted or not, in encoding order.
-pub pure fn Certificate.extensions(self) -> Result[Array[Extension], ParseError] {
+pub pure fn Certificate.extensions(self) -> Result[Array[Extension], error.TextError] {
     let root = match asn1.parse(self.tbs) {
         Ok(value) -> value
         Err(err) -> fail parseFailure(err.message())
@@ -65,7 +66,7 @@ pub pure fn Certificate.extensions(self) -> Result[Array[Extension], ParseError]
 }
 
 /// The OCTET STRING content of the extension `oid`, or None when absent.
-pub pure fn Certificate.extensionValue(self, oid: String) -> Result[Bytes?, ParseError] {
+pub pure fn Certificate.extensionValue(self, oid: String) -> Result[Bytes?, error.TextError] {
     let all = self.extensions()?
     let mut i: usize = 0
     for i < all.len() {

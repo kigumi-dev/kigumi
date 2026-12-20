@@ -1,8 +1,9 @@
+import asn1 from std/crypto/asn1
 // X.509 v3 extension decoding for the Web PKI subset: subject alternative
 // names, basic constraints, key usage, extended key usage, subject key
 // identifier and authority key identifier. Any other critical extension is
 // recorded and makes path validation fail.
-import asn1 from std/crypto/asn1
+import error from std/error
 import map from std/map
 
 type Extensions = {
@@ -54,7 +55,7 @@ pure fn noExtKeyUsage() -> ExtKeyUsage {
     }
 }
 
-pure fn innerElement(value: Bytes) -> Result[asn1.Element, ParseError] {
+pure fn innerElement(value: Bytes) -> Result[asn1.Element, error.TextError] {
     let element = match asn1.parse(value) {
         Ok(parsed) -> parsed
         Err(err) -> fail parseFailure(err.message())
@@ -65,7 +66,7 @@ pure fn innerElement(value: Bytes) -> Result[asn1.Element, ParseError] {
     Ok(element)
 }
 
-pure fn basicConstraintsValue(value: Bytes) -> Result[BasicConstraints, ParseError] {
+pure fn basicConstraintsValue(value: Bytes) -> Result[BasicConstraints, error.TextError] {
     let fields = sequence(innerElement(value)?)?
     if fields.len() > 2 {
         fail parseFailure("basicConstraints has too many fields")
@@ -103,7 +104,7 @@ pure fn bitSet(bits: Bytes, index: usize) -> Bool {
     ((bits[byte].toInt() >> (7 - (index % 8))) & 1) != 0
 }
 
-pure fn keyUsageValue(value: Bytes) -> Result[KeyUsage, ParseError] {
+pure fn keyUsageValue(value: Bytes) -> Result[KeyUsage, error.TextError] {
     let bits = bitStringOf(innerElement(value)?)?
     Ok(KeyUsage {
         present: true
@@ -119,7 +120,7 @@ pure fn keyUsageValue(value: Bytes) -> Result[KeyUsage, ParseError] {
     })
 }
 
-pure fn extKeyUsageValue(value: Bytes) -> Result[ExtKeyUsage, ParseError] {
+pure fn extKeyUsageValue(value: Bytes) -> Result[ExtKeyUsage, error.TextError] {
     let fields = sequence(innerElement(value)?)?
     let mut serverAuth = false
     let mut clientAuth = false
@@ -173,7 +174,7 @@ pure fn extKeyUsageValue(value: Bytes) -> Result[ExtKeyUsage, ParseError] {
     })
 }
 
-pure fn subjectAltNameValue(value: Bytes, dns: &mut Array[String], ips: &mut Array[Bytes]) -> Result[Void, ParseError] {
+pure fn subjectAltNameValue(value: Bytes, dns: &mut Array[String], ips: &mut Array[Bytes]) -> Result[Void, error.TextError] {
     let fields = sequence(innerElement(value)?)?
     let mut i: usize = 0
     for i < fields.len() {
@@ -204,11 +205,11 @@ pure fn subjectAltNameValue(value: Bytes, dns: &mut Array[String], ips: &mut Arr
     }
 }
 
-pure fn subjectKeyIdValue(value: Bytes) -> Result[Bytes, ParseError] {
+pure fn subjectKeyIdValue(value: Bytes) -> Result[Bytes, error.TextError] {
     octetsOf(innerElement(value)?)
 }
 
-pure fn authorityKeyIdValue(value: Bytes) -> Result[Bytes, ParseError] {
+pure fn authorityKeyIdValue(value: Bytes) -> Result[Bytes, error.TextError] {
     let fields = sequence(innerElement(value)?)?
     let mut i: usize = 0
     for i < fields.len() {
@@ -222,7 +223,7 @@ pure fn authorityKeyIdValue(value: Bytes) -> Result[Bytes, ParseError] {
 }
 
 /// Decodes the `[3] EXPLICIT Extensions` field of a TBSCertificate.
-pure fn parseExtensions(e: asn1.Element) -> Result[Extensions, ParseError] {
+pure fn parseExtensions(e: asn1.Element) -> Result[Extensions, error.TextError] {
     if !(e.tagClass is asn1.TagClass.Context) || !e.constructed || e.tag != 3 {
         fail parseFailure("extensions field must be [3] EXPLICIT")
     }
