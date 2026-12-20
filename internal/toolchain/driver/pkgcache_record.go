@@ -56,23 +56,39 @@ func (m *Module) clean(o unitOutcome, path string) bool {
 
 func digestUsable(d string) bool { return d != "" && d != "error" && d != "absent" }
 
-// packageCSymbols lists the C link names path declares, sorted: a record carries them so a replay knows which names a package it skips
-// would have brought into the check.
-func packageCSymbols(res *sem.Result, path string) []string {
+// resultCSymbols lists the C link names entities of the included packages
+// declare, for functions and extern/export statics alike.
+func resultCSymbols(res *sem.Result, include func(path string) bool) []string {
 	var names []string
 	for id := range res.Entities {
 		e := &res.Entities[id]
-		if e.Kind != sem.EntFn || e.File == 0 || int(e.Pkg) >= len(res.Packages) || res.Packages[e.Pkg].Path != path {
+		if e.Kind != sem.EntFn && e.Kind != sem.EntStatic || e.File == 0 || int(e.Pkg) >= len(res.Packages) {
 			continue
 		}
-		info := res.Fn(sem.EntityID(id))
-		if info.Abi == "" && info.Export == "" {
+		if include != nil && !include(res.Packages[e.Pkg].Path) {
 			continue
 		}
-		names = append(names, res.FnLinkNameOf(sem.EntityID(id)))
+		switch e.Kind {
+		case sem.EntFn:
+			info := res.Fn(sem.EntityID(id))
+			if info.Abi == "" && info.Export == "" {
+				continue
+			}
+			names = append(names, res.FnLinkNameOf(sem.EntityID(id)))
+		case sem.EntStatic:
+			if owner, _ := res.StaticOwnerOf(sem.EntityID(id)); owner != sem.StaticOwned {
+				names = append(names, res.StaticSymbolOf(sem.EntityID(id)))
+			}
+		}
 	}
 	slices.Sort(names)
 	return slices.Compact(names)
+}
+
+// packageCSymbols lists the C link names path declares, sorted: a record carries them so a replay knows which names a package it skips
+// would have brought into the check.
+func packageCSymbols(res *sem.Result, path string) []string {
+	return resultCSymbols(res, func(p string) bool { return p == path })
 }
 
 // recordPackage stores the artifact and key record of one checked package, and corrects the clean mark of an existing record.

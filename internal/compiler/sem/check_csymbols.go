@@ -15,16 +15,38 @@ func (r *Result) checkCSymbols() {
 	first := map[string]cSymbolSite{}
 	for id := range r.Entities {
 		e := &r.Entities[id]
-		if e.Kind != EntFn || e.File == 0 {
+		if e.File == 0 {
 			continue
 		}
-		info := r.Fn(EntityID(id))
-		if info.Abi == "" && info.Export == "" || info.Sig == 0 {
+		var (
+			name      string
+			exportAbi string
+			shape     string
+		)
+		switch e.Kind {
+		case EntFn:
+			info := r.Fn(EntityID(id))
+			if info.Abi == "" && info.Export == "" || info.Sig == 0 {
+				continue
+			}
+			exportAbi = info.Export
+			name = r.FnLinkNameOf(EntityID(id))
+			shape = r.cSignatureShape(info.Sig)
+		case EntStatic:
+			info := r.Static(EntityID(id))
+			if info.Owner == StaticOwned || e.Type == 0 {
+				continue
+			}
+			if info.Owner == StaticExport {
+				exportAbi = info.Abi
+			}
+			name = r.StaticSymbolOf(EntityID(id))
+			shape = r.cShape(e.Type)
+		default:
 			continue
 		}
-		name := r.FnLinkNameOf(EntityID(id))
-		here := cSymbolSite{EntityID(id), info.Export != "", r.cSignatureShape(info.Sig)}
-		if here.export && info.Export != "interrupt" {
+		here := cSymbolSite{EntityID(id), exportAbi != "", shape}
+		if here.export && exportAbi != "interrupt" {
 			if libcSymbols[name] && !(r.bareTarget() && compilerCalledSymbols[name]) {
 				r.errAt(e.File, e.Node, cCSymbolConflict, name, "is already defined by the C library")
 				continue

@@ -31,3 +31,28 @@ func TestUnitCheckSeesCrossPackageCSymbolConflict(t *testing.T) {
 		t.Fatalf("unit check differs from the whole check\n--- unit (errors=%v)\n%s--- whole (errors=%v)\n%s", failed, got, wantFailed, want)
 	}
 }
+
+func TestCSymbolConflictsIncludeStatics(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeGraph(t, root, map[string]string{
+		"mod.kg":          "Module {\n    name: \"csym\"\n    kigumi: \"0.1\"\n}\n",
+		"alpha/alpha.kg":  "export(C) {\n    @linkName(\"probe_static\")\n    static mut a: i32 = 0\n}\n",
+		"beta/beta.kg":    "export(C) {\n    @linkName(\"probe_static\")\n    static mut b: i32 = 0\n}\n",
+		"gamma/gamma.kg":  "extern(C) {\n    @linkName(\"probe_cross\")\n    static imported: i32\n}\n",
+		"delta/delta.kg":  "export(C) {\n    @linkName(\"probe_cross\")\n    fn exported() -> Int {\n        1\n    }\n}\n",
+		"cmd/app/main.kg": "import alpha from csym/alpha\nimport beta from csym/beta\nimport gamma from csym/gamma\nimport delta from csym/delta\n\nprint \"ok\"\n",
+	})
+	got, failed := wholeCheck(t, root, "cmd/app/main.kg")
+	if !failed || !strings.Contains(got, "E2218") {
+		t.Fatalf("duplicate static C names must report E2218, got %q (errors=%v)", got, failed)
+	}
+	for _, want := range []string{
+		"the C symbol `probe_static` is exported more than once",
+		"the C symbol `probe_cross` is declared with different C signatures",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("missing %q in:\n%s", want, got)
+		}
+	}
+}

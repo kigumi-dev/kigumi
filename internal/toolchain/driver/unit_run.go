@@ -82,18 +82,7 @@ func sortedInts(in []int) []int {
 
 // unitCSymbols lists the C link names this run's own packages declare: the names E2218 keys its per-module map on.
 func unitCSymbols(res *sem.Result, unit map[string]bool) []string {
-	var names []string
-	for id := range res.Entities {
-		e := &res.Entities[id]
-		if e.Kind != sem.EntFn || e.File == 0 || int(e.Pkg) >= len(res.Packages) || !unit[res.Packages[e.Pkg].Path] {
-			continue
-		}
-		info := res.Fn(sem.EntityID(id))
-		if info.Abi != "" || info.Export != "" {
-			names = append(names, res.FnLinkNameOf(sem.EntityID(id)))
-		}
-	}
-	return names
+	return resultCSymbols(res, func(path string) bool { return unit[path] })
 }
 
 // hasReplayedC says one of these names is also declared by a package this plan answered from its record.
