@@ -11,9 +11,9 @@ import (
 )
 
 type NativeOptions struct {
-	Package, When, Sysroot string
-	Include, Define        []string
-	CFlags, LDFlags        []string
+	Package, When, Sysroot, Config string
+	Include, Define                []string
+	CFlags, LDFlags                []string
 }
 
 var manifestLists = map[string][]string{
@@ -22,7 +22,7 @@ var manifestLists = map[string][]string{
 }
 
 func nativeOptionsOf(r Record) NativeOptions {
-	return NativeOptions{Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Include: r.StringLists["include"], Define: r.StringLists["define"], CFlags: r.StringLists["cflags"], LDFlags: r.StringLists["ldflags"]}
+	return NativeOptions{Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Config: r.Fields["config"], Include: r.StringLists["include"], Define: r.StringLists["define"], CFlags: r.StringLists["cflags"], LDFlags: r.StringLists["ldflags"]}
 }
 
 func nativeWhenDiags(r Record) []diag.Diagnostic {
@@ -42,6 +42,9 @@ func nativeOptionsDiags(r Record) []diag.Diagnostic {
 	bad := func(message, help string) {
 		ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, message).WithHelp(help))
 	}
+	if config := r.Fields["config"]; config != "" && (!insideModule(config) || strings.ContainsRune(config, 0)) {
+		bad("native config must be a file inside the module", `write config: "native/gtk.json" after running kigumi mod pkg-config --output native/gtk.json gtk4`)
+	}
 	paths := append([]string{}, r.StringLists["include"]...)
 	if sysroot := r.Fields["sysroot"]; sysroot != "" {
 		paths = append(paths, sysroot)
@@ -59,7 +62,7 @@ func nativeOptionsDiags(r Record) []diag.Diagnostic {
 	}
 	for _, field := range []string{"cflags", "ldflags"} {
 		for _, arg := range r.StringLists[field] {
-			if !nativeFlag(arg) {
+			if !ValidNativeFlag(arg) {
 				bad(fmt.Sprintf("%s argument %q is not a supported standalone compiler option", field, arg), "use include, define, sysroot, Link search, frameworkSearch and rpath for native paths; only non-file compiler options are supported, each as one string")
 			}
 		}
@@ -69,9 +72,10 @@ func nativeOptionsDiags(r Record) []diag.Diagnostic {
 
 var nativeValueFlag = regexp.MustCompile(`^(-std=(c|gnu|c\+\+|gnu\+\+)[0-9]+|-mmacosx-version-min=[0-9]+(\.[0-9]+)*|-fvisibility=(default|hidden|internal|protected)|-O[0123sz]|-W(no-)?[A-Za-z][A-Za-z0-9-]*(=[A-Za-z0-9-]+)?)$`)
 
-func nativeFlag(arg string) bool {
+// ValidNativeFlag accepts standalone options with no untracked file inputs.
+func ValidNativeFlag(arg string) bool {
 	switch arg {
-	case "-fblocks", "-fno-blocks", "-fPIC", "-fpic", "-fPIE", "-fpie", "-pthread", "-fexceptions", "-fno-exceptions", "-frtti", "-fno-rtti", "-fno-omit-frame-pointer", "-ffunction-sections", "-fdata-sections", "-g", "-g0", "-rdynamic", "-Wl,--export-dynamic", "-Wl,--as-needed", "-Wl,--no-as-needed", "-Wl,--gc-sections", "-Wl,-dead_strip", "-Wl,-headerpad_max_install_names", "-Wl,-z,defs", "-Wl,-z,relro", "-Wl,-z,now":
+	case "-msse", "-msse2", "-mfpmath=sse", "-mms-bitfields", "-fblocks", "-fno-blocks", "-fPIC", "-fpic", "-fPIE", "-fpie", "-pthread", "-fexceptions", "-fno-exceptions", "-frtti", "-fno-rtti", "-fno-omit-frame-pointer", "-ffunction-sections", "-fdata-sections", "-g", "-g0", "-rdynamic", "-Wl,--export-dynamic", "-Wl,--as-needed", "-Wl,--no-as-needed", "-Wl,--gc-sections", "-Wl,-dead_strip", "-Wl,-headerpad_max_install_names", "-Wl,-z,defs", "-Wl,-z,relro", "-Wl,-z,now":
 		return true
 	}
 	return nativeValueFlag.MatchString(arg)

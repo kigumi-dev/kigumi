@@ -66,6 +66,8 @@ var nonEscapingIntrinsics = map[string]bool{
 	// calls f once with a borrow of the receiver's value.
 	"std/alloc:Shared.with":    true,
 	"std/alloc:Shared.withMut": true,
+	"std/alloc:Local.with":     true,
+	"std/alloc:Local.withMut":  true,
 	// calls f once with a borrow of the box's content.
 	"std/alloc:Box.with":    true,
 	"std/alloc:Box.withMut": true,
@@ -73,7 +75,8 @@ var nonEscapingIntrinsics = map[string]bool{
 	"std/sync:Mutex.withLock":            true,
 	"std/sync:Mutex.withLockIfAvailable": true,
 	// calls f once with a borrow over the pinned pointer.
-	"std/ffi:Pin.with": true,
+	"std/ffi:Pin.with":    true,
+	"std/ffi:Pin.withMut": true,
 	// calls f once with a borrow of the handle's slot value.
 	"std/ffi:HandleTable.with": true,
 	// calls f once with a borrow of the element at index.

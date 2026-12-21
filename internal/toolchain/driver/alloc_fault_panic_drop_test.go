@@ -17,7 +17,6 @@ func panicDropSource(ctor string) string {
 		"fn run() {\n    let r = Res{id: 1}\n    eprint \"go\"\n    let _ = " + ctor + "(r)\n}\n\nrun()\n"
 }
 
-// TestFaultInjectionPanickingNewDropsTheMovedValue pins that a refused Box.new / Shared.new drops the value moved in before it panics, on both backends.
 func TestFaultInjectionPanickingNewDropsTheMovedValue(t *testing.T) {
 	t.Parallel()
 	if testCompiler().CCompiler() == nil {
@@ -26,7 +25,7 @@ func TestFaultInjectionPanickingNewDropsTheMovedValue(t *testing.T) {
 	for _, c := range []struct {
 		ctor        string
 		nativeTicks int
-	}{{"alloc.Box.new", 2}, {"alloc.Shared.new", 3}} {
+	}{{"alloc.Box.new", 2}, {"alloc.Shared.new", 3}, {"alloc.Local.new", 3}} {
 		t.Run(c.ctor, func(t *testing.T) {
 			t.Parallel()
 			src := panicDropSource(c.ctor)

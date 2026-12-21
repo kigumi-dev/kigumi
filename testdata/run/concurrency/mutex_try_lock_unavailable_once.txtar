@@ -1,0 +1,39 @@
+-- src --
+import {Mutex} from std/sync
+import task from std/task
+import {atomicLoad, atomicStore} from std/mem
+import {LoadOrder, StoreOrder} from std/atomic
+
+static mut ready: u64 = 0
+static mut finished: u64 = 0
+
+type Captured = resource { id Int }
+fn Captured.drop(move self) { print "drop ${self.id}" }
+fn hold(cell: Mutex[Int]) -> Int {
+    cell.withLock((value) => {
+        unsafe { atomicStore(&mut ready, 1, StoreOrder.Release) }
+        for unsafe { atomicLoad(&finished, LoadOrder.Acquire) } == 0 {}
+        *value
+    })
+}
+async fn run() -> Int {
+    let cell = Mutex.new(7)
+    let pool = task.BlockingPool.new(1)
+    let worker = pool.run(() => hold(cell)).unwrap()
+    for unsafe { atomicLoad(&ready, LoadOrder.Acquire) } == 0 {
+        await task.yieldNow()
+    }
+    let kept = Captured { id: 1 }
+    let result = cell.withLockIfAvailable(move (value) => {
+        let owned = kept
+        *value + owned.id
+    })
+    print "unavailable ${result is None}"
+    unsafe { atomicStore(&mut finished, 1, StoreOrder.Release) }
+    await worker
+}
+print "worker ${task.threadPoolExecutor(2).runToCompletion(run())}"
+-- stdout --
+drop 1
+unavailable true
+worker 7

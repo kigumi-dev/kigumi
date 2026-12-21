@@ -23,6 +23,14 @@ func (m *Module) nativeWhen(when string) bool {
 
 func (m *Module) nativeCompileOptions(dir string, options module.NativeOptions) (NativeInput, error) {
 	input := NativeInput{Kind: "native", When: options.When}
+	if options.Config != "" {
+		var err error
+		input, err = m.recordedNativeConfig(dir, options.Config, true)
+		if err != nil {
+			return input, err
+		}
+		input.When = options.When
+	}
 	for _, include := range options.Include {
 		content, err := m.nativeDirectory(dir, include)
 		if err != nil {
@@ -38,6 +46,15 @@ func (m *Module) nativeCompileOptions(dir string, options module.NativeOptions) 
 		content, err := m.nativeDirectory(dir, options.Sysroot)
 		if err != nil {
 			return input, err
+		}
+		if input.Sysroot != "" {
+			prior, err := nativeDirectoryPath(dir, input.Sysroot)
+			if err != nil {
+				return input, err
+			}
+			if prior != content.Path {
+				return input, fmt.Errorf("Native config and declaration use conflicting sysroots")
+			}
 		}
 		input.Inputs = append(input.Inputs, content)
 		input.Sysroot = content.Path
@@ -114,6 +131,9 @@ func (m *Module) collectNativeLink(native nativeModule, value module.Link) error
 
 func (m *Module) finishNative() error {
 	if _, _, err := m.nativeFlags(); err != nil {
+		return err
+	}
+	if err := m.finishRecordedLibraries(); err != nil {
 		return err
 	}
 	for i := range m.NativeInputs {

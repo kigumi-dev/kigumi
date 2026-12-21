@@ -27,6 +27,8 @@ type SourceToolchain struct {
 	Runtime        string           `json:"runtime,omitempty"`
 	CompilerInputs []SourceIdentity `json:"compilerInputs"`
 	RuntimeInputs  []SourceIdentity `json:"runtimeInputs,omitempty"`
+	RuntimeSearch  []string         `json:"runtimeSearch,omitempty"`
+	RuntimeLoader  *SourceIdentity  `json:"runtimeLoader,omitempty"`
 }
 
 func SourceLanguage(kind string) string {
@@ -151,6 +153,10 @@ func ResolveSourceToolchain(o buildconfig.CompilerOptions, compiler, kind, runti
 	}
 	if runtime != "" || kind == "objc" || kind == "objcxx" {
 		tool.RuntimeInputs, err = sourceRuntimeInputs(o, tool, kind, flags)
+	}
+	if err == nil && o.HostOrAmbient().OS == "linux" {
+		tool.RuntimeSearch = tool.runtimeSearchPaths()
+		tool.RuntimeLoader, err = sourceRuntimeLoader(o, tool, o.HostOrAmbient().Arch)
 	}
 	return tool, err
 }

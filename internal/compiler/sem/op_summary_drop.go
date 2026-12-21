@@ -80,7 +80,7 @@ func (r *Result) isAllocType(ent EntityID, names ...string) bool {
 }
 
 // isHeapCell reports whether dropping a value of this type frees a heap cell.
-func (r *Result) isHeapCell(ent EntityID) bool { return r.isAllocType(ent, "Shared", "Box") }
+func (r *Result) isHeapCell(ent EntityID) bool { return r.isAllocType(ent, "Shared", "Local", "Box") }
 
 // mergeOp ORs two summaries; the first state found wins as the cause, same
 // rule applyOpEdge uses, so drop composition stays deterministic too.

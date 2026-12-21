@@ -1,0 +1,9 @@
+-- src --
+import ffi from std/ffi
+let pin = ffi.Pin.new(1)
+let pointer = pin.ptr()
+let _ = unsafe { ffi.Pin.withMut(pointer, (x: &mut Int) => ffi.Pin.with(pointer, (y: &Int) => *y)) }
+-- stderr --
+panic: Pin is exclusively borrowed
+-- exit --
+2

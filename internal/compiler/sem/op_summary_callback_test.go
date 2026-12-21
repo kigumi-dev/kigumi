@@ -8,13 +8,16 @@ import (
 )
 
 const callbackWrapperSrc = `
-import {Box, Shared} from std/alloc
+import {Box, Shared, Local} from std/alloc
 import ffi from std/ffi
 import fs from std/fs
 import {Path} from std/path
 
 fn boxPure(b: &Box[Int]) -> Bool { b.with((x: &Int) => x == 1) }
 fn boxMutPure(b: &mut Box[Int]) { b.withMut((x: &mut Int) => { *x = 2 }) }
+fn localPure(s: Local[Int]) -> Bool { s.with((x) => x == 1) }
+fn localMutPure(s: Local[Int]) { s.withMut((x) => { *x = 2 }) }
+fn pinMutPure(p: *mut u8) { unsafe { ffi.Pin.withMut(p, (x: &mut Int) => { *x = 2 }) } }
 fn sharedPure(s: &Shared[Int]) -> Bool { s.with((x: &Int) => x == 1) }
 fn sharedMutPure(s: &Shared[Int]) { s.withMut((x: &mut Int) => { *x = 2 }) }
 fn arrayPure(a: &Array[Int]) -> Bool? { a.with(0, (x: &Int) => x == 1) }
@@ -67,7 +70,7 @@ func TestCallbackPrimitivesComposeCallbackFacts(t *testing.T) {
 			}
 		}
 	}
-	for _, name := range []string{"sharedPure", "sharedMutPure", "arrayPure", "arrayMutPure", "mapPure", "tablePure", "pinPure"} {
+	for _, name := range []string{"localPure", "localMutPure", "pinMutPure", "sharedPure", "sharedMutPure", "arrayPure", "arrayMutPure", "mapPure", "tablePure", "pinPure"} {
 		s := r.Fn(findFn2(r, name)).Ops
 		for _, f := range []sem.OpFact{sem.FactRelease, sem.FactBlock, sem.FactSuspend, sem.FactIO, sem.FactSync, sem.FactSpawn} {
 			if s.Facts[f].Maybe {
@@ -93,12 +96,12 @@ func TestCallbackPrimitivesComposeCallbackFacts(t *testing.T) {
 func TestCallbackPrimitiveOwnPanic(t *testing.T) {
 	t.Parallel()
 	r := checkOp(t, callbackWrapperSrc)
-	for _, name := range []string{"sharedPure", "sharedMutPure", "tablePure"} {
+	for _, name := range []string{"localPure", "localMutPure", "pinPure", "pinMutPure", "sharedPure", "sharedMutPure", "tablePure"} {
 		if !opFact(r, name, sem.FactPanic) {
 			t.Errorf("%s: reentrant or stale access panics, so the wrapper itself may panic", name)
 		}
 	}
-	for _, name := range []string{"boxPure", "boxMutPure", "arrayPure", "arrayMutPure", "mapPure", "pinPure"} {
+	for _, name := range []string{"boxPure", "boxMutPure", "arrayPure", "arrayMutPure", "mapPure"} {
 		if opFact(r, name, sem.FactPanic) {
 			t.Errorf("%s: this primitive never panics on its own", name)
 		}

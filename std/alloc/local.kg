@@ -1,0 +1,30 @@
+/// Copy handle to one thread's shared cell; neither Send nor Sync, even when T is.
+/// The last handle drops T; reference cycles must be broken explicitly.
+/// Safety: copying retains the same control block, whose borrow checks serialize access within one thread.
+@unsafeGuarantee(Copy)
+pub type Local[T]
+
+/// Creates a cell; panics if allocation fails.
+pub fn Local.new[T](value: T) -> Local[T] {
+    Local.tryNew(value) || panic("out of memory")
+}
+
+/// Creates a cell, returning AllocError if allocation fails.
+pub fn Local.tryNew[T](value: T) -> Result[Local[T], AllocError]
+
+/// Copies the content; panics during an exclusive borrow or if allocation fails.
+pub fn Local[T: Copy].get(self) -> T {
+    self.tryGet() || panic("out of memory")
+}
+
+/// Copies the content, returning AllocError if allocation fails; panics during an exclusive borrow.
+pub fn Local[T: Copy].tryGet(self) -> Result[T, AllocError]
+
+/// Replaces the content and returns the old value; panics while the cell is borrowed.
+pub fn Local[T].replace(self, value: T) -> T
+
+/// Calls f once with a shared borrow; panics during an exclusive borrow and never keeps f.
+pub fn Local[T].with[R, F: FnOnce[fn(&T) -> R]](self, f: F) -> R
+
+/// Calls f once with an exclusive borrow; panics during any overlapping borrow and never keeps f.
+pub fn Local[T].withMut[R, F: FnOnce[fn(&mut T) -> R]](self, f: F) -> R

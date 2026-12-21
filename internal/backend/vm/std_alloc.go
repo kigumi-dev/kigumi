@@ -167,7 +167,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		}
 		b.data[a1.i] = byte(value.i)
 		return unitObj
-	case "alloc.Shared.tryNew":
+	case "alloc.Shared.tryNew", "alloc.Local.tryNew":
 		if m.planRefused(key) {
 			return m.allocError()
 		}
@@ -176,7 +176,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		return m.okPlanned(key, c.shared)
 	case "alloc.Shared.clone", "alloc.Weak.clone":
 		return retain(a0)
-	case "alloc.Shared.set", "alloc.Shared.replace":
+	case "alloc.Shared.set", "alloc.Shared.replace", "alloc.Local.replace":
 		c := a0.opaqueData().(*sharedCtrl)
 		if c.borrow != 0 {
 			m.abort("Shared is already borrowed")
@@ -184,12 +184,12 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		cell := c.cell
 		old := cell.inner
 		cell.inner = retain(a1)
-		if key == "alloc.Shared.replace" {
+		if key != "alloc.Shared.set" {
 			return old
 		}
 		m.release(old)
 		return unitObj
-	case "alloc.Shared.with":
+	case "alloc.Shared.with", "alloc.Local.with":
 		c := a0.opaqueData().(*sharedCtrl)
 		if c.borrow < 0 {
 			m.abort("Shared is exclusively borrowed")
@@ -197,7 +197,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		c.borrow++
 		defer func() { c.borrow-- }()
 		return m.callValueLent(a1, []*obj{c.cell.inner})
-	case "alloc.Shared.withMut":
+	case "alloc.Shared.withMut", "alloc.Local.withMut":
 		c := a0.opaqueData().(*sharedCtrl)
 		if c.borrow != 0 {
 			m.abort("Shared is already borrowed")

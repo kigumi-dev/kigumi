@@ -1,0 +1,49 @@
+-- src --
+import {Arena, Local, Shared} from std/alloc
+
+type Runtime = { markDirty fn() -> Void }
+type Signal[T] = { rt Runtime, cell Local[T] }
+fn Runtime.signal[T](self, value: T) -> Signal[T] {
+    Signal { rt: self, cell: Local.new(value) }
+}
+fn Signal[T].with[R, F: FnOnce[fn(&T) -> R]](self, f: F) -> R {
+    self.cell.with(f)
+}
+fn Signal[T].set(self, value: T) {
+    let _ = self.cell.replace(value)
+    (self.rt.markDirty)()
+}
+fn Signal[T].update[F: FnOnce[fn(&mut T) -> Void]](self, f: F) {
+    self.cell.withMut(f)
+    (self.rt.markDirty)()
+}
+fn exercise() {
+    let count = Local.new(0)
+    let rt = Runtime { markDirty: () => count.withMut((n) => { *n = *n + 1 }) }
+    let text = rt.signal("initial".clone())
+    let next = "next".clone()
+    text.set(next)
+    let updated = "updated".clone()
+    text.update(move (value) => { *value = updated })
+    print "text ${text.with((value) => value.clone())} dirty ${count.get()}"
+    let nonSend = rt.signal(Shared.new(4))
+    let callback = () => nonSend.with((value) => value.get())
+    print "before ${callback()}"
+    nonSend.set(Shared.new(5))
+    print "after ${callback()} dirty ${count.get()}"
+    let arena = Arena.create().unwrap()
+    let changed = "changed".clone()
+    let mut allocated = false
+    allocator arena.scope() {
+        let before = arena.allocated()
+        text.set(changed)
+        allocated = arena.allocated() != before
+    }
+    print "allocated ${allocated} dirty ${count.get()}"
+}
+exercise()
+-- stdout --
+text updated dirty 2
+before 4
+after 5 dirty 3
+allocated false dirty 4

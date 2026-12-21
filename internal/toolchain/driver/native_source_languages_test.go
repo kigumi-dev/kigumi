@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,7 +42,9 @@ func buildSourceModule(t *testing.T, root, want string, flags ...string) *driver
 	if ok, err := driver.BuildWith(m, output, &stderr, driver.BuildOptions{Report: &report, CFlags: flags}); err != nil || !ok {
 		t.Fatalf("build: %v %v\n%s", ok, err, stderr.String())
 	}
-	got, err := exec.Command(output).CombinedOutput()
+	command := exec.Command(output)
+	command.Env = slices.DeleteFunc(os.Environ(), func(value string) bool { return strings.HasPrefix(value, "LD_LIBRARY_PATH=") })
+	got, err := command.CombinedOutput()
 	if err != nil || string(got) != want {
 		t.Fatalf("run: %q %v, want %q", got, err, want)
 	}
@@ -106,7 +109,7 @@ fn configure(b: build.Builder) -> Void! {
 		t.Fatalf("source selection: %v %+v", m.Sources, m.SourceWarnings)
 	}
 	encoded, _ := json.Marshal(m.NativeInputs)
-	for _, part := range []string{"cc1plus", "libstdc++", "libgcc_s", "value.h", "optimized.h", "artifact.h", "basic_string.h", `"cxx_std":"c++17"`} {
+	for _, part := range []string{"cc1plus", "libstdc++", "libgcc_s", "value.h", "optimized.h", "artifact.h", "basic_string.h", `"cxx_std":"c++17"`, `"runtimeSearch"`} {
 		if !strings.Contains(string(encoded), part) {
 			t.Errorf("native identity lacks %s", part)
 		}

@@ -1,0 +1,23 @@
+-- module --
+mir: planned
+-- src --
+import {Local} from std/alloc
+async fn read(x: &Int) -> Int { *x }
+fn bad(cell: Local[Future[Int]?]) {
+    let value = 1
+    let pending = read(&value)
+    let _ = cell.replace(Some(pending)) //~ ERROR a value borrowing `value` cannot go into shared storage: another handle to that storage can keep it after `value` is gone
+}
+-- expect --
+error[E2158]: a value borrowing `value` cannot go into shared storage: another handle to that storage can keep it after `value` is gone
+ --> main.kg:6:13
+  |
+6 |     let _ = cell.replace(Some(pending)) //~ ERROR a value borrowing `value` cannot go into shared storage: another handle to that storage can keep it after `value` is gone
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: finish with the value first (await a Future before storing what it returns), or store a value that borrows nothing
+note: `value` is borrowed here
+ --> main.kg:5:24
+  |
+5 |     let pending = read(&value)
+  |                        ^^^^^^
+

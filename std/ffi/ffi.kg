@@ -170,7 +170,7 @@ pub fn withAddress[T, R](value: &mut T, f: fn(*mut T) -> R) -> R
 /// Like withAddress, but the pointer is read-only.
 pub fn withAddressConst[T, R](value: &T, f: fn(*const T) -> R) -> R
 
-/// A Kigumi value pinned for C as userdata; the pointer stays valid until drop.
+/// A Kigumi value pinned for C as userdata within one thread; the pointer stays valid until drop.
 pub type Pin[T] = resource {
     handle Int
 }
@@ -181,9 +181,13 @@ pub fn Pin.new[T](value: T) -> Pin[T]
 /// The userdata pointer to hand to C; valid while the Pin lives.
 pub fn Pin[T].ptr(self) -> *mut u8
 
-/// Runs f once on the value behind a userdata pointer that came from a live Pin[T]; f is not kept.
-/// For mutable callback state, pin Shared[T] and use Shared.withMut; overlapping access to the same cell panics.
+/// Runs f once on the value behind a live Pin[T] on its owning thread; f is not kept.
+/// The owner must stay alive throughout f; panics during an exclusive borrow of the same Pin.
 pub unsafe fn Pin.with[T, R, F: FnOnce[fn(&T) -> R]](p: *mut u8, f: F) -> R
+
+/// Runs f once with an exclusive borrow of a live Pin[T] on its owning thread; panics during any overlapping borrow.
+/// The owner must stay alive throughout f; replacement preserves the userdata pointer and f is never kept.
+pub unsafe fn Pin.withMut[T, R, F: FnOnce[fn(&mut T) -> R]](p: *mut u8, f: F) -> R
 
 /// Releases the value.
 pub fn Pin[T].drop(move self)

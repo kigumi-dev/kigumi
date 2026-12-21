@@ -21,7 +21,7 @@ pub fn Mutex[T].withLock[R, F: FnOnce[fn(&mut T) -> R]](self, f: F) -> R
 pub fn Mutex[T].replace(self, value: T) -> T
 
 /// Runs f like `withLock`, or returns None without running it while another thread holds the lock.
-pub fn Mutex[T].withLockIfAvailable[R](self, f: fn(&mut T) -> R) -> R?
+pub fn Mutex[T].withLockIfAvailable[R, F: FnOnce[fn(&mut T) -> R]](self, f: F) -> R?
 
 /// Whether the calling thread holds the lock, that is, runs inside a `withLock` closure of this state.
 pub fn Mutex[T].isHeldByCurrentThread(self) -> Bool

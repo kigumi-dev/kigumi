@@ -1,0 +1,23 @@
+-- src --
+import {Local} from std/alloc
+import task from std/task
+fn capture(cell: Local[Int], pool: task.BlockingPool) {
+    let _ = pool.run(() => cell.get()) //~ ERROR `closure fn() -> Int` does not satisfy `Send`: it captures `cell`, a `Local[Int]`, which cannot move to another thread
+}
+type State = { cell Local[Int] }
+fn nested(state: State, pool: task.BlockingPool) {
+    let _ = pool.run(() => state.cell.get()) //~ ERROR `closure fn() -> Int` does not satisfy `Send`: it captures `state`, a `State`, which cannot move to another thread
+}
+-- expect --
+error[E300]: `closure fn() -> Int` does not satisfy `Send`: it captures `cell`, a `Local[Int]`, which cannot move to another thread
+ --> main/main.kg:4:13
+  |
+4 |     let _ = pool.run(() => cell.get()) //~ ERROR `closure fn() -> Int` does not satisfy `Send`: it captures `cell`, a `Local[Int]`, which cannot move to another thread
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^
+
+error[E300]: `closure fn() -> Int` does not satisfy `Send`: it captures `state`, a `State`, which cannot move to another thread
+ --> main/main.kg:8:13
+  |
+8 |     let _ = pool.run(() => state.cell.get()) //~ ERROR `closure fn() -> Int` does not satisfy `Send`: it captures `state`, a `State`, which cannot move to another thread
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

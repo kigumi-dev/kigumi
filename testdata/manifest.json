@@ -2572,6 +2572,38 @@
       "pair": "oom/debug"
     },
     {
+      "id": "oom/local_get",
+      "kind": "oom",
+      "group": "alloc",
+      "stage": "fault",
+      "path": "testdata/oom/alloc/local_get.kg",
+      "mode": [
+        "fault"
+      ]
+    },
+    {
+      "id": "oom/local_new",
+      "kind": "oom",
+      "group": "alloc",
+      "stage": "fault",
+      "path": "testdata/oom/alloc/local_new.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/local_new_twice"
+    },
+    {
+      "id": "oom/local_new_twice",
+      "kind": "oom",
+      "group": "alloc",
+      "stage": "fault",
+      "path": "testdata/oom/alloc/local_new_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/local_new"
+    },
+    {
       "id": "oom/map_clone",
       "kind": "oom",
       "group": "map",
@@ -14463,6 +14495,83 @@
       ]
     },
     {
+      "id": "run/local_cell",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_cell.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_panic_releases_borrow",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/local_panic_releases_borrow.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_reentrant_get",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_reentrant_get.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_reentrant_read",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_reentrant_read.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_reentrant_replace",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_reentrant_replace.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_reentrant_write",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_reentrant_write.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/local_signal",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/local_signal.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/loop_break_join_ok",
       "kind": "run",
       "group": "language",
@@ -15191,6 +15300,28 @@
       ]
     },
     {
+      "id": "run/mutex_try_lock_once",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/mutex_try_lock_once.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/mutex_try_lock_unavailable_once",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/mutex_try_lock_unavailable_once.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/named_args",
       "kind": "run",
       "group": "language",
@@ -15818,11 +15949,66 @@
       ]
     },
     {
+      "id": "run/pin_panic_releases_borrow",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/pin_panic_releases_borrow.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/pin_reentrant_mut",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/pin_reentrant_mut.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/pin_reentrant_read",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/pin_reentrant_read.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/pin_reentrant_write",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/pin_reentrant_write.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/pin_release_reclaim",
       "kind": "run",
       "group": "ffi",
       "stage": "run",
       "path": "testdata/run/ffi/pin_release_reclaim.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/pin_with_mut",
+      "kind": "run",
+      "group": "ffi",
+      "stage": "run",
+      "path": "testdata/run/ffi/pin_with_mut.txtar",
       "mode": [
         "vm",
         "native"
@@ -15965,6 +16151,17 @@
       ]
     },
     {
+      "id": "run/qualified_prelude_variants",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/qualified_prelude_variants.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/range_inclusive_max",
       "kind": "run",
       "group": "language",
@@ -16080,6 +16277,17 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/reborrow_replace_self.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/record_spread_all_named",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/record_spread_all_named.txtar",
       "mode": [
         "vm",
         "native"
@@ -16786,6 +16994,17 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/shared_fixed_array_whole_element.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/shared_reentrant_get",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/shared_reentrant_get.txtar",
       "mode": [
         "vm",
         "native"
@@ -25395,6 +25614,36 @@
       ]
     },
     {
+      "id": "sem/local_callback_escape",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/local_callback_escape.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/local_cell_traits",
+      "kind": "sem",
+      "group": "std",
+      "stage": "check",
+      "path": "testdata/sem/std/local_cell_traits.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/local_lifetime_escape",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/local_lifetime_escape.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/local_redeclare",
       "kind": "sem",
       "group": "types",
@@ -25410,6 +25659,36 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/local_redeclare_script.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/local_store_borrowed_future",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/local_store_borrowed_future.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/local_task_escape",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/local_task_escape.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/local_worker_capture",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/local_worker_capture.txtar",
       "mode": [
         "check"
       ]
@@ -26330,6 +26609,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/pattern_temp_drop_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pin_mut_callback_escape",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/pin_mut_callback_escape.txtar",
       "mode": [
         "check"
       ]

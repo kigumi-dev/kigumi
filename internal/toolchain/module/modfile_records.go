@@ -93,7 +93,7 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 		case "Header":
 			ds = append(ds, headerDiags(r)...)
 			ds = append(ds, nativeOptionsDiags(r)...)
-			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Include: r.StringLists["include"], Define: r.StringLists["define"]})
+			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Config: r.Fields["config"], Include: r.StringLists["include"], Define: r.StringLists["define"]})
 		}
 	}
 	ds = append(ds, requireAliasDiags(mf, recs)...)

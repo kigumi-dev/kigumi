@@ -1,0 +1,16 @@
+-- src --
+import {Local} from std/alloc
+import task from std/task
+async fn leaf() -> Int { 5 }
+async fn inferred() -> Int {
+    let cell = Local.new(Some(task.spawn(leaf()))) //~ ERROR `Task[Int]?` holds a `Task` handle and cannot be stored in `Local`, which may outlive the task that spawned it
+    0
+}
+-- expect --
+error[E2204]: `Task[Int]?` holds a `Task` handle and cannot be stored in `Local`, which may outlive the task that spawned it
+ --> main/main.kg:5:16
+  |
+5 |     let cell = Local.new(Some(task.spawn(leaf()))) //~ ERROR `Task[Int]?` holds a `Task` handle and cannot be stored in `Local`, which may outlive the task that spawned it
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: keep the handle in a local, record or array of that task
+

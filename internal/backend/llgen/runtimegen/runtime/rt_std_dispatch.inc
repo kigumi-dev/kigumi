@@ -689,11 +689,15 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_PIN_WITH)
     case OP_PIN_WITH: return cap_pin_with(a0, a1);
 #endif
+#if defined(KIGUMI_OP_PIN_WITH_MUT)
+    case OP_PIN_WITH_MUT: return cap_pin_with_mut(a[0], a[1]);
+#endif
 #else
-#if defined(KIGUMI_OP_PIN_NEW) || defined(KIGUMI_OP_PIN_PTR) || defined(KIGUMI_OP_PIN_WITH)
+#if defined(KIGUMI_OP_PIN_NEW) || defined(KIGUMI_OP_PIN_PTR) || defined(KIGUMI_OP_PIN_WITH) || defined(KIGUMI_OP_PIN_WITH_MUT)
     case OP_PIN_NEW:
     case OP_PIN_PTR:
     case OP_PIN_WITH:
+    case OP_PIN_WITH_MUT:
         rt_panic("this build has no ffi.pin capability");
         return NULL;
 #endif

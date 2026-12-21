@@ -3,7 +3,7 @@ package sem
 import "kigumi/internal/compiler/syntax"
 
 func (r *Result) checkVariantPreludeCollision(f FileID, v syntax.NodeID, name string) {
-	if k := r.Entities[r.lookupUniverse(name)].Kind; isCollisionEntity(k) {
+	if k := r.Entities[r.lookupUniverse(name)].Kind; needsVariantRename(k) {
 		r.errAt(f, v, cVariantPreludeCollision, name, "predeclared", collisionNoun(k), name)
 		return
 	}
@@ -13,16 +13,11 @@ func (r *Result) checkVariantPreludeCollision(f FileID, v syntax.NodeID, name st
 	if b, ok := r.Scopes[r.fileScopes[f]].Names[name]; ok && r.reportScopeCollision(f, v, name, b, "imported") {
 		return
 	}
-	// Variants are never bound in the package scope (declareVariants only
-	// records them in r.variantNames), so this can't fire on a sibling
-	// ADT's variant; that ambiguity is variantNames' concern, not this one's.
 	if b, ok := r.Scopes[r.Packages[r.packageOf(f)].Scope].Names[name]; ok {
 		r.reportScopeCollision(f, v, name, b, "declared")
 	}
 }
 
-// Set is checked first because a fn binds an overload set there (Ent == 0);
-// an import's Target is already flattened to a concrete entity.
 func (r *Result) reportScopeCollision(f FileID, v syntax.NodeID, name string, b Binding, what string) bool {
 	if b.Set != 0 {
 		r.errAt(f, v, cVariantPreludeCollision, name, what, collisionNoun(EntFn), name)
@@ -33,12 +28,16 @@ func (r *Result) reportScopeCollision(f FileID, v syntax.NodeID, name string, b 
 		target = r.Entities[target].Target
 	}
 	if !r.poisoned(target) {
-		if k := r.Entities[target].Kind; isCollisionEntity(k) {
+		if k := r.Entities[target].Kind; needsVariantRename(k) {
 			r.errAt(f, v, cVariantPreludeCollision, name, what, collisionNoun(k), name)
 			return true
 		}
 	}
 	return false
+}
+
+func needsVariantRename(k EntityKind) bool {
+	return isCollisionEntity(k) && !isTypeLikeEntity(k) && k != EntVariant
 }
 
 func isTypeLikeEntity(k EntityKind) bool {

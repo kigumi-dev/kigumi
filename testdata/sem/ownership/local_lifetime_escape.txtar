@@ -1,0 +1,13 @@
+-- src --
+import {Local} from std/alloc
+type View['a] = { value &'a Int }
+fn bad['a](v: View['a]) {
+    let cell = Local.new(v) //~ ERROR `View['a]` carries a borrow and cannot be stored in `Local`
+}
+-- expect --
+error[E1020]: `View['a]` carries a borrow and cannot be stored in `Local`
+ --> main/main.kg:4:16
+  |
+4 |     let cell = Local.new(v) //~ ERROR `View['a]` carries a borrow and cannot be stored in `Local`
+  |                ^^^^^^^^^^^
+

@@ -1,0 +1,8 @@
+-- src --
+import {Local} from std/alloc
+let cell = Local.new(1)
+let _ = cell.with((x) => cell.withMut((y) => { *y = 2 }))
+-- stderr --
+panic: Shared is already borrowed
+-- exit --
+2

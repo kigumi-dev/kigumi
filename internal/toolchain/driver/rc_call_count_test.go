@@ -27,11 +27,11 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1399,
-	"rt_retain":        48618,
-	"rt_release":       157271,
-	"rt_release_outer": 129229,
-	"rt_drop":          122639,
+	"fixtures":         1416,
+	"rt_retain":        48637,
+	"rt_release":       157579,
+	"rt_release_outer": 129359,
+	"rt_drop":          122733,
 	"rt_cell_init":     14951,
 	"rt_cell_take":     5608,
 	"rt_setfield_swap": 1741,
@@ -928,6 +928,23 @@ var addedAfterBaseline = map[string]bool{
 	"borrow_wrapper_accepted.txtar":                 true,
 	"string_utf8_callback.txtar":                    true,
 	"string_utf8_native.txtar":                      true,
+	"local_panic_releases_borrow.txtar":             true,
+	"pin_panic_releases_borrow.txtar":               true,
+	"mutex_try_lock_once.txtar":                     true,
+	"mutex_try_lock_unavailable_once.txtar":         true,
+	"pin_reentrant_mut.txtar":                       true,
+	"pin_reentrant_read.txtar":                      true,
+	"pin_reentrant_write.txtar":                     true,
+	"pin_with_mut.txtar":                            true,
+	"qualified_prelude_variants.txtar":              true,
+	"local_cell.txtar":                              true,
+	"local_reentrant_get.txtar":                     true,
+	"local_reentrant_read.txtar":                    true,
+	"local_reentrant_replace.txtar":                 true,
+	"local_reentrant_write.txtar":                   true,
+	"local_signal.txtar":                            true,
+	"record_spread_all_named.txtar":                 true,
+	"shared_reentrant_get.txtar":                    true,
 }
 
 // slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.

@@ -162,12 +162,55 @@ func sourceRuntimeScript(text string) ([]string, error) {
 	return dependencies, nil
 }
 
+func sourceRuntimeLoader(o buildconfig.CompilerOptions, tool *SourceToolchain, arch string) (*SourceIdentity, error) {
+	name := map[string]string{
+		"amd64":   "ld-linux-x86-64.so.2",
+		"arm64":   "ld-linux-aarch64.so.1",
+		"386":     "ld-linux.so.2",
+		"arm":     "ld-linux-armhf.so.3",
+		"riscv64": "ld-linux-riscv64-lp64d.so.1",
+		"ppc64le": "ld64.so.2",
+		"loong64": "ld-linux-loongarch-lp64d.so.1",
+		"s390x":   "ld64.so.1",
+	}[arch]
+	if name == "" {
+		return nil, nil
+	}
+	path, _, err := sourceQuery(o, tool.Program, "-print-file-name="+name)
+	if err != nil {
+		return nil, err
+	}
+	if !filepath.IsAbs(path) {
+		return nil, nil
+	}
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() {
+		return nil, nil
+	}
+	identity, err := sourceIdentity(path)
+	if err != nil {
+		return nil, err
+	}
+	return &identity, nil
+}
+
 func (s *SourceToolchain) RuntimeLinkInputs() []string {
 	var paths []string
 	for i, input := range s.RuntimeInputs {
 		name := filepath.Base(input.Path)
 		if i == 0 || strings.HasPrefix(name, "libstdc++") || strings.HasPrefix(name, "libc++") || strings.HasPrefix(name, "libobjc") || strings.HasPrefix(name, "libgcc_s") || strings.HasPrefix(name, "libunwind") {
 			paths = append(paths, input.Path)
+		}
+	}
+	return paths
+}
+
+func (s *SourceToolchain) runtimeSearchPaths() []string {
+	var paths []string
+	for _, input := range s.RuntimeLinkInputs() {
+		dir := filepath.Dir(input)
+		if !slices.Contains(paths, dir) {
+			paths = append(paths, dir)
 		}
 	}
 	return paths

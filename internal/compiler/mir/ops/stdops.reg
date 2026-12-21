@@ -200,9 +200,11 @@ key alloc.Shared.set
 op 64 SHARED_WITH primitive (named, fn) -> any
 callback 1
 key alloc.Shared.with
+key alloc.Local.with
 op 65 SHARED_WITH_MUT primitive (named, fn) -> any
 callback 1
 key alloc.Shared.withMut
+key alloc.Local.withMut
 op 66 SHARED_DOWNGRADE retired
 op 67 WEAK_UPGRADE primitive (named) -> option
 key alloc.Weak.upgrade
@@ -285,6 +287,7 @@ op 94 BYTES_TRY_FILL retired
 op 95 SHARED_TRY_NEW primitive (any) -> result
 direct TryRef
 key alloc.Shared.tryNew
+key alloc.Local.tryNew
 op 96 BLOCKING_POOL_NEW provider (int) -> named
 cap task.blocking-pool
 key task.BlockingPool.new
@@ -406,6 +409,7 @@ key array.Array.tryInsertAt
 op 133 SHARED_TRY_GET primitive (named) -> result
 direct TryRef
 key alloc.Shared.tryGet
+key alloc.Local.tryGet
 op 134 SHARED_TRY_DOWNGRADE primitive (named) -> result
 direct TryRef
 key alloc.Shared.tryDowngrade
@@ -732,5 +736,11 @@ callback 1
 key prelude.String.withUtf8
 op 233 SHARED_REPLACE primitive (named, any) -> any
 key alloc.Shared.replace
+key alloc.Local.replace
 op 234 MUTEX_REPLACE primitive (named, any) -> any
 key sync.Mutex.replace
+op 235 PIN_WITH_MUT provider (ptr, fn) -> any
+cap ffi.pin
+callback 1
+key ffi.Pin.withMut
+type std/ffi Pin
