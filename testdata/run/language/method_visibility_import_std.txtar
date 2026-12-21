@@ -8,8 +8,8 @@ type Pt = {
 
 fn run() -> Void! {
     let n: Int = 42
-    let v = n.toJson()
-    print json.kindOf(n.toJson())
+    let v = n.toJson()?
+    print json.kindOf(n.toJson()?)
     let back = i64.fromJson(v)?
     print "${back + 1}"
     let p = Pt { x: 1, y: 2 }
