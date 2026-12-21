@@ -12,14 +12,14 @@ import (
 	"kigumi/internal/toolchain/policy"
 )
 
-func runProgram(io session.IO, opts options) error {
+func runProgram(io session.IO, opts options, file *driver.ParsedBuildFile) error {
 	s := opts.session
 	pol := s.Policy()
 	target, err := s.Target()
 	if err != nil {
 		return &exit.ValueError{Err: err}
 	}
-	p, ok, err := driver.LoadBuildProgram(opts.root, driver.LoadOptions{Workspace: s.Workspace, StdRoot: s.StdRoot(), NoLocal: s.NoLocal || session.LocalOff(), SizeMin: opts.shape.sizeMin, Offline: s.Offline, Policy: pol, ZigPath: session.ZigPath(), ZigHome: session.ZigHome(), PackageCache: session.PackageCache(), VerifyPasses: session.VerifyPasses(), Compiler: session.CompilerOptions()})
+	p, ok, err := driver.LoadBuildProgramParsed(opts.root, file, driver.LoadOptions{Workspace: s.Workspace, StdRoot: s.StdRoot(), NoLocal: s.NoLocal || session.LocalOff(), SizeMin: opts.shape.sizeMin, Offline: s.Offline, Policy: pol, ZigPath: session.ZigPath(), ZigHome: session.ZigHome(), PackageCache: session.PackageCache(), VerifyPasses: session.VerifyPasses(), Compiler: session.CompilerOptions()})
 	if err != nil {
 		exit.PrintError(io.Err, err, false)
 		return exit.Code(1)

@@ -43,14 +43,14 @@ func run(io session.IO, opts options) error {
 		isEntryFile = !st.IsDir()
 	}
 	if !isEntryFile {
-		if _, hasProgram, err := driver.ReadBuildFile(opts.root); err != nil {
+		if file, hasProgram, err := driver.ParseBuildFile(opts.root); err != nil {
 			exit.PrintError(io.Err, err, false)
 			return exit.Code(1)
 		} else if hasProgram {
 			if opts.output != "" || opts.emit {
 				return &exit.UsageError{Err: errors.NewErr("a module with build.kg takes --out-dir and --plan, not -o or --emit-llvm")}
 			}
-			return runProgram(io, opts)
+			return runProgram(io, opts, file)
 		}
 	}
 	if opts.programOnly {

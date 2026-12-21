@@ -22,3 +22,29 @@ func ReadBuildFile(root string) (*syntax.Tree, bool, error) {
 	}
 	return t, true, nil
 }
+
+// ParsedBuildFile is a build.kg tree passed from a CLI parse to LoadBuildProgramParsed without parsing the file again.
+type ParsedBuildFile struct {
+	tree *syntax.Tree
+}
+
+// ParseBuildFile parses root/build.kg once for a later LoadBuildProgramParsed call; ok is false when there is none.
+func ParseBuildFile(root string) (*ParsedBuildFile, bool, error) {
+	tree, ok, err := ReadBuildFile(root)
+	if err != nil || !ok {
+		return nil, ok, err
+	}
+	return &ParsedBuildFile{tree: tree}, true, nil
+}
+
+// LoadBuildProgramParsed loads root's module and checks an already parsed build.kg.
+func LoadBuildProgramParsed(root string, file *ParsedBuildFile, opts LoadOptions) (*BuildProgram, bool, error) {
+	root, err := resolveModuleRoot(opts.Compiler, root)
+	if err != nil {
+		return nil, false, nil
+	}
+	if file == nil || file.tree == nil {
+		return nil, true, fmt.Errorf("no parsed %s to load", BuildFileName)
+	}
+	return loadBuildProgramTree(root, file.tree, opts)
+}

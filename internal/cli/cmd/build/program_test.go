@@ -43,6 +43,33 @@ func TestBuildPlanExitsNonZeroForAnArtifactWithoutAnEntry(t *testing.T) {
 	}
 }
 
+// TestBuildProgramInvalidBuildFileSyntax checks that an unparsable build.kg fails with E2199 before configure creates outputs.
+func TestBuildProgramInvalidBuildFileSyntax(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := t.TempDir()
+	write := func(rel, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", "Module {\n    name: \"badbuild\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n")
+	write("main.kg", "print \"x\"\n")
+	write("build.kg", "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let a = b.executable(\"app\", \"\", b.request().target())?\n")
+	outDir := filepath.Join(t.TempDir(), "out")
+	code, out, errOut := clitest.Execute(t, "--std", std, "build", "--plan", "--out-dir", outDir, root)
+	if code != 1 || out != "" || !strings.Contains(errOut, "E2199") {
+		t.Fatalf("invalid build.kg: exit %d, stdout %q, stderr %q", code, out, errOut)
+	}
+	if _, err := os.Stat(outDir); !os.IsNotExist(err) {
+		t.Fatalf("output directory was created before build.kg parsed: %v", err)
+	}
+	code, _, errOut = clitest.Execute(t, "--std", std, "build", "-o", filepath.Join(t.TempDir(), "app"), root)
+	if code != 1 || !strings.Contains(errOut, "E2199") {
+		t.Fatalf("-o with invalid build.kg: exit %d, stderr %q", code, errOut)
+	}
+}
+
 // TestBuildPlanRefusesAnUnsatisfiedZigPinOffline covers a module that pins a
 // zig the store cannot satisfy under --offline: the plan must report the pin,
 // never silently fall back to the plain C compiler.
