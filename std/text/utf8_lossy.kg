@@ -1,6 +1,6 @@
 /// The byte length of the UTF-8 sequence that starts at index i of b, or 0 when the bytes there are not valid UTF-8.
 pub pure noalloc fn utf8SequenceAt(b: &Bytes, i: usize) -> usize {
-    let lead = b.get(i) || 0
+    let lead = b.get(i) || return 0
     if lead < 0x80 {
         return 1
     }

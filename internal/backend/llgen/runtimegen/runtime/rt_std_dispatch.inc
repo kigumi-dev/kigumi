@@ -447,16 +447,22 @@ val rt_std_id(int op, int n, val* a) {
     case OP_FIXED_FROM_ARRAY: {
         if (a0->u.arr.len != a1->u.i) return rt_none();
         val out = fixed_new(NULL, a1->u.i);
+        UNWIND_PUSH(u, unwind_release_out, NULL, out, 0);
         for (int64_t i = 0; i < a0->u.arr.len; i++) out->u.fix.items[out->u.fix.len++] = rt_copy(a0->u.arr.items[i]);
-        return rt_some(out);
+        val result = rt_some(out);
+        UNWIND_POP(u);
+        return result;
     }
 #endif
 #if defined(KIGUMI_OP_FIXED_FROM_ARRAY_MOVE)
     case OP_FIXED_FROM_ARRAY_MOVE: {
         if (a0->u.arr.len != a1->u.i) return rt_none();
         val out = fixed_new(NULL, a1->u.i);
+        UNWIND_PUSH(u, unwind_release_out, NULL, out, 0);
         for (int64_t i = 0; i < a0->u.arr.len; i++) out->u.fix.items[out->u.fix.len++] = rt_retain(a0->u.arr.items[i]);
-        return rt_some(out);
+        val result = rt_some(out);
+        UNWIND_POP(u);
+        return result;
     }
 #endif
 #if defined(KIGUMI_OP_FIXED_TO_BYTES)

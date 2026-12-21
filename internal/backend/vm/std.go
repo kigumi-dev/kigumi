@@ -176,6 +176,15 @@ func (m *Machine) errMsg(msg string) *obj {
 	return mkVariant(m.variantOf(m.r.Types.ResultEnt(), "Err"), []*obj{mkOpaque("Error", msg)})
 }
 
+func (m *Machine) errText(msg string) *obj {
+	ent := m.lookup("std/error", "TextError")
+	rec := mkRecord(ent, []*obj{mkStr([]byte(msg))})
+	box := newObj(kBox)
+	box.i, box.inner = int64(m.r.Types.Named(ent, nil)), rec
+	m.chargeMemory(box)
+	return mkVariant(m.variantOf(m.r.Types.ResultEnt(), "Err"), []*obj{box})
+}
+
 // allocError is Err(AllocError.OutOfMemory), for a primitive whose fault
 // injection fired (rt_core.c's alloc_error mirrors this on the native side).
 func (m *Machine) allocError() *obj {

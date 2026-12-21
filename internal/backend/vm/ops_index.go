@@ -1,5 +1,7 @@
 package vm
 
+import "math"
+
 // index is indexCore with the SecretSan checks: a secret index is a sink, and an element carries its aggregate's label.
 func (m *Machine) index(base, idx *obj) *obj {
 	m.traceIndexAt("index", base, idx)
@@ -26,10 +28,13 @@ func (m *Machine) indexCore(base, idx *obj) *obj {
 	if idx.k == kRecord {
 		lo, hi := m.deref(idx.fields[0]).i, m.deref(idx.fields[1]).i
 		if m.deref(idx.fields[2]).b {
+			if hi < 0 || hi == math.MaxInt64 {
+				m.abort("slice out of range")
+			}
 			hi++
 		}
 		if base.k == kStr || base.k == kBytes {
-			if lo < 0 || hi > int64(len(base.str())) || lo > hi {
+			if lo < 0 || hi < 0 || hi > int64(len(base.str())) || lo > hi {
 				m.abort("slice out of range")
 			}
 			if base.k == kStr && (!boundary(base.str(), lo) || !boundary(base.str(), hi)) {
@@ -40,7 +45,7 @@ func (m *Machine) indexCore(base, idx *obj) *obj {
 			m.chargeMemory(out)
 			return out
 		}
-		if lo < 0 || hi > int64(len(base.fields)) || lo > hi {
+		if lo < 0 || hi < 0 || hi > int64(len(base.fields)) || lo > hi {
 			m.abort("slice out of range")
 		}
 		out := mkArray(base.fields[lo:hi])

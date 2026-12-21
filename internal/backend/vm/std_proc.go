@@ -121,11 +121,11 @@ func (m *Machine) registerProc() {
 		// Native rejects a NUL in the program or an argument before forking,
 		// so the VM reports the same error instead of an exec failure.
 		if strings.IndexByte(program, 0) >= 0 {
-			return m.errMsg("process program contains a NUL byte")
+			return m.errText("process program contains a NUL byte")
 		}
 		for _, arg := range argv {
 			if strings.IndexByte(arg, 0) >= 0 {
-				return m.errMsg("process argument contains a NUL byte")
+				return m.errText("process argument contains a NUL byte")
 			}
 		}
 		cmd := exec.Command(program, argv...)
@@ -135,7 +135,7 @@ func (m *Machine) registerProc() {
 		cmd.Stderr = os.Stderr
 		if err := cmd.Start(); err != nil {
 			if !execFailedBeforeRun(err) {
-				return m.errMsg(err.Error())
+				return m.errText(err.Error())
 			}
 			// Native forks and runs execvp in the child, so an absent or
 			// unexecutable program is not a spawn error there: the child exits
@@ -160,11 +160,11 @@ func (m *Machine) registerProc() {
 		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
-			return m.errMsg("process wait: unknown process")
+			return m.errText("process wait: unknown process")
 		}
 		<-vp.done
 		if vp.waitErr != nil {
-			return m.errMsg("process wait failed: " + vp.waitErr.Error())
+			return m.errText("process wait failed: " + vp.waitErr.Error())
 		}
 		m.forgetProc(pid)
 		code := vp.status()
@@ -179,12 +179,12 @@ func (m *Machine) registerProc() {
 		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
-			return m.errMsg("process wait: unknown process")
+			return m.errText("process wait: unknown process")
 		}
 		select {
 		case <-vp.done:
 			if vp.waitErr != nil {
-				return m.errMsg("process wait failed: " + vp.waitErr.Error())
+				return m.errText("process wait failed: " + vp.waitErr.Error())
 			}
 			m.forgetProc(pid)
 			code := vp.status()
@@ -202,7 +202,7 @@ func (m *Machine) registerProc() {
 		pid := m.deref(rec.fields[0]).i
 		vp, ok := m.procOf(pid)
 		if !ok {
-			return m.errMsg("process signal: unknown process")
+			return m.errText("process signal: unknown process")
 		}
 		if vp.cmd == nil {
 			// The child never ran because its exec failed; there is nothing
@@ -219,13 +219,13 @@ func (m *Machine) registerProc() {
 		case "Kill":
 			sig = syscall.SIGKILL
 		default:
-			return m.errMsg("process signal: unknown signal " + name)
+			return m.errText("process signal: unknown signal " + name)
 		}
 		if err := vp.cmd.Signal(sig); err != nil {
 			// A child that exited between the handle check and the signal is
 			// already gone; ESRCH (or Go's equivalent) is not a failure.
 			if !errors.Is(err, os.ErrProcessDone) && !errors.Is(err, syscall.ESRCH) {
-				return m.errMsg("process signal failed: " + err.Error())
+				return m.errText("process signal failed: " + err.Error())
 			}
 		}
 		return m.ok(unitObj)

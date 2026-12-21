@@ -540,16 +540,19 @@ val rt_index(val base, val idx, const char* site) {
     idx = rt_deref(idx);
     if (idx->kind == K_RECORD) {
         int64_t lo = idx->u.rec.fields[0]->u.i, hi = idx->u.rec.fields[1]->u.i;
-        if (idx->u.rec.fields[2]->u.b) hi++;
+        if (idx->u.rec.fields[2]->u.b) {
+            if (hi < 0 || hi == INT64_MAX) rt_panic("slice out of range");
+            hi++;
+        }
         if (base->kind == K_STR || base->kind == K_BYTES) {
-            if (lo < 0 || hi > base->u.s.len || lo > hi) rt_panic("slice out of range");
+            if (lo < 0 || hi < 0 || hi > base->u.s.len || lo > hi) rt_panic("slice out of range");
             if (base->kind == K_STR && (!boundary(base->u.s.data, base->u.s.len, lo) || !boundary(base->u.s.data, base->u.s.len, hi))) rt_panic("slice is not on character boundaries");
             val r = strdup_val(base->u.s.data + lo, hi - lo);
             r->kind = base->kind;
             return r;
         }
         arr_ready(base);
-        if (lo < 0 || hi > base->u.arr.len || lo > hi) rt_panic("slice out of range");
+        if (lo < 0 || hi < 0 || hi > base->u.arr.len || lo > hi) rt_panic("slice out of range");
         {
             val out = rt_array(hi - lo, base->u.arr.items + lo);
             for (int64_t j = 0; j < out->u.arr.len; j++) rt_retain(out->u.arr.items[j]);

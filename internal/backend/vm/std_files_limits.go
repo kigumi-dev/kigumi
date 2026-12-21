@@ -91,7 +91,11 @@ func (m *Machine) registerFileReads() {
 		return seekFile(m, a, io.SeekEnd)
 	}
 	h["fs.Files.chmod"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		if err := os.Chmod(m.resolvePath(pathText(a[1])), unixMode(m.deref(a[2]).i)); err != nil {
+		raw := pathRaw(a[1])
+		if !utf8.Valid(raw) {
+			return m.cErrorMsg("chmod needs a path that is valid UTF-8")
+		}
+		if err := os.Chmod(m.resolvePath(string(raw)), unixMode(m.deref(a[2]).i)); err != nil {
 			return m.cError(err)
 		}
 		return m.ok(unitObj)
@@ -140,18 +144,18 @@ func (m *Machine) registerFileReads() {
 		return m.ok(m.pathValue([]byte(target)))
 	}
 	h["fs.ReadFiles.realpath"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		resolved, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[1])))
+		resolved, err := m.realPath(pathRaw(a[1]))
 		if err != nil {
 			return m.cError(err)
 		}
 		return m.ok(m.pathValue([]byte(resolved)))
 	}
 	h["fs.ReadFiles.sameFile"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
-		left, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[1])))
+		left, err := m.realPath(pathRaw(a[1]))
 		if err != nil {
 			return m.cError(err)
 		}
-		right, err := filepath.EvalSymlinks(m.resolvePath(pathText(a[2])))
+		right, err := m.realPath(pathRaw(a[2]))
 		if err != nil {
 			return m.cError(err)
 		}
@@ -186,6 +190,13 @@ func (m *Machine) registerFileReads() {
 		}
 		return m.ok(unitObj)
 	}
+}
+
+func (m *Machine) realPath(raw []byte) (string, error) {
+	if len(raw) == 0 {
+		return "", syscall.ENOENT
+	}
+	return filepath.EvalSymlinks(m.resolvePath(string(raw)))
 }
 
 func seekFile(m *Machine, a []*obj, whence int) *obj {

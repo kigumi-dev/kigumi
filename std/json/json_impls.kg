@@ -517,16 +517,17 @@ pub fn Ordering.toJson(self) -> Value {
 
 pub fn Ordering.fromJson(value: Value) -> Ordering! {
     let t = Tagged.expect(value, "Ordering")?
+    if t.name != "Less" && t.name != "Equal" && t.name != "Greater" {
+        return t.unknown()
+    }
+    t.arity(0)?
     if t.name == "Less" {
         return Ok(Ordering.Less)
     }
     if t.name == "Equal" {
         return Ok(Ordering.Equal)
     }
-    if t.name == "Greater" {
-        return Ok(Ordering.Greater)
-    }
-    t.unknown()
+    Ok(Ordering.Greater)
 }
 
 /// A tuple encodes as a JSON array of its elements in order.

@@ -246,6 +246,7 @@ pub fn BufReader.readUntil(mut self, delim: Bytes) -> Bytes?! {
     if delim.len() == 0 {
         fail error.text("BufReader.readUntil needs a non-empty delimiter")
     }
+    self.scanned = 0
     for true {
         match findFrom(&self.buf, delim, self.scanned) {
             Some(at) -> {
