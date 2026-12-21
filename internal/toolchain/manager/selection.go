@@ -160,8 +160,7 @@ func choiceFromRef(ref buildRef, local bool) Choice {
 
 // InstalledToolchains lists the verified compiler artifacts in the store.
 func InstalledToolchains(opts Options) ([]InstalledToolchain, error) {
-	root, err := opts.storeRoot()
-	if err != nil {
+	if _, err := opts.storeRoot(); err != nil {
 		return nil, err
 	}
 	sel, hasSel, err := readSelection(opts)
@@ -170,18 +169,15 @@ func InstalledToolchains(opts Options) ([]InstalledToolchain, error) {
 	}
 	current := version.Current()
 	var out []InstalledToolchain
-	for _, m := range allInstalled(opts) {
-		bin, stored, ok := readStored(root, m.Commit)
-		if !ok {
-			continue
-		}
-		ref := refFromStored(stored)
+	for _, a := range allInstalled(opts) {
+		m := a.meta
+		ref := refFromStored(m)
 		out = append(out, InstalledToolchain{
 			Commit:   m.Commit,
 			Tag:      m.Tag,
 			Release:  releaseOfRef(ref),
 			Compat:   m.Compat,
-			Binary:   bin,
+			Binary:   a.bin,
 			Current:  currentMatches(ref, current),
 			Selected: hasSel && sel.Kind == selectionCommit && sel.Commit == m.Commit,
 		})

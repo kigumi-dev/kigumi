@@ -94,7 +94,16 @@ func readStored(root, commit string) (string, storedArtifact, bool) {
 	return bin, m, true
 }
 
-func allInstalled(opts Options) []storedArtifact {
+type installedArtifact struct {
+	bin  string
+	meta storedArtifact
+}
+
+func allInstalled(opts Options) []installedArtifact {
+	return readInstalledArtifacts(opts, os.ReadFile)
+}
+
+func readInstalledArtifacts(opts Options, read func(string) ([]byte, error)) []installedArtifact {
 	root, err := opts.storeRoot()
 	if err != nil {
 		return nil
@@ -103,12 +112,13 @@ func allInstalled(opts Options) []storedArtifact {
 	if err != nil {
 		return nil
 	}
-	var out []storedArtifact
+	var out []installedArtifact
 	for _, e := range entries {
 		if !e.IsDir() || strings.HasPrefix(e.Name(), ".") {
 			continue
 		}
-		data, err := os.ReadFile(filepath.Join(root, e.Name(), "metadata.json"))
+		dir := filepath.Join(root, e.Name())
+		data, err := read(filepath.Join(dir, "metadata.json"))
 		if err != nil {
 			continue
 		}
@@ -116,10 +126,16 @@ func allInstalled(opts Options) []storedArtifact {
 		if err := json.Unmarshal(data, &m); err != nil || m.FormatVersion != 1 {
 			continue
 		}
-		if _, _, ok := readStored(root, m.Commit); !ok {
+		wantDir, err := artifactDir(root, m.Commit)
+		if err != nil || filepath.Clean(wantDir) != filepath.Clean(dir) {
 			continue
 		}
-		out = append(out, m)
+		bin := filepath.Join(dir, filepath.FromSlash(m.Binary))
+		st, err := os.Stat(bin)
+		if err != nil || st.IsDir() {
+			continue
+		}
+		out = append(out, installedArtifact{bin: bin, meta: m})
 	}
 	return out
 }
@@ -146,9 +162,9 @@ func refFromInstalledCommit(commit, constraint string, opts Options) (buildRef, 
 
 func refFromInstalledTag(tag, constraint string, opts Options) (buildRef, bool, error) {
 	var found []storedArtifact
-	for _, m := range allInstalled(opts) {
-		if m.Tag == tag {
-			found = append(found, m)
+	for _, a := range allInstalled(opts) {
+		if a.meta.Tag == tag {
+			found = append(found, a.meta)
 		}
 	}
 	if len(found) == 0 {
@@ -169,7 +185,8 @@ func refFromInstalledTag(tag, constraint string, opts Options) (buildRef, bool, 
 
 func refFromInstalledConstraint(constraint string, opts Options) (buildRef, bool, error) {
 	var candidates []storedArtifact
-	for _, m := range allInstalled(opts) {
+	for _, a := range allInstalled(opts) {
+		m := a.meta
 		ref := refFromStored(m)
 		if m.Tag == "" {
 			continue
@@ -192,7 +209,8 @@ func refFromInstalledConstraint(constraint string, opts Options) (buildRef, bool
 
 func newestInstalledRelease(tag string, opts Options) (buildRef, bool, error) {
 	var candidates []storedArtifact
-	for _, m := range allInstalled(opts) {
+	for _, a := range allInstalled(opts) {
+		m := a.meta
 		if m.Tag == "" || (tag != "" && m.Tag != tag) {
 			continue
 		}
@@ -215,8 +233,9 @@ func newestInstalledAny(opts Options) (buildRef, bool, error) {
 	if len(all) == 0 {
 		return buildRef{}, false, nil
 	}
-	best := all[0]
-	for _, m := range all[1:] {
+	best := all[0].meta
+	for _, a := range all[1:] {
+		m := a.meta
 		if m.CommitTime > best.CommitTime || (m.CommitTime == best.CommitTime && m.Commit > best.Commit) {
 			best = m
 		}
