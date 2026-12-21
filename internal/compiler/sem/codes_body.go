@@ -170,7 +170,7 @@ var (
 
 	// A `mut self`/`self` receiver borrows the whole place; a scalar &mut
 	// argument rooted there boxes a snapshot the MIR checker can't trace back to it.
-	cMutAliasSelfArg = defineCode("E1123", "mut-alias-self-arg", "this argument may target storage this call's receiver already mutates; compute it before the call, or restructure so the receiver and the argument do not overlap")
+	cMutAliasSelfArg = defineCode("E1123", "mut-alias-self-arg", "this argument may borrow storage this call's receiver also borrows; compute it before the call, or restructure so the receiver and the argument do not overlap")
 
 	// A cleanup body must not suspend.
 	cCleanupAwait = defineCode("E1026", "cleanup-await", "`await` is not allowed in a cleanup body")

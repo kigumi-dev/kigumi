@@ -9,24 +9,24 @@ fn Bx.go(mut self, o: &P) -> Int {
 }
 
 fn direct(b: &mut Bx) -> Int {
-    b.go(&b.inner) //~ ERROR this argument may target storage
+    b.go(&b.inner) //~ ERROR this argument may borrow storage
 }
 
 fn branch(b: &mut Bx, c: Bool) -> Int {
-    b.go(if c { &b.inner } else { &b.inner }) //~ ERROR this argument may target storage
+    b.go(if c { &b.inner } else { &b.inner }) //~ ERROR this argument may borrow storage
 }
 -- expect --
-error[E1123]: this argument may target storage this call's receiver already mutates
+error[E1123]: this argument may borrow storage this call's receiver also borrows
   --> main/main.kg:11:10
    |
-11 |     b.go(&b.inner) //~ ERROR this argument may target storage
+11 |     b.go(&b.inner) //~ ERROR this argument may borrow storage
    |          ^^^^^^^^
    = help: compute it before the call, or restructure so the receiver and the argument do not overlap
 
-error[E1123]: this argument may target storage this call's receiver already mutates
+error[E1123]: this argument may borrow storage this call's receiver also borrows
   --> main/main.kg:15:10
    |
-15 |     b.go(if c { &b.inner } else { &b.inner }) //~ ERROR this argument may target storage
+15 |     b.go(if c { &b.inner } else { &b.inner }) //~ ERROR this argument may borrow storage
    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: compute it before the call, or restructure so the receiver and the argument do not overlap
 

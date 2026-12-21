@@ -53,13 +53,13 @@ fn R7.m(mut self, o: &R7) -> Int {
 fn receiverWhole() -> Int {
     let mut b = R7 { v: 1, s: "x" }
     let copied = b.m(b)
-    copied + b.m(&b) //~ ERROR this argument may target storage this call's receiver already mutates
+    copied + b.m(&b) //~ ERROR this argument may borrow storage this call's receiver also borrows
 }
 
 fn receiverOverlap() {
     let mut b = Bag { xs: Array.of(1, 2) }
     b.put(b.xs[0])
-    b.put(&b.xs[0]) //~ ERROR this argument may target storage this call's receiver already mutates
+    b.put(&b.xs[0]) //~ ERROR this argument may borrow storage this call's receiver also borrows
 }
 
 fn copyOutMoveOnly(r: &Res) -> Res {
@@ -125,17 +125,17 @@ error[E400]: expected `&Array[Int]`, found `Array[Int]`
    |           ^^
    = help: `Array[Int]` is move-only, so a borrow of it is never inserted; lend it with `&`
 
-error[E1123]: this argument may target storage this call's receiver already mutates
+error[E1123]: this argument may borrow storage this call's receiver also borrows
   --> main/main.kg:55:18
    |
-55 |     copied + b.m(&b) //~ ERROR this argument may target storage this call's receiver already mutates
+55 |     copied + b.m(&b) //~ ERROR this argument may borrow storage this call's receiver also borrows
    |                  ^^
    = help: compute it before the call, or restructure so the receiver and the argument do not overlap
 
-error[E1123]: this argument may target storage this call's receiver already mutates
+error[E1123]: this argument may borrow storage this call's receiver also borrows
   --> main/main.kg:61:11
    |
-61 |     b.put(&b.xs[0]) //~ ERROR this argument may target storage this call's receiver already mutates
+61 |     b.put(&b.xs[0]) //~ ERROR this argument may borrow storage this call's receiver also borrows
    |           ^^^^^^^
    = help: compute it before the call, or restructure so the receiver and the argument do not overlap
 
