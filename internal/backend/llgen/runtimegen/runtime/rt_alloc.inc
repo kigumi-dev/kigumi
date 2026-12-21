@@ -143,6 +143,53 @@ static long g_live_kinds[K_FIXED + 1];
         __atomic_add_fetch(&g_live_objs, (d), __ATOMIC_RELAXED);                                \
         __atomic_add_fetch(&g_live_kinds[(kind) == K_BYTES ? K_STR : (kind)], (d), __ATOMIC_RELAXED); \
     } while (0)
+// A bounded quarantine keeps recent frees poisoned for use-after-free checks
+// without letting long-running checked programs grow without bound.
+#define QUARANTINE_OBJS 8192
+#define QUARANTINE_BYTES (8u << 20)
+static struct {
+    val v;
+    size_t size;
+} g_quarantine[QUARANTINE_OBJS];
+static size_t g_quarantine_head, g_quarantine_len, g_quarantine_bytes;
+#ifdef KIGUMI_THREADS
+static pthread_mutex_t g_quarantine_lock = PTHREAD_MUTEX_INITIALIZER;
+#define QUARANTINE_LOCK() pthread_mutex_lock(&g_quarantine_lock)
+#define QUARANTINE_UNLOCK() pthread_mutex_unlock(&g_quarantine_lock)
+#else
+#define QUARANTINE_LOCK() ((void)0)
+#define QUARANTINE_UNLOCK() ((void)0)
+#endif
+static size_t rc_quarantine_size(val v) {
+    size_t n = sizeof(struct obj);
+    if (v->kind == K_FIXED && v->u.fix.len > 0) {
+        size_t slot = v->u.fix.el ? (size_t)v->u.fix.el->size : sizeof(val);
+        if (slot && (uint64_t)v->u.fix.len <= (SIZE_MAX - n) / slot) n += (size_t)v->u.fix.len * slot;
+    }
+    return n;
+}
+static void rc_quarantine_evict(void) {
+    val old = g_quarantine[g_quarantine_head].v;
+    g_quarantine_bytes -= g_quarantine[g_quarantine_head].size;
+    g_quarantine[g_quarantine_head].v = NULL;
+    g_quarantine_head = (g_quarantine_head + 1) % QUARANTINE_OBJS;
+    g_quarantine_len--;
+    free(old);
+}
+static void rc_quarantine_push(val v, size_t n) {
+    if (n > QUARANTINE_BYTES) {
+        free(v);
+        return;
+    }
+    QUARANTINE_LOCK();
+    while (g_quarantine_len && (g_quarantine_len == QUARANTINE_OBJS || g_quarantine_bytes > QUARANTINE_BYTES - n)) rc_quarantine_evict();
+    size_t tail = (g_quarantine_head + g_quarantine_len) % QUARANTINE_OBJS;
+    g_quarantine[tail].v = v;
+    g_quarantine[tail].size = n;
+    g_quarantine_len++;
+    g_quarantine_bytes += n;
+    QUARANTINE_UNLOCK();
+}
 #else
 #define LIVE_OBJ(kind, d) ((void)0)
 #endif
@@ -204,8 +251,8 @@ static val opaque_in(rt_allocator* a, const char* kind, void* data) {
 // Reference counts: every heap object starts at 1; static objects use -1
 // and are never freed. Moves keep the count, copies/hand-outs retain, MIR
 // drops release; over-retaining only leaks.
-// -DKIGUMI_RC_CHECK quarantines freed objects instead of freeing them and
-// panics on later use, standing in for a sanitizer.
+// -DKIGUMI_RC_CHECK quarantines recently freed objects and panics on later
+// use, standing in for a sanitizer.
 void rt_panic(const char* msg);
 void rt_panic_index(int64_t i, int64_t len, const char* site);
 #ifdef KIGUMI_RC_CHECK

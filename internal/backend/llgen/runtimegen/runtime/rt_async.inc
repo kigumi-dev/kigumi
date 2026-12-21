@@ -627,11 +627,13 @@ static void free_storage(val v) {
     }
     LIVE_OBJ(v->kind, -1);
 #ifdef KIGUMI_RC_CHECK
-    // Quarantine keeps the object's storage, but its allocation is logically
-    // over: count it out of the origin allocator so an arena's live total is
-    // the same in checking and normal builds.
+    // Quarantine keeps the object's storage recent, but its allocation is
+    // logically over: count it out of the origin allocator so an arena's live
+    // total is the same in checking and normal builds.
+    size_t qsize = rc_quarantine_size(v);
     v->kind = 0;
     if (v->al) KG_DEC(v->al->live);
+    if (v->al == &g_general) rc_quarantine_push(v, qsize);
 #else
     afree(v->al, v);
 #endif
