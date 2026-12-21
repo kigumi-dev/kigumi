@@ -8,7 +8,7 @@ func (g *deriver) derivable(t TypeID, iface string) bool {
 		return true
 	}
 	if isProto(iface) {
-		return r.Types.Kind(t) == KParam || r.deriveOf(t, iface)
+		return r.Types.Kind(t) == KParam || r.deriveOf(t, iface) || g.conditionalProto(t, iface)
 	}
 	method := deriveMethods[iface]
 	n := r.Types.Node(t)
@@ -53,6 +53,66 @@ func (g *deriver) derivable(t TypeID, iface string) bool {
 		return true
 	}
 	return false
+}
+
+// conditionalProto checks whether a field type would satisfy a protocol once
+// the generated method's type-parameter bounds are in place. Concrete blockers
+// still fail; unbound parameters are assumed to satisfy proto.
+func (g *deriver) conditionalProto(t TypeID, proto string) bool {
+	return g.conditionalProtoSeen(t, proto, map[EntityID]bool{})
+}
+
+func (g *deriver) conditionalProtoSeen(t TypeID, proto string, seen map[EntityID]bool) bool {
+	r := g.r
+	tt := r.Types
+	n := tt.Node(t)
+	switch n.Kind {
+	case KPoison, KUntyped, KPrim, KParam:
+		return true
+	case KNamed:
+	default:
+		return false
+	}
+	if seen[n.Ent] {
+		return true
+	}
+	iface := r.langItem(0, 0, proto)
+	if iface != 0 && r.conforms(t, tt.Iface(iface, nil), r.Entities[n.Ent].Pkg).ok {
+		return true
+	}
+	info := r.typeDecl(n.Ent)
+	if set, ok := info.Members[deriveMethods[proto]]; proto != "Ord" && ok && len(r.Overloads[set].Members) > 0 {
+		return false
+	}
+	if proto == "Ord" {
+		return false
+	}
+	if info.Form == FormOpaque || info.Form == FormResource || info.Form == FormDefined {
+		if n.Ent != tt.arrayEnt {
+			return false
+		}
+	}
+	seen[n.Ent] = true
+	defer delete(seen, n.Ent)
+	subst := namedSubst(info.Params, n.Args)
+	for _, a := range n.Args {
+		if !g.conditionalProtoSeen(a, proto, seen) {
+			return false
+		}
+	}
+	for _, fld := range info.Fields {
+		if !g.conditionalProtoSeen(tt.Subst(r.Entities[fld].Type, subst), proto, seen) {
+			return false
+		}
+	}
+	for _, v := range info.Variants {
+		for _, pt := range r.variant(v).Payload {
+			if !g.conditionalProtoSeen(tt.Subst(pt, subst), proto, seen) {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // JSON null cannot tell Some(None) from None, so Option[Option[_]] is

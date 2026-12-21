@@ -12,11 +12,11 @@ import (
 
 func (r *Result) apiFn(d *APIDecl, id EntityID) {
 	info := r.Fn(id)
-	d.Sig = r.TypeString(info.Sig)
+	d.Sig = r.apiTypeKey(info.Sig)
 	d.Generics = append(r.apiParams(info.TypeParams), r.apiParams(info.RecvParams)...)
 	for _, p := range info.Params {
 		pe := &r.Entities[p]
-		d.Params = append(d.Params, fmt.Sprintf("%s %s %d%s", pe.Name, r.TypeString(pe.Type), pe.Flags&(EfMut|EfMove|EfEscaping|EfVariadic), r.defaultFingerprint(p)))
+		d.Params = append(d.Params, fmt.Sprintf("%s %s %d%s", pe.Name, r.apiTypeKey(pe.Type), pe.Flags&(EfMut|EfMove|EfEscaping|EfVariadic), r.defaultFingerprint(p)))
 	}
 	d.Effects = fmt.Sprintf("%s pure=%v noalloc=%v default=%v known=%v recv=%d", effectBits(info.Declared), info.Summary.Pure, info.Summary.Noalloc, info.Summary.Default, info.Summary.Known, info.Recv)
 	ops := r.opSummaryArtifact(id)

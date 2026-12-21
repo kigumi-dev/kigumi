@@ -5,6 +5,8 @@ import (
 	"strings"
 )
 
+func (r *Result) apiTypeKey(t TypeID) string { return string(r.TypeKey(t)) }
+
 func (r *Result) apiDecl(id EntityID) (APIDecl, bool) {
 	e := &r.Entities[id]
 	d := APIDecl{Name: r.apiName(id), Kind: e.Kind.String(), Vis: r.apiVis(e.Vis)}
@@ -12,7 +14,7 @@ func (r *Result) apiDecl(id EntityID) (APIDecl, bool) {
 	case EntType:
 		r.apiType(&d, id)
 	case EntAlias:
-		d.Sig = r.TypeString(e.Type)
+		d.Sig = r.apiTypeKey(e.Type)
 		d.Generics = r.apiParams(r.aliasParamList(id))
 	case EntInterface:
 		r.apiInterface(&d, id)
@@ -22,17 +24,17 @@ func (r *Result) apiDecl(id EntityID) (APIDecl, bool) {
 		}
 		r.apiFn(&d, id)
 	case EntConst:
-		d.Sig = r.TypeString(e.Type)
+		d.Sig = r.apiTypeKey(e.Type)
 		if v, ok := r.ConstValueOf(id); ok {
 			d.Value = fmt.Sprintf("%v", v)
 		}
 	case EntStatic:
 		st := r.Static(id)
-		d.Sig = r.TypeString(e.Type)
+		d.Sig = r.apiTypeKey(e.Type)
 		d.Abi, d.LinkName, d.Section = st.Abi, st.LinkName, st.Section
 		d.Layout = fmt.Sprintf("mut=%v", st.Mut)
 	case EntContextKey:
-		d.Sig = r.TypeString(e.Type)
+		d.Sig = r.apiTypeKey(e.Type)
 	case EntImport:
 		if e.Flags&EfReexport == 0 {
 			return d, false
@@ -80,10 +82,10 @@ func (r *Result) apiParams(ids []EntityID) []string {
 		case info.IsLifetime:
 			sb.WriteString(":lifetime")
 		case info.IsConst:
-			sb.WriteString(":const " + r.TypeString(info.ConstType))
+			sb.WriteString(":const " + r.apiTypeKey(info.ConstType))
 		}
 		for _, c := range info.Constraints {
-			fmt.Fprintf(&sb, " %d:%s", c.Kind, r.TypeString(c.Type))
+			fmt.Fprintf(&sb, " %d:%s", c.Kind, r.apiTypeKey(c.Type))
 		}
 		out = append(out, sb.String())
 	}
@@ -96,7 +98,15 @@ func (r *Result) apiInterface(d *APIDecl, id EntityID) {
 	d.Layout = fmt.Sprintf("objectSafe=%d derivable=%v", info.ObjectSafe, info.Derivable)
 	for _, req := range info.Reqs {
 		fn := r.Fn(req)
-		d.Reqs = append(d.Reqs, fmt.Sprintf("%s %s %s poly=%v", r.Entities[req].Name, r.TypeString(fn.Sig), effectBits(fn.Declared), fn.EffectPoly))
+		sig := fmt.Sprintf("%s %s recv=%d %s poly=%v", r.Entities[req].Name, r.apiTypeKey(fn.Sig), fn.Recv, effectBits(fn.Declared), fn.EffectPoly)
+		for _, p := range fn.Params {
+			pe := &r.Entities[p]
+			sig += fmt.Sprintf(" p:%s %s %d%s", pe.Name, r.apiTypeKey(pe.Type), pe.Flags&(EfMut|EfMove|EfEscaping|EfVariadic), r.defaultFingerprint(p))
+		}
+		if len(fn.TypeParams) > 0 {
+			sig += " t:" + strings.Join(r.apiParams(fn.TypeParams), ",")
+		}
+		d.Reqs = append(d.Reqs, sig)
 	}
 }
 

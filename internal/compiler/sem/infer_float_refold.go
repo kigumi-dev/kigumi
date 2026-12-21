@@ -52,7 +52,7 @@ func (c *checker) refolded(n syntax.NodeID, typ TypeID) (*big.Float, bool) {
 	if x == nil || y == nil {
 		return nil, okX && okY
 	}
-	if bin.Op().Kind() == token.Slash && y.Sign() == 0 {
+	if (bin.Op().Kind() == token.Slash || bin.Op().Kind() == token.Percent) && y.Sign() == 0 {
 		if c.dead > 0 {
 			// Unreachable code: keep the placeholder value and skip the recompute.
 			return nil, true

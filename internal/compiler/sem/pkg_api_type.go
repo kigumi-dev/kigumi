@@ -13,20 +13,20 @@ func (r *Result) apiType(d *APIDecl, id EntityID) {
 	d.Layout = fmt.Sprintf("form=%d layout=%s align=%d", info.Form, info.Layout, info.Align)
 	for _, f := range info.Fields {
 		fe := &r.Entities[f]
-		d.Fields = append(d.Fields, fmt.Sprintf("%s %s %s", fe.Name, r.apiVis(fe.Vis), r.TypeString(fe.Type)))
+		d.Fields = append(d.Fields, fmt.Sprintf("%s %s %s mut=%v", fe.Name, r.apiVis(fe.Vis), r.apiTypeKey(fe.Type), fe.Flags&EfMut != 0))
 	}
 	for _, v := range info.Variants {
 		var payload []string
 		for _, p := range r.variant(v).Payload {
-			payload = append(payload, r.TypeString(p))
+			payload = append(payload, r.apiTypeKey(p))
 		}
 		d.Variants = append(d.Variants, r.Entities[v].Name+"("+strings.Join(payload, ",")+")")
 	}
 	for _, impl := range info.Impls {
-		d.Impls = append(d.Impls, r.TypeString(impl.Iface))
+		d.Impls = append(d.Impls, r.apiTypeKey(impl.Iface))
 	}
 	if info.Underlying != 0 {
-		d.Sig = r.TypeString(info.Underlying)
+		d.Sig = r.apiTypeKey(info.Underlying)
 	}
 	s := r.dropEffect(e.Type)
 	d.Drop = fmt.Sprintf("pure=%v noalloc=%v known=%v", s.Pure, s.Noalloc, s.Known)

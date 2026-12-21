@@ -61,6 +61,13 @@ func (r *Result) constBinary(f FileID, n syntax.NodeID, op token.Kind, a, b cons
 				r.errAt(f, r.tree(f).View(n).AsBinary().Right().ID(), cConstDivZero)
 				return constValue{}, false
 			}
+			if op == token.Percent && y.Cmp(big.NewInt(-1)) == 0 && typ != 0 && r.Types.IsSigned(typ) {
+				limit := new(big.Int).Lsh(big.NewInt(1), uint(r.Types.Width(typ)-1))
+				if x.Cmp(new(big.Int).Neg(limit)) == 0 {
+					r.errAt(f, n, cConstOverflow)
+					return constValue{}, false
+				}
+			}
 			if op == token.Slash {
 				z.Quo(x, y)
 			} else {

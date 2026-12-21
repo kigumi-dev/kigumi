@@ -44,6 +44,7 @@ var (
 	cConstNotComptime        = defineCode("E238", "const-not-comptime", "{what} is not a compile-time constant")
 	cConstCycle              = defineCode("E239", "const-cycle", "constant cycle: {chain}")
 	cConstDivZero            = defineCode("E240", "const-div-zero", "division by zero in a constant expression")
+	cConstOverflow           = defineCode("E259", "const-overflow", "integer overflow in a constant expression")
 	cLayoutTarget            = defineCode("E241", "layout-target", "`layout(...)` is only allowed on record and resource types")
 	cLayoutUnknown           = defineCode("E242", "layout-unknown", "unknown layout `{x}`; `C` and `packed` are known")
 	cLayoutFieldType         = defineCode("E252", "layout-field-type", "field `{name}` of a `layout(C)` record must be a fixed-width number, `Bool`, a raw pointer or another `layout(C)` record, not `{type}`")
