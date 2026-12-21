@@ -164,7 +164,9 @@ func TestFmtCorpus(t *testing.T) {
 				t.Errorf("second run differs\n--- first ---\n%s--- second ---\n%s", got, again)
 			}
 			if os.Getenv("UPDATE") == "1" {
-				os.WriteFile(path, []byte("-- src --\n"+src+"-- expect --\n"+got), 0o644)
+				if err := os.WriteFile(path, []byte("-- src --\n"+src+"-- expect --\n"+got), 0o644); err != nil {
+					t.Fatalf("update %s: %v", path, err)
+				}
 				return
 			}
 			if want := string(raw[i+len("-- expect --\n"):]); got != want {
