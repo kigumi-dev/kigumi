@@ -42,6 +42,48 @@ fn main() -> Void! {
         Ok(_) -> print "own flags: ${help} ${h}"
         Err(e) -> print e.message()
     }
+
+    let mut longFlag = false
+    let longLine = Array.of(osv("--help"))
+    let mut pl = cli.Parser.new("only-long", &longLine)
+    pl.flag("help", &mut longFlag)
+    let lh = pl.help()
+    print "onlyLong=${lh.contains("\n  -h")} ${lh.contains("Show this help")}"
+    match pl.finish() {
+        Ok(cli.Outcome.Run) -> print "onlyLong run ${longFlag}"
+        Ok(cli.Outcome.Help(_)) -> print "onlyLong help"
+        Err(e) -> print e.message()
+    }
+    let mut longFlag2 = false
+    let longLine2 = Array.of(osv("-h"))
+    let mut pl2 = cli.Parser.new("only-long-h", &longLine2)
+    pl2.flag("help", &mut longFlag2)
+    match pl2.finish() {
+        Ok(cli.Outcome.Help(_)) -> print "onlyLongHelp"
+        Ok(_) -> print "onlyLong2 run ${longFlag2}"
+        Err(e) -> print e.message()
+    }
+
+    let mut shortFlag = false
+    let shortLine = Array.of(osv("-h"))
+    let mut ps = cli.Parser.new("only-short", &shortLine)
+    ps.flag("host", &mut shortFlag, short: "h")
+    let sh = ps.help()
+    print "onlyShort=${sh.contains("--help")} ${sh.contains("Show this help")}"
+    match ps.finish() {
+        Ok(cli.Outcome.Run) -> print "onlyShort run ${shortFlag}"
+        Ok(cli.Outcome.Help(_)) -> print "onlyShort help"
+        Err(e) -> print e.message()
+    }
+    let mut shortFlag2 = false
+    let shortLine2 = Array.of(osv("--help"))
+    let mut ps2 = cli.Parser.new("only-short-long", &shortLine2)
+    ps2.flag("host", &mut shortFlag2, short: "h")
+    match ps2.finish() {
+        Ok(cli.Outcome.Help(_)) -> print "onlyShortHelp"
+        Ok(_) -> print "onlyShort2 run ${shortFlag2}"
+        Err(e) -> print e.message()
+    }
 }
 -- stdout --
 Usage: copy [flags] <src> [dst] [more...]
@@ -68,3 +110,9 @@ Flags:
   -h, --host
 
 own flags: true true
+onlyLong=true true
+onlyLong run true
+onlyLongHelp
+onlyShort=true true
+onlyShort run true
+onlyShortHelp

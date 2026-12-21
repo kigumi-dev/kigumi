@@ -13,7 +13,9 @@ pub type ValueInfo = {
     pub shape Shape
 }
 
-/// Types a flag or positional argument can write into. The standard scalar types, String, OsString, Option[T] and Array[T] implement it.
+/// Types a flag or positional argument can write into. The standard scalar types, String,
+/// Option[T] and Array[T] implement it. os.OsString is not a FlagValue; use flagOs,
+/// flagOsOption, argOs, argOsOption or argOsRest for arguments kept as the OS passed them.
 /// A reason in `Err` is a short phrase such as `expected an integer`; the parser adds the flag and the offending value.
 pub interface FlagValue {
     fn parseFlag(arg: &os.OsString) -> Result[Self, String]

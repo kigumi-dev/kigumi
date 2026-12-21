@@ -54,25 +54,105 @@ fn section(title: String, rows: Array[String], notes: Array[String]) -> String {
     out
 }
 
-/// The `Usage:` line for the command selected so far.
-pub fn Parser.usage(self) -> String {
-    let level = self.level()
-    let mut line = "Usage: ${array.join(&self.trail, " ")} [flags]"
-    let hasSubs = self.subs.fold(false, (found: Bool, s: &SubDoc) => found || s.depth == level)
-    if hasSubs {
-        line = "${line} <command>"
-    }
-    for i in 0..self.args.len() {
-        let part = self.args.with(i, (a: &ArgDoc) => if a.depth == level {
-            "${argLeft(a)}"
+fn pushArgsAt(out: &mut Array[String], args: &Array[ArgDoc], depth: usize) {
+    for i in 0..args.len() {
+        let part = args.with(i, (a: &ArgDoc) => if a.depth == depth {
+            argLeft(a)
         } else {
             ""
         }) || ""
         if !part.isEmpty() {
-            line = "${line} ${part}"
+            out.push(part)
         }
     }
-    line
+}
+
+fn pushArgsBefore(out: &mut Array[String], args: &Array[ArgDoc], depth: usize, order: usize) {
+    for i in 0..args.len() {
+        let part = args.with(i, (a: &ArgDoc) => if a.depth == depth && a.order < order {
+            argLeft(a)
+        } else {
+            ""
+        }) || ""
+        if !part.isEmpty() {
+            out.push(part)
+        }
+    }
+}
+
+fn pushArgsAfter(out: &mut Array[String], args: &Array[ArgDoc], depth: usize, order: usize) {
+    for i in 0..args.len() {
+        let part = args.with(i, (a: &ArgDoc) => if a.depth == depth && a.order > order {
+            argLeft(a)
+        } else {
+            ""
+        }) || ""
+        if !part.isEmpty() {
+            out.push(part)
+        }
+    }
+}
+
+fn firstSubOrder(subs: &Array[SubDoc], depth: usize) -> usize? {
+    for i in 0..subs.len() {
+        let order = subs.with(i, (s: &SubDoc) => if s.depth == depth {
+            Some(s.order)
+        } else {
+            None
+        }) || None
+        match order {
+            Some(v) -> return Some(v)
+            None -> {}
+        }
+    }
+    None
+}
+
+fn selectedSubOrder(subs: &Array[SubDoc], depth: usize, name: String) -> usize? {
+    for i in 0..subs.len() {
+        let order = subs.with(i, (s: &SubDoc) => if s.depth == depth && s.name == name {
+            Some(s.order)
+        } else {
+            None
+        }) || None
+        match order {
+            Some(v) -> return Some(v)
+            None -> {}
+        }
+    }
+    None
+}
+
+/// The `Usage:` line for the command selected so far.
+pub fn Parser.usage(self) -> String {
+    let level = self.level()
+    let mut parts = Array.empty[String]()
+    parts.push(self.trail.get(0) || "")
+    for d in 0..level {
+        let name = self.trail.get(d + 1) || ""
+        match selectedSubOrder(&self.subs, d, name) {
+            Some(order) -> {
+                pushArgsBefore(&mut parts, &self.args, d, order)
+                parts.push(name)
+                pushArgsAfter(&mut parts, &self.args, d, order)
+            }
+            None -> pushArgsAt(&mut parts, &self.args, d)
+        }
+    }
+    parts.push("[flags]")
+    match firstSubOrder(&self.subs, level) {
+        Some(order) -> {
+            pushArgsBefore(&mut parts, &self.args, level, order)
+            parts.push(if self.requiresCommandAt(level) {
+                "<command>"
+            } else {
+                "[<command>]"
+            })
+            pushArgsAfter(&mut parts, &self.args, level, order)
+        }
+        None -> pushArgsAt(&mut parts, &self.args, level)
+    }
+    "Usage: ${array.join(&parts, " ")}"
 }
 
 /// Full help for the command selected so far: description, usage, subcommands, arguments and flags, built from the declarations.
@@ -115,11 +195,15 @@ pub fn Parser.help(self) -> String {
             globalNotes.push(flagRight(f))
         }
     }
-    if !self.hasLong("help") {
-        flagRows.push(if self.hasShort("h") {
+    let builtinLong = !self.hasLong("help")
+    let builtinShort = !self.hasShort("h")
+    if builtinLong || builtinShort {
+        flagRows.push(if builtinLong && builtinShort {
+            "-h, --help"
+        } else if builtinLong {
             "    --help"
         } else {
-            "-h, --help"
+            "-h"
         })
         flagNotes.push("Show this help")
     }

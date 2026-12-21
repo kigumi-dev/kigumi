@@ -47,6 +47,38 @@ fn run(line: Array[os.OsString]) {
     }
 }
 
+fn subUsage(line: Array[os.OsString], required: Bool) {
+    let mut p = cli.Parser.new("srv", &line)
+    if required {
+        p.requireCommand()
+    }
+    if p.subcommand("start", about: "start it") {
+    } else if p.subcommand("stop", about: "stop it") {
+    }
+    print p.usage()
+    match p.finish() {
+        Ok(cli.Outcome.Run) -> print "run"
+        Ok(cli.Outcome.Help(_)) -> print "help"
+        Err(e) -> print "error: ${e.message()}"
+    }
+}
+
+fn orderUsage(line: Array[os.OsString]) {
+    let mut work = ""
+    let mut dir = ""
+    let mut p = cli.Parser.new("job", &line)
+    p.arg("work", &mut work, help: "work item")
+    if p.subcommand("serve", about: "serve it") {
+        p.arg("dir", &mut dir, help: "directory")
+    }
+    print p.usage()
+    match p.finish() {
+        Ok(cli.Outcome.Run) -> print "run ${work} ${dir}"
+        Ok(cli.Outcome.Help(_)) -> print "help"
+        Err(e) -> print "error: ${e.message()}"
+    }
+}
+
 fn main() -> Void! {
     run(argv("-v", "serve", "--port", "8080", "site"))
     run(argv("serve", "-v", "-p", "1", "site"))
@@ -61,6 +93,11 @@ fn main() -> Void! {
     run(argv("--help"))
     run(argv("serve", "-h"))
     run(argv("build", "docs", "--help"))
+    subUsage(argv(), false)
+    subUsage(argv(), true)
+    subUsage(argv("start"), true)
+    orderUsage(argv("work", "serve", "site"))
+    orderUsage(argv("serve", "work"))
 }
 -- stdout --
 run serve path=2 verbose=true port=8080 dir=site jobs=1 clean=false open=false target=
@@ -75,7 +112,7 @@ error: missing required flag: --jobs
 error: missing required flag: --jobs
 A small build tool.
 
-Usage: app [flags] <command>
+Usage: app [flags] [<command>]
 
 Commands:
   serve  run the server
@@ -115,3 +152,13 @@ Global flags:
   -j, --jobs <int>  parallel jobs (required)
       --clean       remove old output first
 -----
+Usage: srv [flags] [<command>]
+run
+Usage: srv [flags] <command>
+error: missing command: expected one of start, stop
+Usage: srv start [flags]
+run
+Usage: job <work> serve [flags] <dir>
+run work site
+Usage: job [flags] <work> [<command>]
+error: unknown command: work

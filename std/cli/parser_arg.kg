@@ -12,12 +12,15 @@ fn Parser.declareArg(mut self, name: String, info: ValueInfo, help: String, requ
             self.errors.push(ParseError.BadDefinition("argument <${name}> comes after an argument that takes the rest"))
         }
     }
+    let order = self.nextOrder
+    self.nextOrder = self.nextOrder + 1
     self.args.push(ArgDoc {
         name: name
         shape: info.shape
         help: help
         required: required
         depth: level
+        order: order
     })
 }
 
@@ -105,10 +108,13 @@ pub fn Parser.subcommand(mut self, name: String, about: String = "") -> Bool {
     if !validName(name) {
         self.errors.push(ParseError.BadDefinition("subcommand name \"${name}\" is empty or has a leading dash, a space or ="))
     }
+    let order = self.nextOrder
+    self.nextOrder = self.nextOrder + 1
     self.subs.push(SubDoc {
         name: name
         about: about
         depth: self.level()
+        order: order
     })
     let mut i = self.scope
     for i < self.stop {

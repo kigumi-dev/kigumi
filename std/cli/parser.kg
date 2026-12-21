@@ -16,12 +16,14 @@ type ArgDoc = {
     help String
     required Bool
     depth usize
+    order usize
 }
 
 type SubDoc = {
     name String
     about String
     depth usize
+    order usize
 }
 
 /// One command line being read. Each declaration finds its occurrences, converts them and writes its destination before it returns,
@@ -39,6 +41,7 @@ pub type Parser = {
     mut errors Array[ParseError]
     mut flagsClosed Bool
     mut commandRequired Array[usize]
+    mut nextOrder usize
 }
 
 fn Parser.fromTokens(name: String, toks: Array[Bytes], errors: Array[ParseError], about: String) -> Parser {
@@ -66,6 +69,7 @@ fn Parser.fromTokens(name: String, toks: Array[Bytes], errors: Array[ParseError]
         errors: errors
         flagsClosed: false
         commandRequired: Array.empty()
+        nextOrder: 0
     }
 }
 
