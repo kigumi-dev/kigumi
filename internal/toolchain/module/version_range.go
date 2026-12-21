@@ -203,13 +203,16 @@ func parseRangeVersion(s string) (CanonicalVersion, int, bool, error) {
 	if i := strings.IndexAny(core, "-+"); i >= 0 {
 		isPrerelease := core[i] == '-'
 		core = core[:i]
-		if parseErr != nil {
-			return CanonicalVersion{}, 0, false, parseErr
+		if len(strings.Split(core, ".")) < 3 {
+			if !isPrerelease {
+				return CanonicalVersion{}, 0, false, fmt.Errorf("%q: build metadata needs a full three-component version", s)
+			}
+			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: prerelease needs a full three-component version", s)
 		}
-		if !isPrerelease {
-			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: build metadata needs a full three-component version", s)
+		if parseErr == nil {
+			return CanonicalVersion{}, 0, false, fmt.Errorf("%q is not a semver range operand", s)
 		}
-		return CanonicalVersion{}, 0, false, fmt.Errorf("%q: prerelease needs a full three-component version", s)
+		return CanonicalVersion{}, 0, false, parseErr
 	}
 	parts := strings.Split(core, ".")
 	if len(parts) == 0 || len(parts) > 3 {

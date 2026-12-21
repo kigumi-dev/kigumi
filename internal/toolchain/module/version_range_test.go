@@ -108,6 +108,18 @@ func TestVersionRangeRejectsMalformed(t *testing.T) {
 	}
 }
 
+func TestVersionRangePartialSuffixErrors(t *testing.T) {
+	for input, want := range map[string]string{
+		"1.2-beta": "prerelease needs a full three-component version",
+		"1.2+meta": "build metadata needs a full three-component version",
+	} {
+		_, err := module.ParseVersionRange(input)
+		if err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("ParseVersionRange(%q) = %v, want %q", input, err, want)
+		}
+	}
+}
+
 func TestRequireRangeTracksSelectedVersion(t *testing.T) {
 	rng, err := module.ParseVersionRange("^1.2.3")
 	if err != nil {
