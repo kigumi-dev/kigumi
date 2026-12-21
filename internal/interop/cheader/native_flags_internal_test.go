@@ -53,11 +53,31 @@ func TestImportExplicitSysroot(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(sdk, "usr/include/sdk_value.h"), []byte("#define SDK_VALUE 11\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	result, err := Import(Options{ZigPath: zig, Target: "x86_64-linux-gnu", HeaderPath: header, Root: root, ABI: ABIFor("linux", "amd64"), CacheDir: t.TempDir(), CFlags: []string{"--sysroot", sdk, "-I" + filepath.Join(sdk, "usr/include")}, IncludeRoots: []string{sdk}})
-	if err != nil {
-		t.Fatal(err)
+	for _, flags := range [][]string{
+		{"--sysroot", sdk, "-I" + filepath.Join(sdk, "usr/include")},
+		{"--sysroot=" + sdk, "-I" + filepath.Join(sdk, "usr/include")},
+	} {
+		result, err := Import(Options{ZigPath: zig, Target: "x86_64-linux-gnu", HeaderPath: header, Root: root, ABI: ABIFor("linux", "amd64"), CacheDir: t.TempDir(), CFlags: flags, IncludeRoots: []string{sdk}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(result.Source, "SDK_VALUE: i32 = 11") {
+			t.Fatalf("%q: %+v", flags, result)
+		}
+		if strings.Contains(strings.Join(result.Manifest.Argv, " "), "--sysroot=") {
+			t.Fatalf("%q: unsplit sysroot in argv %q", flags, result.Manifest.Argv)
+		}
 	}
-	if !strings.Contains(result.Source, "SDK_VALUE: i32 = 11") {
-		t.Fatalf("%+v", result)
+}
+
+func TestNormalizeFlags(t *testing.T) {
+	flags := []string{"-I/a", "--sysroot=/sdk dir", "-include-pch=/x", "--sysroot", "/other"}
+	got := normalizeFlags(flags)
+	want := []string{"-I/a", "--sysroot", "/sdk dir", "-include-pch=/x", "--sysroot", "/other"}
+	if strings.Join(got, "\x00") != strings.Join(want, "\x00") {
+		t.Fatalf("%q, want %q", got, want)
+	}
+	if flags[1] != "--sysroot=/sdk dir" {
+		t.Fatalf("mutated input: %q", flags)
 	}
 }

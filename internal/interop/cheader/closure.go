@@ -26,6 +26,7 @@ func runZigDeps(flag, zigPath, target, headerPath string) ([]string, error) {
 }
 
 func runZigDepsWithFlags(flag, zigPath, target, headerPath string, flags []string) ([]string, error) {
+	flags = normalizeFlags(flags)
 	args := []string{"cc", flag, "-x", "c-header"}
 	if target != "" {
 		args = append(args, "-target", target)

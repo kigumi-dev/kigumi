@@ -97,6 +97,7 @@ func closureSources(headerPath string, deps []string) ([]SourceFile, error) {
 // Import keys on opts.HeaderPath's full include closure and, on a miss,
 // invokes zig translate-c and publishes a fresh cache entry.
 func Import(opts Options) (Result, error) {
+	opts.CFlags = normalizeFlags(opts.CFlags)
 	run := opts.Run
 	if run == nil {
 		run = func(zigPath, target, headerPath string) ([]byte, error) {

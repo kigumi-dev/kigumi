@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"kigumi/internal/toolchain/zig"
 )
@@ -20,7 +21,28 @@ func RunZig(zigPath, target, headerPath string) ([]byte, error) {
 	return runZigWithFlags(zigPath, target, headerPath, nil)
 }
 
+func normalizeFlags(flags []string) []string {
+	var out []string
+	for i, flag := range flags {
+		if value, ok := strings.CutPrefix(flag, "--sysroot="); ok {
+			if out == nil {
+				out = append([]string(nil), flags[:i]...)
+			}
+			out = append(out, "--sysroot", value)
+			continue
+		}
+		if out != nil {
+			out = append(out, flag)
+		}
+	}
+	if out == nil {
+		return flags
+	}
+	return out
+}
+
 func runZigWithFlags(zigPath, target, headerPath string, flags []string) ([]byte, error) {
+	flags = normalizeFlags(flags)
 	args := []string{"translate-c", "-lc"}
 	if target != "" {
 		args = append(args, "-target", target)
