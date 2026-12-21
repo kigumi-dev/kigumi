@@ -62,6 +62,8 @@ func (r *Result) exprAsTypeRef(f FileID, scope ScopeID, n syntax.NodeID) (Entity
 			params = r.typeDecl(ent).Params
 		case EntAlias:
 			params = r.aliasParams[ent]
+		case EntInterface:
+			params = r.iface(ent).Params
 		}
 		var args []TypeID
 		for i, a := range node.AsBracket().Args().EnumerateIDs() {

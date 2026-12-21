@@ -15,7 +15,8 @@ func (p *callVerifier) witnessCallMismatch(f *midir.Func, in midir.Inst, recv bo
 		args = args[1:]
 	}
 	if node := tt.Node(t); node.Kind == sem.KFn {
-		hidden := len(p.R.Fn(in.Ent).ConstParams)
+		info := p.R.Fn(in.Ent)
+		hidden := len(info.Witnesses) + len(info.ConstParams)
 		if len(args) < len(node.Args) || len(args) > len(node.Args)+hidden {
 			return "passes " + itoa(len(args)) + " values to a witness of type " + p.R.TypeString(t)
 		}
@@ -24,8 +25,8 @@ func (p *callVerifier) witnessCallMismatch(f *midir.Func, in midir.Inst, recv bo
 				return "passes " + p.R.TypeString(f.Locals[args[k]].Type) + " as argument " + itoa(k) + " of the witness of type " + p.R.TypeString(t)
 			}
 		}
-		for k, param := range p.R.Fn(in.Ent).ConstParams {
-			got, want := f.Locals[args[len(node.Args)+k]].Type, p.R.Entity(param).Type
+		for k, param := range info.ConstParams {
+			got, want := f.Locals[args[len(node.Args)+len(info.Witnesses)+k]].Type, p.R.Entity(param).Type
 			if !p.compatibleGeneric(want, got) {
 				return "passes " + p.R.TypeString(got) + " as const argument " + itoa(k) + " of the witness of type " + p.R.TypeString(t)
 			}

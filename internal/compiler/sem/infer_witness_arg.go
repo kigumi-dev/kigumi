@@ -39,7 +39,6 @@ func (c *checker) witnessArg(n syntax.NodeID, t, iface TypeID, req EntityID) Wit
 	slots := c.r.Fn(m).Witnesses
 	constParams := c.r.ownerConstParamsOf(m)
 	if len(slots) > 0 || len(constParams) > 0 {
-		out.Kind = WitnessBind
 		subst := map[EntityID]TypeID{}
 		tn := tt.Node(t)
 		if tn.Kind == KNamed {
@@ -59,6 +58,24 @@ func (c *checker) witnessArg(n syntax.NodeID, t, iface TypeID, req EntityID) Wit
 		for p, a := range ownSubst {
 			subst[p] = a
 		}
+		reqOwn := make(map[EntityID]bool, len(c.r.Fn(req).TypeParams))
+		for _, p := range c.r.Fn(req).TypeParams {
+			reqOwn[p] = true
+		}
+		open := len(slots) > 0
+		for _, slot := range slots {
+			mt := tt.Node(tt.Subst(tt.Param(slot.Param), subst))
+			if mt.Kind != KParam || !reqOwn[mt.Ent] {
+				open = false
+				break
+			}
+		}
+		if open && len(constParams) == 0 &&
+			len(slots) == len(c.r.Fn(req).Witnesses) &&
+			len(c.r.constParamsOf(m)) == len(c.r.constParamsOf(req)) {
+			return out
+		}
+		out.Kind = WitnessBind
 		for _, slot := range slots {
 			out.Args = append(out.Args, c.witnessArg(n, tt.Subst(tt.Param(slot.Param), subst), tt.Subst(slot.Iface, subst), slot.Req))
 		}

@@ -83,7 +83,7 @@ func (c *checker) callRequirement(n, callee, base syntax.NodeID, recv TypeID, re
 		c.noteIfaceRecvFn(n, base)
 	}
 	declared := sig
-	sig, subst := c.instantiateRequirement(n, req, sig, typeArgs)
+	sig, subst, inst := c.instantiateRequirement(n, req, sig, typeArgs)
 	from := len(*c.edges)
 	c.callRecv = callRecv{base, c.r.Fn(req).Recv}
 	ret, plan := c.checkArgs(n, c.r.Entities[req].Name, sig, args, nil, want, c.r.Fn(req).Params, false, c.r.Fn(req).Declared&EffAsync != 0)
@@ -105,6 +105,9 @@ func (c *checker) callRequirement(n, callee, base syntax.NodeID, recv TypeID, re
 		call.Witness = c.witnessLocal(n, paramEnt, req)
 	}
 	c.info.Calls[n] = call
+	if len(c.r.Fn(req).Witnesses) > 0 {
+		c.deferWitnesses(n, req, 0, inst)
+	}
 	c.noteRecvStores(n, base, req, effArgs)
 	c.rejectLentRecv(base, effArgs)
 	c.touched = append(c.touched, n)
