@@ -1,0 +1,54 @@
+-- src --
+type Bad = { pub x Int }
+
+fn Bad.display(self) -> Int {
+    self.x
+}
+
+type Assoc = { pub x Int }
+
+fn Assoc.display() -> String {
+    "x"
+}
+
+type Mut = { pub mut x Int }
+
+fn Mut.display(mut self) -> String {
+    "x"
+}
+
+fn use(b: Bad, a: Assoc, m: Mut, mut m2: Mut) {
+    let x = "${b}" //~ ERROR cannot interpolate `Bad`
+    let y = "${a}" //~ ERROR cannot interpolate `Assoc`
+    let z = "${m}" //~ ERROR cannot interpolate `Mut`
+    let w = "${m2}" //~ ERROR cannot interpolate `Mut`
+}
+-- expect --
+error[E407]: cannot interpolate `Bad`
+  --> main/main.kg:20:16
+   |
+20 |     let x = "${b}" //~ ERROR cannot interpolate `Bad`
+   |                ^
+   = help: write `debug(&value)` for a rendering
+
+error[E407]: cannot interpolate `Assoc`
+  --> main/main.kg:21:16
+   |
+21 |     let y = "${a}" //~ ERROR cannot interpolate `Assoc`
+   |                ^
+   = help: write `debug(&value)` for a rendering
+
+error[E407]: cannot interpolate `Mut`
+  --> main/main.kg:22:16
+   |
+22 |     let z = "${m}" //~ ERROR cannot interpolate `Mut`
+   |                ^
+   = help: write `debug(&value)` for a rendering
+
+error[E407]: cannot interpolate `Mut`
+  --> main/main.kg:23:16
+   |
+23 |     let w = "${m2}" //~ ERROR cannot interpolate `Mut`
+   |                ^^
+   = help: call `.display()`
+

@@ -1,5 +1,7 @@
 package sem
 
+import "kigumi/internal/compiler/syntax"
+
 // requestDisplay asks for the derived `display` of t when `std/fmt` is loaded, so
 // `p.display()` works without a generic bound; the first pass reports nothing.
 func (c *checker) requestDisplay(t TypeID) bool {
@@ -58,12 +60,22 @@ func (c *checker) noteDerivedDisplayUse(m EntityID) {
 	}
 }
 
-// displayHelp names the step that works for t: its own `display`, else `debug`.
-func (c *checker) displayHelp(t TypeID) string {
-	if c.memberSetHere(t, "display") != 0 {
-		return "call `.display()`"
+// displayHelp names the step that works for expr: its own `display`, else `debug`.
+func (c *checker) displayHelp(expr syntax.NodeID, t TypeID) string {
+	set := c.memberSetHere(t, "display")
+	if set == 0 {
+		return ""
 	}
-	return ""
+	for _, m := range c.visibleMembers(set) {
+		info := c.r.Fn(m)
+		if info.Recv == RecvNone || info.Recv == RecvMove || info.Recv == RecvMut && !c.isMutablePlace(expr) {
+			continue
+		}
+		if n := c.r.Types.Node(c.r.memberSig(t, m)); n.Kind == KFn && n.Elem == TyString {
+			return "call `.display()`"
+		}
+	}
+	return "write `debug(&value)` for a rendering"
 }
 
 func (c *checker) isDisplayImport(e *Entity) bool {

@@ -18,7 +18,7 @@ func (c *checker) synthString(n syntax.NodeID) TypeID {
 		case tt.Kind(t) == KUntyped:
 			c.adopt(c.literalNode(p.Expr), defaultOf(t))
 		default:
-			c.errAtHelp(p.Expr, c.displayHelp(t), cInterpolationType, t)
+			c.errAtHelp(p.Expr, c.displayHelp(p.Expr, t), cInterpolationType, t)
 		}
 	}
 	if interpolated {
