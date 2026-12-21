@@ -6363,11 +6363,9 @@
       "stage": "run",
       "path": "testdata/run/concurrency/blocking_pool_send_captures.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/blocking_pool_shared_keep",
@@ -8399,11 +8397,9 @@
       "stage": "run",
       "path": "testdata/run/language/conversions.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/crypto_aes_bulk",
@@ -9204,11 +9200,9 @@
       "stage": "run",
       "path": "testdata/run/ownership/defer_reads_latest.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/defer_reserved_fields",
@@ -14158,11 +14152,9 @@
       "stage": "run",
       "path": "testdata/run/runtime/isr_notrap.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/join_borrow_ok",
