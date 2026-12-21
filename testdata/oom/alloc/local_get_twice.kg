@@ -1,0 +1,19 @@
+import {Local} from std/alloc
+
+type Pair = { pub a Int, pub b Int }
+
+fn run() {
+    let s = Local.new(Pair { a: 1, b: 2 })
+    eprint "go"
+    let r1 = s.tryGet()
+    let r = s.tryGet()
+    if r is Err(_) || r1 is Err(_) {
+        if s.get().a == 1 {
+            print "err"
+        } else {
+            print "CHANGED"
+        }
+    }
+}
+
+run()

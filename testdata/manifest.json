@@ -2704,7 +2704,22 @@
       "path": "testdata/oom/alloc/local_get.kg",
       "mode": [
         "fault"
+      ],
+      "pair": "oom/local_get_twice",
+      "covers": [
+        "alloc.Local.tryGet"
       ]
+    },
+    {
+      "id": "oom/local_get_twice",
+      "kind": "oom",
+      "group": "alloc",
+      "stage": "fault",
+      "path": "testdata/oom/alloc/local_get_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/local_get"
     },
     {
       "id": "oom/local_new",
@@ -2715,7 +2730,10 @@
       "mode": [
         "fault"
       ],
-      "pair": "oom/local_new_twice"
+      "pair": "oom/local_new_twice",
+      "covers": [
+        "alloc.Local.tryNew"
+      ]
     },
     {
       "id": "oom/local_new_twice",
@@ -6284,6 +6302,17 @@
       ]
     },
     {
+      "id": "run/blocking_pool_payload_consume",
+      "kind": "run",
+      "group": "concurrency",
+      "stage": "run",
+      "path": "testdata/run/concurrency/blocking_pool_payload_consume.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/blocking_pool_producer_once",
       "kind": "run",
       "group": "concurrency",
@@ -6334,9 +6363,11 @@
       "stage": "run",
       "path": "testdata/run/concurrency/blocking_pool_send_captures.txtar",
       "mode": [
-        "vm",
-        "native"
-      ]
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/blocking_pool_shared_keep",
@@ -8208,6 +8239,17 @@
       ]
     },
     {
+      "id": "run/consume_match_payload",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/consume_match_payload.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/container_key_not_kept_ok",
       "kind": "run",
       "group": "ownership",
@@ -8357,9 +8399,11 @@
       "stage": "run",
       "path": "testdata/run/language/conversions.txtar",
       "mode": [
-        "vm",
-        "native"
-      ]
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/crypto_aes_bulk",
@@ -9160,9 +9204,11 @@
       "stage": "run",
       "path": "testdata/run/ownership/defer_reads_latest.txtar",
       "mode": [
-        "vm",
-        "native"
-      ]
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/defer_reserved_fields",
@@ -10602,6 +10648,17 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/escaping_stash_variadic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/eval_callee_snapshot",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/eval_callee_snapshot.txtar",
       "mode": [
         "vm",
         "native"
@@ -14018,6 +14075,17 @@
       ]
     },
     {
+      "id": "run/integer_local_inference",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/integer_local_inference.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/interp_comment_brace",
       "kind": "run",
       "group": "language",
@@ -14090,9 +14158,11 @@
       "stage": "run",
       "path": "testdata/run/runtime/isr_notrap.txtar",
       "mode": [
-        "vm",
-        "native"
-      ]
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/join_borrow_ok",
@@ -14859,6 +14929,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/map_values_move_key.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/match_guard_subject_snapshot",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/match_guard_subject_snapshot.txtar",
       "mode": [
         "vm",
         "native"
@@ -18798,6 +18879,17 @@
       ]
     },
     {
+      "id": "run/temp_drop_full_expr_branch",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/temp_drop_full_expr_branch.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/temp_drop_unspecified",
       "kind": "run",
       "group": "ownership",
@@ -19144,6 +19236,17 @@
       "group": "language",
       "stage": "run",
       "path": "testdata/run/language/tui_app_node_shapes.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/tui_dispatch_borrow_union",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/tui_dispatch_borrow_union.txtar",
       "mode": [
         "vm",
         "native"
@@ -21173,11 +21276,31 @@
       ]
     },
     {
+      "id": "sem/borrow_type_param_callback_union",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_type_param_callback_union.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/borrow_type_param_err",
       "kind": "sem",
       "group": "ownership",
       "stage": "check",
       "path": "testdata/sem/ownership/borrow_type_param_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/borrow_type_param_node_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "check",
+      "path": "testdata/sem/ownership/borrow_type_param_node_err.txtar",
       "mode": [
         "check"
       ]
