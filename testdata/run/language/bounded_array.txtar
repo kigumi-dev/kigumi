@@ -91,8 +91,8 @@ drop 12
 10 -1
 drop 10
 set true
-drop 11
 popped 11
+drop 11
 0 0 true
 drop 31
 drop 30

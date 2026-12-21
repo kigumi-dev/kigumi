@@ -226,8 +226,8 @@ drop 9
 callref 9
 drop 20
 pushed 20
-drop 300
 drop 400
+drop 300
 temp 402
 drop 7
 drop 8
