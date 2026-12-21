@@ -38,6 +38,10 @@ type typeWriter struct {
 	// qualify prefixes a named type's entity, so a caller can spell a name in
 	// the scope it will be checked in.
 	qualify func(EntityID) string
+	// rewrite replaces a named type's whole spelling, when it is not a plain prefix.
+	rewrite func(EntityID) (string, bool)
+	// closureAsFn spells a closure as the callable fn type a wrapper can bind.
+	closureAsFn bool
 }
 
 func newTypeWriter() *typeWriter { return &typeWriter{left: typeRenderBudget} }
@@ -84,6 +88,17 @@ func (r *Result) TypeStringQualified(t TypeID, qualify func(EntityID) string) st
 	return w.str()
 }
 
+// TypeStringBound renders t in a wrapper's type position: rewrite names a type
+// in the wrapper's scope, and closures use their callable fn type because
+// closure types have no source annotation.
+func (r *Result) TypeStringBound(t TypeID, rewrite func(EntityID) (string, bool)) string {
+	w := newTypeWriter()
+	w.rewrite = rewrite
+	w.closureAsFn = true
+	r.writeType(w, t)
+	return w.str()
+}
+
 // writeSuffixed writes inner then suffix; a diagnostic brackets an inner type of several words, so the suffix
 // reads as part of the whole type, not of its last word.
 func (r *Result) writeSuffixed(w *typeWriter, inner TypeID, suffix string) {
@@ -92,7 +107,7 @@ func (r *Result) writeSuffixed(w *typeWriter, inner TypeID, suffix string) {
 		w.write(suffix)
 		return
 	}
-	sub := &typeWriter{left: w.left, depth: w.depth, sites: true, qualify: w.qualify}
+	sub := &typeWriter{left: w.left, depth: w.depth, sites: true, qualify: w.qualify, rewrite: w.rewrite, closureAsFn: w.closureAsFn}
 	r.writeType(sub, inner)
 	text := sub.str()
 	if strings.Contains(text, " ") {
@@ -164,6 +179,13 @@ func (r *Result) writeTypeNode(w *typeWriter, t TypeID) {
 			w.write("]")
 			return
 		}
+		if w.rewrite != nil {
+			if name, ok := w.rewrite(n.Ent); ok {
+				w.write(name)
+				r.writeArgs(w, n.Args)
+				return
+			}
+		}
 		if w.qualify != nil {
 			w.write(w.qualify(n.Ent))
 		}
@@ -192,7 +214,9 @@ func (r *Result) writeTypeNode(w *typeWriter, t TypeID) {
 	case KFn:
 		r.writeFn(w, n)
 	case KClosure:
-		w.write("closure ")
+		if !w.closureAsFn {
+			w.write("closure ")
+		}
 		if id := n.Ent; id != 0 {
 			r.writeFn(w, tt.nodes[r.closure(id).Sig])
 		}

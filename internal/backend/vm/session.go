@@ -49,6 +49,8 @@ type Session struct {
 	// entityMap carries a held value's old entity ids to the new program
 	// after the checker renumbered a declaration.
 	entityMap map[sem.EntityID]sem.EntityID
+	// funcMap moves held closures to the equivalent function in the new program.
+	funcMap map[*midir.Func]*midir.Func
 }
 
 // NewSession starts a session on prog. The Machine is created once: later
@@ -101,6 +103,7 @@ func (s *Session) UseProgram(prog *mir.Program) error {
 		return err
 	}
 	s.entityMap = remap
+	s.funcMap = remapFunctions(s.m.p, prog, remap)
 	if len(s.m.frames) != 0 || s.m.depth != 0 {
 		return ErrSessionBusy
 	}
@@ -551,6 +554,13 @@ func (s *Session) remapObj(v *obj, seen map[*obj]bool) {
 			v.ent = n
 		}
 	}
+	if v.k == kClosure {
+		cl := v.clo()
+		if nf, ok := s.funcMap[cl.fn]; ok {
+			cl.fn = nf
+		}
+		s.remapObj(cl.env, seen)
+	}
 	for _, f := range v.fields {
 		s.remapObj(f, seen)
 	}
@@ -595,8 +605,15 @@ func compatibleResults(old, new *sem.Result) (map[sem.EntityID]sem.EntityID, err
 		return nil, fmt.Errorf("%w: missing result", ErrInvalidProg)
 	}
 	newByKey := map[string]sem.EntityID{}
+	newClosures := map[string]sem.EntityID{}
 	for id := 1; id < len(new.Entities); id++ {
 		e := &new.Entities[id]
+		if e.Kind == sem.EntClosure {
+			if d := new.DeclID(sem.EntityID(id)); !d.IsZero() {
+				newClosures[d.String()] = sem.EntityID(id)
+			}
+			continue
+		}
 		if e.Kind == sem.EntNone || !stableKind(e.Kind) || strings.HasPrefix(e.Name, "__repl_") {
 			continue
 		}
@@ -607,6 +624,18 @@ func compatibleResults(old, new *sem.Result) (map[sem.EntityID]sem.EntityID, err
 	remap := map[sem.EntityID]sem.EntityID{}
 	for id := 1; id < len(old.Entities); id++ {
 		o := &old.Entities[id]
+		if o.Kind == sem.EntClosure {
+			d := old.DeclID(sem.EntityID(id))
+			if !d.IsZero() {
+				if nid, ok := newClosures[d.String()]; ok {
+					oc, nc := old.Closure(sem.EntityID(id)), new.Closure(nid)
+					if len(oc.Captures) == len(nc.Captures) && old.TypeKey(o.Type) == new.TypeKey(new.Entity(nid).Type) {
+						remap[sem.EntityID(id)] = nid
+					}
+				}
+			}
+			continue
+		}
 		if o.Kind == sem.EntNone || !stableKind(o.Kind) || strings.HasPrefix(o.Name, "__repl_") {
 			continue
 		}
@@ -644,6 +673,23 @@ func compatibleResults(old, new *sem.Result) (map[sem.EntityID]sem.EntityID, err
 		remap[sem.EntityID(id)] = nid
 	}
 	return remap, nil
+}
+
+func remapFunctions(oldProg, newProg *mir.Program, remap map[sem.EntityID]sem.EntityID) map[*midir.Func]*midir.Func {
+	out := map[*midir.Func]*midir.Func{}
+	if oldProg == nil || newProg == nil {
+		return out
+	}
+	for oldID, newID := range remap {
+		of := oldProg.ByEnt[oldID]
+		if of == nil {
+			continue
+		}
+		if nf := newProg.ByEnt[newID]; nf != nil {
+			out[of] = nf
+		}
+	}
+	return out
 }
 
 // compatibleGlobals checks that every static holding a value in the session is still in the new program under the same key,

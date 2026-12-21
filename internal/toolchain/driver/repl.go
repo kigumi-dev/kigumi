@@ -1,10 +1,13 @@
 package driver
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"kigumi/internal/backend/vm"
@@ -19,10 +22,11 @@ import (
 // spelling the checker gave the binding, so the next cell's wrapper can declare
 // it without asking the checker twice.
 type ReplBinding struct {
-	Name  string
-	Type  string
-	Mut   bool
-	Value vm.Value
+	Name     string
+	Type     string
+	Mut      bool
+	Escaping bool
+	Value    vm.Value
 }
 
 // ReplOptions is the process context of one interactive session.
@@ -236,7 +240,7 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 
 	cellName := replCellName(r.seq)
 	first := replWrapper(declsTry, cellName, r.bindings, "", nil, cell.body, cell.last, false, "__repl_probe")
-	m, res, tree, _, err := r.check(first)
+	m, res, tree, pkg, err := r.check(first)
 	if err != nil {
 		return EvalResult{}, err
 	}
@@ -255,6 +259,7 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 			return EvalResult{Message: fmt.Sprintf("repl: top-level `let %s` holds a borrow; wrap it in a block so the borrow ends in the cell", let.name), Status: 1}, nil
 		}
 	}
+	types := newReplTypeEnv(res, tree, pkg.Path)
 	lastType := sem.TypeID(0)
 	if ent := letEnts["__repl_probe"]; ent != 0 {
 		lastType = res.Entity(ent).Type
@@ -269,10 +274,10 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 			lastPayload = payload
 		}
 		if lastPayload != sem.TyUnit && lastPayload != sem.TyNever {
-			lastTyp = replTypeString(res, lastPayload)
+			lastTyp = types.render(lastPayload)
 		}
 	}
-	planRun := lastTyp == "shell.Plan"
+	planRun := replIsShellPlan(res, lastPayload)
 	if planRun {
 		lastTyp = ""
 	}
@@ -292,8 +297,10 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 			continue
 		}
 		t := res.Entity(ent).Type
-		out = append(out, replOutField{name: let.name, typ: replTypeString(res, t)})
-		specs = append(specs, replOutSpec{name: let.name, kind: replOutNew, mut: let.mut, typ: replTypeString(res, t)})
+		typ := types.render(t)
+		escaping := res.Types.Kind(t) == sem.KFn || res.Types.Kind(t) == sem.KClosure
+		out = append(out, replOutField{name: let.name, typ: typ})
+		specs = append(specs, replOutSpec{name: let.name, kind: replOutNew, mut: let.mut, escaping: escaping, typ: typ})
 	}
 	if lastTyp != "" {
 		out = append(out, replOutField{name: "__repl_last", typ: lastTyp})
@@ -303,11 +310,16 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 		out = append(out, replOutField{name: "__repl_status", typ: "Int"})
 		specs = append(specs, replOutSpec{name: "__repl_status", kind: replOutPlanStatus})
 	}
+	if len(types.synthetic) > 0 {
+		chunksTry = append([]replDeclChunk{types.importChunk()}, chunksTry...)
+		declsTry = joinDeclChunks(chunksTry)
+	}
 
 	var finalProg *mir.Program
 	var finalRes *sem.Result
 	var finalTree *syntax.Tree
 	var finalMod *Module
+	var finalWrapper string
 	for {
 		outName := ""
 		if len(out) > 0 {
@@ -334,13 +346,19 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 			}
 			lastResult = true
 		}
-		finalSrc := replWrapper(declsTry, cellName, r.bindings, outName, out, cell.body, lastExpr, lastResult, lastVar)
+		wrapper := replWrapperDecl(cellName, r.bindings, outName, out, cell.body, lastExpr, lastResult, lastVar)
+		finalSrc := declsTry
+		if finalSrc == "" {
+			finalSrc = wrapper
+		} else {
+			finalSrc += "\n" + wrapper
+		}
 		fm, fres, ftree, fprog, err := r.finalize(finalSrc, cellName)
 		if err != nil {
 			return EvalResult{}, err
 		}
 		if !fres.HasErrors() {
-			finalMod, finalRes, finalTree, finalProg = fm, fres, ftree, fprog
+			finalMod, finalRes, finalTree, finalProg, finalWrapper = fm, fres, ftree, fprog, wrapper
 			break
 		}
 		drop := replOutputErrors(fres, ftree, outName, specs)
@@ -379,6 +397,13 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 		for i := range r.bindings {
 			r.sess.Remap(r.bindings[i].Value)
 		}
+	}
+	r.decls, r.chunks = declsTry, chunksTry
+	if needShell {
+		r.shell = true
+	}
+	if needPrelude {
+		r.prelude = true
 	}
 	args := make([]vm.Value, len(r.bindings))
 	for i := range r.bindings {
@@ -423,7 +448,7 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 				r.bindings[j].Value = v
 			}
 		case replOutNew:
-			r.bindings = append(r.bindings, ReplBinding{Name: spec.name, Type: spec.typ, Mut: spec.mut, Value: v})
+			r.bindings = append(r.bindings, ReplBinding{Name: spec.name, Type: spec.typ, Mut: spec.mut, Escaping: spec.escaping, Value: v})
 		case replOutLast:
 			display = v.Display()
 			v.Release()
@@ -449,12 +474,9 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 		b.Value.Release()
 	}
 	r.bindings = next
-	r.decls, r.chunks = declsTry, chunksTry
-	if needShell {
-		r.shell = true
-	}
-	if needPrelude {
-		r.prelude = true
+	if finalWrapper != "" && replWrapperNeedsPersistence(finalRes, cellName) {
+		r.chunks = append(r.chunks, replDeclChunk{src: finalWrapper, origin: "the REPL session"})
+		r.decls = joinDeclChunks(r.chunks)
 	}
 	r.seq++
 	r.setLastStatus(cellStatus)
@@ -474,10 +496,11 @@ const (
 )
 
 type replOutSpec struct {
-	name string
-	typ  string
-	mut  bool
-	kind replOutKind
+	name     string
+	typ      string
+	mut      bool
+	escaping bool
+	kind     replOutKind
 }
 
 func (r *Repl) binding(name string) int {
@@ -652,24 +675,140 @@ func cellLineSpan(file *token.File, line int) token.Span {
 	return file.LineSpan(line)
 }
 
-// replTypeString renders a type for the generated entry file. The checker's
-// TypeString omits package qualification; the prelude imports std/shell as
-// `shell`, so the REPL's shell values need that qualifier.
-func replTypeString(res *sem.Result, t sem.TypeID) string {
-	// The shell prelude imports std/shell as `shell`, so every type declared
-	// there (including one nested in Array[...] or behind `?`/`!`) must carry
-	// the alias; TypeString alone spells the bare name, which E100s in the
-	// wrapper. Types from other packages keep their current spelling.
-	return res.TypeStringQualified(t, func(ent sem.EntityID) string {
-		if int(ent) >= len(res.Entities) {
-			return ""
+type replTypeName struct {
+	pkg, name string
+}
+
+type replTypeEnv struct {
+	res       *sem.Result
+	pkg       string
+	qualified map[string]string
+	selected  map[replTypeName]string
+	synthetic map[string]string
+}
+
+func newReplTypeEnv(res *sem.Result, tree *syntax.Tree, pkg string) *replTypeEnv {
+	env := &replTypeEnv{res: res, pkg: pkg, qualified: map[string]string{}, selected: map[replTypeName]string{}, synthetic: map[string]string{}}
+	if res == nil || tree == nil {
+		return env
+	}
+	var prefixes map[string]string
+	if id := res.PackageByPath(pkg); int(id) < len(res.Packages) {
+		prefixes = res.Packages[id].ImportPrefixes
+	}
+	for dv := range tree.List(tree.Root).Views() {
+		if dv.Kind() != syntax.ImportDecl {
+			continue
 		}
-		pkg := res.Entities[ent].Pkg
-		if int(pkg) < len(res.Packages) && res.Packages[pkg].Path == "std/shell" {
-			return "shell."
+		d := dv.AsImportDecl()
+		path := d.Path().Join("/")
+		for real, alias := range prefixes {
+			if path == alias {
+				path = real
+				break
+			}
+			if rest, ok := strings.CutPrefix(path, alias+"/"); ok {
+				path = real + "/" + rest
+				break
+			}
 		}
+		b := d.Binding()
+		switch b.Kind() {
+		case syntax.Ident:
+			alias := b.Tok().Text()
+			if _, ok := env.qualified[path]; !ok {
+				env.qualified[path] = alias
+			}
+		case syntax.List:
+			for nm := range b.AsList().Views() {
+				if nm.Kind() == syntax.ImportAlias {
+					a := nm.AsImportAlias()
+					env.selected[replTypeName{path, a.Name().Name().Text()}] = a.Alias().Name().Text()
+				} else {
+					name := nm.Tok().Text()
+					env.selected[replTypeName{path, name}] = name
+				}
+			}
+		}
+	}
+	return env
+}
+
+func (e *replTypeEnv) render(t sem.TypeID) string {
+	if e == nil || e.res == nil {
 		return ""
-	})
+	}
+	return e.res.TypeStringBound(t, e.name)
+}
+
+func (e *replTypeEnv) name(ent sem.EntityID) (string, bool) {
+	if ent == 0 || int(ent) >= len(e.res.Entities) {
+		return "", false
+	}
+	en := e.res.Entities[ent]
+	if int(en.Pkg) >= len(e.res.Packages) || en.Name == "" {
+		return "", false
+	}
+	path := e.res.Packages[en.Pkg].Path
+	if path == "" || path == "std/prelude" || path == e.pkg {
+		return en.Name, true
+	}
+	if local, ok := e.selected[replTypeName{path, en.Name}]; ok {
+		return local, true
+	}
+	if alias, ok := e.qualified[path]; ok {
+		return alias + "." + en.Name, true
+	}
+	alias := replTypeAlias(path)
+	e.synthetic[alias] = path
+	return alias + "." + en.Name, true
+}
+
+func (e *replTypeEnv) importChunk() replDeclChunk {
+	aliases := make([]string, 0, len(e.synthetic))
+	for alias := range e.synthetic {
+		aliases = append(aliases, alias)
+	}
+	sort.Strings(aliases)
+	lines := make([]string, len(aliases))
+	for i, alias := range aliases {
+		lines[i] = "import " + alias + " from " + e.synthetic[alias]
+	}
+	return replDeclChunk{src: strings.Join(lines, "\n"), origin: "the REPL type imports"}
+}
+
+func replWrapperNeedsPersistence(res *sem.Result, wrapper string) bool {
+	if res == nil {
+		return false
+	}
+	for id := 1; id < len(res.Entities); id++ {
+		if res.Entities[id].Kind != sem.EntClosure {
+			continue
+		}
+		for p := sem.EntityID(id); p != 0 && int(p) < len(res.Entities); p = res.Entities[p].Parent {
+			if res.Entities[p].Name == wrapper {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func replTypeAlias(path string) string {
+	sum := sha256.Sum256([]byte(path))
+	return "__repl_type_" + hex.EncodeToString(sum[:6])
+}
+
+func replIsShellPlan(res *sem.Result, t sem.TypeID) bool {
+	if res == nil || t == 0 {
+		return false
+	}
+	n := res.Types.Node(t)
+	if n.Kind != sem.KNamed || n.Ent == 0 || int(n.Ent) >= len(res.Entities) {
+		return false
+	}
+	e := res.Entities[n.Ent]
+	return e.Name == "Plan" && int(e.Pkg) < len(res.Packages) && res.Packages[e.Pkg].Path == "std/shell"
 }
 
 // translateShellLine accepts the small set of shell-shaped commands the REPL
@@ -770,7 +909,7 @@ func replDeclNames(src string) []string {
 			if i := strings.IndexAny(name, "([<"); i >= 0 {
 				name = name[:i]
 			}
-			if name != "" {
+			if name != "" && !strings.HasPrefix(name, "__repl_") {
 				out = append(out, name)
 			}
 		}

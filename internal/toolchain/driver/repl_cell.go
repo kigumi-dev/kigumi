@@ -132,14 +132,19 @@ func replCellName(seq int) string { return fmt.Sprintf("%s%d", replCellPrefix, s
 
 func isReplCell(fn string) bool { return strings.HasPrefix(fn, replCellPrefix) }
 
-// replWrapper builds one cell wrapper. out is empty for the first pass; with
-// out set, the wrapper returns the output record and every field in order.
+// replWrapper builds one cell wrapper after decls. out is empty for the first
+// pass; with out set, the wrapper returns the output record and every field in
+// order.
 func replWrapper(decls, cellName string, bindings []ReplBinding, outName string, out []replOutField, body []string, last string, lastResult bool, lastVar string) string {
-	var b strings.Builder
-	if decls != "" {
-		b.WriteString(decls)
-		b.WriteByte('\n')
+	wrapper := replWrapperDecl(cellName, bindings, outName, out, body, last, lastResult, lastVar)
+	if decls == "" {
+		return wrapper
 	}
+	return decls + "\n" + wrapper
+}
+
+func replWrapperDecl(cellName string, bindings []ReplBinding, outName string, out []replOutField, body []string, last string, lastResult bool, lastVar string) string {
+	var b strings.Builder
 	if outName != "" {
 		fmt.Fprintf(&b, "type %s = {\n", outName)
 		for _, f := range out {
@@ -155,7 +160,11 @@ func replWrapper(decls, cellName string, bindings []ReplBinding, outName string,
 		if x.Mut {
 			b.WriteString("mut ")
 		}
-		fmt.Fprintf(&b, "%s: %s", x.Name, x.Type)
+		fmt.Fprintf(&b, "%s: ", x.Name)
+		if x.Escaping && !strings.HasPrefix(x.Type, "escaping ") {
+			b.WriteString("escaping ")
+		}
+		b.WriteString(x.Type)
 	}
 	if outName == "" {
 		b.WriteString(") -> Void! {\n")
