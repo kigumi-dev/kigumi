@@ -1,7 +1,7 @@
 /// Child processes. POSIX targets implement `spawn`, `wait` and `signal` with
 /// fork/execvp through `std/platform`; Windows uses CreateProcessA and an owned,
-/// duplicated process handle; other targets report that spawning is not
-/// implemented there. The VM has no fork, so process code is native-only.
+/// duplicated process handle; the VM implements the same operations through the
+/// host runtime; other targets report that spawning is not implemented there.
 /// A child inherits the process's working directory and environment, including
 /// the changes `Host.chdir`, `Host.setEnv` and `Host.unsetEnv` make, and its
 /// stdin, stdout and stderr.
