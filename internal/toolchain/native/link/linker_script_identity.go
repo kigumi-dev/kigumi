@@ -1,6 +1,7 @@
 package link
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"fmt"
 	"os"
@@ -24,6 +25,9 @@ func libraryDigest(path, sysroot string) (string, error) {
 		data, err := os.ReadFile(resolved)
 		if err != nil {
 			return "", err
+		}
+		if bytes.HasPrefix(data, []byte("!<thin>\n")) {
+			return "", fmt.Errorf("thin archive has external members")
 		}
 		script, yes, err := parseLibraryScript(data)
 		if err != nil {
