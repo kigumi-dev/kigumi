@@ -32,14 +32,18 @@ func loadExamples(b *testing.B, only string) []*driver.Module {
 		}
 		m, err := driver.LoadModule(filepath.Join("../../../examples", d.Name()), driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std"})
 		if err != nil {
-			continue
+			b.Fatalf("load example %s: %v", d.Name(), err)
 		}
 		mods = append(mods, m)
+	}
+	if len(mods) == 0 {
+		b.Fatalf("no examples loaded (selected %q)", only)
 	}
 	return mods
 }
 
 func benchCheckCPU(b *testing.B, mods []*driver.Module) {
+	b.ResetTimer()
 	start := cpuNanos()
 	for range b.N {
 		for _, m := range mods {
@@ -51,8 +55,8 @@ func benchCheckCPU(b *testing.B, mods []*driver.Module) {
 	b.ReportMetric(float64(cpuNanos()-start)/float64(b.N), "cpu-ns/op")
 }
 
-// BenchmarkCheckStdCPU checks std plus the smallest example.
-func BenchmarkCheckStdCPU(b *testing.B) { benchCheckCPU(b, loadExamples(b, "hello")) }
+// BenchmarkCheckStdCPU checks std plus the tour example.
+func BenchmarkCheckStdCPU(b *testing.B) { benchCheckCPU(b, loadExamples(b, "tour")) }
 
 // BenchmarkCheckExamplesCPU checks every example module over std.
 func BenchmarkCheckExamplesCPU(b *testing.B) { benchCheckCPU(b, loadExamples(b, "")) }

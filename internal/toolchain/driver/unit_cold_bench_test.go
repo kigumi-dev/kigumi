@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/toolchain/driver"
 )
 
@@ -21,27 +22,34 @@ func BenchmarkColdCheck(b *testing.B) {
 					b.StartTimer()
 					opts := driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Entry: "cmd/app/main.kg"}
 					var err error
+					var res *sem.Result
 					switch mode {
 					case "whole":
 						var m *driver.Module
 						if m, err = driver.LoadModule(root, opts); err == nil {
-							_, err = driver.Check(m)
+							res, err = driver.Check(m)
 						}
 					case "units":
 						opts.PackageCache, opts.DeferParse, opts.UnitCheck = cache, true, true
 						var m *driver.Module
 						if m, err = driver.LoadModule(root, opts); err == nil {
-							_, err = driver.CheckUnits(m)
+							res, err = driver.CheckUnits(m)
 						}
 					case "analyze":
 						opts.LazyStd = true
 						var m *driver.Module
 						if m, err = driver.LoadModule(root, opts); err == nil {
-							_, err = driver.Analyze(m)
+							var a *driver.Analysis
+							if a, err = driver.Analyze(m); err == nil {
+								res = a.Res
+							}
 						}
 					}
 					if err != nil {
 						b.Fatal(err)
+					}
+					if res != nil && res.HasErrors() {
+						b.Fatalf("invalid fixture (%s): %s", mode, res.Render())
 					}
 				}
 			})
