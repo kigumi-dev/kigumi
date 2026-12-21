@@ -1,6 +1,8 @@
 package sem
 
 import (
+	"strconv"
+
 	"kigumi/internal/compiler/syntax"
 )
 
@@ -163,15 +165,28 @@ func (c *checker) abstractTuple(p syntax.NodeID) pat {
 
 func (c *checker) abstractLit(lit syntax.NodeID) pat {
 	lit = c.literalNode(lit)
-	text := c.t.View(lit).Tok().Text()
-	if c.t.Kind(lit) == syntax.BoolLit {
+	view := c.t.View(lit)
+	text := view.Tok().Text()
+	switch view.Kind() {
+	case syntax.BoolLit:
 		return pat{kind: pCtor, key: text, name: text}
+	case syntax.CharLit:
+		if ch, ok := syntax.DecodeChar(text); ok {
+			return pat{kind: pLit, key: charPatKey(ch), name: text}
+		}
+	case syntax.StringLit:
+		if !view.AsStringLit().Interps().Valid() && len(text) >= 2 {
+			return pat{kind: pLit, key: stringPatKey(syntax.DecodeString(text[1 : len(text)-1])), name: text}
+		}
 	}
 	if v, ok := c.info.Literals[lit]; ok && v.Kind == constInt {
 		text = v.Int.String()
 	}
 	return pat{kind: pLit, key: "l" + text, name: text}
 }
+
+func charPatKey(ch rune) string    { return "lc" + strconv.Itoa(int(ch)) }
+func stringPatKey(s string) string { return "ls" + s }
 
 // constPat keys a const pattern by its evaluated value, the same key the
 // value's literal spelling gets from abstractLit: `const T = true` must cover
@@ -195,6 +210,10 @@ func (c *checker) constPat(ent EntityID) (pat, bool) {
 		if v.Int != nil {
 			return pat{kind: pLit, key: "l" + v.Int.String(), name: name}, true
 		}
+	case LitChar:
+		return pat{kind: pLit, key: charPatKey(v.Char), name: name}, true
+	case LitString:
+		return pat{kind: pLit, key: stringPatKey(v.Str), name: name}, true
 	}
 	return pat{}, false
 }

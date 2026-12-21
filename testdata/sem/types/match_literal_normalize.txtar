@@ -1,0 +1,63 @@
+-- src --
+const A: Char = 'a'
+const S: String = "a\nb"
+
+fn literals(c: Char, s: String) -> Int {
+    match c {
+        'a' -> 0
+        '\x61' -> 1 //~ WARNING unreachable pattern
+        A -> 2 //~ WARNING unreachable pattern
+        'b' -> 3
+        _ -> 4
+    }
+    match c {
+        A -> 0
+        '\u{61}' -> 1 //~ WARNING unreachable pattern
+        'b' -> 2
+        _ -> 3
+    }
+    match s {
+        "a\nb" -> 0
+        "a\x0ab" -> 1 //~ WARNING unreachable pattern
+        S -> 2 //~ WARNING unreachable pattern
+        "z" -> 3
+        _ -> 4
+    }
+    match s {
+        "x" if s.len() > 0 -> 0
+        "x" -> 1
+        "y" -> 2
+        _ -> 3
+    }
+}
+-- expect --
+warning[W801]: unreachable pattern
+ --> main/main.kg:7:9
+  |
+7 |         '\x61' -> 1 //~ WARNING unreachable pattern
+  |         ^^^^^^
+
+warning[W801]: unreachable pattern
+ --> main/main.kg:8:9
+  |
+8 |         A -> 2 //~ WARNING unreachable pattern
+  |         ^
+
+warning[W801]: unreachable pattern
+  --> main/main.kg:14:9
+   |
+14 |         '\u{61}' -> 1 //~ WARNING unreachable pattern
+   |         ^^^^^^^^
+
+warning[W801]: unreachable pattern
+  --> main/main.kg:20:9
+   |
+20 |         "a\x0ab" -> 1 //~ WARNING unreachable pattern
+   |         ^^^^^^^^
+
+warning[W801]: unreachable pattern
+  --> main/main.kg:21:9
+   |
+21 |         S -> 2 //~ WARNING unreachable pattern
+   |         ^
+
