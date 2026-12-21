@@ -230,6 +230,8 @@
  return try_string_chars(a0);
 @op ARRAY_TRY_SORTED_BY
  return try_array_sorted_by(a0, a1);
+@op ARRAY_TRY_SORT_BY
+ return try_array_sort_by(a0, a1);
 @op STRING_BUILDER_TRY_FREEZE
  return try_builder_freeze(a0);
 @op DEBUG_TRY

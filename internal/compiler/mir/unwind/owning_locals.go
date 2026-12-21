@@ -19,6 +19,7 @@ func OwningLocals(f *midir.Func, r *sem.Result) map[midir.LocalID]bool {
 	for _, prm := range f.Params {
 		defined[prm] = true
 	}
+	var refDefs []midir.Inst
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
 			if !in.Op.Yields() {
@@ -27,6 +28,37 @@ func OwningLocals(f *midir.Func, r *sem.Result) map[midir.LocalID]bool {
 			defined[in.Dst] = true
 			if in.Op == midir.OpBorrow || in.Op == midir.OpLendBox || (in.Op == midir.OpBuiltin && in.Str == "iter.at_ref") {
 				owned[in.Dst] = false
+				continue
+			}
+			if r.Types.Kind(f.Locals[in.Dst].Type) != sem.KRef {
+				continue
+			}
+			switch in.Op {
+			case midir.OpNewCell:
+				owned[in.Dst] = !in.Lent || !in.Scoped
+			case midir.OpShare:
+				owned[in.Dst] = true
+			default:
+				owned[in.Dst] = false
+				refDefs = append(refDefs, in)
+			}
+		}
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, in := range refDefs {
+			var v bool
+			switch in.Op {
+			case midir.OpAlias, midir.OpMove:
+				v = len(in.Args) == 1 && owned[in.Args[0]]
+			case midir.OpCopy:
+				v = len(in.Args) == 1 && (in.Share || owned[in.Args[0]])
+			default:
+				continue
+			}
+			if owned[in.Dst] != v {
+				owned[in.Dst] = v
+				changed = true
 			}
 		}
 	}

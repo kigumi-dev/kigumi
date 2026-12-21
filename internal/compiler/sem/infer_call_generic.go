@@ -53,10 +53,15 @@ func (c *checker) callBracketMethod(n, callee syntax.NodeID, args []syntax.NodeI
 		return c.callValue(n, 0, c.vars.resolve(elem), args, want), true
 	}
 	var params []EntityID
-	if members := c.r.Overloads[c.r.memberSet(valueType, name)].Members; len(members) == 1 {
-		params = c.ownGenerics(members[0])
-	} else if req := c.requirementFor(valueType, name); req != 0 {
-		params = c.ownGenerics(req)
+	if set := c.r.memberSet(valueType, name); set != 0 {
+		if members := c.visibleMembersFor(valueType, set); len(members) == 1 {
+			params = c.ownGenerics(members[0])
+		}
+	}
+	if len(params) == 0 {
+		if req := c.requirementFor(valueType, name); req != 0 {
+			params = c.ownGenerics(req)
+		}
 	}
 	var typeArgs []TypeID
 	for i, a := range items {

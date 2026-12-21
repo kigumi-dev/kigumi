@@ -63,6 +63,11 @@ func (r *Result) boundsKey(ent EntityID) string {
 func (r *Result) paramsKey(ent EntityID) string {
 	info := r.Fn(ent)
 	var sb strings.Builder
+	if info.RecvPattern != 0 {
+		sb.WriteString("recv:")
+		r.writeKey(&sb, info.RecvPattern, r.numberingOf(ent))
+		sb.WriteString(";")
+	}
 	switch info.Recv {
 	case RecvSelf:
 		sb.WriteString("self;")

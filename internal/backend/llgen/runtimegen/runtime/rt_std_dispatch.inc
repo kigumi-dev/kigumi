@@ -269,6 +269,9 @@ val rt_std_id(int op, int n, val* a) {
 #if defined(KIGUMI_OP_ARRAY_TRY_SORTED_BY)
     case OP_ARRAY_TRY_SORTED_BY: return try_array_sorted_by(a0, a1);
 #endif
+#if defined(KIGUMI_OP_ARRAY_TRY_SORT_BY)
+    case OP_ARRAY_TRY_SORT_BY: return try_array_sort_by(a0, a1);
+#endif
 #if defined(KIGUMI_OP_STRING_BUILDER_TRY_FREEZE)
     case OP_STRING_BUILDER_TRY_FREEZE: return try_builder_freeze(a0);
 #endif

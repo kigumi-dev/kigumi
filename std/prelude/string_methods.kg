@@ -1,0 +1,100 @@
+/// Parses the string (surrounding ASCII whitespace allowed, the same set `trim` removes) as a base-10 integer with an optional sign, or None.
+pub pure fn String.parseInt(self) -> Int? {
+    let n = self.len()
+    let mut i: usize = 0
+    for i < n && parseSpace(self[i]) {
+        i = i + 1
+    }
+    let mut negative = false
+    if i < n && (self[i] == 43 || self[i] == 45) {
+        negative = self[i] == 45
+        i = i + 1
+    }
+    let min = -9223372036854775807 - 1
+    let mut acc = 0
+    let mut digits = 0
+    for i < n && self[i] >= 48 && self[i] <= 57 {
+        let d = (self[i] - 48).toInt()
+        if acc < (min + d) / 10 {
+            return None
+        }
+        acc = acc * 10 - d
+        digits = digits + 1
+        i = i + 1
+    }
+    for i < n && parseSpace(self[i]) {
+        i = i + 1
+    }
+    if digits == 0 || i != n {
+        return None
+    }
+    if negative {
+        return Some(acc)
+    }
+    if acc == min {
+        return None
+    }
+    Some(-acc)
+}
+
+pure noalloc fn parseSpace(b: u8) -> Bool {
+    b == 32 || b == 9 || b == 10 || b == 13
+}
+
+/// The string with every occurrence of old replaced by new; an empty old leaves it unchanged.
+pub pure fn String.replace(self, old: String, new: String) -> String {
+    self.tryReplace(old, new) || panic("out of memory")
+}
+
+/// Same as replace, or AllocError when the allocator refuses (replace panics instead).
+pub pure fn String.tryReplace(self, old: String, new: String) -> Result[String, AllocError] {
+    let n = self.len()
+    let m = old.len()
+    if m == 0 {
+        return AllocError.wrap(self)
+    }
+    let mut prefix = Array.tryWithCapacity[usize](m)?
+    prefix.tryPush(0)?
+    let mut k: usize = 0
+    let mut j: usize = 1
+    for j < m {
+        for k > 0 && old[j] != old[k] {
+            k = prefix[k - 1]
+        }
+        if old[j] == old[k] {
+            k = k + 1
+        }
+        prefix.tryPush(k)?
+        j = j + 1
+    }
+    let mut hits = Array.tryWithCapacity[usize](0)?
+    let mut matched: usize = 0
+    let mut i: usize = 0
+    for i < n {
+        for matched > 0 && self[i] != old[matched] {
+            matched = prefix[matched - 1]
+        }
+        if self[i] == old[matched] {
+            matched = matched + 1
+            if matched == m {
+                hits.tryPush(i + 1 - m)?
+                matched = 0
+            }
+        }
+        i = i + 1
+    }
+    let count = hits.len()
+    let mut buf = ByteBuffer.tryNew(n - count * m + count * new.len())?
+    let mut o: usize = 0
+    let mut run: usize = 0
+    for h in 0..count {
+        let at = hits.get(h) || 0
+        buf.copyFromString(o, self, run, at)
+        o = o + at - run
+        buf.copyFromString(o, new, 0, new.len())
+        o = o + new.len()
+        run = at + m
+    }
+    buf.copyFromString(o, self, run, n)
+    AllocError.wrap(buf.freezeString())
+}

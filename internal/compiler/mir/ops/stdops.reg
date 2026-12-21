@@ -744,3 +744,6 @@ cap ffi.pin
 callback 1
 key ffi.Pin.withMut
 type std/ffi Pin
+op 236 ARRAY_TRY_SORT_BY primitive (array, fn) -> result
+callback 1
+key array.Array.trySortBy

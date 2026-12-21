@@ -49,6 +49,7 @@ var sinkProbes = []sinkProbe{
 	{"task.threadPoolExecutor", 0, "size", "_ = task.threadPoolExecutor(s)"},
 	{"array.Array.tryFilter", 1, "branch", "_ = Array.of[usize](1, 2).filter((v: &usize) => v == s)"},
 	{"array.trySortedBy", 1, "branch", "_ = sort.stable(&Array.of[usize](1, 2), (a: &usize, b: &usize) => s.compareTo(a))"},
+	{"array.Array.trySortBy", 1, "branch", "let mut xs = Array.of[usize](2, 1)\n    xs.sortBy((a: &usize, b: &usize) => s.compareTo(a))"},
 	{"alloc.Block.tryNew", 0, "size", "_ = alloc.Block.tryNew(s)"},
 	{"alloc.Block.get", 1, "index", "let b = alloc.Block.new(4)\n    _ = b.get(s)"},
 	{"alloc.Block.set", 1, "index", "let mut b = alloc.Block.new(4)\n    b.set(s, 1)"},

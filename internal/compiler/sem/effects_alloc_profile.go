@@ -32,9 +32,10 @@ func (r *Result) fatalConveniences() map[string]bool {
 var reservedTry = map[string]bool{
 	"array.Array.tryFill": true, "array.Array.tryPush": true, "array.Array.tryCloneWith": true,
 	"array.Array.tryCopyRange": true, "array.Array.tryReverse": true, "array.Array.tryConcat": true,
-	"array.Array.tryAppendAll": true, "map.Map.trySet": true, "array.tryJoin": true, "prelude.Bytes.tryFill": true,
+	"array.Array.tryAppendAll": true, "array.Array.trySorted": true, "array.Array.trySortedBy": true,
+	"array.Array.trySort": true, "array.Array.trySortBy": true, "map.Map.trySet": true, "array.tryJoin": true, "prelude.Bytes.tryFill": true,
 	"prelude.String.tryTrim": true, "prelude.String.trySplit": true, "prelude.String.tryConcat": true,
-	"prelude.String.tryToUpper": true, "prelude.String.tryToLower": true, "text.tryReplace": true,
+	"prelude.String.tryToUpper": true, "prelude.String.tryToLower": true, "prelude.String.tryReplace": true,
 	"text.tryLines": true, "text.tryGraphemes": true, "text.tryTrimPrefix": true, "text.tryTrimSuffix": true,
 	"text.StringBuilder.tryPush": true, "text.StringBuilder.tryPushByte": true,
 }

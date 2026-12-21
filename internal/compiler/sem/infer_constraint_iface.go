@@ -74,7 +74,7 @@ func (c *checker) bindWitnessSigs(arg, iface TypeID) (why string, clash bool) {
 		}
 		var cands []EntityID
 		for _, m := range c.r.Overloads[set].Members {
-			if c.r.Fn(m).Recv == rinfo.Recv {
+			if c.r.memberApplies(arg, m) && c.r.Fn(m).Recv == rinfo.Recv {
 				cands = append(cands, m)
 			}
 		}

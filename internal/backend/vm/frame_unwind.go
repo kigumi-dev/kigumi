@@ -27,6 +27,16 @@ func (m *Machine) ownsNothing(t sem.TypeID) bool {
 	return m.r.CannotOwn(t) || m.r.Types.Kind(t) == sem.KRef
 }
 
+// Plan entries are already filtered to owned locals, so a KRef entry can be an owned receiver cell.
+func (m *Machine) planOwnsNothing(t sem.TypeID) bool {
+	m.sh.derived.Lock()
+	defer m.sh.derived.Unlock()
+	if m.r.Types.Kind(t) == sem.KRef {
+		return false
+	}
+	return m.r.CannotOwn(t)
+}
+
 func joinPanic(first, second *Panic) *Panic {
 	return &Panic{Msg: first.Msg + "\npanic: " + second.Msg, Site: first.Site}
 }
@@ -58,7 +68,7 @@ func (m *Machine) sweepFrames(base int) {
 		}
 		for _, l := range m.unwindSet(fr) {
 			v := fr.locals[l]
-			if v == nil || m.ownsNothing(fr.f.Locals[l].Type) {
+			if v == nil || m.planOwnsNothing(fr.f.Locals[l].Type) {
 				continue
 			}
 			fr.locals[l] = nil
@@ -125,7 +135,7 @@ func (m *Machine) sweepSyncFrames(base int) {
 		}
 		for _, l := range m.unwindSet(fr) {
 			v := fr.locals[l]
-			if v == nil || m.ownsNothing(fr.f.Locals[l].Type) {
+			if v == nil || m.planOwnsNothing(fr.f.Locals[l].Type) {
 				continue
 			}
 			fr.locals[l] = nil

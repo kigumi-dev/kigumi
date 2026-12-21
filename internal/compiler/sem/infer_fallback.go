@@ -90,7 +90,7 @@ func (c *checker) fallbackParts(n, lhs syntax.NodeID, l TypeID) (v, r TypeID, wi
 	if set := c.memberSetHere(l, "branch"); set != 0 {
 		branch := c.r.langItem(c.f, n, "Branch")
 		var methods []EntityID
-		for _, m := range c.visibleMembers(set) {
+		for _, m := range c.visibleMembersFor(l, set) {
 			if c.r.Entities[m].Kind == EntFn {
 				methods = append(methods, m)
 			}

@@ -86,7 +86,7 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 		return TyPoison
 	}
 	if set := c.memberSetHere(recv, name); set != 0 {
-		members := c.visibleMembers(set)
+		members := c.visibleMembersFor(recv, set)
 		for _, m := range members {
 			c.r.useEntity(c.f, n, m)
 		}

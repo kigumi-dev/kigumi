@@ -31,6 +31,22 @@ func (r *Result) resolveReceiver(id EntityID, recv syntax.NodeID, scope ScopeID)
 		r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
 		return owner, TyPoison
 	}
+	if len(binders) > 0 && !r.receiverAllGeneric(t, binders, info.Params) {
+		if r.receiverAnyGeneric(t, binders, info.Params) {
+			r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
+			return owner, TyPoison
+		}
+		args, ok := r.resolveConcreteReceiver(f, scope, owner, name, recv, binders)
+		if !ok {
+			return owner, TyPoison
+		}
+		ownerType := r.Types.Named(owner, args)
+		if oe.Type != 0 && len(info.Params) == 0 {
+			ownerType = oe.Type
+		}
+		r.Fn(id).RecvPattern = ownerType
+		return owner, ownerType
+	}
 	var args []TypeID
 	bounded := false
 	for _, bn := range binders {

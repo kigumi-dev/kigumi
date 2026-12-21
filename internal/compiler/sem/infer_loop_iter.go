@@ -174,7 +174,7 @@ func (c *checker) protocolMethod(n syntax.NodeID, recv TypeID, name string, want
 		return 0, false, false
 	}
 	var methods, zero []EntityID
-	for _, m := range c.visibleMembers(set) {
+	for _, m := range c.visibleMembersFor(recv, set) {
 		info := c.r.Fn(m)
 		if info.Recv == RecvNone {
 			continue

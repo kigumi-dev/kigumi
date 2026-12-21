@@ -1,0 +1,11 @@
+fn run() {
+    let s = "xayaz"
+    eprint "go"
+    let r1 = s.tryReplace("a", "bc")
+    let r = s.tryReplace("a", "bc")
+    if r is Err(_) || r1 is Err(_) {
+        print "err"
+    }
+}
+
+run()

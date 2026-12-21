@@ -77,6 +77,7 @@ var primResultTable = map[string]resultRule{
 	"array.Array.tryInsertAt":         resultShapes,
 	"array.Array.tryMap":              resultShapes,
 	"array.Array.tryWithCapacity":     resultShapes,
+	"array.Array.trySortBy":           resultShapes,
 	"array.trySortedBy":               resultShapes,
 	"map.Map.tryEntries":              resultShapes,
 	"map.tryEmpty":                    resultShapes,

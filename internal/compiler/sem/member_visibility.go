@@ -49,6 +49,18 @@ func (c *checker) visibleMembers(set OverloadSetID) []EntityID {
 	return out
 }
 
+// visibleMembersFor is visibleMembers plus the members whose concrete receiver accepts t.
+func (c *checker) visibleMembersFor(t TypeID, set OverloadSetID) []EntityID {
+	all := c.r.Overloads[set].Members
+	out := all[:0:0]
+	for _, m := range all {
+		if c.r.memberVisibleIn(c.f, m) && c.r.memberApplies(t, m) {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+
 // memberSetHere is memberSet limited to the members this file can see.
 func (c *checker) memberSetHere(t TypeID, name string) OverloadSetID {
 	set := c.r.memberSet(t, name)
@@ -56,7 +68,7 @@ func (c *checker) memberSetHere(t TypeID, name string) OverloadSetID {
 		return 0
 	}
 	for _, m := range c.r.Overloads[set].Members {
-		if c.r.memberVisibleIn(c.f, m) {
+		if c.r.memberVisibleIn(c.f, m) && c.r.memberApplies(t, m) {
 			return set
 		}
 	}
@@ -66,7 +78,11 @@ func (c *checker) memberSetHere(t TypeID, name string) OverloadSetID {
 // hiddenMemberPackage names the package whose member `name` of t this file does not import, or "".
 func (c *checker) hiddenMemberPackage(t TypeID, name string) string {
 	if set := c.r.memberSet(t, name); set != 0 {
-		return c.r.Packages[c.r.Entities[c.r.Overloads[set].Members[0]].Pkg].Path
+		for _, m := range c.r.Overloads[set].Members {
+			if c.r.memberApplies(t, m) {
+				return c.r.Packages[c.r.Entities[m].Pkg].Path
+			}
+		}
 	}
 	return ""
 }

@@ -37,6 +37,7 @@ var primArgTable = map[string][]primArg{
 	"array.Array.withMut":               {atIndex(1, 0), yieldArg(2)},
 	"array.Array.tryMap":                {yieldArg(1)},
 	"array.Array.tryFilter":             {branchArg(1)},
+	"array.Array.trySortBy":             {branchArg(1)},
 	"array.generate":                    {yieldArg(0)},
 	"array.trySortedBy":                 {branchArg(1)},
 	"alloc.Box.with":                    {yieldArg(1)},

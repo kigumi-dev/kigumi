@@ -10,6 +10,9 @@ import (
 func (c *checker) ownerSubst(fn EntityID, recv TypeID) (map[EntityID]TypeID, []EntityID) {
 	subst := map[EntityID]TypeID{}
 	own := c.r.Fn(fn).TypeParams
+	if c.r.Fn(fn).RecvPattern != 0 {
+		return subst, own
+	}
 	owner := c.r.ownerParams(fn)
 	if recv == 0 || len(owner) == 0 || len(own) < len(owner) || own[0] != owner[0] {
 		return subst, own

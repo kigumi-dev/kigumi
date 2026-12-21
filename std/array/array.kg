@@ -12,12 +12,12 @@ pub pure fn Array[T: Copy].tryClone(self) -> Result[Array[T], AllocError] {
 }
 
 /// A copy of the array whose elements f builds from a borrow of each original.
-pub pure fn Array[T].cloneWith(self, f: fn(&T) -> T) -> Array[T] {
+pub pure fn Array[T].cloneWith[F: FnMut[fn(&T) -> T]](self, mut f: F) -> Array[T] {
     self.map(f)
 }
 
 /// A copy whose elements f builds from a borrow of each original, or AllocError when the allocator refuses (cloneWith panics instead).
-pub pure fn Array[T].tryCloneWith(self, f: fn(&T) -> T) -> Result[Array[T], AllocError] {
+pub pure fn Array[T].tryCloneWith[F: FnMut[fn(&T) -> T]](self, mut f: F) -> Result[Array[T], AllocError] {
     self.tryMap(f)
 }
 
@@ -199,12 +199,12 @@ pub pure fn Array[T: Copy].tryTake(self, count: usize) -> Result[Array[T], Alloc
 }
 
 /// Applies f to a borrow of every element and collects the results in order; f cannot move an element out (use `for` to consume them) and is not kept.
-pub pure fn Array[T].map[U](self, f: fn(&T) -> U) -> Array[U] {
+pub pure fn Array[T].map[U, F: FnMut[fn(&T) -> U]](self, mut f: F) -> Array[U] {
     self.tryMap(f) || panic("out of memory")
 }
 
 /// Applies f to every element and collects the results in order, or AllocError when the allocator refuses (map panics instead).
-pub pure fn Array[T].tryMap[U](self, f: fn(&T) -> U) -> Result[Array[U], AllocError]
+pub pure fn Array[T].tryMap[U, F: FnMut[fn(&T) -> U]](self, mut f: F) -> Result[Array[U], AllocError]
 
 /// Sorted copy of items; order decides which of two elements comes first.
 pub pure fn sortedBy[T: Copy](items: &Array[T], order: fn(&T, &T) -> Ordering) -> Array[T] {
@@ -214,13 +214,51 @@ pub pure fn sortedBy[T: Copy](items: &Array[T], order: fn(&T, &T) -> Ordering) -
 /// Same as sortedBy, or AllocError when the allocator refuses (sortedBy panics instead).
 pub pure fn trySortedBy[T: Copy](items: &Array[T], order: fn(&T, &T) -> Ordering) -> Result[Array[T], AllocError]
 
+/// A stable sorted copy of the array; the receiver is unchanged, and equal elements keep their original order.
+pub pure fn Array[T: Copy].sortedBy(self, order: fn(&T, &T) -> Ordering) -> Array[T] {
+    sortedBy(&self, order)
+}
+
+/// Same as sortedBy, or AllocError when the allocator refuses (sortedBy panics instead).
+pub pure fn Array[T: Copy].trySortedBy(self, order: fn(&T, &T) -> Ordering) -> Result[Array[T], AllocError] {
+    trySortedBy(&self, order)
+}
+
+/// A stable sorted copy in ascending order; the receiver is unchanged, and equal elements keep their original order.
+pub pure fn Array[T: Copy + Ord].sorted(self) -> Array[T] {
+    self.sortedBy((a: &T, b: &T) => a.compareTo(b))
+}
+
+/// Same as sorted, or AllocError when the allocator refuses (sorted panics instead).
+pub pure fn Array[T: Copy + Ord].trySorted(self) -> Result[Array[T], AllocError] {
+    self.trySortedBy((a: &T, b: &T) => a.compareTo(b))
+}
+
+/// Stably sorts the array in place; order decides which of two elements comes first, and any elements the comparator treats as equal keep their original relative order.
+pub pure fn Array[T].sortBy(mut self, order: fn(&T, &T) -> Ordering) {
+    self.trySortBy(order) || panic("out of memory")
+}
+
+/// Stably sorts the array in place, or leaves it unchanged and returns AllocError when the allocator refuses.
+pub pure fn Array[T].trySortBy(mut self, order: fn(&T, &T) -> Ordering) -> Result[Void, AllocError]
+
+/// Stably sorts the array in place in ascending order; equal elements keep their original relative order.
+pub pure fn Array[T: Ord].sort(mut self) {
+    self.sortBy((a: &T, b: &T) => a.compareTo(b))
+}
+
+/// Stably sorts the array in place in ascending order, or leaves it unchanged and returns AllocError when the allocator refuses.
+pub pure fn Array[T: Ord].trySort(mut self) -> Result[Void, AllocError] {
+    self.trySortBy((a: &T, b: &T) => a.compareTo(b))
+}
+
 /// Elements for which keep returns true, in the original order.
-pub pure fn Array[T: Copy].filter(self, keep: fn(&T) -> Bool) -> Array[T] {
+pub pure fn Array[T: Copy].filter[F: FnMut[fn(&T) -> Bool]](self, mut keep: F) -> Array[T] {
     self.tryFilter(keep) || panic("out of memory")
 }
 
 /// Elements for which keep returns true, in the original order, or AllocError when the allocator refuses (filter panics instead).
-pub pure fn Array[T: Copy].tryFilter(self, keep: fn(&T) -> Bool) -> Result[Array[T], AllocError]
+pub pure fn Array[T: Copy].tryFilter[F: FnMut[fn(&T) -> Bool]](self, mut keep: F) -> Result[Array[T], AllocError]
 
 /// Reduces the array left to right, starting from init; step borrows each element and cannot move it out (use `for` to consume them).
 pub pure fn Array[T].fold[A, F: FnMut[fn(A, &T) -> A]](self, init: A, mut step: F) -> A {
@@ -313,6 +351,16 @@ pub pure fn Array[T: Copy].tryConcat(self, other: Array[T]) -> Result[Array[T], 
 /// Concatenates items with sep between consecutive elements.
 pub pure fn join(items: &Array[String], sep: String) -> String {
     tryJoin(items, sep) || panic("out of memory")
+}
+
+/// Concatenates self's strings with sep between consecutive elements.
+pub pure fn Array[String].join(self, sep: String) -> String {
+    join(&self, sep)
+}
+
+/// Same as join, or AllocError when the allocator refuses (join panics instead).
+pub pure fn Array[String].tryJoin(self, sep: String) -> Result[String, AllocError] {
+    tryJoin(&self, sep)
 }
 
 /// Same as join, or AllocError when the allocator refuses (join panics instead).

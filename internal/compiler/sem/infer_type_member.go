@@ -10,8 +10,19 @@ func (c *checker) typeMember(n syntax.NodeID, base headRef, name string) headRef
 		return headRef{kind: headNone}
 	}
 	info := c.r.typeDecl(base.ent)
-	if set, ok := info.Members[name]; ok && len(c.visibleMembers(set)) > 0 {
+	if set, ok := info.Members[name]; ok {
+		recvType := TypeID(0)
+		if len(info.Params) == len(base.args) && len(info.Params) > 0 {
+			recvType = c.r.Types.Named(base.ent, base.args)
+		}
 		members := c.visibleMembers(set)
+		if recvType != 0 {
+			members = c.visibleMembersFor(recvType, set)
+		}
+		if len(members) == 0 {
+			c.errMissingMember(n, base.ent, name, c.memberNames(base.ent, associatedMember), c.r.entityName(base.ent), name)
+			return headRef{kind: headNone}
+		}
 		if c.arrayInternal(n, base.ent, members) {
 			return headRef{kind: headNone}
 		}

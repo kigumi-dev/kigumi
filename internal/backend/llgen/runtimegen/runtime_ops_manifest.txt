@@ -244,3 +244,4 @@ op 232 STRING_WITH_UTF8 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm
 op 233 SHARED_REPLACE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.replace,alloc.Local.replace
 op 234 MUTEX_REPLACE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.replace
 op 235 PIN_WITH_MUT provider cap=ffi.pin c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_PIN vm=host:registerFFI keys=ffi.Pin.withMut
+op 236 ARRAY_TRY_SORT_BY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryFamily keys=array.Array.trySortBy

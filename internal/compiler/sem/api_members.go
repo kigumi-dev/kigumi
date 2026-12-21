@@ -62,7 +62,7 @@ func (r *Result) members(t TypeID, static bool, from PackageID, filter bool) []M
 		info := r.typeDecl(owner)
 		for name, set := range info.Members {
 			for _, m := range r.Overloads[set].Members {
-				if (r.Fn(m).Recv == RecvNone) == static {
+				if (r.Fn(m).Recv == RecvNone) == static && r.memberApplies(t, m) {
 					add(name, m)
 					break
 				}

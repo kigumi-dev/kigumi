@@ -7,19 +7,8 @@ import (
 
 func TestMissingMethodFreeAPIGuidance(t *testing.T) {
 	for _, tc := range []struct{ name, src, call, importLine string }{
-		{"parse", `fn f(s: String) { _ = s.parseInt() }`, "text.parseInt(value)", "import text from std/text"},
 		{"to_int", `fn f(s: String) { _ = s.toInt() }`, "text.parseInt(value)", "import text from std/text"},
 		{"associated_parse", `fn f(s: String) { _ = Int.parse(s) }`, "text.parseInt(value)", "import text from std/text"},
-		{"replace", `fn f(s: String) { _ = s.replace("a", "b") }`, "text.replace(value, old, new)", "import text from std/text"},
-		{"try_replace", `fn f(s: String) { _ = s.tryReplace("a", "b") }`, "text.tryReplace(value, old, new)", "import text from std/text"},
-		{"join", `fn f(xs: &Array[String]) { _ = xs.join(",") }`, "array.join(items, separator)", "import array from std/array"},
-		{"try_join", `fn f(xs: &Array[String]) { _ = xs.tryJoin(",") }`, "array.tryJoin(items, separator)", "import array from std/array"},
-		{"owned_join", `fn f(xs: Array[String]) { _ = xs.join(",") }`, "array.join(&items, separator)", "import array from std/array"},
-		{"abs", `fn f(n: Int) { _ = n.abs() }`, "math.abs(value)", "import math from std/math"},
-		{"min", `fn f(n: Int) { _ = n.min(1) }`, "math.min(value, other)", "import math from std/math"},
-		{"max", `fn f(n: Float) { _ = n.max(1) }`, "math.max(value, other)", "import math from std/math"},
-		{"alias", "import strings from std/text\nfn f(s: String) { _ = s.replace(\"a\", \"b\") }", "strings.replace(value, old, new)", ""},
-		{"shadowed_alias", `fn f(s: String, text: Int) { _ = s.replace("a", "b"); _ = text }`, "text1.replace(value, old, new)", "import text1 from std/text"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			out := checkArgon(t, tc.src).Render()
@@ -35,20 +24,10 @@ func TestMissingMethodFreeAPIGuidance(t *testing.T) {
 
 func TestMissingMethodDoesNotSuggestInapplicableFreeAPI(t *testing.T) {
 	for _, src := range []string{
-		`fn f(s: String) { _ = s.replace(1, "b") }`,
-		`fn f(s: String) { _ = s.replace("a") }`,
-		`fn f(s: String) { _ = s.replace(old: "a", new: "b") }`,
-		`fn f(s: String, xs: Array[String]) { _ = s.replace(...xs) }`,
-		`fn f(s: String) { _ = s.replace[Int]("a", "b") }`,
-		`fn f(s: String) { _ = s.parseInt(10) }`,
-		`fn f() { _ = Int.parse(1) }`,
 		`fn f(xs: &Array[Int]) { _ = xs.join(",") }`,
-		`fn f(xs: &Array[String]) { _ = xs.join(1) }`,
-		`fn f(xs: &Array[Int]) { _ = xs.sort() }`,
 		`fn f(x: f32) { _ = x.min(1.0) }`,
 		`fn f(x: u128) { _ = x.abs() }`,
 		`fn f(x: usize) { _ = x.abs() }`,
-		`fn f(x: Int, y: Float) { _ = x.max(y) }`,
 		`type R = { pub n Int }; fn f(r: R) { _ = r.abs() }`,
 	} {
 		out := checkArgon(t, src).Render()

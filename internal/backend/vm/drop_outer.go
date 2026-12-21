@@ -29,7 +29,7 @@ func (m *Machine) sweepOuter(fr *frame, base int, fault *Panic) *Panic {
 	m.sweepFrames(base)
 	for _, l := range m.unwindSet(fr) {
 		v := fr.locals[l]
-		if v == nil || m.ownsNothing(fr.f.Locals[l].Type) {
+		if v == nil || m.planOwnsNothing(fr.f.Locals[l].Type) {
 			continue
 		}
 		fr.locals[l] = nil

@@ -26,6 +26,11 @@ func (c *checker) freeMethodHelp(recv TypeID, name string, args []syntax.NodeID,
 			}
 		}
 	}
+	if _, ok := c.r.arrayElem(recv); ok && (name == "sort" || name == "sortedBy") {
+		if help := c.freeSortHelp(name, args); help != "" {
+			return help
+		}
+	}
 	if elem, ok := c.r.arrayElem(recv); ok && elem == TyString && (name == "join" || name == "tryJoin") && c.freeAPIArgs(args, TyString) {
 		items := "&items"
 		if borrowed {
@@ -40,6 +45,16 @@ func (c *checker) freeMethodHelp(recv TypeID, name string, args []syntax.NodeID,
 		if name != "abs" && c.freeAPIArgs(args, recv) {
 			return c.freeAPIHelp("math", name+"(value, other)")
 		}
+	}
+	return ""
+}
+
+func (c *checker) freeSortHelp(name string, args []syntax.NodeID) string {
+	switch {
+	case name == "sort" && len(args) == 0:
+		return "use `xs.sorted()` for an ascending copy, or " + c.freeAPIHelp("array", "sortedBy(&items, order)")
+	case name == "sortedBy" && len(args) == 1:
+		return c.freeAPIHelp("array", "sortedBy(&items, order)")
 	}
 	return ""
 }

@@ -67,6 +67,9 @@ type FnInfo struct {
 	// RecvParams are the method's own copies of the owner's type
 	// parameters when the receiver binders carry bounds (`Array[T: Eq]`).
 	RecvParams []EntityID
+	// RecvPattern is the concrete receiver type of a limited receiver declaration
+	// (`Array[String]`); 0 for a generic or binderless receiver.
+	RecvPattern TypeID
 	// Witnesses are the hidden trailing parameters carrying the interface
 	// witnesses of constrained type parameters (design: witness passing).
 	Witnesses []WitnessSlot

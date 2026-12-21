@@ -10,7 +10,7 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 	os := &c.r.Overloads[set]
 	named := c.hasNamedArg(args)
 	var cands []EntityID
-	for _, m := range c.visibleMembers(set) {
+	for _, m := range c.visibleMembersFor(recv, set) {
 		if c.r.Entities[m].Flags&EfPoison == 0 && c.r.visibleFrom(c.r.Entities[m].Vis, c.pkg) && c.arityFits(m, args) {
 			cands = append(cands, m)
 		}

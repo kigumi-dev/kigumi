@@ -66,7 +66,7 @@ func (c *checker) displayHelp(expr syntax.NodeID, t TypeID) string {
 	if set == 0 {
 		return ""
 	}
-	for _, m := range c.visibleMembers(set) {
+	for _, m := range c.visibleMembersFor(t, set) {
 		info := c.r.Fn(m)
 		if info.Recv == RecvNone || info.Recv == RecvMove || info.Recv == RecvMut && !c.isMutablePlace(expr) {
 			continue

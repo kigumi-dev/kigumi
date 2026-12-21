@@ -50,7 +50,64 @@ static void unwind_sort(kg_unwind* u) {
     free(u->p);
     rt_release(u->v);
 }
+static void unwind_sort_buf(kg_unwind* u) {
+    free(u->p);
+}
 #endif
+static void sort_index_run(val order, val items, int64_t* idx, int64_t* tmp, int64_t n) {
+    if (n <= 1) return;
+    int64_t mid = n / 2;
+    sort_index_run(order, items, idx, tmp, mid);
+    sort_index_run(order, items, idx + mid, tmp, n - mid);
+    int64_t l = 0, r = mid, o = 0;
+    while (l < mid && r < n) {
+        val right = items->u.arr.items[idx[r]];
+        val left = items->u.arr.items[idx[l]];
+        tmp[o++] = sort_less(order, right, left) ? idx[r++] : idx[l++];
+    }
+    while (l < mid) tmp[o++] = idx[l++];
+    while (r < n) tmp[o++] = idx[r++];
+    memcpy(idx, tmp, (size_t)n * sizeof(int64_t));
+}
+static val try_array_sort_by(val items, val order) {
+    int64_t n = items->u.arr.len;
+    if (n <= 1) return try_ok(rt_unit());
+    if ((uint64_t)n > SIZE_MAX / 16) return alloc_error();
+    int64_t* buf = fault_tick() ? NULL : malloc((size_t)n * 2 * sizeof(int64_t));
+    if (!buf) return alloc_error();
+    int64_t* idx = buf;
+    int64_t* tmp = buf + n;
+    for (int64_t i = 0; i < n; i++) idx[i] = i;
+    UNWIND_PUSH(u, unwind_sort_buf, buf, NULL, 0);
+    sort_index_run(order, items, idx, tmp, n);
+    UNWIND_POP(u);
+    val unit = rt_unit();
+    val okv = NULL;
+    if (g_try_bare) {
+        g_try_bare = 0;
+        okv = unit;
+    } else {
+        okv = rt_variant_try(V_Ok, 1, &unit);
+        if (!okv) {
+            free(buf);
+            return alloc_error();
+        }
+    }
+    for (int64_t i = 0; i < n; i++) tmp[idx[i]] = i;
+    for (int64_t i = 0; i < n; i++) {
+        while (tmp[i] != i) {
+            int64_t j = tmp[i];
+            val x = items->u.arr.items[i];
+            items->u.arr.items[i] = items->u.arr.items[j];
+            items->u.arr.items[j] = x;
+            int64_t z = tmp[i];
+            tmp[i] = tmp[j];
+            tmp[j] = z;
+        }
+    }
+    free(buf);
+    return okv;
+}
 static val try_array_sorted_by(val items, val order) {
     val out = array_try_copy(items, 0, items->u.arr.len);
     if (!out) return alloc_error();

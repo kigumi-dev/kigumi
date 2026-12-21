@@ -83,6 +83,9 @@ func describe(res *sem.Result, ent sem.EntityID, at sem.TypeID) string {
 		name := e.Name
 		if owner := res.Fn(ent).Owner; owner != 0 {
 			name = res.DisplayName(owner) + "." + name
+			if pat := res.Fn(ent).RecvPattern; pat != 0 {
+				name = res.TypeString(pat) + "." + e.Name
+			}
 		}
 		sig := res.TypeString(res.Fn(ent).Sig)
 		i := strings.Index(sig, "fn")

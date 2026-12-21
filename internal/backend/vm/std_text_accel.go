@@ -33,7 +33,7 @@ func (m *Machine) registerTextAccel() {
 	h["text.tryScalars"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
 		return m.ok(m.sized(mkArray(graphemePieces(str(a, 0)))))
 	}
-	h["text.tryReplace"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
+	h["prelude.String.tryReplace"] = func(m *Machine, _ sem.EntityID, a []*obj) *obj {
 		s, old, repl := str(a, 0), str(a, 1), str(a, 2)
 		if len(old) == 0 {
 			return m.ok(retain(m.deref(a[0])))

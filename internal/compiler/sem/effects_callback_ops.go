@@ -11,6 +11,7 @@ var callbackOpSummaries = map[string]OpSummary{
 	"prelude.FixedArray.withMut": ownFacts(),
 	"array.Array.tryMap":         ownFacts(FactAlloc),
 	"array.Array.tryFilter":      ownFacts(FactAlloc),
+	"array.Array.trySortBy":      ownFacts(FactAlloc),
 	"array.trySortedBy":          ownFacts(FactAlloc),
 	"ffi.Pin.with":               ownFacts(FactAlloc, FactPanic),
 	"ffi.Pin.withMut":            ownFacts(FactAlloc, FactPanic),

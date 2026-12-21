@@ -15,7 +15,11 @@ func (r *Result) memberSet(t TypeID, name string) OverloadSetID {
 	if owner == 0 {
 		return 0
 	}
-	return r.typeDecl(owner).Members[name]
+	set := r.typeDecl(owner).Members[name]
+	if set == 0 || !r.anyMemberApplies(t, set) {
+		return 0
+	}
+	return set
 }
 
 // memberSig is the signature of member m as seen on the instance t, with
@@ -44,6 +48,9 @@ func (r *Result) memberSig(t TypeID, m EntityID) TypeID {
 }
 
 func (r *Result) ownerParams(m EntityID) []EntityID {
+	if r.Fn(m).RecvPattern != 0 {
+		return nil
+	}
 	if rp := r.Fn(m).RecvParams; len(rp) > 0 {
 		return rp
 	}

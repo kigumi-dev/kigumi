@@ -121,6 +121,9 @@ func (r *Result) findWitness(t TypeID, req EntityID, subst map[EntityID]TypeID, 
 	var first EntityID
 	var firstOwn map[EntityID]TypeID
 	for _, cand := range r.Overloads[set].Members {
+		if !r.memberApplies(t, cand) {
+			continue
+		}
 		minfo := r.Fn(cand)
 		if minfo.Recv == RecvNone && rinfo.Recv != RecvNone {
 			why, generic = "`"+name+"` is an associated function, not a method", false

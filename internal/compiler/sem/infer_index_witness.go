@@ -11,7 +11,7 @@ func (c *checker) indexWitnessType(n, idx syntax.NodeID, recv, index TypeID) Typ
 		c.errAt(n, cNotIndexable, recv)
 		return TyPoison
 	}
-	m := c.visibleMembers(set)[0]
+	m := c.visibleMembersFor(recv, set)[0]
 	sig := tt.Node(c.r.memberSig(recv, m))
 	want := TyPoison
 	if len(sig.Args) == 1 {

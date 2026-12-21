@@ -15,7 +15,7 @@ func (r *Result) checkOverloadSets() {
 				if r.Entities[prev].Flags&EfPoison != 0 || r.Overloads[set].Owner != 0 && r.Entities[prev].Pkg != e.Pkg {
 					continue
 				}
-				if r.sameParams(prev, m) {
+				if r.sameParams(prev, m) && r.receiversOverlap(prev, m) {
 					r.redeclaredFunction(m, prev)
 					e.Flags |= EfPoison
 					break
@@ -27,6 +27,16 @@ func (r *Result) checkOverloadSets() {
 			}
 		}
 	}
+}
+
+// receiversOverlap reports whether two methods of one name may both be called for one receiver:
+// generic receivers overlap everything, and two concrete receivers overlap only when equal.
+func (r *Result) receiversOverlap(a, b EntityID) bool {
+	pa, pb := r.Fn(a).RecvPattern, r.Fn(b).RecvPattern
+	if pa == 0 || pb == 0 {
+		return true
+	}
+	return r.Types.SameIgnoringEscaping(pa, pb)
 }
 
 // sameParams reports two members some argument count calls alike: equal parameter types over the shortest count both accept.

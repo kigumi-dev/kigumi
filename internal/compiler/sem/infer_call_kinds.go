@@ -146,7 +146,7 @@ func (c *checker) callMethodOn(n, callee, base syntax.NodeID, recv, valueType Ty
 		}
 		return TyPoison
 	}
-	members := c.visibleMembers(set)
+	members := c.visibleMembersFor(valueType, set)
 	m := members[0]
 	if len(members) == 1 {
 		c.r.useEntity(c.f, callee, m)

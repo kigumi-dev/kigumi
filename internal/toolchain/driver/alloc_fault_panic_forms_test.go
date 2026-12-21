@@ -31,6 +31,7 @@ var panicFormCases = []struct {
 	{"array_take", "let a = Array.of(1, 2, 3)", "let _ = a.take(2)", 2},
 	{"array_reverse", "let a = Array.of(1, 2, 3)", "let _ = a.reverse()", 2},
 	{"array_concat", "let a = Array.of(1, 2, 3)\n    let b = Array.of(7, 8)", "let _ = a.concat(b)", 2},
+	{"array_sort_by", "let mut a = Array.of(3, 1, 2)", "a.sortBy((x: &Int, y: &Int) => x.compareTo(y))", 3},
 	{"array_append_all", "let mut a = Array.of(1, 2, 3, 4)\n    let b = Array.of(4, 5, 6, 7)", "a.appendAll(b)", 1},
 	{"shared_new", "", "let _ = alloc.Shared.new(41)", 3},
 	{"shared_get", "let s = alloc.Shared.new(41)", "let _ = s.get()", 0},
