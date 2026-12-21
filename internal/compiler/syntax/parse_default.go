@@ -2,9 +2,12 @@ package syntax
 
 import "kigumi/internal/lang/token"
 
-type thunkParam struct{ tok, typ uint32 }
+type thunkParam struct {
+	tok, typ uint32
+	name     string
+}
 
-// addDefaultThunks hangs a hidden `fn name(self, earlier params) -> T { default }` on each defaulted parameter, without `mut self`, whose cell is no plain `self`.
+// addDefaultThunks hangs a hidden default thunk on each defaulted parameter.
 func (p *parser) addDefaultThunks(mods, name uint32, recv, generics, params NodeID) {
 	list := p.tree.nodes[params]
 	var earlier []thunkParam
@@ -23,9 +26,51 @@ func (p *parser) addDefaultThunks(mods, name uint32, recv, generics, params Node
 			continue
 		}
 		if def != 0 {
-			p.tree.extra[n.Lhs+4] = uint32(p.defaultThunk(mods, name, recv, generics, self, earlier, typ, def))
+			p.tree.extra[n.Lhs+4] = uint32(p.defaultThunk(mods, name, recv, generics, self, capturedParams(p.tree, def, earlier), typ, def))
 		}
-		earlier = append(earlier, thunkParam{n.Tok, typ})
+		earlier = append(earlier, thunkParam{n.Tok, typ, p.tree.TokText(n.Tok)})
+	}
+}
+
+// capturedParams keeps only earlier parameters that the default expression mentions.
+func capturedParams(t *Tree, def NodeID, earlier []thunkParam) []thunkParam {
+	if len(earlier) == 0 {
+		return nil
+	}
+	var used []string
+	collectIdentNames(t, def, &used)
+	if len(used) == 0 {
+		return nil
+	}
+	names := make(map[string]bool, len(used))
+	for _, name := range used {
+		names[name] = true
+	}
+	var out []thunkParam
+	for _, e := range earlier {
+		if names[e.name] {
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+func collectIdentNames(t *Tree, id NodeID, dst *[]string) {
+	if id == 0 {
+		return
+	}
+	v := t.View(id)
+	switch v.Kind() {
+	case Ident:
+		*dst = append(*dst, v.Tok().Text())
+	case Path:
+		n := t.nodes[id]
+		for _, tk := range t.extra[n.Lhs:n.Rhs] {
+			*dst = append(*dst, t.TokText(tk))
+		}
+	}
+	for c := range v.Children() {
+		collectIdentNames(t, c.ID(), dst)
 	}
 }
 

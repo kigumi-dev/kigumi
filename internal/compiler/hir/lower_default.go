@@ -30,9 +30,20 @@ func (l *lowerer) defaultArg(n syntax.NodeID) *Expr {
 		out.Args = append(out.Args, l.argRef(n, -1, inst(l.r.Entity(info.SelfParam).Type, ofThunk)))
 	}
 	main := l.r.Fn(info.DefaultOf).Params
-	for i, p := range info.Params {
-		own := l.r.Entity(main[i]).Type
-		ref := l.argRef(n, i, inst(own, ofCallee))
+	for _, p := range info.Params {
+		tok := l.r.Entities[p].Tok
+		index := -1
+		for i, mp := range main {
+			if l.r.Entities[mp].Tok == tok {
+				index = i
+				break
+			}
+		}
+		if index < 0 {
+			continue
+		}
+		own := l.r.Entity(main[index]).Type
+		ref := l.argRef(n, index, inst(own, ofCallee))
 		if l.r.IsCopy(own) || l.r.Types.RefMut(own) {
 			out.Args = append(out.Args, ref)
 			continue

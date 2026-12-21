@@ -1,6 +1,8 @@
 package syntax_test
 
 import (
+	"strconv"
+	"strings"
 	"testing"
 
 	"kigumi/internal/compiler/syntax"
@@ -41,8 +43,46 @@ func TestDefaultParamThunks(t *testing.T) {
 	}
 }
 
+func TestDefaultParamCapturesOnlyUsedEarlierParams(t *testing.T) {
+	tree := parseOK(t, "fn f(a: Int, b: Int, c: Int = b + 1, d: Int = 2) -> Int { a }\n")
+	fn := tree.List(tree.Root).At(0).AsFnDecl()
+	c := tree.View(syntax.NodeID(fn.Params().At(2).AsParam().Thunk())).AsFnDecl()
+	if c.Params().Len() != 1 || c.Params().At(0).AsParam().Name().Text() != "b" {
+		t.Fatalf("default c captured %d params, want just b", c.Params().Len())
+	}
+	d := tree.View(syntax.NodeID(fn.Params().At(3).AsParam().Thunk())).AsFnDecl()
+	if d.Params().Len() != 0 {
+		t.Fatalf("constant default d captured %d params, want none", d.Params().Len())
+	}
+}
+
+func TestConstantDefaultsDoNotCopyEarlierParams(t *testing.T) {
+	var src strings.Builder
+	src.WriteString("fn f(")
+	for i := range 512 {
+		if i > 0 {
+			src.WriteString(", ")
+		}
+		src.WriteString("p")
+		src.WriteString(strconv.Itoa(i))
+		src.WriteString(": Int = 0")
+	}
+	src.WriteString(") -> Int { 0 }\n")
+	tree := parseOK(t, src.String())
+	fn := tree.List(tree.Root).At(0).AsFnDecl()
+	for i := range 512 {
+		id := syntax.NodeID(fn.Params().At(i).AsParam().Thunk())
+		if id == 0 {
+			t.Fatalf("parameter %d has no default thunk", i)
+		}
+		if n := tree.View(id).AsFnDecl().Params().Len(); n != 0 {
+			t.Fatalf("constant default of parameter %d captured %d earlier parameters", i, n)
+		}
+	}
+}
+
 func TestDefaultThunkOfGenericAndFallible(t *testing.T) {
-	tree := parseOK(t, "fn g[T: Eq](x: T, y: Int = 1) -> T { x }\nfn Box[T].m(self, k: Int = f()?) -> Int { k }\nfn f() -> Int! { Ok(1) }\n")
+	tree := parseOK(t, "fn g[T: Eq](x: T, y: T = x) -> T { x }\nfn Box[T].m(self, k: Int = f()?) -> Int { k }\nfn f() -> Int! { Ok(1) }\n")
 	decls := tree.List(tree.Root)
 	thunk := func(decl int) syntax.FnDeclView {
 		return tree.View(syntax.NodeID(decls.At(decl).AsFnDecl().Params().Last().AsParam().Thunk())).AsFnDecl()
