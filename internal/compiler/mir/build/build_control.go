@@ -104,7 +104,7 @@ func (b *builder) forExpr(e *hir.Expr) midir.LocalID {
 	var headBound []midir.LocalID
 	var headMoves []guardMove
 	if pattern != nil {
-		cur = b.forCursorFor(e)
+		b.fullExpr(func() { cur = b.forCursorFor(e) })
 	}
 	b.jump(cond)
 	b.cur = cond
