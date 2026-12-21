@@ -9,8 +9,19 @@ type File struct {
 	// path an editor could open.
 	Generated bool
 	Name      string
-	Src       []byte
-	lines     []Pos
+	// DisplayName overrides Name in diagnostic output only; Name stays the
+	// logical root-relative path entry matching and editors use.
+	DisplayName string
+	Src         []byte
+	lines       []Pos
+}
+
+// ShownName is the file name diagnostics display.
+func (f *File) ShownName() string {
+	if f.DisplayName != "" {
+		return f.DisplayName
+	}
+	return f.Name
 }
 
 func NewFile(name string, src []byte) *File {

@@ -8,18 +8,19 @@ import (
 
 // indexedFile is one source file as the package index knows it: metadata first, content hash and imports only once a caller needs them.
 type indexedFile struct {
-	name    string
-	display string
-	abs     string
-	size    int64
-	mtime   int64
-	ctime   int64
-	scanned bool
-	hash    string
-	imports []string
-	src     []byte
-	loaded  bool
-	overlay bool
+	name       string
+	display    string
+	diagPrefix string
+	abs        string
+	size       int64
+	mtime      int64
+	ctime      int64
+	scanned    bool
+	hash       string
+	imports    []string
+	src        []byte
+	loaded     bool
+	overlay    bool
 }
 
 // indexedPackage is a package header: where it lives and which files it has. Nothing is parsed until a root set reaches it.

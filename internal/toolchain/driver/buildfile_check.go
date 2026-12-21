@@ -72,11 +72,27 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 	if err != nil {
 		return nil, false, nil
 	}
-	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler, prefixedFile(opts.FilePrefix, BuildFileName))
+	prefix := opts.DisplayPrefix
+	if prefix == "" {
+		prefix = opts.FilePrefix
+	}
+	if prefix == "" && opts.Workspace != nil {
+		if member, err := opts.Workspace.MemberRoot(root); err == nil && member.Path != "." {
+			prefix = member.Path
+		}
+	}
+	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler, prefixedFile(prefix, BuildFileName))
 	if err != nil || !ok {
 		return nil, ok, err
 	}
 	return checkBuildFile(root, tree, opts), true, nil
+}
+
+func displayFileName(prefix, name string) string {
+	if prefix == "" {
+		return name
+	}
+	return filepath.ToSlash(filepath.Join(prefix, name))
 }
 
 // CheckBuildFileIn checks root/build.kg, read through overlay, against m, a
@@ -87,6 +103,9 @@ func CheckBuildFileIn(m *Module, overlay map[string][]byte) (*BuildFile, bool, e
 	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler, prefixedFile(m.opts.FilePrefix, BuildFileName))
 	if err != nil || !ok {
 		return nil, ok, err
+	}
+	if m.displayPrefix != "" && tree.File != nil {
+		tree.File.DisplayName = displayFileName(m.displayPrefix, BuildFileName)
 	}
 	return checkBuildFileOn(m, tree), true, nil
 }

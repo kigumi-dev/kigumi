@@ -64,7 +64,7 @@ func (m *Module) indexScript(root, entry string) error {
 	if _, dup := m.index.pkgs[pkgPath]; dup {
 		return fmt.Errorf("package %q is defined by two directories", pkgPath)
 	}
-	f := &indexedFile{name: filepath.Base(abs), display: display, abs: abs}
+	f := &indexedFile{name: filepath.Base(abs), display: display, diagPrefix: m.displayPrefix, abs: abs}
 	if overlaid {
 		f.src, f.loaded, f.overlay, f.size = src, true, true, int64(len(src))
 	} else {
@@ -89,6 +89,10 @@ func (m *Module) overlayAt(path string) ([]byte, bool) {
 
 // indexPackage records the files of one directory as a package header, without reading them.
 func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) error {
+	return m.indexPackageNamed(dir, pkgPath, fileRel, std, test, "")
+}
+
+func (m *Module) indexPackageNamed(dir, pkgPath, fileRel string, std, test bool, diagPrefix string) error {
 	if err := m.validateWorkspaceFile(dir); err != nil {
 		return err
 	}
@@ -150,7 +154,7 @@ func (m *Module) indexPackage(dir, pkgPath, fileRel string, std, test bool) erro
 		if fileRel != "" {
 			display = fileRel + "/" + name
 		}
-		f := &indexedFile{name: name, display: display, abs: full}
+		f := &indexedFile{name: name, display: display, diagPrefix: diagPrefix, abs: full}
 		if src, ok := m.overlayAt(full); ok {
 			f.src, f.loaded, f.overlay, f.size = src, true, true, int64(len(src))
 		} else {
@@ -192,6 +196,9 @@ func (m *Module) parsePackage(ip *indexedPackage) error {
 			return err
 		}
 		file := token.NewFile(f.display, src)
+		if f.diagPrefix != "" {
+			file.DisplayName = displayFileName(f.diagPrefix, f.display)
+		}
 		m.fileStore().Add(file)
 		trees = append(trees, syntax.Parse(file))
 	}

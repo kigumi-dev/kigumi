@@ -206,7 +206,7 @@ func locate(src Sources, loc Location) (string, *MachineSpan) {
 	}
 	start := machinePosition(f, loc.Span.Start)
 	end := machinePosition(f, loc.Span.End)
-	return f.Name, &MachineSpan{Start: start, End: end}
+	return f.ShownName(), &MachineSpan{Start: start, End: end}
 }
 
 func machinePosition(f *token.File, pos token.Pos) MachinePosition {

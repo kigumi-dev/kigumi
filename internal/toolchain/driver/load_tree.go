@@ -44,7 +44,11 @@ func (m *Module) indexTree(root, prefix string, std, test bool, skip func(string
 		} else {
 			fileRel = prefixedFile(m.opts.FilePrefix, fileRel)
 		}
-		return m.indexPackage(path, pkgPath, fileRel, std, test)
+		diagPrefix := ""
+		if root == m.Root && !std && m.displayPrefix != "" {
+			diagPrefix = m.displayPrefix
+		}
+		return m.indexPackageNamed(path, pkgPath, fileRel, std, test, diagPrefix)
 	})
 }
 

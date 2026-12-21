@@ -63,7 +63,7 @@ func renderHead(sb *strings.Builder, d Diagnostic) {
 func renderSnippet(sb *strings.Builder, f *token.File, span token.Span, sev Severity, width int) {
 	line, col := f.Line(span.Start), f.Column(span.Start)
 	pad := strings.Repeat(" ", width)
-	fmt.Fprintf(sb, "%s%s %s:%d:%d\n", pad, paint(ansiBlue, "-->"), f.Name, line, col)
+	fmt.Fprintf(sb, "%s%s %s:%d:%d\n", pad, paint(ansiBlue, "-->"), f.ShownName(), line, col)
 	fmt.Fprintf(sb, "%s %s\n", pad, paint(ansiBlue, "|"))
 	num := strconv.Itoa(line)
 	lineStart := f.LineSpan(line).Start
