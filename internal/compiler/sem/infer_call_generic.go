@@ -25,7 +25,16 @@ func (c *checker) callBracketMethod(n, callee syntax.NodeID, args []syntax.NodeI
 		c.synthArgs(args)
 		return TyPoison, true
 	}
-	isField := tt.Kind(valueType) == KNamed && c.r.findField(tt.Node(valueType).Ent, name) != 0
+	owner := EntityID(0)
+	if tt.Kind(valueType) == KNamed {
+		owner = tt.Node(valueType).Ent
+	}
+	match := c.r.memberField(owner, name)
+	if c.reportNumericMember(inner, valueType, match) {
+		c.synthArgs(args)
+		return TyPoison, true
+	}
+	isField := match.field != 0
 	if isField || c.memberSetHere(valueType, name) == 0 && !c.hasRequirement(valueType, name) {
 		ft := c.vars.resolve(c.memberOn(inner, base, recv, name))
 		c.setType(inner, ft)

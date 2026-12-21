@@ -38,7 +38,7 @@ func (s *Server) entityLocationIn(snap *snapshot, res *sem.Result, ent sem.Entit
 // member, record field or named argument, the path of a type, the whole node otherwise.
 func nameSpan(t *syntax.Tree, n syntax.NodeID) token.Span {
 	switch t.Kind(n) {
-	case syntax.MemberExpr, syntax.FieldInit, syntax.PatField, syntax.NamedArg:
+	case syntax.MemberExpr, syntax.OptMemberExpr, syntax.FieldInit, syntax.PatField, syntax.NamedArg:
 		return t.View(n).Tok().Span()
 	case syntax.TypePath:
 		return t.View(n).AsTypePath().Path().Last().Span()

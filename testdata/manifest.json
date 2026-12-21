@@ -19009,6 +19009,17 @@
       ]
     },
     {
+      "id": "run/tuple_projection",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/tuple_projection.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/type_test_closure_instance",
       "kind": "run",
       "group": "types",

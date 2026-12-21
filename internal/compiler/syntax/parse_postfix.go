@@ -109,11 +109,11 @@ func (p *parser) markDerefPlace(e NodeID) {
 }
 
 func (p *parser) memberName() uint32 {
-	if p.at(token.Ident) {
+	if p.at(token.Ident) || p.at(token.Int) {
 		return p.advance()
 	}
-	if p.at(token.Int) || p.at(token.Float) {
-		p.errorHelp(p.tok().Span, "tuple fields use `._0`, `._1`, and so on; alternatively destructure with `let (a, b) = pair`", "expected member name, found %s", p.describe())
+	if p.at(token.Float) {
+		p.errorf("expected member name, found %s", p.describe())
 		return p.advance()
 	}
 	p.errorf("expected member name, found %s", p.describe())

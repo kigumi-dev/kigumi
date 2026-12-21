@@ -7,6 +7,26 @@ import (
 	"unicode/utf8"
 )
 
+// IsTupleIndexText reports whether s is a decimal tuple index: `0` or a nonzero
+// digit string without separators, signs, prefixes, exponents or suffixes.
+func IsTupleIndexText(s string) bool {
+	if s == "" {
+		return false
+	}
+	if s[0] == '0' {
+		return len(s) == 1
+	}
+	if s[0] < '1' || s[0] > '9' {
+		return false
+	}
+	for i := 1; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return true
+}
+
 // DecodeString decodes the escapes of a string literal's text (the content
 // between the quotes, without interpolations). Unknown escapes are kept as is;
 // the lexer has already reported them.

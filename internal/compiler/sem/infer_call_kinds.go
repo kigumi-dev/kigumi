@@ -80,8 +80,17 @@ func (c *checker) callMethod(n, callee syntax.NodeID, args []syntax.NodeID, want
 		c.synthArgs(args)
 		return TyPoison
 	}
+	owner := EntityID(0)
 	if tt.Kind(valueType) == KNamed {
-		if fld := c.r.findField(tt.Node(valueType).Ent, name); fld != 0 {
+		owner = tt.Node(valueType).Ent
+	}
+	match := c.r.memberField(owner, name)
+	if c.reportNumericMember(callee, valueType, match) {
+		c.synthArgs(args)
+		return TyPoison
+	}
+	if tt.Kind(valueType) == KNamed {
+		if fld := match.field; fld != 0 {
 			ft := c.memberOn(callee, base, recv, name)
 			c.setType(callee, ft)
 			resolved := c.vars.resolve(ft)

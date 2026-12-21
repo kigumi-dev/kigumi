@@ -76,3 +76,83 @@ func (lx *lexer) finishNumber(start int, kind token.Kind) {
 	}
 	lx.emit(kind, start, lx.pos)
 }
+
+// afterMemberDot reports whether the current token directly follows a `.` or
+// `?.` member operator, skipping intervening comments.
+func (lx *lexer) afterMemberDot() bool {
+	for i := len(lx.toks) - 1; i >= 0; i-- {
+		switch lx.toks[i].Kind {
+		case token.Comment, token.BlockComment:
+			continue
+		case token.Dot, token.QuestionDot:
+			return true
+		default:
+			return false
+		}
+	}
+	return false
+}
+
+// lexTupleIndex scans a numeric member after `.` as a tuple index, keeping
+// adjacent projections like `p.1.0` separate and reporting malformed indices.
+func (lx *lexer) lexTupleIndex() {
+	start := lx.pos
+	end := lx.tupleIndexEnd(start)
+	lx.pos = end
+	text := string(lx.src[start:end])
+	if msg, help := tupleIndexProblem(text); msg != "" {
+		lx.diags.Add(syntaxError(token.Span{Start: token.Pos(start), End: token.Pos(end)}, msg).WithHelp(help))
+	}
+	lx.emit(token.Int, start, lx.pos)
+}
+
+// tupleIndexEnd consumes the malformed or valid index spelling up to the next
+// member dot or operator, including an exponent sign when one follows e/E.
+func (lx *lexer) tupleIndexEnd(start int) int {
+	pos := start
+	for pos < lx.end {
+		c := lx.src[pos]
+		if isDigit(c) || c == '_' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= 0x80 {
+			pos++
+			continue
+		}
+		break
+	}
+	if pos < lx.end && pos > start && (lx.src[pos] == '+' || lx.src[pos] == '-') && (lx.src[pos-1] == 'e' || lx.src[pos-1] == 'E') {
+		pos++
+		for pos < lx.end && (isDigit(lx.src[pos]) || lx.src[pos] == '_') {
+			pos++
+		}
+	}
+	return pos
+}
+
+func tupleIndexProblem(text string) (string, string) {
+	if IsTupleIndexText(text) {
+		return "", ""
+	}
+	help := "write tuple indices as `0` or a nonzero decimal, as in `pair.0` or `pair.1`"
+	switch {
+	case len(text) > 1 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X' || text[1] == 'o' || text[1] == 'O' || text[1] == 'b' || text[1] == 'B'):
+		return "tuple index must be decimal; base prefixes are not allowed", help
+	case len(text) > 1 && text[0] == '0' && isDigit(text[1]):
+		return "tuple index cannot have a leading zero", help
+	case containsByte(text, '_'):
+		return "tuple index cannot contain `_`", help
+	case containsByte(text, 'e') || containsByte(text, 'E'):
+		return "tuple index cannot use exponent notation", help
+	case text[0] < '0' || text[0] > '9':
+		return "tuple index must be a decimal number", help
+	default:
+		return "tuple index cannot have a suffix", help
+	}
+}
+
+func containsByte(s string, c byte) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] == c {
+			return true
+		}
+	}
+	return false
+}

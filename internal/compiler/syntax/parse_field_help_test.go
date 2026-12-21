@@ -13,8 +13,6 @@ func TestFieldSyntaxHelp(t *testing.T) {
 		name, expr, help string
 		count            int
 	}{
-		{"tuple", "pair.0", "`._0`", 1},
-		{"nested_tuple", "pair.1.0", "destructure", 1},
 		{"record", "Point { x, y }", "field value explicitly", 2},
 		{"record_newline", "Point { x\ny }", "field value explicitly", 2},
 		{"mixed_record", "Point { x, y: 1 }", "`x: x`", 1},

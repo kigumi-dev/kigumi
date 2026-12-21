@@ -49,7 +49,11 @@ func (c *checker) isMethodRef(base syntax.NodeID) bool {
 		recv = tt.Node(recv).Elem
 	}
 	name := member.Member().Text()
-	isField := tt.Kind(recv) == KNamed && c.r.findField(tt.Node(recv).Ent, name) != 0
+	owner := EntityID(0)
+	if tt.Kind(recv) == KNamed {
+		owner = tt.Node(recv).Ent
+	}
+	isField := c.r.memberField(owner, name).field != 0
 	return !isField && c.memberSetHere(recv, name) != 0
 }
 

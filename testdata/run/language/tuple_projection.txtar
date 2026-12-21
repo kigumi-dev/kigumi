@@ -1,0 +1,52 @@
+-- src --
+// Numeric tuple projections resolve to the same fields and ownership as `._0`.
+fn projPair() -> ((Int, Int), (Int, Int)) {
+    ((1, 2), (3, 4))
+}
+
+fn projOpt() -> Option[(Int, Int)] {
+    Some((5, 6))
+}
+
+fn projCall(x: Int) -> Int {
+    x + 1
+}
+
+fn projMove() -> String {
+    let p = ("hello", "world")
+    let a = move p.0
+    let b = p.1
+    a + b
+}
+
+fn projPairOpt() -> Option[((Int, Int), Int)] {
+    Some(((11, 12), 13))
+}
+
+let np = projPair()
+print "proj=${np.0.0},${np._0._1},${np.1.0}"
+print "optproj=${projOpt()?.0 || 0},${projOpt()?.1 || 0}"
+
+let pc = (projCall, 7)
+print "call=${pc.0(4)},${pc.1}"
+
+let pi = ([8, 9], 2)
+print "index=${pi.0[1]},${pi.1}"
+print "move=${projMove()}"
+print "nestedopt=${projPairOpt()?.0.1 || 0},${projPairOpt()?.1 || 0}"
+
+let line = np
+    .0.0
+print "line=${line}"
+
+let withComment = (3, 4)
+print "comment=${withComment./* keep */0}"
+-- stdout --
+proj=1,2,3
+optproj=5,6
+call=5,7
+index=9,2
+move=helloworld
+nestedopt=12,13
+line=1
+comment=3

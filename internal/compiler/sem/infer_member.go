@@ -65,7 +65,9 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 		if name == "value" && c.r.typeDecl(node.Ent).Form == FormDefined {
 			return c.definedValue(n, node)
 		}
-		if fld := c.r.findField(node.Ent, name); fld != 0 {
+		match := c.r.memberField(node.Ent, name)
+		if match.field != 0 {
+			fld := match.field
 			if !c.r.useEntity(c.f, n, fld) {
 				return TyPoison
 			}
@@ -75,6 +77,13 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 			c.dropMemberBase(base, recv, fld, t)
 			return t
 		}
+		if c.reportNumericMember(n, recv, match) {
+			return TyPoison
+		}
+	} else if memberNameIsNumeric(name) {
+		match := c.r.memberField(0, name)
+		c.reportNumericMember(n, recv, match)
+		return TyPoison
 	}
 	if set := c.memberSetHere(recv, name); set != 0 {
 		members := c.visibleMembers(set)

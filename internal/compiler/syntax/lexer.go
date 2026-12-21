@@ -101,7 +101,11 @@ func (lx *lexer) step() {
 	case c == '\'':
 		lx.lexChar()
 	case isDigit(c):
-		lx.lexNumber()
+		if lx.afterMemberDot() {
+			lx.lexTupleIndex()
+		} else {
+			lx.lexNumber()
+		}
 	case isIdentStart(c):
 		lx.lexIdent()
 	case c == '.':

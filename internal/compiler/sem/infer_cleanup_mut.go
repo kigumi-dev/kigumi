@@ -140,8 +140,8 @@ func (s *selfScan) selfMember(name string) bool {
 		return true
 	}
 	d := s.c.r.typeDecl(s.owner)
-	if f := s.c.r.findField(s.owner, name); f != 0 {
-		return name == s.field
+	if f := s.c.r.memberField(s.owner, name).field; f != 0 {
+		return s.c.r.Entities[f].Name == s.field
 	}
 	set := d.Members[name]
 	if set == 0 {

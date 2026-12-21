@@ -21,7 +21,7 @@ func (s *selfScan) selfFieldType(t *syntax.Tree, n syntax.NodeID) (TypeID, int, 
 		if owner == 0 {
 			return 0, 0, false
 		}
-		f := s.c.r.findField(owner, v.Tok().Text())
+		f := s.c.r.memberField(owner, v.Tok().Text()).field
 		if f == 0 {
 			return 0, 0, false
 		}
@@ -54,7 +54,7 @@ func (s *selfScan) fieldMethodMayReplace(t *syntax.Tree, v syntax.View) bool {
 	if owner == 0 {
 		return true
 	}
-	if s.c.r.findField(owner, name) != 0 {
+	if s.c.r.memberField(owner, name).field != 0 {
 		return false
 	}
 	set := s.c.r.typeDecl(owner).Members[name]
@@ -114,7 +114,7 @@ func (s *selfScan) reservedPartUse(t *syntax.Tree, v syntax.View) (bool, bool) {
 	if !ok {
 		return true, true
 	}
-	if owner := s.typeEnt(ty); owner != 0 && s.c.r.findField(owner, v.Tok().Text()) != 0 {
+	if owner := s.typeEnt(ty); owner != 0 && s.c.r.memberField(owner, v.Tok().Text()).field != 0 {
 		return true, false
 	}
 	return true, s.fieldMethodMayReplace(t, v)

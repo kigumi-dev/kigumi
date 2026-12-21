@@ -58,6 +58,7 @@ var addedAfterBaseline = map[string]bool{
 	"crypto_aes_secret_san.txtar":                   true,
 	"crypto_aes_bulk.txtar":                         true,
 	"crypto_rsa_private.txtar":                      true,
+	"tuple_projection.txtar":                        true,
 	"variadic_spread_tail.txtar":                    true,
 	"extern_blocking_attr.txtar":                    true,
 	"crypto_bigint_limbs.txtar":                     true,

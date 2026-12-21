@@ -130,7 +130,7 @@ func (r *Result) effectPolyFieldOn(typ TypeID, name string) EntityID {
 	if r.Types.Kind(typ) != KNamed {
 		return 0
 	}
-	if fld := r.findField(r.Types.Node(typ).Ent, name); fld != 0 && r.isEffectPolyField(fld) {
+	if fld := r.memberField(r.Types.Node(typ).Ent, name).field; fld != 0 && r.isEffectPolyField(fld) {
 		return fld
 	}
 	return 0

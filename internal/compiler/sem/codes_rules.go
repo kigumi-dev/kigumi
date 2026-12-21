@@ -104,6 +104,8 @@ var (
 	cArtifactAvailability    = defineCode("E969", "artifact-availability", "`{name}` is not available in artifact `{artifact}`")
 	cErrorAsType             = defineCode("E970", "error-as-type", "`{type}` cannot be `std/error.as`'s type argument: it must be a concrete type that implements `Error`")
 	cTupleArity              = defineCode("E971", "tuple-arity", "a tuple needs 2 to 8 elements, found {n}; a single element is a parenthesized expression, more than 8 needs a record")
+	cTupleIndexOutOfRange    = defineCode("E977", "tuple-index-out-of-range", "tuple index `{name}` is out of range for `{type}`, which has {n} element{s}; tuple indices start at 0; destructure with `let (a, b) = pair`")
+	cNumericFieldNotTuple    = defineCode("E978", "numeric-field-not-tuple", "`{type}` is not a tuple, so `.{name}` does not name a field; name the field explicitly")
 	cJSONNestedOption        = defineCode("E972", "json-nested-option", "`{type}` cannot derive JSON `{iface}`: field `{field}` is `Option[Option[...]]`, and JSON `null` cannot tell `Some(None)` from `None`")
 	cReentrantMutCapture     = defineCode("E979", "reentrant-mut-capture", "a closure argument cannot capture `{name}` while this call exclusively borrows it")
 	cReentrantCaptureUnknown = defineCode("E1051", "reentrant-capture-unknown", "cannot see what this closure captures while `{name}` is exclusively borrowed by this call; bind it to a named closure literal here, or pass it directly, so its captures are visible")
