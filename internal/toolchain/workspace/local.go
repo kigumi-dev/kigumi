@@ -16,6 +16,7 @@ func (c *ResolutionContext) checkLocalSettings(opts Options) error {
 		roots = append(roots, member.Directory)
 	}
 	checked := map[string]bool{}
+	missing := map[string]bool{}
 	for _, root := range roots {
 		vendor := filepath.Join(root, module.VendorDirName, module.VendorFileName)
 		if _, err := os.Stat(vendor); err == nil {
@@ -31,8 +32,15 @@ func (c *ResolutionContext) checkLocalSettings(opts Options) error {
 			if checked[file] {
 				break
 			}
+			if missing[file] {
+				if dir == c.Root {
+					break
+				}
+				continue
+			}
 			src, err := readFile(c.overlay, file)
 			if os.IsNotExist(err) {
+				missing[file] = true
 				if dir == c.Root {
 					break
 				}

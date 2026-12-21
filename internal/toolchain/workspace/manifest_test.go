@@ -151,6 +151,30 @@ func TestWorkspaceLocalBoundary(t *testing.T) {
 	}
 }
 
+func TestWorkspaceLocalSharedAncestorValidation(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	for _, name := range []string{"a", "b", "c"} {
+		member(t, root, filepath.Join("packages", name), "example.com/"+name)
+	}
+	write(t, root, "workspace.kg", `Workspace { format: "1" }; Toolchain { kigumi: Kigumi { version: ">=0.1" } }; Member { path: "packages/a" }; Member { path: "packages/b" }; Member { path: "packages/c" }`)
+	file := filepath.Join(root, "workspace.kg")
+	if _, err := workspace.Read(file, workspace.Options{}); err != nil {
+		t.Fatalf("no local files: %v", err)
+	}
+	write(t, root, "packages/mod.local.kg", "// no replaces\n")
+	if _, err := workspace.Read(file, workspace.Options{}); err != nil {
+		t.Fatalf("shared empty local file: %v", err)
+	}
+	write(t, root, "packages/mod.local.kg", `Replace { name: "outside", path: "../other" }`+"\n")
+	if _, err := workspace.Read(file, workspace.Options{}); err == nil || !strings.Contains(err.Error(), "Replace") {
+		t.Fatalf("shared local Replace: %v", err)
+	}
+	if _, err := workspace.Read(file, workspace.Options{NoLocal: true}); err != nil {
+		t.Fatalf("no-local: %v", err)
+	}
+}
+
 func TestWorkspaceToolchainMergeIntoMemberManifest(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
