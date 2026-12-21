@@ -33,6 +33,15 @@ const (
 	WKError      WellKnown = "error"
 )
 
+// CallingConvention distinguishes a Kigumi function type from a C function
+// pointer carrying the C ABI calling convention.
+type CallingConvention string
+
+const (
+	CallConvKigumi CallingConvention = "kigumi"
+	CallConvC      CallingConvention = "c"
+)
+
 // TypeRef is one node of the structured type graph; Display is for logs
 // and diagnostics only, never re-parsed for structure.
 type TypeRef struct {
@@ -51,6 +60,9 @@ type TypeRef struct {
 	Value string `json:"value,omitempty"`
 	// Variadic marks a C `...` signature (TRFn).
 	Variadic bool `json:"variadic,omitempty"`
+	// CallingConvention is TRFn/TRClosure's convention; TRFn always carries
+	// `c` or `kigumi` so the two are distinguishable without Display.
+	CallingConvention CallingConvention `json:"callingConvention,omitempty"`
 }
 
 // DeclRef names a declaration by stable ID (id.go), never a process-local

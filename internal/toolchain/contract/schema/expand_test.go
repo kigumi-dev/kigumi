@@ -69,8 +69,8 @@ func TestProjectDocumentJSON(t *testing.T) {
 	if err := json.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if doc.SchemaVersion != "1.7" || doc.Envelope.Minor != 7 {
-		t.Errorf("schemaVersion = %q, envelope minor = %d, want 1.7", doc.SchemaVersion, doc.Envelope.Minor)
+	if doc.SchemaVersion != "1.8" || doc.Envelope.Minor != 8 {
+		t.Errorf("schemaVersion = %q, envelope minor = %d, want 1.8", doc.SchemaVersion, doc.Envelope.Minor)
 	}
 	if doc.CanonicalABIVersion != "0.3" {
 		t.Errorf("canonicalAbiVersion = %q, want 0.3", doc.CanonicalABIVersion)

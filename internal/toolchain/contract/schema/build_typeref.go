@@ -32,7 +32,11 @@ func typeRef(res *sem.Result, t sem.TypeID) *TypeRef {
 		if n.Kind == sem.KClosure {
 			kind = TRClosure
 		}
-		ref := &TypeRef{Kind: kind, Display: display, Elem: typeRef(res, n.Elem), Variadic: n.Flags&sem.FnCVariadic != 0}
+		conv := CallConvKigumi
+		if n.Flags&sem.FnCAbi != 0 {
+			conv = CallConvC
+		}
+		ref := &TypeRef{Kind: kind, Display: display, Elem: typeRef(res, n.Elem), Variadic: n.Flags&sem.FnCVariadic != 0, CallingConvention: conv}
 		for _, a := range n.Args {
 			ref.Params = append(ref.Params, typeRef(res, a))
 		}
