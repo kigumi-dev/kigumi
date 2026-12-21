@@ -1,7 +1,8 @@
 import error from std/error
 
 /// Source of bytes. read appends up to max bytes to into and returns how
-/// many; 0 with no error means end of input (POSIX read semantics).
+/// many; when max > 0, 0 with no error means end of input (POSIX read
+/// semantics). A read with max 0 returns 0 without reaching end of input.
 ///
 /// Law: the returned n must satisfy n <= max, and into must grow by
 /// exactly n elements. readAll/copy check this and fail with error.TextError
@@ -135,16 +136,8 @@ pub fn copy[R: Reader, W: Writer](r: &mut R, w: &mut W) -> usize! {
     total
 }
 
-// Bytes has no public slice method; copy the suffix by hand rather than
-// add one just for this internal use.
 fn remainder(data: Bytes, from: usize) -> Bytes {
-    let mut out = Array.empty[u8]()
-    let mut i = from
-    for i < data.len() {
-        out.push(data.get(i) || 0)
-        i += 1
-    }
-    Bytes.fromArray(&out)
+    data.slice(from, data.len()) || b""
 }
 
 /// A Reader over bytes already held in memory.
@@ -407,24 +400,49 @@ pub fn BufWriter.write(mut self, data: Bytes) -> usize! {
 
 /// Sends the current batch and clears it; on a failure the unwritten bytes stay buffered to retry.
 pub fn BufWriter.flush(mut self) -> Void! {
-    for self.buf.len() > 0 {
-        let data = Bytes.fromArray(&self.buf)
-        let n = self.inner.write(data)?
-        checkWriteLaw(n, data.len())?
+    let total = self.buf.len()
+    let mut sent: usize = 0
+    for sent < total {
+        let data = pendingBytes(&self.buf, sent)
+        let n = match self.inner.write(data) {
+            Ok(n) -> n
+            Err(e) -> {
+                self.dropPrefix(sent)
+                fail e
+            }
+        }
+        if n > data.len() {
+            self.dropPrefix(sent)
+            fail error.text("Writer.write law violated: returned n=${n} > data.len()=${data.len()}")
+        }
         if n == 0 {
+            self.dropPrefix(sent)
             fail error.text("BufWriter: write returned 0 with data remaining")
         }
-        if n < self.buf.len() {
-            let mut rest = Array.empty[u8]()
-            let mut i = n
-            for i < self.buf.len() {
-                rest.push(self.buf[i])
-                i = i + 1
-            }
-            self.buf = rest
-        } else {
-            self.buf = Array.empty()
-        }
+        sent = sent + n
+    }
+    self.buf = Array.empty()
+}
+
+fn pendingBytes(buf: &Array[u8], from: usize) -> Bytes {
+    if from == 0 {
+        return Bytes.fromArray(buf)
+    }
+    let n = buf.len() - from
+    let mut out = ByteBuffer.tryNew(n) || panic("out of memory")
+    let mut i: usize = 0
+    for i < n {
+        out.set(i, buf[from + i])
+        i = i + 1
+    }
+    out.freeze()
+}
+
+fn BufWriter.dropPrefix(mut self, count: usize) {
+    if count >= self.buf.len() {
+        self.buf = Array.empty()
+    } else if count > 0 {
+        self.buf = self.buf.slice(count, self.buf.len()) || Array.empty[u8]()
     }
 }
 

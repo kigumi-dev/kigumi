@@ -40,6 +40,18 @@ let firstRead = r3.read(&mut buf, 4)?
 let secondRead = r3.read(&mut buf, 100)?
 let thirdRead = r3.read(&mut buf, 100)?
 print "reads=${firstRead},${secondRead},${thirdRead} eof=${thirdRead == 0}"
+
+let mut r4 = io.BytesReader.new("a".toBytes())
+let mut zeroBuf: Array[u8] = Array.empty[u8]()
+let z4 = r4.read(&mut zeroBuf, 0)?
+let o4 = r4.read(&mut zeroBuf, 1)?
+print "zeroRead=${z4},${o4},${String.fromBytes(Bytes.fromArray(&zeroBuf)) || "?"}"
+
+let mut br = io.BufReader.new(io.BytesReader.new("b".toBytes()))
+let mut zb: Array[u8] = Array.empty[u8]()
+let z5 = br.read(&mut zb, 0)?
+let o5 = br.read(&mut zb, 1)?
+print "zeroBuf=${z5},${o5},${String.fromBytes(Bytes.fromArray(&zb)) || "?"}"
 -- stdout --
 readAll: hello io
 wrote 8 bytes: hello io
@@ -48,3 +60,5 @@ wrote 8 bytes: hello io
 copy n=8
 bytesWriter wrote=8 content=hello io
 reads=4,4,0 eof=true
+zeroRead=0,1,a
+zeroBuf=0,1,b

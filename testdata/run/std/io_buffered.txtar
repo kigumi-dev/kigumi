@@ -54,6 +54,40 @@ fn retry() -> Void! {
     print "retried=${hits.get()} calls=${calls.get()}"
 }
 
+type Trickle = {
+    pub calls alloc.Shared[Int]
+    pub hits alloc.Shared[Int]
+    pub sum alloc.Shared[Int]
+}
+
+fn Trickle.write(mut self, data: Bytes) -> usize! {
+    self.calls.set(self.calls.get() + 1)
+    if data.len() == 0 {
+        return Ok(0)
+    }
+    let b = data.get(0) || 0
+    self.hits.set(self.hits.get() + 1)
+    self.sum.set(self.sum.get() + b.toInt())
+    1
+}
+
+fn trickle(data: Bytes, split: Bool) -> Void! {
+    let calls = alloc.Shared.new(0)
+    let hits = alloc.Shared.new(0)
+    let sum = alloc.Shared.new(0)
+    let mut w = io.BufWriter.new(Trickle { calls: calls.clone(), hits: hits.clone(), sum: sum.clone() })
+    if split {
+        let n = data.len() - 1
+        let _ = w.write(data.slice(0, n) || b"")?
+        let _ = w.write(data.slice(n, data.len()) || b"")?
+    } else {
+        let _ = w.write(data)?
+    }
+    print "trickle len=${data.len()} before=${calls.get()} hits=${hits.get()}"
+    w.finish()?
+    print "trickle done calls=${calls.get()} hits=${hits.get()} sum=${sum.get()}"
+}
+
 let mut r = io.BytesReader.new("hello".toBytes())
 print "full ${(io.readFull(&mut r, 3)?).len()} ${(io.readFull(&mut r, 2)?).len()}"
 match io.readFull(&mut r, 1) {
@@ -62,9 +96,18 @@ match io.readFull(&mut r, 1) {
 }
 summer()?
 retry()?
+trickle("aaaaaaaa".toBytes(), false)?
+trickle(Bytes.fill(97, 8192), true)?
+trickle(Bytes.fill(98, 9000), false)?
 -- stdout --
 full 3 2
 short
 wrote 7
 flush1=err
 retried=6 calls=3
+trickle len=8 before=0 hits=0
+trickle done calls=8 hits=8 sum=776
+trickle len=8192 before=8192 hits=8192
+trickle done calls=8192 hits=8192 sum=794624
+trickle len=9000 before=9000 hits=9000
+trickle done calls=9000 hits=9000 sum=882000
