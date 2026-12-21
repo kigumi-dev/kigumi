@@ -81,9 +81,13 @@ func formatOne(io session.IO, path string, write, check, several bool) error {
 		}
 	default:
 		if several {
-			stdfmt.Fprintf(io.Out, "==> %s <==\n", path)
+			if _, err := stdfmt.Fprintf(io.Out, "==> %s <==\n", path); err != nil {
+				return errors.WrapErrf(err, "write %s", path)
+			}
 		}
-		stdfmt.Fprint(io.Out, out)
+		if _, err := stdfmt.Fprint(io.Out, out); err != nil {
+			return errors.WrapErrf(err, "write %s", path)
+		}
 	}
 	return nil
 }
