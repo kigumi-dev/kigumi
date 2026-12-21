@@ -135,7 +135,7 @@ func RenameModule(root, old, next string) (changes, warnings []string, err error
 	}
 	names := []string{mf.Name, next}
 	for _, r := range mf.Requires {
-		names = append(names, r.Name)
+		names = append(names, r.Key())
 	}
 	for _, path := range files {
 		src, err := os.ReadFile(path)
@@ -338,17 +338,21 @@ func importEdits(name string, src []byte, old, next string, names []string) ([]s
 	return edits, nil
 }
 
-// applyEdits splices edits into src; they never overlap because each is one
-// import path or one record field.
+// applyEdits splices edits into src in one pass; they never overlap because
+// each is one import path or one record field.
 func applyEdits(src []byte, edits []sourceEdit) []byte {
-	sort.Slice(edits, func(i, j int) bool { return edits[i].start > edits[j].start })
-	out := append([]byte{}, src...)
+	sort.Slice(edits, func(i, j int) bool { return edits[i].start < edits[j].start })
+	size := len(src)
 	for _, e := range edits {
-		next := make([]byte, 0, len(out)-(e.end-e.start)+len(e.text))
-		next = append(next, out[:e.start]...)
-		next = append(next, e.text...)
-		next = append(next, out[e.end:]...)
-		out = next
+		size += len(e.text) - (e.end - e.start)
 	}
+	out := make([]byte, 0, size)
+	pos := 0
+	for _, e := range edits {
+		out = append(out, src[pos:e.start]...)
+		out = append(out, e.text...)
+		pos = e.end
+	}
+	out = append(out, src[pos:]...)
 	return out
 }

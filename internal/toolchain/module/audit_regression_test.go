@@ -106,3 +106,46 @@ func TestRenameUpdatesRealLocalManifestThroughSymlinkRoot(t *testing.T) {
 		t.Errorf("updated wrong local file: real=%s lexical=%s", afterReal, afterAlias)
 	}
 }
+
+func TestRenameUsesEffectiveDependencyKeys(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		old, next     string
+		wantSelf      string
+		wantRequire   string
+		wantDependent string
+	}{
+		{
+			name: "self-rename-keeps-aliased-dependency-real-name",
+			old:  "app", next: "next",
+			wantSelf:      "import {one} from next/sub",
+			wantRequire:   `name: "app/sub"`,
+			wantDependent: "import {two} from dep",
+		},
+		{
+			name: "dependency-rename-keeps-alias-and-own-import",
+			old:  "app/sub", next: "moved/sub",
+			wantSelf:      "import {one} from app/sub",
+			wantRequire:   `name: "moved/sub"`,
+			wantDependent: "import {two} from dep",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			auditExtraWrite(t, filepath.Join(root, "mod.kg"), "Module { name: \"app\" }\n"+auditExtraToolchain+
+				"Require {\n    name: \"app/sub\"\n    version: \"v1.0.0\"\n    alias: \"dep\"\n}\n")
+			auditExtraWrite(t, filepath.Join(root, "main.kg"), "import {one} from app/sub\nimport {two} from dep\nprint \"${one()} ${two()}\"\n")
+			if _, _, err := module.RenameModule(root, tc.old, tc.next); err != nil {
+				t.Fatal(err)
+			}
+			mf, _ := os.ReadFile(filepath.Join(root, "mod.kg"))
+			main, _ := os.ReadFile(filepath.Join(root, "main.kg"))
+			if !strings.Contains(string(mf), tc.wantRequire) || !strings.Contains(string(mf), `alias: "dep"`) {
+				t.Fatalf("manifest = %s", mf)
+			}
+			if !strings.Contains(string(main), tc.wantSelf) || !strings.Contains(string(main), tc.wantDependent) {
+				t.Fatalf("source = %s", main)
+			}
+		})
+	}
+}
