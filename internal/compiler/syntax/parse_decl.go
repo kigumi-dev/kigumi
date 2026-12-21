@@ -122,7 +122,7 @@ func (p *parser) visibility() NodeID {
 	var path NodeID
 	switch {
 	case p.atIdent("self"):
-		p.errorf("`pub(self)` is the same as no modifier; remove it (v2.6 B4)")
+		p.errorf("`pub(self)` is the same as no modifier; remove it")
 		p.advance()
 	case p.atIdent("module"), p.atIdent("super"):
 		p.advance()
@@ -175,7 +175,7 @@ func (p *parser) decl() NodeID {
 	case p.at(token.LBrace) && pf.mods == modBit(token.KwUnsafe) && pf.vis == 0 && len(pf.attrs) == 0:
 		return p.node1(ExprStmt, pf.start, p.node1(UnsafeExpr, pf.start, p.block()))
 	case p.at(token.LBrace) && pf.mods != 0:
-		p.errorf("contract blocks were removed from declarations (v2.6 B2); write `%s` on each fn", modsString(pf.mods))
+		p.errorf("contract blocks were removed from declarations; write `%s` on each fn", modsString(pf.mods))
 		return p.contractBlock(pf)
 	case pf.seen:
 		if pf.doc != 0 && pf.vis == 0 && pf.mods == 0 && len(pf.attrs) == 0 {

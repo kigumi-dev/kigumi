@@ -122,7 +122,7 @@ func (p *parser) parenOrTuplePattern() NodeID {
 func (p *parser) pathPattern() NodeID {
 	first := p.pos
 	if p.text() == "nil" {
-		p.errorf("`nil` does not exist; the absent value is `None` (v2.6 B3)")
+		p.errorf("`nil` does not exist; the absent value is `None`")
 	}
 	isCtor := p.isUpper(first) || (p.peek(1) == token.Dot)
 	// An upper-case named constant directly followed by a range op is a

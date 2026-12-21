@@ -26,7 +26,7 @@ func (p *parser) contractExpr() NodeID {
 
 func (p *parser) identPrimary() NodeID {
 	if p.atIdent("nil") {
-		p.errorf("`nil` does not exist; the absent value is `None` (v2.6 B3)")
+		p.errorf("`nil` does not exist; the absent value is `None`")
 	}
 	if p.atIdent("asm") && p.peek(1) == token.LBrace && p.startsAsmBlock() {
 		return p.asmBlock()

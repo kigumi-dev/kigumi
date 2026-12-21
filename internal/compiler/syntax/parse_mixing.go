@@ -2,7 +2,7 @@ package syntax
 
 import "kigumi/internal/lang/token"
 
-// Operator groups for the mixing rule (v2.6 C1): operators from different
+// Operator groups for the mixing rule: operators from different
 // groups may not meet without parentheses, except arithmetic under a
 // comparison and a comparison under `&&`/`||`. Within the bit and logic groups
 // even different operators need parentheses.
@@ -73,7 +73,7 @@ func (p *parser) checkMixing(parentTok uint32, child NodeID) {
 		return
 	}
 	p.errorAt(p.toks[n.Tok].Span,
-		"`%s` and `%s` cannot be mixed without parentheses (v2.6 C1)",
+		"`%s` and `%s` cannot be mixed without parentheses",
 		p.tree.TokText(n.Tok), p.tree.TokText(parentTok))
 }
 
