@@ -134,6 +134,10 @@ func (lx *lexer) scanEscape(pos int) int {
 	switch lx.src[pos] {
 	case 'n', 't', 'r', '0', '\\', '"', '\'', '$':
 		return pos + 1
+	case 'e':
+		lx.diags.Add(syntaxError(token.Span{Start: token.Pos(start), End: token.Pos(pos + 1)}, "invalid escape sequence").
+			WithHelp("write `\\u{1b}` for the ESC character"))
+		return pos + 1
 	case 'x':
 		return lx.scanASCIIEscape(start)
 	case 'u':

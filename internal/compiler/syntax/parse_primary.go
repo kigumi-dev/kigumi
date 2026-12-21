@@ -25,6 +25,15 @@ func (p *parser) contractExpr() NodeID {
 }
 
 func (p *parser) identPrimary() NodeID {
+	if p.atIdent("r") && int(p.pos)+1 < len(p.toks) && p.toks[p.pos+1].Kind == token.String && !p.toks[p.pos+1].HasSpaceBefore() {
+		r := p.pos
+		p.advance()
+		str := p.pos
+		lit := p.literal()
+		p.report(syntaxError(token.Span{Start: p.toks[r].Start, End: p.toks[str].End}, "raw string literals are not supported").
+			WithHelp("write a regular string and escape each backslash as `\\\\`"))
+		return lit
+	}
 	if p.atIdent("nil") {
 		p.errorf("`nil` does not exist; the absent value is `None`")
 	}
