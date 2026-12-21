@@ -17,6 +17,9 @@ func (c *checker) synthFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
 		c.fallbackPoison(rhs)
 		return TyPoison
 	}
+	if !c.replaying && c.vars.containsOpenKeep(l) {
+		return c.deferFallback(n, lhs, rhs, want)
+	}
 	v, r, witness, ok := c.fallbackParts(n, lhs, l)
 	if !ok {
 		c.fallbackPoison(rhs)

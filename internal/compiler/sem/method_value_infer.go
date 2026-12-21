@@ -68,6 +68,9 @@ func (c *checker) closeBlock() {
 		if !ok {
 			continue
 		}
+		if c.vars.keepOpen[open] {
+			continue
+		}
 		if outer := c.outerPending(mv.pending[:i], open, depth); outer != 0 {
 			kept = append(kept, pendingInfer{v: p.v, depth: outer})
 			continue

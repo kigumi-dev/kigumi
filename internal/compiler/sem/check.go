@@ -163,6 +163,7 @@ type checker struct {
 	deferredAt      map[syntax.NodeID]*deferredAction
 	deferredUnary   []deferredUnaryCheck
 	deferredShifts  []deferredShiftCheck
+	deferredInterp  []syntax.NodeID
 }
 
 // checkBodies (pass 7) type-checks every function, test and implicit main

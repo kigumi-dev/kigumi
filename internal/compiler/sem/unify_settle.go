@@ -38,6 +38,9 @@ func (v *varStore) settle(c *checker) {
 			continue
 		}
 		final := v.resolve(v.binding[i])
+		if v.containsOpenKeep(final) {
+			continue
+		}
 		for _, lit := range v.lits[i] {
 			if c.checkLiteralFits(lit, final) {
 				c.adoptTails(lit, final)

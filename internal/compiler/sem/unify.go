@@ -75,6 +75,8 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 		if v.pending[i] != 0 && v.pending[n.Var] == 0 {
 			v.pending[n.Var] = v.pending[i]
 			v.lits[n.Var] = append(v.lits[n.Var], v.lits[i]...)
+		} else if v.pending[i] != 0 && v.pending[i] == v.pending[n.Var] {
+			v.lits[n.Var] = append(v.lits[n.Var], v.lits[i]...)
 		} else if v.pending[i] == 2 && v.pending[n.Var] == 1 {
 			v.pending[n.Var] = 2
 		}

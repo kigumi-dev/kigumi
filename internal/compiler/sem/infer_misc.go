@@ -12,20 +12,35 @@ func (c *checker) synthString(n syntax.NodeID) TypeID {
 		}
 		interpolated = true
 		t := c.readThrough(c.vars.resolve(c.synthRead(p.Expr)))
-		tt := c.r.Types
-		switch {
-		case t == TyPoison, t == TyString, t == TyChar, t == TyBool, tt.IsNumeric(t), c.vars.pendingLiteral(t):
-		case tt.Kind(t) == KUntyped:
-			c.adopt(c.literalNode(p.Expr), defaultOf(t))
-		default:
-			c.errAtHelp(p.Expr, c.displayHelp(p.Expr, t), cInterpolationType, t)
+		if !c.replaying && c.vars.containsOpenKeep(t) && !c.vars.pendingIntLocal(t) {
+			c.deferredInterp = append(c.deferredInterp, p.Expr)
+			continue
 		}
+		c.checkInterpType(p.Expr, t)
 	}
 	if interpolated {
 		c.edge(EffectEdge{Kind: EdgeAlloc, Node: n, Why: 1})
 		c.info.Calls[n] = CallInfo{Kind: CallInterp}
 	}
 	return TyString
+}
+
+func (c *checker) checkInterpType(expr syntax.NodeID, t TypeID) {
+	tt := c.r.Types
+	switch {
+	case t == TyPoison, t == TyString, t == TyChar, t == TyBool, tt.IsNumeric(t), c.vars.pendingLiteral(t), c.vars.pendingIntLocal(t):
+	case tt.Kind(t) == KUntyped:
+		c.adopt(c.literalNode(expr), defaultOf(t))
+	default:
+		c.errAtHelp(expr, c.displayHelp(expr, t), cInterpolationType, t)
+	}
+}
+
+func (c *checker) resolveDeferredInterps() {
+	for _, expr := range c.deferredInterp {
+		c.checkInterpType(expr, c.readThrough(c.vars.resolve(c.info.Types[expr])))
+	}
+	c.deferredInterp = nil
 }
 
 func (c *checker) synthShell(n syntax.NodeID) TypeID {

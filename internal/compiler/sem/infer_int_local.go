@@ -180,6 +180,7 @@ const (
 	defMethodOn
 	defMember
 	defBracketMethod
+	defFallback
 )
 
 type deferredAction struct {
@@ -187,6 +188,8 @@ type deferredAction struct {
 	node     syntax.NodeID
 	callee   syntax.NodeID
 	base     syntax.NodeID
+	lhs      syntax.NodeID
+	rhs      syntax.NodeID
 	set      OverloadSetID
 	typeArgs []TypeID
 	args     []syntax.NodeID
@@ -266,6 +269,7 @@ func (c *checker) deferFreeOverload(n, callee syntax.NodeID, set OverloadSetID, 
 		}
 		return a.result
 	}
+	c.synthArgs(args)
 	return c.deferAction(&deferredAction{kind: defFreeOverload, node: n, callee: callee, set: set,
 		typeArgs: slices.Clone(typeArgs), args: slices.Clone(args), want: want, piped: c.piped[n]})
 }
@@ -278,6 +282,7 @@ func (c *checker) deferMethodCall(n, callee syntax.NodeID, args []syntax.NodeID,
 		}
 		return a.result
 	}
+	c.synthArgs(args)
 	return c.deferAction(&deferredAction{kind: defMethodCall, node: n, callee: callee,
 		args: slices.Clone(args), want: want, piped: c.piped[n]})
 }
@@ -290,6 +295,7 @@ func (c *checker) deferMethodOn(n, callee, base syntax.NodeID, typeArgs []TypeID
 		}
 		return a.result
 	}
+	c.synthArgs(args)
 	return c.deferAction(&deferredAction{kind: defMethodOn, node: n, callee: callee, base: base,
 		typeArgs: slices.Clone(typeArgs), args: slices.Clone(args), want: want, piped: c.piped[n]})
 }
@@ -313,8 +319,23 @@ func (c *checker) deferBracketMethod(n, callee syntax.NodeID, args []syntax.Node
 		}
 		return a.result
 	}
+	c.synthArgs(args)
 	return c.deferAction(&deferredAction{kind: defBracketMethod, node: n, callee: callee,
 		args: slices.Clone(args), want: want, piped: c.piped[n]})
+}
+
+// deferFallback records a fallback whose left side still has an open inferred type.
+func (c *checker) deferFallback(n, lhs, rhs syntax.NodeID, want TypeID) TypeID {
+	if a := c.deferredForNode(n); a != nil {
+		if want != 0 {
+			a.want = want
+		}
+		return a.result
+	}
+	if c.t.Kind(rhs) != syntax.Lambda {
+		c.synth(rhs)
+	}
+	return c.deferAction(&deferredAction{kind: defFallback, node: n, lhs: lhs, rhs: rhs, want: want})
 }
 
 func (c *checker) finishDeferredResult(a *deferredAction, ret TypeID) {
@@ -381,6 +402,8 @@ func (c *checker) replayDeferredActions() {
 			if !ok {
 				ret = TyPoison
 			}
+		case defFallback:
+			ret = c.synthFallback(a.node, a.lhs, a.rhs, a.want)
 		}
 		c.finishDeferredResult(a, ret)
 	}
@@ -470,6 +493,7 @@ func (c *checker) resolveBodyStructures() {
 func (c *checker) finishBody() {
 	c.settleIntLocals(0)
 	c.replayDeferredActions()
+	c.resolveDeferredInterps()
 	c.resolveDeferredUnary()
 	c.closeKeepVars()
 	c.injectPendingNodes()
