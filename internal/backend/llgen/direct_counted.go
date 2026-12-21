@@ -141,7 +141,7 @@ func (e *emitter) countedCopyInst(sb *strings.Builder, f *midir.Func, a *aggInfo
 	switch {
 	case in.Op == midir.OpShare || in.Op == midir.OpCopy:
 		e.shareRefs(sb, a, in)
-	case in.Op == midir.OpMove && f.Locals[in.Args[0]].Ent != 0:
+	case in.Op == midir.OpMove && (f.Locals[in.Args[0]].Ent != 0 || in.Rest):
 		zeroAgg(sb, a, aggPtr(in.Args[0]))
 	}
 }

@@ -29,7 +29,7 @@ func (b *builder) matchExpr(e *hir.Expr) midir.LocalID {
 		b.term(midir.Term{Op: midir.TermBranch, Args: []midir.LocalID{cond}, Targets: []midir.BlockID{body, next}})
 		b.cur = body
 		b.pushScope()
-		moves := b.bindGuarded(arm.Pat, scrutinee, arm.Guard != nil)
+		moves := b.bindGuarded(arm.Pat, scrutinee, arm.Guard != nil, true)
 		if arm.Guard != nil {
 			run := b.newBlockAt()
 			moves = append(moves, b.guard(arm.Guard, run, next)...)
@@ -150,13 +150,13 @@ type guardMove struct {
 	take *hir.Pat
 }
 
-func (b *builder) bindGuarded(p *hir.Pat, v midir.LocalID, guarded bool) []guardMove {
+func (b *builder) bindGuarded(p *hir.Pat, v midir.LocalID, guarded, allowTemp bool) []guardMove {
 	b.guardedArm = guarded
 	b.bindPattern(p, v)
 	b.guardedArm = false
 	moves := b.guardMoves
 	b.guardMoves = nil
-	if b.takesScrutinee(p, v) {
+	if b.takesScrutinee(p, v, allowTemp) {
 		if !guarded {
 			b.takeScrutinee(v, p, false)
 		} else {

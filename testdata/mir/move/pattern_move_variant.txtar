@@ -104,17 +104,17 @@ fn lib.payloadInLoop(%b: Bag) -> Void {
     %t10 = isvariant Option.Some(%t8)
     branch %t10 ? b6 : b7
   b3:
-    %t17 = const 1: Int
-    %t18 = bin +(%t3, %t17)
+    %t18 = const 1: Int
+    %t19 = bin +(%t3, %t18)
     drop(%t3)
-    %t3 = copy(%t18)
+    %t3 = copy(%t19)
     jump b1
   b4:
     drop(%t4)
     drop(%t3)
-    %t19 = unit
+    %t20 = unit
     drop(%b)
-    return %t19
+    return %t20
   b5:
     drop(%t8)
     drop(%i)
@@ -122,17 +122,19 @@ fn lib.payloadInLoop(%b: Bag) -> Void {
   b6:
     %t11 = payload 0(%t8)
     %h = copy(%t11)
-    %t13 = move(%h)
-    %t14 = call lib.Handle.close(%t13)
-    %t9 = copy(%t14)
+    %t13 = move(%t8)
+    drop(%t13)
+    %t14 = move(%h)
+    %t15 = call lib.Handle.close(%t14)
+    %t9 = copy(%t15)
     nop
     jump b5
   b7:
-    %t15 = isvariant Option.None(%t8)
-    branch %t15 ? b8 : b9
+    %t16 = isvariant Option.None(%t8)
+    branch %t16 ? b8 : b9
   b8:
-    %t16 = unit
-    %t9 = copy(%t16)
+    %t17 = unit
+    %t9 = copy(%t17)
     jump b5
   b9:
     panic "no match arm matched"
@@ -150,17 +152,19 @@ fn lib.payloadOnce(%b: Bag) -> Void {
   b2:
     %t4 = payload 0(%t1)
     %h = copy(%t4)
-    %t6 = move(%h)
-    %t7 = call lib.Handle.close(%t6)
-    %t2 = copy(%t7)
+    %t6 = move(%t1)
+    drop(%t6)
+    %t7 = move(%h)
+    %t8 = call lib.Handle.close(%t7)
+    %t2 = copy(%t8)
     nop
     jump b1
   b3:
-    %t8 = isvariant Option.None(%t1)
-    branch %t8 ? b4 : b5
+    %t9 = isvariant Option.None(%t1)
+    branch %t9 ? b4 : b5
   b4:
-    %t9 = unit
-    %t2 = copy(%t9)
+    %t10 = unit
+    %t2 = copy(%t10)
     jump b1
   b5:
     panic "no match arm matched"
@@ -181,32 +185,36 @@ fn lib.payloadGuarded(%b: Bag) -> Void {
     %t6 = const true: Bool
     branch %t6 ? b4 : b5
   b3:
-    %t9 = isvariant Option.Some(%t1)
-    branch %t9 ? b6 : b7
+    %t10 = isvariant Option.Some(%t1)
+    branch %t10 ? b6 : b7
   b4:
     nop
-    %t7 = move(%h)
-    %t8 = call lib.Handle.close(%t7)
-    %t2 = copy(%t8)
+    %t7 = move(%t1)
+    drop(%t7)
+    %t8 = move(%h)
+    %t9 = call lib.Handle.close(%t8)
+    %t2 = copy(%t9)
     nop
     jump b1
   b5:
     drop(%h)
     jump b3
   b6:
-    %t10 = payload 0(%t1)
-    %h = copy(%t10)
-    %t12 = move(%h)
-    %t13 = call lib.Handle.close(%t12)
-    %t2 = copy(%t13)
+    %t11 = payload 0(%t1)
+    %h = copy(%t11)
+    %t13 = move(%t1)
+    drop(%t13)
+    %t14 = move(%h)
+    %t15 = call lib.Handle.close(%t14)
+    %t2 = copy(%t15)
     nop
     jump b1
   b7:
-    %t14 = isvariant Option.None(%t1)
-    branch %t14 ? b8 : b9
+    %t16 = isvariant Option.None(%t1)
+    branch %t16 ? b8 : b9
   b8:
-    %t15 = unit
-    %t2 = copy(%t15)
+    %t17 = unit
+    %t2 = copy(%t17)
     jump b1
   b9:
     panic "no match arm matched"
@@ -234,17 +242,17 @@ fn lib.payloadGuardedLoop(%b: Slot) -> Void {
     %t10 = isvariant Option.Some(%t8)
     branch %t10 ? b6 : b7
   b3:
-    %t19 = const 1: Int
-    %t20 = bin +(%t3, %t19)
+    %t20 = const 1: Int
+    %t21 = bin +(%t3, %t20)
     drop(%t3)
-    %t3 = copy(%t20)
+    %t3 = copy(%t21)
     jump b1
   b4:
     drop(%t4)
     drop(%t3)
-    %t21 = unit
+    %t22 = unit
     drop(%b)
-    return %t21
+    return %t22
   b5:
     drop(%t8)
     drop(%i)
@@ -256,21 +264,23 @@ fn lib.payloadGuardedLoop(%b: Slot) -> Void {
     %t14 = call lib.ok(%t13)
     branch %t14 ? b8 : b9
   b7:
-    %t17 = const true: Bool
-    branch %t17 ? b10 : b11
+    %t18 = const true: Bool
+    branch %t18 ? b10 : b11
   b8:
     nop
-    %t15 = move(%h)
-    %t16 = call lib.Handle.close(%t15)
-    %t9 = copy(%t16)
+    %t15 = move(%t8)
+    drop(%t15)
+    %t16 = move(%h)
+    %t17 = call lib.Handle.close(%t16)
+    %t9 = copy(%t17)
     nop
     jump b5
   b9:
     drop(%h)
     jump b7
   b10:
-    %t18 = unit
-    %t9 = copy(%t18)
+    %t19 = unit
+    %t9 = copy(%t19)
     jump b5
   b11:
     panic "no match arm matched"
@@ -295,18 +305,18 @@ fn lib.payloadRefill(%s: Slot) -> Void {
     %t12 = isvariant Option.Some(%t10)
     branch %t12 ? b6 : b7
   b3:
-    %t21 = const 1: Int
-    %t22 = bin +(%t5, %t21)
+    %t22 = const 1: Int
+    %t23 = bin +(%t5, %t22)
     drop(%t5)
-    %t5 = copy(%t22)
+    %t5 = copy(%t23)
     jump b1
   b4:
     drop(%t6)
     drop(%t5)
-    %t23 = unit
+    %t24 = unit
     drop(%b)
     nop
-    return %t23
+    return %t24
   b5:
     drop(%t10)
     drop(%i)
@@ -314,21 +324,23 @@ fn lib.payloadRefill(%s: Slot) -> Void {
   b6:
     %t13 = payload 0(%t10)
     %h = copy(%t13)
-    %t15 = move(%h)
-    %t16 = call lib.Handle.close(%t15)
-    drop(%t16)
-    %t17 = variant Option.None
-    setfield 0(%b, %t17)
-    %t18 = unit
-    %t11 = copy(%t18)
+    %t15 = move(%t10)
+    drop(%t15)
+    %t16 = move(%h)
+    %t17 = call lib.Handle.close(%t16)
+    drop(%t17)
+    %t18 = variant Option.None
+    setfield 0(%b, %t18)
+    %t19 = unit
+    %t11 = copy(%t19)
     nop
     jump b5
   b7:
-    %t19 = isvariant Option.None(%t10)
-    branch %t19 ? b8 : b9
+    %t20 = isvariant Option.None(%t10)
+    branch %t20 ? b8 : b9
   b8:
-    %t20 = unit
-    %t11 = copy(%t20)
+    %t21 = unit
+    %t11 = copy(%t21)
     jump b5
   b9:
     panic "no match arm matched"

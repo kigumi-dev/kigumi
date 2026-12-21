@@ -10,8 +10,17 @@ func (r *taskRun) step(st *taskState, bi int, in *midir.Inst) {
 	case midir.OpDrop, midir.OpRelease:
 		// The cancellation path ends the task, which cancels and waits for every child before it finishes.
 		if a := in.Args[0]; !in.Scoped && !in.Emptied && !r.isRef(a) && !r.cancel[bi] {
-			r.drop(st, st.present[a])
-			delete(st.present, a)
+			if in.Op == midir.OpDrop && in.Rest {
+				v := st.present[a]
+				delete(st.present, a)
+				for _, held := range st.present {
+					v = v.minus(held)
+				}
+				r.drop(st, v)
+			} else {
+				r.drop(st, st.present[a])
+				delete(st.present, a)
+			}
 		}
 	case midir.OpMove:
 		r.assign(st, in.Dst, st.present[in.Args[0]])

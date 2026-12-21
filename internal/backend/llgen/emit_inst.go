@@ -42,7 +42,7 @@ func (e *emitter) instBody(sb *strings.Builder, f *midir.Func, in midir.Inst) {
 		res = args[0]
 		// A moved-out binding may still be dropped on a path that did not
 		// move it; a null slot makes that release a no-op.
-		if f.Locals[in.Args[0]].Ent != 0 {
+		if f.Locals[in.Args[0]].Ent != 0 || in.Rest {
 			e.store(sb, in.Args[0], "null")
 		}
 	case midir.OpCall:

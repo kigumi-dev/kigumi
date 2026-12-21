@@ -53,7 +53,7 @@ func (rf *refFlow) step(p *verifier, s *refState, bid midir.BlockID, i int, in *
 		}
 		named := f.Locals[a].Ent != 0
 		nulled := s.ptr.get(a) == rf.nulled
-		if !(named && nulled) && rf.counted[a] && s.release(a) {
+		if !nulled && rf.counted[a] && s.release(a) {
 			if err := broken(i, "%s of %%%s, whose reference is already released", in.Op, f.Locals[a].Name); err != nil {
 				return err
 			}
@@ -87,7 +87,7 @@ func (rf *refFlow) step(p *verifier, s *refState, bid midir.BlockID, i int, in *
 		s.ptr.set(in.Dst, rf.read(s, src))
 	case in.Op == midir.OpMove && rf.track[src]:
 		s.ptr.set(in.Dst, rf.read(s, src))
-		if f.Locals[src].Ent != 0 && src != in.Dst {
+		if (f.Locals[src].Ent != 0 || in.Rest) && src != in.Dst {
 			s.ptr.set(src, rf.nulled)
 		}
 	case (in.Op == midir.OpBoxDirect || in.Op == midir.OpUnboxDirect) && f.Locals[in.Dst].Cross && rf.track[src]:

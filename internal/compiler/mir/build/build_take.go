@@ -7,22 +7,37 @@ import (
 	"kigumi/internal/compiler/syntax"
 )
 
-// takesScrutinee: the pattern moved a resource out of a named scrutinee and left only Copy parts,
+// takesScrutinee: the pattern moved a move-only payload out of an owned scrutinee and left only Copy parts,
 // so emptying the scrutinee leaves the bindings as the only owners.
-func (b *builder) takesScrutinee(p *hir.Pat, v midir.LocalID) bool {
+func (b *builder) takesScrutinee(p *hir.Pat, v midir.LocalID, allowTemp bool) bool {
 	if p == nil || p.Borrow {
 		return false
 	}
 	_, cell := b.scrutineeCell(v)
+	if !cell {
+		if l := b.fn.Locals[v]; l.Ent != 0 {
+			if !b.wholeLocal(v) {
+				return false
+			}
+		} else if !allowTemp {
+			return false
+		}
+	}
 	switch {
 	// A whole binding copies a cell's read rather than moving it (bindLocal), so the cell is emptied here too.
-	case p.Kind == hir.PatBind && cell:
+	case p.Kind == hir.PatBind:
 		moves, _ := b.bindMoves(p.Ent)
-		return moves
-	case p.Kind == hir.PatBind, !cell && !b.wholeLocal(v):
-		return false
+		if !moves || cell {
+			return moves
+		}
+		// A named whole local already moved into the binding (bindLocal); a temporary only retained it.
+		return !b.wholeLocal(v)
 	case p.Kind == hir.PatRecord && !p.Variant:
-		return b.recordTaken(p)
+		if !cell && b.wholeLocal(v) {
+			return b.recordTaken(p)
+		}
+		moves, ok := b.patMovesAll(p)
+		return ok && moves
 	}
 	moves, ok := b.patMovesAll(p)
 	return ok && moves
@@ -39,11 +54,11 @@ func (b *builder) recordTaken(p *hir.Pat) bool {
 	return ok && moves
 }
 
-// patMovesAll: moves when p binds a resource by value, ok when every part that is not Copy is bound by value.
+// patMovesAll: moves when p binds a move-only value, ok when every part is bound by value or dropped as a wildcard.
 func (b *builder) patMovesAll(p *hir.Pat) (moves, ok bool) {
 	switch p.Kind {
 	case hir.PatWild:
-		return false, b.r.IsCopy(p.Type)
+		return false, true
 	case hir.PatBind:
 		return b.bindMoves(p.Ent)
 	case hir.PatLit, hir.PatRange, hir.PatNever:
@@ -82,7 +97,7 @@ func (b *builder) bindMoves(ent sem.EntityID) (moves, ok bool) {
 	if b.r.Types.Kind(bt) == sem.KRef {
 		return false, false
 	}
-	return b.r.HoldsResource(bt), true
+	return !b.r.IsCopy(bt), true
 }
 
 func (b *builder) patFieldCount(p *hir.Pat) int {
@@ -135,13 +150,13 @@ func (b *builder) movingBind(p *hir.Pat) syntax.NodeID {
 	return 0
 }
 
-// takesField moves a bound resource field out of a named record, leaving the rest to drop with the record's scope.
+// takesField moves a bound move-only field out of a named record, leaving the rest to drop with the record's scope.
 func (b *builder) takesField(p *hir.Pat, f *hir.PatField, v midir.LocalID) bool {
 	// A cell's scrutinee is a read that keeps the record alive past the arm, so even a whole pattern moves each field out.
 	if _, cell := b.scrutineeCell(v); !cell && (!b.wholeLocal(v) || b.recordTaken(p)) {
 		return false
 	}
-	if b.guardedArm || f.Payload || p.Variant || p.Borrow || !b.r.HoldsResource(f.Type) {
+	if b.guardedArm || f.Payload || p.Variant || p.Borrow || b.r.IsCopy(f.Type) {
 		return false
 	}
 	bind := f.Bind

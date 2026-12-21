@@ -27,7 +27,7 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		return
 	case midir.OpMove:
 		res := loc[in.Args[0]]
-		if f.Locals[in.Args[0]].Ent != 0 {
+		if f.Locals[in.Args[0]].Ent != 0 || in.Rest {
 			loc[in.Args[0]] = nil
 		}
 		loc[in.Dst] = res

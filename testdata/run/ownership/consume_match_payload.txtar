@@ -1,0 +1,115 @@
+-- src --
+type Token = resource {
+    pub id Int
+}
+
+fn Token.drop(move self) {
+    print "drop ${self.id}"
+}
+
+fn consume(t: Token) {
+    print "consume ${t.id}"
+}
+
+type Both = Two(Token, Token)
+
+fn tempArm() {
+    match Some(Token { id: 1 }) {
+        Some(t) -> {
+            consume(t)
+            print "after 1"
+        }
+        None -> {}
+    }
+}
+
+fn namedArm() {
+    let o = Some(Token { id: 2 })
+    match o {
+        Some(t) -> {
+            consume(t)
+            print "after 2"
+        }
+        None -> {}
+    }
+}
+
+fn unbound() {
+    match Two(Token { id: 3 }, Token { id: 4 }) {
+        Two(a, _) -> {
+            print "arm 3"
+            consume(a)
+        }
+    }
+}
+
+fn guarded() {
+    match Some(Token { id: 7 }) {
+        Some(t) if { print "guard"; false } -> consume(t)
+        Some(t) -> {
+            consume(t)
+            print "after 7"
+        }
+        None -> {}
+    }
+}
+
+fn early(flag: Bool) {
+    match Some(Token { id: 8 }) {
+        Some(t) -> {
+            if flag {
+                print "returning"
+                return
+            }
+            consume(t)
+        }
+        None -> {}
+    }
+}
+
+fn borrow() {
+    match &Some(Token { id: 9 }) {
+        Some(t) -> print "borrow ${t.id}"
+        None -> {}
+    }
+}
+
+fn ifLetTemp() {
+    if let Some(t) = Some(Token { id: 10 }) {
+        consume(t)
+        print "after 10"
+    }
+}
+
+tempArm()
+namedArm()
+unbound()
+guarded()
+early(true)
+early(false)
+borrow()
+ifLetTemp()
+-- stdout --
+consume 1
+drop 1
+after 1
+consume 2
+drop 2
+after 2
+drop 4
+arm 3
+consume 3
+drop 3
+guard
+consume 7
+drop 7
+after 7
+returning
+drop 8
+consume 8
+drop 8
+borrow 9
+drop 9
+consume 10
+drop 10
+after 10

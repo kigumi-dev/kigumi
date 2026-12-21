@@ -28,7 +28,7 @@ func (b *builder) isExpr(p *hir.Pat, v midir.LocalID, kept bool) midir.LocalID {
 	}
 	if p != nil && b.condIs[p] {
 		delete(b.condIs, p)
-		b.isMoves = append(b.isMoves, b.bindGuarded(p, v, true)...)
+		b.isMoves = append(b.isMoves, b.bindGuarded(p, v, true, false)...)
 	} else {
 		b.bindPattern(p, v)
 	}

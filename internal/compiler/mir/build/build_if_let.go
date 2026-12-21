@@ -17,7 +17,7 @@ func (b *builder) ifLet(e *hir.Expr) midir.LocalID {
 	b.term(midir.Term{Op: midir.TermBranch, Args: []midir.LocalID{cond}, Targets: []midir.BlockID{matched, els}})
 	b.cur = matched
 	b.pushScope()
-	moves := b.bindGuarded(e.Pat, init, e.Guard != nil)
+	moves := b.bindGuarded(e.Pat, init, e.Guard != nil, true)
 	if e.Guard != nil {
 		moves = append(moves, b.guard(e.Guard, then, els)...)
 	} else {

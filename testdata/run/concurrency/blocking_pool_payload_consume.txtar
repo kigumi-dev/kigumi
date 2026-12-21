@@ -1,0 +1,89 @@
+-- src --
+import task from std/task
+
+fn consume(f: Future[Int]) {
+    print "consume"
+}
+
+fn releaseFuture(f: Future[Int]) {}
+
+fn reopen(pool: task.BlockingPool, n: Int) -> Bool {
+    match pool.run(() => n) {
+        Ok(f) -> {
+            releaseFuture(f)
+            true
+        }
+        Err(_) -> false
+    }
+}
+
+async fn viaNamed() -> Int {
+    let pool = task.BlockingPool.new(1)
+    let r = pool.run(() => 1)
+    match r {
+        Ok(f) -> {
+            consume(f)
+            if reopen(pool, 2) {
+                await pool.run(() => 3).unwrap()
+            } else {
+                -1
+            }
+        }
+        Err(_) -> -2
+    }
+}
+
+async fn viaTemp() -> Int {
+    let pool = task.BlockingPool.new(1)
+    match pool.run(() => 4) {
+        Ok(f) -> {
+            consume(f)
+            if reopen(pool, 5) {
+                await pool.run(() => 6).unwrap()
+            } else {
+                -1
+            }
+        }
+        Err(_) -> -2
+    }
+}
+
+async fn viaLet() -> Int {
+    let pool = task.BlockingPool.new(1)
+    let f = pool.run(() => 7).unwrap()
+    consume(f)
+    if reopen(pool, 8) {
+        await pool.run(() => 9).unwrap()
+    } else {
+        -1
+    }
+}
+
+async fn viaFutureTemp() -> Int {
+    let pool = task.BlockingPool.new(1)
+    match pool.run(() => 10).unwrap() {
+        f -> {
+            consume(f)
+            if reopen(pool, 11) {
+                await pool.run(() => 12).unwrap()
+            } else {
+                -1
+            }
+        }
+    }
+}
+
+let ex = task.currentThreadExecutor()
+print "named ${ex.runToCompletion(viaNamed())}"
+print "temp ${ex.runToCompletion(viaTemp())}"
+print "let ${ex.runToCompletion(viaLet())}"
+print "future ${ex.runToCompletion(viaFutureTemp())}"
+-- stdout --
+consume
+named 3
+consume
+temp 6
+consume
+let 9
+consume
+future 12
