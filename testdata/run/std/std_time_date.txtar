@@ -11,6 +11,10 @@ fn main() {
     print "bad=${time.parseDate("Sun, 31 Apr 1994 08:49:37 GMT") is None} ${time.parseDate("Sun, 06 Nov 1994 24:00:00 GMT") is None} ${time.parseDate("Sun, 06 Nov 1994 08:49:37 UTC") is None}"
     print "future=${time.fromUnixMillis(1360101047000).httpDate()} ${time.parseDate("Tue, 05 Feb 2013 21:50:47 GMT").unwrap().unixMillis()}"
     print "roundtrip=${time.parseDate(time.fromUnixMillis(-2208988800000).httpDate()).unwrap().unixMillis()}"
+    let y10k = time.fromUnixMillis(253402300800000)
+    let yneg = time.fromUnixMillis(-62198755200000)
+    print "extended=${y10k.utc()} ${y10k.httpDate()} ${time.parseDate(y10k.httpDate()) is None}"
+    print "bce=${yneg.utc()} ${yneg.httpDate()} ${time.parseDate(yneg.httpDate()) is None}"
 }
 -- stdout --
 epoch=Thu, 01 Jan 1970 00:00:00 GMT
@@ -22,3 +26,5 @@ asctime=784111777000 1999-11-30T08:49:37Z
 bad=true true true
 future=Tue, 05 Feb 2013 21:50:47 GMT 1360101047000
 roundtrip=-2208988800000
+extended=10000-01-01T00:00:00Z Sat, 01 Jan 10000 00:00:00 GMT true
+bce=-0001-01-01T00:00:00Z Fri, 01 Jan -0001 00:00:00 GMT true

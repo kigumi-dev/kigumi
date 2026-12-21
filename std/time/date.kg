@@ -1,12 +1,16 @@
 import fmt from std/fmt
 
-/// The instant in UTC as RFC 3339 text with seconds, e.g. `2026-09-06T01:02:03Z`.
+/// The instant in UTC as RFC 3339 text with seconds, e.g. `2026-09-06T01:02:03Z`,
+/// for years 0000 through 9999. Outside that range the year has its sign or more
+/// than four digits, which is not RFC 3339.
 pub pure fn SystemTime.utc(self) -> String {
     let parts = self.parts()
     "${fmt.int(parts.year, 4)}-${fmt.int(parts.month, 2)}-${fmt.int(parts.day, 2)}T${fmt.int(parts.hour, 2)}:${fmt.int(parts.minute, 2)}:${fmt.int(parts.second, 2)}Z"
 }
 
-/// The instant as an RFC 9110 IMF-fixdate, e.g. `Sun, 06 Nov 1994 08:49:37 GMT`.
+/// The instant as an RFC 9110 IMF-fixdate, e.g. `Sun, 06 Nov 1994 08:49:37 GMT`,
+/// for years 0000 through 9999. Outside that range the year has its sign or more
+/// than four digits, which is not an IMF-fixdate and `parseDate` rejects it.
 pub pure fn SystemTime.httpDate(self) -> String {
     let parts = self.parts()
     "${weekdayName(parts.weekday)}, ${fmt.int(parts.day, 2)} ${monthName(parts.month)} ${fmt.int(parts.year, 4)} ${fmt.int(parts.hour, 2)}:${fmt.int(parts.minute, 2)}:${fmt.int(parts.second, 2)} GMT"
