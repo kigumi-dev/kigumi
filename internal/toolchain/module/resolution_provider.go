@@ -25,6 +25,14 @@ func (e *MissingResolutionError) Error() string {
 	return fmt.Sprintf("dependency %s %s has no recorded revision; run `kigumi get`", DescribeRequire(e.Require), e.Require.Version)
 }
 
+// lockMissingRevisionError marks a revision a complete lock does not contain;
+// selection may discard it when a higher version supersedes the request.
+type lockMissingRevisionError struct{ Require Require }
+
+func (e *lockMissingRevisionError) Error() string {
+	return (&MissingResolutionError{Require: e.Require}).Error()
+}
+
 func ResolutionKey(r Require) string {
 	_, subdir, _ := RepoOf(r)
 	source := SourceIdentity{Name: r.Name, URL: RepoURLKey(r), Subdir: subdir}
@@ -73,7 +81,7 @@ func LockResolver(lock Lock) VersionResolver {
 			return WithResolvedRevision(r, revision), nil
 		}
 		if lock.Complete || IsCommitHash(r.Version) {
-			return Require{}, &MissingResolutionError{Require: r}
+			return Require{}, &lockMissingRevisionError{Require: r}
 		}
 		return r, nil
 	}

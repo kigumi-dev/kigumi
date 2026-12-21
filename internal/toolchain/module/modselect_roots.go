@@ -1,6 +1,7 @@
 package module
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -14,6 +15,18 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 	dirs := map[manifestKey]string{}
 	visited := map[manifestKey]bool{}
 	var queue []Require
+	type deferredMissing struct {
+		err           error
+		parentKey     string
+		parentVersion string
+		reqKey        string
+		reqVersion    string
+	}
+	var deferred []deferredMissing
+	type upgradeOrigin struct {
+		key, version string
+	}
+	origin := map[string]upgradeOrigin{}
 
 	claims := urlClaims{}
 	rootURLs := map[string]string{}
@@ -140,16 +153,26 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		return mf, dir, mk, nil
 	}
 
-	visit := func(r Require, from string, isRoot bool) error {
+	visit := func(r Require, from string, isRoot bool, parentKey, parentVersion string) error {
 		if previous, ok := max[r.Key()]; ok && previous.Name != r.Name {
 			return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", r.Key(), previous.Name, by[r.Key()], r.Name, from)
 		}
 		r, localDir, replaced, isMember, err := normalize(r, from, isRoot, claims)
 		if err != nil {
+			var missing *lockMissingRevisionError
+			if !isRoot && errors.As(err, &missing) {
+				deferred = append(deferred, deferredMissing{err: err, parentKey: parentKey, parentVersion: parentVersion, reqKey: r.Key(), reqVersion: r.Version})
+				return nil
+			}
 			return err
 		}
+		before, hadBefore := max[r.Key()]
 		if err := addRequire(max, by, r, from, replaced, isMember); err != nil {
 			return err
+		}
+		after := max[r.Key()]
+		if !hadBefore || !sameRequireVersion(before, after) {
+			origin[r.Key()] = upgradeOrigin{key: parentKey, version: parentVersion}
 		}
 		mk := manifestKeyOf(r, localDir, replaced)
 		if visited[mk] {
@@ -163,7 +186,7 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 	for _, root := range roots {
 		for i, r := range root.Manifest.Requires {
 			from := requirementLocation(root, i)
-			if err := visit(r, from, true); err != nil {
+			if err := visit(r, from, true, "", ""); err != nil {
 				return nil, err
 			}
 		}
@@ -185,36 +208,67 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 			if len(members) > 0 {
 				from = requirementLocation(SelectionRoot{Manifest: mf, Directory: dir}, i)
 			}
-			if err := visit(sub, from, false); err != nil {
+			if err := visit(sub, from, false, r.Key(), r.Version); err != nil {
 				return nil, err
 			}
 		}
 	}
 
-	recompute := func(selected map[string]Require) (map[string]Require, map[string]string, map[string]bool, map[string]bool, error) {
+	recompute := func(selected map[string]Require, selectedOrigin map[string]upgradeOrigin) (map[string]Require, map[string]string, map[string]bool, map[string]bool, map[string]upgradeOrigin, error) {
 		nextMax := map[string]Require{}
 		nextBy := map[string]string{}
 		nextLocal := map[string]bool{}
 		nextResolutions := map[string]bool{}
+		nextOrigin := map[string]upgradeOrigin{}
 		finalClaims := urlClaims{}
 		expanded := map[string]bool{}
 		var work []Require
-		add := func(r Require, from string, isRoot bool) error {
+		record := func(q Require, replaced bool) {
+			if replaced {
+				nextLocal[q.Key()] = true
+			}
+			if q.Revision != nil {
+				nextResolutions[LockResolutionID(LockSourceID(q.Revision.Request.Source), q.Revision.Request.Version)] = true
+			}
+		}
+		floorAllowed := func(key string) bool {
+			o, ok := selectedOrigin[key]
+			if !ok || o.key == "" {
+				return true
+			}
+			parent, present := selected[o.key]
+			return !present || parent.Version == o.version
+		}
+		add := func(r Require, from string, isRoot bool, src upgradeOrigin) error {
 			if previous, ok := nextMax[r.Key()]; ok && previous.Name != r.Name {
 				return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", r.Key(), previous.Name, nextBy[r.Key()], r.Name, from)
 			}
+			before, hadBefore := nextMax[r.Key()]
 			r, _, replaced, isMember, err := normalize(r, from, isRoot, finalClaims)
 			if err != nil {
 				return err
 			}
-			if replaced {
-				nextLocal[r.Key()] = true
-			}
-			if r.Revision != nil {
-				nextResolutions[LockResolutionID(LockSourceID(r.Revision.Request.Source), r.Revision.Request.Version)] = true
-			}
+			record(r, replaced)
 			if err := addRequire(nextMax, nextBy, r, from, replaced, isMember); err != nil {
 				return err
+			}
+			var floor Require
+			haveFloor := false
+			if f, ok := selected[r.Key()]; ok && f.Name == r.Name && !isMember && floorAllowed(r.Key()) {
+				floor, haveFloor = f, true
+				_, floorReplaced := local.Replacement(floor)
+				record(floor, floorReplaced)
+				if err := addRequire(nextMax, nextBy, floor, by[r.Key()], floorReplaced, false); err != nil {
+					return err
+				}
+			}
+			winner := nextMax[r.Key()]
+			if !hadBefore || !sameRequireVersion(before, winner) {
+				if haveFloor && sameRequireVersion(winner, floor) {
+					nextOrigin[r.Key()] = selectedOrigin[r.Key()]
+				} else if sameRequireVersion(winner, r) {
+					nextOrigin[r.Key()] = src
+				}
 			}
 			work = append(work, r)
 			return nil
@@ -222,8 +276,8 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		for _, root := range roots {
 			for i, r := range root.Manifest.Requires {
 				from := requirementLocation(root, i)
-				if err := add(r, from, true); err != nil {
-					return nil, nil, nil, nil, err
+				if err := add(r, from, true, upgradeOrigin{}); err != nil {
+					return nil, nil, nil, nil, nil, err
 				}
 			}
 		}
@@ -241,7 +295,7 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 			}
 			mf, dir, mk, err := loadManifest(active)
 			if err != nil {
-				return nil, nil, nil, nil, err
+				return nil, nil, nil, nil, nil, err
 			}
 			manifests[mk] = mf
 			dirs[mk] = dir
@@ -250,18 +304,19 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 				if len(members) > 0 {
 					from = requirementLocation(SelectionRoot{Manifest: mf, Directory: dir}, i)
 				}
-				if err := add(sub, from, false); err != nil {
-					return nil, nil, nil, nil, err
+				if err := add(sub, from, false, upgradeOrigin{key: key, version: active.Version}); err != nil {
+					return nil, nil, nil, nil, nil, err
 				}
 			}
 		}
-		return nextMax, nextBy, nextLocal, nextResolutions, nil
+		return nextMax, nextBy, nextLocal, nextResolutions, nextOrigin, nil
 	}
 
 	selected := max
+	selectedOrigin := origin
 	var localKeys, resolutions map[string]bool
 	for iteration := 0; ; iteration++ {
-		nextMax, nextBy, nextLocal, nextResolutions, err := recompute(selected)
+		nextMax, nextBy, nextLocal, nextResolutions, nextOrigin, err := recompute(selected, selectedOrigin)
 		if err != nil {
 			return nil, err
 		}
@@ -273,7 +328,8 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		if iteration >= 1000 {
 			return nil, fmt.Errorf("dependency selection did not converge")
 		}
-		selected = nextMax
+		selected, selectedOrigin = nextMax, nextOrigin
+		by = nextBy
 	}
 
 	ranges := map[string][]*VersionRange{}
@@ -345,6 +401,14 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 			}
 		}
 	}
+	for _, d := range deferred {
+		if parent, ok := sel.Requires[d.parentKey]; ok && parent.Version == d.parentVersion {
+			if picked, ok := sel.Requires[d.reqKey]; ok && picked.Version != d.reqVersion {
+				continue
+			}
+			return nil, d.err
+		}
+	}
 	for _, root := range roots {
 		if err := checkSelectionAliases(root.Manifest.Name, sel); err != nil {
 			return nil, err
@@ -373,6 +437,20 @@ func sameSelectionRequires(a, b map[string]Require) bool {
 		if !ok || !sameSelectedRequire(ra, rb) {
 			return false
 		}
+	}
+	return true
+}
+
+func sameRequireVersion(a, b Require) bool {
+	if a.Name != b.Name || a.Version != b.Version {
+		return false
+	}
+	if (a.Revision == nil) != (b.Revision == nil) {
+		return false
+	}
+	if a.Revision != nil {
+		return resolvedRevisionID(a.Revision) == resolvedRevisionID(b.Revision) &&
+			a.Revision.Version.String() == b.Revision.Version.String()
 	}
 	return true
 }

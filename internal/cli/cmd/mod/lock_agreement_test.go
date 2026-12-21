@@ -252,8 +252,8 @@ func TestModVerifyAfterGetOnAFreshCache(t *testing.T) {
 	if hasLockedModule(t, w.app, "example.com/foo") {
 		t.Fatalf("a module reachable only through a superseded version must not be locked:\n%s", w.read("mod.lock.kg"))
 	}
-	if code, out, _ := w.kigumi("mod", "verify", "-C", w.app); code != 0 {
-		t.Fatalf("verify right after get: %q", out)
+	if code, out, e := w.kigumi("mod", "verify", "-C", w.app); code != 0 {
+		t.Fatalf("verify right after get: %q (%s)", out, e)
 	}
 }
 

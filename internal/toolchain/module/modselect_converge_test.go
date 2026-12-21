@@ -132,6 +132,30 @@ func TestSelectVersionsIgnoresLoserRangesAndReplacesNested(t *testing.T) {
 	}
 }
 
+// A root request on a lower version must not be downgraded after a cycle
+// upgrades it, or recomputation oscillates between the two selections.
+func TestSelectVersionsConvergesAfterCycleUpgrade(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+
+	putManifest(t, "alpha", "v1.0.0", "Require { name: \"beta\", version: \"v1.0.0\" }\n")
+	putManifest(t, "alpha", "v1.1.0", "")
+	putManifest(t, "beta", "v1.0.0", "Require { name: \"alpha\", version: \"v1.1.0\" }\n")
+	root := module.ModFile{Requires: []module.Require{{Name: "alpha", Version: "v1.0.0"}}}
+	for attempt := range 2 {
+		sel, err := module.SelectVersions(testCompiler(), root, module.Local{})
+		if err != nil {
+			t.Fatalf("attempt %d: %v", attempt, err)
+		}
+		if sel.Requires["alpha"].Version != "v1.1.0" {
+			t.Fatalf("attempt %d selected alpha=%+v", attempt, sel.Requires["alpha"])
+		}
+		if _, ok := sel.Requires["beta"]; ok {
+			t.Fatalf("attempt %d kept beta from the superseded alpha manifest: %+v", attempt, sel.Requires)
+		}
+	}
+}
+
 func TestSelectVersionsPrunesSupersededOnlyDep(t *testing.T) {
 	cache := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache)
