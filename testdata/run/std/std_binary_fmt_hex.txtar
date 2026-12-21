@@ -30,6 +30,8 @@ print "hex=${fmt.hex(255, 4)},${fmt.hex(0, 0)},${fmt.hex(4886718345, 0)}"
 print "uint=${fmt.uint(255, 2, 12)},${fmt.uint(35, 36, 0)},${fmt.uint(7, 1, 0)}"
 print "int=${fmt.int(-42, 5)},${fmt.int(42, 5)},${fmt.int(0, 3)},${fmt.int(-9223372036854775808, 0)}"
 print "pad=[${fmt.padLeft("x", 4, '.')}][${fmt.padRight("y", 3, '-')}][${fmt.padLeft("toolong", 2, '.')}]"
+let combo = "e\u{301}"
+print "padScalars=${fmt.padLeft(combo, 0, '.') == combo} ${fmt.padRight(combo, 0, '.') == combo} ${fmt.padLeft(combo, 3, '.').len()} ${fmt.padLeft(combo, 3, '.').endsWith(combo)} ${fmt.padRight(combo, 3, '-').endsWith("-")}"
 
 print "roundtrip=${hex.encode(hex.decode("00ff10Ab").unwrap())}"
 print "empty=${hex.encode("".toBytes())},${hex.decode("").unwrap().len()}"
@@ -47,6 +49,7 @@ hex=00ff,0,123456789
 uint=000011111111,z,7
 int=-00042,00042,000,-9223372036854775808
 pad=[...x][y--][toolong]
+padScalars=true true 4 true true
 roundtrip=00ff10ab
 empty=,0
 errors=true,true

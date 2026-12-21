@@ -98,7 +98,18 @@ pub pure fn padRight(s: String, to: usize, fill: Char) -> String {
 }
 
 pure fn missing(s: String, to: usize) -> usize {
-    let have = s.chars().len()
+    if to == 0 {
+        return 0
+    }
+    let mut have: usize = 0
+    let mut i: usize = 0
+    for i < s.len() && have < to {
+        let b = s[i]
+        if b < 128 || b >= 192 {
+            have = have + 1
+        }
+        i = i + 1
+    }
     if have >= to {
         0
     } else {
