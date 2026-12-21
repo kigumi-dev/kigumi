@@ -38,12 +38,12 @@ File
         Ident TOUR
       List
   ExprStmt
-    WsCall
+    Call
       Ident eprint
       List
         StringLit "note: stderr is ignored by the run-output oracle"
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "1. entry: ${host} ${TOUR}, stop ${stops}"
@@ -120,7 +120,7 @@ File
       Path byte
     init: IntLit 0x41
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "2. widths: i8=${i8v} i16=${i16v} i32=${i32v} i64=${i64v} u8=${u8v} u16=${u16v} u32=${u32v} u64=${u64v} usize=${usizev} isize=${isizev} f32=${f32v} Float=${f64v} byte=${bytev}"
@@ -146,7 +146,7 @@ File
       List
         IntLit 1
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   wrap=${u8v.wrappingAdd(200)} rotate=${u8v.rotateLeft(3)} saturate=${i16v.saturatingAdd(1)}"
@@ -167,7 +167,7 @@ File
               List
                 IntLit 1
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   overflow=${sum.value}/${sum.overflowed} checked=${300.toU8() || 0}/${65.toU8() || 0}"
@@ -199,7 +199,7 @@ File
       Path u128
     init: IntLit 340282366920938463463374607431768211455
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   i128=${wide} plus1=${wide.wrappingAdd(1)} u128=${uwide} high=${uwide >> 64}"
@@ -237,7 +237,7 @@ File
         Ident word
       List
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "3. text: bytes=${raw.len()} chars=${scalars.len()} first=${raw[0]} last=${scalars[scalars.len() - 1]}"
@@ -271,7 +271,7 @@ File
       List
         StringLit "a👍🏽b"
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   graphemes=${clusters.len()} middle=${clusters[1]} back=${String.fromBytes(raw) || "<invalid>"} clip=${clip(word, 6)}"
@@ -316,7 +316,7 @@ File
                 Ident clusters
               List
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   builder=${sb.freeze() || "<invalid>"}"
@@ -328,7 +328,7 @@ File
                 List
               StringLit "<invalid>"
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   buffer=${banner("tour", word) || "<oom>"}"
@@ -350,7 +350,7 @@ File
         IntLit 7
         StringLit "wire the tour"
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "4. record: ${ticket.display()} status=${ticket.status().display()}"
@@ -379,7 +379,7 @@ File
         Ident ticket
       List
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   advanced twice: ${ticket.display()} final=${stage.display()}"
@@ -459,7 +459,7 @@ File
       ExprStmt
         Ident first
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "5. patterns: ${classify(-1)} ${classify(5)} ${classify(42)} head=${head(Array.of("first"))}"
@@ -510,7 +510,7 @@ File
       init: Ident name
       then: Block
         ExprStmt
-          WsCall
+          Call
             Ident print
             List
               StringLit "   if let=${tag}"
@@ -526,7 +526,7 @@ File
             PatBind tag
       then: Block
         ExprStmt
-          WsCall
+          Call
             Ident print
             List
               StringLit "   is=${tag} len=${name?.len() || 0}"
@@ -587,7 +587,7 @@ File
             Path None
           body: StringLit "none"
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   optional=${shown}"
@@ -681,7 +681,7 @@ File
             Ident x
             Ident base
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "6. generics: repeat=${repeated[Ticket, 2](ticket)}"
@@ -695,7 +695,7 @@ File
               List
                 Ident ticket
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   closures=${Array.of(1, 2, 3).map((x) => x * 2).fold(0, (a, b) => a + b)} adder=${adder(10)(5)}"
@@ -853,7 +853,7 @@ File
       ExprStmt
         Ident n
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "7. errors: load=${load("42") || -1}"
@@ -877,7 +877,7 @@ File
           Param e
         Block
           ExprStmt
-            WsCall
+            Call
               Ident print
               List
                 StringLit "   fallback: ${error.context(e, "load").message()}"
@@ -895,7 +895,7 @@ File
             Unary -
               IntLit 1
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   fallback=${fallback}"
@@ -913,7 +913,7 @@ File
             Path Ok
             List
               PatBind n
-          body: WsCall
+          body: Call
             Ident print
             List
               StringLit "   parsed ${n}"
@@ -945,7 +945,7 @@ File
                           Path NotANumber
                           List
                             PatBind t
-                    body: WsCall
+                    body: Call
                       Ident print
                       List
                         StringLit "   as=NotANumber(${t})"
@@ -959,7 +959,7 @@ File
                           Path TooBig
                           List
                             PatBind n
-                    body: WsCall
+                    body: Call
                       Ident print
                       List
                         StringLit "   as=TooBig(${n})"
@@ -968,7 +968,7 @@ File
                   Arm
                     pattern: PatCtor
                       Path None
-                    body: WsCall
+                    body: Call
                       Ident print
                       List
                         StringLit "   as=none"
@@ -1059,7 +1059,7 @@ File
                 Break
                   Ident i
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "8. loops: i=${i} evens=${evens} found=${found} firstBig=${firstBig(Array.of(3, 4, 5))}"
@@ -1208,14 +1208,14 @@ File
               Ident light
             List
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "9. comptime table: ${table}"
           List
             Ident table
   ExprStmt
-    WsCall
+    Call
       Ident print
       List
         StringLit "   lights: ${story}stopped at ${stopped} ticks"
