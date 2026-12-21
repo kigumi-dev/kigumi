@@ -2,6 +2,7 @@
 package clitest
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,6 +19,18 @@ func Execute(t *testing.T, args ...string) (int, string, string) {
 	out := tempFile(t, "stdout")
 	code, errOut := ExecuteOn(t, out, args...)
 	return code, readFile(t, out), errOut
+}
+
+// ExecuteInput is Execute with stdin bound to the command, as a pipe or file would be.
+func ExecuteInput(t *testing.T, stdin io.Reader, args ...string) (int, string, string) {
+	t.Helper()
+	out := tempFile(t, "stdout")
+	errFile := tempFile(t, "stderr")
+	root := cli.New()
+	root.SetArgs(args)
+	root.SetIn(stdin)
+	code := withStdio(out, errFile, func() int { return exit.Execute(root, cli.Debug(root)) })
+	return code, readFile(t, out), readFile(t, errFile)
 }
 
 // ExecuteOn is Execute with os.Stdout bound to out, for a test that reads the output while the command runs.

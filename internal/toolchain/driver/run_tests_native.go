@@ -93,7 +93,11 @@ func runNativeTest(m *Module, tc vm.Case, exe string, opts TestRunOptions) (vm.R
 	}
 	var rec orderedOutput
 	cmd := exec.CommandContext(ctx, exe)
-	cmd.Dir, cmd.Stdin, cmd.Stdout, cmd.Stderr = m.cwdFor(opts.Cwd), opts.Stdin, rec.stream("stdout"), rec.stream("stderr")
+	stdin := opts.Stdin
+	if stdin == nil {
+		stdin = os.Stdin
+	}
+	cmd.Dir, cmd.Stdin, cmd.Stdout, cmd.Stderr = m.cwdFor(opts.Cwd), stdin, rec.stream("stdout"), rec.stream("stderr")
 	start := time.Now()
 	runErr := cmd.Run()
 	res := vm.Result{Took: time.Since(start), Chunks: rec.chunks}
@@ -117,14 +121,41 @@ func runNativeTest(m *Module, tc vm.Case, exe string, opts TestRunOptions) (vm.R
 
 // dropDoneLine removes the runtime's completion line from the chunks and reports whether it was there.
 func dropDoneLine(res *vm.Result) bool {
-	done := false
-	for i, c := range res.Chunks {
-		if c.Stream == "stderr" && bytes.Contains(c.Data, []byte(testDoneLine)) {
-			res.Chunks[i].Data = bytes.Replace(c.Data, []byte(testDoneLine), nil, 1)
-			done = true
+	marker := []byte(testDoneLine)
+	var stderr []byte
+	for _, c := range res.Chunks {
+		if c.Stream == "stderr" {
+			stderr = append(stderr, c.Data...)
 		}
 	}
-	return done
+	at := bytes.Index(stderr, marker)
+	if at < 0 {
+		return false
+	}
+	end := at + len(marker)
+	kept := make([]vm.Chunk, 0, len(res.Chunks)+1)
+	pos := 0
+	for _, c := range res.Chunks {
+		if c.Stream != "stderr" {
+			kept = append(kept, c)
+			continue
+		}
+		cs, ce := pos, pos+len(c.Data)
+		pos = ce
+		if ce <= at || cs >= end {
+			kept = append(kept, c)
+			continue
+		}
+		lo, hi := max(at-cs, 0), min(end-cs, len(c.Data))
+		if lo > 0 {
+			kept = append(kept, vm.Chunk{Stream: "stderr", Data: c.Data[:lo]})
+		}
+		if hi < len(c.Data) {
+			kept = append(kept, vm.Chunk{Stream: "stderr", Data: c.Data[hi:]})
+		}
+	}
+	res.Chunks = kept
+	return true
 }
 
 // failureText rewrites the runtime's final `error: <msg>` line into the VM's `<test>: <msg>` form and returns the message.

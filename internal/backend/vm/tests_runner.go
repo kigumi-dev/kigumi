@@ -2,6 +2,7 @@ package vm
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"io"
 	"strings"
@@ -62,16 +63,20 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 	}
 	w := newEventWriter(out, opts.JSON)
 	if opts.List {
+		var writeErr error
 		for _, tc := range cases {
 			if opts.JSON {
 				w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testList", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line})
 				continue
 			}
-			fmt.Fprintf(out, "%s\t%s:%d\n", tc.ID, tc.Site.File, tc.Site.Line)
+			_, werr := fmt.Fprintf(out, "%s\t%s:%d\n", tc.ID, tc.Site.File, tc.Site.Line)
+			noteOutputError(&writeErr, werr)
 		}
-		return 0, nil
+		noteOutputError(&writeErr, w.err)
+		return 0, writeErr
 	}
 
+	var writeErr error
 	w.emit(suiteStartEvent{FormatVersion: TestEventFormatVersion, Type: "suiteStart", Total: len(cases)})
 	suiteStart := time.Now()
 	var deadline time.Time
@@ -85,19 +90,25 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 			skipped++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: "suite timeout exceeded"})
 			if !opts.JSON {
-				fmt.Fprintf(out, "SKIP %s (suite timeout exceeded)\n", tc.ID.Name)
+				_, werr := fmt.Fprintf(out, "SKIP %s (suite timeout exceeded)\n", tc.ID.Name)
+				noteOutputError(&writeErr, werr)
 			}
 			continue
 		}
 		res, err := run(tc)
 		if err != nil {
+			noteOutputError(&writeErr, w.err)
+			if writeErr != nil {
+				return failed, errors.Join(err, writeErr)
+			}
 			return failed, err
 		}
 		if res.Outcome == OutcomeNativeOnly {
 			nativeOnly++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: NativeOnlyMessage})
 			if !opts.JSON {
-				fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, NativeOnlyMessage)
+				_, werr := fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, NativeOnlyMessage)
+				noteOutputError(&writeErr, werr)
 			}
 			continue
 		}
@@ -105,13 +116,14 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 			skipped++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: res.Message})
 			if !opts.JSON {
-				fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, res.Message)
+				_, werr := fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, res.Message)
+				noteOutputError(&writeErr, werr)
 			}
 			continue
 		}
 		// Replay what the test wrote in the order it wrote it, so a captured stdout+stderr keeps its interleaving.
 		for _, c := range res.Chunks {
-			replayChunk(w, opts, tc, c, out, errOut)
+			noteOutputError(&writeErr, replayChunk(w, opts, tc, c, out, errOut))
 		}
 		site := res.Site
 		if res.Outcome == "fail" || res.Outcome == "timeout" || res.Outcome == "build" {
@@ -125,24 +137,34 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 		}
 		w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: eventType(res.Outcome), ID: tc.ID.String(), File: site.File, Line: site.Line, DurationMS: res.Took.Milliseconds(), Message: res.Message})
 		if !opts.JSON {
-			writePlainLine(out, res.Outcome, tc.ID.Name)
+			noteOutputError(&writeErr, writePlainLine(out, res.Outcome, tc.ID.Name))
 		}
 	}
 	if !opts.JSON {
-		writeSummary(out, passed, failed, skipped, nativeOnly, failures)
+		noteOutputError(&writeErr, writeSummary(out, passed, failed, skipped, nativeOnly, failures))
 	}
 	w.emit(suiteEndEvent{FormatVersion: TestEventFormatVersion, Type: "suiteEnd", Total: len(cases), Passed: passed, Failed: failed, Skipped: skipped, NativeOnly: nativeOnly, DurationMS: time.Since(suiteStart).Milliseconds()})
-	return failed + skipped, nil
+	noteOutputError(&writeErr, w.err)
+	return failed + skipped, writeErr
 }
 
-func replayChunk(w *eventWriter, opts TestRunOptions, tc Case, c Chunk, out, errOut io.Writer) {
+func noteOutputError(dst *error, err error) {
+	if err != nil && *dst == nil {
+		*dst = fmt.Errorf("write test output: %w", err)
+	}
+}
+
+func replayChunk(w *eventWriter, opts TestRunOptions, tc Case, c Chunk, out, errOut io.Writer) error {
 	switch {
 	case len(c.Data) == 0:
 	case opts.JSON:
 		w.emit(testOutputEvent{FormatVersion: TestEventFormatVersion, Type: "testOutput", ID: tc.ID.String(), Stream: c.Stream, Message: string(c.Data)})
 	case c.Stream == "stderr":
-		errOut.Write(c.Data)
+		_, err := errOut.Write(c.Data)
+		return err
 	default:
-		out.Write(c.Data)
+		_, err := out.Write(c.Data)
+		return err
 	}
+	return nil
 }

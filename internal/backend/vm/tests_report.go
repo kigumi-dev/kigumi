@@ -87,15 +87,20 @@ func eventType(outcome string) string {
 	}
 }
 
-func writePlainLine(out io.Writer, outcome, name string) {
+func writePlainLine(out io.Writer, outcome, name string) error {
 	switch outcome {
 	case "pass":
-		fmt.Fprintf(out, "ok   %s\n", name)
+		_, err := fmt.Fprintf(out, "ok   %s\n", name)
+		return err
 	case "fail":
-		fmt.Fprintf(out, "FAIL %s\n", name)
+		_, err := fmt.Fprintf(out, "FAIL %s\n", name)
+		return err
 	case "timeout":
-		fmt.Fprintf(out, "TIME %s\n", name)
+		_, err := fmt.Fprintf(out, "TIME %s\n", name)
+		return err
 	case "build":
-		fmt.Fprintf(out, "BUILD %s\n", name)
+		_, err := fmt.Fprintf(out, "BUILD %s\n", name)
+		return err
 	}
+	return nil
 }

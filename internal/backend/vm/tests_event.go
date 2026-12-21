@@ -51,6 +51,7 @@ type suiteEndEvent struct {
 type eventWriter struct {
 	enc  *json.Encoder
 	json bool
+	err  error
 }
 
 func newEventWriter(w io.Writer, jsonMode bool) *eventWriter {
@@ -61,5 +62,7 @@ func (w *eventWriter) emit(e any) {
 	if !w.json {
 		return
 	}
-	w.enc.Encode(e)
+	if err := w.enc.Encode(e); err != nil && w.err == nil {
+		w.err = err
+	}
 }

@@ -26,7 +26,7 @@ func New() *cobra.Command {
 	cmd.Flags().String("filter", "", "keep only tests whose stable id (<package>::<name>) contains this substring")
 	cmd.Flags().Duration("timeout", 0, "report a single test that runs longer than this as TIME (0: no bound); the test is stopped at its next host effect")
 	cmd.Flags().Duration("suite-timeout", 0, "stop starting new tests once the whole run has taken this long (0: no bound)")
-	cmd.Flags().Bool("native", false, "build each test as a native program and run it, instead of running the VM; a test the native build cannot lower is reported as skipped")
+	cmd.Flags().Bool("native", false, "build each test as a native program and run it, instead of running the VM; a test whose native build fails is reported as BUILD and counted failed")
 	cmd.Flags().Bool("json", false, "stream versioned JSON test events on stdout instead of ok/FAIL/TIME lines")
 	return cmd
 }

@@ -54,6 +54,7 @@ func RunTest(io session.IO, opts TestOptions) error {
 	if err != nil {
 		return err
 	}
+	opts.Tests.Stdin = io.In
 	code, err := driver.RunTestsReportingWith(m, opts.Tests, io.Out, io.Err)
 	if err != nil {
 		return baseerrors.WrapErr(err, "run tests")

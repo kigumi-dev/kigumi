@@ -6,11 +6,14 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// IO is where a command writes: its result to Out, progress and side-effect notes to Err.
-type IO struct{ Out, Err io.Writer }
+// IO is where a command writes: its result to Out, progress and side-effect notes to Err, and its input from In.
+type IO struct {
+	In       io.Reader
+	Out, Err io.Writer
+}
 
 func NewIO(cmd *cobra.Command) IO {
-	return IO{Out: cmd.OutOrStdout(), Err: cmd.ErrOrStderr()}
+	return IO{In: cmd.InOrStdin(), Out: cmd.OutOrStdout(), Err: cmd.ErrOrStderr()}
 }
 
 // RunE joins a command's option parser and its cobra-free run function into a cobra RunE.
