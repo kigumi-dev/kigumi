@@ -130,6 +130,7 @@ func (m *Machine) registerProc() {
 		}
 		cmd := exec.Command(program, argv...)
 		cmd.Dir = m.machineCwd()
+		cmd.Env = os.Environ()
 		cmd.Stdin = m.childStdin()
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr

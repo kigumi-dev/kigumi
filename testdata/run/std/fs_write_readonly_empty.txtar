@@ -1,0 +1,37 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+fn main() -> Void! {
+    let files = host.files()
+    let path = Path.fromString("empty-write.txt")?
+    files.writeText(path, "abcd")?
+    let mut readOnly = files.open(path)?
+    match readOnly.write(b"") {
+        Ok(n) -> print "ro-empty ok ${n}"
+        Err(e) -> print "ro-empty err ${e.message()}"
+    }
+    match readOnly.write(b"x") {
+        Ok(n) -> print "ro-data ok ${n}"
+        Err(e) -> print "ro-data err ${e.message()}"
+    }
+    readOnly.close()?
+    let mut append = files.append(path)?
+    match append.write(b"") {
+        Ok(n) -> print "append-empty ok ${n}"
+        Err(e) -> print "append-empty err ${e.message()}"
+    }
+    match append.write(b"e") {
+        Ok(n) -> print "append-data ok ${n}"
+        Err(e) -> print "append-data err ${e.message()}"
+    }
+    append.close()?
+    print "content=${files.read(path)?}"
+    Ok(())
+}
+-- stdout --
+ro-empty ok 0
+ro-data err Bad file descriptor
+append-empty ok 0
+append-data ok 1
+content=abcde

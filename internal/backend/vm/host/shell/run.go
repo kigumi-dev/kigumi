@@ -113,6 +113,7 @@ func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, stat
 		if !redirectOnly {
 			cmd = execCommand(st.Argv, pathSet)
 			cmd.Dir = cwd
+			cmd.Env = os.Environ()
 		}
 		var stderrBuf bytes.Buffer
 		pr, pw, perr := os.Pipe()
@@ -354,6 +355,7 @@ func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Wri
 		if !redirectOnly {
 			cmd = execCommand(st.Argv, pathSet)
 			cmd.Dir = cwd
+			cmd.Env = os.Environ()
 		}
 		var pr, pw *os.File
 		out := any(stdout)

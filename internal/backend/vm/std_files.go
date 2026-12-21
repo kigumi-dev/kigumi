@@ -189,6 +189,10 @@ func (m *Machine) registerFiles() {
 		return m.fileRecord(fn, writableFile(fh))
 	}
 	h["fs.File.write"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		data := m.deref(a[1]).str()
+		if len(data) == 0 {
+			return m.ok(mkInt(0, m.numKind(sem.TyUsize)))
+		}
 		fh := fileOf(a[0])
 		if fh == nil {
 			return m.cErrorMsg("file is closed")
@@ -196,7 +200,7 @@ func (m *Machine) registerFiles() {
 		if fh.w == nil {
 			return m.cError(syscall.EBADF)
 		}
-		n, err := fh.write(m.deref(a[1]).str())
+		n, err := fh.write(data)
 		if err != nil {
 			return m.cError(err)
 		}
