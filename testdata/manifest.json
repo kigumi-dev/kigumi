@@ -7651,6 +7651,17 @@
       ]
     },
     {
+      "id": "run/compress_inflater_offsets",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/compress_inflater_offsets.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/compress_roundtrip",
       "kind": "run",
       "group": "std",
@@ -12392,6 +12403,17 @@
       ]
     },
     {
+      "id": "run/for_map_mut_key_shared",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/for_map_mut_key_shared.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/for_owned_consume",
       "kind": "run",
       "group": "language",
@@ -12540,6 +12562,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/fs_read_max.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fs_write_readonly_empty",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_write_readonly_empty.txtar",
       "mode": [
         "vm",
         "native"
@@ -14033,6 +14066,17 @@
       ]
     },
     {
+      "id": "run/json_map_encode_collision",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/json_map_encode_collision.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/json_map_key_collision",
       "kind": "run",
       "group": "std",
@@ -14654,6 +14698,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/map_update_in_place.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/map_values_move_key",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/map_values_move_key.txtar",
       "mode": [
         "vm",
         "native"
@@ -17093,6 +17148,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/shell_error_messages.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/shell_filter_bytes",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/shell_filter_bytes.txtar",
       "mode": [
         "vm",
         "native"

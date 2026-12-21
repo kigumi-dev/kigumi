@@ -15995,7 +15995,7 @@
   },
   {
     "key": "json.Array.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16025,7 +16025,7 @@
   },
   {
     "key": "json.Bool.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16045,7 +16045,7 @@
   },
   {
     "key": "json.Box.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16135,7 +16135,7 @@
   },
   {
     "key": "json.Bytes.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16165,7 +16165,7 @@
   },
   {
     "key": "json.Char.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16335,7 +16335,7 @@
   },
   {
     "key": "json.FixedArray.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16355,7 +16355,7 @@
   },
   {
     "key": "json.Map.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16375,7 +16375,7 @@
   },
   {
     "key": "json.Option.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16395,7 +16395,7 @@
   },
   {
     "key": "json.Ordering.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16455,7 +16455,7 @@
   },
   {
     "key": "json.String.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16515,7 +16515,7 @@
   },
   {
     "key": "json.Tuple2.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16535,7 +16535,7 @@
   },
   {
     "key": "json.Tuple3.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16555,7 +16555,7 @@
   },
   {
     "key": "json.Tuple4.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16575,7 +16575,7 @@
   },
   {
     "key": "json.Tuple5.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16595,7 +16595,7 @@
   },
   {
     "key": "json.Tuple6.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16615,7 +16615,7 @@
   },
   {
     "key": "json.Tuple7.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16635,7 +16635,7 @@
   },
   {
     "key": "json.Tuple8.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16655,7 +16655,7 @@
   },
   {
     "key": "json.Void.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16735,7 +16735,7 @@
   },
   {
     "key": "json.f32.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16765,7 +16765,7 @@
   },
   {
     "key": "json.f64.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16815,7 +16815,7 @@
   },
   {
     "key": "json.i128.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16845,7 +16845,7 @@
   },
   {
     "key": "json.i16.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16875,7 +16875,7 @@
   },
   {
     "key": "json.i32.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16905,7 +16905,7 @@
   },
   {
     "key": "json.i64.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16935,7 +16935,7 @@
   },
   {
     "key": "json.i8.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16975,7 +16975,7 @@
   },
   {
     "key": "json.isize.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -16985,7 +16985,7 @@
   },
   {
     "key": "json.keyText",
-    "signature": "fn(Value) -\u003e String",
+    "signature": "fn(Value) -\u003e String!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17105,7 +17105,7 @@
   },
   {
     "key": "json.u128.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17135,7 +17135,7 @@
   },
   {
     "key": "json.u16.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17165,7 +17165,7 @@
   },
   {
     "key": "json.u32.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17195,7 +17195,7 @@
   },
   {
     "key": "json.u64.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17225,7 +17225,7 @@
   },
   {
     "key": "json.u8.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -17255,7 +17255,7 @@
   },
   {
     "key": "json.usize.toJson",
-    "signature": "fn() -\u003e Value",
+    "signature": "fn() -\u003e Value!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32305,8 +32305,108 @@
     "status": "ok"
   },
   {
+    "key": "shell.RegexAst.push",
+    "signature": "fn(u8, Int, Int, Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.alternation",
+    "signature": "fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.at",
+    "signature": "fn(usize) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.atom",
+    "signature": "fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.bracket",
+    "signature": "fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.number",
+    "signature": "fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.piece",
+    "signature": "fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.RegexParser.sequence",
+    "signature": "fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.applyClassName",
+    "signature": "fn(\u0026mut [Bool; 256], String) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.applyRedirs",
     "signature": "fn(\u0026Array[ProcessRedir], i32) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.atomFrag",
+    "signature": "fn(\u0026mut Array[NState], u8, u8, usize) -\u003e RegexFrag",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32385,8 +32485,48 @@
     "status": "ok"
   },
   {
+    "key": "shell.closure",
+    "signature": "fn(\u0026RegexProgram, \u0026Array[usize], usize, usize, \u0026mut Array[usize], usize, \u0026mut Array[usize]) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.compareBytes",
     "signature": "fn(\u0026Bytes, \u0026Bytes) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.compileNode",
+    "signature": "fn(\u0026RegexAst, \u0026mut Array[NState], Int) -\u003e RegexFrag",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.compileOptional",
+    "signature": "fn(\u0026RegexAst, \u0026mut Array[NState], Int) -\u003e RegexFrag",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.compileStar",
+    "signature": "fn(\u0026RegexAst, \u0026mut Array[NState], Int) -\u003e RegexFrag",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32585,6 +32725,16 @@
     "status": "ok"
   },
   {
+    "key": "shell.grepBytes",
+    "signature": "fn(\u0026String, \u0026Bytes) -\u003e Bytes",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.grepProblem",
     "signature": "pure fn(\u0026String) -\u003e String",
     "has_body": true,
@@ -32655,6 +32805,16 @@
     "status": "ok"
   },
   {
+    "key": "shell.isRegexDigit",
+    "signature": "fn(Int) -\u003e Bool",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.isRepeat",
     "signature": "fn(Int) -\u003e Bool",
     "has_body": true,
@@ -32667,6 +32827,16 @@
   {
     "key": "shell.lineEnds",
     "signature": "fn(\u0026Bytes) -\u003e Array[Bytes]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.lineHasNul",
+    "signature": "fn(\u0026Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32707,6 +32877,16 @@
   {
     "key": "shell.parseFd",
     "signature": "fn(String) -\u003e Int?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.parsePattern",
+    "signature": "fn(\u0026String) -\u003e RegexProgram",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32795,6 +32975,16 @@
     "status": "ok"
   },
   {
+    "key": "shell.pushState",
+    "signature": "fn(\u0026mut Array[NState], u8, u8, usize, usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "shell.readAll",
     "signature": "fn(i32) -\u003e Bytes",
     "has_body": true,
@@ -32807,6 +32997,16 @@
   {
     "key": "shell.readSome",
     "signature": "fn(i32) -\u003e Bytes?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.regexSearch",
+    "signature": "fn(\u0026RegexProgram, usize, \u0026Bytes) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -32877,6 +33077,36 @@
   {
     "key": "shell.runPlan",
     "signature": "fn(\u0026Plan) -\u003e Run!",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.setClassBit",
+    "signature": "fn(\u0026mut [Bool; 256], Int) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.setClassRange",
+    "signature": "fn(\u0026mut [Bool; 256], Int, Int) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "shell.setState",
+    "signature": "fn(\u0026mut Array[NState], usize, u8, u8, usize, usize) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
