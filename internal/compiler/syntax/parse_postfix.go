@@ -53,6 +53,8 @@ func (p *parser) postfixChain(e NodeID) NodeID {
 			e = p.node2(CallExpr, p.tree.nodes[e].Tok, e, p.tree.addList(List, open, args))
 		case p.at(token.LBracket) && !p.tok().HasSpaceBefore():
 			var items []NodeID
+			saved := p.bracketArgs
+			p.bracketArgs = true
 			tok := p.layoutList(token.LBracket, token.RBracket, func() {
 				if p.startsTypeOnly() {
 					items = append(items, p.typ())
@@ -60,6 +62,7 @@ func (p *parser) postfixChain(e NodeID) NodeID {
 					items = append(items, p.expr())
 				}
 			})
+			p.bracketArgs = saved
 			p.markDerefPlace(e)
 			e = p.node2(BracketExpr, tok, e, p.tree.addList(List, tok, items))
 		case p.at(token.Dot):
@@ -72,6 +75,8 @@ func (p *parser) postfixChain(e NodeID) NodeID {
 			e = p.node1(OptMemberExpr, p.memberName(), e)
 		case p.at(token.Question) && !p.tok().HasSpaceBefore():
 			e = p.node1(TryExpr, p.advance(), e)
+		case p.at(token.Bang) && !p.tok().HasSpaceBefore() && p.bracketArgs:
+			e = p.node1(TypeResult, p.advance(), e)
 		case p.at(token.Newline) && p.peekPastNewlines() == token.Dot:
 			p.skipNewlines()
 		case p.at(token.LBrace) && p.isRecordHead(e) && (!p.noRecordLit || p.looksLikeRecordBody()):
@@ -89,6 +94,9 @@ func (p *parser) startsTypeOnly() bool {
 	if p.at(token.Star) {
 		next := p.peek(1)
 		return next == token.KwConst || next == token.KwMut
+	}
+	if p.at(token.KwUnsafe) {
+		return p.fnTypeAhead()
 	}
 	return p.at(token.KwExtern) || p.at(token.KwFn) || p.at(token.KwPure) || p.at(token.KwNoalloc)
 }

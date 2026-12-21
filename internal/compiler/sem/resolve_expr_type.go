@@ -86,7 +86,11 @@ func (r *Result) exprAsType(f FileID, scope ScopeID, n syntax.NodeID) TypeID {
 		return r.Types.Option(r.exprAsType(f, scope, node.AsTry().Operand().ID()))
 	case syntax.Paren:
 		return r.exprAsType(f, scope, node.AsParen().Inner().ID())
-	case syntax.TypeFn, syntax.TypePtr:
+	case syntax.TypeResult:
+		return r.Types.Result(r.exprAsType(f, scope, node.AsTypeResult().Inner().ID()), r.Types.errorType())
+	case syntax.TypeOptional:
+		return r.Types.Option(r.exprAsType(f, scope, node.AsTypeOptional().Inner().ID()))
+	case syntax.TypeFn, syntax.TypePtr, syntax.TypeRef, syntax.TypePath, syntax.TypeTuple, syntax.TypeArray:
 		return r.resolveType(f, scope, n, posTypeArg)
 	case syntax.TupleLit:
 		return r.exprAsTupleType(f, scope, n)

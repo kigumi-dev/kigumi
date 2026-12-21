@@ -85,8 +85,9 @@ func (p *printer) exprNode(id syntax.NodeID) {
 		p.write("[")
 		p.exprList(b.Args().ID())
 		p.write("]")
-	case syntax.TypeFn, syntax.TypePtr:
-		p.typ(id)
+	case syntax.TypePath, syntax.TypeLifetime, syntax.TypeOptional, syntax.TypeResult,
+		syntax.TypeFn, syntax.TypePtr, syntax.TypeRef, syntax.TypeTuple, syntax.TypeArray:
+		p.typNode(id)
 	case syntax.MemberExpr:
 		m := v.AsMember()
 		p.expr(m.Base().ID())

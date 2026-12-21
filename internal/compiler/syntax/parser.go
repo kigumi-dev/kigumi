@@ -36,6 +36,9 @@ type parser struct {
 	// noRecordLit disables `Name { ... }` record literals in condition,
 	// iterable and scrutinee positions.
 	noRecordLit bool
+	// bracketArgs enables type-only syntax inside a bracket list, where an
+	// index expression and explicit type arguments share the syntax.
+	bracketArgs bool
 	lastErr     uint32
 	splitAssign bool
 	depth       uint32

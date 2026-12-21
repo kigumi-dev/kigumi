@@ -188,7 +188,8 @@ func (c *checker) synthNode(n syntax.NodeID, want TypeID) TypeID {
 		c.errAt(n, cSpreadNonVariadic, "this call")
 		c.synth(node.AsSpread().Value().ID())
 		return TyPoison
-	case syntax.TypeFn, syntax.TypePtr:
+	case syntax.TypePath, syntax.TypeLifetime, syntax.TypeOptional, syntax.TypeResult,
+		syntax.TypeFn, syntax.TypePtr, syntax.TypeRef, syntax.TypeTuple, syntax.TypeArray:
 		c.errAt(n, cTypeExprAsValue)
 		return TyPoison
 	}

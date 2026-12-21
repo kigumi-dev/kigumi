@@ -117,6 +117,7 @@ func isNodeRole(r role) bool { return r == roleChild || r == roleList }
 // syntheticSources cover kinds the repository sources never build.
 var syntheticSources = []string{
 	"let x = $\"ls ${dir} > out.txt\"\n",
+	"fn f() {\n    let a = same[Int!]()\n    let b = same[Array[Int!]]()\n    let c = same[[Int!; 2]]()\n    let d = same[(Int!, Int)]()\n    let e = same[unsafe fn() -> Int]()\n    let g = xs[i?]\n}\n",
 }
 
 func corpusSources() map[string][]byte {

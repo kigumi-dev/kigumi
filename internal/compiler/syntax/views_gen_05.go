@@ -39,13 +39,13 @@ type TypeOptionalView struct{ View }
 
 func (v View) AsTypeOptional() TypeOptionalView { return TypeOptionalView{v} }
 func (v TypeOptionalView) Op() TokenRef         { return v.Tok() }
-func (v TypeOptionalView) Inner() TypeExprView  { return v.at(v.lhs()).AsTypeExpr() }
+func (v TypeOptionalView) Inner() View          { return v.at(v.lhs()) }
 
 type TypeResultView struct{ View }
 
-func (v View) AsTypeResult() TypeResultView  { return TypeResultView{v} }
-func (v TypeResultView) Op() TokenRef        { return v.Tok() }
-func (v TypeResultView) Inner() TypeExprView { return v.at(v.lhs()).AsTypeExpr() }
+func (v View) AsTypeResult() TypeResultView { return TypeResultView{v} }
+func (v TypeResultView) Op() TokenRef       { return v.Tok() }
+func (v TypeResultView) Inner() View        { return v.at(v.lhs()) }
 
 type TypeFnView struct{ View }
 

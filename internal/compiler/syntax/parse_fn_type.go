@@ -39,6 +39,42 @@ func isFnTypeStart(k token.Kind) bool {
 	return false
 }
 
+// fnTypeAhead reports whether the current tokens open a function type:
+// optional modifiers and an ABI followed by `fn`. `unsafe` and `pure` also
+// start block expressions, so bracket items need this lookahead to keep them.
+func (p *parser) fnTypeAhead() bool {
+	i := 0
+	for {
+		switch p.peek(i) {
+		case token.KwPure:
+			i++
+			if p.peek(i) == token.Question {
+				i++
+			}
+		case token.KwNoalloc, token.KwUnsafe, token.KwAsync:
+			i++
+		case token.KwExtern:
+			i++
+			if p.peek(i) != token.LParen {
+				return false
+			}
+			i++
+			if p.peek(i) != token.Ident {
+				return false
+			}
+			i++
+			if p.peek(i) != token.RParen {
+				return false
+			}
+			i++
+		case token.KwFn:
+			return true
+		default:
+			return false
+		}
+	}
+}
+
 // fnType parses `pure noalloc unsafe fn(A, B) -> R`, `pure? fn(A) -> R`
 // (effect polymorphism) and `extern(C) fn(A, ...) -> R`. Parameters are all
 // `name: A` or all `A`.

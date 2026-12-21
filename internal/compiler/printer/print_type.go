@@ -76,15 +76,26 @@ func (p *printer) typ(id syntax.NodeID) {
 }
 
 func (p *printer) typeArg(a syntax.View) {
+	p.typePart(a)
+}
+
+// typePart prints a child of a type position, keeping const literals and
+// expression-shaped type arguments instead of recursing only into types.
+func (p *printer) typePart(a syntax.View) {
 	switch a.Kind() {
 	case syntax.GenericParam:
 		p.genericParam(a.AsGenericParam())
-	case syntax.IntLit, syntax.BoolLit:
-		p.expr(a.ID())
 	case syntax.TypeLifetime:
 		p.write(a.Tok().Text())
-	default:
+	case syntax.Paren:
+		p.write("(")
+		p.typePart(a.AsParen().Inner())
+		p.write(")")
+	case syntax.TypePath, syntax.TypeOptional, syntax.TypeResult, syntax.TypeFn,
+		syntax.TypePtr, syntax.TypeRef, syntax.TypeTuple, syntax.TypeArray:
 		p.typ(a.ID())
+	default:
+		p.expr(a.ID())
 	}
 }
 
@@ -113,11 +124,13 @@ func (p *printer) typNode(id syntax.NodeID) {
 			p.typeArg(a.Len())
 		}
 		p.write("]")
+	case syntax.TypeLifetime:
+		p.write(v.Tok().Text())
 	case syntax.TypeOptional:
-		p.typ(v.AsTypeOptional().Inner().ID())
+		p.typePart(v.AsTypeOptional().Inner())
 		p.write("?")
 	case syntax.TypeResult:
-		p.typ(v.AsTypeResult().Inner().ID())
+		p.typePart(v.AsTypeResult().Inner())
 		p.write("!")
 	case syntax.TypePtr:
 		ptr := v.AsTypePtr()
@@ -142,7 +155,7 @@ func (p *printer) typNode(id syntax.NodeID) {
 		p.typ(ref.Pointee().ID())
 	case syntax.Paren:
 		p.write("(")
-		p.typ(v.AsParen().Inner().ID())
+		p.typePart(v.AsParen().Inner())
 		p.write(")")
 	case syntax.TypeTuple:
 		items := v.AsTypeTuple()
@@ -151,7 +164,7 @@ func (p *printer) typNode(id syntax.NodeID) {
 			if i > 0 {
 				p.write(", ")
 			}
-			p.typ(a.ID())
+			p.typePart(a)
 		}
 		if items.Len() == 1 {
 			p.write(",")

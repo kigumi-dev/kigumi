@@ -114,6 +114,11 @@ func (p *parser) binary(minPrec int) NodeID {
 }
 
 func (p *parser) unary() NodeID {
+	if p.bracketArgs && p.at(token.Star) {
+		if k := p.peek(1); k == token.KwConst || k == token.KwMut {
+			return p.typ()
+		}
+	}
 	if !p.enterDepth() {
 		return 0
 	}
@@ -156,6 +161,9 @@ func (p *parser) unary() NodeID {
 }
 
 func (p *parser) primary() NodeID {
+	if p.bracketArgs && p.fnTypeAhead() {
+		return p.typ()
+	}
 	switch p.tok().Kind {
 	case token.Ident:
 		return p.identPrimary()
