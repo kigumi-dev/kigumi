@@ -3,6 +3,7 @@ package doc_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -220,5 +221,77 @@ func TestPublishCreatesParentsWithPublicMode(t *testing.T) {
 	}
 	if got := info.Mode().Perm(); got != 0o755 {
 		t.Errorf("fresh output directory mode = %o, want 755", got)
+	}
+}
+
+func TestPublishRejectsUnreadableOutputSubtree(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("permission checks are bypassed as root")
+	}
+	parent := t.TempDir()
+	dir := filepath.Join(parent, "site")
+	private := filepath.Join(dir, "private")
+	if err := os.MkdirAll(private, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	keep := filepath.Join(private, "keep.txt")
+	if err := os.WriteFile(keep, []byte("user notes"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(private, 0o000); err != nil {
+		t.Fatal(err)
+	}
+	err := doc.Publish(dir, map[string][]byte{"index.html": []byte("one")}, noValidate)
+	if restoreErr := os.Chmod(private, 0o755); restoreErr != nil {
+		t.Fatal(restoreErr)
+	}
+	if err == nil {
+		t.Fatal("an unreadable subtree must fail publication instead of being replaced")
+	}
+	if b, readErr := os.ReadFile(keep); readErr != nil || string(b) != "user notes" {
+		t.Fatalf("user file moved or changed: %q, %v", b, readErr)
+	}
+}
+
+func TestPublishStalePageFailureKeepsManifestForRetry(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("permission checks are bypassed as root")
+	}
+	dir := t.TempDir()
+	if err := doc.Publish(dir, map[string][]byte{
+		"index.html":      []byte("v1"),
+		"old/nested.html": []byte("stale"),
+	}, noValidate); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "notes.txt"), []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	oldDir := filepath.Join(dir, "old")
+	if err := os.Chmod(oldDir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	err := doc.Publish(dir, map[string][]byte{"index.html": []byte("v2")}, noValidate)
+	if restoreErr := os.Chmod(oldDir, 0o755); restoreErr != nil {
+		t.Fatal(restoreErr)
+	}
+	if err == nil {
+		t.Fatal("a stale page that cannot be removed must fail publication")
+	}
+	if _, statErr := os.Stat(filepath.Join(oldDir, "nested.html")); statErr != nil {
+		t.Fatalf("stale page disappeared after failure: %v", statErr)
+	}
+	manifest, readErr := os.ReadFile(filepath.Join(dir, ".kigumi-doc-manifest.json"))
+	if readErr != nil || !strings.Contains(string(manifest), `"old/nested.html"`) {
+		t.Fatalf("failed publication dropped the stale page from the manifest: %q, %v", manifest, readErr)
+	}
+	if err := doc.Publish(dir, map[string][]byte{"index.html": []byte("v3")}, noValidate); err != nil {
+		t.Fatalf("retry after fixing permissions: %v", err)
+	}
+	if _, statErr := os.Stat(filepath.Join(oldDir, "nested.html")); !os.IsNotExist(statErr) {
+		t.Fatalf("stale page remained after retry: %v", statErr)
+	}
+	if b, readErr := os.ReadFile(filepath.Join(dir, "notes.txt")); readErr != nil || string(b) != "keep" {
+		t.Fatalf("user file lost on retry: %q, %v", b, readErr)
 	}
 }
