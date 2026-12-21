@@ -1,0 +1,24 @@
+-- src --
+import json from std/json
+import map from std/map
+
+fn main() -> Void! {
+    let mut keys = map.empty[Option[String], Int]()
+    keys.set(None, 1)
+    keys.set(Some("null"), 2)
+    keys.set(Some("other"), 3)
+    match json.encodeRef(&keys) {
+        Ok(text) -> print "unexpected ${text}"
+        Err(e) -> print "encode: ${e.message()}"
+    }
+    print "keys=${keys.len()}"
+    let mut normal = map.empty[String, Int]()
+    normal.set("a", 1)
+    normal.set("b", 2)
+    print json.encode(normal)?
+    Ok(())
+}
+-- stdout --
+encode: JSON member name "null" names two different map keys
+keys=3
+{"a":1,"b":2}

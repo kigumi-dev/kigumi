@@ -27,8 +27,8 @@ type Wrapper = {
     pub secret Int
 }
 
-fn Wrapper.toJson(self) -> json.Value {
-    json.Value.Text("hidden")
+fn Wrapper.toJson(self) -> json.Value! {
+    Ok(json.Value.Text("hidden"))
 }
 
 fn Wrapper.fromJson(value: json.Value) -> Wrapper! {

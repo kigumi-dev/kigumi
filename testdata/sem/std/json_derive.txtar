@@ -29,7 +29,7 @@ pub fn i64.trim(self) -> Int { //~ ERROR member functions of `i64` must be decla
     self
 }
 -- expect --
-error[E300]: `Handler` does not satisfy `Encode`: missing `fn toJson(self) -> Value`
+error[E300]: `Handler` does not satisfy `Encode`: missing `fn toJson(self) -> Value!`
   --> app/t/t.kg:23:15
    |
 23 |     let bad = json.encode(h)? //~ ERROR `Handler` does not satisfy `Encode`

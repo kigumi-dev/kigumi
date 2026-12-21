@@ -32,9 +32,10 @@ pub type Value =
     | Object(map.Map[String, Value])
 
 /// Types that encode to JSON. Records and ADTs get a structural implementation from the compiler unless they define one.
+/// Encoding can fail when a value cannot be represented without loss, such as a Map whose keys share a member name.
 @derivable
 pub interface Encode {
-    fn toJson(self) -> Value
+    fn toJson(self) -> Value!
 }
 
 /// Types that decode from JSON; the requirement has no receiver, so it is dispatched on the type argument.
@@ -51,12 +52,12 @@ pub interface DecodeKey {
 /// Serializes value to JSON text, following the field metadata of record types; fails on a non-finite float
 /// or on nesting deeper than the shared depth bound.
 pub fn encode[T: Encode](value: T) -> String! {
-    render(value.toJson())
+    render(value.toJson()?)
 }
 
 /// Same as `encode` but borrows value, so a record or an Array can be encoded again afterwards.
 pub fn encodeRef[T: Encode](value: &T) -> String! {
-    render(value.toJson())
+    render(value.toJson()?)
 }
 
 /// Parses JSON text into a T; fails on malformed input, nesting deeper than the shared depth bound, or a

@@ -6,8 +6,8 @@ import {Map, empty} from std/map
 import math from std/math
 import text from std/text
 
-pub fn i64.toJson(self) -> Value {
-    Value.Integer(self)
+pub fn i64.toJson(self) -> Value! {
+    Ok(Value.Integer(self))
 }
 
 pub fn i64.fromJson(value: Value) -> Int! {
@@ -24,8 +24,8 @@ pub fn i64.fromKeyText(s: String) -> Int! {
     text.parseInt(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
-pub fn i32.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn i32.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn i32.fromJson(value: Value) -> i32! {
@@ -38,8 +38,8 @@ pub fn i32.fromKeyText(s: String) -> i32! {
     n.toI32() || fail error.text("${n} does not fit i32")
 }
 
-pub fn i8.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn i8.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn i8.fromJson(value: Value) -> i8! {
@@ -52,8 +52,8 @@ pub fn i8.fromKeyText(s: String) -> i8! {
     n.toI8() || fail error.text("${n} does not fit i8")
 }
 
-pub fn i16.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn i16.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn i16.fromJson(value: Value) -> i16! {
@@ -66,8 +66,8 @@ pub fn i16.fromKeyText(s: String) -> i16! {
     n.toI16() || fail error.text("${n} does not fit i16")
 }
 
-pub fn u8.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn u8.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn u8.fromJson(value: Value) -> u8! {
@@ -80,8 +80,8 @@ pub fn u8.fromKeyText(s: String) -> u8! {
     n.toU8() || fail error.text("${n} does not fit u8")
 }
 
-pub fn u16.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn u16.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn u16.fromJson(value: Value) -> u16! {
@@ -94,8 +94,8 @@ pub fn u16.fromKeyText(s: String) -> u16! {
     n.toU16() || fail error.text("${n} does not fit u16")
 }
 
-pub fn u32.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn u32.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn u32.fromJson(value: Value) -> u32! {
@@ -109,8 +109,8 @@ pub fn u32.fromKeyText(s: String) -> u32! {
 }
 
 /// Integer when the value fits isize.
-pub fn isize.toJson(self) -> Value {
-    Value.Integer(self.toInt())
+pub fn isize.toJson(self) -> Value! {
+    Ok(Value.Integer(self.toInt()))
 }
 
 pub fn isize.fromJson(value: Value) -> isize! {
@@ -132,11 +132,11 @@ pub fn isize.fromKeyText(s: String) -> isize! {
 }
 
 /// Integer when the value fits i64, else Unsigned.
-pub fn u64.toJson(self) -> Value {
+pub fn u64.toJson(self) -> Value! {
     if self.toInt() is Some(n) {
-        return Value.Integer(n)
+        return Ok(Value.Integer(n))
     }
-    Value.Unsigned(self)
+    Ok(Value.Unsigned(self))
 }
 
 pub fn u64.fromJson(value: Value) -> u64! {
@@ -156,11 +156,11 @@ pub fn u64.fromKeyText(s: String) -> u64! {
 }
 
 /// Integer when the value fits i64, else Unsigned.
-pub fn usize.toJson(self) -> Value {
+pub fn usize.toJson(self) -> Value! {
     if self.toInt() is Some(n) {
-        return Value.Integer(n)
+        return Ok(Value.Integer(n))
     }
-    Value.Unsigned(self.toU64())
+    Ok(Value.Unsigned(self.toU64()))
 }
 
 pub fn usize.fromJson(value: Value) -> usize! {
@@ -189,18 +189,18 @@ fn wideText(negative: Bool, magnitude: u128) -> String {
 }
 
 /// Integer when the value fits i64, Unsigned when it fits u64, else Wide.
-pub fn i128.toJson(self) -> Value {
+pub fn i128.toJson(self) -> Value! {
     if self.toInt() is Some(n) {
-        return Value.Integer(n)
+        return Ok(Value.Integer(n))
     }
     if self.toU64() is Some(u) {
-        return Value.Unsigned(u)
+        return Ok(Value.Unsigned(u))
     }
     if self > 0 {
-        return Value.Wide(false, self.toU128() || 0)
+        return Ok(Value.Wide(false, self.toU128() || 0))
     }
     let below = (0 - (self + 1)).toU128() || 0
-    Value.Wide(true, below + 1)
+    Ok(Value.Wide(true, below + 1))
 }
 
 pub fn i128.fromJson(value: Value) -> i128! {
@@ -232,14 +232,14 @@ pub fn i128.fromKeyText(s: String) -> i128! {
 }
 
 /// Integer when the value fits i64, Unsigned when it fits u64, else Wide.
-pub fn u128.toJson(self) -> Value {
+pub fn u128.toJson(self) -> Value! {
     if self.toInt() is Some(n) {
-        return Value.Integer(n)
+        return Ok(Value.Integer(n))
     }
     if self.toU64() is Some(u) {
-        return Value.Unsigned(u)
+        return Ok(Value.Unsigned(u))
     }
-    Value.Wide(false, self)
+    Ok(Value.Wide(false, self))
 }
 
 pub fn u128.fromJson(value: Value) -> u128! {
@@ -263,8 +263,8 @@ pub fn u128.fromKeyText(s: String) -> u128! {
     text.parseU128(s) || fail error.text("expected an integer key, found \"${s}\"")
 }
 
-pub fn f64.toJson(self) -> Value {
-    Value.Number(self)
+pub fn f64.toJson(self) -> Value! {
+    Ok(Value.Number(self))
 }
 
 pub fn f64.fromJson(value: Value) -> Float! {
@@ -302,8 +302,8 @@ pub fn f64.fromKeyText(s: String) -> Float! {
     text.parseFloat(s) || fail error.text("expected a number key, found \"${s}\"")
 }
 
-pub fn f32.toJson(self) -> Value {
-    Value.Number(self.toF64())
+pub fn f32.toJson(self) -> Value! {
+    Ok(Value.Number(self.toF64()))
 }
 
 pub fn f32.fromJson(value: Value) -> f32! {
@@ -322,8 +322,8 @@ pub fn f32.fromKeyText(s: String) -> f32! {
     Ok(f.toF32())
 }
 
-pub fn Bool.toJson(self) -> Value {
-    Value.Boolean(self)
+pub fn Bool.toJson(self) -> Value! {
+    Ok(Value.Boolean(self))
 }
 
 pub fn Bool.fromJson(value: Value) -> Bool! {
@@ -343,8 +343,8 @@ pub fn Bool.fromKeyText(s: String) -> Bool! {
     fail error.text("expected a boolean key, found \"${s}\"")
 }
 
-pub fn String.toJson(self) -> Value {
-    Value.Text(self)
+pub fn String.toJson(self) -> Value! {
+    Ok(Value.Text(self))
 }
 
 pub fn String.fromJson(value: Value) -> String! {
@@ -358,8 +358,8 @@ pub fn String.fromKeyText(s: String) -> String! {
     Ok(s)
 }
 
-pub fn Char.toJson(self) -> Value {
-    Value.Text(text.fromChar(self))
+pub fn Char.toJson(self) -> Value! {
+    Ok(Value.Text(text.fromChar(self)))
 }
 
 pub fn Char.fromJson(value: Value) -> Char! {
@@ -380,8 +380,8 @@ pub fn Char.fromKeyText(s: String) -> Char! {
 }
 
 /// Base64 keeps every byte injective in JSON, including the invalid UTF-8 that a raw string would lose.
-pub fn Bytes.toJson(self) -> Value {
-    Value.Text(base64.encode(self))
+pub fn Bytes.toJson(self) -> Value! {
+    Ok(Value.Text(base64.encode(self)))
 }
 
 pub fn Bytes.fromJson(value: Value) -> Bytes! {
@@ -399,8 +399,8 @@ pub fn Bytes.fromKeyText(s: String) -> Bytes! {
     }
 }
 
-pub fn Void.toJson(self) -> Value {
-    Value.Null
+pub fn Void.toJson(self) -> Value! {
+    Ok(Value.Null)
 }
 
 pub fn Void.fromJson(value: Value) -> Void! {
@@ -409,10 +409,10 @@ pub fn Void.fromJson(value: Value) -> Void! {
     }
 }
 
-pub fn Option[T: Encode].toJson(self) -> Value {
+pub fn Option[T: Encode].toJson(self) -> Value! {
     match self {
         Some(x) -> x.toJson()
-        None -> Value.Null
+        None -> Ok(Value.Null)
     }
 }
 
@@ -424,7 +424,7 @@ pub fn Option[T: Decode].fromJson(value: Value) -> Option[T]! {
 }
 
 /// A Box encodes as its content.
-pub fn Box[T: Encode].toJson(self) -> Value {
+pub fn Box[T: Encode].toJson(self) -> Value! {
     self.with((x: &T) => x.toJson())
 }
 
@@ -436,12 +436,16 @@ pub fn Box[T: Decode].fromJson(value: Value) -> Box[T]! {
     }
 }
 
-pub fn Array[T: Encode].toJson(self) -> Value {
+pub fn Array[T: Encode].toJson(self) -> Value! {
     let mut items = Array.empty[Value]()
     for i in 0..self.len() {
-        items.push(self.with(i, (x) => x.toJson()) || Value.Null)
+        let item = match self.with(i, (x) => x.toJson()) {
+            Some(v) -> v?
+            None -> Value.Null
+        }
+        items.push(item)
     }
-    Value.List(items)
+    Ok(Value.List(items))
 }
 
 pub fn Array[T: Decode].fromJson(value: Value) -> Array[T]! {
@@ -459,33 +463,41 @@ pub fn Array[T: Decode].fromJson(value: Value) -> Array[T]! {
 
 /// Keys that are not strings are written with their own JSON text; a non-finite float, which has no JSON
 /// number spelling, uses the text Float prints ("NaN", "+Inf", "-Inf") so distinct keys stay decodable.
-fn keyText(key: Value) -> String {
+fn keyText(key: Value) -> String! {
     match key {
-        Value.Text(s) -> s
+        Value.Text(s) -> Ok(s)
         Value.Number(f) -> {
             if math.isNaN(f) {
-                return "NaN"
+                return Ok("NaN")
             }
             if math.isInf(f) {
-                return if f > 0.0 {
+                return Ok(if f > 0.0 {
                     "+Inf"
                 } else {
                     "-Inf"
-                }
+                })
             }
-            render(key) || ""
+            render(key)
         }
-        other -> render(other) || ""
+        other -> render(other)
     }
 }
 
-pub fn Map[K: Copy + Encode, V: Encode].toJson(self) -> Value {
+/// Encodes the map as a JSON object; fails when distinct keys share a JSON member name.
+pub fn Map[K: Copy + Encode, V: Encode].toJson(self) -> Value! {
     let mut fields = empty[String, Value]()
     for key in self.keys() {
-        let text = keyText(key.toJson())
-        fields.set(text, self.with(&key, (v: &V) => v.toJson()) || Value.Null)
+        let text = keyText(key.toJson()?)?
+        if fields.contains(&text) {
+            fail error.text("JSON member name \"${text}\" names two different map keys")
+        }
+        let value = match self.with(&key, (v: &V) => v.toJson()) {
+            Some(v) -> v?
+            None -> Value.Null
+        }
+        fields.set(text, value)
     }
-    Value.Object(fields)
+    Ok(Value.Object(fields))
 }
 
 pub fn Map[K: DecodeKey + Eq + Hash, V: Decode].fromJson(value: Value) -> Map[K, V]! {
@@ -507,11 +519,11 @@ pub fn Map[K: DecodeKey + Eq + Hash, V: Decode].fromJson(value: Value) -> Map[K,
     }
 }
 
-pub fn Ordering.toJson(self) -> Value {
+pub fn Ordering.toJson(self) -> Value! {
     match self {
-        Ordering.Less -> tag("Less")
-        Ordering.Equal -> tag("Equal")
-        Ordering.Greater -> tag("Greater")
+        Ordering.Less -> Ok(tag("Less"))
+        Ordering.Equal -> Ok(tag("Equal"))
+        Ordering.Greater -> Ok(tag("Greater"))
     }
 }
 
@@ -543,8 +555,10 @@ fn tupleItems(value: Value, n: usize) -> Array[Value]! {
     }
 }
 
-pub fn Tuple2[A: Encode, B: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson()))
+pub fn Tuple2[A: Encode, B: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    Ok(Value.List(Array.of(a, b)))
 }
 
 pub fn Tuple2[A: Decode, B: Decode].fromJson(value: Value) -> Tuple2[A, B]! {
@@ -554,8 +568,11 @@ pub fn Tuple2[A: Decode, B: Decode].fromJson(value: Value) -> Tuple2[A, B]! {
     Ok((v0, v1))
 }
 
-pub fn Tuple3[A: Encode, B: Encode, C: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson()))
+pub fn Tuple3[A: Encode, B: Encode, C: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    Ok(Value.List(Array.of(a, b, c)))
 }
 
 pub fn Tuple3[A: Decode, B: Decode, C: Decode].fromJson(value: Value) -> Tuple3[A, B, C]! {
@@ -566,8 +583,12 @@ pub fn Tuple3[A: Decode, B: Decode, C: Decode].fromJson(value: Value) -> Tuple3[
     Ok((v0, v1, v2))
 }
 
-pub fn Tuple4[A: Encode, B: Encode, C: Encode, D: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson(), self._3.toJson()))
+pub fn Tuple4[A: Encode, B: Encode, C: Encode, D: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    let d = self._3.toJson()?
+    Ok(Value.List(Array.of(a, b, c, d)))
 }
 
 pub fn Tuple4[A: Decode, B: Decode, C: Decode, D: Decode].fromJson(value: Value) -> Tuple4[A, B, C, D]! {
@@ -579,8 +600,13 @@ pub fn Tuple4[A: Decode, B: Decode, C: Decode, D: Decode].fromJson(value: Value)
     Ok((v0, v1, v2, v3))
 }
 
-pub fn Tuple5[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson(), self._3.toJson(), self._4.toJson()))
+pub fn Tuple5[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    let d = self._3.toJson()?
+    let e = self._4.toJson()?
+    Ok(Value.List(Array.of(a, b, c, d, e)))
 }
 
 pub fn Tuple5[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode].fromJson(value: Value) -> Tuple5[A, B, C, D, E]! {
@@ -593,8 +619,14 @@ pub fn Tuple5[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode].fromJson(va
     Ok((v0, v1, v2, v3, v4))
 }
 
-pub fn Tuple6[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson(), self._3.toJson(), self._4.toJson(), self._5.toJson()))
+pub fn Tuple6[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    let d = self._3.toJson()?
+    let e = self._4.toJson()?
+    let f = self._5.toJson()?
+    Ok(Value.List(Array.of(a, b, c, d, e, f)))
 }
 
 pub fn Tuple6[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode].fromJson(value: Value) -> Tuple6[A, B, C, D, E, F]! {
@@ -608,8 +640,15 @@ pub fn Tuple6[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode].
     Ok((v0, v1, v2, v3, v4, v5))
 }
 
-pub fn Tuple7[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson(), self._3.toJson(), self._4.toJson(), self._5.toJson(), self._6.toJson()))
+pub fn Tuple7[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    let d = self._3.toJson()?
+    let e = self._4.toJson()?
+    let f = self._5.toJson()?
+    let g = self._6.toJson()?
+    Ok(Value.List(Array.of(a, b, c, d, e, f, g)))
 }
 
 pub fn Tuple7[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, G: Decode].fromJson(value: Value) -> Tuple7[A, B, C, D, E, F, G]! {
@@ -624,8 +663,16 @@ pub fn Tuple7[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, 
     Ok((v0, v1, v2, v3, v4, v5, v6))
 }
 
-pub fn Tuple8[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode, H: Encode].toJson(self) -> Value {
-    Value.List(Array.of(self._0.toJson(), self._1.toJson(), self._2.toJson(), self._3.toJson(), self._4.toJson(), self._5.toJson(), self._6.toJson(), self._7.toJson()))
+pub fn Tuple8[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode, H: Encode].toJson(self) -> Value! {
+    let a = self._0.toJson()?
+    let b = self._1.toJson()?
+    let c = self._2.toJson()?
+    let d = self._3.toJson()?
+    let e = self._4.toJson()?
+    let f = self._5.toJson()?
+    let g = self._6.toJson()?
+    let h = self._7.toJson()?
+    Ok(Value.List(Array.of(a, b, c, d, e, f, g, h)))
 }
 
 pub fn Tuple8[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, G: Decode, H: Decode].fromJson(value: Value) -> Tuple8[A, B, C, D, E, F, G, H]! {
@@ -641,12 +688,16 @@ pub fn Tuple8[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, 
     Ok((v0, v1, v2, v3, v4, v5, v6, v7))
 }
 
-pub fn [T: Encode; const N: usize].toJson(self) -> Value {
+pub fn [T: Encode; const N: usize].toJson(self) -> Value! {
     let mut items = Array.empty[Value]()
     for i in 0..N {
-        items.push(self.at(i, (x) => x.toJson()) || Value.Null)
+        let item = match self.at(i, (x) => x.toJson()) {
+            Some(v) -> v?
+            None -> Value.Null
+        }
+        items.push(item)
     }
-    Value.List(items)
+    Ok(Value.List(items))
 }
 
 pub fn [T: Decode; const N: usize].fromJson(value: Value) -> [T; N]! {

@@ -36,7 +36,7 @@ fn useHandler(h: Handler) -> Void! {
     _ = badFn
 }
 -- expect --
-error[E300]: `Aliased` does not satisfy `Encode`: missing `fn toJson(self) -> Value`
+error[E300]: `Aliased` does not satisfy `Encode`: missing `fn toJson(self) -> Value!`
   --> app/t/t.kg:27:15
    |
 27 |     let bad = json.encode(a)? //~ ERROR `Aliased` does not satisfy `Encode`
@@ -48,7 +48,7 @@ error[E300]: `Aliased` does not satisfy `Decode`: missing `fn fromJson(Value) ->
 29 |     let badBack = json.decode[Aliased]("{}")? //~ ERROR `Aliased` does not satisfy `Decode`
    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-error[E300]: `Handler` does not satisfy `Encode`: missing `fn toJson(self) -> Value`
+error[E300]: `Handler` does not satisfy `Encode`: missing `fn toJson(self) -> Value!`
   --> app/t/t.kg:34:17
    |
 34 |     let badFn = json.encode(h)? //~ ERROR `Handler` does not satisfy `Encode`

@@ -47,9 +47,9 @@ func TestGenerateDeriveJSONThroughBox(t *testing.T) {
 		iface string
 		want  []string
 	}{
-		{holder, "Encode", []string{"f.put(\"n\", self.n.toJson())", "f.put(\"label\", self.label.toJson())"}},
+		{holder, "Encode", []string{"f.put(\"n\", self.n.toJson()?)", "f.put(\"label\", self.label.toJson()?)"}},
 		{holder, "Decode", []string{"n: o.field(\"n\")?", "label: o.field(\"label\")?"}},
-		{tree, "Encode", []string{"Tree.Node(p0) -> json.tagged(\"Node\", Array.of(p0.toJson()))"}},
+		{tree, "Encode", []string{"Tree.Node(p0) -> Ok(json.tagged(\"Node\", Array.of(p0.toJson()?)))"}},
 		{tree, "Decode", []string{"return Ok(Tree.Node(t.next()?))"}},
 	}
 	for _, c := range cases {

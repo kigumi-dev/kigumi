@@ -76,15 +76,15 @@ func jsonOmitNone(f *Member) bool {
 
 func jsonEncodeRecord(decl *Declaration, binder string) string {
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value {\n    let mut f = json.Fields.new()\n", protoVis(decl), binder)
+	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value! {\n    let mut f = json.Fields.new()\n", protoVis(decl), binder)
 	for _, f := range decl.Fields {
 		if jsonOmitNone(f) {
-			fmt.Fprintf(&sb, "    if self.%s is Some(_) {\n        f.put(%s, self.%s.toJson())\n    }\n", f.Name, kigumiQuote(jsonKey(f)), f.Name)
+			fmt.Fprintf(&sb, "    if self.%s is Some(_) {\n        f.put(%s, self.%s.toJson()?)\n    }\n", f.Name, kigumiQuote(jsonKey(f)), f.Name)
 		} else {
-			fmt.Fprintf(&sb, "    f.put(%s, self.%s.toJson())\n", kigumiQuote(jsonKey(f)), f.Name)
+			fmt.Fprintf(&sb, "    f.put(%s, self.%s.toJson()?)\n", kigumiQuote(jsonKey(f)), f.Name)
 		}
 	}
-	sb.WriteString("    f.finish()\n}\n")
+	sb.WriteString("    Ok(f.finish())\n}\n")
 	return sb.String()
 }
 
@@ -109,19 +109,19 @@ func jsonDecodeRecord(decl *Declaration, binder string) string {
 func jsonEncodeAdt(decl *Declaration, binder string) string {
 	var sb strings.Builder
 	name := decl.Name
-	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value {\n    match self {\n", protoVis(decl), binder)
+	fmt.Fprintf(&sb, "%sfn %s.toJson(self) -> json.Value! {\n    match self {\n", protoVis(decl), binder)
 	for _, v := range decl.Variants {
 		n := len(v.Payload)
 		if n == 0 {
-			fmt.Fprintf(&sb, "        %s.%s -> json.tag(%s)\n", name, v.Name, kigumiQuote(jsonName(v.Name, v.Metadata)))
+			fmt.Fprintf(&sb, "        %s.%s -> Ok(json.tag(%s))\n", name, v.Name, kigumiQuote(jsonName(v.Name, v.Metadata)))
 			continue
 		}
 		var binds, encoded []string
 		for i := range n {
 			binds = append(binds, fmt.Sprintf("p%d", i))
-			encoded = append(encoded, fmt.Sprintf("p%d.toJson()", i))
+			encoded = append(encoded, fmt.Sprintf("p%d.toJson()?", i))
 		}
-		fmt.Fprintf(&sb, "        %s.%s(%s) -> json.tagged(%s, Array.of(%s))\n", name, v.Name, strings.Join(binds, ", "), kigumiQuote(jsonName(v.Name, v.Metadata)), strings.Join(encoded, ", "))
+		fmt.Fprintf(&sb, "        %s.%s(%s) -> Ok(json.tagged(%s, Array.of(%s)))\n", name, v.Name, strings.Join(binds, ", "), kigumiQuote(jsonName(v.Name, v.Metadata)), strings.Join(encoded, ", "))
 	}
 	sb.WriteString("    }\n}\n")
 	return sb.String()
