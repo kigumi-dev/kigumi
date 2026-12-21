@@ -14,15 +14,23 @@ import (
 )
 
 // splitArchiveCFlags keeps linker-shaped flags out of buildArchive's compile-only step; zig cc corrupts objects when --gc-sections reaches a -c invocation.
-func splitArchiveCFlags(flags []string) (compile, linkerLike []string) {
-	for _, f := range flags {
+func splitArchiveCFlags(flags []string) (compile, linkerLike []string, err error) {
+	for i := 0; i < len(flags); i++ {
+		f := flags[i]
 		if strings.HasPrefix(f, "-Wl,") || strings.HasPrefix(f, "-l") || strings.HasPrefix(f, "-L") || strings.HasPrefix(f, "-T") {
 			linkerLike = append(linkerLike, f)
+			if f == "-l" || f == "-L" || f == "-T" {
+				if i+1 >= len(flags) {
+					return nil, nil, fmt.Errorf("%s needs an operand", f)
+				}
+				i++
+				linkerLike = append(linkerLike, flags[i])
+			}
 			continue
 		}
 		compile = append(compile, f)
 	}
-	return compile, linkerLike
+	return compile, linkerLike, nil
 }
 
 // buildArchive compiles each input to an object for the embedder to link (freestanding has no libc); dir/comp-dir is pinned so two builds don't diverge, and -ffunction/data-sections keeps the embedder's --gc-sections effective.

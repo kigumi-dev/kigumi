@@ -14,7 +14,10 @@ import (
 func systemSource(kind string) bool { return link.SourceLanguage(kind) != "" }
 
 func (m *Module) systemSourceFlags(input NativeInput, cflags []string, opts BuildOptions) ([]string, error) {
-	userFlags, _ := splitArchiveCFlags(cflags)
+	userFlags, _, err := splitArchiveCFlags(cflags)
+	if err != nil {
+		return nil, err
+	}
 	optimization := "-O1"
 	if opts.SizeMin {
 		optimization = "-Os"

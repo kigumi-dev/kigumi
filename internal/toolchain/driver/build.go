@@ -24,7 +24,7 @@ func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, 
 			Linkage:      l.link,
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(l.t),
-			LTO:          lto(l.t),
+			LTO:          ltoEnabled(l.t, opts.SizeMin),
 			Archive:      l.t.Bare(),
 		}
 	}

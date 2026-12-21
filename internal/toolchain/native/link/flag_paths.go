@@ -17,7 +17,7 @@ var pathValueFlags = map[string]bool{
 var joinedPathFlags = []string{
 	"-isystem", "-iquote", "-idirafter", "-isysroot",
 	"--sysroot=", "--script=", "--version-script=", "-version-script=",
-	"-I", "-L", "-T", "-imacros",
+	"-I", "-L", "-T", "-imacros", "-include",
 }
 
 var linkerPathOptions = map[string]bool{
@@ -168,6 +168,9 @@ func (r *flagResolver) joined(f string) (string, error) {
 	}
 	for _, p := range joinedPathFlags {
 		if len(f) > len(p) && strings.HasPrefix(f, p) && f[len(p)] != '=' {
+			if p == "-include" && f[len(p)] == '-' {
+				continue
+			}
 			v, err := r.abs(f[len(p):])
 			return p + v, err
 		}

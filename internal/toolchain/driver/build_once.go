@@ -40,7 +40,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 			Linkage:      linkage,
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(t),
-			LTO:          lto(t),
+			LTO:          ltoEnabled(t, opts.SizeMin),
 			Archive:      t.Bare(),
 		}
 	}
@@ -112,7 +112,10 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		args = append(args, "-mstack-probe-size=1048576")
 	}
 	if t.Bare() {
-		compileFlags, _ := splitArchiveCFlags(cflags)
+		compileFlags, _, err := splitArchiveCFlags(cflags)
+		if err != nil {
+			return false, err
+		}
 		args = append(args, compileFlags...)
 		if t.Arch != "wasm32" {
 			// A wasm object compiled position-independent imports __memory_base and __table_base from the linker.

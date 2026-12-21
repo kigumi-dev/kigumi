@@ -120,6 +120,16 @@ func TestLinkageAndSizeLines(t *testing.T) {
 	if got := (BuildReport{SizeMin: true}).SizeLine(); strings.Contains(got, "LTO") {
 		t.Errorf("a --size-min line without LTO claims it: %q", got)
 	}
+	host := buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "posix"}
+	if ltoEnabled(host, false) || !strings.Contains(strings.Join(codegenFlags(host, false), " "), "-O1") {
+		t.Errorf("the default build must select -O1 without LTO: %v, %v", ltoEnabled(host, false), codegenFlags(host, false))
+	}
+	if !ltoEnabled(host, true) || !strings.Contains(strings.Join(codegenFlags(host, true), " "), "-flto") {
+		t.Errorf("size-min on a hosted ELF target must select LTO: %v, %v", ltoEnabled(host, true), codegenFlags(host, true))
+	}
+	if ltoEnabled(buildconfig.Target{OS: "linux", Arch: "amd64", Sys: "none"}, true) || ltoEnabled(buildconfig.Target{OS: "darwin", Arch: "arm64", Sys: "posix"}, true) {
+		t.Error("an archive or Mach-O target must not report LTO")
+	}
 }
 
 func TestArtifactLink(t *testing.T) {
