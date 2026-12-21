@@ -3,6 +3,7 @@ package doctor
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"kigumi/internal/cli/session"
@@ -61,7 +62,8 @@ type report struct {
 // buildReport resolves the session and the host environment into a report.
 func buildReport(s session.Session) report {
 	r := report{Provenance: version.Current()}
-	r.Module, r.Diagnostics = manifestField()
+	mf := loadManifestFile()
+	r.Module, r.Diagnostics = manifestField(mf)
 	if r.Diagnostics == nil {
 		// Always an array: a machine reader should not need a null check.
 		r.Diagnostics = []diagnostic{}
@@ -71,14 +73,35 @@ func buildReport(s session.Session) report {
 	r.Catalog, diags = catalogReport(s.StdRoot())
 	r.Diagnostics = append(r.Diagnostics, diags...)
 	r.Target = targetField(s)
-	r.CCompiler = ccompilerField()
-	r.Zig = zigField()
+	want := mf.mod.ZigVersion()
+	zr := resolveZig(s, want)
+	r.CCompiler = ccompilerField(s, want, zr)
+	r.Zig = zigField(want, zr)
 	r.ModCache = modCacheField()
 	r.Formats.Schema = version.SchemaFormatVersion
 	r.Formats.ModJSON = version.ModJSONFormatVersion
 	r.Formats.BuildPlan = version.BuildPlanFormatVersion
 	r.Formats.TestEvent = driver.TestEventFormatVersion
 	return r
+}
+
+type manifestFile struct {
+	mod module.ModFile
+	ok  bool
+	err error
+}
+
+func loadManifestFile() manifestFile {
+	mf, ok, err := module.ReadModFile(".")
+	return manifestFile{mod: mf, ok: ok, err: err}
+}
+
+func resolveZig(s session.Session, want string) zig.Resolved {
+	root, err := session.ZigStoreRoot()
+	if err != nil {
+		root = ""
+	}
+	return zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
 }
 
 func stdField(s session.Session) field {
@@ -89,7 +112,23 @@ func stdField(s session.Session) field {
 	} else if _, ambient := s.AmbientStd(); ambient {
 		source = "$KIGUMI_STD"
 	}
-	return field{Value: path, Source: source, Status: "ok"}
+	f := field{Value: path, Source: source, Status: "ok"}
+	info, err := os.Stat(path)
+	switch {
+	case err != nil:
+		if os.IsNotExist(err) {
+			f.Status = "missing"
+		} else {
+			f.Status = "invalid"
+		}
+	case !info.IsDir():
+		f.Status = "invalid"
+	default:
+		if prelude, err := os.Stat(filepath.Join(path, "prelude")); err != nil || !prelude.IsDir() {
+			f.Status = "invalid"
+		}
+	}
+	return f
 }
 
 func targetField(s session.Session) field {
@@ -103,14 +142,8 @@ func targetField(s session.Session) field {
 	return field{Value: t.OS + "/" + t.Arch, Source: "host default", Status: "ok"}
 }
 
-func ccompilerField() field {
-	mf, _, _ := module.ReadModFile(".")
-	if want := mf.ZigVersion(); want != "" {
-		root, err := session.ZigStoreRoot()
-		if err != nil {
-			root = ""
-		}
-		r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
+func ccompilerField(s session.Session, want string, r zig.Resolved) field {
+	if want != "" {
 		switch {
 		case r.Path == "":
 			return field{Value: fmt.Sprintf("pin %s not resolved: %s", want, r.Err), Source: r.Source, Status: "missing"}
@@ -121,6 +154,12 @@ func ccompilerField() field {
 		default:
 			return field{Value: r.Path + " cc", Source: "Toolchain.zig (" + r.Source + ")", Status: "ok"}
 		}
+	}
+	if r.Err != nil {
+		return field{Value: r.Err.Error(), Source: r.Source, Status: "missing"}
+	}
+	if r.Path != "" {
+		return field{Value: r.Path + " cc", Source: r.Source, Status: "ok"}
 	}
 	argv := session.CompilerOptions().CCompiler()
 	if len(argv) == 0 {
@@ -133,15 +172,8 @@ func ccompilerField() field {
 	return field{Value: name, Source: "PATH (zig cc, then clang)", Status: "ok"}
 }
 
-// zigField reads mod.kg directly; no std root is available here to load a full module.
-func zigField() field {
-	mf, _, _ := module.ReadModFile(".")
-	root, err := session.ZigStoreRoot()
-	if err != nil {
-		root = ""
-	}
-	want := mf.ZigVersion()
-	r := zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
+// zigField reports the shared unpinned or pinned zig resolution without fetching.
+func zigField(want string, r zig.Resolved) field {
 	switch {
 	case r.Path == "":
 		status := "missing"
@@ -171,9 +203,9 @@ func modCacheField() field {
 // manifestField compares the manifest's `kigumi` minimum with the running
 // toolchain, using the same at-least rule the loader checks; a version
 // mismatch is a warning, while a manifest that cannot be read is an error.
-func manifestField() (manifest, []diagnostic) {
+func manifestField(loaded manifestFile) (manifest, []diagnostic) {
 	source := "mod.kg"
-	mf, ok, err := module.ReadModFile(".")
+	mf, ok, err := loaded.mod, loaded.ok, loaded.err
 	if !ok {
 		return manifest{field: field{Source: source, Status: "missing"}}, nil
 	}

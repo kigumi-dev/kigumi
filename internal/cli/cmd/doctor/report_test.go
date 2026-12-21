@@ -291,6 +291,107 @@ func TestDoctorInvalidKigumiConstraint(t *testing.T) {
 	}
 }
 
+// TestDoctorExplicitZigWithoutPin checks that an unpinned module with
+// KIGUMI_ZIG set reports the same explicit zig for the compiler as for zig.
+func TestDoctorExplicitZigWithoutPin(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake zig needs a path-shaped executable")
+	}
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"doctorzig\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	zigPath := filepath.Join(t.TempDir(), "zig")
+	if err := os.WriteFile(zigPath, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("KIGUMI_ZIG_HOME", t.TempDir())
+	t.Setenv("KIGUMI_ZIG", zigPath)
+	t.Chdir(dir)
+
+	code, out, errOut := clitest.Execute(t, "--std", std, "doctor", "--format", "json")
+	if code != 0 {
+		t.Fatalf("doctor --format json: exit %d, stderr %q", code, errOut)
+	}
+	var envelope struct {
+		Data struct {
+			Zig struct {
+				Status string `json:"status"`
+				Value  string `json:"value"`
+			} `json:"zig"`
+			CCompiler struct {
+				Status string `json:"status"`
+				Value  string `json:"value"`
+				Source string `json:"source"`
+			} `json:"cCompiler"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &envelope); err != nil {
+		t.Fatalf("doctor --format json did not parse: %v\n%s", err, out)
+	}
+	if envelope.Data.Zig.Status != "ok" || envelope.Data.Zig.Value != zigPath {
+		t.Errorf("zig = %+v, want ok at %s", envelope.Data.Zig, zigPath)
+	}
+	if envelope.Data.CCompiler.Status != "ok" || envelope.Data.CCompiler.Value != zigPath+" cc" {
+		t.Errorf("cCompiler = %+v, want ok %q cc", envelope.Data.CCompiler, zigPath)
+	}
+	if !strings.Contains(envelope.Data.CCompiler.Source, "$KIGUMI_ZIG") {
+		t.Errorf("cCompiler.source = %q, want the explicit override", envelope.Data.CCompiler.Source)
+	}
+}
+
+// TestDoctorStdRootStatus checks that an absent or incomplete --std root is not reported ok.
+func TestDoctorStdRootStatus(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	missing := filepath.Join(t.TempDir(), "missing-std")
+	empty := t.TempDir()
+	cases := []struct{ name, path, want string }{
+		{"missing", missing, "missing"},
+		{"incomplete", empty, "invalid"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			code, out, errOut := clitest.Execute(t, "--std", tc.path, "doctor", "--format", "json")
+			if code != 0 {
+				t.Fatalf("doctor: exit %d, stderr %q", code, errOut)
+			}
+			var envelope struct {
+				Data struct {
+					Std struct {
+						Value  string `json:"value"`
+						Status string `json:"status"`
+					} `json:"std"`
+				} `json:"data"`
+			}
+			if err := json.Unmarshal([]byte(out), &envelope); err != nil {
+				t.Fatalf("doctor --format json did not parse: %v\n%s", err, out)
+			}
+			if envelope.Data.Std.Status != tc.want {
+				t.Errorf("std.status = %q, want %q", envelope.Data.Std.Status, tc.want)
+			}
+			if envelope.Data.Std.Value != tc.path {
+				t.Errorf("std.value = %q, want selected path %q", envelope.Data.Std.Value, tc.path)
+			}
+		})
+	}
+	code, out, errOut := clitest.Execute(t, "--std", std, "doctor", "--format", "json")
+	if code != 0 {
+		t.Fatalf("doctor normal std: exit %d, stderr %q", code, errOut)
+	}
+	var envelope struct {
+		Data struct {
+			Std struct {
+				Status string `json:"status"`
+			} `json:"std"`
+		} `json:"data"`
+	}
+	if err := json.Unmarshal([]byte(out), &envelope); err != nil || envelope.Data.Std.Status != "ok" {
+		t.Fatalf("normal std.status = %q, err %v", envelope.Data.Std.Status, err)
+	}
+}
+
 // TestDoctorInvalidManifest checks an unreadable mod.kg becomes an error
 // diagnostic instead of an unexplained "invalid" row.
 func TestDoctorInvalidManifest(t *testing.T) {
