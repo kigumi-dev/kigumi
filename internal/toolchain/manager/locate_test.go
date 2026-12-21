@@ -77,9 +77,13 @@ func TestMaybeReexecSeesStandaloneScriptToolchainPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	opts := Options{Cwd: dir, Home: t.TempDir(), Env: []string{"KIGUMI_TOOLCHAIN=auto", "KIGUMI_TOOLCHAIN_HOME=" + t.TempDir()}}
-	_, _, err := MaybeReexec([]string{"kigumi", "--offline", "run", "tool.kg"}, opts, nil)
-	if err == nil || !strings.Contains(err.Error(), "offline") {
-		t.Fatalf("script base-toolchain pin was not enforced: err=%v", err)
+	var buf strings.Builder
+	reexec, code, err := MaybeReexec([]string{"kigumi", "--offline", "run", "tool.kg"}, opts, &buf)
+	if err != nil || reexec || code != 0 {
+		t.Fatalf("script base-toolchain pin should warn without failing: reexec=%v code=%d err=%v", reexec, code, err)
+	}
+	if !strings.Contains(buf.String(), ">=99.0") || !strings.Contains(buf.String(), "offline") {
+		t.Fatalf("script pin warning = %q", buf.String())
 	}
 }
 
@@ -98,6 +102,45 @@ func TestMaybeReexecSkipsHelpAndUnknownCommands(t *testing.T) {
 		reexec, code, err := MaybeReexec(args, opts, nil)
 		if err != nil || reexec || code != 0 {
 			t.Errorf("%v: reexec=%v code=%d err=%v; want no selection", args, reexec, code, err)
+		}
+	}
+}
+
+func TestParseInvocationKeepsScriptArgvOutOfManagerFlags(t *testing.T) {
+	dir := t.TempDir()
+	cases := []struct {
+		args    []string
+		help    bool
+		offline bool
+		command string
+	}{
+		{[]string{"kigumi", "main.kg", "--help"}, false, false, "main.kg"},
+		{[]string{"kigumi", "main.kg", "--offline"}, false, false, "main.kg"},
+		{[]string{"kigumi", "run", "main.kg", "--help"}, false, false, "run"},
+		{[]string{"kigumi", "run", "main.kg", "--offline"}, false, false, "run"},
+		{[]string{"kigumi", "--offline", "run", "main.kg"}, false, true, "run"},
+		{[]string{"kigumi", "build", "app", "--", "--offline"}, false, false, "build"},
+	}
+	for _, tc := range cases {
+		inv, err := parseInvocation(tc.args, dir)
+		if err != nil {
+			t.Fatalf("%v: %v", tc.args, err)
+		}
+		if inv.help != tc.help || inv.offline != tc.offline || inv.command != tc.command {
+			t.Errorf("%v => command %q help=%v offline=%v; want command %q help=%v offline=%v", tc.args, inv.command, inv.help, inv.offline, tc.command, tc.help, tc.offline)
+		}
+	}
+}
+
+func TestManagerRecognizesEmitterCommands(t *testing.T) {
+	dir := t.TempDir()
+	for _, command := range []string{"emit-schema", "emit-c-header"} {
+		inv, err := parseInvocation([]string{"kigumi", command, dir}, dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inv.unknown || inv.command != command || len(inv.targets) != 1 || inv.targets[0] != dir {
+			t.Errorf("%s invocation = %+v", command, inv)
 		}
 	}
 }

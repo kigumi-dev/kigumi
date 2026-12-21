@@ -201,7 +201,7 @@ os.chmod(sys.argv[1], 0o755)
 	}
 }
 
-func TestLocalModeRejectsMismatchAndOfflineDoesNotFetch(t *testing.T) {
+func TestLocalModeAndOfflineOnlyWarnWhenMismatch(t *testing.T) {
 	t.Setenv("KIGUMI_TOOLCHAIN_REEXEC", "")
 	t.Setenv("KIGUMI_TOOLCHAIN_HOME", t.TempDir())
 	t.Setenv("XDG_DATA_HOME", t.TempDir())
@@ -211,12 +211,75 @@ func TestLocalModeRejectsMismatchAndOfflineDoesNotFetch(t *testing.T) {
 	}
 	t.Chdir(dir)
 	t.Setenv("KIGUMI_TOOLCHAIN", "local")
-	if _, _, err := MaybeReexec([]string{"kigumi", "version"}, testOptions(), &bytes.Buffer{}); err == nil {
-		t.Fatal("local mode accepted an unsatisfied manifest")
+	var buf bytes.Buffer
+	reexec, code, err := MaybeReexec([]string{"kigumi", "version"}, testOptions(), &buf)
+	if err != nil || reexec || code != 0 {
+		t.Fatalf("local mode mismatch: reexec=%v code=%d err=%v", reexec, code, err)
+	}
+	if !strings.Contains(buf.String(), "warning") || !strings.Contains(buf.String(), "needs kigumi") {
+		t.Fatalf("local mode mismatch warning = %q", buf.String())
 	}
 	t.Setenv("KIGUMI_TOOLCHAIN", "auto")
-	if _, _, err := MaybeReexec([]string{"kigumi", "version", "--offline"}, testOptions(), &bytes.Buffer{}); err == nil {
-		t.Fatal("offline mode tried to resolve a missing compiler")
+	buf.Reset()
+	reexec, code, err = MaybeReexec([]string{"kigumi", "version", "--offline"}, testOptions(), &buf)
+	if err != nil || reexec || code != 0 {
+		t.Fatalf("offline mismatch should skip updating: reexec=%v code=%d err=%v", reexec, code, err)
+	}
+	if !strings.Contains(buf.String(), "update skipped") || !strings.Contains(buf.String(), "offline") {
+		t.Fatalf("offline mismatch warning = %q", buf.String())
+	}
+}
+
+func TestMaybeReexecSkipsUnavailableIndexAndWarns(t *testing.T) {
+	t.Setenv("KIGUMI_TOOLCHAIN_REEXEC", "")
+	t.Setenv("KIGUMI_TOOLCHAIN", "")
+	t.Setenv("KIGUMI_TOOLCHAIN_HOME", t.TempDir())
+	server := httptest.NewServer(http.NotFoundHandler())
+	defer server.Close()
+	t.Setenv("KIGUMI_INDEX_URL", server.URL+"/index.json")
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module { name: \"future\" }\nToolchain { kigumi: Kigumi { version: \">=9.0\" } }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	var buf bytes.Buffer
+	reexec, code, err := MaybeReexec([]string{"kigumi", "get"}, testOptions(), &buf)
+	if err != nil || reexec || code != 0 {
+		t.Fatalf("unavailable index should skip updating: reexec=%v code=%d err=%v", reexec, code, err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "warning") || !strings.Contains(out, "HTTP 404") || !strings.Contains(out, "needs kigumi >=9.0") {
+		t.Fatalf("unavailable index warning = %q", out)
+	}
+}
+
+func TestMaybeReexecWarnsWithoutFetchingWhenMismatchAboveMinimum(t *testing.T) {
+	t.Setenv("KIGUMI_TOOLCHAIN_REEXEC", "")
+	t.Setenv("KIGUMI_TOOLCHAIN", "")
+	t.Setenv("KIGUMI_TOOLCHAIN_HOME", t.TempDir())
+	hits := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+	t.Setenv("KIGUMI_INDEX_URL", server.URL+"/index.json")
+	dir := t.TempDir()
+	manifest := "Module { name: \"pinned\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\", source: Source { repo: \"github.com/kigumi-dev/kigumi\", tag: \"v9.0.0\" } } }\n"
+	if err := os.WriteFile(filepath.Join(dir, "mod.kg"), []byte(manifest), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	var buf bytes.Buffer
+	reexec, code, err := MaybeReexec([]string{"kigumi", "get"}, testOptions(), &buf)
+	if err != nil || reexec || code != 0 {
+		t.Fatalf("mismatch above minimum should only warn: reexec=%v code=%d err=%v", reexec, code, err)
+	}
+	if hits != 0 {
+		t.Fatalf("mismatch above minimum fetched the index %d times", hits)
+	}
+	if !strings.Contains(buf.String(), "warning") || !strings.Contains(buf.String(), "toolchain switch") {
+		t.Fatalf("mismatch warning = %q", buf.String())
 	}
 }
 

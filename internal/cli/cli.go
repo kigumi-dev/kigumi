@@ -25,6 +25,7 @@ import (
 	"kigumi/internal/cli/cmd/run"
 	"kigumi/internal/cli/cmd/schema"
 	"kigumi/internal/cli/cmd/test"
+	"kigumi/internal/cli/cmd/toolchain"
 	versioncmd "kigumi/internal/cli/cmd/version"
 	"kigumi/internal/cli/cmd/workspace"
 	"kigumi/internal/cli/exit"
@@ -77,7 +78,7 @@ func New() *cobra.Command {
 	}
 	root.Version = version.Display()
 	root.SetVersionTemplate("kigumi version {{.Version}}\n")
-	root.AddCommand(workspace.New(), parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), versioncmd.New())
+	root.AddCommand(workspace.New(), parse.New(), fmt.New(), check.New(), lint.New(), run.New(), repl.New(), test.New(), build.New(), doc.New(), schema.New(), expand.New(), emit.New("schema"), emit.New("header"), get.New(), mod.New(), lsp.New(), explain.New(), doctor.New(), toolchain.New(), versioncmd.New())
 	return root
 }
 

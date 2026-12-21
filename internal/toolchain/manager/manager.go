@@ -92,10 +92,12 @@ type buildRef struct {
 // KIGUMI_TOOLCHAIN requires a different one. It reports whether a child was
 // run and its exit code.
 func MaybeReexec(args []string, opts Options, stderr io.Writer) (bool, int, error) {
+	resetNotice()
 	if opts.getenv("KIGUMI_TOOLCHAIN_REEXEC") != "" {
 		return false, 0, nil
 	}
-	mode := opts.getenv("KIGUMI_TOOLCHAIN")
+	rawMode := opts.getenv("KIGUMI_TOOLCHAIN")
+	mode := rawMode
 	if mode == "" {
 		mode = "auto"
 	}
@@ -103,13 +105,47 @@ func MaybeReexec(args []string, opts Options, stderr io.Writer) (bool, int, erro
 	if err != nil {
 		return false, 0, err
 	}
-	if inv.skipped() {
+	if inv.skipped() || inv.command == "toolchain" {
 		return false, 0, nil
 	}
 	path, hasManifest, err := inv.locate()
 	if err != nil {
 		return false, 0, err
 	}
+	current := version.Current()
+	offline := inv.offline
+
+	explicitSelection := false
+	if rawMode == "" {
+		sel, ok, serr := readSelection(opts)
+		if serr != nil {
+			warnf(stderr, "ignoring kigumi toolchain selection: %v", serr)
+		} else if ok {
+			switch sel.Kind {
+			case selectionLocal:
+				explicitSelection = true
+			case selectionCommit:
+				root, rerr := opts.storeRoot()
+				if rerr != nil {
+					warnf(stderr, "cannot read selected kigumi toolchain: %v", rerr)
+				} else if bin, stored, found := readStored(root, sel.Commit); found {
+					ref := refFromStored(stored)
+					if currentMatches(ref, current) {
+						explicitSelection = true
+					} else {
+						reexec, code, err := runChild(bin, args, opts, stderr)
+						if err != nil {
+							return false, 0, err
+						}
+						return reexec, code, nil
+					}
+				} else {
+					warnf(stderr, "selected kigumi %s is not installed; ignoring selection", sel.Commit)
+				}
+			}
+		}
+	}
+
 	var tc module.Toolchain
 	if hasManifest {
 		var ok bool
@@ -119,12 +155,12 @@ func MaybeReexec(args []string, opts Options, stderr io.Writer) (bool, int, erro
 		}
 		hasManifest = ok
 	}
-	current := version.Current()
-	offline := flagPresent(args, "--offline")
 
 	if mode == "local" {
 		if hasManifest && !currentSatisfies(tc, current) {
-			return false, 0, fmt.Errorf("KIGUMI_TOOLCHAIN=local but the local compiler %s does not satisfy %s", compilerIdentity(current), path)
+			if msg, ok := MismatchWarning(tc, current); ok {
+				warnf(stderr, "%s", msg)
+			}
 		}
 		return false, 0, nil
 	}
@@ -132,18 +168,30 @@ func MaybeReexec(args []string, opts Options, stderr io.Writer) (bool, int, erro
 		if !hasManifest || currentSatisfies(tc, current) {
 			return false, 0, nil
 		}
+		msg, _ := MismatchWarning(tc, current)
+		if explicitSelection || !currentBelowMinimum(tc.Kigumi.Version, current.Release) {
+			warnf(stderr, "%s", msg)
+			return false, 0, nil
+		}
 		ref, err := resolveManifest(tc, current, offline, opts)
 		if err != nil {
-			return false, 0, err
+			warnf(stderr, "kigumi toolchain update skipped: %v; %s", err, msg)
+			return false, 0, nil
 		}
 		if currentMatches(ref, current) {
 			return false, 0, nil
 		}
 		bin, err := ensureBuild(ref, offline, opts)
 		if err != nil {
-			return false, 0, err
+			warnf(stderr, "kigumi toolchain update skipped: %v; %s", err, msg)
+			return false, 0, nil
 		}
-		return runChild(bin, args, opts, stderr)
+		reexec, code, err := runChild(bin, args, opts, stderr)
+		if err != nil {
+			warnf(stderr, "kigumi toolchain update skipped: %v; %s", err, msg)
+			return false, 0, nil
+		}
+		return reexec, code, nil
 	}
 	ref, local, err := resolveExplicit(mode, current, offline, opts)
 	if err != nil {
@@ -164,15 +212,6 @@ func compilerIdentity(p version.Provenance) string {
 		return p.Release
 	}
 	return p.Release + " " + p.Commit
-}
-
-func flagPresent(args []string, name string) bool {
-	for _, a := range args {
-		if a == name || a == name+"=true" {
-			return true
-		}
-	}
-	return false
 }
 
 func currentSatisfies(tc module.Toolchain, p version.Provenance) bool {

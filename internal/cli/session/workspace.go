@@ -24,8 +24,10 @@ func ValidateWorkspaceFlags(cmd *cobra.Command) error {
 		return fmt.Errorf("--workspace needs a file path; use --workspace path/to/workspace.kg or omit the flag")
 	}
 	group := false
+	toolchainGroup := false
 	for c := cmd; c != nil; c = c.Parent() {
 		group = group || c.Name() == "workspace"
+		toolchainGroup = toolchainGroup || c.Name() == "toolchain"
 	}
 	if s.NoWorkspace && (s.WorkspaceFile != "" || group) {
 		return fmt.Errorf("--no-workspace conflicts with workspace selection; remove --no-workspace or use a module command")
@@ -33,7 +35,7 @@ func ValidateWorkspaceFlags(cmd *cobra.Command) error {
 	if !group && s.WorkspaceMember != "" && s.WorkspaceFile == "" {
 		return fmt.Errorf("--member requires --workspace <file>; omit --member for an independent module command")
 	}
-	if s.WorkspaceFile == "" || group {
+	if s.WorkspaceFile == "" || group || toolchainGroup {
 		return nil
 	}
 	if s.Release {

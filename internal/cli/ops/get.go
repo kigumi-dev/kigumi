@@ -47,6 +47,7 @@ func RunGet(io session.IO, opts GetOptions) error {
 	if err != nil {
 		return err
 	}
+	warnToolchain(io, t.manifest.Toolchain)
 	git := newGit(io)
 	if opts.Add != "" {
 		if err := t.add(io, git, opts.Add, opts.URL, opts.Alias); err != nil {
@@ -71,6 +72,7 @@ func RunGet(io session.IO, opts GetOptions) error {
 type WorkspaceGetOptions struct{ Update, Refresh, Offline, DiffJSON bool }
 
 func WorkspaceGet(ctx context.Context, io session.IO, w *workspaceconfig.ResolutionContext, opts WorkspaceGetOptions) error {
+	warnToolchain(io, w.Toolchain)
 	writer, err := w.BeginWrite(ctx)
 	if err != nil {
 		return err

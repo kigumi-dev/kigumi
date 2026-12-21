@@ -3,7 +3,10 @@ package manager
 import (
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
+
+	"kigumi/internal/toolchain/module"
 )
 
 // Options carries the process facts manager reads, so the package never
@@ -13,6 +16,8 @@ type Options struct {
 	Home     string
 	Env      []string
 	LookPath func(string) (string, error)
+	// WorkspaceFile is an explicitly selected workspace.kg; empty means discover the module/current workspace.
+	WorkspaceFile string
 }
 
 func (o Options) getenv(name string) string {
@@ -23,6 +28,30 @@ func (o Options) getenv(name string) string {
 		}
 	}
 	return ""
+}
+
+func (o Options) updateManifest() (string, bool, error) {
+	if o.WorkspaceFile != "" {
+		path, err := o.abs(o.WorkspaceFile)
+		if err != nil {
+			return "", false, err
+		}
+		if _, err := os.Stat(path); err != nil {
+			return "", false, err
+		}
+		return path, true, nil
+	}
+	if o.Cwd == "" {
+		return "", false, nil
+	}
+	if path, ok := walkNamedManifest(o.Cwd, module.ManifestName); ok {
+		return path, true, nil
+	}
+	path := filepath.Join(o.Cwd, module.WorkspaceFileName)
+	if st, err := os.Stat(path); err == nil && !st.IsDir() {
+		return path, true, nil
+	}
+	return "", false, nil
 }
 
 func cutEnv(entry, prefix string) (string, bool) {

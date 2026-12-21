@@ -169,8 +169,8 @@ func modCacheField() field {
 }
 
 // manifestField compares the manifest's `kigumi` minimum with the running
-// toolchain, using the same at-least rule the loader enforces, and reports a
-// diagnostic when the toolchain is too old or the manifest cannot be read.
+// toolchain, using the same at-least rule the loader checks; a version
+// mismatch is a warning, while a manifest that cannot be read is an error.
 func manifestField() (manifest, []diagnostic) {
 	source := "mod.kg"
 	mf, ok, err := module.ReadModFile(".")
@@ -204,7 +204,7 @@ func manifestField() (manifest, []diagnostic) {
 					RequiredKigumi: pin,
 					Toolchain:      version.Release,
 				},
-				[]diagnostic{{Code: "toolchain-mismatch", Severity: "error", Message: msg, Source: source}}
+				[]diagnostic{{Code: "toolchain-mismatch", Severity: "warning", Message: msg, Source: source}}
 		}
 	}
 	if err != nil {

@@ -21,16 +21,16 @@ var valueFlags = map[string]bool{
 }
 
 var targetCommands = map[string]bool{
-	"build": true, "check": true, "doc": true, "doctor": true, "emit": true,
-	"expand": true, "explain": true, "fmt": true, "get": true, "lint": true,
+	"build": true, "check": true, "doc": true, "doctor": true, "emit-c-header": true,
+	"emit-schema": true, "expand": true, "explain": true, "fmt": true, "get": true, "lint": true,
 	"lsp": true, "parse": true, "run": true, "schema": true, "test": true,
 }
 
 var knownCommands = map[string]bool{
-	"build": true, "check": true, "doc": true, "doctor": true, "emit": true,
-	"expand": true, "explain": true, "fmt": true, "get": true, "help": true,
+	"build": true, "check": true, "doc": true, "doctor": true, "emit-c-header": true,
+	"emit-schema": true, "expand": true, "explain": true, "fmt": true, "get": true, "help": true,
 	"lint": true, "lsp": true, "mod": true, "parse": true, "repl": true,
-	"run": true, "schema": true, "test": true, "version": true, "workspace": true,
+	"run": true, "schema": true, "test": true, "toolchain": true, "version": true, "workspace": true,
 }
 
 type invocation struct {
@@ -40,6 +40,7 @@ type invocation struct {
 	help      bool
 	workspace string
 	targets   []string
+	offline   bool
 }
 
 func parseInvocation(args []string, base string) (invocation, error) {
@@ -48,17 +49,21 @@ func parseInvocation(args []string, base string) (invocation, error) {
 	}
 	inv := invocation{start: base}
 	args = args[1:]
-	positional := func(a string) {
+	positional := func(a string) (stop bool) {
 		if inv.command == "" {
 			inv.command = a
 			if !knownCommands[a] && !strings.HasSuffix(a, ".kg") {
 				inv.unknown = true
 			}
-			return
+			// A bare script path owns every following argument as script argv.
+			return !knownCommands[a] && strings.HasSuffix(a, ".kg")
 		}
 		if targetCommands[inv.command] {
 			inv.targets = append(inv.targets, a)
+			// Script argv after a run target is never kigumi's own flags.
+			return inv.command == "run"
 		}
+		return false
 	}
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -72,6 +77,10 @@ func parseInvocation(args []string, base string) (invocation, error) {
 		if strings.HasPrefix(a, "--") {
 			name, value, hasValue := strings.Cut(strings.TrimPrefix(a, "--"), "=")
 			switch name {
+			case "offline":
+				if !hasValue || value == "true" {
+					inv.offline = true
+				}
 			case "workspace":
 				if !hasValue && i+1 < len(args) {
 					i++
@@ -121,7 +130,9 @@ func parseInvocation(args []string, base string) (invocation, error) {
 			}
 			continue
 		}
-		positional(a)
+		if positional(a) {
+			break
+		}
 	}
 	return inv, nil
 }

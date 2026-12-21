@@ -229,8 +229,8 @@ func TestDoctorModuleRequirement(t *testing.T) {
 				t.Errorf("diagnostics = %d entries, want none", got)
 			}
 			if tc.diagnostic {
-				if len(envelope.Data.Diagnostics) != 1 || envelope.Data.Diagnostics[0].Code != "toolchain-mismatch" || envelope.Data.Diagnostics[0].Severity != "error" {
-					t.Errorf("diagnostics = %+v, want one toolchain-mismatch error", envelope.Data.Diagnostics)
+				if len(envelope.Data.Diagnostics) != 1 || envelope.Data.Diagnostics[0].Code != "toolchain-mismatch" || envelope.Data.Diagnostics[0].Severity != "warning" {
+					t.Errorf("diagnostics = %+v, want one toolchain-mismatch warning", envelope.Data.Diagnostics)
 				}
 				if envelope.Data.Module.RequiredKigumi != tc.kigumi || envelope.Data.Module.Toolchain != version.Release {
 					t.Errorf("module requirement = %q toolchain = %q, want %q/%q",

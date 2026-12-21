@@ -75,6 +75,7 @@ func AutoFetch(io session.IO, path string, s session.Session) error {
 	if err != nil {
 		return err
 	}
+	warnToolchain(io, t.manifest.Toolchain)
 	return t.fetch(io, newGit(io), GetOptions{Session: s, Offline: s.Offline})
 }
 
