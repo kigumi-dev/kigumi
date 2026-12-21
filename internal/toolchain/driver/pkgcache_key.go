@@ -17,7 +17,7 @@ import (
 )
 
 // keyVersion moves when the key or artifact encoding changes, so older entries stop matching.
-const keyVersion = 2
+const keyVersion = 3
 
 // pkgGraph is the import graph of the packages a key covers: own and dependency packages reachable from the roots, with same-module cycles collapsed into one component each.
 type pkgGraph struct {

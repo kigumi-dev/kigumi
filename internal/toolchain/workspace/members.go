@@ -90,8 +90,8 @@ func readMember(root, memberPath string, overlay map[string][]byte) (Member, os.
 	}
 	f := token.NewFile(file, src)
 	mf, ds := module.ParseModFile(f)
-	if len(ds) != 0 {
-		return Member{}, nil, fmt.Errorf("member %q: %s", memberPath, diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return Member{}, nil, fmt.Errorf("member %q: %s", memberPath, diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	if mf.Name == "" {
 		return Member{}, nil, fmt.Errorf("member %q needs a non-empty Module name in mod.kg", memberPath)

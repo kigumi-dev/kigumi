@@ -11,17 +11,21 @@ import (
 // indexTree records every directory under root as a package header; skip
 // prunes subtrees that belong to another module.
 func (m *Module) indexTree(root, prefix string, std, test bool, skip func(string) bool) error {
-	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	walkRoot := root
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		walkRoot = real
+	}
+	return filepath.WalkDir(walkRoot, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if !d.IsDir() {
 			return nil
 		}
-		if path != root && (strings.HasPrefix(d.Name(), ".") || skip != nil && skip(path)) {
+		if path != walkRoot && (strings.HasPrefix(d.Name(), ".") || skip != nil && skip(path)) {
 			return fs.SkipDir
 		}
-		rel, err := filepath.Rel(root, path)
+		rel, err := filepath.Rel(walkRoot, path)
 		if err != nil {
 			return err
 		}

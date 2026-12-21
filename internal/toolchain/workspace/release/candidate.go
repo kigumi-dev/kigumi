@@ -95,12 +95,12 @@ func (c *candidate) prepare() error {
 	}
 	f := token.NewFile(file, data)
 	manifest, ds := workspace.Parse(f)
-	if len(ds) != 0 {
-		return fmt.Errorf("%s", diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return fmt.Errorf("%s", diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	c.members, ds = workspace.Members(filepath.Dir(filepath.Join(c.source, file)), manifest, c.opts.Compiler)
-	if len(ds) != 0 {
-		return fmt.Errorf("%s", diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return fmt.Errorf("%s", diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	if err = c.targets(); err != nil {
 		return err

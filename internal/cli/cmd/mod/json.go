@@ -20,9 +20,30 @@ type manifestJSON struct {
 	Zig           string                `json:"zig,omitempty"`
 	Requires      []requireJSON         `json:"requires"`
 	Links         []module.Link         `json:"links"`
+	Native        []nativeJSON          `json:"native"`
 	Sources       []module.NativeSource `json:"sources"`
+	Headers       []headerJSON          `json:"headers"`
 	Local         map[string]string     `json:"local"`
 	Lock          map[string]lockJSON   `json:"lock"`
+}
+
+type nativeJSON struct {
+	Package string   `json:"package,omitempty"`
+	When    string   `json:"when,omitempty"`
+	Sysroot string   `json:"sysroot,omitempty"`
+	Include []string `json:"include,omitempty"`
+	Define  []string `json:"define,omitempty"`
+	CFlags  []string `json:"cflags,omitempty"`
+	LDFlags []string `json:"ldflags,omitempty"`
+}
+
+type headerJSON struct {
+	Path    string   `json:"path"`
+	Package string   `json:"package,omitempty"`
+	When    string   `json:"when,omitempty"`
+	Sysroot string   `json:"sysroot,omitempty"`
+	Include []string `json:"include,omitempty"`
+	Define  []string `json:"define,omitempty"`
 }
 
 type sourceJSON struct {
@@ -63,12 +84,18 @@ func runJSON(io session.IO, opts options) error {
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
 	}
-	out := manifestJSON{FormatVersion: version.ModJSONFormatVersion, Toolchain: version.Current(), Name: mf.Name, Kigumi: mf.KigumiVersion(), Zig: mf.ZigVersion(), Requires: []requireJSON{}, Links: mf.Links, Sources: mf.Sources, Local: local.Replaces, Lock: map[string]lockJSON{}}
+	out := manifestJSON{FormatVersion: version.ModJSONFormatVersion, Toolchain: version.Current(), Name: mf.Name, Kigumi: mf.KigumiVersion(), Zig: mf.ZigVersion(), Requires: []requireJSON{}, Links: mf.Links, Native: []nativeJSON{}, Sources: mf.Sources, Headers: []headerJSON{}, Local: local.Replaces, Lock: map[string]lockJSON{}}
 	if src := mf.Toolchain.Kigumi.Source; src != nil {
 		out.KigumiSource = &sourceJSON{Repo: src.Repo, Tag: src.Tag, Commit: src.Commit}
 	}
 	for _, r := range mf.Requires {
 		out.Requires = append(out.Requires, requireJSON{Name: r.Name, Alias: r.Alias, Version: r.Version, URL: r.URL})
+	}
+	for _, n := range mf.Native {
+		out.Native = append(out.Native, nativeJSON{Package: n.Package, When: n.When, Sysroot: n.Sysroot, Include: n.Include, Define: n.Define, CFlags: n.CFlags, LDFlags: n.LDFlags})
+	}
+	for _, h := range mf.Headers {
+		out.Headers = append(out.Headers, headerJSON{Path: h.Path, Package: h.Package, When: h.When, Sysroot: h.Sysroot, Include: h.Include, Define: h.Define})
 	}
 	for name, e := range lock.Entries {
 		out.Lock[name] = lockJSON{Name: e.Name, Alias: e.Alias, Version: e.Version, Commit: e.Commit, Hash: e.Hash}

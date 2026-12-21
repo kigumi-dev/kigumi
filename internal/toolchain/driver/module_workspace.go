@@ -33,8 +33,8 @@ func validateWorkspaceSource(path string, src []byte) error {
 	}
 	f := token.NewFile(path, src)
 	_, ds := workspace.Parse(f)
-	if len(ds) != 0 {
-		return fmt.Errorf("%s", diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return fmt.Errorf("%s", diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	return nil
 }

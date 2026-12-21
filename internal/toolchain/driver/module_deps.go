@@ -2,12 +2,15 @@ package driver
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"kigumi/internal/compiler/sem"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/isr"
+	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -92,9 +95,24 @@ func (m *Module) loadSelectedDeps(opts LoadOptions, lock module.Lock, enforceLoc
 			m.aliasDependencyPrefix(key, prefix)
 			continue
 		}
-		depMod, _, err := readDependencyManifest(depDir, opts, sel.Sources[key])
+		depMod, depFile, depDiags, _, err := readDependencyManifest(depDir, opts, sel.Sources[key])
 		if err != nil {
 			return err
+		}
+		if len(depDiags) > 0 {
+			var sourceID token.SourceID
+			if depFile != nil {
+				sourceID = m.fileStore().Add(depFile)
+			}
+			for _, d := range depDiags {
+				if d.Severity == diag.Error {
+					continue
+				}
+				if sourceID != 0 {
+					d.Loc.Source = sourceID
+				}
+				m.manifestDiags = append(m.manifestDiags, d)
+			}
 		}
 		if len(depMod.Interrupt.Handlers) > 0 {
 			handlers := depMod.Interrupt.Handlers
@@ -303,17 +321,49 @@ func (m *Module) ImportedModules(mf module.ModFile) map[string]bool {
 		names = append(names, r.Key())
 	}
 	used := map[string]bool{}
+	add := func(imports []string) {
+		for _, path := range imports {
+			if owner := module.OwnerOf(path, names); owner != "" {
+				used[owner] = true
+			}
+		}
+	}
 	for _, p := range m.Packages {
 		if p.Std || p.Module != "" {
 			continue
 		}
 		for _, t := range p.Files {
-			for _, path := range importPaths(t) {
-				if owner := module.OwnerOf(path, names); owner != "" {
-					used[owner] = true
-				}
-			}
+			add(importPaths(t))
 		}
 	}
+	root := m.Root
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		root = real
+	}
+	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			if path != root && (module.IgnoredDir(m.compiler, path, m.opts.StdRoot) || module.IsModuleRoot(path)) {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		name := d.Name()
+		if !strings.HasSuffix(name, ".kg") || module.IsManifest(name) {
+			return nil
+		}
+		src, ok := m.overlayAt(path)
+		if !ok {
+			src, err = os.ReadFile(path)
+			if err != nil {
+				return nil
+			}
+		}
+		_, imports := scanSource(path, src)
+		add(imports)
+		return nil
+	})
 	return used
 }

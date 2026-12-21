@@ -114,9 +114,6 @@ func TestWorkspaceMemberBoundaries(t *testing.T) {
 				t.Skip(err)
 			}
 		}, "mod.kg outside"},
-		{"toolchain", `Member { path: "a" }`, func(t *testing.T, r string) {
-			write(t, r, "a/mod.kg", "Module { name: \"a\" }\nToolchain { kigumi: Kigumi { version: \"999.0\" } }\n")
-		}, "needs kigumi"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			root := t.TempDir()

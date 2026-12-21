@@ -46,8 +46,8 @@ func (m *Module) scriptManifest(hasMod bool) error {
 		if mf.KigumiVersion() == "" && len(ds) == 0 {
 			ds = append(ds, diag.Errorf(diag.Location{Span: t.List(t.Root).At(0).Span()}, "a script with manifest records needs `Toolchain { kigumi: Kigumi { version: \">=0.1\" } }` first").WithHelp(`add Toolchain { kigumi: Kigumi { version: ">=0.1" } } before the script statements`))
 		}
-		if len(ds) > 0 {
-			return fmt.Errorf("%s", diag.RenderAll(t.File, ds[:1]))
+		if d, ok := diag.FirstError(ds); ok {
+			return fmt.Errorf("%s", diag.RenderAll(t.File, []diag.Diagnostic{d}))
 		}
 		t.DropRootItems(n)
 		m.Manifest, m.ScriptFile = mf, t.File.Name

@@ -62,12 +62,12 @@ func read(file string, opts Options, overlay map[string][]byte) (*ResolutionCont
 	}
 	f := token.NewFile(file, src)
 	manifest, ds := Parse(f)
-	if len(ds) != 0 {
-		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return nil, fmt.Errorf("%s", diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	members, ds := membersFrom(root, manifest, overlay, opts.Compiler)
-	if len(ds) != 0 {
-		return nil, fmt.Errorf("%s", diag.RenderAll(f, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return nil, fmt.Errorf("%s", diag.RenderAll(f, []diag.Diagnostic{d}))
 	}
 	ctx := &ResolutionContext{FormatVersion: 1, Mode: "workspace", File: file, Root: root, LockPath: filepath.Join(root, LockName), Members: members, Toolchain: manifest.Toolchain, options: opts, manifestBytes: src, overlay: overlay}
 	if err := ctx.checkLocalSettings(opts); err != nil {

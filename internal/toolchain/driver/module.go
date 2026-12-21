@@ -5,6 +5,7 @@ import (
 
 	"kigumi/internal/compiler/sem"
 	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
@@ -74,6 +75,8 @@ type Module struct {
 	UnusedReplaces []policy.Violation
 	// SourceWarnings are development warnings for Source directories holding files the extension rule skips.
 	SourceWarnings []policy.Violation
+	// manifestDiags are dependency manifest warnings (toolchain compatibility) with their source files.
+	manifestDiags []diag.Diagnostic
 	// depInterrupt are the dependencies' Interrupt records, in the order the dependencies were loaded.
 	depInterrupt []sem.DepInterrupt
 	local        module.Local

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 
+	"kigumi/internal/lang/diag"
+	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/policy"
 	"kigumi/internal/toolchain/sri"
@@ -40,12 +42,20 @@ func (m *Module) dependencyDir(r module.Require, source module.SelectedSource) (
 	return dir, err
 }
 
-func readDependencyManifest(dir string, opts LoadOptions, source module.SelectedSource) (module.ModFile, bool, error) {
+func readDependencyManifest(dir string, opts LoadOptions, source module.SelectedSource) (module.ModFile, *token.File, []diag.Diagnostic, bool, error) {
 	if opts.Workspace != nil && source.Kind == "member" {
 		member, err := opts.Workspace.MemberRoot(dir)
-		return member.Manifest, err == nil, err
+		if err != nil {
+			return module.ModFile{}, nil, nil, false, err
+		}
+		_, _, file, ds, err := module.ReadModFileDiagnostics(dir)
+		if err != nil {
+			return member.Manifest, nil, nil, false, err
+		}
+		return member.Manifest, file, ds, true, nil
 	}
-	return module.ReadModFile(dir)
+	mf, ok, file, ds, err := module.ReadModFileDiagnostics(dir)
+	return mf, file, ds, ok, err
 }
 
 func (m *Module) resolutionIdentity() string {

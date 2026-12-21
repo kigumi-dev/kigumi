@@ -76,6 +76,13 @@ func (m *Module) Diagnostics() string {
 			sb.WriteString(renderTree(t))
 		}
 	}
+	if len(m.manifestDiags) > 0 {
+		var src diag.Sources
+		if m.FileStore != nil {
+			src = m.FileStore
+		}
+		sb.WriteString(diag.RenderAll(src, m.manifestDiags))
+	}
 	return sb.String()
 }
 
@@ -96,8 +103,11 @@ func (m *Module) ParseDiags() []diag.Diagnostic {
 			out = append(out, t.Diags...)
 		}
 	}
-	return out
+	return append(out, m.manifestDiags...)
 }
+
+// ManifestDiagnostics lists warnings from dependency manifests, with their source files.
+func (m *Module) ManifestDiagnostics() []diag.Diagnostic { return m.manifestDiags }
 
 func renderTree(t *syntax.Tree) string {
 	return diagRender(t)
