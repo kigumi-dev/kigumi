@@ -65,6 +65,10 @@ func (c *checker) opaqueFnOrigin(expr syntax.NodeID, s exclusiveSite, seen map[s
 		if init, ok := c.letInit[ent]; ok {
 			return c.opaqueFnOrigin(init, s, seen)
 		}
+		// A pattern or loop binding of plain fn type holds no capture that can reach the receiver.
+		if ent != 0 && c.r.Entities[ent].Kind == EntLocal && c.r.Types.Kind(c.vars.resolve(c.r.Entities[ent].Type)) == KFn {
+			return 0
+		}
 		return hidden(ent == 0 || (c.r.Entities[ent].Kind != EntFn && !c.escapingParamEnt(ent) && !c.plainFnParam(ent)))
 	case syntax.Lambda:
 		return hidden(len(c.r.closure(c.info.Defs[expr]).Captures) != 0)
