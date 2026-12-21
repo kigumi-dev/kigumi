@@ -23,9 +23,12 @@ func (r *Result) declareSignatures() {
 			r.registerMember(id)
 		}
 	}
-	r.checkOverloadSets()
 	r.declareNominalAttrs()
 	r.declareAttrs()
+	for _, id := range fns {
+		r.declareDefaults(id)
+	}
+	r.checkOverloadSets()
 	r.checkDeclarations()
 }
 
@@ -112,7 +115,6 @@ func (r *Result) declareFn(id EntityID) {
 			r.errAt(f, s.Recv, cRecvGenericBinder, owner, owner, r.paramNames(r.typeDecl(info.Owner).Params), e.Name)
 		}
 	}
-	r.declareDefaults(id)
 }
 
 func recvHasBinders(t *syntax.Tree, recv syntax.NodeID) bool {
