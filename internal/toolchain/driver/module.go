@@ -127,8 +127,9 @@ type Module struct {
 	unitCheck   bool
 	lazyStd     bool
 	// scriptOnly marks a manifest-less load whose sole own package file is Entry.
-	scriptOnly bool
-	unitStats  UnitStats
+	scriptOnly    bool
+	displayPrefix string
+	unitStats     UnitStats
 	// session shares one analysis across Check/Run/Build; nil until attached.
 	session *CompilationSession
 	// parseSnapshot caches ParseSnapshot for the current package set.

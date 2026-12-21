@@ -77,6 +77,9 @@ type LoadOptions struct {
 	RootImports []string
 	// AllOwnPackages keeps every own package a root even when Entry names one, for tools that describe the whole module (doc, schema).
 	AllOwnPackages bool
+	// DisplayPrefix is prepended to own root file names, so workspace members
+	// keep distinct diagnostic identities; empty keeps root-relative names.
+	DisplayPrefix string
 	// AllPackages makes every indexed package a root, dependencies and unimported ones included, as the editor's auto-import needs.
 	AllPackages bool
 	// DeferParse stops the load after the package index and root set: nothing is parsed until a call needs the trees, so a settled module can answer from the package cache without reading sources.
@@ -108,23 +111,24 @@ type LoadOptions struct {
 // loaded with instead of silently dropping them.
 func (m *Module) loadOptions() LoadOptions {
 	return LoadOptions{
-		StdRoot:      m.opts.StdRoot,
-		ScriptOnly:   m.opts.ScriptOnly,
-		NoLocal:      m.opts.NoLocal,
-		Workspace:    m.opts.Workspace,
-		FilePrefix:   m.opts.FilePrefix,
-		Validation:   m.opts.Validation,
-		SizeMin:      m.opts.SizeMin,
-		Policy:       m.opts.Policy,
-		Target:       m.target,
-		ZigPath:      m.opts.ZigPath,
-		ZigHome:      m.opts.ZigHome,
-		ZigIndexURL:  m.opts.ZigIndexURL,
-		ZigPublicKey: m.opts.ZigPublicKey,
-		Offline:      m.opts.Offline,
-		ZigNotice:    m.opts.ZigNotice,
-		VerifyPasses: m.opts.VerifyPasses,
-		PackageCache: m.opts.PackageCache,
-		Compiler:     m.compiler,
+		StdRoot:       m.opts.StdRoot,
+		ScriptOnly:    m.opts.ScriptOnly,
+		NoLocal:       m.opts.NoLocal,
+		Workspace:     m.opts.Workspace,
+		FilePrefix:    m.opts.FilePrefix,
+		DisplayPrefix: m.opts.DisplayPrefix,
+		Validation:    m.opts.Validation,
+		SizeMin:       m.opts.SizeMin,
+		Policy:        m.opts.Policy,
+		Target:        m.target,
+		ZigPath:       m.opts.ZigPath,
+		ZigHome:       m.opts.ZigHome,
+		ZigIndexURL:   m.opts.ZigIndexURL,
+		ZigPublicKey:  m.opts.ZigPublicKey,
+		Offline:       m.opts.Offline,
+		ZigNotice:     m.opts.ZigNotice,
+		VerifyPasses:  m.opts.VerifyPasses,
+		PackageCache:  m.opts.PackageCache,
+		Compiler:      m.compiler,
 	}
 }

@@ -21,7 +21,9 @@ type target struct {
 }
 
 func openTarget(path string, lock bool) (*target, error) {
-	if strings.HasSuffix(path, ".kg") {
+	st, err := os.Stat(path)
+	isDir := err == nil && st.IsDir()
+	if !isDir && strings.HasSuffix(path, ".kg") {
 		mf, _, err := module.ReadScriptManifest(path)
 		if err != nil {
 			return nil, errors.WrapErr(err, "read script manifest")
@@ -80,14 +82,7 @@ func AutoFetch(io session.IO, path string, s session.Session) error {
 }
 
 func findManifestRoot(dir string) (string, bool) {
-	for d := filepath.Clean(dir); ; d = filepath.Dir(d) {
-		if _, err := os.Stat(filepath.Join(d, module.ManifestName)); err == nil {
-			return d, true
-		}
-		if filepath.Dir(d) == d {
-			return "", false
-		}
-	}
+	return module.FindManifestRoot(dir)
 }
 
 func fileExists(p string) bool {
@@ -120,7 +115,7 @@ func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string, offlin
 	}
 	if r.Version == "" {
 		if offline {
-			return errors.NewErrf("%s: cannot resolve the latest version offline; give an explicit version or run get without --offline", name)
+			return errors.NewErrf("cannot choose a version for %s with --offline; specify %s@<version>", name, name)
 		}
 		v, err := git.LatestTag(r)
 		if err != nil {

@@ -42,6 +42,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 		rootImports:   opts.RootImports,
 		allPackages:   opts.AllPackages,
 		allOwn:        opts.AllOwnPackages,
+		displayPrefix: opts.DisplayPrefix,
 		deferred:      opts.DeferParse,
 		unitCheck:     opts.UnitCheck,
 		lazyStd:       opts.LazyStd,

@@ -3,6 +3,7 @@ package build
 import (
 	"context"
 	"fmt"
+	"os"
 	"strings"
 
 	"kigumi/internal/base/errors"
@@ -19,20 +20,29 @@ func run(io session.IO, opts options) error {
 		if err != nil {
 			return err
 		}
-		if err := ops.WorkspaceGet(context.Background(), io, ctx, ops.WorkspaceGetOptions{Offline: opts.session.Offline}); err != nil {
-			return errors.WrapErr(err, "get workspace dependencies")
-		}
-		s, target, err := opts.session.WorkspaceTarget(opts.root)
+		target, err := opts.session.WorkspaceTargetPath(ctx, opts.root)
 		if err != nil {
 			return err
 		}
-		opts.session, opts.root = s, target
+		if err := ops.WorkspaceGet(context.Background(), io, ctx, ops.WorkspaceGetOptions{Offline: opts.session.Offline}); err != nil {
+			return errors.WrapErr(err, "get workspace dependencies")
+		}
+		resolved, err := ctx.ResolveForBuild(session.CompilerOptions())
+		if err != nil {
+			return err
+		}
+		opts.session.Workspace = resolved
+		opts.root = target
 	} else if !opts.session.Release {
 		if err := ops.AutoFetch(io, opts.root, opts.session); err != nil {
 			return errors.WrapErr(err, "get dependencies")
 		}
 	}
-	if !strings.HasSuffix(opts.root, ".kg") {
+	isEntryFile := strings.HasSuffix(opts.root, ".kg")
+	if st, err := os.Stat(opts.root); err == nil {
+		isEntryFile = !st.IsDir()
+	}
+	if !isEntryFile {
 		if _, hasProgram, err := driver.ReadBuildFile(opts.root); err != nil {
 			exit.PrintError(io.Err, err, false)
 			return exit.Code(1)

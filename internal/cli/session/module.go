@@ -66,7 +66,7 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 	if err != nil {
 		return nil, &exit.ValueError{Err: err}
 	}
-	m, err := driver.LoadModule(root, driver.LoadOptions{Workspace: s.Workspace, FilePrefix: s.FilePrefix(root), StdRoot: s.StdRoot(), Test: test, Entry: entry, ScriptOnly: scriptOnly, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
+	m, err := driver.LoadModule(root, driver.LoadOptions{Workspace: s.Workspace, FilePrefix: s.FilePrefix(root), DisplayPrefix: workspaceMemberPrefix(s.Workspace, root), StdRoot: s.StdRoot(), Test: test, Entry: entry, ScriptOnly: scriptOnly, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
 	if err != nil {
 		return nil, errors.WrapErrf(err, "load module %s", root)
 	}
@@ -85,6 +85,11 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 // manifest-less script. A mod.kg module keeps package=directory; outside one, only the selected script file is a
 // package file, so its siblings never join its package.
 func resolveTarget(target string) (root, entry string, scriptOnly bool, err error) {
+	abs, err := filepath.Abs(target)
+	if err != nil {
+		return "", "", false, errors.WrapErrf(err, "resolve target %s", target)
+	}
+	target = abs
 	st, err := os.Stat(target)
 	if err != nil {
 		return "", "", false, errors.WrapErrf(err, "load module %s", target)
@@ -197,14 +202,7 @@ func packageEntry(dir string) string {
 
 // manifestRoot walks up from dir to the nearest directory holding mod.kg.
 func manifestRoot(dir string) (string, bool) {
-	for d := filepath.Clean(dir); ; d = filepath.Dir(d) {
-		if _, err := os.Stat(filepath.Join(d, module.ManifestName)); err == nil {
-			return d, true
-		}
-		if filepath.Dir(d) == d {
-			return "", false
-		}
-	}
+	return module.FindManifestRoot(dir)
 }
 
 // moduleRoot is the nearest ancestor of entry holding mod.kg or cmd/, else entry's own directory (script mode).

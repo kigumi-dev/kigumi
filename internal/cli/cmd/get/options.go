@@ -20,7 +20,7 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	for _, a := range args {
 		if st, err := os.Stat(a); err == nil && (st.IsDir() || strings.HasSuffix(a, ".kg")) {
 			if targetSet {
-				return opts, &exit.ValueError{Err: errors.NewErrf("get takes one module root or script target; got both %s and %s", opts.Target, a)}
+				return opts, &exit.ValueError{Err: errors.NewErrf("get takes one module root or script target; %s is a second target", a)}
 			}
 			opts.Target = a
 			targetSet = true
