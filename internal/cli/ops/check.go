@@ -111,19 +111,11 @@ func addModuleReport(io session.IO, opts CheckOptions, rep *session.Report) erro
 		}
 		rep.Add(src, ds)
 	}
-	if ds := m.ManifestDiagnostics(); len(ds) > 0 {
-		var src diag.Sources
-		if m.FileStore != nil {
-			src = m.FileStore
-		}
-		fmt.Fprint(io.Err, diag.RenderAll(src, ds))
-	}
 	if m.HasParseErrors() {
 		return nil
 	}
 	for _, v := range m.LoadWarnings() {
-		rep.Text(fmt.Sprintf("warning[%s]: %s\n", v.ID, v.Subject))
-		rep.AddMachine(nil, []diag.Diagnostic{{Severity: diag.Warning, Code: v.ID, Msg: v.Subject}})
+		rep.Add(nil, []diag.Diagnostic{{Severity: diag.Warning, Code: v.ID, Msg: v.Subject}})
 	}
 	extra := append(s.ReleaseViolations(false), driver.LinkIdentityViolations(m, session.CompilerOptions().Host)...)
 	policyReport := policy.Evaluate(m.Violations, s.Policy(), extra...)

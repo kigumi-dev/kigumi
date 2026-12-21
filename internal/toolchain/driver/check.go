@@ -106,9 +106,6 @@ func (m *Module) ParseDiags() []diag.Diagnostic {
 	return append(out, m.manifestDiags...)
 }
 
-// ManifestDiagnostics lists warnings from dependency manifests, with their source files.
-func (m *Module) ManifestDiagnostics() []diag.Diagnostic { return m.manifestDiags }
-
 func renderTree(t *syntax.Tree) string {
 	return diagRender(t)
 }

@@ -285,3 +285,115 @@ func TestHumanOutputUnchanged(t *testing.T) {
 		}
 	}
 }
+
+func writeCheckModule(t *testing.T, root string, files map[string]string) {
+	t.Helper()
+	for rel, body := range files {
+		path := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// Dependency manifest compatibility warnings print once and obey machine,
+// allow and baseline filtering like every other diagnostic.
+func TestCheckDependencyManifestWarningOnce(t *testing.T) {
+	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
+	t.Setenv("KIGUMI_LOCAL", "")
+	root := t.TempDir()
+	app, dep := filepath.Join(root, "app"), filepath.Join(root, "dep")
+	writeCheckModule(t, app, map[string]string{
+		"mod.kg":       "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nRequire { name: \"greet\", version: \"v1.0.0\" }\n",
+		"mod.local.kg": "Replace { name: \"greet\", path: \"../dep\" }\n",
+		"main.kg":      "import {greeting} from greet\nprint greeting()\n",
+	})
+	writeCheckModule(t, dep, map[string]string{
+		"mod.kg":   "Module { name: \"greet\" }\nToolchain { kigumi: Kigumi { version: \">=99.0\" } }\n",
+		"greet.kg": "pub fn greeting() -> String {\n    \"hi\"\n}\n",
+	})
+	const want = "needs kigumi >=99.0"
+	code, out, errOut := execute(t, "check", "--deny-warnings", app)
+	if code != 1 || out != "" {
+		t.Fatalf("deny warnings: exit %d, stdout %q, stderr %q", code, out, errOut)
+	}
+	if got := strings.Count(errOut, want); got != 1 {
+		t.Fatalf("human output has %d compatibility warnings, want 1:\n%s", got, errOut)
+	}
+	code, out, errOut = execute(t, "check", "--format", "json", app)
+	if code != 0 || errOut != "" {
+		t.Fatalf("json: exit %d, stderr %q", code, errOut)
+	}
+	var rep diag.MachineReport
+	if err := json.Unmarshal([]byte(out), &rep); err != nil {
+		t.Fatalf("stdout is not the machine report: %v\n%s", err, out)
+	}
+	n := 0
+	for _, d := range rep.Diagnostics {
+		if strings.Contains(d.Message, want) {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("json has %d compatibility diagnostics, want 1: %+v", n, rep.Diagnostics)
+	}
+}
+
+// Load warnings are filtered before they are rendered or counted, so an
+// allowed warning disappears from human output, JSON and --deny-warnings.
+func TestCheckLoadWarningsHonorFilters(t *testing.T) {
+	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
+	t.Setenv("KIGUMI_LOCAL", "")
+	root := t.TempDir()
+	app, dep := filepath.Join(root, "app"), filepath.Join(root, "dep")
+	writeCheckModule(t, app, map[string]string{
+		"mod.kg":       "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
+		"mod.local.kg": "Replace { name: \"greet\", path: \"../dep\" }\n",
+		"main.kg":      "print \"ok\"\n",
+	})
+	writeCheckModule(t, dep, map[string]string{
+		"mod.kg":   "Module { name: \"greet\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
+		"greet.kg": "pub fn hi() -> Int {\n    1\n}\n",
+	})
+	allow := "local-replace-unused,release-local-replace"
+	for _, args := range [][]string{
+		{"check", "--allow", allow, app},
+		{"check", "--deny-warnings", "--allow", allow, app},
+	} {
+		code, out, errOut := execute(t, args...)
+		if code != 0 || out != "" || errOut != "" {
+			t.Fatalf("%v: exit %d, stdout %q, stderr %q", args, code, out, errOut)
+		}
+	}
+	code, out, errOut := execute(t, "check", "--format", "json", "--allow", allow, app)
+	if code != 0 || errOut != "" {
+		t.Fatalf("allowed json: exit %d, stderr %q", code, errOut)
+	}
+	if !strings.Contains(out, "\"diagnostics\": []") {
+		t.Fatalf("allowed json kept diagnostics: %s", out)
+	}
+	code, _, errOut = execute(t, "check", "--allow", "local-replace-unused", app)
+	if code != 0 || strings.Contains(errOut, "local-replace-unused") || !strings.Contains(errOut, "release-local-replace") {
+		t.Fatalf("partial allow: exit %d, stderr %q", code, errOut)
+	}
+	base := filepath.Join(t.TempDir(), "baseline.json")
+	if code, _, errOut := execute(t, "check", "--write-baseline", base, app); code != 0 {
+		t.Fatalf("write baseline: exit %d, stderr %q", code, errOut)
+	}
+	for _, args := range [][]string{
+		{"check", "--baseline", base, app},
+		{"check", "--deny-warnings", "--baseline", base, app},
+	} {
+		code, out, errOut := execute(t, args...)
+		if code != 0 || out != "" || errOut != "" {
+			t.Fatalf("%v: exit %d, stdout %q, stderr %q", args, code, out, errOut)
+		}
+	}
+	code, out, errOut = execute(t, "check", "--format", "json", "--baseline", base, app)
+	if code != 0 || errOut != "" || !strings.Contains(out, "\"diagnostics\": []") {
+		t.Fatalf("baselined json: exit %d, stderr %q, stdout %q", code, errOut, out)
+	}
+}
