@@ -26,6 +26,7 @@ var allowed = map[string][]string{
 	"toolchain/native/object":       {},
 	"toolchain/native/audit":        {"toolchain/config", "toolchain/native/object"},
 	"toolchain/native/link":         {"toolchain/config", "toolchain/zig"},
+	"toolchain/native/pkgconfig":    {"toolchain/module"},
 	"toolchain/config":              {"lang/target", "toolchain/zig", "toolchain/zig/store"},
 	"toolchain/module":              {"base/platform", "lang/token", "lang/diag", "lang/isr", "compiler/syntax", "toolchain/config", "toolchain/sri", "toolchain/version", "base/fsx"},
 	"toolchain/workspace":           {"toolchain/config", "toolchain/module", "toolchain/version", "lang/token", "lang/diag"},
@@ -34,7 +35,7 @@ var allowed = map[string][]string{
 	"toolchain/module/locktest":     {"toolchain/module", "toolchain/sri"},
 	"toolchain/module/vcs":          {"toolchain/module", "base/errors"},
 	"toolchain/sri":                 {},
-	"toolchain/manager":             {"toolchain/module", "toolchain/sri", "toolchain/version"},
+	"toolchain/manager":             {"toolchain/module", "toolchain/sri", "toolchain/version", "lang/diag"},
 	"toolchain/version":             {"toolchain/sri"},
 	"toolchain/artifact":            {"base/fsx", "toolchain/contract/schema"},
 	"toolchain/policy":              {},
@@ -73,16 +74,17 @@ var allowed = map[string][]string{
 	"devkit/pty":                    {},
 	"tooling/repl":                  {},
 	"devkit/hosttool":               {},
-	"devkit/audit":                  {"devkit/fixture", "devkit/hosttool"},
+	"devkit/audit":                  {"devkit/fixture", "devkit/hosttool", "compiler/syntax", "lang/token"},
 	"devkit/bench":                  {"toolchain/version", "devkit/hosttool"},
 	"backend/vm":                    {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "compiler/mir", "backend/vm/host/shell", "toolchain/buildgraph", "backend/vm/host/net", "base/hashkey", "compiler/mir/ops", "compiler/mir/ir", "compiler/mir/instance"},
-	"toolchain/driver":              {"lang/token", "lang/diag", "lang/isr", "compiler/syntax", "compiler/printer", "compiler/sem", "compiler/mir", "backend/llgen", "backend/vm", "toolchain/buildgraph", "toolchain/version", "toolchain/sri", "base/platform", "interop/cheader", "toolchain/contract/schema", "toolchain/zig", "toolchain/zig/store", "toolchain/zig/fetch", "toolchain/policy", "toolchain/config", "toolchain/native/audit", "toolchain/native/object", "compiler/mir/ops", "compiler/mir/ir", "compiler/mir/resource", "compiler/mir/build", "compiler/mir/plan", "compiler/mir/reach", "compiler/mir/verify", "toolchain/artifact", "toolchain/module", "toolchain/native/link", "toolchain/workspace"},
+	"toolchain/driver":              {"lang/token", "lang/diag", "lang/isr", "compiler/syntax", "compiler/printer", "compiler/sem", "compiler/mir", "backend/llgen", "backend/vm", "toolchain/buildgraph", "toolchain/version", "toolchain/sri", "base/platform", "interop/cheader", "toolchain/contract/schema", "toolchain/zig", "toolchain/zig/store", "toolchain/zig/fetch", "toolchain/policy", "toolchain/config", "toolchain/native/audit", "toolchain/native/object", "compiler/mir/ops", "compiler/mir/ir", "compiler/mir/resource", "compiler/mir/build", "compiler/mir/plan", "compiler/mir/reach", "compiler/mir/verify", "toolchain/artifact", "toolchain/module", "toolchain/native/link", "toolchain/native/pkgconfig", "toolchain/workspace"},
 	"tooling/lsp":                   {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/config", "toolchain/module", "toolchain/workspace"},
 	"base/errors":                   {},
 	"base/fsx":                      {},
-	"cli/exit":                      {"base/errors"},
-	"cli/session":                   {"cli/exit", "toolchain/driver", "toolchain/manager", "base/errors", "toolchain/policy", "toolchain/config", "toolchain/module", "lang/diag", "toolchain/workspace"},
-	"cli/ops":                       {"cli/exit", "cli/session", "base/errors", "base/fsx", "lang/diag", "toolchain/driver", "toolchain/module", "toolchain/module/acquire", "toolchain/module/vcs", "toolchain/policy", "toolchain/workspace"},
+	"cli/color":                     {},
+	"cli/exit":                      {"base/errors", "cli/color", "lang/diag"},
+	"cli/session":                   {"cli/color", "cli/exit", "toolchain/driver", "toolchain/manager", "base/errors", "toolchain/policy", "toolchain/config", "toolchain/module", "lang/diag", "toolchain/workspace"},
+	"cli/ops":                       {"cli/exit", "cli/session", "base/errors", "base/fsx", "lang/diag", "toolchain/driver", "toolchain/manager", "toolchain/module", "toolchain/module/acquire", "toolchain/module/vcs", "toolchain/policy", "toolchain/version", "toolchain/workspace"},
 	"cli/clitest":                   {"cli", "cli/exit", "cli/session", "toolchain/module"},
 	"cli/cmd/parse":                 {"cli/session", "cli/exit", "toolchain/driver", "base/errors"},
 	"cli/cmd/fmt":                   {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "base/fsx", "toolchain/module", "cli/ops"},
@@ -99,33 +101,33 @@ var allowed = map[string][]string{
 	"cli/cmd/explain":               {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "compiler/sem", "toolchain/artifact"},
 	"cli/cmd/workspace":             {"toolchain/artifact", "toolchain/workspace/release", "toolchain/driver", "toolchain/policy", "toolchain/config", "toolchain/version", "toolchain/module/vcs", "cli/session", "cli/cmd/get", "toolchain/module", "toolchain/workspace", "cli/cmd/check", "cli/cmd/test", "cli/cmd/fmt", "cli/ops"},
 	"cli/cmd/get":                   {"cli/session", "cli/exit", "base/errors", "toolchain/module", "toolchain/module/vcs", "toolchain/module/acquire", "toolchain/workspace", "cli/ops"},
-	"cli/cmd/mod":                   {"cli/session", "cli/exit", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/module"},
+	"cli/cmd/mod":                   {"base/errors", "base/fsx", "cli/exit", "cli/session", "toolchain/driver", "toolchain/module", "toolchain/native/pkgconfig", "toolchain/version"},
+	"cli/cmd/toolchain":             {"cli/session", "toolchain/manager", "toolchain/version"},
 	"cli/cmd/expand":                {"cli/session", "cli/exit", "toolchain/driver", "toolchain/contract/schema", "toolchain/version", "base/errors"},
 	"cli/cmd/lint":                  {"base/errors", "base/fsx", "cli/exit", "cli/session", "compiler/sem", "lang/diag", "toolchain/driver"},
 	"cli/cmd/emit":                  {"cli/session", "cli/exit", "toolchain/driver", "toolchain/contract/schema", "toolchain/version", "compiler/sem", "base/errors"},
 	"toolchain/contract/schema":     {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "toolchain/version", "base/platform"},
 	"tooling/doc":                   {"lang/token", "lang/diag", "compiler/syntax", "compiler/sem", "toolchain/driver", "base/errors", "toolchain/version", "toolchain/contract/schema", "base/fsx"},
-	"cli":                           {"toolchain/version", "cli/cmd/build", "cli/cmd/check", "cli/cmd/doc", "cli/cmd/doctor", "cli/cmd/fmt", "cli/cmd/get", "cli/cmd/lsp", "cli/cmd/mod", "cli/cmd/parse", "cli/cmd/run", "cli/cmd/repl", "cli/cmd/schema", "cli/cmd/test", "cli/exit", "base/errors", "cli/cmd/explain", "cli/session", "lang/diag", "cli/cmd/expand", "cli/cmd/emit", "cli/cmd/lint", "cli/cmd/version", "cli/cmd/workspace"},
+	"cli":                           {"toolchain/version", "cli/cmd/build", "cli/cmd/check", "cli/cmd/doc", "cli/cmd/doctor", "cli/cmd/fmt", "cli/cmd/get", "cli/cmd/lsp", "cli/cmd/mod", "cli/cmd/parse", "cli/cmd/run", "cli/cmd/repl", "cli/cmd/schema", "cli/cmd/test", "cli/cmd/toolchain", "cli/exit", "base/errors", "cli/cmd/explain", "cli/session", "lang/diag", "cli/cmd/expand", "cli/cmd/emit", "cli/cmd/lint", "cli/cmd/version", "cli/cmd/workspace"},
 }
 
 func TestDependencyDAG(t *testing.T) {
-	out, err := exec.Command("go", "list", "kigumi/internal/...").Output()
+	out, err := exec.Command("go", "list", "-f", `{{.ImportPath}}{{range .Imports}} {{.}}{{end}}`, "kigumi/internal/...").Output()
 	if err != nil {
 		t.Fatalf("go list: %v", err)
 	}
-	for pkgPath := range strings.FieldsSeq(string(out)) {
-		pkg := strings.TrimPrefix(pkgPath, mod)
+	for line := range strings.SplitSeq(strings.TrimSpace(string(out)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 0 {
+			continue
+		}
+		pkg := strings.TrimPrefix(fields[0], mod)
 		ok, known := allowed[pkg]
 		if !known {
 			t.Errorf("%s は層表にない(internal/arch/deps_test.go の層表を更新せよ)", pkg)
 			continue
 		}
-		imports, err := exec.Command("go", "list", "-f",
-			`{{range .Imports}}{{.}}{{"\n"}}{{end}}`, pkgPath).Output()
-		if err != nil {
-			t.Fatalf("go list %s: %v", pkg, err)
-		}
-		for imp := range strings.FieldsSeq(string(imports)) {
+		for _, imp := range fields[1:] {
 			name, internal := strings.CutPrefix(imp, mod)
 			if !internal {
 				continue
