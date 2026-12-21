@@ -95,6 +95,16 @@ type VendoredModule struct {
 // A module that mod.local.kg replaces is refused: the vendor tree must be the
 // released dependency, not a developer's checkout.
 func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, error) {
+	local, err := ReadLocal(o, root)
+	if err != nil {
+		return nil, err
+	}
+	return VendorTreeWithLocal(o, root, local)
+}
+
+// VendorTreeWithLocal is VendorTree using local overrides chosen by the caller,
+// so command-level --no-local and KIGUMI_LOCAL=off policy applies.
+func VendorTreeWithLocal(o buildconfig.CompilerOptions, root string, local Local) ([]VendoredModule, error) {
 	mf, ok, err := ReadModFile(root)
 	if err != nil {
 		return nil, err
@@ -103,10 +113,6 @@ func VendorTree(o buildconfig.CompilerOptions, root string) ([]VendoredModule, e
 		return nil, fmt.Errorf("%s has no %s", root, ManifestName)
 	}
 	lock, err := ReadLock(root)
-	if err != nil {
-		return nil, err
-	}
-	local, err := ReadLocal(o, root)
 	if err != nil {
 		return nil, err
 	}

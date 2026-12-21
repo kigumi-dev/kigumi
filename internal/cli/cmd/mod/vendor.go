@@ -10,7 +10,11 @@ import (
 )
 
 func runVendor(io session.IO, opts options) error {
-	mods, err := module.VendorTree(session.CompilerOptions(), opts.root)
+	local, err := opts.session.ReadLocal(opts.root)
+	if err != nil {
+		return errors.WrapErr(err, "read local overrides")
+	}
+	mods, err := module.VendorTreeWithLocal(session.CompilerOptions(), opts.root, local)
 	if err != nil {
 		return errors.WrapErr(err, "vendor dependencies")
 	}

@@ -126,6 +126,62 @@ func TestModVendorKeepsManualTree(t *testing.T) {
 	}
 }
 
+// A child module nested under its parent's path is vendored inside the
+// parent's directory, but stays outside the parent's recorded content hash.
+func TestModVendorNestedModulesVerifyAndRun(t *testing.T) {
+	root := t.TempDir()
+	repo := filepath.Join(root, "example.com", "mono")
+	write := func(rel, body string) {
+		t.Helper()
+		path := filepath.Join(repo, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", string(clitest.Manifest("example.com/mono", "")))
+	write("mono.kg", "pub fn parent() -> Int {\n    1\n}\n")
+	write("sub/mod.kg", string(clitest.Manifest("example.com/mono/sub", "")))
+	write("sub/sub.kg", "pub fn child() -> Int {\n    2\n}\n")
+	clitest.Git(t, repo, "init", "-q")
+	clitest.Git(t, repo, "add", "-A")
+	clitest.Git(t, repo, "commit", "-q", "-m", "initial")
+	clitest.Git(t, repo, "tag", "v1.0.0")
+	clitest.Git(t, repo, "tag", "sub/v1.0.0")
+	app := filepath.Join(root, "app")
+	if err := os.MkdirAll(app, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	req := func(name string) string {
+		return "Require {\n    name: \"" + name + "\"\n    version: \"v1.0.0\"\n    url: \"file://" + repo + "\"\n}\n"
+	}
+	if err := os.WriteFile(filepath.Join(app, "mod.kg"), clitest.Manifest("app", req("example.com/mono")+req("example.com/mono/sub")), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(app, "main.kg"), []byte("import mono from example.com/mono\nimport sub from example.com/mono/sub\nprint \"${mono.parent() + sub.child()}\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XDG_CACHE_HOME", filepath.Join(root, "cache"))
+	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
+		t.Fatalf("get: %s", errOut)
+	}
+	if code, _, errOut := clitest.Execute(t, "mod", "vendor", "-C", app); code != 0 {
+		t.Fatalf("vendor: %s", errOut)
+	}
+	code, out, errOut := clitest.Execute(t, "mod", "verify", "-C", app)
+	if code != 0 || strings.Count(out, "ok (vendored)") != 2 {
+		t.Fatalf("verify after vendor: exit %d stdout %q stderr %q", code, out, errOut)
+	}
+	empty := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", empty)
+	std, _ := filepath.Abs("../../../../std")
+	if code, out, errOut := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "3\n" {
+		t.Fatalf("run from vendor: exit %d out %q err %q", code, out, errOut)
+	}
+}
+
 // A locally replaced dependency is not vendored: the vendor tree must be the
 // released module, not a developer's checkout.
 func TestModVendorRefusesLocalReplace(t *testing.T) {

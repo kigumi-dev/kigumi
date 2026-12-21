@@ -124,23 +124,22 @@ func TreeHash(dir string) (string, error) { return treeHash(dir, nil, nil) }
 
 // ContentTreeHash digests a module's content the way TreeHash does but
 // leaves out .kigumi-origin, which names the commit a cache copy came from
-// rather than belonging to the module, and nested module roots, which are
-// separate modules. A vendored copy has no marker, so this is the hash
-// `kigumi mod vendor` records and verifies.
+// rather than belonging to the module, and nested module trees, which are
+// separate modules with their own vendor entry. A vendored copy has no
+// marker, so this is the hash `kigumi mod vendor` records and verifies.
 func ContentTreeHash(dir string) (string, error) {
-	return treeHash(dir,
-		func(rel string) bool { return rel == OriginFileName },
-		func(path string) bool { return path != dir && IsModuleRoot(path) })
+	return treeHash(dir, func(rel string) bool { return rel == OriginFileName }, IsModuleRoot)
 }
 
 func treeHash(dir string, skip func(rel string) bool, skipDir func(path string) bool) (string, error) {
 	h := sha256.New()
+	root := filepath.Clean(dir)
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() {
-			if skipDir != nil && skipDir(path) {
+			if skipDir != nil && filepath.Clean(path) != root && skipDir(path) {
 				return fs.SkipDir
 			}
 			return nil
