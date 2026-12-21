@@ -44,12 +44,17 @@ func (o Options) updateManifest() (string, bool, error) {
 	if o.Cwd == "" {
 		return "", false, nil
 	}
-	if path, ok := walkNamedManifest(o.Cwd, module.ManifestName); ok {
-		return path, true, nil
+	cwd := filepath.Clean(o.Cwd)
+	if abs, err := filepath.Abs(cwd); err == nil {
+		cwd = abs
 	}
-	path := filepath.Join(o.Cwd, module.WorkspaceFileName)
-	if st, err := os.Stat(path); err == nil && !st.IsDir() {
-		return path, true, nil
+	modPath, hasMod := walkNamedManifest(cwd, module.ManifestName)
+	wsPath, hasWs := walkNamedManifest(cwd, module.WorkspaceFileName)
+	if hasWs && (!hasMod || filepath.Dir(wsPath) != filepath.Dir(modPath)) {
+		return wsPath, true, nil
+	}
+	if hasMod {
+		return modPath, true, nil
 	}
 	return "", false, nil
 }

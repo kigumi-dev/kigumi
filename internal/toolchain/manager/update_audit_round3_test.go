@@ -45,9 +45,23 @@ func TestUpdateUsesEnclosingManifestAndWorkspace(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(wsRoot, "workspace.kg"), []byte(workspace), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	memberMod := "Module { name: \"member\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
+	if err := os.WriteFile(filepath.Join(wsRoot, "app", "mod.kg"), []byte(memberMod), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	memberSub := filepath.Join(wsRoot, "app", "pkg")
+	if err := os.MkdirAll(memberSub, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	opts.Cwd = wsRoot
 	if choice, err := Update("", true, opts); err != nil || choice.Tag != "v9.0.0" {
 		t.Fatalf("update at workspace root: choice=%+v err=%v", choice, err)
+	}
+	for _, cwd := range []string{filepath.Join(wsRoot, "app"), memberSub} {
+		opts.Cwd = cwd
+		if choice, err := Update("", true, opts); err != nil || choice.Tag != "v9.0.0" {
+			t.Fatalf("update from workspace member %s: choice=%+v err=%v", cwd, choice, err)
+		}
 	}
 	empty := t.TempDir()
 	opts.Cwd = empty
