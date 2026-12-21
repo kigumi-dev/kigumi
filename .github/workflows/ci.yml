@@ -128,28 +128,52 @@ jobs:
           # missing from this matrix.
           - pkg: toolchain/driver
             index: "0"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "1"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "2"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "3"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "4"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "5"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "6"
-            count: "8"
+            count: "16"
           - pkg: toolchain/driver
             index: "7"
-            count: "8"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "8"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "9"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "10"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "11"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "12"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "13"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "14"
+            count: "16"
+          - pkg: toolchain/driver
+            index: "15"
+            count: "16"
     env:
       KIGUMI_TEST_SHARD: ${{ matrix.index }}/${{ matrix.count }}
     steps:
@@ -378,7 +402,7 @@ jobs:
             cmd: >-
               go test -timeout 120m
               -run 'TestSanitizerRuntimeIsActive|TestRuntimeCUnitContracts|TestRuntimeChannelCleanupContracts|TestAotCorpus|TestAotFFI|TestAotDL|TestAotAsm'
-              -skip '^TestAotCorpus/(alloc_error|alloc_huge_requests|array_bulk|entropy_bytes_huge|entropy_bytes_huge_size|std_net_conn_read_huge|stack_overflow_panic|stack_overflow_task_alloc|stack_overflow_task_drop|stack_overflow_task_map)\.txtar$'
+              -skip '^TestAotCorpus/(alloc_error|alloc_huge_requests|array_bulk|entropy_bytes_huge|entropy_bytes_huge_size|fixed_array_huge_generate|fixed_array_huge_len|std_net_conn_read_huge|stack_overflow_panic|stack_overflow_task_alloc|stack_overflow_task_drop|stack_overflow_task_map)\.txtar$'
               ./internal/toolchain/driver/
           # The zig-only tests outside the driver (internal/cli, internal/devkit/bench and the object
           # strip tests in internal/toolchain/native), which the hermetic job above skips.

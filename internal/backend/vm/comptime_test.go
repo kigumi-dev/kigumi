@@ -275,8 +275,9 @@ func TestComptimePackedExpansionCarriesSite(t *testing.T) {
     let a: [u64; 100] = [1; 100]
     let c: [u64; 30] = [3; 30]
     let mut n: u64 = 0
-    for v in a {
-        n = n + v
+    let s = debug(a)
+    if s.len() > 0 {
+        n = n + c[0]
     }
     n
 }
@@ -288,6 +289,6 @@ print "${x}"
 		t.Fatalf("err = %#v, want a memory-limit ComptimeFailure", err)
 	}
 	if fail.Site.File == "" || fail.Site.Line != 5 {
-		t.Fatalf("packed expansion failure site = %+v, want the for loop on line 5 (err %v)", fail.Site, err)
+		t.Fatalf("packed expansion failure site = %+v, want the debug call on line 5 (err %v)", fail.Site, err)
 	}
 }
