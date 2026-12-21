@@ -1,6 +1,8 @@
 package driver
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -27,6 +29,110 @@ func TestPackageSCCsCollapseCyclesDependenciesFirst(t *testing.T) {
 			t.Fatalf("got %v, want %v", got, want)
 		}
 	}
+}
+
+func TestPackageKeyCachesCycleAndDiamondClosures(t *testing.T) {
+	t.Parallel()
+	deps := map[string][]string{
+		"top":   {"mid", "other", "a"},
+		"mid":   {"leaf"},
+		"other": {"leaf"},
+		"a":     {"b", "tail"},
+		"b":     {"a"},
+		"tail":  {"leaf"},
+	}
+	nodes := []string{"top", "mid", "other", "a", "b", "leaf", "tail"}
+	order := []string{"a", "b", "leaf", "mid", "other", "tail", "top"}
+	g := &pkgGraph{deps: deps, sccs: packageSCCs(nodes, deps), sccOf: map[string]int{}, closures: map[int][]string{}}
+	for i, comp := range g.sccs {
+		for _, p := range comp {
+			g.sccOf[p] = i
+		}
+	}
+	want := map[string][]string{
+		"top":   {"a", "b", "leaf", "mid", "other", "tail"},
+		"mid":   {"leaf"},
+		"other": {"leaf"},
+		"a":     {"leaf", "tail"},
+		"b":     {"leaf", "tail"},
+		"tail":  {"leaf"},
+	}
+	for path, w := range want {
+		if got := g.closure(path); !slices.Equal(got, w) {
+			t.Errorf("closure(%s) = %v, want %v", path, got, w)
+		}
+	}
+	a, b := g.closure("a"), g.closure("b")
+	if len(a) == 0 || &a[0] != &b[0] {
+		t.Fatal("paths in one SCC must share the cached closure")
+	}
+	if _, ok := g.closures[g.sccOf["leaf"]]; ok {
+		t.Fatal("an SCC's closure must cache only when asked")
+	}
+
+	pkgs := map[string]*indexedPackage{}
+	for _, n := range nodes {
+		pkgs[n] = &indexedPackage{path: n, files: []*indexedFile{{display: n + ".kg", hash: "h_" + n, scanned: true}}}
+	}
+	m := &Module{index: &pkgIndex{pkgs: pkgs, order: order}}
+	digests := map[string]string{}
+	for i, n := range nodes {
+		digests[n] = fmt.Sprintf("%016x", i+1)
+	}
+	for _, path := range order {
+		got, err := m.packageKey(g, path, "env", "std", digests)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if again, err := m.packageKey(g, path, "env", "std", digests); err != nil || again != got {
+			t.Fatalf("packageKey(%s) changed across cached calls: %q vs %q (%v)", path, got, again, err)
+		}
+		if wantKey := referencePackageKey(m, g, path, "env", "std", digests); got != wantKey {
+			t.Errorf("packageKey(%s) = %s, want %s", path, got, wantKey)
+		}
+	}
+}
+
+func referencePackageKey(m *Module, g *pkgGraph, path, env, std string, digests map[string]string) string {
+	closure := func(path string) []string {
+		seen := map[string]bool{}
+		queue := slices.Clone(g.sccs[g.sccOf[path]])
+		for len(queue) > 0 {
+			cur := queue[0]
+			queue = queue[1:]
+			for _, dep := range g.deps[cur] {
+				if g.sccOf[dep] == g.sccOf[path] || seen[dep] {
+					continue
+				}
+				seen[dep] = true
+				queue = append(queue, dep)
+			}
+		}
+		out := make([]string, 0, len(seen))
+		for dep := range seen {
+			out = append(out, dep)
+		}
+		slices.Sort(out)
+		return out
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "env=%s\nstd=%s\npkg=%s\nentry=%s\n", env, std, path, g.entry)
+	comp := g.sccs[g.sccOf[path]]
+	for _, member := range comp {
+		fmt.Fprintf(h, "member=%s\n", member)
+		for _, f := range m.index.pkgs[member].files {
+			fmt.Fprintf(h, "file=%s:%s\n", f.display, f.hash)
+		}
+	}
+	for _, dep := range closure(path) {
+		fmt.Fprintf(h, "dep=%s:%s\n", dep, digests[dep])
+	}
+	for _, member := range comp {
+		for _, miss := range g.unresolved[member] {
+			fmt.Fprintf(h, "unresolved=%s\n", miss)
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil))
 }
 
 func TestCacheEnvCoversTargetAndFeatureFlags(t *testing.T) {

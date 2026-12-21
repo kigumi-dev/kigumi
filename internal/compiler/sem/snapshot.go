@@ -88,6 +88,7 @@ func (r *Result) Snapshot() *AnalysisSnapshot {
 	if r.snapshot != nil {
 		return r.snapshot
 	}
+	r.indexPackageEntities()
 	r.sealed = true
 	s := &AnalysisSnapshot{module: r.ModuleID(), diags: cloneDiagnostics(r.DiagnosticsAll()), rendered: r.Render(), errors: r.HasErrors()}
 	for id := 1; id < len(r.Packages); id++ {

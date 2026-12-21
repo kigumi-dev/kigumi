@@ -44,7 +44,7 @@ func (r *Result) PackageAPIOf(path string) (PackageAPI, bool) {
 		return PackageAPI{}, false
 	}
 	api := PackageAPI{Path: path}
-	for id := 1; id < len(r.Entities); id++ {
+	for _, id := range r.packageEntities(pkg) {
 		e := &r.Entities[id]
 		if e.Pkg != pkg || e.File == 0 || e.Flags&EfPoison != 0 || e.Vis.Level == VisPrivate {
 			continue

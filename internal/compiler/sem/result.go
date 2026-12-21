@@ -90,6 +90,8 @@ type Result struct {
 	fatalFamily     map[string]bool
 	thread          threadState
 	pkgEntity       []EntityID
+	pkgEntityIndex  [][]EntityID
+	pkgEntityCount  int
 	fileScopes      []ScopeID
 	implicitMain    map[PackageID]EntityID
 	importEdges     [][]PackageID

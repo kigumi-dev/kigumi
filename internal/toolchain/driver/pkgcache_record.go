@@ -56,30 +56,37 @@ func (m *Module) clean(o unitOutcome, path string) bool {
 
 func digestUsable(d string) bool { return d != "" && d != "error" && d != "absent" }
 
-// resultCSymbols lists the C link names entities of the included packages
-// declare, for functions and extern/export statics alike.
-func resultCSymbols(res *sem.Result, include func(path string) bool) []string {
-	var names []string
-	for id := range res.Entities {
+func appendPackageCSymbols(names []string, res *sem.Result, pkg sem.PackageID) []string {
+	for _, id := range res.PackageEntities(pkg) {
 		e := &res.Entities[id]
-		if e.Kind != sem.EntFn && e.Kind != sem.EntStatic || e.File == 0 || int(e.Pkg) >= len(res.Packages) {
-			continue
-		}
-		if include != nil && !include(res.Packages[e.Pkg].Path) {
+		if e.Kind != sem.EntFn && e.Kind != sem.EntStatic || e.File == 0 {
 			continue
 		}
 		switch e.Kind {
 		case sem.EntFn:
-			info := res.Fn(sem.EntityID(id))
+			info := res.Fn(id)
 			if info.Abi == "" && info.Export == "" {
 				continue
 			}
-			names = append(names, res.FnLinkNameOf(sem.EntityID(id)))
+			names = append(names, res.FnLinkNameOf(id))
 		case sem.EntStatic:
-			if owner, _ := res.StaticOwnerOf(sem.EntityID(id)); owner != sem.StaticOwned {
-				names = append(names, res.StaticSymbolOf(sem.EntityID(id)))
+			if owner, _ := res.StaticOwnerOf(id); owner != sem.StaticOwned {
+				names = append(names, res.StaticSymbolOf(id))
 			}
 		}
+	}
+	return names
+}
+
+// resultCSymbols lists the C link names entities of the included packages
+// declare, for functions and extern/export statics alike.
+func resultCSymbols(res *sem.Result, include func(path string) bool) []string {
+	var names []string
+	for pkg := sem.PackageID(1); int(pkg) < len(res.Packages); pkg++ {
+		if include != nil && !include(res.Packages[pkg].Path) {
+			continue
+		}
+		names = appendPackageCSymbols(names, res, pkg)
 	}
 	slices.Sort(names)
 	return slices.Compact(names)
@@ -88,7 +95,13 @@ func resultCSymbols(res *sem.Result, include func(path string) bool) []string {
 // packageCSymbols lists the C link names path declares, sorted: a record carries them so a replay knows which names a package it skips
 // would have brought into the check.
 func packageCSymbols(res *sem.Result, path string) []string {
-	return resultCSymbols(res, func(p string) bool { return p == path })
+	pkg := res.PackageByPath(path)
+	if pkg == 0 {
+		return nil
+	}
+	names := appendPackageCSymbols(nil, res, pkg)
+	slices.Sort(names)
+	return slices.Compact(names)
 }
 
 // recordPackage stores the artifact and key record of one checked package, and corrects the clean mark of an existing record.

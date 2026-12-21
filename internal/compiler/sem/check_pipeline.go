@@ -71,6 +71,7 @@ func (r *Result) phases() []func() {
 		r.warnDeprecatedNoalloc,
 		r.reportEqHash,
 		r.emit,
+		r.indexPackageEntities,
 	}
 }
 

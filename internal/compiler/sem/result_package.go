@@ -36,6 +36,31 @@ func (r *Result) PackageDiagCounts(path string) (total, errors int) {
 	return total, errors
 }
 
+// PackageEntities lists pkg's entities in creation order; callers must not modify the slice.
+func (r *Result) PackageEntities(pkg PackageID) []EntityID { return r.packageEntities(pkg) }
+
+func (r *Result) packageEntities(pkg PackageID) []EntityID {
+	if pkg == 0 || int(pkg) >= len(r.Packages) {
+		return nil
+	}
+	r.indexPackageEntities()
+	return r.pkgEntityIndex[pkg]
+}
+
+func (r *Result) indexPackageEntities() {
+	if r.pkgEntityCount == len(r.Entities) && len(r.pkgEntityIndex) == len(r.Packages) {
+		return
+	}
+	byPkg := make([][]EntityID, len(r.Packages))
+	for id := 1; id < len(r.Entities); id++ {
+		e := &r.Entities[id]
+		if int(e.Pkg) < len(byPkg) {
+			byPkg[e.Pkg] = append(byPkg[e.Pkg], EntityID(id))
+		}
+	}
+	r.pkgEntityIndex, r.pkgEntityCount = byPkg, len(r.Entities)
+}
+
 // ComptimePackages holds the paths of the packages with a comptime block.
 func (r *Result) ComptimePackages() map[string]bool {
 	out := map[string]bool{}

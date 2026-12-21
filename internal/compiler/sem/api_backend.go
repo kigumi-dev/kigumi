@@ -126,6 +126,9 @@ func (r *Result) PackageMember(pkg PackageID, name string) EntityID {
 
 // PackageByPath finds a package by import path.
 func (r *Result) PackageByPath(path string) PackageID {
+	if pkg, ok := r.pathIndex[path]; ok {
+		return pkg
+	}
 	for i := range r.Packages {
 		if r.Packages[i].Path == path {
 			return PackageID(i)

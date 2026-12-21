@@ -26,6 +26,8 @@ type pkgGraph struct {
 	unresolved map[string][]string
 	sccs       [][]string
 	sccOf      map[string]int
+	// closures memoizes each SCC's dependency closure for this immutable graph.
+	closures map[int][]string
 	// entry is the entry state every package key carries: an explicit entry file, "cmd" when a cmd/ package moves the entry itself, or "" for the module's own script files.
 	entry string
 }
@@ -36,7 +38,7 @@ func (m *Module) keyGraph() (*pkgGraph, error) {
 	if err != nil {
 		return nil, err
 	}
-	g := &pkgGraph{deps: map[string][]string{}, unresolved: map[string][]string{}, sccOf: map[string]int{}}
+	g := &pkgGraph{deps: map[string][]string{}, unresolved: map[string][]string{}, sccOf: map[string]int{}, closures: map[int][]string{}}
 	switch {
 	case m.keyExplicit:
 		g.entry = "explicit:" + m.keyEntry
@@ -156,18 +158,27 @@ func (m *Module) derivedCmd() bool {
 
 // closure lists every package path reaches through imports: a distant public type can decide a layout that flows through an intermediate package.
 func (g *pkgGraph) closure(path string) []string {
+	si := g.sccOf[path]
+	if out, ok := g.closures[si]; ok {
+		return out
+	}
 	seen := map[string]bool{}
-	queue := slices.Clone(g.sccs[g.sccOf[path]])
+	queue := slices.Clone(g.sccs[si])
 	for len(queue) > 0 {
 		cur := queue[0]
 		queue = queue[1:]
 		for _, dep := range g.deps[cur] {
-			if g.sccOf[dep] == g.sccOf[path] || seen[dep] {
+			if g.sccOf[dep] == si || seen[dep] {
 				continue
 			}
 			seen[dep] = true
 			queue = append(queue, dep)
 		}
 	}
-	return slices.Sorted(maps.Keys(seen))
+	out := slices.Sorted(maps.Keys(seen))
+	if g.closures == nil {
+		g.closures = map[int][]string{}
+	}
+	g.closures[si] = out
+	return out
 }
