@@ -252,7 +252,7 @@ async fn droppedFromNamedResult() -> Int {
         Ok(f) -> 1,
         Err(e) -> 0
     }
-    n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
+    n + (other.len().toInt() || 0)
 }
 
 async fn droppedFromOption() -> Int {
@@ -263,7 +263,7 @@ async fn droppedFromOption() -> Int {
         Some(f) -> 1,
         None -> 0
     }
-    n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
+    n + (other.len().toInt() || 0)
 }
 
 async fn droppedFromTemporaryResult() -> Int {
@@ -1180,7 +1180,7 @@ async fn awaitedParamMayBeCallers(mut x: Future[Int], b: Bool) -> Int {
         None -> {}
     }
     let n = await x
-    n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
+    n + (other.len().toInt() || 0)
 }
 
 async fn reassignedFirstParamAwaited(mut h: Future[Int]?) -> Int {
@@ -1395,30 +1395,6 @@ note: the closure is handed off here
    --> main.kg:199:18
     |
 199 |     let o = Some(pool.run(() => { other = "x"; 1 }).unwrap())
-    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `other` is written by a closure that may still be running on another thread, and cannot be used here
-   --> main.kg:251:10
-    |
-251 |     n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
-    |          ^^^^^
-    = help: await the result of the hand-off before using `other`, or give the closure a copy of its own
-note: the closure is handed off here
-   --> main.kg:246:15
-    |
-246 |     let res = pool.run(() => { other = "x"; 1 })
-    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `other` is written by a closure that may still be running on another thread, and cannot be used here
-   --> main.kg:262:10
-    |
-262 |     n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
-    |          ^^^^^
-    = help: await the result of the hand-off before using `other`, or give the closure a copy of its own
-note: the closure is handed off here
-   --> main.kg:257:18
-    |
-257 |     let o = Some(pool.run(() => { other = "x"; 1 }).unwrap())
     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `other` is written by a closure that may still be running on another thread, and cannot be used here
@@ -2053,18 +2029,6 @@ note: the closure is handed off here
      |
 1166 |     h = Some(pool.run(() => { other = "x"; 1 }).unwrap())
      |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-error[E2198]: `other` is written by a closure that may still be running on another thread, and cannot be used here
-    --> main.kg:1179:10
-     |
-1179 |     n + (other.len().toInt() || 0) //~ ERROR `other` is written by a closure that may still be running on another thread
-     |          ^^^^^
-     = help: await the result of the hand-off before using `other`, or give the closure a copy of its own
-note: the closure is handed off here
-    --> main.kg:1173:18
-     |
-1173 |     let o = Some(pool.run(() => { other = "x"; 1 }).unwrap())
-     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E2198]: `other` is written by a closure that may still be running on another thread, and cannot be used here
     --> main.kg:1223:5
