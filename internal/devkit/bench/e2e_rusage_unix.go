@@ -1,4 +1,4 @@
-//go:build unix
+//go:build unix && !darwin
 
 package bench
 
@@ -7,7 +7,7 @@ import (
 	"syscall"
 )
 
-// maxRSSKiB reads the finished child's peak RSS; CI runs Linux only, so the macOS byte-vs-KiB difference in ru_maxrss is moot here.
+// maxRSSKiB reads the finished child's peak RSS; Unix rusage reports ru_maxrss in KiB outside Darwin.
 func maxRSSKiB(cmd *exec.Cmd) int64 {
 	if cmd.ProcessState == nil {
 		return 0
