@@ -12,8 +12,7 @@ pub pure fn tryStable[T: Copy](items: &Array[T], order: fn(&T, &T) -> Ordering) 
 }
 
 /// The index of target in items already sorted by order, or None. The binary search needs
-/// the same comparator used to sort; with duplicate keys any matching index is valid, and
-/// indexOfSorted is the stable choice for finding the first one.
+/// the same comparator used to sort; with duplicate keys any matching index may be returned.
 pub pure fn indexOfSorted[T: Copy](items: &Array[T], target: &T, order: fn(&T, &T) -> Ordering) -> usize? {
     let mut lo: usize = 0
     let mut hi = items.len()

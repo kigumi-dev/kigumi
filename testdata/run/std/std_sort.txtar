@@ -12,6 +12,16 @@ let key = Item { k: 2, tag: 9 }
 print "found ${debug(&sort.indexOfSorted(&ordered, &key, (a, b) => a.k.compareTo(b.k)))}"
 let missing = Item { k: 4, tag: 0 }
 print "missing ${debug(&sort.indexOfSorted(&ordered, &missing, (a, b) => a.k.compareTo(b.k)))}"
+let dup = Item { k: 1, tag: 9 }
+let dupAt = sort.indexOfSorted(&ordered, &dup, (a, b) => a.k.compareTo(b.k))
+let dupOk = match dupAt {
+    Some(i) -> match ordered.get(i) {
+        Some(v) -> v.k == 1
+        None -> false
+    }
+    None -> false
+}
+print "dup ${dupOk}"
 -- stdout --
 1:1
 1:3
@@ -19,3 +29,4 @@ print "missing ${debug(&sort.indexOfSorted(&ordered, &missing, (a, b) => a.k.com
 3:0
 found Some(2)
 missing None
+dup true
