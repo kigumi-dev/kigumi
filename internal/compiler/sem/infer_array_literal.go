@@ -39,6 +39,9 @@ func (c *checker) arrayLiteral(n, ctor syntax.NodeID, args []syntax.NodeID, want
 		c.synthArgs(args)
 		return TyPoison
 	}
+	if want != 0 {
+		c.unifyWant(n, c.r.Types.Named(fixed, []TypeID{elem, count}), want)
+	}
 	return c.callFn(n, c.r.Overloads[set].Members[0], []TypeID{elem, count}, args, want, 0, 0)
 }
 
