@@ -20,6 +20,10 @@ print "lines: ${show(text.lines(""))} | ${show(text.lines("\n"))} | ${show(text.
 print "graphemes: ${show(text.graphemes("aé日😀"))} | ${show(text.graphemes(""))}"
 print "parseInt: ${text.parseInt(" 42 ") || -1} ${text.parseInt("+7") || -1} ${text.parseInt("-0") || -1} ${text.parseInt("12a") || -1} ${text.parseInt("") || -1} ${text.parseInt("9223372036854775807") || -1} ${text.parseInt("9223372036854775808") || -1} ${text.parseInt("\t-15\t") || -1} ${text.parseInt("1 2") || -1} ${text.parseInt("-9223372036854775808") || -1} ${text.parseInt("007") || -1} ${text.parseInt("-") || -1} ${text.parseInt(" ") || -1}"
 print "replace: <${text.replace("aaa", "aa", "b")}> <${text.replace("abc", "", "x")}> <${text.replace("a.b.c", ".", "")}> <${text.replace("wörld", "ö", "o")}> <${text.replace("", "a", "b")}> <${text.replace("abab", "ab", "abab")}>"
+let pref = "a".repeat(60)
+print "replacePrefix=${text.replace(pref, "a".repeat(31) + "b", "x") == pref}"
+let cut = text.replace(pref, "a".repeat(31), "x")
+print "replaceLong=${cut.len()} ${cut.startsWith("x")} ${cut.endsWith("a")}"
 -- stdout --
 contains: true true false true
 starts: true false true true false
@@ -33,3 +37,5 @@ lines:  | <> | <a> | <a> | <a>,<>,<b> | <>,<>
 graphemes: <a>,<é>,<日>,<😀> | 
 parseInt: 42 7 0 -1 -1 9223372036854775807 -1 -15 -1 -9223372036854775808 7 -1 -1
 replace: <ba> <abc> <abc> <world> <> <abababab>
+replacePrefix=true
+replaceLong=30 true true

@@ -94,8 +94,11 @@ pure noalloc fn utf8Width(lead: u8) -> usize {
     }
 }
 
-/// Parses `-? digits (. digits)? ([eE] [+-]? digits)?` (the JSON number grammar); None for anything else,
-/// including a leading `+`, spaces, `inf`, `nan`, hex floats, underscores and a result that overflows to infinity.
+/// Parses `-? digits (. digits)? ([eE] [+-]? digits)?` with ASCII digits and
+/// leading zeros allowed, so `00`, `01` and `-01` are accepted; wider than the
+/// JSON number grammar, which rejects leading zeros. None for anything else,
+/// including a leading `+`, spaces, `inf`, `nan`, hex floats, underscores and a
+/// result that overflows to infinity.
 pub pure fn parseFloat(s: String) -> Float?
 
 fn isSpace(b: u8) -> Bool {
@@ -267,31 +270,47 @@ pub pure fn tryReplace(s: String, old: String, new: String) -> Result[String, Al
     if m == 0 {
         return AllocError.wrap(s)
     }
-    let mut hits: usize = 0
-    let mut i: usize = 0
-    for i + m <= n {
-        if s.matchesAt(old, i) {
-            hits = hits + 1
-            i = i + m
-        } else {
-            i = i + 1
+    let mut prefix = Array.tryWithCapacity[usize](m)?
+    prefix.tryPush(0)?
+    let mut k: usize = 0
+    let mut j: usize = 1
+    for j < m {
+        for k > 0 && old[j] != old[k] {
+            k = prefix[k - 1]
         }
+        if old[j] == old[k] {
+            k = k + 1
+        }
+        prefix.tryPush(k)?
+        j = j + 1
     }
-    let mut buf = ByteBuffer.tryNew(n - hits * m + hits * new.len())?
+    let mut hits = Array.tryWithCapacity[usize](0)?
+    let mut matched: usize = 0
+    let mut i: usize = 0
+    for i < n {
+        for matched > 0 && s[i] != old[matched] {
+            matched = prefix[matched - 1]
+        }
+        if s[i] == old[matched] {
+            matched = matched + 1
+            if matched == m {
+                hits.tryPush(i + 1 - m)?
+                matched = 0
+            }
+        }
+        i = i + 1
+    }
+    let count = hits.len()
+    let mut buf = ByteBuffer.tryNew(n - count * m + count * new.len())?
     let mut o: usize = 0
     let mut run: usize = 0
-    i = 0
-    for i + m <= n {
-        if s.matchesAt(old, i) {
-            buf.copyFromString(o, s, run, i)
-            o = o + i - run
-            buf.copyFromString(o, new, 0, new.len())
-            o = o + new.len()
-            i = i + m
-            run = i
-        } else {
-            i = i + 1
-        }
+    for h in 0..count {
+        let at = hits.get(h) || 0
+        buf.copyFromString(o, s, run, at)
+        o = o + at - run
+        buf.copyFromString(o, new, 0, new.len())
+        o = o + new.len()
+        run = at + m
     }
     buf.copyFromString(o, s, run, n)
     AllocError.wrap(buf.freezeString())

@@ -18,6 +18,10 @@ print show("1E+5")
 print show("1e-2")
 print show("0.000001")
 print show("1e-400")
+print show("00")
+print show("01")
+print show("-01")
+print show("00.5")
 print show("inf")
 print show("-inf")
 print show("Infinity")
@@ -51,6 +55,10 @@ print "embedded nul: ${text.parseFloat("1\u{0}x") is None}"
 [1e-2] some 0.01
 [0.000001] some 1e-06
 [1e-400] some 0
+[00] some 0
+[01] some 1
+[-01] some -1
+[00.5] some 0.5
 [inf] none
 [-inf] none
 [Infinity] none
