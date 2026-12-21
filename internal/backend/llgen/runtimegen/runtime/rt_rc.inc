@@ -27,6 +27,13 @@ static int release_dec(val v) {
 #endif
 }
 void rt_release(val v) {
+    // A `mut self` frame cell is immortal, so its owned content is released here instead of in free_obj.
+    if (v && v->kind == K_CELL && v->rc < 0) {
+        val inner = v->u.cell.v;
+        v->u.cell.v = NULL;
+        rt_release(inner);
+        return;
+    }
     if (release_dec(v)) free_obj(v);
 }
 #ifdef KIGUMI_LEAK_CHECK

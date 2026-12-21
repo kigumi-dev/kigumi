@@ -467,6 +467,7 @@ op 153 ARRAY_TRY_JOIN retired
 op 154 ARRAY_TRY_SORTED_BY primitive (array, fn) -> result
 callback 1
 key array.trySortedBy
+key array.Array.trySorted
 op 155 STRING_BUILDER_TRY_PUSH retired
 op 156 DEBUG_TRY primitive (any) -> result
 key prelude.tryDebug
@@ -747,3 +748,4 @@ type std/ffi Pin
 op 236 ARRAY_TRY_SORT_BY primitive (array, fn) -> result
 callback 1
 key array.Array.trySortBy
+key array.Array.trySort

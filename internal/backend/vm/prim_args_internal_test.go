@@ -17,7 +17,7 @@ func TestPrimArgTableCoversContainerPrimitives(t *testing.T) {
 	r := sem.CheckWith(&sem.Module{Packages: semfixture.LoadStd(t, "../../../std")}, schema.GenerateDerive)
 	m := &Machine{sh: newShared()}
 	m.registerAll()
-	ints, fns := map[string]map[int]bool{}, map[string][]int{}
+	ints, fns, witnesses := map[string]map[int]bool{}, map[string][]int{}, map[string]map[int]bool{}
 	checked := 0
 	for id := range r.Entities {
 		ent := sem.EntityID(id)
@@ -34,6 +34,10 @@ func TestPrimArgTableCoversContainerPrimitives(t *testing.T) {
 			params = append([]sem.EntityID{info.SelfParam}, params...)
 		}
 		ints[key] = map[int]bool{}
+		witnesses[key] = map[int]bool{}
+		for k := range info.Witnesses {
+			witnesses[key][len(params)+k] = true
+		}
 		touches := !scalarType(r, r.Types.Node(info.Sig).Elem)
 		var callbacks []int
 		for i, p := range params {
@@ -73,7 +77,7 @@ func TestPrimArgTableCoversContainerPrimitives(t *testing.T) {
 	}
 	for key, args := range primArgTable {
 		for _, a := range args {
-			if !ints[key][a.at] && !slices.Contains(fns[key], a.at) {
+			if !ints[key][a.at] && !slices.Contains(fns[key], a.at) && !witnesses[key][a.at] {
 				t.Errorf("primArgTable: %s argument %d is not an integer or callback argument of a primitive", key, a.at)
 			}
 		}

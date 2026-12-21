@@ -18,7 +18,7 @@ func (m *Machine) tryFamily(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		return m.tryMapItems(key, a0, a1)
 	case "array.Array.tryFilter":
 		return m.tryFilterItems(key, a0, a1)
-	case "array.Array.trySortBy":
+	case "array.Array.trySortBy", "array.Array.trySort":
 		return m.trySortByItems(key, a0, a1)
 	case "array.Array.tryInsertAt":
 		at, n := uint64(a1.i), uint64(len(a0.fields))

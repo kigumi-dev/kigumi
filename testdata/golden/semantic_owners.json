@@ -701,7 +701,7 @@
   },
   {
     "key": "array.Array.cloneWith",
-    "signature": "pure fn(fn(\u0026T) -\u003e T) -\u003e Array[T]",
+    "signature": "pure fn(F) -\u003e Array[T]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -761,7 +761,7 @@
   },
   {
     "key": "array.Array.filter",
-    "signature": "pure fn(fn(\u0026T) -\u003e Bool) -\u003e Array[T]",
+    "signature": "pure fn(F) -\u003e Array[T]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -850,6 +850,16 @@
     "status": "ok"
   },
   {
+    "key": "array.Array.join",
+    "signature": "pure fn(String) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.Array.last",
     "signature": "pure noalloc fn() -\u003e T?",
     "has_body": false,
@@ -871,7 +881,7 @@
   },
   {
     "key": "array.Array.map",
-    "signature": "pure fn(fn(\u0026T) -\u003e U) -\u003e Array[U]",
+    "signature": "pure fn(F) -\u003e Array[U]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -950,6 +960,46 @@
     "status": "ok"
   },
   {
+    "key": "array.Array.sort",
+    "signature": "pure fn() -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.sortBy",
+    "signature": "pure fn(fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.sorted",
+    "signature": "pure fn() -\u003e Array[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.sortedBy",
+    "signature": "pure fn(fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Array[T]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.Array.take",
     "signature": "pure fn(usize) -\u003e Array[T]",
     "has_body": true,
@@ -1001,7 +1051,7 @@
   },
   {
     "key": "array.Array.tryCloneWith",
-    "signature": "pure fn(fn(\u0026T) -\u003e T) -\u003e Result[Array[T], AllocError]",
+    "signature": "pure fn(F) -\u003e Result[Array[T], AllocError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -1051,7 +1101,7 @@
   },
   {
     "key": "array.Array.tryFilter",
-    "signature": "pure fn(fn(\u0026T) -\u003e Bool) -\u003e Result[Array[T], AllocError]",
+    "signature": "pure fn(F) -\u003e Result[Array[T], AllocError]",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -1070,8 +1120,18 @@
     "status": "ok"
   },
   {
+    "key": "array.Array.tryJoin",
+    "signature": "pure fn(String) -\u003e Result[String, AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "array.Array.tryMap",
-    "signature": "pure fn(fn(\u0026T) -\u003e U) -\u003e Result[Array[U], AllocError]",
+    "signature": "pure fn(F) -\u003e Result[Array[U], AllocError]",
     "has_body": false,
     "kind": "primitive",
     "vm": "implemented",
@@ -1116,6 +1176,46 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.trySort",
+    "signature": "pure fn() -\u003e Result[Void, AllocError]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.trySortBy",
+    "signature": "pure fn(fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Result[Void, AllocError]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.trySorted",
+    "signature": "pure fn() -\u003e Result[Array[T], AllocError]",
+    "has_body": false,
+    "kind": "primitive",
+    "vm": "implemented",
+    "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "array.Array.trySortedBy",
+    "signature": "pure fn(fn(\u0026T, \u0026T) -\u003e Ordering) -\u003e Result[Array[T], AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -2321,7 +2421,7 @@
   },
   {
     "key": "cli.Parser.withArg",
-    "signature": "fn(String, \u0026mut T) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2341,7 +2441,7 @@
   },
   {
     "key": "cli.Parser.withFlag",
-    "signature": "fn(String, \u0026mut T) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2351,7 +2451,7 @@
   },
   {
     "key": "cli.Parser.withFlag",
-    "signature": "fn(String, \u0026mut T, String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2361,7 +2461,7 @@
   },
   {
     "key": "cli.Parser.withFlag",
-    "signature": "fn(String, \u0026mut T, String, String) -\u003e Bool",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2401,7 +2501,7 @@
   },
   {
     "key": "cli.arg",
-    "signature": "fn(String, \u0026mut T) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2421,7 +2521,7 @@
   },
   {
     "key": "cli.argOs",
-    "signature": "fn(String, \u0026mut OsString) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2431,7 +2531,7 @@
   },
   {
     "key": "cli.argOsOption",
-    "signature": "fn(String, \u0026mut OsString?) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2441,7 +2541,7 @@
   },
   {
     "key": "cli.argOsRest",
-    "signature": "fn(String, \u0026mut Array[OsString]) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2510,8 +2610,8 @@
     "status": "ok"
   },
   {
-    "key": "cli.flag",
-    "signature": "fn(String, \u0026mut T) -\u003e String",
+    "key": "cli.firstSubOrder",
+    "signature": "fn(\u0026Array[SubDoc], usize) -\u003e usize?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2521,7 +2621,7 @@
   },
   {
     "key": "cli.flag",
-    "signature": "fn(String, \u0026mut T, String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2531,7 +2631,17 @@
   },
   {
     "key": "cli.flag",
-    "signature": "fn(String, \u0026mut T, String, String) -\u003e Bool",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "cli.flag",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2551,7 +2661,7 @@
   },
   {
     "key": "cli.flagOs",
-    "signature": "fn(String, \u0026mut OsString) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2561,7 +2671,7 @@
   },
   {
     "key": "cli.flagOs",
-    "signature": "fn(String, \u0026mut OsString, String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2571,7 +2681,7 @@
   },
   {
     "key": "cli.flagOs",
-    "signature": "fn(String, \u0026mut OsString, String, String) -\u003e Bool",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2581,7 +2691,7 @@
   },
   {
     "key": "cli.flagOsMany",
-    "signature": "fn(String, \u0026mut Array[OsString]) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2591,7 +2701,7 @@
   },
   {
     "key": "cli.flagOsMany",
-    "signature": "fn(String, \u0026mut Array[OsString], String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2601,7 +2711,7 @@
   },
   {
     "key": "cli.flagOsMany",
-    "signature": "fn(String, \u0026mut Array[OsString], String, String) -\u003e Bool",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2611,7 +2721,7 @@
   },
   {
     "key": "cli.flagOsOption",
-    "signature": "fn(String, \u0026mut OsString?) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2621,7 +2731,7 @@
   },
   {
     "key": "cli.flagOsOption",
-    "signature": "fn(String, \u0026mut OsString?, String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2631,7 +2741,7 @@
   },
   {
     "key": "cli.flagOsOption",
-    "signature": "fn(String, \u0026mut OsString?, String, String) -\u003e Bool",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2651,7 +2761,7 @@
   },
   {
     "key": "cli.flagWith",
-    "signature": "fn(String, \u0026mut T, String, fn(String) -\u003e Result[T, String]) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2661,7 +2771,7 @@
   },
   {
     "key": "cli.flagWith",
-    "signature": "fn(String, \u0026mut T, String, fn(String) -\u003e Result[T, String], String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2671,7 +2781,7 @@
   },
   {
     "key": "cli.flagWith",
-    "signature": "fn(String, \u0026mut T, String, fn(String) -\u003e Result[T, String], String, String) -\u003e Bool",
+    "signature": "fn() -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2861,7 +2971,37 @@
   },
   {
     "key": "cli.new",
-    "signature": "fn(String, \u0026Array[OsString]) -\u003e String",
+    "signature": "fn() -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "cli.pushArgsAfter",
+    "signature": "fn(\u0026mut Array[String], \u0026Array[ArgDoc], usize, usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "cli.pushArgsAt",
+    "signature": "fn(\u0026mut Array[String], \u0026Array[ArgDoc], usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "cli.pushArgsBefore",
+    "signature": "fn(\u0026mut Array[String], \u0026Array[ArgDoc], usize, usize) -\u003e Void",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2872,6 +3012,16 @@
   {
     "key": "cli.section",
     "signature": "fn(String, Array[String], Array[String]) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "cli.selectedSubOrder",
+    "signature": "fn(\u0026Array[SubDoc], usize, String) -\u003e usize?",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -2891,7 +3041,7 @@
   },
   {
     "key": "cli.subcommand",
-    "signature": "fn(String) -\u003e String",
+    "signature": "fn() -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -13951,7 +14101,7 @@
   },
   {
     "key": "encoding/base64.value",
-    "signature": "pure fn(u8, String) -\u003e Result[usize, TextError]",
+    "signature": "pure fn(u8, \u0026Bytes) -\u003e Result[usize, TextError]",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -15774,6 +15924,16 @@
     "status": "ok"
   },
   {
+    "key": "io.BufWriter.dropPrefix",
+    "signature": "fn(usize) -\u003e Void",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "io.BufWriter.finish",
     "signature": "fn() -\u003e Void!",
     "has_body": true,
@@ -15906,6 +16066,16 @@
   {
     "key": "io.findIn",
     "signature": "pure fn(\u0026Array[u8], Bytes) -\u003e usize?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "io.pendingBytes",
+    "signature": "fn(\u0026Array[u8], usize) -\u003e Bytes",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -25135,8 +25305,28 @@
     "status": "ok"
   },
   {
+    "key": "prelude.String.parseInt",
+    "signature": "pure fn() -\u003e Int?",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.String.repeat",
     "signature": "pure fn(usize) -\u003e String",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.String.replace",
+    "signature": "pure fn(String, String) -\u003e String",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -25255,6 +25445,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.String.tryReplace",
+    "signature": "pure fn(String, String) -\u003e Result[String, AllocError]",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "prelude.String.trySliceBytes",
     "signature": "pure fn(usize, usize) -\u003e Result[String?, AllocError]",
     "has_body": false,
@@ -25365,6 +25565,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.f32.abs",
+    "signature": "pure noalloc fn() -\u003e f32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.f32.compareTo",
     "signature": "pure noalloc fn(\u0026f32) -\u003e Ordering",
     "has_body": false,
@@ -25445,6 +25655,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.f64.abs",
+    "signature": "pure noalloc fn() -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.f64.compareTo",
     "signature": "pure noalloc fn(\u0026Float) -\u003e Ordering",
     "has_body": false,
@@ -25471,6 +25691,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.f64.max",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.f64.min",
+    "signature": "pure noalloc fn(Float) -\u003e Float",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -25532,6 +25772,16 @@
     "vm": "implemented",
     "native": "implemented",
     "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i128.abs",
+    "signature": "pure noalloc fn() -\u003e i128",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
     "status": "ok"
   },
   {
@@ -25845,6 +26095,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.i16.abs",
+    "signature": "pure noalloc fn() -\u003e i16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.i16.addWithOverflow",
     "signature": "pure fn(i16) -\u003e Overflow[i16]",
     "has_body": true,
@@ -25881,6 +26141,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i16.max",
+    "signature": "pure noalloc fn(i16) -\u003e i16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i16.min",
+    "signature": "pure noalloc fn(i16) -\u003e i16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -26155,6 +26435,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.i32.abs",
+    "signature": "pure noalloc fn() -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.i32.addWithOverflow",
     "signature": "pure fn(i32) -\u003e Overflow[i32]",
     "has_body": true,
@@ -26191,6 +26481,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i32.max",
+    "signature": "pure noalloc fn(i32) -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i32.min",
+    "signature": "pure noalloc fn(i32) -\u003e i32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -26465,6 +26775,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.i64.abs",
+    "signature": "pure noalloc fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.i64.addWithOverflow",
     "signature": "pure fn(Int) -\u003e Overflow[Int]",
     "has_body": true,
@@ -26501,6 +26821,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i64.max",
+    "signature": "pure noalloc fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i64.min",
+    "signature": "pure noalloc fn(Int) -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -26775,6 +27115,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.i8.abs",
+    "signature": "pure noalloc fn() -\u003e i8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.i8.addWithOverflow",
     "signature": "pure fn(i8) -\u003e Overflow[i8]",
     "has_body": true,
@@ -26811,6 +27161,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i8.max",
+    "signature": "pure noalloc fn(i8) -\u003e i8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.i8.min",
+    "signature": "pure noalloc fn(i8) -\u003e i8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -27095,6 +27465,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.isize.abs",
+    "signature": "pure noalloc fn() -\u003e isize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.isize.addWithOverflow",
     "signature": "pure fn(isize) -\u003e Overflow[isize]",
     "has_body": true,
@@ -27131,6 +27511,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.isize.max",
+    "signature": "pure noalloc fn(isize) -\u003e isize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.isize.min",
+    "signature": "pure noalloc fn(isize) -\u003e isize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -27417,6 +27817,16 @@
   {
     "key": "prelude.isizeMinValue",
     "signature": "pure fn() -\u003e isize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.parseSpace",
+    "signature": "pure noalloc fn(u8) -\u003e Bool",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -27745,6 +28155,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.u16.abs",
+    "signature": "pure noalloc fn() -\u003e u16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.u16.addWithOverflow",
     "signature": "pure fn(u16) -\u003e Overflow[u16]",
     "has_body": true,
@@ -27781,6 +28201,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u16.max",
+    "signature": "pure noalloc fn(u16) -\u003e u16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u16.min",
+    "signature": "pure noalloc fn(u16) -\u003e u16",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -28055,6 +28495,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.u32.abs",
+    "signature": "pure noalloc fn() -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.u32.addWithOverflow",
     "signature": "pure fn(u32) -\u003e Overflow[u32]",
     "has_body": true,
@@ -28091,6 +28541,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u32.max",
+    "signature": "pure noalloc fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u32.min",
+    "signature": "pure noalloc fn(u32) -\u003e u32",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -28365,6 +28835,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.u64.abs",
+    "signature": "pure noalloc fn() -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.u64.addWithOverflow",
     "signature": "pure fn(u64) -\u003e Overflow[u64]",
     "has_body": true,
@@ -28401,6 +28881,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u64.max",
+    "signature": "pure noalloc fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u64.min",
+    "signature": "pure noalloc fn(u64) -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -28685,6 +29185,16 @@
     "status": "ok"
   },
   {
+    "key": "prelude.u8.abs",
+    "signature": "pure noalloc fn() -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "prelude.u8.addWithOverflow",
     "signature": "pure fn(u8) -\u003e Overflow[u8]",
     "has_body": true,
@@ -28721,6 +29231,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u8.max",
+    "signature": "pure noalloc fn(u8) -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.u8.min",
+    "signature": "pure noalloc fn(u8) -\u003e u8",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -29041,6 +29571,26 @@
     "kind": "primitive",
     "vm": "implemented",
     "native": "implemented",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.usize.max",
+    "signature": "pure noalloc fn(usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "prelude.usize.min",
+    "signature": "pure noalloc fn(usize) -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
     "accelerated": false,
     "status": "ok"
   },
@@ -34075,16 +34625,6 @@
     "status": "ok"
   },
   {
-    "key": "task.insertionPoint",
-    "signature": "fn(\u0026Array[usize], usize) -\u003e usize",
-    "has_body": true,
-    "kind": "",
-    "vm": "gap",
-    "native": "gap",
-    "accelerated": false,
-    "status": "ok"
-  },
-  {
     "key": "task.race",
     "signature": "fn(Array[Task[T]]) -\u003e T",
     "has_body": true,
@@ -38819,9 +39359,9 @@
     "signature": "pure fn(String, String, String) -\u003e Result[String, AllocError]",
     "has_body": true,
     "kind": "",
-    "vm": "implemented",
+    "vm": "gap",
     "native": "gap",
-    "accelerated": true,
+    "accelerated": false,
     "status": "ok"
   },
   {

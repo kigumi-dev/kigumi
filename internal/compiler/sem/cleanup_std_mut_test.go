@@ -14,7 +14,7 @@ import (
 var bodilessStdMutSelf = []string{
 	"alloc.Block.set",
 	"alloc.Box.set", "alloc.Box.withMut",
-	"array.Array.growBy", "array.Array.push", "array.Array.pushCopy", "array.Array.takeAt", "array.Array.tryInsertAt", "array.Array.trySortBy", "array.Array.withMut",
+	"array.Array.growBy", "array.Array.push", "array.Array.pushCopy", "array.Array.takeAt", "array.Array.tryInsertAt", "array.Array.trySort", "array.Array.trySortBy", "array.Array.withMut",
 	"prelude.ByteBuffer.copyFrom", "prelude.ByteBuffer.copyFromString", "prelude.ByteBuffer.set", "prelude.ByteBuffer.setU64",
 	"prelude.FixedArray.withMut", "prelude.Option.take", "sync.Receiver.tryRecv",
 }

@@ -162,7 +162,7 @@ op 150 TEXT_TRY_REPLACE retired
 op 151 TEXT_TRY_TRIM_PREFIX retired
 op 152 TEXT_TRY_TRIM_SUFFIX retired
 op 153 ARRAY_TRY_JOIN retired
-op 154 ARRAY_TRY_SORTED_BY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryText keys=array.trySortedBy
+op 154 ARRAY_TRY_SORTED_BY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryText keys=array.trySortedBy,array.Array.trySorted
 op 155 STRING_BUILDER_TRY_PUSH retired
 op 156 DEBUG_TRY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryText keys=prelude.tryDebug
 op 157 STRING_BUILDER_TRY_PUSH_BYTE retired
@@ -244,4 +244,4 @@ op 232 STRING_WITH_UTF8 primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm
 op 233 SHARED_REPLACE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Shared.replace,alloc.Local.replace
 op 234 MUTEX_REPLACE primitive cap=- c=rt_std_dispatch.inc:sync guard=- vm=std:syncStd keys=sync.Mutex.replace
 op 235 PIN_WITH_MUT provider cap=ffi.pin c=rt_std_dispatch.inc:ffi/crypto/dl guard=KIGUMI_CAP_FFI_PIN vm=host:registerFFI keys=ffi.Pin.withMut
-op 236 ARRAY_TRY_SORT_BY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryFamily keys=array.Array.trySortBy
+op 236 ARRAY_TRY_SORT_BY primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:tryFamily keys=array.Array.trySortBy,array.Array.trySort

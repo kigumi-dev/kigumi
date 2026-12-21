@@ -190,6 +190,15 @@ fn main() {
     let xs = Array.of(1, 2)
     let _ = xs.map((x: &Int) => x)
 }`, "E"},
+		{"sort captures receiver", `fn main() {
+    let mut xs = Array.of(3, 1)
+    xs.sortBy((a: &Int, b: &Int) => { let _ = xs.len(); a.compareTo(b) })
+}`, "E"},
+		{"map while aliased", `fn main() {
+    let mut xs = Array.of(1, 2)
+    let r = &mut xs
+    let _ = r.map((x: &Int) => { xs.push(*x); x })
+}`, "E"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

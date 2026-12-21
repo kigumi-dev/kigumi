@@ -1,10 +1,20 @@
+fn sorted(a: &Array[Int]) -> Bool {
+    a.len() == 3 && (a.get(0) || 0) == 1 && (a.get(1) || 0) == 2 && (a.get(2) || 0) == 3
+}
+
+fn original(a: &Array[Int]) -> Bool {
+    a.len() == 3 && (a.get(0) || 0) == 3 && (a.get(1) || 0) == 1 && (a.get(2) || 0) == 2
+}
+
 fn run() {
     let mut items = Array.of(3, 1, 2)
     eprint "go"
     let r1 = items.trySortBy((a: &Int, b: &Int) => a.compareTo(b))
+    let midOk = (r1 is Err(_) && original(&items)) || (r1 is Ok(_) && sorted(&items))
     let r = items.trySortBy((a: &Int, b: &Int) => a.compareTo(b))
+    let endOk = (r is Ok(_) && sorted(&items)) || (r is Err(_) && r1 is Err(_) && original(&items)) || (r is Err(_) && r1 is Ok(_) && sorted(&items))
     if r is Err(_) || r1 is Err(_) {
-        if items.len() == 3 && (items.get(0) || 0) == 3 && (items.get(1) || 0) == 1 && (items.get(2) || 0) == 2 {
+        if midOk && endOk {
             print "err"
         } else {
             print "CHANGED"

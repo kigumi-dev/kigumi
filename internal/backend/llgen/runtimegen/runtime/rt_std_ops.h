@@ -564,7 +564,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.Box.withMut")) return OP_BOX_WITH_MUT;
     if (!strcmp(k, "alloc.Box.into")) return OP_BOX_INTO;
     if (!strcmp(k, "prelude.String.tryChars")) return OP_STRING_TRY_CHARS;
-    if (!strcmp(k, "array.trySortedBy")) return OP_ARRAY_TRY_SORTED_BY;
+    if (!strcmp(k, "array.trySortedBy") || !strcmp(k, "array.Array.trySorted")) return OP_ARRAY_TRY_SORTED_BY;
     if (!strcmp(k, "prelude.tryDebug")) return OP_DEBUG_TRY;
     if (!strcmp(k, "alloc.Arena.tryCreate")) return OP_ARENA_TRY_CREATE;
     if (!strcmp(k, "text.StringBuilder.tryFreeze")) return OP_STRING_BUILDER_TRY_FREEZE;
@@ -641,7 +641,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.Shared.replace") || !strcmp(k, "alloc.Local.replace")) return OP_SHARED_REPLACE;
     if (!strcmp(k, "sync.Mutex.replace")) return OP_MUTEX_REPLACE;
     if (!strcmp(k, "ffi.Pin.withMut")) return OP_PIN_WITH_MUT;
-    if (!strcmp(k, "array.Array.trySortBy")) return OP_ARRAY_TRY_SORT_BY;
+    if (!strcmp(k, "array.Array.trySortBy") || !strcmp(k, "array.Array.trySort")) return OP_ARRAY_TRY_SORT_BY;
     const char* dot = strrchr(k, '.');
     if (dot) {
         const char* m = dot + 1;

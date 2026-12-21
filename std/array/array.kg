@@ -226,13 +226,11 @@ pub pure fn Array[T: Copy].trySortedBy(self, order: fn(&T, &T) -> Ordering) -> R
 
 /// A stable sorted copy in ascending order; the receiver is unchanged, and equal elements keep their original order.
 pub pure fn Array[T: Copy + Ord].sorted(self) -> Array[T] {
-    self.sortedBy((a: &T, b: &T) => a.compareTo(b))
+    self.trySorted() || panic("out of memory")
 }
 
 /// Same as sorted, or AllocError when the allocator refuses (sorted panics instead).
-pub pure fn Array[T: Copy + Ord].trySorted(self) -> Result[Array[T], AllocError] {
-    self.trySortedBy((a: &T, b: &T) => a.compareTo(b))
-}
+pub pure fn Array[T: Copy + Ord].trySorted(self) -> Result[Array[T], AllocError]
 
 /// Stably sorts the array in place; order decides which of two elements comes first, and any elements the comparator treats as equal keep their original relative order.
 pub pure fn Array[T].sortBy(mut self, order: fn(&T, &T) -> Ordering) {
@@ -244,13 +242,11 @@ pub pure fn Array[T].trySortBy(mut self, order: fn(&T, &T) -> Ordering) -> Resul
 
 /// Stably sorts the array in place in ascending order; equal elements keep their original relative order.
 pub pure fn Array[T: Ord].sort(mut self) {
-    self.sortBy((a: &T, b: &T) => a.compareTo(b))
+    self.trySort() || panic("out of memory")
 }
 
 /// Stably sorts the array in place in ascending order, or leaves it unchanged and returns AllocError when the allocator refuses.
-pub pure fn Array[T: Ord].trySort(mut self) -> Result[Void, AllocError] {
-    self.trySortBy((a: &T, b: &T) => a.compareTo(b))
-}
+pub pure fn Array[T: Ord].trySort(mut self) -> Result[Void, AllocError]
 
 /// Elements for which keep returns true, in the original order.
 pub pure fn Array[T: Copy].filter[F: FnMut[fn(&T) -> Bool]](self, mut keep: F) -> Array[T] {

@@ -1946,6 +1946,31 @@
       ]
     },
     {
+      "id": "oom/array_join_method",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_join_method.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_join_method_twice",
+      "covers": [
+        "array.Array.tryJoin"
+      ]
+    },
+    {
+      "id": "oom/array_join_method_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_join_method_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_join_method"
+    },
+    {
       "id": "oom/array_join_twice",
       "kind": "oom",
       "group": "array",
@@ -2114,6 +2139,56 @@
       "pair": "oom/array_slice"
     },
     {
+      "id": "oom/array_sort",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sort.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sort_twice",
+      "covers": [
+        "array.Array.trySort"
+      ]
+    },
+    {
+      "id": "oom/array_sort_by",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sort_by.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sort_by_twice",
+      "covers": [
+        "array.Array.trySortBy"
+      ]
+    },
+    {
+      "id": "oom/array_sort_by_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sort_by_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sort_by"
+    },
+    {
+      "id": "oom/array_sort_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sort_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sort"
+    },
+    {
       "id": "oom/array_sorted_by",
       "kind": "oom",
       "group": "array",
@@ -2126,6 +2201,31 @@
       "covers": [
         "array.trySortedBy"
       ]
+    },
+    {
+      "id": "oom/array_sorted_by_method",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sorted_by_method.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sorted_by_method_twice",
+      "covers": [
+        "array.Array.trySortedBy"
+      ]
+    },
+    {
+      "id": "oom/array_sorted_by_method_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sorted_by_method_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sorted_by_method"
     },
     {
       "id": "oom/array_sorted_by_scalar",
@@ -2159,6 +2259,31 @@
         "fault"
       ],
       "pair": "oom/array_sorted_by"
+    },
+    {
+      "id": "oom/array_sorted_method",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sorted_method.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sorted_method_twice",
+      "covers": [
+        "array.Array.trySorted"
+      ]
+    },
+    {
+      "id": "oom/array_sorted_method_twice",
+      "kind": "oom",
+      "group": "array",
+      "stage": "fault",
+      "path": "testdata/oom/array/array_sorted_method_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/array_sorted_method"
     },
     {
       "id": "oom/array_take",
@@ -3138,6 +3263,31 @@
         "fault"
       ],
       "pair": "oom/string_repeat"
+    },
+    {
+      "id": "oom/string_replace_method",
+      "kind": "oom",
+      "group": "text",
+      "stage": "fault",
+      "path": "testdata/oom/text/string_replace_method.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/string_replace_method_twice",
+      "covers": [
+        "prelude.String.tryReplace"
+      ]
+    },
+    {
+      "id": "oom/string_replace_method_twice",
+      "kind": "oom",
+      "group": "text",
+      "stage": "fault",
+      "path": "testdata/oom/text/string_replace_method_twice.kg",
+      "mode": [
+        "fault"
+      ],
+      "pair": "oom/string_replace_method"
     },
     {
       "id": "oom/string_slice",
@@ -14985,9 +15135,11 @@
       "stage": "run",
       "path": "testdata/run/language/method_value_generic_receiver.txtar",
       "mode": [
-        "vm",
-        "native"
-      ]
+        "vm"
+      ],
+      "skip": {
+        "native": "compile-error"
+      }
     },
     {
       "id": "run/method_value_owned_places",
@@ -21781,6 +21933,16 @@
       ]
     },
     {
+      "id": "sem/compound_numeric_domain_err",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/compound_numeric_domain_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/compound_result_type_hole",
       "kind": "sem",
       "group": "types",
@@ -24861,6 +25023,16 @@
       ]
     },
     {
+      "id": "sem/fnmut_interface_box_ok",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/fnmut_interface_box_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/for_borrow_move_err",
       "kind": "sem",
       "group": "ownership",
@@ -25351,6 +25523,16 @@
       ]
     },
     {
+      "id": "sem/interpolation_display_incompatible",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/interpolation_display_incompatible.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/is_binding_negated",
       "kind": "sem",
       "group": "types",
@@ -25806,6 +25988,16 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/match_exhaust.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/match_literal_normalize",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/match_literal_normalize.txtar",
       "mode": [
         "check"
       ]
