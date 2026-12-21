@@ -44,6 +44,10 @@ func (r *Result) resolveConcreteReceiver(f FileID, scope ScopeID, owner EntityID
 				r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
 				return nil, false
 			}
+			if b, _, ok := r.lookup(scope, gp.Name().Text()); !ok || b.Ent == 0 {
+				r.errAt(f, recv, cRecvBinderMismatch, r.binderText(owner), name)
+				return nil, false
+			}
 		}
 		typ := r.resolveConcreteReceiverType(f, scope, bn)
 		if typ == TyPoison || !r.isConcreteReceiverType(typ) {

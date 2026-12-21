@@ -89,7 +89,14 @@ func (c *checker) inContainerSlot(n syntax.NodeID) bool {
 func (c *checker) scalarEdge(n syntax.NodeID, t TypeID, why uint8) { c.scalarEdgeAt(n, t, why, 0) }
 
 func (c *checker) scalarEdgeAt(n syntax.NodeID, t TypeID, why uint8, target EntityID) {
-	if t = c.vars.resolve(t); !c.r.Types.ContainsVar(t) && c.r.ScalarBoxes(t) {
+	t = c.vars.resolve(t)
+	if c.r.Types.ContainsVar(t) {
+		t = c.intLocalsAsInt(t)
+		if c.r.Types.ContainsVar(t) {
+			return
+		}
+	}
+	if c.r.ScalarBoxes(t) {
 		c.edge(EffectEdge{Kind: EdgeAlloc, Node: n, Type: t, Why: why, Target: target, Captured: c.capturedRead(n)})
 	}
 }

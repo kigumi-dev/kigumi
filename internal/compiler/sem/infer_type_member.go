@@ -20,7 +20,8 @@ func (c *checker) typeMember(n syntax.NodeID, base headRef, name string) headRef
 			members = c.visibleMembersFor(recvType, set)
 		}
 		if len(members) == 0 {
-			c.errMissingMember(n, base.ent, name, c.memberNames(base.ent, associatedMember), c.r.entityName(base.ent), name)
+			pkg := c.r.Packages[c.r.Entities[c.r.Overloads[set].Members[0]].Pkg].Path
+			c.errAtHelp(n, hiddenMemberHelp(name, pkg), cMemberNotFound, c.r.entityName(base.ent), name)
 			return headRef{kind: headNone}
 		}
 		if c.arrayInternal(n, base.ent, members) {

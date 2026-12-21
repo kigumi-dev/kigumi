@@ -86,6 +86,12 @@ func (v *varStore) poison(t TypeID) {
 	}
 	n := v.r.Types.Node(t)
 	if n.Kind == KVar {
+		if v.intLocal[n.Var] {
+			if v.binding[n.Var] == 0 && v.pending[n.Var] == 1 {
+				v.setBinding(n.Var, TyI64)
+			}
+			return
+		}
 		v.setBinding(n.Var, TyPoison)
 		return
 	}

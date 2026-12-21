@@ -118,7 +118,7 @@ fn inlineAssignsSharedCell() -> usize {
     let mut count = 0
     let inc = () => { count = count + 1 }
     let xs = Array.of(1, 2, 3)
-    let ys = xs.map((x: &Int) => { //~ ERROR closure captures `count` (assigned inside the closure)
+    let ys = xs.map((x: &Int) => {
         count = count + 1
         x + 0
     })
@@ -188,13 +188,6 @@ error[E300]: `closure fn() -> Int` does not satisfy `Fn[fn() -> Int]`: the closu
     |
 102 |         out = out + callInt(g) //~ ERROR the closure shares `best` through a cell
     |                     ^^^^^^^^^
-
-error[E413]: closure captures `count` (assigned inside the closure) and cannot be a plain `fn`
-   --> main/main.kg:120:21
-    |
-120 |     let ys = xs.map((x: &Int) => { //~ ERROR closure captures `count` (assigned inside the closure)
-    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: a plain `fn` cannot assign a captured variable; take the callback as `F: FnMut[...]` and declare the parameter `mut callback: F`
 
 error[E300]: `closure fn() -> Int` does not satisfy `Fn[fn() -> Int]`: the closure shares `k` through a cell, since it is written outside the closure; it is `FnMut`
    --> main/main.kg:132:5

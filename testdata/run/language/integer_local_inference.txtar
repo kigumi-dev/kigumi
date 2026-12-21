@@ -1,0 +1,181 @@
+-- src --
+fn id[T](x: T) -> T { x }
+
+fn pick(x: Int) -> Int {
+    print "pick int"
+    1
+}
+
+fn pick(x: usize) -> usize {
+    print "pick usize"
+    2
+}
+
+fn pick_before(xs: &Array[Int]) -> usize {
+    let i = 0
+    let a = pick(i)
+    _ = xs[i]
+    a
+}
+
+fn pick_after(xs: &Array[Int]) -> usize {
+    let i = 0
+    _ = xs[i]
+    let a = pick(i)
+    a
+}
+
+fn choose(x: Int) -> Int {
+    print "choose int"
+    1
+}
+
+fn choose(x: usize) -> Int {
+    print "choose usize"
+    2
+}
+
+fn choose_default() -> Int {
+    let i = 0
+    let a = choose(i)
+    a
+}
+
+fn gen[T](x: T) -> Int {
+    print "gen generic"
+    10
+}
+
+fn gen(x: Int) -> Int {
+    print "gen concrete"
+    20
+}
+
+fn gen_before(xs: &Array[Int]) -> Int {
+    let i = 0
+    let a = gen(i)
+    _ = xs[i]
+    a
+}
+
+fn gen_after(xs: &Array[Int]) -> Int {
+    let i = 0
+    _ = xs[i]
+    let a = gen(i)
+    a
+}
+
+fn gen_default() -> Int {
+    let i = 0
+    let a = gen(i)
+    a
+}
+
+fn loop_test() {
+    let xs = Array.of(10, 20, 30)
+    let mut i = 0
+    for i < xs.len() {
+        print "loop ${i} ${xs[i]}"
+        i += 1
+    }
+}
+
+fn index_alias_test() {
+    let xs = Array.of(4, 5, 6)
+    let i = 0
+    let j = i
+    let k = 2
+    print "index ${xs[i]} ${xs[j]} ${xs[k]}"
+}
+
+fn nested_capture_test() {
+    let xs = Array.of(7, 8)
+    let i = 1
+    let value = { let inner = xs[i]; inner }
+    let f = () => xs[i]
+    print "capture ${value} ${f()}"
+}
+
+fn reassign_test() {
+    let xs = Array.of(11, 12, 13)
+    let mut i = 0
+    i = 2
+    print "reassign ${xs[i]}"
+}
+
+fn takes_usize(n: usize) -> usize { n + 1 }
+
+fn arg_return_test() {
+    let i = 2
+    print "arg ${takes_usize(i)}"
+}
+
+fn take_u8(x: u8) -> u8 { x }
+fn take_i8(x: i8) -> i8 { x }
+
+fn bounds_test() {
+    let a = 255
+    let b = 0
+    let c = -128
+    let neg = -1
+    print "bounds ${take_u8(a)} ${take_u8(b)} ${take_i8(c)} ${neg + 1}"
+}
+
+fn generic_forward_test(xs: &Array[Int]) -> Int {
+    let i = 0
+    let j = id(i)
+    let k = id(j)
+    xs[k]
+}
+
+fn method_value_test() {
+    let arr = Array.of(3, 4, 5)
+    let i = 0
+    let get = arr.get
+    let value = get(i) || 0
+    print "method ${value}"
+}
+
+fn overload_order_test() {
+    let xs = Array.of(1, 2, 3)
+    print "pick before ${pick_before(&xs)}"
+    print "pick after ${pick_after(&xs)}"
+    print "choose default ${choose_default()}"
+    print "gen before ${gen_before(&xs)}"
+    print "gen after ${gen_after(&xs)}"
+    print "gen default ${gen_default()}"
+}
+
+loop_test()
+index_alias_test()
+nested_capture_test()
+reassign_test()
+arg_return_test()
+bounds_test()
+method_value_test()
+overload_order_test()
+let xs = Array.of(1, 2, 3)
+print "forward ${generic_forward_test(&xs)}"
+-- stdout --
+loop 0 10
+loop 1 20
+loop 2 30
+index 4 4 6
+capture 8 8
+reassign 13
+arg 3
+bounds 255 0 -128 0
+method 3
+pick usize
+pick before 2
+pick usize
+pick after 2
+choose int
+choose default 1
+gen generic
+gen before 10
+gen generic
+gen after 10
+gen concrete
+gen default 20
+forward 1

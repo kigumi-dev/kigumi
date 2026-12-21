@@ -54,7 +54,13 @@ func (c *checker) boxedArg(a syntax.NodeID, p EntityID) {
 		return
 	}
 	t := c.argType(a)
-	if c.r.Types.ContainsVar(t) || !c.r.ScalarBoxes(t) {
+	if c.r.Types.ContainsVar(t) {
+		t = c.intLocalsAsInt(t)
+		if c.r.Types.ContainsVar(t) {
+			return
+		}
+	}
+	if !c.r.ScalarBoxes(t) {
 		return
 	}
 	if src := c.paramRead(a); src != 0 {
