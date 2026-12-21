@@ -103,9 +103,6 @@ func stableSourcePath(opts Options, base, path string) string {
 				return filepath.Clean(a)
 			}
 		}
-		if a, err := filepath.Abs(p); err == nil {
-			return filepath.Clean(a)
-		}
 		return filepath.Clean(p)
 	}
 	rel, err := filepath.Rel(abs(base), abs(path))

@@ -49,22 +49,22 @@ func openTarget(path string, lock bool) (*target, error) {
 // manifest-less directory has nothing to resolve. Build calls this before
 // loading the module so lock updates and artifact installs finish first.
 func AutoFetch(io session.IO, path string, s session.Session) error {
-	st, err := os.Stat(path)
+	abs, err := session.CompilerOptions().Abs(path)
+	if err != nil {
+		return err
+	}
+	st, err := os.Stat(abs)
 	if err != nil {
 		return errors.WrapErrf(err, "load build target %s", path)
 	}
 	var moduleRoot string
 	if st.IsDir() {
-		if root, ok := findManifestRoot(path); ok {
+		if root, ok := findManifestRoot(abs); ok {
 			moduleRoot = root
 		} else {
 			return nil
 		}
-	} else if strings.HasSuffix(path, ".kg") {
-		abs, err := session.CompilerOptions().Abs(path)
-		if err != nil {
-			return err
-		}
+	} else if strings.HasSuffix(abs, ".kg") {
 		if root, ok := findManifestRoot(filepath.Dir(abs)); ok {
 			moduleRoot = root
 		} else {

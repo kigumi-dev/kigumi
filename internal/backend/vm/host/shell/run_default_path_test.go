@@ -35,7 +35,7 @@ func TestRunFindsProgramWithUnsetPath(t *testing.T) {
 		} else if _, err := os.Stat(got); err != nil {
 			t.Fatalf("defaultPathProgram(true) = %q: %v", got, err)
 		}
-		stdout, stderr, statuses, err := RunWithPath(&Plan{Stages: []Stage{{Argv: []string{"true"}}}}, t.TempDir(), false)
+		stdout, stderr, statuses, err := RunWithPath(&Plan{Stages: []Stage{{Argv: []string{"true"}}}}, t.TempDir(), false, nil)
 		if err != nil {
 			t.Fatalf("run true with PATH unset: %v", err)
 		}

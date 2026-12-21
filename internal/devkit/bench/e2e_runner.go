@@ -25,9 +25,13 @@ type E2EOptions struct {
 	// Module is the Kigumi module or example to check, build and run.
 	Module  string
 	StdRoot string
+	// Cwd resolves a relative RepoRoot; empty requires RepoRoot to be absolute.
+	Cwd string
 	// WorkDir holds the built compiler and the build artifact; the caller
 	// owns its lifetime.
 	WorkDir string
+	// Env is the environment the check phases inherit before the cache overrides.
+	Env []string
 	// Lookup finds the go tool; nil finds nothing.
 	Lookup hosttool.Lookup
 }
@@ -59,16 +63,19 @@ func RunE2E(opts E2EOptions, w io.Writer) error {
 		return err
 	}
 
+	start := time.Now()
 	repoRoot := opts.RepoRoot
-	if abs, err := filepath.Abs(repoRoot); err == nil {
-		repoRoot = abs
+	if !filepath.IsAbs(repoRoot) {
+		if opts.Cwd == "" {
+			return fail("compiler-build", time.Since(start), fmt.Errorf("resolve repo root %s: working directory is empty", repoRoot))
+		}
+		repoRoot = filepath.Join(opts.Cwd, repoRoot)
 	}
 	workDir := opts.WorkDir
 	if !filepath.IsAbs(workDir) {
 		workDir = filepath.Join(repoRoot, workDir)
 	}
 	exe := filepath.Join(workDir, "kigumi-e2e")
-	start := time.Now()
 	if opts.Lookup == nil {
 		return fail("compiler-build", time.Since(start), fmt.Errorf("go not found: no tool search path given"))
 	}
@@ -86,7 +93,7 @@ func RunE2E(opts E2EOptions, w io.Writer) error {
 	}
 
 	cacheRoot := filepath.Join(workDir, "cache")
-	checkEnv := withEnv(os.Environ(),
+	checkEnv := withEnv(opts.Env,
 		"KIGUMI_PKG_CACHE="+filepath.Join(cacheRoot, "pkg"),
 		"XDG_CACHE_HOME="+filepath.Join(cacheRoot, "xdg"),
 	)

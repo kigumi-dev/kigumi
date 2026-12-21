@@ -45,8 +45,8 @@ func (o Options) updateManifest() (string, bool, error) {
 		return "", false, nil
 	}
 	cwd := filepath.Clean(o.Cwd)
-	if abs, err := filepath.Abs(cwd); err == nil {
-		cwd = abs
+	if !filepath.IsAbs(cwd) {
+		return "", false, fmt.Errorf("manager Options.Cwd must be an absolute path")
 	}
 	modPath, hasMod := walkNamedManifest(cwd, module.ManifestName)
 	wsPath, hasWs := walkNamedManifest(cwd, module.WorkspaceFileName)

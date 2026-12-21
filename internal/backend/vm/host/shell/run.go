@@ -65,10 +65,12 @@ type stageRun struct {
 // order. A startup failure stops and reaps the stages already started
 // instead of leaking them.
 func Run(p *Plan, cwd string) (stdout, stderr []byte, statuses []int, err error) {
-	return RunWithPath(p, cwd, true)
+	return RunWithPath(p, cwd, true, nil)
 }
 
-func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, statuses []int, err error) {
+// RunWithPath is Run with the PATH search rule chosen by pathSet and the
+// child environment given as env; a nil env inherits the process environment.
+func RunWithPath(p *Plan, cwd string, pathSet bool, env []string) (stdout, stderr []byte, statuses []int, err error) {
 	for _, st := range p.Stages {
 		for _, a := range st.Argv {
 			if strings.IndexByte(a, 0) >= 0 {
@@ -113,7 +115,7 @@ func RunWithPath(p *Plan, cwd string, pathSet bool) (stdout, stderr []byte, stat
 		if !redirectOnly {
 			cmd = execCommand(st.Argv, pathSet)
 			cmd.Dir = cwd
-			cmd.Env = os.Environ()
+			cmd.Env = env
 		}
 		var stderrBuf bytes.Buffer
 		pr, pw, perr := os.Pipe()
@@ -283,10 +285,12 @@ func closeAll(fs []*os.File) {
 // runner, and statuses come back in stage order. A startup failure stops
 // and reaps the stages already started.
 func RunHere(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer) (statuses []int, err error) {
-	return RunHereWithPath(p, cwd, stdin, stdout, stderr, true)
+	return RunHereWithPath(p, cwd, stdin, stdout, stderr, true, nil)
 }
 
-func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer, pathSet bool) (statuses []int, err error) {
+// RunHereWithPath is RunHere with the PATH search rule chosen by pathSet and
+// the child environment given as env; a nil env inherits the process environment.
+func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Writer, pathSet bool, env []string) (statuses []int, err error) {
 	for _, st := range p.Stages {
 		for _, a := range st.Argv {
 			if strings.IndexByte(a, 0) >= 0 {
@@ -355,7 +359,7 @@ func RunHereWithPath(p *Plan, cwd string, stdin io.Reader, stdout, stderr io.Wri
 		if !redirectOnly {
 			cmd = execCommand(st.Argv, pathSet)
 			cmd.Dir = cwd
-			cmd.Env = os.Environ()
+			cmd.Env = env
 		}
 		var pr, pw *os.File
 		out := any(stdout)

@@ -100,7 +100,7 @@ func resolveTarget(target string) (root, entry string, scriptOnly bool, err erro
 }
 
 func resolveTargetSpec(target string) (targetSpec, error) {
-	abs, err := filepath.Abs(target)
+	abs, err := CompilerOptions().Abs(target)
 	if err != nil {
 		return targetSpec{}, errors.WrapErrf(err, "resolve target %s", target)
 	}

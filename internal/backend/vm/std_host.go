@@ -199,6 +199,10 @@ func (m *Machine) pathSet() bool {
 	return ok
 }
 
+// hostEnviron snapshots the process environment for a child the VM spawns,
+// mirroring the environ native fork/exec inherits.
+func hostEnviron() []string { return os.Environ() }
+
 func (m *Machine) resolvePath(p string) string {
 	cwd := m.machineCwd()
 	if p == "" || cwd == "" || strings.HasPrefix(p, "/") {

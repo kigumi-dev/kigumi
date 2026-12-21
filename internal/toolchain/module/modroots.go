@@ -13,21 +13,20 @@ func IsModuleRoot(dir string) bool {
 	return err == nil
 }
 
-// FindModuleRoot walks up from dir to the nearest module root; ok is false
-// when none is found before the file system root.
+// FindModuleRoot walks up from the absolute dir to the nearest module root;
+// ok is false when none is found before the file system root. Callers resolve
+// relative paths against CompilerOptions.Cwd before calling.
 func FindModuleRoot(dir string) (string, bool) {
 	return FindManifestRoot(dir)
 }
 
-// FindManifestRoot walks up from dir to the nearest directory holding mod.kg.
+// FindManifestRoot walks up from the absolute dir to the nearest directory
+// holding mod.kg.
 func FindManifestRoot(dir string) (string, bool) {
 	return findRoot(dir, IsModuleRoot)
 }
 
 func findRoot(dir string, match func(string) bool) (string, bool) {
-	if abs, err := filepath.Abs(dir); err == nil {
-		dir = abs
-	}
 	for d := filepath.Clean(dir); ; d = filepath.Dir(d) {
 		if match(d) {
 			return d, true

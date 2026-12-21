@@ -121,6 +121,7 @@ func TestRunE2EReturnsEventWriteError(t *testing.T) {
 		Module:   "examples/tour",
 		StdRoot:  "std",
 		WorkDir:  fake.workDir,
+		Env:      os.Environ(),
 	}, w)
 	if err == nil || !strings.Contains(err.Error(), "write check-cold event") {
 		t.Fatalf("RunE2E with failing writer = %v, want the check-cold write error", err)
@@ -136,6 +137,7 @@ func TestRunE2ERelativeWorkDirArtifactBytes(t *testing.T) {
 		Module:   "examples/tour",
 		StdRoot:  "std",
 		WorkDir:  "work",
+		Env:      os.Environ(),
 	}, &out)
 	if err != nil {
 		t.Fatalf("RunE2E: %v\n%s", err, out.String())
@@ -173,6 +175,7 @@ func TestRunE2EColdCheckUsesIsolatedCache(t *testing.T) {
 		Module:   "examples/tour",
 		StdRoot:  "std",
 		WorkDir:  fake.workDir,
+		Env:      os.Environ(),
 	}, &out)
 	if err != nil {
 		t.Fatalf("RunE2E: %v\n%s", err, out.String())

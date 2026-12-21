@@ -19,6 +19,12 @@ func main() {
 	out := flag.String("out", "", "output file for the JSON Lines events (default: stdout)")
 	flag.Parse()
 
+	cwd, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "e2ebench:", err)
+		os.Exit(1)
+	}
+
 	dir := *workDir
 	if dir == "" {
 		d, err := os.MkdirTemp("", "kigumi-e2ebench-")
@@ -41,7 +47,7 @@ func main() {
 		w = f
 	}
 
-	err := bench.RunE2E(bench.E2EOptions{RepoRoot: *repoRoot, Module: *module, StdRoot: *std, WorkDir: dir, Lookup: exec.LookPath}, w)
+	err = bench.RunE2E(bench.E2EOptions{RepoRoot: *repoRoot, Cwd: cwd, Module: *module, StdRoot: *std, WorkDir: dir, Env: os.Environ(), Lookup: exec.LookPath}, w)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "e2ebench:", err)
 		os.Exit(1)

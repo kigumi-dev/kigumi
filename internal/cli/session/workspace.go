@@ -13,7 +13,7 @@ func workspaceMemberPrefix(ws *workspace.Resolved, root string) string {
 	if ws == nil || ws.Context == nil {
 		return ""
 	}
-	abs, err := filepath.Abs(root)
+	abs, err := CompilerOptions().Abs(root)
 	if err != nil {
 		abs = filepath.Clean(root)
 	}

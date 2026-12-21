@@ -42,7 +42,7 @@ func TestFindModuleRootDoesNotUseCmdAncestor(t *testing.T) {
 	}
 }
 
-func TestFindModuleRootFromRelativeSubdirectory(t *testing.T) {
+func TestFindModuleRootFromSubdirectory(t *testing.T) {
 	root := t.TempDir()
 	work := filepath.Join(root, "module", "app")
 	if err := os.MkdirAll(work, 0o755); err != nil {
@@ -51,13 +51,12 @@ func TestFindModuleRootFromRelativeSubdirectory(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "module", "mod.kg"), []byte("Module { name: \"m\" }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	t.Chdir(work)
-	got, ok := module.FindModuleRoot(".")
+	got, ok := module.FindModuleRoot(work)
 	if !ok || got != filepath.Join(root, "module") {
-		t.Fatalf("FindModuleRoot(.) = %q, %v; want parent module", got, ok)
+		t.Fatalf("FindModuleRoot(%s) = %q, %v; want parent module", work, got, ok)
 	}
-	got, ok = module.FindManifestRoot(".")
+	got, ok = module.FindManifestRoot(work)
 	if !ok || got != filepath.Join(root, "module") {
-		t.Fatalf("FindManifestRoot(.) = %q, %v; want parent module", got, ok)
+		t.Fatalf("FindManifestRoot(%s) = %q, %v; want parent module", work, got, ok)
 	}
 }
