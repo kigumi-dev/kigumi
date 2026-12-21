@@ -1,0 +1,22 @@
+-- module --
+mir: planned
+-- src --
+interface Reader {
+    fn read(mut self) -> Int
+}
+
+type Hold[F: FnMut[fn() -> Int]] = {
+    pub mut f F
+}
+
+fn Hold[F].read(mut self) -> Int {
+    (self.f)()
+}
+
+fn main() {
+    let mut n = 1
+    let mut r: Reader = Hold { f: () => n }
+    n = 2
+    print("${r.read()}")
+}
+-- expect --

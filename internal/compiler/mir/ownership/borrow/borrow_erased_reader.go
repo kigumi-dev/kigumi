@@ -103,7 +103,7 @@ func (e *erasedReaders) flow(in midir.Inst, dst, src midir.LocalID) bool {
 		e.siteOf(dst, e.site[src])
 	}
 	if cps := e.closures[src]; len(cps) > 0 {
-		if e.bc.typeHolds(e.f.Locals[dst].Type, func(t sem.TypeID) bool { k := e.p.R.Types.Kind(t); return k == sem.KClosure || k == sem.KParam }) {
+		if e.keepsClosure(e.f.Locals[dst].Type) {
 			grew = addPlaces(e.closures, dst, cps) || grew
 		} else if addPlaces(e.caps, dst, cps) {
 			grew = true
@@ -111,6 +111,20 @@ func (e *erasedReaders) flow(in midir.Inst, dst, src midir.LocalID) bool {
 		}
 	}
 	return grew
+}
+
+// keepsClosure reports whether a value of t still holds its closure rather than a plain `fn`:
+// a plain fn type erases it, while an interface box or type parameter can carry it.
+func (e *erasedReaders) keepsClosure(t sem.TypeID) bool {
+	return e.bc.walkTypes(t, func(u sem.TypeID) bool {
+		switch e.p.R.Types.Kind(u) {
+		case sem.KClosure, sem.KParam, sem.KIface:
+			return true
+		}
+		return false
+	}, func(u sem.TypeID) bool {
+		return e.p.R.Types.Kind(u) == sem.KFn
+	}, false)
 }
 
 func (e *erasedReaders) siteOf(l midir.LocalID, n syntax.NodeID) {
