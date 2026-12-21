@@ -56,22 +56,30 @@ case $mode in
     ;;
 esac
 
+[[ $index =~ ^[0-9]+$ ]] || { echo "shard_tests: shard index '$index' is not a non-negative integer" >&2; exit 2; }
+[[ $count =~ ^[0-9]+$ ]] || { echo "shard_tests: shard count '$count' is not a positive integer" >&2; exit 2; }
+index=$((10#$index))
+count=$((10#$count))
+((count > 0)) || { echo "shard_tests: shard count must be positive, got $count" >&2; exit 2; }
+((index < count)) || { echo "shard_tests: shard index $index is not below the count $count" >&2; exit 2; }
+
 list=$(go test -list '^Test' "$pkg")
 [ -n "$list" ] || { echo "shard_tests: go test -list returned nothing for $pkg" >&2; exit 1; }
 
-regex=$fixture_tests
-if [ "$index" -eq 0 ] && [ -n "$whole_tests" ]; then
-  regex+=$'\n'$whole_tests
-fi
-while read -r test; do
-  # Corpus tests are selected above by mode; whole-corpus checks only by shard 0.
-  if printf '%s\n' "$aot_tests" "$vm_tests" "$all_whole_tests" | grep -qxF "$test"; then
-    continue
-  fi
-  hash=$(printf '%s' "$test" | sha256sum | cut -c1-7)
-  if [ $((16#$hash % count)) -eq "$index" ]; then
-    regex+=$'\n'"$test"
-  fi
-done < <(printf '%s\n' "$list" | grep '^Test')
-
-printf '^(%s)$\n' "$(printf '%s' "$regex" | paste -sd'|')"
+SHARD_LIST=$list python3 - "$index" "$count" "$fixture_tests" "$whole_tests" "$all_whole_tests" "$aot_tests" "$vm_tests" <<'PY'
+import hashlib, os, sys
+index = int(sys.argv[1])
+count = int(sys.argv[2])
+fixture_tests, whole_tests, all_whole_tests, aot_tests, vm_tests = sys.argv[3:8]
+skip = set(aot_tests.splitlines()) | set(vm_tests.splitlines()) | set(all_whole_tests.splitlines())
+regex = fixture_tests.splitlines()
+if index == 0 and whole_tests:
+    regex.extend(whole_tests.splitlines())
+for test in os.environ["SHARD_LIST"].splitlines():
+    if not test.startswith("Test") or test in skip:
+        continue
+    digest = hashlib.sha256(test.encode()).hexdigest()[:7]
+    if int(digest, 16) % count == index:
+        regex.append(test)
+sys.stdout.write("^(" + "|".join(regex) + ")$\n")
+PY

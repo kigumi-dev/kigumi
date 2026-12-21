@@ -229,7 +229,7 @@ shard_parts() {
 	local spec=${shard:-0/1} i n
 	i=${spec%%/*}
 	n=${spec##*/}
-	[[ $spec == */* && $i =~ ^[0-9]+$ && $n =~ ^[1-9][0-9]*$ ]] || die "bad --shard '$spec' (want I/N)"
+	[[ $spec == */* && $i =~ ^(0|[1-9][0-9]*)$ && $n =~ ^[1-9][0-9]*$ ]] || die "bad --shard '$spec' (want I/N)"
 	((i < n)) || die "--shard index $i is not below the count $n"
 	printf '%s %s\n' "$i" "$n"
 }
@@ -309,8 +309,11 @@ cmd_check() {
 cmd_quick() {
 	need_go
 	prepare_tmp
-	local pkgs count
-	pkgs=$(go list ./... | grep -v '^kigumi/internal/toolchain/driver$') || true
+	local listed pkgs count
+	listed=$(go list ./...) || die "go list failed"
+	pkgs=$(while IFS= read -r pkg; do
+		[ "$pkg" = "kigumi/internal/toolchain/driver" ] || printf '%s\n' "$pkg"
+	done <<<"$listed")
 	[ -n "$pkgs" ] || die "go list returned no packages"
 	count=$(printf '%s\n' "$pkgs" | wc -l)
 	note "quick: $count packages, hermetic (KIGUMI_TEST_NO_CC=1); the driver corpus is 'aot'/'full'"
@@ -372,6 +375,18 @@ cmd_ct() {
 	go test -timeout "$(test_timeout)" -run 'Secret|ConstantTime' \
 		./internal/backend/vm ./internal/toolchain/driver ${extra[@]+"${extra[@]}"} || die "ct tests failed"
 }
+
+if [ -n "$shard" ]; then
+	shard_parts >/dev/null
+fi
+case $command in
+full | aot) ;;
+*)
+	if [ -n "$shard" ]; then
+		die "command '$command' does not support --shard"
+	fi
+	;;
+esac
 
 case $command in
 env) cmd_env ;;
