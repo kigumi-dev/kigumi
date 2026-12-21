@@ -62,5 +62,8 @@ func renderDeclDiag(res *sem.Result, chunks []replDeclChunk, line int, d diag.Di
 	if names := replDeclNames(c.src); len(names) > 0 {
 		name = "`" + names[0] + "`"
 	}
+	if d.Severity != diag.Error {
+		return fmt.Sprintf("repl: %s from %s:\n%s", name, c.origin, body)
+	}
 	return fmt.Sprintf("repl: %s from %s no longer builds:\n%s", name, c.origin, body)
 }

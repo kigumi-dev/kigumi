@@ -217,7 +217,7 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 			return EvalResult{Message: fmt.Sprintf("repl: `%s` is already a session binding; choose a fresh name", let.name), Status: 1}, nil
 		}
 	}
-	needShell := replNeedsShell(src)
+	needShell := replNeedsShell(cell.tree)
 	needPrelude := replNeedsPrelude(src)
 	chunksTry := r.chunksFor(cell, needPrelude, needShell)
 	declsTry := joinDeclChunks(chunksTry)
@@ -286,7 +286,7 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 	specs := make([]replOutSpec, 0, len(r.bindings)+len(cell.lets)+1)
 	for i := range r.bindings {
 		out = append(out, replOutField{name: r.bindings[i].Name, typ: r.bindings[i].Type})
-		specs = append(specs, replOutSpec{name: r.bindings[i].Name, kind: replOutBinding})
+		specs = append(specs, replOutSpec{name: r.bindings[i].Name, kind: replOutBinding, binding: i})
 	}
 	for _, let := range cell.lets {
 		if strings.HasPrefix(let.name, "__repl_") {
@@ -443,10 +443,9 @@ func (r *Repl) Eval(src string, interactive bool) (EvalResult, error) {
 		v := fields[i]
 		switch spec.kind {
 		case replOutBinding:
-			if j := r.binding(spec.name); j >= 0 {
-				r.bindings[j].Value.Release()
-				r.bindings[j].Value = v
-			}
+			b := &r.bindings[spec.binding]
+			b.Value.Release()
+			b.Value = v
 		case replOutNew:
 			r.bindings = append(r.bindings, ReplBinding{Name: spec.name, Type: spec.typ, Mut: spec.mut, Escaping: spec.escaping, Value: v})
 		case replOutLast:
@@ -501,6 +500,7 @@ type replOutSpec struct {
 	mut      bool
 	escaping bool
 	kind     replOutKind
+	binding  int
 }
 
 func (r *Repl) binding(name string) int {
@@ -917,8 +917,30 @@ func replDeclNames(src string) []string {
 	return out
 }
 
-func replNeedsShell(src string) bool {
-	return strings.Contains(src, `$"`) || strings.Contains(src, "shell") || strings.Contains(src, "Plan") || strings.Contains(src, "sh(")
+func replNeedsShell(t *syntax.Tree) bool {
+	if t == nil {
+		return false
+	}
+	for v := range t.All() {
+		switch v.Kind() {
+		case syntax.ShellLit:
+			return true
+		case syntax.Ident:
+			switch v.Tok().Text() {
+			case "shell", "Plan", "sh":
+				return true
+			}
+		case syntax.Path:
+			p := v.AsPath()
+			for i := range p.Len() {
+				switch p.At(i).Text() {
+				case "shell", "Plan", "sh":
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // Cancel interrupts the running cell, if any.

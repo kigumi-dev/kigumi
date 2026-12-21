@@ -248,3 +248,50 @@ func TestReplFallibleLetInOneCell(t *testing.T) {
 		}
 	}
 }
+
+func TestReplPersistedImportWarningIsNeutral(t *testing.T) {
+	r, _, errOut := newTestRepl(t)
+	if res, err := r.Eval("import unused from std/text", true); err != nil || res.Status != 0 {
+		t.Fatalf("import: %+v %v\n%s", res, err, errOut.String())
+	}
+	res, err := r.Eval("let x: String = 1", true)
+	if err != nil || res.Status != 1 {
+		t.Fatalf("error cell: %+v %v\n%s", res, err, errOut.String())
+	}
+	if strings.Contains(res.Message, "no longer builds") {
+		t.Fatalf("warning rendered as a broken declaration:\n%s", res.Message)
+	}
+	if !strings.Contains(res.Message, "warning[W100]") {
+		t.Fatalf("missing persisted import warning:\n%s", res.Message)
+	}
+}
+
+func TestReplShellDetectionControlCells(t *testing.T) {
+	r, _, errOut := newTestRepl(t)
+	for _, src := range []string{
+		"let mut xs = Array.of(1)",
+		"xs.push(2)",
+		`let text = "sh( shell Plan"`,
+		"// sh( shell Plan\nlet n = xs.len()",
+		"fn useShell() -> shell.Shell { sh() }",
+	} {
+		if res, err := r.Eval(src, true); err != nil || res.Status != 0 {
+			t.Fatalf("%q: %+v %v\n%s", src, res, err, errOut.String())
+		}
+	}
+}
+
+func TestReplRetainedBindingsStayConsistent(t *testing.T) {
+	r, _, errOut := newTestRepl(t)
+	for _, src := range []string{"let a = 1", "let b = 2", "let c = 3", "let d = 4", "let sum = a + b + c + d"} {
+		if res, err := r.Eval(src, true); err != nil || res.Status != 0 {
+			t.Fatalf("%q: %+v %v\n%s", src, res, err, errOut.String())
+		}
+	}
+	for expr, want := range map[string]string{"a": "1", "b": "2", "c": "3", "d": "4", "sum": "10"} {
+		res, err := r.Eval(expr, true)
+		if err != nil || res.Status != 0 || res.Display != want {
+			t.Fatalf("%q: %+v %v, want %q\n%s", expr, res, err, want, errOut.String())
+		}
+	}
+}
