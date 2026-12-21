@@ -50,7 +50,7 @@ pub type Entry[K, V] = {
     pub value V
 }
 
-/// A copy of the map; keys and values are Copy, so nothing is shared.
+/// A copy of the map with its own entry arrays; stored keys and values are copied by their `Copy` semantics, so a Copy handle such as `Local` still shares what it refers to.
 pub pure fn Map[K: Copy, V: Copy].clone(self) -> Map[K, V] {
     self.tryClone() || panic("out of memory")
 }
@@ -358,11 +358,11 @@ pub pure fn Map[K: Copy, V].tryKeys(self) -> Result[Array[K], AllocError] {
 }
 
 /// Copies of all values in insertion order.
-pub pure fn Map[K: Copy, V: Copy].values(self) -> Array[V] {
+pub pure fn Map[K, V: Copy].values(self) -> Array[V] {
     self.valueList.clone()
 }
 
 /// Copies of all values in insertion order, or AllocError when the allocator refuses (values panics instead).
-pub pure fn Map[K: Copy, V: Copy].tryValues(self) -> Result[Array[V], AllocError] {
+pub pure fn Map[K, V: Copy].tryValues(self) -> Result[Array[V], AllocError] {
     self.valueList.tryClone()
 }

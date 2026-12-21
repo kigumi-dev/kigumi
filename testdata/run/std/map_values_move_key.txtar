@@ -1,0 +1,18 @@
+-- src --
+import map from std/map
+
+fn main() -> Void! {
+    let mut m = map.empty[Array[Int], Int]()
+    m.set(Array.of(1, 2), 10)
+    m.set(Array.of(3), 20)
+    let values = m.values()
+    match m.tryValues() {
+        Ok(tried) -> print "len=${m.len()} values=${values.len()} tried=${tried.len()}"
+        Err(_) -> print "try-values err"
+    }
+    print "first=${values.get(0) || -1} second=${values.get(1) || -1}"
+    Ok(())
+}
+-- stdout --
+len=2 values=2 tried=2
+first=10 second=20
