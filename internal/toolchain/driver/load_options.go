@@ -17,8 +17,11 @@ type LoadOptions struct {
 	// std/... packages); empty skips std.
 	StdRoot string
 	// Entry names the entry file (root-relative); empty selects the script
-	// file of a package under cmd/.
+	// file of a package under cmd/ or an executable main.kg package.
 	Entry string
+	// PackageDir is the root-relative package directory a directory target
+	// selected: the graph scope without Entry, and the test package scope.
+	PackageDir string
 	// ScriptOnly makes a manifest-less load compile exactly Entry and nothing
 	// else: the sibling .kg files of its directory are not package files, so
 	// they are never indexed, parsed or checked. A module with mod.kg ignores

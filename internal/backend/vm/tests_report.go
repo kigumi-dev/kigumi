@@ -13,6 +13,8 @@ type TestRunOptions struct {
 	Options
 	// Module prefixes every test's stable id; "" omits that segment.
 	Module string
+	// Package keeps only tests declared in this package path; "" keeps every package.
+	Package string
 	// Filter keeps only tests whose stable id contains this substring.
 	Filter string
 	// List prints ids (and file:line) instead of running anything.

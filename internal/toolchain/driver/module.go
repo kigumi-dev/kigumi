@@ -111,8 +111,10 @@ type Module struct {
 	idxStats    IndexStats
 	rootDirs    []string
 	rootImports []string
-	allPackages bool
-	allOwn      bool
+	// targetPkgDir is the root-relative package directory a CLI directory target selected.
+	targetPkgDir string
+	allPackages  bool
+	allOwn       bool
 	// deferred marks a load whose reachable packages are not parsed yet (ensureParsed).
 	deferred bool
 	loadErr  error
@@ -143,4 +145,22 @@ func (m *Module) cwdFor(own string) string {
 		return own
 	}
 	return m.compiler.Cwd
+}
+
+// targetPackagePath is the import path of the package a directory target
+// selected, or "" when the whole module or an entry file is the target.
+func (m *Module) targetPackagePath() string {
+	if m.targetPkgDir == "" {
+		return ""
+	}
+	for _, path := range m.index.order {
+		ip := m.index.pkgs[path]
+		if ip.std || ip.module != "" {
+			continue
+		}
+		if m.Rel(path) == m.targetPkgDir {
+			return path
+		}
+	}
+	return ""
 }

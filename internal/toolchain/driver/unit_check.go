@@ -85,7 +85,7 @@ func (u *unitPlan) markWarm() { u.m.pkgCache.putSealed("unit", u.markerName(), w
 
 func (u *unitPlan) markerName() string {
 	m := u.m
-	return sumHex([]byte(fmt.Sprintf("%s|%s|%v|%v|%s|%s", m.Root, m.keyEntry, m.keyExplicit, m.test, u.env, u.std)))
+	return sumHex([]byte(fmt.Sprintf("%s|%s|%v|%v|%s|%s|%q", m.Root, m.keyEntry, m.keyExplicit, m.test, u.env, u.std, m.rootDirs)))
 }
 
 // resolve replays every component whose dependencies are settled and whose record is clean; the rest come back split by whether their keys can be computed yet.

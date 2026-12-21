@@ -84,23 +84,36 @@ func TestResolveDirTargetAmbiguousScripts(t *testing.T) {
 	}
 }
 
-// A multi-file package inside a module (no main.kg) is still a package in that module: it must not become a
-// manifest-less root, or its imports of sibling packages would fail as unresolved.
-func TestResolveDirTargetInternalPackageKeepsModuleRoot(t *testing.T) {
+// A multi-file package directory without main.kg inside a module selects that
+// package instead of the whole module.
+func TestResolveDirTargetInternalPackageSelectsPackage(t *testing.T) {
 	root := t.TempDir()
-	for _, p := range []string{"mod.kg", "other/other.kg", "util/a.kg", "util/b.kg"} {
+	for _, p := range []string{"mod.kg", "widgets/a.kg", "widgets/b.kg", "other/other.kg"} {
 		os.MkdirAll(filepath.Dir(filepath.Join(root, p)), 0o755)
 		os.WriteFile(filepath.Join(root, p), []byte("print 1\n"), 0o644)
 	}
-	dir := filepath.Join(root, "util")
-	gotRoot, entry, scriptOnly, err := resolveDirTarget(dir)
+	dir := filepath.Join(root, "widgets")
+	spec, err := resolveDirTargetSpec(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gotRoot != root || entry != "" || scriptOnly {
-		t.Errorf("resolveDirTarget(%s) = %s, %q, scriptOnly=%v; want the enclosing module root and no single entry", dir, gotRoot, entry, scriptOnly)
+	if spec.root != root || spec.entry != "" || spec.scriptOnly || spec.packageDir != "widgets" {
+		t.Fatalf("resolveDirTargetSpec(%s) = %+v; want module root and package widgets", dir, spec)
 	}
-	// A directory without a manifest keeps its old standalone behavior.
+	rootSpec, err := resolveDirTargetSpec(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rootSpec.root != root || rootSpec.entry != "" || rootSpec.packageDir != "" {
+		t.Fatalf("resolveDirTargetSpec(%s) = %+v; want whole module", root, rootSpec)
+	}
+	if gotRoot, entry, scriptOnly, err := resolveDirTarget(dir); err != nil || gotRoot != root || entry != "" || scriptOnly {
+		t.Fatalf("resolveDirTarget(%s) = %s, %q, scriptOnly=%v, %v; want module root and empty entry", dir, gotRoot, entry, scriptOnly, err)
+	}
+}
+
+// A directory without a manifest keeps its old standalone behavior.
+func TestResolveDirTargetManifestlessAmbiguity(t *testing.T) {
 	standalone := t.TempDir()
 	os.WriteFile(filepath.Join(standalone, "a.kg"), []byte("print 1\n"), 0o644)
 	os.WriteFile(filepath.Join(standalone, "b.kg"), []byte("print 2\n"), 0o644)

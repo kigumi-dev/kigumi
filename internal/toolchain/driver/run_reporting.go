@@ -56,6 +56,7 @@ func RunTestsReportingWith(m *Module, opts TestRunOptions, stdout, stderr io.Wri
 	vmOpts := vm.TestRunOptions{
 		Options:        vm.Options{Stdin: opts.Stdin, Cwd: m.cwdFor(opts.Cwd), NoAccel: opts.NoAccel, DenySignals: true, DenyExit: true, SecretSan: opts.SecretSan, FaultInjectAt: opts.FaultInjectAt},
 		Module:         m.Name,
+		Package:        m.targetPackagePath(),
 		Filter:         opts.Filter,
 		List:           opts.List,
 		PerTestTimeout: opts.PerTestTimeout,

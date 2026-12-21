@@ -15,6 +15,10 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	if filepath.Base(opts.Entry) == module.WorkspaceFileName {
 		return nil, fmt.Errorf("workspace.kg is a configuration file, not an entry; use kigumi workspace list or rename an ordinary source file")
 	}
+	packageDir := cleanArtifactDir(opts.PackageDir)
+	if packageDir != "" && opts.Entry == "" && opts.RootDirs == nil {
+		opts.RootDirs = []string{packageDir}
+	}
 	entry := opts.Entry
 	if entry != "" {
 		entry = prefixedFile(opts.FilePrefix, filepath.ToSlash(entry))
@@ -40,6 +44,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 		verifyPasses:  opts.VerifyPasses,
 		rootDirs:      opts.RootDirs,
 		rootImports:   opts.RootImports,
+		targetPkgDir:  packageDir,
 		allPackages:   opts.AllPackages,
 		allOwn:        opts.AllOwnPackages,
 		displayPrefix: opts.DisplayPrefix,

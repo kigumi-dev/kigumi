@@ -58,7 +58,7 @@ func (s Session) LoadReport(target string, test bool) (*driver.Module, error) {
 }
 
 func (s Session) load(target string, test, deferParse, whole, report bool, errOut io.Writer) (*driver.Module, error) {
-	root, entry, scriptOnly, err := resolveTarget(target)
+	spec, err := resolveTargetSpec(target)
 	if err != nil {
 		return nil, err
 	}
@@ -66,9 +66,9 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 	if err != nil {
 		return nil, &exit.ValueError{Err: err}
 	}
-	m, err := driver.LoadModule(root, driver.LoadOptions{Workspace: s.Workspace, FilePrefix: s.FilePrefix(root), DisplayPrefix: workspaceMemberPrefix(s.Workspace, root), StdRoot: s.StdRoot(), Test: test, Entry: entry, ScriptOnly: scriptOnly, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
+	m, err := driver.LoadModule(spec.root, driver.LoadOptions{Workspace: s.Workspace, FilePrefix: s.FilePrefix(spec.root), DisplayPrefix: workspaceMemberPrefix(s.Workspace, spec.root), StdRoot: s.StdRoot(), Test: test, Entry: spec.entry, ScriptOnly: spec.scriptOnly, PackageDir: spec.packageDir, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
 	if err != nil {
-		return nil, errors.WrapErrf(err, "load module %s", root)
+		return nil, errors.WrapErrf(err, "load module %s", spec.root)
 	}
 	if report {
 		if m.ReportDiagnostics(errOut) {
@@ -81,71 +81,113 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 	return m, nil
 }
 
+// targetSpec is the module root and entry resolved for one command target,
+// plus the root-relative package directory a directory target selects inside
+// a module ("" for the whole module or a script).
+type targetSpec struct {
+	root       string
+	entry      string
+	scriptOnly bool
+	packageDir string
+}
+
 // resolveTarget maps a command target to the module root, the root-relative entry file and whether it is a
 // manifest-less script. A mod.kg module keeps package=directory; outside one, only the selected script file is a
 // package file, so its siblings never join its package.
 func resolveTarget(target string) (root, entry string, scriptOnly bool, err error) {
+	spec, err := resolveTargetSpec(target)
+	return spec.root, spec.entry, spec.scriptOnly, err
+}
+
+func resolveTargetSpec(target string) (targetSpec, error) {
 	abs, err := filepath.Abs(target)
 	if err != nil {
-		return "", "", false, errors.WrapErrf(err, "resolve target %s", target)
+		return targetSpec{}, errors.WrapErrf(err, "resolve target %s", target)
 	}
 	target = abs
 	st, err := os.Stat(target)
 	if err != nil {
-		return "", "", false, errors.WrapErrf(err, "load module %s", target)
+		return targetSpec{}, errors.WrapErrf(err, "load module %s", target)
 	}
 	if st.IsDir() {
-		return resolveDirTarget(target)
+		return resolveDirTargetSpec(target)
 	}
 	if !strings.HasSuffix(target, ".kg") {
-		return "", "", false, &exit.ValueError{Err: errors.NewErrf("%s is not a .kg file or a directory", target)}
+		return targetSpec{}, &exit.ValueError{Err: errors.NewErrf("%s is not a .kg file or a directory", target)}
 	}
-	return resolveFileTarget(target)
+	return resolveFileTargetSpec(target)
 }
 
 // resolveFileTarget keeps a file under a mod.kg in that module; otherwise it is a script rooted where moduleRoot
 // puts it, compiled on its own.
 func resolveFileTarget(target string) (string, string, bool, error) {
+	spec, err := resolveFileTargetSpec(target)
+	return spec.root, spec.entry, spec.scriptOnly, err
+}
+
+func resolveFileTargetSpec(target string) (targetSpec, error) {
 	root := moduleRoot(target)
 	rel, err := filepath.Rel(root, target)
 	if err != nil {
-		return "", "", false, errors.WrapErr(err, "resolve entry file")
+		return targetSpec{}, errors.WrapErr(err, "resolve entry file")
 	}
 	_, hasMod := manifestRoot(filepath.Dir(target))
-	return root, filepath.ToSlash(rel), !hasMod, nil
+	return targetSpec{root: root, entry: filepath.ToSlash(rel), scriptOnly: !hasMod}, nil
 }
 
 // resolveDirTarget picks a directory's entry. Inside a module a package directory names main.kg or its only .kg
-// file, as before. A manifest-less directory selects main.kg or its only script, and an ambiguous one is an error
-// that asks for the file (or a mod.kg) rather than compiling every sibling.
+// file, as before; a directory with no single entry file selects its package subtree instead of the whole module.
+// A manifest-less directory selects main.kg or its only script, and an ambiguous one is an error that asks for the
+// file (or a mod.kg) rather than compiling every sibling.
 func resolveDirTarget(dir string) (string, string, bool, error) {
-	if _, hasMod := manifestRoot(dir); !hasMod && !module.IsModuleRoot(dir) {
+	spec, err := resolveDirTargetSpec(dir)
+	return spec.root, spec.entry, spec.scriptOnly, err
+}
+
+func resolveDirTargetSpec(dir string) (targetSpec, error) {
+	if _, hasMod := manifestRoot(dir); !hasMod {
 		entry, err := scriptEntry(dir)
 		if err != nil {
-			return "", "", false, err
+			return targetSpec{}, err
 		}
 		if entry != "" {
-			return dir, entry, true, nil
+			return targetSpec{root: dir, entry: entry, scriptOnly: true}, nil
 		}
 		// No .kg of its own: keep the package walk over subdirectories, as before.
-		return dir, "", false, nil
+		return targetSpec{root: dir}, nil
 	}
+	if module.IsModuleRoot(dir) {
+		return targetSpec{root: dir}, nil
+	}
+	root, ok := manifestRoot(dir)
+	if !ok {
+		return targetSpec{root: dir}, nil
+	}
+	pkgDir, err := filepath.Rel(root, dir)
+	if err != nil {
+		return targetSpec{}, errors.WrapErr(err, "resolve package directory")
+	}
+	pkgDir = cleanPackageDir(pkgDir)
 	target := packageEntry(dir)
 	if !strings.HasSuffix(target, ".kg") {
 		// An internal package with no single entry file (several .kg files and
-		// no main.kg) keeps the enclosing module: the directory is a package,
-		// not a manifest-less root, so the whole module stays in the load.
-		if root, ok := manifestRoot(dir); ok && !module.IsModuleRoot(dir) {
-			return root, "", false, nil
-		}
-		return target, "", false, nil
+		// no main.kg) keeps the enclosing module as its root but selects only
+		// this package, not the whole module.
+		return targetSpec{root: root, packageDir: pkgDir}, nil
 	}
-	root := moduleRoot(target)
 	rel, err := filepath.Rel(root, target)
 	if err != nil {
-		return "", "", false, errors.WrapErr(err, "resolve entry file")
+		return targetSpec{}, errors.WrapErr(err, "resolve entry file")
 	}
-	return root, filepath.ToSlash(rel), false, nil
+	return targetSpec{root: root, entry: filepath.ToSlash(rel), packageDir: pkgDir}, nil
+}
+
+func cleanPackageDir(dir string) string {
+	clean := filepath.ToSlash(filepath.Clean(dir))
+	if clean == "." {
+		return ""
+	}
+	return clean
 }
 
 // scriptEntry names the one entry file directly in a manifest-less directory: main.kg first, else the only .kg
@@ -178,9 +220,8 @@ func scriptEntry(dir string) (string, error) {
 }
 
 // packageEntry turns a package directory inside a module (`cmd/app`) into main.kg or its only .kg file; anything else
-// passes through. Only a manifest makes the enclosing directory a module here: a directory that merely sits under a
-// `cmd/` root of an unrelated checkout (Go tooling, say) stays its own root, which is what the same path spelled
-// relatively already does.
+// passes through. Only a manifest makes the enclosing directory a module here: a directory outside a mod.kg stays its
+// own root.
 func packageEntry(dir string) string {
 	if module.IsModuleRoot(dir) {
 		return dir
@@ -205,7 +246,7 @@ func manifestRoot(dir string) (string, bool) {
 	return module.FindManifestRoot(dir)
 }
 
-// moduleRoot is the nearest ancestor of entry holding mod.kg or cmd/, else entry's own directory (script mode).
+// moduleRoot is the nearest ancestor of entry holding mod.kg, else entry's own directory (script mode).
 func moduleRoot(entry string) string {
 	if root, ok := module.FindModuleRoot(filepath.Dir(entry)); ok {
 		return root

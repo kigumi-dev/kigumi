@@ -114,6 +114,31 @@ func TestLintOptionBoolFallback(t *testing.T) {
 	}
 }
 
+// `lint ./widgets` selects only the widgets package, not sibling packages.
+func TestLintPackageDirectorySelectsOnlyThatPackage(t *testing.T) {
+	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
+	root := t.TempDir()
+	write := func(rel, src string) {
+		t.Helper()
+		path := filepath.Join(root, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", "Module {\n    name: \"example.com/app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
+	write("widgets/a.kg", "pub fn a() -> Int {\n    1\n}\n")
+	write("widgets/b.kg", "pub fn b() -> Int {\n    2\n}\n")
+	write("other/other.kg", "pub fn broken() -> Int {\n    \"wrong\"\n}\n")
+	std := stdRoot(t)
+	t.Chdir(root)
+	if code, _, errOut := clitest.Execute(t, "--std", std, "lint", "./widgets"); code != 0 || errOut != "" {
+		t.Fatalf("lint ./widgets = exit %d, stderr %q; want only widgets linted", code, errOut)
+	}
+}
+
 // A hand-written equals with a compiler-derived hash is an Eq/Hash mismatch:
 // the derived half cannot know the author's rule. The reverse pair reports too.
 func TestLintEqHashMismatch(t *testing.T) {

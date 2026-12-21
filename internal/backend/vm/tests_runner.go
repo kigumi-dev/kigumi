@@ -40,10 +40,13 @@ type Result struct {
 // CaseRunner runs one test; a returned error ends the whole run.
 type CaseRunner func(Case) (Result, error)
 
-func selectTests(prog *mir.Program, module, filter string) []Case {
+func selectTests(prog *mir.Program, module, pkg, filter string) []Case {
 	var out []Case
 	for _, f := range testFuncs(prog) {
 		tc := Case{Func: f, ID: testIDOf(prog, module, f), Site: prog.EntitySite(f)}
+		if pkg != "" && tc.ID.Package != pkg {
+			continue
+		}
 		if filter == "" || strings.Contains(tc.ID.String(), filter) {
 			out = append(out, tc)
 		}
@@ -53,7 +56,7 @@ func selectTests(prog *mir.Program, module, filter string) []Case {
 
 // ReportTests lists or runs the tests of prog with run and prints the results in `kigumi test`'s formats.
 func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, errOut io.Writer) (failed int, err error) {
-	cases := selectTests(prog, opts.Module, opts.Filter)
+	cases := selectTests(prog, opts.Module, opts.Package, opts.Filter)
 	if len(cases) == 0 && opts.Filter != "" {
 		return 0, &NoTestsMatch{Filter: opts.Filter}
 	}
