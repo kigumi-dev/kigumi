@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 	"strconv"
+	"strings"
 
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/diag"
@@ -80,14 +81,161 @@ func (r *Result) loc(f FileID, span token.Span) diag.Location {
 	return diag.At(r.Files[f].Tree.File, span)
 }
 
-func (r *Result) removeLine(f FileID, n syntax.NodeID, title string) diag.Fix {
+func (r *Result) removeImportDecl(f FileID, n syntax.NodeID) diag.Fix {
 	t := r.Files[f].Tree
-	sp := t.Span(n)
-	end := t.File.LineSpan(t.File.Line(sp.Start)).End
-	if int(end) < len(t.File.Src) && t.File.Src[end] == '\n' {
-		end++
+	return removeDeclFix(t, string(t.File.Src), t.Span(n))
+}
+
+// removeDeclFix removes an import declaration and the separator after it,
+// keeping executable statements that share the line.
+func removeDeclFix(t *syntax.Tree, text string, sp token.Span) diag.Fix {
+	start, declEnd := int(sp.Start), int(sp.End)
+	if start > len(text) {
+		start = len(text)
 	}
-	return diag.Fix{Title: title, Loc: diag.At(t.File, token.Span{Start: t.File.LineSpan(t.File.Line(sp.Start)).Start, End: end})}
+	if declEnd > len(text) {
+		declEnd = len(text)
+	}
+	lineStart := start
+	for lineStart > 0 && text[lineStart-1] != '\n' {
+		lineStart--
+	}
+	lineEnd := declEnd
+	for lineEnd < len(text) && text[lineEnd] != '\n' {
+		lineEnd++
+	}
+	after := declEnd
+	for after < lineEnd {
+		if text[after] == ' ' || text[after] == '\t' || text[after] == '\r' {
+			after++
+			continue
+		}
+		if strings.HasPrefix(text[after:lineEnd], "//") {
+			after = lineEnd
+			break
+		}
+		if strings.HasPrefix(text[after:lineEnd], "/*") {
+			end := strings.Index(text[after+2:lineEnd], "*/")
+			if end < 0 {
+				after = lineEnd
+				break
+			}
+			after += end + 4
+			continue
+		}
+		break
+	}
+	sepEnd := after
+	if after < lineEnd && text[after] == ';' {
+		sepEnd = after + 1
+		for sepEnd < lineEnd && (text[sepEnd] == ' ' || text[sepEnd] == '\t' || text[sepEnd] == '\r') {
+			sepEnd++
+		}
+	}
+	rest := text[sepEnd:lineEnd]
+	prefixOnly := strings.TrimLeft(text[lineStart:start], " \t") == ""
+	trailingOnly := strings.TrimLeft(rest, " \t\r") == "" || strings.HasPrefix(strings.TrimLeft(rest, " \t\r"), "//")
+	if prefixOnly && trailingOnly {
+		if lineEnd < len(text) && text[lineEnd] == '\n' {
+			lineEnd++
+		}
+		return diag.Fix{Title: "Remove unused import", Loc: diag.At(t.File, token.Span{Start: token.Pos(lineStart), End: token.Pos(lineEnd)})}
+	}
+	editStart, editEnd := start, sepEnd
+	if prefixOnly {
+		editStart = lineStart
+	}
+	if sepEnd == declEnd {
+		editEnd = declEnd
+	}
+	return diag.Fix{Title: "Remove unused import", Loc: diag.At(t.File, token.Span{Start: token.Pos(editStart), End: token.Pos(editEnd)})}
+}
+
+func braceInterior(text string, sp token.Span) (open, close int) {
+	if int(sp.Start) >= len(text) || int(sp.End) > len(text) {
+		return -1, -1
+	}
+	inner := text[sp.Start:sp.End]
+	i := strings.IndexByte(inner, '{')
+	j := strings.LastIndexByte(inner, '}')
+	if i < 0 || j < i {
+		return -1, -1
+	}
+	return int(sp.Start) + i + 1, int(sp.Start) + j
+}
+
+func pruneImportList(t *syntax.Tree, text string, list syntax.ListView, open, close int, unused []token.Span) string {
+	if open >= close || close > len(text) {
+		return ""
+	}
+	del := make([]bool, close-open)
+	mark := func(start, end int) {
+		start, end = max(start, open), min(end, close)
+		for p := start; p < end; p++ {
+			del[p-open] = true
+		}
+	}
+	for i := range list.Len() {
+		sp := t.View(list.ItemID(i)).Span()
+		if !overlapsAny(sp, unused) {
+			continue
+		}
+		mark(int(sp.Start), int(sp.End))
+		to := token.Pos(close)
+		if i+1 < list.Len() {
+			to = t.View(list.ItemID(i + 1)).Span().Start
+		}
+		if c, ok := findComma(t, sp.End, to, false); ok {
+			mark(int(c.Start), int(c.End))
+			for p := int(c.End); p < close && (text[p] == ' ' || text[p] == '\t'); p++ {
+				mark(p, p+1)
+			}
+			continue
+		}
+		from := token.Pos(open)
+		if i > 0 {
+			from = t.View(list.ItemID(i - 1)).Span().End
+		}
+		if c, ok := findComma(t, from, sp.Start, true); ok {
+			mark(int(c.Start), int(c.End))
+			if !strings.ContainsRune(text[c.End:sp.Start], '\n') {
+				for p := int(sp.Start); p > int(c.End) && (text[p-1] == ' ' || text[p-1] == '\t'); p-- {
+					mark(p-1, p)
+				}
+			}
+		}
+	}
+	var b strings.Builder
+	b.Grow(close - open)
+	for p := open; p < close; p++ {
+		if !del[p-open] {
+			b.WriteByte(text[p])
+		}
+	}
+	return b.String()
+}
+
+func findComma(t *syntax.Tree, from, to token.Pos, last bool) (token.Span, bool) {
+	var found token.Span
+	ok := false
+	for _, tok := range t.Toks {
+		if tok.Kind != token.Comma || tok.Start < from || tok.End > to {
+			continue
+		}
+		if !ok || last && tok.Start > found.Start || !last && tok.Start < found.Start {
+			found, ok = tok.Span, true
+		}
+	}
+	return found, ok
+}
+
+func overlapsAny(sp token.Span, spans []token.Span) bool {
+	for _, o := range spans {
+		if o.Start < sp.End && sp.Start < o.End {
+			return true
+		}
+	}
+	return false
 }
 
 // removeNodeGap deletes n and the horizontal whitespace after it, so removing

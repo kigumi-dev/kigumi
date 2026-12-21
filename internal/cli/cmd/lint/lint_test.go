@@ -250,3 +250,43 @@ func TestLintFixSkipsModuleWithErrors(t *testing.T) {
 		t.Errorf("want an E700 diagnostic, got %q", errOut)
 	}
 }
+
+// --fix removes only the unused import or selected names, keeping statements
+// and used names that share the same declaration or line.
+func TestLintFixUnusedImportKeepsInlineCode(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{
+			name: "plain_inline",
+			src:  "import text from std/text ; print(\"keep\")\n",
+			want: "print(\"keep\")\n",
+		},
+		{
+			name: "selected_inline",
+			src:  "import {floor, sqrt} from std/math ; let x = sqrt(4.0)\nprint \"${x}\"\n",
+			want: "import {sqrt} from std/math ; let x = sqrt(4.0)\nprint \"${x}\"\n",
+		},
+		{
+			name: "selected_multiline",
+			src:  "import {\n    floor, sqrt,\n} from std/math\nlet x = sqrt(4.0)\nprint \"${x}\"\n",
+			want: "import {\n    sqrt,\n} from std/math\nlet x = sqrt(4.0)\nprint \"${x}\"\n",
+		},
+		{
+			name: "selected_all_unused_inline",
+			src:  "import {floor, sqrt} from std/math ; print(\"keep\")\n",
+			want: "print(\"keep\")\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := module(t, "main.kg", tc.src)
+			if code, _, errOut := execute(t, "lint", "--fix", dir); code != 0 {
+				t.Fatalf("fix exit = %d, stderr %q", code, errOut)
+			}
+			if got := read(t, dir); got != tc.want {
+				t.Errorf("fixed source = %q, want %q", got, tc.want)
+			}
+			if code, _, errOut := execute(t, "lint", dir); code != 0 || errOut != "" {
+				t.Errorf("fixed source is not clean: exit %d, stderr %q", code, errOut)
+			}
+		})
+	}
+}
