@@ -1,0 +1,547 @@
+type RegexClass = {
+    bits [Bool; 256]
+}
+
+type RegexAst = {
+    mut kinds Array[u8]
+    mut p1 Array[i64]
+    mut p2 Array[i64]
+    mut p3 Array[i64]
+    mut classes Array[RegexClass]
+}
+
+type RegexParser = {
+    src Bytes
+    mut pos usize
+    mut ast RegexAst
+    mut bad Bool
+}
+
+type NState = {
+    kind u8
+    b u8
+    a usize
+    c usize
+}
+
+type RegexFrag = {
+    start usize
+    mut end usize
+}
+
+type RegexProgram = {
+    states Array[NState]
+    classes Array[RegexClass]
+    start usize
+}
+
+fn isRegexDigit(c: Int) -> Bool {
+    c >= 48 && c <= 57
+}
+
+fn setClassBit(bits: &mut [Bool; 256], byte: Int) {
+    if byte >= 0 && byte < 256 {
+        bits[byte.toUsize() || 0] = true
+    }
+}
+
+fn setClassRange(bits: &mut [Bool; 256], lo: Int, hi: Int) {
+    let mut b = lo
+    for b <= hi {
+        setClassBit(bits, b)
+        b += 1
+    }
+}
+
+fn applyClassName(bits: &mut [Bool; 256], name: String) {
+    if name == "alnum" {
+        setClassRange(bits, 48, 57)
+        setClassRange(bits, 65, 90)
+        setClassRange(bits, 97, 122)
+    } else if name == "alpha" {
+        setClassRange(bits, 65, 90)
+        setClassRange(bits, 97, 122)
+    } else if name == "blank" {
+        setClassBit(bits, 9)
+        setClassBit(bits, 32)
+    } else if name == "cntrl" {
+        setClassRange(bits, 0, 31)
+        setClassBit(bits, 127)
+    } else if name == "digit" {
+        setClassRange(bits, 48, 57)
+    } else if name == "graph" {
+        setClassRange(bits, 33, 126)
+    } else if name == "lower" {
+        setClassRange(bits, 97, 122)
+    } else if name == "print" {
+        setClassRange(bits, 32, 126)
+    } else if name == "punct" {
+        setClassRange(bits, 33, 47)
+        setClassRange(bits, 58, 64)
+        setClassRange(bits, 91, 96)
+        setClassRange(bits, 123, 126)
+    } else if name == "space" {
+        setClassRange(bits, 9, 13)
+        setClassBit(bits, 32)
+    } else if name == "upper" {
+        setClassRange(bits, 65, 90)
+    } else if name == "xdigit" {
+        setClassRange(bits, 48, 57)
+        setClassRange(bits, 65, 70)
+        setClassRange(bits, 97, 102)
+    }
+}
+
+fn RegexAst.push(mut self, kind: u8, p1: i64, p2: i64, p3: i64) -> i64 {
+    let id = self.kinds.len().toInt() || 0
+    self.kinds.push(kind)
+    self.p1.push(p1)
+    self.p2.push(p2)
+    self.p3.push(p3)
+    id
+}
+
+fn RegexParser.at(self, k: usize) -> Int {
+    match self.src.get(self.pos + k) {
+        Some(b) -> b.toInt()
+        None -> -1
+    }
+}
+
+fn RegexParser.number(mut self) -> Int {
+    let mut n: Int = 0
+    for isRegexDigit(self.at(0)) {
+        n = n * 10 + (self.at(0) - 48)
+        if n > 100 {
+            return 101
+        }
+        self.pos += 1
+    }
+    n
+}
+
+fn RegexParser.bracket(mut self) -> i64 {
+    self.pos += 1
+    let mut negate = false
+    if self.at(0) == 94 {
+        negate = true
+        self.pos += 1
+    }
+    let mut bits: [Bool; 256] = [false; 256]
+    let mut first = true
+    for self.at(0) != 93 || first {
+        let c = self.at(0)
+        if c < 0 {
+            self.bad = true
+            break
+        }
+        if c == 91 {
+            let mut end = self.pos + 2
+            for end < self.src.len() && (self.src.get(end) || 0).toInt() != 58 {
+                end += 1
+            }
+            let name = String.fromBytes(self.src.slice(self.pos + 2, end) || Bytes.zeros(0)) || ""
+            applyClassName(&mut bits, name)
+            self.pos = end + 2
+            first = false
+            continue
+        }
+        if self.at(1) == 45 && self.at(2) != 93 && self.at(2) >= 0 {
+            let d = self.at(2)
+            setClassRange(&mut bits, c, d)
+            self.pos += 3
+        } else {
+            setClassBit(&mut bits, c)
+            self.pos += 1
+        }
+        first = false
+    }
+    if self.at(0) == 93 {
+        self.pos += 1
+    } else {
+        self.bad = true
+    }
+    if negate {
+        let mut i: usize = 0
+        for i < 256 {
+            bits[i] = !bits[i]
+            i += 1
+        }
+    }
+    let index = self.ast.classes.len().toInt() || 0
+    self.ast.classes.push(RegexClass { bits: bits })
+    self.ast.push(2, index, 0, 0)
+}
+
+fn RegexParser.atom(mut self, depth: Int) -> i64 {
+    let c = self.at(0)
+    if c < 0 {
+        self.bad = true
+        return self.ast.push(0, 0, 0, 0)
+    }
+    if c == 40 {
+        self.pos += 1
+        let inner = self.alternation(depth + 1)
+        if self.at(0) != 41 {
+            self.bad = true
+            return inner
+        }
+        self.pos += 1
+        return inner
+    }
+    if c == 91 {
+        return self.bracket()
+    }
+    if c == 92 {
+        let next = self.at(1)
+        self.pos += 2
+        if next < 0 {
+            self.bad = true
+            return self.ast.push(0, 0, 0, 0)
+        }
+        return self.ast.push(0, next, 0, 0)
+    }
+    self.pos += 1
+    if c == 46 {
+        return self.ast.push(1, 0, 0, 0)
+    }
+    if c == 94 {
+        return self.ast.push(3, 0, 0, 0)
+    }
+    if c == 36 {
+        return self.ast.push(4, 0, 0, 0)
+    }
+    if c == 42 || c == 43 || c == 63 || c == 123 || c == 41 {
+        self.bad = true
+    }
+    self.ast.push(0, c, 0, 0)
+}
+
+fn RegexParser.piece(mut self, depth: Int) -> i64 {
+    let item = self.atom(depth)
+    let q = self.at(0)
+    if q == 42 {
+        self.pos += 1
+        return self.ast.push(7, item, 0, -1)
+    }
+    if q == 43 {
+        self.pos += 1
+        return self.ast.push(7, item, 1, -1)
+    }
+    if q == 63 {
+        self.pos += 1
+        return self.ast.push(7, item, 0, 1)
+    }
+    if q == 123 {
+        self.pos += 1
+        if !isRegexDigit(self.at(0)) {
+            self.bad = true
+            return item
+        }
+        let low = self.number()
+        let mut high = low
+        if self.at(0) == 44 {
+            self.pos += 1
+            if isRegexDigit(self.at(0)) {
+                high = self.number()
+            } else {
+                high = -1
+            }
+        }
+        if self.at(0) != 125 || low > 100 || (high >= 0 && (high > 100 || low > high)) {
+            self.bad = true
+            return item
+        }
+        self.pos += 1
+        return self.ast.push(7, item, low, high)
+    }
+    item
+}
+
+fn RegexParser.sequence(mut self, depth: Int) -> i64 {
+    let mut pieces: usize = 0
+    let mut node: i64 = -1
+    for {
+        let c = self.at(0)
+        if c < 0 || c == 124 || c == 41 {
+            break
+        }
+        let item = self.piece(depth)
+        if pieces == 0 {
+            node = item
+        } else {
+            node = self.ast.push(5, node, item, 0)
+        }
+        pieces += 1
+        if self.bad {
+            break
+        }
+    }
+    if pieces == 0 {
+        self.bad = true
+        return self.ast.push(0, 0, 0, 0)
+    }
+    node
+}
+
+fn RegexParser.alternation(mut self, depth: Int) -> i64 {
+    if depth > 50 {
+        self.bad = true
+        return self.ast.push(0, 0, 0, 0)
+    }
+    let mut left = self.sequence(depth)
+    for self.at(0) == 124 && !self.bad {
+        self.pos += 1
+        let right = self.sequence(depth)
+        left = self.ast.push(6, left, right, 0)
+    }
+    left
+}
+
+fn pushState(states: &mut Array[NState], kind: u8, b: u8, a: usize, c: usize) -> usize {
+    let id = states.len()
+    states.push(NState { kind: kind, b: b, a: a, c: c })
+    id
+}
+
+fn setState(states: &mut Array[NState], id: usize, kind: u8, b: u8, a: usize, c: usize) {
+    states[id] = NState { kind: kind, b: b, a: a, c: c }
+}
+
+fn atomFrag(states: &mut Array[NState], kind: u8, b: u8, extra: usize) -> RegexFrag {
+    let end = pushState(states, 0, 0, 0, 0)
+    let start = pushState(states, kind, b, end, extra)
+    RegexFrag { start: start, end: end }
+}
+
+fn compileStar(ast: &RegexAst, states: &mut Array[NState], child: i64) -> RegexFrag {
+    let body = compileNode(ast, states, child)
+    let end = pushState(states, 0, 0, 0, 0)
+    setState(states, body.end, 2, 0, body.start, end)
+    let start = pushState(states, 2, 0, body.start, end)
+    RegexFrag { start: start, end: end }
+}
+
+fn compileOptional(ast: &RegexAst, states: &mut Array[NState], child: i64) -> RegexFrag {
+    let body = compileNode(ast, states, child)
+    let end = pushState(states, 0, 0, 0, 0)
+    setState(states, body.end, 1, 0, end, 0)
+    let start = pushState(states, 2, 0, body.start, end)
+    RegexFrag { start: start, end: end }
+}
+
+fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag {
+    let at = id.toUsize() || 0
+    let kind = ast.kinds[at]
+    if kind == 0 {
+        let byte = ast.p1[at].toU8() || 0
+        return atomFrag(states, 3, byte, 0)
+    }
+    if kind == 1 {
+        return atomFrag(states, 4, 0, 0)
+    }
+    if kind == 2 {
+        let class = ast.p1[at].toUsize() || 0
+        return atomFrag(states, 5, 0, class)
+    }
+    if kind == 3 {
+        return atomFrag(states, 6, 0, 0)
+    }
+    if kind == 4 {
+        return atomFrag(states, 7, 0, 0)
+    }
+    if kind == 5 {
+        let left = compileNode(ast, states, ast.p1[at])
+        let right = compileNode(ast, states, ast.p2[at])
+        setState(states, left.end, 1, 0, right.start, 0)
+        return RegexFrag { start: left.start, end: right.end }
+    }
+    if kind == 6 {
+        let end = pushState(states, 0, 0, 0, 0)
+        let left = compileNode(ast, states, ast.p1[at])
+        let right = compileNode(ast, states, ast.p2[at])
+        setState(states, left.end, 1, 0, end, 0)
+        setState(states, right.end, 1, 0, end, 0)
+        let start = pushState(states, 2, 0, left.start, right.start)
+        return RegexFrag { start: start, end: end }
+    }
+    if kind == 7 {
+        let child = ast.p1[at]
+        let low = ast.p2[at]
+        let high = ast.p3[at]
+        if low == 0 && high == 0 {
+            let end = pushState(states, 0, 0, 0, 0)
+            let start = pushState(states, 1, 0, end, 0)
+            return RegexFrag { start: start, end: end }
+        }
+        let mut frag = RegexFrag { start: 0, end: 0 }
+        let mut has = false
+        let mut i: i64 = 0
+        for i < low {
+            let next = compileNode(ast, states, child)
+            if has {
+                setState(states, frag.end, 1, 0, next.start, 0)
+                frag.end = next.end
+            } else {
+                frag = next
+                has = true
+            }
+            i += 1
+        }
+        if high < 0 {
+            let next = compileStar(ast, states, child)
+            if has {
+                setState(states, frag.end, 1, 0, next.start, 0)
+                frag.end = next.end
+            } else {
+                frag = next
+                has = true
+            }
+        } else {
+            let mut j = low
+            for j < high {
+                let next = compileOptional(ast, states, child)
+                if has {
+                    setState(states, frag.end, 1, 0, next.start, 0)
+                    frag.end = next.end
+                } else {
+                    frag = next
+                    has = true
+                }
+                j += 1
+            }
+        }
+        return frag
+    }
+    let end = pushState(states, 0, 0, 0, 0)
+    let start = pushState(states, 1, 0, end, 0)
+    RegexFrag { start: start, end: end }
+}
+
+fn parsePattern(pattern: &String) -> RegexProgram {
+    let mut parser = RegexParser {
+        src: pattern.bytes()
+        pos: 0
+        ast: RegexAst {
+            kinds: Array.empty()
+            p1: Array.empty()
+            p2: Array.empty()
+            p3: Array.empty()
+            classes: Array.empty()
+        }
+        bad: false
+    }
+    let root = parser.alternation(0)
+    let mut states = Array.empty[NState]()
+    let frag = compileNode(&parser.ast, &mut states, root)
+    setState(&mut states, frag.end, 8, 0, 0, 0)
+    RegexProgram { states: states, classes: move parser.ast.classes, start: frag.start }
+}
+
+fn closure(prog: &RegexProgram, seeds: &Array[usize], pos: usize, len: usize, seen: &mut Array[usize], stamp: usize, out: &mut Array[usize]) {
+    let mut stack = Array.empty[usize]()
+    for s in seeds {
+        stack.push(s)
+    }
+    for stack.len() > 0 {
+        let s = stack.pop() || 0
+        if seen[s] == stamp {
+            continue
+        }
+        seen[s] = stamp
+        let st = prog.states[s]
+        if st.kind == 1 {
+            stack.push(st.a)
+        } else if st.kind == 2 {
+            stack.push(st.a)
+            stack.push(st.c)
+        } else if st.kind == 6 {
+            if pos == 0 {
+                stack.push(st.a)
+            }
+        } else if st.kind == 7 {
+            if pos == len {
+                stack.push(st.a)
+            }
+        } else if st.kind != 0 {
+            out.push(s)
+        }
+    }
+}
+
+fn regexSearch(prog: &RegexProgram, start: usize, line: &Bytes) -> Bool {
+    let n = prog.states.len()
+    let len = line.len()
+    let mut seen = Array.fill[usize](0, n)
+    let mut cur = Array.empty[usize]()
+    let mut stamp: usize = 0
+    let mut pos: usize = 0
+    for {
+        let mut seeds = Array.empty[usize]()
+        for s in &cur {
+            seeds.push(s)
+        }
+        seeds.push(start)
+        stamp += 1
+        let mut closed = Array.empty[usize]()
+        closure(prog, &seeds, pos, len, &mut seen, stamp, &mut closed)
+        for s in &closed {
+            if prog.states[s].kind == 8 {
+                return true
+            }
+        }
+        if pos >= len {
+            return false
+        }
+        let byte = line.get(pos) || 0
+        let mut next = Array.empty[usize]()
+        for s in &closed {
+            let st = prog.states[s]
+            if st.kind == 3 {
+                if byte == st.b {
+                    next.push(st.a)
+                }
+            } else if st.kind == 4 {
+                next.push(st.a)
+            } else if st.kind == 5 {
+                if prog.classes[st.c].bits[byte.toUsize()] {
+                    next.push(st.a)
+                }
+            }
+        }
+        cur = next
+        pos += 1
+    }
+}
+
+fn lineHasNul(line: &Bytes) -> Bool {
+    for i in 0..line.len() {
+        if (line.get(i) || 1) == 0 {
+            return true
+        }
+    }
+    false
+}
+
+fn grepBytes(pattern: &String, input: &Bytes) -> Bytes {
+    if grepProblem(pattern) != "" {
+        return Bytes.zeros(0)
+    }
+    let lines = lineEnds(input)
+    let mut out = Array.empty[u8]()
+    if pattern.len() == 0 {
+        for line in &lines {
+            if !lineHasNul(&line) {
+                pushLine(&mut out, &line)
+            }
+        }
+        return Bytes.fromArray(&out)
+    }
+    let prog = parsePattern(pattern)
+    for line in &lines {
+        if !lineHasNul(&line) && regexSearch(&prog, prog.start, &line) {
+            pushLine(&mut out, &line)
+        }
+    }
+    Bytes.fromArray(&out)
+}

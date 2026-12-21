@@ -1,0 +1,46 @@
+-- src --
+import shell from std/shell
+
+fn grepOut(pattern: String, input: String) -> String {
+    let out = shell.filterBytes(shell.Filter.Grep(pattern), input.toBytes())
+    String.fromBytes(out) || "?"
+}
+
+fn main() {
+    print "1=[${grepOut("^keep", "keep\ndrop\nkeeper\n")}]"
+    print "2=[${grepOut("^missing$", "keep\ndrop\nkeeper\n")}]"
+    print "3=[${grepOut("b$", "a\nb\nab")}]"
+    print "4=[${grepOut("a(b|c)", "ab\nac\nad\n")}]"
+    print "5=[${grepOut("^a{2,3}$", "a\naa\naaa\naaaa\n")}]"
+    print "6=[${grepOut("[[:digit:]]", "a1\nbb\n23\n")}]"
+    print "7=[${grepOut("", "a\n\nb\n")}]"
+    print "8=[${grepOut("^.$", "é\n")}]"
+    print "9=[${grepOut("a\\.b", "a.b\naxb\n")}]"
+    print "10=[${grepOut("^$", "\n")}]"
+}
+-- stdout --
+1=[keep
+keeper
+]
+2=[]
+3=[b
+ab
+]
+4=[ab
+ac
+]
+5=[aa
+aaa
+]
+6=[a1
+23
+]
+7=[a
+
+b
+]
+8=[]
+9=[a.b
+]
+10=[
+]

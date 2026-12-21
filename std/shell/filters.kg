@@ -443,7 +443,7 @@ pub fn filterBytes(f: Filter, input: Bytes) -> Bytes {
             Bytes.fromArray(&out)
         }
         Wc(lines, words, size, chars) -> wcBytes(&input, lines, words, size, chars)
-        Grep(_) -> input
+        Grep(pattern) -> grepBytes(&pattern, &input)
         Sort(reverse, unique) -> {
             let lines = lineEnds(&input)
             let sorted = sortedLines(&lines, reverse)
