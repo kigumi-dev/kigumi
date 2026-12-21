@@ -93,6 +93,17 @@ func CountGoTests(repoRoot string, skipDirs ...string) ([]PackageCounts, error) 
 				pc.Fuzz++
 			}
 		}
+		ast.Inspect(file, func(n ast.Node) bool {
+			call, ok := n.(*ast.CallExpr)
+			if !ok {
+				return true
+			}
+			sel, ok := call.Fun.(*ast.SelectorExpr)
+			if ok && (sel.Sel.Name == "Skip" || sel.Sel.Name == "Skipf") {
+				pc.SkipSites++
+			}
+			return true
+		})
 		return nil
 	})
 	if err != nil {
@@ -103,28 +114,5 @@ func CountGoTests(repoRoot string, skipDirs ...string) ([]PackageCounts, error) 
 		out = append(out, *pc)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Dir < out[j].Dir })
-	for i := range out {
-		n, err := countSkipSites(repoRoot, out[i].Dir)
-		if err != nil {
-			return nil, err
-		}
-		out[i].SkipSites = n
-	}
 	return out, nil
-}
-
-func countSkipSites(repoRoot, dir string) (int, error) {
-	files, err := filepath.Glob(filepath.Join(repoRoot, dir, "*_test.go"))
-	if err != nil {
-		return 0, err
-	}
-	n := 0
-	for _, f := range files {
-		b, err := readFile(f)
-		if err != nil {
-			return 0, err
-		}
-		n += strings.Count(b, ".Skip(") + strings.Count(b, ".Skipf(")
-	}
-	return n, nil
 }

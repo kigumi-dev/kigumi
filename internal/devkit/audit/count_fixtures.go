@@ -1,12 +1,13 @@
 package audit
 
 import (
-	"bufio"
 	"io/fs"
-	"kigumi/internal/devkit/fixture"
 	"os"
 	"path/filepath"
-	"strings"
+
+	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/devkit/fixture"
+	"kigumi/internal/lang/token"
 )
 
 // FixtureCounts tallies the corpus by kind, plus Kigumi `test "..." { }`
@@ -52,18 +53,17 @@ func countTestBlocks(repoRoot string) (int, error) {
 		if filepath.Ext(p) != ".kg" {
 			return nil
 		}
-		f, err := os.Open(p)
+		src, err := os.ReadFile(p)
 		if err != nil {
 			return err
 		}
-		defer f.Close()
-		sc := bufio.NewScanner(f)
-		for sc.Scan() {
-			if strings.HasPrefix(strings.TrimSpace(sc.Text()), `test "`) {
+		tree := syntax.Parse(token.NewFile(p, src))
+		for v := range tree.All() {
+			if v.Kind() == syntax.TestDecl {
 				n++
 			}
 		}
-		return sc.Err()
+		return nil
 	})
 	return n, err
 }
