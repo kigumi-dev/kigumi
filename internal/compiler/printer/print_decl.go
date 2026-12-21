@@ -191,9 +191,10 @@ func (p *printer) fnDecl(id syntax.NodeID) {
 	p.inlineBlocks(prev+1, p.nextCode(prev+1), true, true)
 	p.params(f.Params().ID())
 	stray := f.Mods()&syntax.ModStrayBang != 0
+	voidShadow := p.voidScope > 0 || p.genericListBindsVoid(f.Generics()) || p.recvBindsVoid(f.Recv())
 	if f.Mods()&syntax.ModBareErr != 0 {
 		p.write(" !")
-	} else if ret := f.Ret(); ret.Valid() && (stray || !p.isVoidType(ret.ID())) {
+	} else if ret := f.Ret(); ret.Valid() && (stray || voidShadow || !p.isVoidType(ret.ID())) {
 		p.inlineBlocks(p.lastTok(f.Params().ID())+1, p.firstTok(ret.ID()), true, false)
 		p.write(" -> ")
 		p.typ(ret.ID())
@@ -215,6 +216,36 @@ func (p *printer) isVoidType(id syntax.NodeID) bool {
 	}
 	tp := v.AsTypePath()
 	return !tp.Args().Valid() && tp.Path().Join(".") == "Void"
+}
+
+func (p *printer) genericListBindsVoid(list syntax.ListView) bool {
+	if !list.Valid() {
+		return false
+	}
+	for _, g := range list.Enumerate() {
+		if g.Kind() == syntax.GenericParam && g.AsGenericParam().Name().Text() == "Void" {
+			return true
+		}
+	}
+	return false
+}
+
+func (p *printer) recvBindsVoid(recv syntax.TypeExprView) bool {
+	if !recv.Valid() {
+		return false
+	}
+	switch recv.Kind() {
+	case syntax.TypePath:
+		return p.genericListBindsVoid(recv.AsTypePath().Args())
+	case syntax.TypeArray:
+		a := recv.AsTypeArray()
+		for _, v := range []syntax.View{a.Elem(), a.Len()} {
+			if v.Valid() && v.Kind() == syntax.GenericParam && v.AsGenericParam().Name().Text() == "Void" {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (p *printer) genericParams(list syntax.NodeID) {

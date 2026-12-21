@@ -59,11 +59,19 @@ func (p *printer) interfaceDecl(id syntax.NodeID) {
 	p.prefix(id)
 	d := p.t.View(id).AsInterfaceDecl()
 	p.write("interface " + d.Name().Text())
+	shadow := false
 	if g := d.Generics(); g.Valid() {
 		p.genericParams(g.ID())
+		shadow = p.genericListBindsVoid(g)
+	}
+	if shadow {
+		p.voidScope++
 	}
 	p.write(" ")
 	p.declList(d.Members().ID())
+	if shadow {
+		p.voidScope--
+	}
 }
 
 func (p *printer) abiBlock(id syntax.NodeID) {
