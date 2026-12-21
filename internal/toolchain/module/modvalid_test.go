@@ -29,6 +29,19 @@ func TestCompareVersions(t *testing.T) {
 	}
 }
 
+func TestValidZigVersionFollowsSemVerIdentifiers(t *testing.T) {
+	for _, v := range []string{"0.17.0", "0.17.0-dev.1", "0.16.0-dev.2287+eb3f16db5", "0.17.0-rc.1+meta.1"} {
+		if err := module.ValidZigVersion(v); err != nil {
+			t.Errorf("ValidZigVersion(%q) = %v", v, err)
+		}
+	}
+	for _, v := range []string{"0.17.0-dev..1", "0.17.0-01", "0.17.0+build..1", "0.17.0-", "0.17.0+", "v0.17.0", "0.17", "banana"} {
+		if err := module.ValidZigVersion(v); err == nil {
+			t.Errorf("ValidZigVersion(%q) accepted an invalid version", v)
+		}
+	}
+}
+
 // Two numeric prerelease identifiers that overflow int64 must still
 // compare by magnitude, not collapse to equal via silent ParseInt
 // saturation.

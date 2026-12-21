@@ -60,12 +60,18 @@ var semverTag = regexp.MustCompile(`^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9]
 
 // zigVersionTag is semverTag without the `v` prefix: `zig version` prints
 // a bare SemVer (a release like "0.17.0", or a dev snapshot's -dev./+hash).
-var zigVersionTag = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$`)
+var zigVersionTag = regexp.MustCompile(`^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$`)
 
 // ValidZigVersion checks a mod.kg `zig` pin against the shape `zig version` itself prints.
 func ValidZigVersion(v string) error {
-	if !zigVersionTag.MatchString(v) {
+	m := zigVersionTag.FindStringSubmatch(v)
+	if m == nil {
 		return fmt.Errorf("zig version %q is not `<major>.<minor>.<patch>[-prerelease][+build]`, the shape `zig version` prints", v)
+	}
+	for _, id := range strings.Split(m[4], ".") {
+		if numeric(id) && len(id) > 1 && id[0] == '0' {
+			return fmt.Errorf("zig version %q: prerelease identifier %q has a leading zero", v, id)
+		}
 	}
 	return nil
 }

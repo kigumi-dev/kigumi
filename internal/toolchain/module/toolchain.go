@@ -84,7 +84,7 @@ func ToolchainFromRecord(r Record) (Toolchain, []diag.Diagnostic) {
 		if tc.Zig.Version == "" {
 			ds = append(ds, diag.Errorf(diag.Location{Span: zr.Span}, "Toolchain.zig needs a `version`").WithHelp(`write zig: Zig { version: "0.17.0" }`))
 		} else if err := ValidZigVersion(tc.Zig.Version); err != nil {
-			ds = append(ds, diag.Errorf(diag.Location{Span: zr.Span}, err.Error()))
+			ds = append(ds, diag.Errorf(diag.Location{Span: zr.Span}, err.Error()).WithHelp(`write zig: Zig { version: "0.17.0" }`))
 		}
 	}
 	return tc, ds
