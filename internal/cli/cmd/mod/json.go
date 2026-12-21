@@ -80,7 +80,7 @@ func runJSON(io session.IO, opts options) error {
 	if err != nil {
 		return errors.WrapErr(err, "read lock")
 	}
-	local, err := module.ReadLocal(session.CompilerOptions(), opts.root)
+	local, err := opts.session.ReadLocal(opts.root)
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
 	}
@@ -104,6 +104,8 @@ func runJSON(io session.IO, opts options) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintln(io.Out, string(data))
+	if _, err := fmt.Fprintln(io.Out, string(data)); err != nil {
+		return err
+	}
 	return nil
 }

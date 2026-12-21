@@ -12,6 +12,13 @@ import (
 )
 
 func runVerify(io session.IO, opts options) error {
+	mf, ok, err := module.ReadModFile(opts.root)
+	if err != nil {
+		return errors.WrapErr(err, "read manifest")
+	}
+	if !ok {
+		return &exit.ValueError{Err: errors.NewErrf("%s has no %s; run `kigumi mod init` or name a module", opts.root, module.ManifestName)}
+	}
 	lock, err := module.ReadLock(opts.root)
 	if err != nil {
 		return errors.WrapErr(err, "read lock")
@@ -24,17 +31,13 @@ func runVerify(io session.IO, opts options) error {
 	if local, err = local.WithVendor(opts.root); err != nil {
 		return errors.WrapErr(err, "read vendor tree")
 	}
-	if mf, ok, err := module.ReadModFile(opts.root); err != nil {
-		return errors.WrapErr(err, "read manifest")
-	} else if ok {
-		problems, err := module.LockDisagreements(session.CompilerOptions(), mf, local, lock)
-		if err != nil {
-			return errors.WrapErr(err, "select versions")
-		}
-		for _, p := range problems {
-			bad++
-			fmt.Fprintln(io.Out, p)
-		}
+	problems, err := module.LockDisagreements(session.CompilerOptions(), mf, local, lock)
+	if err != nil {
+		return errors.WrapErr(err, "select versions")
+	}
+	for _, p := range problems {
+		bad++
+		fmt.Fprintln(io.Out, p)
 	}
 	for _, key := range sortedNames(lock) {
 		e := lock.Entries[key]

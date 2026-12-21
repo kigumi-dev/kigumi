@@ -3,10 +3,23 @@ package mod_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"kigumi/internal/cli/clitest"
 )
+
+func TestModVerifyRejectsMissingAndEmptyDirectories(t *testing.T) {
+	root := t.TempDir()
+	missing := filepath.Join(root, "missing")
+	empty := t.TempDir()
+	for _, dir := range []string{missing, empty} {
+		code, out, errOut := clitest.Execute(t, "mod", "verify", "-C", dir)
+		if code != 2 || !strings.Contains(errOut, "mod.kg") {
+			t.Errorf("verify -C %s: exit %d stdout %q stderr %q; want missing module rejection", dir, code, out, errOut)
+		}
+	}
+}
 
 // TestModVerifyFailsOnMissingCache checks that a missing cache directory fails verify instead of printing "not fetched" and exiting 0.
 func TestModVerifyFailsOnMissingCache(t *testing.T) {
