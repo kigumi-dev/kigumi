@@ -32,10 +32,14 @@ func (m *Module) recordedNativeConfig(root, path string, linking bool) (NativeIn
 	}
 	compile, _ := pkgconfig.Flags(record.CFlags, false)
 	input.CFlags = append(input.CFlags, record.CFlags...)
-	input.Sysroot = compile.Sysroot
 	roots := append(append([]string{}, compile.Include...), compile.FrameworkSearch...)
-	if input.Sysroot != "" {
-		roots = append(roots, input.Sysroot)
+	if compile.Sysroot != "" {
+		sysroot, err := nativeDirectoryPath("", compile.Sysroot)
+		if err != nil {
+			return input, err
+		}
+		input.Sysroot = sysroot
+		roots = append(roots, sysroot)
 	}
 	for _, root := range roots {
 		content, err := recordedNativeDirectory(root)
@@ -49,11 +53,15 @@ func (m *Module) recordedNativeConfig(root, path string, linking bool) (NativeIn
 	}
 	flags, _ := pkgconfig.Flags(record.LDFlags, true)
 	if flags.Sysroot != "" {
-		if input.Sysroot != "" && input.Sysroot != flags.Sysroot {
+		sysroot, err := nativeDirectoryPath("", flags.Sysroot)
+		if err != nil {
+			return input, err
+		}
+		if input.Sysroot != "" && input.Sysroot != sysroot {
 			return input, fmt.Errorf("native config has conflicting compile and link sysroots")
 		}
-		input.Sysroot = flags.Sysroot
-		content, err := recordedNativeDirectory(flags.Sysroot)
+		input.Sysroot = sysroot
+		content, err := recordedNativeDirectory(sysroot)
 		if err != nil {
 			return input, err
 		}

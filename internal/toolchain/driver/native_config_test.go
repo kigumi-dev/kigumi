@@ -2,7 +2,9 @@ package driver_test
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -128,4 +130,131 @@ Native { config: "sdk.json" }
 	if !found {
 		t.Fatal("recorded config missing")
 	}
+}
+
+func TestNativeConfigSysrootsUseCanonicalIdentity(t *testing.T) {
+	root := t.TempDir()
+	nativeScopeFile(t, root, "main.kg", "print 1\n")
+	nativeScopeFile(t, root, "sample.pc", "Version: 1.0\n")
+	nativeScopeFile(t, root, "sdk/include/value.h", "#define VALUE 1\n")
+	nativeScopeFile(t, root, "other/include/value.h", "#define VALUE 2\n")
+	sdk := filepath.Join(root, "sdk")
+	real, err := filepath.EvalSymlinks(sdk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "sdk-link")
+	if err := os.Symlink(sdk, link); err != nil {
+		t.Skip(err)
+	}
+	path := filepath.Join(root, "sample.pc")
+	digest, err := pkgconfig.Digest(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeConfig := func(name, sysroot string) {
+		t.Helper()
+		record := pkgconfig.Record{
+			SchemaVersion: 1,
+			Tool:          pkgconfig.Input{Path: "/recorded/pkg-config", Digest: strings.Repeat("a", 64)},
+			ToolVersion:   "1.0",
+			Names:         []string{"sample"},
+			Packages:      []pkgconfig.Package{{Name: "sample", Version: "1.0", Input: pkgconfig.Input{Path: path, Digest: digest}}},
+			CFlags:        []string{"--sysroot=" + sysroot},
+		}
+		data, _ := json.Marshal(record)
+		nativeScopeFile(t, root, name, string(data))
+	}
+	writeConfig("real.json", sdk)
+	writeConfig("alias.json", link)
+	writeConfig("other.json", filepath.Join(root, "other"))
+	target, _ := buildconfig.ParseTarget(testCompiler(), "x86_64-linux", "")
+	load := func(records ...string) (*driver.Module, error) {
+		manifest := "Module { name: \"app\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"
+		for _, record := range records {
+			manifest += fmt.Sprintf("Native { config: %q }\n", record)
+		}
+		nativeScopeFile(t, root, "mod.kg", manifest)
+		return driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: mustStd(t), Target: target})
+	}
+	for _, order := range [][]string{{"real.json", "alias.json"}, {"alias.json", "real.json"}} {
+		m, err := load(order...)
+		if err != nil {
+			t.Fatalf("%v: %v", order, err)
+		}
+		for _, input := range m.NativeInputs {
+			if input.Kind == "native" && input.Sysroot != real {
+				t.Fatalf("%v: sysroot %q, want %q", order, input.Sysroot, real)
+			}
+		}
+	}
+	if _, err := load("real.json", "other.json"); err == nil || !strings.Contains(err.Error(), "conflicting sysroots") {
+		t.Fatalf("different sysroots: %v", err)
+	}
+}
+
+func TestHeaderConfigSysrootCanonicalizesAndNormalizesFlag(t *testing.T) {
+	if _, err := exec.LookPath("zig"); err != nil {
+		t.Skip("no zig")
+	}
+	root := t.TempDir()
+	nativeScopeFile(t, root, "main.kg", "import c from c/sdk\nprint \"${c.SDK_VALUE}\"\n")
+	nativeScopeFile(t, root, "sample.pc", "Version: 1.0\n")
+	nativeScopeFile(t, root, "wrapper.h", "#include \"sdk/include/value.h\"\n")
+	nativeScopeFile(t, root, "sdk/include/value.h", "#define SDK_VALUE 11\n")
+	sdk := filepath.Join(root, "sdk")
+	real, err := filepath.EvalSymlinks(sdk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "sdk-link")
+	if err := os.Symlink(sdk, link); err != nil {
+		t.Skip(err)
+	}
+	path := filepath.Join(root, "sample.pc")
+	digest, err := pkgconfig.Digest(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := pkgconfig.Record{
+		SchemaVersion: 1,
+		Tool:          pkgconfig.Input{Path: "/recorded/pkg-config", Digest: strings.Repeat("a", 64)},
+		ToolVersion:   "1.0",
+		Names:         []string{"sample"},
+		Packages:      []pkgconfig.Package{{Name: "sample", Version: "1.0", Input: pkgconfig.Input{Path: path, Digest: digest}}},
+		CFlags:        []string{"--sysroot=" + link},
+	}
+	data, _ := json.Marshal(record)
+	nativeScopeFile(t, root, "native.json", string(data))
+	nativeScopeFile(t, root, "mod.kg", fmt.Sprintf(`Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
+Header { path: "wrapper.h", package: "sdk", config: "native.json", sysroot: %q }
+`, sdk))
+	target, _ := buildconfig.ParseTarget(testCompiler(), "x86_64-linux", "")
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: mustStd(t), Target: target})
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, input := range m.NativeInputs {
+		if input.Kind != "header" || input.Package != "c/sdk" {
+			continue
+		}
+		found = true
+		if input.Sysroot != real {
+			t.Fatalf("header sysroot %q, want %q", input.Sysroot, real)
+		}
+	}
+	if !found {
+		t.Fatalf("header input missing: %+v", m.NativeInputs)
+	}
+}
+
+func mustStd(t *testing.T) string {
+	t.Helper()
+	std, err := filepath.Abs("../../../std")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return std
 }
