@@ -53,22 +53,24 @@ func (p *parser) arrayLit() NodeID {
 }
 
 // bracketHasSemicolon reports a `;` directly inside the `[` at the cursor, which makes it the repeat form.
+// Nested delimiters are skipped through the matching-closer table so deeply nested arrays stay linear.
 func (p *parser) bracketHasSemicolon() bool {
-	depth := 0
-	for i := p.pos; int(i) < len(p.toks); i++ {
+	for i := int(p.pos) + 1; i < len(p.toks); {
 		switch p.toks[i].Kind {
 		case token.LBracket, token.LParen, token.LBrace:
-			depth++
-		case token.RBracket, token.RParen, token.RBrace:
-			if depth--; depth == 0 {
+			if i < len(p.closer) && p.closer[i] > uint32(i) {
+				i = int(p.closer[i]) + 1
+			} else {
 				return false
 			}
+		case token.RBracket, token.RParen, token.RBrace:
+			return false
 		case token.Semicolon:
-			if depth == 1 {
-				return true
-			}
+			return true
 		case token.EOF:
 			return false
+		default:
+			i++
 		}
 	}
 	return false
