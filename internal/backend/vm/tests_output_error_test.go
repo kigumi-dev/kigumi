@@ -8,9 +8,9 @@ import (
 	"kigumi/internal/backend/vm"
 )
 
-type failingOutputWriter struct{ err error }
+type failingReportWriter struct{ err error }
 
-func (w failingOutputWriter) Write([]byte) (int, error) { return 0, w.err }
+func (w failingReportWriter) Write([]byte) (int, error) { return 0, w.err }
 
 func TestReportTestsPropagatesOutputErrorsSeparatelyFromResults(t *testing.T) {
 	t.Parallel()
@@ -37,7 +37,7 @@ test "fails" {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var errOut bytes.Buffer
-			failed, err := vm.RunTestsReporting(prog, tc.opts, failingOutputWriter{errFull}, &errOut)
+			failed, err := vm.RunTestsReporting(prog, tc.opts, failingReportWriter{errFull}, &errOut)
 			if err == nil || !errors.Is(err, errFull) {
 				t.Fatalf("err = %v, want wrapped %v", err, errFull)
 			}
@@ -49,7 +49,7 @@ test "fails" {
 
 	t.Run("stderr", func(t *testing.T) {
 		var out bytes.Buffer
-		failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{}, &out, failingOutputWriter{errFull})
+		failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{}, &out, failingReportWriter{errFull})
 		if err == nil || !errors.Is(err, errFull) {
 			t.Fatalf("err = %v, want wrapped %v", err, errFull)
 		}
@@ -61,7 +61,7 @@ test "fails" {
 	t.Run("build outcome", func(t *testing.T) {
 		failed, err := vm.ReportTests(prog, vm.TestRunOptions{}, func(tc vm.Case) (vm.Result, error) {
 			return vm.Result{Outcome: "build", Message: "build failed"}, nil
-		}, failingOutputWriter{errFull}, &bytes.Buffer{})
+		}, failingReportWriter{errFull}, &bytes.Buffer{})
 		if err == nil || !errors.Is(err, errFull) {
 			t.Fatalf("err = %v, want wrapped %v", err, errFull)
 		}
