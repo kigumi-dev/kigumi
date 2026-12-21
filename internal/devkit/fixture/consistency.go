@@ -2,6 +2,7 @@ package fixture
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -102,18 +103,33 @@ func Consistency(repoRoot string, m *Manifest) []error {
 		if _, err := os.Stat(filepath.Join(repoRoot, filepath.FromSlash(fx.Path))); err != nil {
 			errs = append(errs, fmt.Errorf("manifest entry %q: path %s does not exist", fx.ID, fx.Path))
 		}
-		universe := EngineUniverse[fx.Kind]
-		for _, engine := range universe {
-			if fx.Runs(engine) {
-				continue
+		if known {
+			universe := EngineUniverse[fx.Kind]
+			for _, engine := range universe {
+				active := fx.Runs(engine)
+				reason, excluded := fx.Skip[engine]
+				if active && excluded {
+					errs = append(errs, fmt.Errorf("%s: %s is in both mode and skip", fx.ID, engine))
+				}
+				if !active && !excluded {
+					errs = append(errs, fmt.Errorf("%s: %s is excluded from mode but has no skip reason", fx.ID, engine))
+					continue
+				}
+				if excluded {
+					if _, known := m.Reasons[reason]; !known {
+						errs = append(errs, fmt.Errorf("%s: skip reason %q for %s is not in the reason catalog", fx.ID, reason, engine))
+					}
+				}
 			}
-			reason, excluded := fx.Skip[engine]
-			if !excluded {
-				errs = append(errs, fmt.Errorf("%s: %s is excluded from mode but has no skip reason", fx.ID, engine))
-				continue
-			}
-			if _, known := m.Reasons[reason]; !known {
-				errs = append(errs, fmt.Errorf("%s: skip reason %q for %s is not in the reason catalog", fx.ID, reason, engine))
+			for _, engine := range slices.Sorted(maps.Keys(fx.Skip)) {
+				if slices.Contains(universe, engine) {
+					continue
+				}
+				reason := fx.Skip[engine]
+				errs = append(errs, fmt.Errorf("%s: skip names %q, which is not an engine of kind %q", fx.ID, engine, fx.Kind))
+				if _, known := m.Reasons[reason]; !known {
+					errs = append(errs, fmt.Errorf("%s: skip reason %q for %s is not in the reason catalog", fx.ID, reason, engine))
+				}
 			}
 		}
 

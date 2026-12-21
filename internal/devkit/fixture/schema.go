@@ -37,6 +37,10 @@ type Manifest struct {
 	Schema   int               `json:"schema"`
 	Reasons  map[string]string `json:"reasons"`
 	Fixtures []Fixture         `json:"fixtures"`
+
+	byID      map[string]int
+	byIDLen   int
+	byIDFirst *Fixture
 }
 
 // EngineUniverse lists every engine/target a fixture kind could run under;
@@ -73,6 +77,7 @@ func Load(path string) (*Manifest, error) {
 	if m.Schema != SchemaVersion {
 		return nil, fmt.Errorf("%s: manifest schema %d, want %d (regenerate with UPDATE=1 go test -run TestManifestFresh ./internal/toolchain/driver/)", path, m.Schema, SchemaVersion)
 	}
+	m.buildByID()
 	return &m, nil
 }
 
@@ -87,14 +92,46 @@ func Save(path string, m *Manifest) error {
 	return os.WriteFile(path, b, 0o644)
 }
 
-// ByID finds a fixture by id, nil when absent.
-func (m *Manifest) ByID(id string) *Fixture {
+func (m *Manifest) buildByID() {
+	m.byID = make(map[string]int, len(m.Fixtures))
 	for i := range m.Fixtures {
-		if m.Fixtures[i].ID == id {
-			return &m.Fixtures[i]
+		if _, dup := m.byID[m.Fixtures[i].ID]; !dup {
+			m.byID[m.Fixtures[i].ID] = i
 		}
 	}
-	return nil
+	m.byIDLen = len(m.Fixtures)
+	if len(m.Fixtures) > 0 {
+		m.byIDFirst = &m.Fixtures[0]
+	} else {
+		m.byIDFirst = nil
+	}
+}
+
+func (m *Manifest) byIDValid() bool {
+	if m.byID == nil || m.byIDLen != len(m.Fixtures) {
+		return false
+	}
+	return len(m.Fixtures) == 0 || m.byIDFirst == &m.Fixtures[0]
+}
+
+// ByID finds a fixture by id, nil when absent.
+func (m *Manifest) ByID(id string) *Fixture {
+	if m == nil {
+		return nil
+	}
+	if !m.byIDValid() {
+		m.buildByID()
+	}
+	i, ok := m.byID[id]
+	if ok && i >= 0 && i < len(m.Fixtures) && m.Fixtures[i].ID == id {
+		return &m.Fixtures[i]
+	}
+	m.buildByID()
+	i, ok = m.byID[id]
+	if !ok || i < 0 || i >= len(m.Fixtures) || m.Fixtures[i].ID != id {
+		return nil
+	}
+	return &m.Fixtures[i]
 }
 
 // Runs reports whether a fixture's mode names the given engine/target.
