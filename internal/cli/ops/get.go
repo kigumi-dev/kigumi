@@ -50,7 +50,7 @@ func RunGet(io session.IO, opts GetOptions) error {
 	warnToolchain(io, t.manifest.Toolchain)
 	git := newGit(io)
 	if opts.Add != "" {
-		if err := t.add(io, git, opts.Add, opts.URL, opts.Alias); err != nil {
+		if err := t.add(io, git, opts.Add, opts.URL, opts.Alias, opts.Offline); err != nil {
 			return err
 		}
 	}

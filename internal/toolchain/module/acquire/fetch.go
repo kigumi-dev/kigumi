@@ -142,7 +142,7 @@ func (f *fetcher) cached(r module.Require, dir string, missing bool) error {
 			return errors.NewErrf("%s %s now points at %s but the lock recorded %s; run `kigumi get -u` to accept the new commit", module.DescribeRequire(r), r.Version, short(commit), short(prev.Commit))
 		}
 		fmt.Fprintf(f.options.Output, "%s %s: fetched into %s\n", module.DescribeRequire(r), r.Version, dir)
-	} else if r.Revision == nil && f.update && locked && isTagVersion(r.Version) {
+	} else if !f.options.Offline && r.Revision == nil && f.update && locked && isTagVersion(r.Version) {
 		remote, err := f.git.RemoteTagCommit(r)
 		if err != nil {
 			return errors.WrapErrf(err, "%s %s: check the remote tag", module.DescribeRequire(r), r.Version)

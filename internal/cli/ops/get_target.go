@@ -105,7 +105,7 @@ func manifestHasRange(mf module.ModFile) bool {
 }
 
 // add appends a Require for `path[@version]`, asking the repo for its newest tag when no version is given.
-func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string) error {
+func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string, offline bool) error {
 	name, version, _ := strings.Cut(spec, "@")
 	var rng *module.VersionRange
 	if version != "" {
@@ -119,6 +119,9 @@ func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string) error 
 		return &exit.ValueError{Err: errors.NewErrf("cannot derive where %s lives; give --url", name)}
 	}
 	if r.Version == "" {
+		if offline {
+			return errors.NewErrf("%s: cannot resolve the latest version offline; give an explicit version or run get without --offline", name)
+		}
 		v, err := git.LatestTag(r)
 		if err != nil {
 			return err

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"kigumi/internal/cli/clitest"
+	"kigumi/internal/toolchain/module"
 )
 
 func commitTagged(t *testing.T, repo, tag string) {
@@ -131,5 +132,101 @@ func TestLockRecordsUrlAndBuildChecksIt(t *testing.T) {
 	}
 	if code, _, errOut := clitest.Execute(t, "--std", std, "run", app); code != 0 {
 		t.Fatalf("run after get -u: %s", errOut)
+	}
+}
+
+// fakeGit puts a git executable on PATH that records its arguments and fails;
+// an offline command must never start it.
+func fakeGit(t *testing.T) string {
+	t.Helper()
+	bin := t.TempDir()
+	marker := filepath.Join(t.TempDir(), "called")
+	script := "#!/bin/sh\nprintf '%s\\n' \"$@\" >> \"" + marker + "\"\nexit 71\n"
+	if err := os.WriteFile(filepath.Join(bin, "git"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return marker
+}
+
+func assertGitNotCalled(t *testing.T, marker string) {
+	t.Helper()
+	if data, err := os.ReadFile(marker); err == nil {
+		t.Fatalf("offline command invoked git with %q", data)
+	} else if !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+}
+
+func TestGetOfflineVersionlessSkipsRemoteTagLookup(t *testing.T) {
+	for _, extra := range []string{"", "--diff-json"} {
+		t.Run(extra, func(t *testing.T) {
+			root := t.TempDir()
+			app := filepath.Join(root, "app")
+			if err := os.MkdirAll(app, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			manifest := clitest.Manifest("app", "")
+			if err := os.WriteFile(filepath.Join(app, "mod.kg"), manifest, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("XDG_CACHE_HOME", t.TempDir())
+			marker := fakeGit(t)
+			args := []string{"get", "--offline"}
+			if extra != "" {
+				args = append(args, extra)
+			}
+			args = append(args, "github.com/audit/lib", app)
+			code, out, errOut := clitest.Execute(t, args...)
+			if code == 0 || !strings.Contains(errOut, "offline") || out != "" {
+				t.Fatalf("%v: exit %d out %q stderr %q", args, code, out, errOut)
+			}
+			assertGitNotCalled(t, marker)
+			after, err := os.ReadFile(filepath.Join(app, "mod.kg"))
+			if err != nil || string(after) != string(manifest) {
+				t.Fatalf("manifest changed: %q %v", after, err)
+			}
+			if _, err := os.Stat(filepath.Join(app, "mod.lock.kg")); !os.IsNotExist(err) {
+				t.Fatalf("offline rejection wrote a lock: %v", err)
+			}
+		})
+	}
+}
+
+func TestGetOfflineRefreshSkipsRemoteLookup(t *testing.T) {
+	root := t.TempDir()
+	repo := filepath.Join(root, "repo")
+	if err := os.MkdirAll(repo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(repo, "mod.kg"), clitest.Manifest("example.com/dep", ""), 0o644)
+	os.WriteFile(filepath.Join(repo, "dep.kg"), []byte("pub fn value() -> Int {\n    1\n}\n"), 0o644)
+	clitest.Git(t, repo, "init", "-q")
+	clitest.Git(t, repo, "add", ".")
+	clitest.Git(t, repo, "commit", "-q", "-m", "initial")
+	hash := clitest.Git(t, repo, "rev-parse", "HEAD")
+
+	app := filepath.Join(root, "app")
+	os.MkdirAll(app, 0o755)
+	req := "Require {\n    name: \"example.com/dep\"\n    version: \"" + module.TagCommit(hash) + "\"\n    url: \"file://" + filepath.ToSlash(repo) + "\"\n}\n"
+	os.WriteFile(filepath.Join(app, "mod.kg"), clitest.Manifest("app", req), 0o644)
+	os.WriteFile(filepath.Join(app, "main.kg"), []byte("print \"ok\"\n"), 0o644)
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	if code, out, errOut := clitest.Execute(t, "get", app); code != 0 {
+		t.Fatalf("initial get: exit %d out %q err %q", code, out, errOut)
+	}
+	lockBefore, err := os.ReadFile(filepath.Join(app, "mod.lock.kg"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	marker := fakeGit(t)
+	code, out, errOut := clitest.Execute(t, "get", "--offline", "--refresh-revisions", app)
+	if code == 0 || !strings.Contains(errOut, "offline") || out != "" {
+		t.Fatalf("offline refresh: exit %d out %q err %q", code, out, errOut)
+	}
+	assertGitNotCalled(t, marker)
+	lockAfter, err := os.ReadFile(filepath.Join(app, "mod.lock.kg"))
+	if err != nil || string(lockAfter) != string(lockBefore) {
+		t.Fatalf("offline refresh changed the lock: %v", err)
 	}
 }
