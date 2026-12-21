@@ -2,6 +2,7 @@ package driver
 
 import (
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	opdef "kigumi/internal/compiler/mir/ops"
@@ -144,10 +145,12 @@ func (m *Module) buildScope() map[string]bool {
 }
 
 // semModule maps packages to the checker's view: std stubs form the "std"
-// module, everything else the main module, and the entry file is the one
-// script-shaped file of a package under cmd/, or the only script-shaped
-// file of a module without cmd/. A package an explicit entry's build scope
-// leaves out (a sibling cmd/* program, say) is dropped entirely.
+// module, everything else the main module. A whole-module load gives each
+// own package written as an executable (a cmd/ script, main.kg, or a file
+// with `fn main`) its entry file; an explicit entry keeps only its selected
+// package entry, and a library package gets no entry file at all. A package
+// an explicit entry's build scope leaves out (a sibling cmd/* program, say)
+// is dropped entirely.
 func (m *Module) semModule() (*sem.Module, error) { return m.semModuleOf(nil) }
 
 // semModuleOf is semModule restricted to the own packages keep accepts; std always stays.
@@ -204,27 +207,49 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 				}
 			}
 		}
+		cmdPkg := !p.Std && p.Module == "" && strings.HasPrefix(m.Rel(p.Path), "cmd/")
+		// A whole-module package with main.kg prefers that file over another
+		// explicit-main sibling, matching the directory target rule.
+		var mainKgEntry *syntax.Tree
+		if !p.Std && p.Module == "" && !cmdPkg && !m.ExplicitEntry && !entryHere {
+			for _, t := range p.Files {
+				if filepath.Base(t.File.Name) == "main.kg" && (t.HasTopLevelStatements() || t.HasExplicitMain()) {
+					mainKgEntry = t
+					break
+				}
+			}
+		}
 		for _, t := range p.Files {
 			if m.Entry != "" && t.File.Name == m.Entry {
 				sp.Entry = t
 				continue
 			}
-			if entryHere {
+			if entryHere || p.Std || p.Module != "" {
 				continue
 			}
-			// Every cmd/ package keeps its own script as an entry, so one
-			// module can hold several programs (build.kg artifacts). A
-			// dependency's package can look like ours only by path prefix;
-			// it is still a library package of that dependency.
-			if p.Module == "" && strings.HasPrefix(m.Rel(p.Path), "cmd/") {
+			switch {
+			case cmdPkg:
+				// Every cmd/ package keeps its own script as an entry, so one
+				// module can hold several programs (build.kg artifacts).
 				if !t.HasTopLevelStatements() && !t.HasExplicitMain() {
 					continue
 				}
-				if sp.Entry != nil {
-					return nil, fmt.Errorf("package %s has two script files: %s and %s", p.Path, sp.Entry.File.Name, t.File.Name)
+			case m.ExplicitEntry:
+				continue
+			case mainKgEntry != nil:
+				if t != mainKgEntry {
+					continue
 				}
-				sp.Entry = t
+			default:
+				// Outside cmd/, only main.kg or a top-level fn main makes a package executable.
+				if !t.HasExplicitMain() {
+					continue
+				}
 			}
+			if sp.Entry != nil {
+				return nil, fmt.Errorf("package %s has two script files: %s and %s", p.Path, sp.Entry.File.Name, t.File.Name)
+			}
+			sp.Entry = t
 		}
 		mod.Packages = append(mod.Packages, sp)
 	}

@@ -135,6 +135,9 @@ func TestExplicitMainInSelectedEntryWins(t *testing.T) {
 	}
 }
 
+// TestDefaultEntryIgnoresMainPackageUnderManifest keeps the root script as
+// the module's default entry while a nested main.kg keeps its own package
+// entry, so both executable packages check clean.
 func TestDefaultEntryIgnoresMainPackageUnderManifest(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
@@ -155,7 +158,54 @@ func TestDefaultEntryIgnoresMainPackageUnderManifest(t *testing.T) {
 	if m.Entry != "app.kg" {
 		t.Fatalf("Entry = %q, want app.kg", m.Entry)
 	}
-	if strings.Contains(res.Render(), "--> app.kg") || !strings.Contains(res.Render(), "--> main/main.kg") {
-		t.Fatalf("root script should be the only stray, got:\n%s", res.Render())
+	if res.HasErrors() {
+		t.Fatalf("both executable packages should check clean, got:\n%s", res.Render())
+	}
+}
+
+// A whole-module load treats main.kg and fn main packages as executable
+// entries, allowing print/host there while a library package still reports E100.
+func TestWholeModuleExecutableMainKgPackage(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeEntryScopeModule(t, root, map[string]string{
+		"mod.kg":             "Module {\n    name: \"example.com/whole\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
+		"lib/lib.kg":         "pub fn value() -> Int {\n    1\n}\n",
+		"examples/x/main.kg": "import os from std/os\nimport {value} from example.com/whole/lib\n\nfn main(host: os.Host) {\n    _ = host\n    print(\"${value()}\")\n}\n",
+	})
+	std, _ := filepath.Abs("../../../std")
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := driver.Check(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.HasErrors() {
+		t.Fatalf("whole-module executable package should check clean:\n%s", res.Render())
+	}
+}
+
+func TestWholeModuleLibraryPrintStaysE100(t *testing.T) {
+	t.Parallel()
+	root := t.TempDir()
+	writeEntryScopeModule(t, root, map[string]string{
+		"mod.kg":             "Module {\n    name: \"example.com/whole\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
+		"examples/x/main.kg": "import os from std/os\n\nfn main(host: os.Host) {\n    _ = host\n    print(\"ok\")\n}\n",
+		"lib/lib.kg":         "pub fn noisy() {\n    print(\"no\")\n}\n",
+	})
+	std, _ := filepath.Abs("../../../std")
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std})
+	if err != nil {
+		t.Fatal(err)
+	}
+	res, err := driver.Check(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := res.Render()
+	if !res.HasErrors() || !strings.Contains(out, "E100") || !strings.Contains(out, "lib.kg") {
+		t.Fatalf("library print must report E100, got:\n%s", out)
 	}
 }

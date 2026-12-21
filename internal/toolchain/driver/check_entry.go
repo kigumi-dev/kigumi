@@ -25,7 +25,8 @@ func (m *Module) entryPackage() string {
 
 // defaultEntry names the single script-shaped file of a module that has no
 // cmd/ packages, or the root package's one when other packages have scripts too, so
-// only those others report a stray top-level statement; "" leaves the choice to the cmd/ rule.
+// only those others report a stray top-level statement; "" leaves the choice to the
+// cmd/ and executable main.kg package rules.
 func (m *Module) defaultEntry() string {
 	m.ensureParsed()
 	var scripts, rootScripts []string

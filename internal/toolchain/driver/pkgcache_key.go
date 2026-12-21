@@ -146,7 +146,9 @@ func (m *Module) packageKey(g *pkgGraph, path, env, std string, digests map[stri
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// derivedCmd says a cmd/ package exists: semModule then makes each cmd/ package's script its own entry and stops treating the module's other script files as entries.
+// derivedCmd says a cmd/ package exists: defaultEntry then leaves the
+// module's script entry choice to the cmd/ packages, each its own entry in
+// semModule.
 func (m *Module) derivedCmd() bool {
 	for _, path := range m.index.order {
 		if ip := m.index.pkgs[path]; !ip.std && ip.module == "" && strings.HasPrefix(m.Rel(path), "cmd/") {

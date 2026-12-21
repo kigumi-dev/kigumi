@@ -117,8 +117,8 @@ func (m *Module) analyzeCoreRoot(mod *sem.Module, gen sem.DeriveGenerator, keep 
 	if a.Prog, err = buildProgram(res, progOptions{strict: m.target.StrictStack, budgetKiB: m.target.StackBudgetKiB, verifyEach: m.verifyPasses, lowerAll: m.lowerAll, rootKeep: keep, target: m.target, root: root}); err != nil {
 		return nil, err
 	}
-	// Several cmd/ scripts each have an implicit main; the module's entry
-	// names the one a program starts from.
+	// Several executable packages each have an implicit main; the module's
+	// entry names the one a program starts from.
 	if root == 0 && m.Entry != "" {
 		for _, ent := range res.ImplicitMains() {
 			if res.Tree(res.Entity(ent).File).File.Name == m.Entry {
