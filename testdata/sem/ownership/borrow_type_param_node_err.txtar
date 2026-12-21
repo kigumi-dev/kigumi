@@ -1,0 +1,23 @@
+-- src --
+pub type Node[M] =
+    | Text(s: String)
+    | Val(m: M)
+
+pub type Model = { pub name String }
+
+pub pure fn view(m: &Model) -> Node[Int] {
+    Node.Text(m.name)
+}
+
+fn bad(s: &String) {
+    let n = Node.Val(s) //~ ERROR type parameter `M` of `Node` cannot be `&String`
+    _ = n
+}
+-- expect --
+error[E2328]: type parameter `M` of `Node` cannot be `&String`: it holds an anonymous borrow, and a type parameter never does
+  --> main/main.kg:12:13
+   |
+12 |     let n = Node.Val(s) //~ ERROR type parameter `M` of `Node` cannot be `&String`
+   |             ^^^^^^^^^^
+   = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+

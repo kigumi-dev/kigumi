@@ -15,6 +15,7 @@ func (c *borrowCheck) withRefKeeps(k *keptCtx, in midir.Inst, res uint64, lent f
 type calleeUse struct {
 	s      *refSummary
 	slots  []useSlot
+	ent    sem.EntityID
 	opaque bool
 }
 
@@ -63,6 +64,9 @@ func (c *borrowCheck) refKeepCall(k *keptCtx, in midir.Inst) (uint64, func(int) 
 			for _, kind := range []refKind{refOwn, refHeld} {
 				var bits uint64
 				if u.s.keepsResult(sl.j, kind) {
+					if u.ent != 0 && !c.refResultKeepsAt(u.ent, sl.j, kind, k.g.Locals[in.Args[sl.arg]].Type, k.g.Locals[in.Dst].Type) {
+						continue
+					}
 					bits = pick(sl, kind)
 					res |= bits
 				}
@@ -124,7 +128,7 @@ func (c *borrowCheck) refCallees(k *keptCtx, in midir.Inst) []calleeUse {
 		return []calleeUse{{s: &refSummary{all: true}, slots: argSlots(len(in.Args), 0)}}
 	case in.Op == midir.OpCall && in.Ent != 0:
 		n := min(len(c.declaredParams(in.Ent)), len(in.Args))
-		return []calleeUse{{s: c.calleeRefKeeps(in.Ent, c.refBindIn(k, in.Ent, in.Args)), slots: argSlots(n, 0)}}
+		return []calleeUse{{s: c.calleeRefKeeps(in.Ent, c.refBindIn(k, in.Ent, in.Args)), slots: argSlots(n, 0), ent: in.Ent}}
 	}
 	return nil
 }
@@ -184,7 +188,7 @@ func (c *borrowCheck) boundKeeps(k *keptCtx, fns []boundFn, args []midir.LocalID
 		if kind == sem.EntFn {
 			s = s.join(c.declaredRefKeeps(f.ent))
 		}
-		out = append(out, calleeUse{s: s, slots: slots})
+		out = append(out, calleeUse{s: s, slots: slots, ent: f.ent})
 	}
 	return out
 }

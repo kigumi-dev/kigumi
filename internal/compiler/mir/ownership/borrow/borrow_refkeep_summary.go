@@ -94,7 +94,9 @@ func (c *borrowCheck) refKeepRun(g *midir.Func, bind fnBind) *refSummary {
 	}
 	s := &refSummary{}
 	for base := 0; base < max(slots, 1); base += contentShift {
-		s.addWindow(c.keptBody(g, bind.ents(), &refRun{bind: bind, base: base}), base)
+		w := c.keptBody(g, bind.ents(), &refRun{bind: bind, base: base})
+		w.result = c.maskRefResult(g.Ent, w.result)
+		s.addWindow(w, base)
 	}
 	return s
 }

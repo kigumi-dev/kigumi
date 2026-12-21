@@ -1,0 +1,68 @@
+-- src --
+import alloc from std/alloc
+
+pub type Code = | A | B
+pub type Key = { pub code Code, pub ctrl Bool }
+pub type Node[M] =
+    | Text(s: String)
+    | OnKey(h: pure fn(Key) -> M?, kid: alloc.Box[Node[M]])
+
+pub type Msg = | Inc
+pub type Model = { pub count Int }
+
+pub type App[Model, M] = {
+    pub view pure fn(&Model) -> Node[M]
+}
+
+pure fn dispatch[M](n: &Node[M], k: Key) -> M? {
+    match n {
+        Text(_) -> None
+        OnKey(h, kid) -> {
+            if dispatchKid(kid, k) is Some(m) {
+                return Some(m)
+            }
+            h(k)
+        }
+    }
+}
+
+pure fn dispatchKid[M](kid: &alloc.Box[Node[M]], k: Key) -> M? {
+    kid.with((n: &Node[M]) => dispatch(n, k))
+}
+
+fn advance[Model, M](app: App[Model, M], model: Model, msg: M) -> Model! {
+    Ok(model)
+}
+
+fn run[Model, M](app: App[Model, M], model: Model, k: Key) -> Model! {
+    let mut acc = model
+    let node = (app.view)(&acc)
+    let hit = dispatch(&node, k)
+    if hit is Some(msg) {
+        let next = advance(app, acc, msg)?
+        acc = next
+    }
+    Ok(acc)
+}
+
+pure fn peek[M](b: alloc.Box[Node[M]], k: Key) -> M? {
+    b.with((n: &Node[M]) => match n {
+        Text(_) -> None
+        OnKey(h, kid) -> h(k)
+    })
+}
+
+fn collect[M](n: &Node[M], out: &mut Array[pure fn(Key) -> M?]) {
+    match n {
+        Text(_) -> {}
+        OnKey(h, kid) -> {
+            let hc = h
+            out.push(hc)
+        }
+    }
+}
+
+pure fn view(m: &Model) -> Node[Msg] {
+    Node.Text("x")
+}
+-- expect --

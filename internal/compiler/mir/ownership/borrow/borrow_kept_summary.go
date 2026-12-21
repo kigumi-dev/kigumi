@@ -125,6 +125,9 @@ func (c *borrowCheck) keptBody(g *midir.Func, bind map[int][]sem.EntityID, refs 
 			}
 		}
 	}
+	if refs == nil {
+		s.result = c.maskKeptResult(g.Ent, s.result)
+	}
 	for _, l := range g.Params {
 		if i := index(l); i >= 0 {
 			s.stores[i] = facts[l] &^ selfBits(i)

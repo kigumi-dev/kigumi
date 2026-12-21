@@ -60,7 +60,7 @@ func (c *borrowCheck) refKeptTie(in midir.Inst) []*borrowInfo {
 		slots := c.callSlots(info, t.args, 0)
 		for j := range slots {
 			for _, kind := range []refKind{refOwn, refHeld} {
-				if !s.keepsResult(j, kind) {
+				if !s.keepsResult(j, kind) || !t.erased && !c.refResultKeepsAt(t.ent, j, kind, c.f.Locals[slots[j].arg].Type, c.f.Locals[in.Dst].Type) {
 					continue
 				}
 				b, ok := c.tieInfo(c.keptArg(info, slots, j, kind, s.keepsExcl(j)), false, false)

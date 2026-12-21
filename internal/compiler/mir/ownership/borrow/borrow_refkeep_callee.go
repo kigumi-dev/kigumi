@@ -63,7 +63,12 @@ func (c *borrowCheck) valueKeeps(t sem.TypeID) *refSummary {
 	}
 	s := &refSummary{stores: map[int]refBits{}, excl: every}
 	if c.mayHold(n.Elem) {
-		s.result = every
+		for j, a := range n.Args {
+			if c.typeResultKeepsOwn(n.Elem, a) {
+				s.result = s.result.with(refBit(j, refOwn))
+			}
+			s.result = s.result.with(refBit(j, refHeld))
+		}
 	}
 	for j, a := range n.Args {
 		elem, mut := c.p.R.MutRefElem(a)

@@ -1,0 +1,75 @@
+-- src --
+import alloc from std/alloc
+
+pub type Code = | A | B
+pub type Key = { pub code Code, pub ctrl Bool }
+pub type Node[M] =
+    | Text(s: String)
+    | OnKey(h: pure fn(Key) -> M?, kid: alloc.Box[Node[M]])
+
+pub type Msg = | Inc | Label(s: String)
+
+pure fn dispatch[M](n: &Node[M], k: Key) -> M? {
+    match n {
+        Text(_) -> None
+        OnKey(h, kid) -> {
+            if dispatchKid(kid, k) is Some(m) {
+                return Some(m)
+            }
+            h(k)
+        }
+    }
+}
+
+pure fn dispatchKid[M](kid: &alloc.Box[Node[M]], k: Key) -> M? {
+    kid.with((n: &Node[M]) => dispatch(n, k))
+}
+
+fn collect[M](n: &Node[M], out: &mut Array[pure fn(Key) -> M?]) {
+    match n {
+        Text(_) -> {}
+        OnKey(h, kid) -> {
+            let hc = h
+            out.push(hc)
+        }
+    }
+}
+
+pure fn childHandler(k: Key) -> Msg? { None }
+pure fn ownHandler(k: Key) -> Msg? {
+    if k.ctrl { Some(Msg.Label("own")) } else { Some(Msg.Inc) }
+}
+pure fn topHandler(k: Key) -> Msg? { Some(Msg.Label("top")) }
+
+pub type State = { pub count Int }
+
+pub pure fn view(m: &State) -> Node[Msg] {
+    Node.OnKey(ownHandler, alloc.Box.new(Node.OnKey(childHandler, alloc.Box.new(Node.Text("leaf")))))
+}
+
+fn labelOf(m: Msg?) -> String {
+    if m is Some(v) {
+        match v {
+            Inc -> "inc"
+            Label(s) -> s
+        }
+    } else {
+        "none"
+    }
+}
+
+fn main() {
+    let base = State { count: 0 }
+    let tree = view(&base)
+    let hit = dispatch(&tree, Key { code: Code.A, ctrl: true })
+    let hit2 = dispatch(&tree, Key { code: Code.B, ctrl: false })
+    let mut hs = Array.empty[pure fn(Key) -> Msg?]()
+    collect(&tree, &mut hs)
+    let first = hs[0]
+    let h1 = first(Key { code: Code.A, ctrl: true })
+    let top = Node.OnKey(topHandler, alloc.Box.new(Node.OnKey(childHandler, alloc.Box.new(Node.Text("x")))))
+    let hit3 = dispatch(&top, Key { code: Code.A, ctrl: true })
+    print "${labelOf(hit)} ${labelOf(hit2)} ${labelOf(h1)} ${labelOf(hit3)} ${hs.len().toInt() || 0} ${base.count}"
+}
+-- stdout --
+own inc own top 1 0
