@@ -88,6 +88,16 @@ func (r *Result) resolveConstraint(f FileID, scope ScopeID, n syntax.NodeID) (Co
 			return Constraint{}, false
 		}
 		return Constraint{Kind: CIface, Type: ty, Node: n}, true
+	case EntAlias:
+		ty := r.resolveType(f, scope, n, posConstraint)
+		if ty == TyPoison {
+			return Constraint{}, false
+		}
+		if r.Types.Kind(ty) != KIface {
+			r.errAt(f, n, cConstraintNotIface, e.Name)
+			return Constraint{}, false
+		}
+		return Constraint{Kind: CIface, Type: ty, Node: n}, true
 	case EntConstraint:
 		switch e.Name {
 		case "Copy":

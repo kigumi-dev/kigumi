@@ -51,14 +51,14 @@ func (c *checker) resolveHead(n syntax.NodeID) headRef {
 		return headRef{kind: headValue}
 	case syntax.BracketExpr:
 		base := c.resolveHead(node.AsBracket().Base().ID())
-		generic := base.kind == headType && len(c.r.typeDecl(base.ent).Params) > 0 ||
+		generic := base.kind == headType && len(c.r.genericParamsOf(base.ent)) > 0 ||
 			base.kind == headFn && len(c.ownGenerics(base.ent)) > 0 ||
 			base.kind == headSet && c.setHasGeneric(base.set)
 		if generic && len(base.args) == 0 {
 			var params []EntityID
 			switch base.kind {
 			case headType:
-				params = c.r.typeDecl(base.ent).Params
+				params = c.r.genericParamsOf(base.ent)
 			case headFn:
 				params = c.ownGenerics(base.ent)
 			}

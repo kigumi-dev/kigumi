@@ -14,6 +14,35 @@ func (c *checker) recordPattern(p syntax.NodeID, scrutinee TypeID, seen map[stri
 		c.setType(p, TyPoison)
 		return PatInfo{Kind: PatWild, Type: TyPoison}
 	}
+	var aliasArgs []TypeID
+	var aliasTarget TypeID
+	aliasExpanded := false
+	if c.r.Entities[ent].Kind == EntAlias {
+		if target := c.r.aliasType(ent); tt.Kind(target) == KNamed {
+			targetArgs := tt.Node(target).Args
+			if params := c.r.aliasParams[ent]; len(params) > 0 && scrutinee != TyPoison {
+				want := make(map[EntityID]bool, len(params))
+				for _, p := range params {
+					want[p] = true
+				}
+				bound := map[EntityID]TypeID{}
+				if tt.BindParams(target, scrutinee, want, bound) {
+					subst := map[EntityID]TypeID{}
+					for _, p := range params {
+						if t, ok := bound[p]; ok {
+							subst[p] = t
+						}
+					}
+					target = tt.Subst(target, subst)
+					targetArgs = tt.Node(target).Args
+				}
+			}
+			ent = tt.Node(target).Ent
+			aliasArgs = targetArgs
+			aliasTarget = target
+			aliasExpanded = true
+		}
+	}
 	c.info.Uses[p] = ent
 	e := &c.r.Entities[ent]
 	sn := tt.Node(scrutinee)
@@ -22,15 +51,20 @@ func (c *checker) recordPattern(p syntax.NodeID, scrutinee TypeID, seen map[stri
 	var lookup func(name string) (TypeID, EntityID, bool)
 	switch {
 	case e.Kind == EntType && c.r.typeDecl(ent).Form != FormAdt && c.r.typeDecl(ent).Form != FormDefined:
-		if scrutinee != TyPoison && (sn.Kind != KNamed || sn.Ent != ent) {
+		if scrutinee != TyPoison && (sn.Kind != KNamed || sn.Ent != ent ||
+			aliasExpanded && !tt.BindParams(aliasTarget, scrutinee, nil, map[EntityID]TypeID{})) {
 			c.errAt(p, cPatternKind, scrutinee)
 			c.skipFields(fields, seen)
 			c.setType(p, TyPoison)
 			return PatInfo{Kind: PatWild, Type: scrutinee}
 		}
+		args := sn.Args
+		if aliasExpanded {
+			args = aliasArgs
+		}
 		for i, prm := range c.r.typeDecl(ent).Params {
-			if i < len(sn.Args) {
-				subst[prm] = sn.Args[i]
+			if i < len(args) {
+				subst[prm] = args[i]
 			}
 		}
 		info = PatInfo{Kind: PatRecordTy, Type: scrutinee}

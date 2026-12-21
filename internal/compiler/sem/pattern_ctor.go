@@ -35,6 +35,11 @@ func (c *checker) resolveCtorPath(p, path syntax.NodeID, scrutinee TypeID) (Enti
 	if head == 0 {
 		return 0, false
 	}
+	if c.r.Entities[head].Kind == EntAlias {
+		if t := c.r.aliasType(head); c.r.Types.Kind(t) == KNamed {
+			head = c.r.Types.Node(t).Ent
+		}
+	}
 	switch c.r.Entities[head].Kind {
 	case EntType:
 		for _, v := range c.r.typeDecl(head).Variants {

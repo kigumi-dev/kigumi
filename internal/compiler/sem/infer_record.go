@@ -24,10 +24,39 @@ func (c *checker) synthRecord(n syntax.NodeID, want TypeID) TypeID {
 	}
 	ent := head.ent
 	written := len(head.args)
-	if c.r.Entities[ent].Kind == EntAlias {
-		if t := c.r.aliasType(ent); c.r.Types.Kind(t) == KNamed {
-			ent = c.r.Types.Node(t).Ent
-			head.args = c.r.Types.Node(t).Args
+	aliased := c.r.Entities[ent].Kind == EntAlias
+	if aliased {
+		aliasName := c.r.Entities[ent].Name
+		params := c.r.aliasParams[ent]
+		args := head.args
+		if written > 0 && written != len(params) && !c.hasLifetimeParam(params) {
+			c.errAt(headNode, cTypeArgCount, aliasName, len(params), plural(len(params)), written)
+			args = nil
+		}
+		if len(args) == 0 && len(params) > 0 {
+			args = make([]TypeID, len(params))
+			for i, p := range params {
+				if c.r.typeParam(p).IsLifetime {
+					args[i] = c.freshLifetime(n, p)
+				} else {
+					args[i] = c.vars.fresh(n, c.r.Entities[p].Name)
+				}
+			}
+		}
+		t := c.r.aliasType(ent)
+		if len(params) > 0 {
+			subst := make(map[EntityID]TypeID, len(params))
+			for i, p := range params {
+				if i < len(args) {
+					subst[p] = args[i]
+				}
+			}
+			t = c.r.Types.Subst(t, subst)
+		}
+		if c.r.Types.Kind(t) == KNamed {
+			tn := c.r.Types.Node(t)
+			ent = tn.Ent
+			head.args = tn.Args
 		}
 	}
 	e := &c.r.Entities[ent]
@@ -38,7 +67,7 @@ func (c *checker) synthRecord(n syntax.NodeID, want TypeID) TypeID {
 	}
 	c.info.Uses[headNode] = ent
 	info := c.r.typeDecl(ent)
-	if written > 0 && written != len(info.Params) && !c.hasLifetimeParam(info.Params) {
+	if !aliased && written > 0 && written != len(info.Params) && !c.hasLifetimeParam(info.Params) {
 		c.errAt(headNode, cTypeArgCount, e.Name, len(info.Params), plural(len(info.Params)), written)
 		head.args = nil
 	}

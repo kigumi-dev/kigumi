@@ -187,6 +187,16 @@ func (r *Result) implTarget(f FileID, scope ScopeID, n syntax.NodeID) (TypeID, b
 			return 0, false
 		}
 		return r.Types.Iface(ent, args), true
+	case EntAlias:
+		ty := r.instantiateTypeEntity(f, n, ent, args, posConstraint)
+		if ty == TyPoison {
+			return 0, false
+		}
+		if r.Types.Kind(ty) != KIface {
+			r.errAt(f, n, cImplNotInterface, r.Entities[ent].Name)
+			return 0, false
+		}
+		return ty, true
 	case EntConstraint:
 		r.errAt(f, n, cImplCompilerKnown, r.Entities[ent].Name)
 	default:
