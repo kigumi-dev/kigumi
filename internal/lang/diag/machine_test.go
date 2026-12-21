@@ -3,6 +3,7 @@ package diag_test
 import (
 	"bytes"
 	"encoding/json"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -191,5 +192,67 @@ func TestReadBaselineRejects(t *testing.T) {
 	os.WriteFile(newer, []byte(`{"schemaVersion":99,"tool":"kigumi","diagnostics":[]}`), 0o644)
 	if _, err := diag.ReadBaseline(newer); err == nil || !strings.Contains(err.Error(), "newer") {
 		t.Errorf("newer schema must be rejected: %v", err)
+	}
+}
+
+func TestSARIFUnicodeColumnsAndURIs(t *testing.T) {
+	src := "print(\"あ😀\" + missing())\n"
+	f := token.NewFile("name#fragment file.kg", []byte(src))
+	start := strings.Index(src, "missing")
+	if start < 0 {
+		t.Fatal("missing probe text")
+	}
+	d := diag.Errorf(diag.At(f, token.Span{Start: token.Pos(start), End: token.Pos(start + len("missing"))}), "undefined")
+	d.Code = "E100"
+	entry := diag.Entry(f, d)
+	if entry.Span.Start.Column != start+1 {
+		t.Errorf("JSON byte column = %d, want %d", entry.Span.Start.Column, start+1)
+	}
+	log := diag.SARIF(diag.Report(f, []diag.Diagnostic{d}))
+	run := log.Runs[0]
+	if run.ColumnKind != "utf16CodeUnits" {
+		t.Errorf("columnKind = %q", run.ColumnKind)
+	}
+	loc := run.Results[0].Locations[0].PhysicalLocation
+	prefix := src[:start]
+	wantUTF16 := 1
+	for _, r := range prefix {
+		if r > 0xFFFF {
+			wantUTF16 += 2
+		} else {
+			wantUTF16++
+		}
+	}
+	if loc.Region.StartColumn != wantUTF16 || loc.Region.EndColumn != wantUTF16+len("missing") {
+		t.Errorf("UTF-16 region = %+v, want start %d end %d", loc.Region, wantUTF16, wantUTF16+len("missing"))
+	}
+	u, err := url.Parse(loc.ArtifactLocation.URI)
+	if err != nil {
+		t.Fatalf("artifact URI is not a URI: %v", err)
+	}
+	if u.Fragment != "" || u.Path != f.Name {
+		t.Errorf("artifact URI %q parsed as path %q fragment %q, want %q", loc.ArtifactLocation.URI, u.Path, u.Fragment, f.Name)
+	}
+	if loc.ArtifactLocation.URI == f.Name {
+		t.Errorf("artifact URI was not escaped: %q", loc.ArtifactLocation.URI)
+	}
+}
+
+func TestSARIFPercentAndUnicodeURIs(t *testing.T) {
+	for _, name := range []string{"name%20file.kg", "name space.kg", "日本語.kg"} {
+		f := token.NewFile(name, []byte("let x = missing\n"))
+		d := diag.Errorf(diag.At(f, token.Span{Start: 8, End: 15}), "undefined")
+		log := diag.SARIF(diag.Report(f, []diag.Diagnostic{d}))
+		raw := log.Runs[0].Results[0].Locations[0].PhysicalLocation.ArtifactLocation.URI
+		u, err := url.Parse(raw)
+		if err != nil {
+			t.Fatalf("%q: URI %q does not parse: %v", name, raw, err)
+		}
+		if u.Fragment != "" || u.Path != name {
+			t.Errorf("%q: URI %q parsed as path %q fragment %q", name, raw, u.Path, u.Fragment)
+		}
+		if raw == name {
+			t.Errorf("%q: URI was not escaped", name)
+		}
 	}
 }

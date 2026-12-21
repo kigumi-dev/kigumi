@@ -6,8 +6,14 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
+	"path/filepath"
 	"sort"
+	"strings"
+	"unicode/utf8"
+
+	"kigumi/internal/lang/token"
 )
 
 // SchemaVersion versions the machine-readable diagnostic document check, run
@@ -62,6 +68,8 @@ type MachinePosition struct {
 	Line   int `json:"line"`
 	Column int `json:"column"`
 	Offset int `json:"offset"`
+
+	utf16Column int
 }
 
 // Entries maps diagnostics to their machine form, resolving each location
@@ -196,11 +204,35 @@ func locate(src Sources, loc Location) (string, *MachineSpan) {
 	if f == nil {
 		return "", nil
 	}
-	span := MachineSpan{
-		Start: MachinePosition{Line: f.Line(loc.Span.Start), Column: f.Column(loc.Span.Start), Offset: int(loc.Span.Start)},
-		End:   MachinePosition{Line: f.Line(loc.Span.End), Column: f.Column(loc.Span.End), Offset: int(loc.Span.End)},
+	start := machinePosition(f, loc.Span.Start)
+	end := machinePosition(f, loc.Span.End)
+	return f.Name, &MachineSpan{Start: start, End: end}
+}
+
+func machinePosition(f *token.File, pos token.Pos) MachinePosition {
+	p := MachinePosition{Line: f.Line(pos), Column: f.Column(pos), Offset: int(pos)}
+	p.utf16Column = characterColumn(f, pos)
+	return p
+}
+
+func characterColumn(f *token.File, pos token.Pos) int {
+	line := f.Line(pos)
+	start := int(f.LineSpan(line).Start)
+	end := min(int(pos), len(f.Src))
+	if end < start {
+		end = start
 	}
-	return f.Name, &span
+	units := 1
+	for s := f.Src[start:end]; len(s) > 0; {
+		r, size := utf8.DecodeRune(s)
+		if r > 0xFFFF {
+			units += 2
+		} else {
+			units++
+		}
+		s = s[size:]
+	}
+	return units
 }
 
 // SARIF levels, in SARIF 2.1.0's spelling.
@@ -219,8 +251,9 @@ type SARIFLog struct {
 
 // SARIFRun is one tool invocation's results.
 type SARIFRun struct {
-	Tool    SARIFTool     `json:"tool"`
-	Results []SARIFResult `json:"results"`
+	Tool       SARIFTool     `json:"tool"`
+	ColumnKind string        `json:"columnKind"`
+	Results    []SARIFResult `json:"results"`
 }
 
 // SARIFTool names the producing tool and declares its rules.
@@ -292,7 +325,7 @@ func SARIF(rep MachineReport) SARIFLog {
 		}
 		if d.File != "" && d.Span != nil {
 			r.Locations = []SARIFLocation{{PhysicalLocation: SARIFPhysical{
-				ArtifactLocation: SARIFArtifact{URI: d.File},
+				ArtifactLocation: SARIFArtifact{URI: sarifURI(d.File)},
 				Region:           sarifRegion(*d.Span),
 			}}}
 		}
@@ -303,10 +336,24 @@ func SARIF(rep MachineReport) SARIFLog {
 		Schema:  "https://json.schemastore.org/sarif-2.1.0.json",
 		Version: "2.1.0",
 		Runs: []SARIFRun{{
-			Tool:    SARIFTool{Driver: SARIFDriver{Name: rep.Tool, Rules: rules}},
-			Results: results,
+			Tool:       SARIFTool{Driver: SARIFDriver{Name: rep.Tool, Rules: rules}},
+			ColumnKind: sarifColumnKind,
+			Results:    results,
 		}},
 	}
+}
+
+const sarifColumnKind = "utf16CodeUnits"
+
+func sarifURI(file string) string {
+	segments := strings.Split(filepath.ToSlash(file), "/")
+	for i, segment := range segments {
+		if segment == "" || segment == "." || segment == ".." {
+			continue
+		}
+		segments[i] = strings.ReplaceAll(url.PathEscape(segment), ":", "%3A")
+	}
+	return strings.Join(segments, "/")
 }
 
 func sarifLevel(severity string) string {
@@ -322,9 +369,17 @@ func sarifLevel(severity string) string {
 // sarifRegion converts a half-open span to SARIF's 1-based half-open region. A
 // zero-width span keeps one column so SARIF readers still underline a point.
 func sarifRegion(s MachineSpan) SARIFRegion {
-	endLine, endColumn := s.End.Line, s.End.Column
+	startColumn := sarifColumn(s.Start)
+	endLine, endColumn := s.End.Line, sarifColumn(s.End)
 	if s.End.Offset == s.Start.Offset {
-		endLine, endColumn = s.Start.Line, s.Start.Column+1
+		endLine, endColumn = s.Start.Line, startColumn+1
 	}
-	return SARIFRegion{StartLine: s.Start.Line, StartColumn: s.Start.Column, EndLine: endLine, EndColumn: endColumn}
+	return SARIFRegion{StartLine: s.Start.Line, StartColumn: startColumn, EndLine: endLine, EndColumn: endColumn}
+}
+
+func sarifColumn(p MachinePosition) int {
+	if p.utf16Column > 0 {
+		return p.utf16Column
+	}
+	return p.Column
 }
