@@ -145,7 +145,10 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "struct", Symbol: d.Name})
 		emittedType[d.Name] = true
 	}
-	seenSymbol := map[string]string{}
+	type seenC struct {
+		kind, key string
+	}
+	seenSymbol := map[string]seenC{}
 	for _, d := range statics {
 		text, symbol, ok := w.staticText(d)
 		if !ok {
@@ -155,13 +158,18 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 			w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by a C type", symbol)
 			continue
 		}
+		key, ok := w.staticCompatKey(d)
+		if !ok {
+			w.report(DiagCHeaderUnsupportedType, d, "static `%s` has no C representation", d.Name)
+			continue
+		}
 		if prev, dup := seenSymbol[symbol]; dup {
-			if prev != text {
+			if prev.kind != "static" || prev.key != key {
 				w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by another declaration", symbol)
 			}
 			continue
 		}
-		seenSymbol[symbol] = text
+		seenSymbol[symbol] = seenC{kind: "static", key: key}
 		body = append(body, text)
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "static", Symbol: symbol})
 	}
@@ -174,13 +182,18 @@ func EmitCHeader(mod *Module, opt CHeaderOptions) CHeader {
 			w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by a C type", symbol)
 			continue
 		}
+		key, ok := w.fnCompatKey(d)
+		if !ok {
+			w.report(DiagCHeaderUnsupportedType, d, "function `%s` has a type with no C representation", d.Name)
+			continue
+		}
 		if prev, dup := seenSymbol[symbol]; dup {
-			if prev != text {
+			if prev.kind != "fn" || prev.key != key {
 				w.report(DiagCHeaderDuplicateName, d, "the C symbol `%s` is already declared by another prototype", symbol)
 			}
 			continue
 		}
-		seenSymbol[symbol] = text
+		seenSymbol[symbol] = seenC{kind: "fn", key: key}
 		body = append(body, text)
 		decls = append(decls, CHeaderDecl{ID: d.ID, Kind: "fn", Symbol: symbol})
 	}
@@ -297,7 +310,7 @@ func (w *headerWriter) claimName(seen map[string]bool, d *Declaration) bool {
 		return false
 	}
 	if cKeyword(d.Name) {
-		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C type", d.Name)
+		w.report(DiagCHeaderReservedName, d, "`%s` is a reserved word in C or C++ and cannot name a C type", d.Name)
 		w.bad[d.ID] = true
 		return false
 	}
@@ -357,7 +370,7 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 		return "", "", false
 	}
 	if cKeyword(symbol) {
-		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C function", symbol)
+		w.report(DiagCHeaderReservedName, d, "`%s` is a reserved word in C or C++ and cannot name a C function", symbol)
 		return "", "", false
 	}
 	if d.ABI.Variadic && len(d.Params) == 0 {
@@ -389,6 +402,31 @@ func (w *headerWriter) fnText(d *Declaration) (string, string, bool) {
 	return fmt.Sprintf("/* %s */\n%s;", originComment(d), sig), symbol, true
 }
 
+// fnCompatKey renders the C signature with fixed names so compatible repeated
+// declarations compare equal regardless of parameter names or origin comments.
+func (w *headerWriter) fnCompatKey(d *Declaration) (string, bool) {
+	var params []string
+	for i, p := range d.Params {
+		text, ok := w.declType(p.Type, "arg"+strconv.Itoa(i), 0)
+		if !ok {
+			return "", false
+		}
+		params = append(params, text)
+	}
+	if d.ABI.Variadic {
+		params = append(params, "...")
+	}
+	list := "(void)"
+	if len(params) != 0 {
+		list = "(" + strings.Join(params, ", ") + ")"
+	}
+	return w.fnSignature(d.Return, "f", list, 0)
+}
+
+func (w *headerWriter) staticCompatKey(d *Declaration) (string, bool) {
+	return w.declType(d.StaticType, "x", 0)
+}
+
 // staticText renders an extern/export(C) static as the C object declaration
 // `extern int32_t counter;`, the type the backends give the global.
 func (w *headerWriter) staticText(d *Declaration) (string, string, bool) {
@@ -402,7 +440,7 @@ func (w *headerWriter) staticText(d *Declaration) (string, string, bool) {
 		return "", "", false
 	}
 	if cKeyword(symbol) {
-		w.report(DiagCHeaderReservedName, d, "`%s` is a C reserved word and cannot name a C static", symbol)
+		w.report(DiagCHeaderReservedName, d, "`%s` is a reserved word in C or C++ and cannot name a C static", symbol)
 		return "", "", false
 	}
 	if d.StaticType == nil {
@@ -683,18 +721,11 @@ func (w *headerWriter) declType(tr *TypeRef, name string, depth int) (string, bo
 	return "", false
 }
 
-// fnPointer renders a C function pointer: `ret (*name)(params)`.
+// fnPointer renders a C function pointer: `ret (*name)(params)`. A return
+// type with its own declarator wraps the pointer declarator at the placeholder.
 func (w *headerWriter) fnPointer(tr *TypeRef, name string, depth int) (string, bool) {
 	if tr.Variadic && len(tr.Params) == 0 {
 		return "", false
-	}
-	ret := "void"
-	if tr.Elem != nil {
-		text, ok := w.typeName(tr.Elem, depth+1)
-		if !ok {
-			return "", false
-		}
-		ret = text
 	}
 	var params []string
 	for i, p := range tr.Params {
@@ -710,6 +741,21 @@ func (w *headerWriter) fnPointer(tr *TypeRef, name string, depth int) (string, b
 	list := "(void)"
 	if len(params) != 0 {
 		list = "(" + strings.Join(params, ", ") + ")"
+	}
+	if tr.Elem != nil && w.declaratorReturn(w.resolve(tr.Elem, depth+1), depth+1) {
+		text, ok := w.declType(tr.Elem, declaratorPlaceholder, depth+1)
+		if !ok {
+			return "", false
+		}
+		return strings.Replace(text, declaratorPlaceholder, "(*"+name+")"+list, 1), true
+	}
+	ret := "void"
+	if tr.Elem != nil {
+		text, ok := w.typeName(tr.Elem, depth+1)
+		if !ok {
+			return "", false
+		}
+		ret = text
 	}
 	return fmt.Sprintf("%s (*%s)%s", ret, name, list), true
 }
@@ -889,7 +935,17 @@ func cKeyword(name string) bool {
 		"_Alignof", "_Atomic", "_Complex", "_Generic", "_Imaginary", "_Static_assert",
 		"_Thread_local", "alignas", "alignof", "bool", "constexpr", "false",
 		"nullptr", "static_assert", "thread_local", "true", "typeof", "typeof_unqual",
-		"_BitInt", "_Decimal32", "_Decimal64", "_Decimal128":
+		"_BitInt", "_Decimal32", "_Decimal64", "_Decimal128",
+		// C++17 and C++20 keywords, plus the alternative operator tokens;
+		// the emitted header also has to parse when included from C++.
+		"and", "and_eq", "asm", "bitand", "bitor", "catch", "char8_t",
+		"char16_t", "char32_t", "class", "compl", "concept", "consteval",
+		"constinit", "const_cast", "co_await", "co_return", "co_yield",
+		"decltype", "delete", "dynamic_cast", "explicit", "export", "friend",
+		"mutable", "namespace", "new", "noexcept", "not", "not_eq", "operator",
+		"or", "or_eq", "private", "protected", "public", "reinterpret_cast",
+		"requires", "static_cast", "template", "this", "throw", "try",
+		"typeid", "typename", "using", "virtual", "wchar_t", "xor", "xor_eq":
 		return true
 	}
 	return false
