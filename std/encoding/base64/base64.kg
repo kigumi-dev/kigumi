@@ -1,5 +1,4 @@
 import error from std/error
-import text from std/text
 
 /// Base64 (RFC 4648). `encode` / `decode` use the standard alphabet with
 /// padding, as HTTP Basic credentials and PEM bodies do. `encodeUrl` /
@@ -80,6 +79,7 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, error.TextError] 
         fail error.text("base64: padding does not fill the last group")
     }
     let mut out = Array.empty[u8]()
+    let table = alphabet.bytes()
     let mut i: usize = 0
     for i < end {
         let take = if end - i >= 4 {
@@ -91,7 +91,7 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, error.TextError] 
         let mut k: usize = 0
         for k < 4 {
             let sextet = if k < take {
-                value(src[i + k], alphabet)?
+                value(src[i + k], &table)?
             } else {
                 0
             }
@@ -113,14 +113,16 @@ pure fn parse(text: String, alphabet: String) -> Result[Bytes, error.TextError] 
     Bytes.fromArray(&out)
 }
 
-pure fn value(c: u8, alphabet: String) -> Result[usize, error.TextError] {
-    let a = alphabet.bytes()
+pure fn value(c: u8, alphabet: &Bytes) -> Result[usize, error.TextError] {
     let mut i: usize = 0
     for i < 64 {
-        if a[i] == c {
+        if alphabet[i] == c {
             return Ok(i)
         }
         i = i + 1
     }
-    fail error.text("base64: `${text.fromChar(c.toChar())}` is not in the alphabet")
+    if c >= 32 && c < 127 {
+        fail error.text("base64: `${c.toChar()}` is not in the alphabet")
+    }
+    fail error.text("base64: byte ${c} is not in the alphabet")
 }

@@ -24,6 +24,9 @@ print "unpadded=${b64.decode("Zm9vYmE").unwrap().len()},${b64.decode("Zm9vYmE=")
 print "crossalphabet=${b64.decodeUrl("+//+") is Err(_)},${b64.decode("-__-") is Err(_)}"
 print "errors=${b64.decode("Zm9!") is Err(_)},${b64.decode("Zm9vYg==Z") is Err(_)}"
 print "empty=${b64.encode("".toBytes())}|${b64.decode("").unwrap().len()}"
+let allStd = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+let allUrl = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+print "alphabet=${b64.encode(b64.decode(allStd).unwrap()) == allStd},${b64.encodeUrl(b64.decodeUrl(allUrl).unwrap()) == allUrl}"
 -- stdout --
 |
 Zg==|f
@@ -38,3 +41,4 @@ unpadded=5,5
 crossalphabet=true,true
 errors=true,true
 empty=|0
+alphabet=true,true

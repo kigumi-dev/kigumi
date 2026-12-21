@@ -15,6 +15,10 @@ for input in Array.of("YQ==", "YQ", "YWI=", "YWI", "YWJj", "", "Zh==", "YQ===", 
 for input in Array.of("YQ", "Zh", "YWI", "YWJ", "YQ==", "YQ=") {
     print "decodeUrl <${input}>: ${show(base64.decodeUrl(input))}"
 }
+match base64.decode("é") {
+    Ok(_) -> print "nonascii: ok"
+    Err(e) -> print "nonascii: ${e.message()}"
+}
 -- stdout --
 decode <YQ==>: ok 1
 decode <YQ>: ok 1
@@ -36,3 +40,4 @@ decodeUrl <YWI>: ok 2
 decodeUrl <YWJ>: err: base64: the last character carries nonzero trailing bits
 decodeUrl <YQ==>: ok 1
 decodeUrl <YQ=>: err: base64: padding does not fill the last group
+nonascii: base64: byte 195 is not in the alphabet
