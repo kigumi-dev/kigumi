@@ -24,7 +24,8 @@ func snippetLine(text string, start, end int) (string, int, int) {
 	if to < len(text) {
 		suffix = "..."
 	}
-	lead := displayWidth(prefix + escapeC0(text[from:start]))
-	finish := displayWidth(prefix + escapeC0(text[from:min(end, to)]))
-	return prefix + escapeC0(text[from:to]) + suffix, lead, max(finish-lead, 1)
+	lead := displayWidth(expandTabs(prefix + escapeC0(text[from:start])))
+	finish := displayWidth(expandTabs(prefix + escapeC0(text[from:min(end, to)])))
+	line := expandTabs(prefix + escapeC0(text[from:to]) + suffix)
+	return line, lead, max(finish-lead, 1)
 }

@@ -1,6 +1,7 @@
 package diag
 
 import (
+	"strings"
 	"unicode"
 
 	"golang.org/x/text/width"
@@ -10,17 +11,35 @@ import (
 func displayWidth(s string) int {
 	w := 0
 	for _, r := range s {
-		switch {
-		case r == '\t':
+		if r == '\t' {
 			w += 4 - w%4
-		case runeWidth(r) == 0:
-		case runeWidth(r) == 2:
-			w += 2
-		default:
-			w++
+		} else {
+			w += runeWidth(r)
 		}
 	}
 	return w
+}
+
+// expandTabs replaces tabs with the spaces displayWidth counts to the same
+// tab stops, so printed source and caret columns share one coordinate space.
+func expandTabs(s string) string {
+	if !strings.ContainsRune(s, '\t') {
+		return s
+	}
+	var sb strings.Builder
+	sb.Grow(len(s))
+	w := 0
+	for _, r := range s {
+		if r == '\t' {
+			n := 4 - w%4
+			sb.WriteString(strings.Repeat(" ", n))
+			w += n
+			continue
+		}
+		sb.WriteRune(r)
+		w += runeWidth(r)
+	}
+	return sb.String()
 }
 
 // runeWidth returns the rune's terminal cell width: 0, 1, or 2.

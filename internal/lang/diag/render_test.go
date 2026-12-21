@@ -1,6 +1,7 @@
 package diag_test
 
 import (
+	"strings"
 	"testing"
 
 	"kigumi/internal/lang/diag"
@@ -82,5 +83,34 @@ func TestRenderEscapesControlBytes(t *testing.T) {
 	got := diag.Render(store, d)
 	if contains(got, "\x1b") {
 		t.Fatalf("diagnostic leaked a raw ESC: %q", got)
+	}
+}
+
+func TestRenderTabSourceExpandsToCaretColumn(t *testing.T) {
+	src := strings.Repeat("\n", 9) + "\tfoo\n"
+	f := token.NewFile("a.kg", []byte(src))
+	start := strings.Index(src, "foo")
+	d := diag.Errorf(diag.At(f, token.Span{Start: token.Pos(start), End: token.Pos(start + 3)}), "undefined")
+	got := diag.Render(f, d)
+	if strings.Contains(got, "\t") {
+		t.Fatalf("rendered snippet still contains a raw tab: %q", got)
+	}
+	var sourceLine, caretLine string
+	for _, line := range strings.Split(got, "\n") {
+		switch {
+		case strings.Contains(line, "foo") && strings.HasPrefix(line, "10 | "):
+			sourceLine = line
+		case strings.Contains(line, "^"):
+			caretLine = line
+		}
+	}
+	if sourceLine == "" || caretLine == "" {
+		t.Fatalf("missing source or caret line in %q", got)
+	}
+	if got, want := strings.Index(sourceLine, "foo"), strings.Index(caretLine, "^"); got != want {
+		t.Fatalf("source column %d != caret column %d\nsource %q\ncaret  %q", got, want, sourceLine, caretLine)
+	}
+	if want := "10 |     foo"; sourceLine != want {
+		t.Fatalf("source line = %q, want %q", sourceLine, want)
 	}
 }
