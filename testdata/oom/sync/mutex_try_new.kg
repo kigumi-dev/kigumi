@@ -2,13 +2,13 @@ import sync from std/sync
 
 fn run() {
     let n = 1
-    eprint "go"
+    eprint("go")
     let r = sync.Mutex.tryNew(7)
     if r is Err(_) {
         if n == 1 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

@@ -1,13 +1,13 @@
 fn run() {
     let before = 0
     let a = Array.of(1)
-    eprint "go"
+    eprint("go")
     let r = Array.tryFill(3, 4)
     if r is Err(_) {
         if a.len() == 1 && before == 0 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

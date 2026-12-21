@@ -9,13 +9,13 @@ fn run() {
         n: 1
         tag: "a"
     }
-    eprint "go"
+    eprint("go")
     let r = Array.tryFill(c, 3)
     if r is Err(_) {
         if a.len() == 1 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

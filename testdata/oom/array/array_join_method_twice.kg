@@ -1,13 +1,13 @@
 fn run() {
     let items = Array.of("a", "b", "c")
-    eprint "go"
+    eprint("go")
     let r1 = items.tryJoin(", ")
     let r = items.tryJoin(", ")
     if r is Err(_) || r1 is Err(_) {
         if items.len() == 3 && items.get(0) is Some("a") && items.get(2) is Some("c") {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

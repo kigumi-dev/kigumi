@@ -3,11 +3,11 @@ import flags from c/flags
 let made = unsafe {
     flags.cheaderb_make(true, false)
 }
-print "made ${made.ready} ${made.count} ${made.done}"
-print "not ${unsafe { flags.cheaderb_not(true) }} ${unsafe { flags.cheaderb_not(false) }}"
+print("made ${made.ready} ${made.count} ${made.done}")
+print("not ${unsafe { flags.cheaderb_not(true) }} ${unsafe { flags.cheaderb_not(false) }}")
 let mine = flags.Flags {
     ready: true
     count: 4
     done: true
 }
-print "sum ${unsafe { flags.cheaderb_sum(mine) }}"
+print("sum ${unsafe { flags.cheaderb_sum(mine) }}")

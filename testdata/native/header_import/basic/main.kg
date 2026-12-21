@@ -13,4 +13,4 @@ let total = unsafe {
 let next = unsafe {
     sample.cheader_next_color(sample.RED)
 }
-print "${total} ${sum} ${sample.RED} ${sample.GREEN} ${sample.BLUE} ${sample.CHEADER_MAX} ${next}"
+print("${total} ${sum} ${sample.RED} ${sample.GREEN} ${sample.BLUE} ${sample.CHEADER_MAX} ${next}")

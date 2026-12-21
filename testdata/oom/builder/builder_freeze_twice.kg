@@ -5,14 +5,14 @@ fn run() {
     b.push("ab")
     let mut c = text.StringBuilder.tryNew().unwrap()
     c.push("cd")
-    eprint "go"
+    eprint("go")
     let r1 = b.tryFreeze()
     let r = c.tryFreeze()
     if r is Err(_) || r1 is Err(_) {
         if true {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

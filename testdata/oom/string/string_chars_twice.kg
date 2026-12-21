@@ -1,13 +1,13 @@
 fn run() {
     let s = "héllo"
-    eprint "go"
+    eprint("go")
     let r1 = s.tryChars()
     let r = s.tryChars()
     if r is Err(_) || r1 is Err(_) {
         if s.len() == 6 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

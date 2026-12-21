@@ -1,12 +1,12 @@
 fn run() {
     let s = "a,b,c"
-    eprint "go"
+    eprint("go")
     let r = s.trySplit(",")
     if r is Err(_) {
         if s.len() == 5 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

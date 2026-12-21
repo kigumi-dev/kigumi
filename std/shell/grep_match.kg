@@ -300,18 +300,31 @@ fn RegexParser.alternation(mut self, depth: Int) -> i64 {
 
 fn pushState(states: &mut Array[NState], kind: u8, b: u8, a: usize, c: usize) -> usize {
     let id = states.len()
-    states.push(NState { kind: kind, b: b, a: a, c: c })
+    states.push(NState {
+        kind: kind
+        b: b
+        a: a
+        c: c
+    })
     id
 }
 
 fn setState(states: &mut Array[NState], id: usize, kind: u8, b: u8, a: usize, c: usize) {
-    states[id] = NState { kind: kind, b: b, a: a, c: c }
+    states[id] = NState {
+        kind: kind
+        b: b
+        a: a
+        c: c
+    }
 }
 
 fn atomFrag(states: &mut Array[NState], kind: u8, b: u8, extra: usize) -> RegexFrag {
     let end = pushState(states, 0, 0, 0, 0)
     let start = pushState(states, kind, b, end, extra)
-    RegexFrag { start: start, end: end }
+    RegexFrag {
+        start: start
+        end: end
+    }
 }
 
 fn compileStar(ast: &RegexAst, states: &mut Array[NState], child: i64) -> RegexFrag {
@@ -319,7 +332,10 @@ fn compileStar(ast: &RegexAst, states: &mut Array[NState], child: i64) -> RegexF
     let end = pushState(states, 0, 0, 0, 0)
     setState(states, body.end, 2, 0, body.start, end)
     let start = pushState(states, 2, 0, body.start, end)
-    RegexFrag { start: start, end: end }
+    RegexFrag {
+        start: start
+        end: end
+    }
 }
 
 fn compileOptional(ast: &RegexAst, states: &mut Array[NState], child: i64) -> RegexFrag {
@@ -327,7 +343,10 @@ fn compileOptional(ast: &RegexAst, states: &mut Array[NState], child: i64) -> Re
     let end = pushState(states, 0, 0, 0, 0)
     setState(states, body.end, 1, 0, end, 0)
     let start = pushState(states, 2, 0, body.start, end)
-    RegexFrag { start: start, end: end }
+    RegexFrag {
+        start: start
+        end: end
+    }
 }
 
 fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag {
@@ -354,7 +373,10 @@ fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag
         let left = compileNode(ast, states, ast.p1[at])
         let right = compileNode(ast, states, ast.p2[at])
         setState(states, left.end, 1, 0, right.start, 0)
-        return RegexFrag { start: left.start, end: right.end }
+        return RegexFrag {
+            start: left.start
+            end: right.end
+        }
     }
     if kind == 6 {
         let end = pushState(states, 0, 0, 0, 0)
@@ -363,7 +385,10 @@ fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag
         setState(states, left.end, 1, 0, end, 0)
         setState(states, right.end, 1, 0, end, 0)
         let start = pushState(states, 2, 0, left.start, right.start)
-        return RegexFrag { start: start, end: end }
+        return RegexFrag {
+            start: start
+            end: end
+        }
     }
     if kind == 7 {
         let child = ast.p1[at]
@@ -372,9 +397,15 @@ fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag
         if low == 0 && high == 0 {
             let end = pushState(states, 0, 0, 0, 0)
             let start = pushState(states, 1, 0, end, 0)
-            return RegexFrag { start: start, end: end }
+            return RegexFrag {
+                start: start
+                end: end
+            }
         }
-        let mut frag = RegexFrag { start: 0, end: 0 }
+        let mut frag = RegexFrag {
+            start: 0
+            end: 0
+        }
         let mut has = false
         let mut i: i64 = 0
         for i < low {
@@ -415,7 +446,10 @@ fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag
     }
     let end = pushState(states, 0, 0, 0, 0)
     let start = pushState(states, 1, 0, end, 0)
-    RegexFrag { start: start, end: end }
+    RegexFrag {
+        start: start
+        end: end
+    }
 }
 
 fn parsePattern(pattern: &String) -> RegexProgram {
@@ -435,7 +469,11 @@ fn parsePattern(pattern: &String) -> RegexProgram {
     let mut states = Array.empty[NState]()
     let frag = compileNode(&parser.ast, &mut states, root)
     setState(&mut states, frag.end, 8, 0, 0, 0)
-    RegexProgram { states: states, classes: move parser.ast.classes, start: frag.start }
+    RegexProgram {
+        states: states
+        classes: move parser.ast.classes
+        start: frag.start
+    }
 }
 
 fn closure(prog: &RegexProgram, seeds: &Array[usize], pos: usize, len: usize, seen: &mut Array[usize], stamp: usize, out: &mut Array[usize]) {

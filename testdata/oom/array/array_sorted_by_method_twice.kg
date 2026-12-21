@@ -1,13 +1,13 @@
 fn run() {
     let items = Array.of(3, 1, 2)
-    eprint "go"
+    eprint("go")
     let r1 = items.trySortedBy((a: &Int, b: &Int) => a.compareTo(b))
     let r = items.trySortedBy((a: &Int, b: &Int) => a.compareTo(b))
     if r is Err(_) || r1 is Err(_) {
         if items.len() == 3 && (items.get(0) || 0) == 3 && (items.get(1) || 0) == 1 && (items.get(2) || 0) == 2 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

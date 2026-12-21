@@ -12,13 +12,13 @@ fn run() {
         tag: "b"
     })
     let before = a.len()
-    eprint "go"
+    eprint("go")
     let r = a.tryReverse()
     if r is Err(_) {
         if a.len() == before && a[0].n == 1 && a[1].tag == "b" {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

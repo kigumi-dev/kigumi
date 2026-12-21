@@ -1,12 +1,12 @@
 fn run() {
     let a: Array[u8] = Array.of(1, 2, 3)
-    eprint "go"
+    eprint("go")
     let r = Bytes.tryFromArray(&a)
     if r is Err(_) {
         if a.len() == 3 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

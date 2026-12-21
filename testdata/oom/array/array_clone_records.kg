@@ -12,13 +12,13 @@ fn run() {
         s: "b"
     })
     let before = a.len()
-    eprint "go"
+    eprint("go")
     let r = a.tryClone()
     if r is Err(_) {
         if a.len() == before {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

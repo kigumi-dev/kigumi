@@ -6,4 +6,4 @@ let s = ffi.CString.new(&text)?
 let n = unsafe {
     clib.strlen(s.ptr())
 }
-print "${n}"
+print("${n}")

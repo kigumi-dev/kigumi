@@ -1,12 +1,12 @@
 fn run() {
     let v = Array.of(1, 2, 3)
-    eprint "go"
+    eprint("go")
     let r = tryDebug(&v)
     if r is Err(_) {
         if v.len() == 3 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

@@ -2,13 +2,13 @@ fn run() {
     let a = Array.of(1, 2, 3)
     let before = a.len()
     let other = Array.of(7, 8)
-    eprint "go"
+    eprint("go")
     let r = a.tryConcat(other)
     if r is Err(_) {
         if true {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

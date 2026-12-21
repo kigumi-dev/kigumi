@@ -3,13 +3,13 @@ import text from std/text
 fn run() {
     let mut b = text.StringBuilder.tryNew().unwrap()
     b.push("ab")
-    eprint "go"
+    eprint("go")
     let r = b.tryFreeze()
     if r is Err(_) {
         if true {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

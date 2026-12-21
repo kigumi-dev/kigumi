@@ -2,13 +2,13 @@ import text from std/text
 
 fn run() {
     let s = "a\nb\nc\n"
-    eprint "go"
+    eprint("go")
     let r = text.tryLines(s)
     if r is Err(_) {
         if s.len() == 6 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

@@ -18,13 +18,13 @@ fn run() {
         })
         i = i + 1
     }
-    eprint "go"
+    eprint("go")
     let r = a.tryAppendAll(extra)
     if r is Err(_) {
         if a.len() == before && a[0].n == 1 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

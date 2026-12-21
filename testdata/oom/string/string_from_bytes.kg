@@ -1,12 +1,12 @@
 fn run() {
     let b = Bytes.tryZeros(4).unwrap()
-    eprint "go"
+    eprint("go")
     let r = String.tryFromBytes(b)
     if r is Err(_) {
         if b.len() == 4 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

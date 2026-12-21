@@ -2,13 +2,13 @@ import text from std/text
 
 fn run() {
     let s = "foobar"
-    eprint "go"
+    eprint("go")
     let r = text.tryTrimPrefix(s, "foo")
     if r is Err(_) {
         if s.len() == 6 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

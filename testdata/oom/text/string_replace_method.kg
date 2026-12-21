@@ -1,9 +1,9 @@
 fn run() {
     let s = "xayaz"
-    eprint "go"
+    eprint("go")
     let r = s.tryReplace("a", "bc")
     if r is Err(_) {
-        print "err"
+        print("err")
     }
 }
 

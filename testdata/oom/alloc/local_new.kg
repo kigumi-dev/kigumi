@@ -2,13 +2,13 @@ import {Local} from std/alloc
 
 fn run() {
     let before = 1
-    eprint "go"
+    eprint("go")
     let r = Local.tryNew(before)
     if r is Err(_) {
         if before == 1 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

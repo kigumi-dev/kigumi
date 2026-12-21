@@ -2,13 +2,13 @@ import os from std/os
 
 fn run() {
     let s = os.OsString.fromUnixBytes(Bytes.zeros(3))
-    eprint "go"
+    eprint("go")
     let r = s.tryClone()
     if r is Err(_) {
         if s.len() == 3 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

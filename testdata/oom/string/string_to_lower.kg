@@ -1,12 +1,12 @@
 fn run() {
     let s = "ABC"
-    eprint "go"
+    eprint("go")
     let r = s.tryToLower()
     if r is Err(_) {
         if s.len() == 3 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

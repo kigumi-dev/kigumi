@@ -2,14 +2,14 @@ import text from std/text
 
 fn run() {
     let before = 1
-    eprint "go"
+    eprint("go")
     let r1 = text.StringBuilder.tryNew()
     let r = text.StringBuilder.tryNew()
     if r is Err(_) || r1 is Err(_) {
         if before == 1 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

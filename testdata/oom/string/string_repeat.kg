@@ -1,13 +1,13 @@
 fn run() {
     let s = "  héllo  "
     let before = s.len()
-    eprint "go"
+    eprint("go")
     let r = s.tryRepeat(5)
     if r is Err(_) {
         if s.len() == before {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

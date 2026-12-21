@@ -6,13 +6,13 @@ fn run() {
     m.set(2, 20)
     m.set(3, 30)
     m.set(4, 40)
-    eprint "go"
+    eprint("go")
     let r = m.trySet(5, 50)
     if r is Err(_) {
         if m.len() == 4 && m.contains(&1) && m.contains(&4) && !m.contains(&5) {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

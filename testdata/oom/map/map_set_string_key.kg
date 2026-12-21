@@ -6,13 +6,13 @@ fn run() {
     m.set("b", 2)
     let k = "c"
     let before = m.len()
-    eprint "go"
+    eprint("go")
     let r = m.trySet(k, 3)
     if r is Err(_) {
         if m.len() == before && m.contains(&"a") && m.contains(&"b") {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

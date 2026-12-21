@@ -2,13 +2,13 @@ import {Shared} from std/alloc
 
 fn run() {
     let s = Shared.new("abc")
-    eprint "go"
+    eprint("go")
     let r = s.tryGet()
     if r is Err(_) {
         if s.get() == "abc" {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }

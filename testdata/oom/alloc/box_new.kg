@@ -2,13 +2,13 @@ import {Box} from std/alloc
 
 fn run() {
     let n = 41
-    eprint "go"
+    eprint("go")
     let r = Box.tryNew(n)
     if r is Err(_) {
         if n == 41 {
-            print "err"
+            print("err")
         } else {
-            print "CHANGED"
+            print("CHANGED")
         }
     }
 }
