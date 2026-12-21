@@ -24,12 +24,16 @@ pub pure fn clusterWidth(cluster: String) -> Int {
 }
 
 pure fn isRegionalPair(cs: &Array[Char]) -> Bool {
-    if cs.len() != 2 {
-        return false
+    let mut i: usize = 0
+    for i + 1 < cs.len() {
+        let a = (cs.get(i) || ' ').toInt()
+        let b = (cs.get(i + 1) || ' ').toInt()
+        if a >= 0x1f1e6 && a <= 0x1f1ff && b >= 0x1f1e6 && b <= 0x1f1ff {
+            return true
+        }
+        i = i + 1
     }
-    let a = (cs.get(0) || ' ').toInt()
-    let b = (cs.get(1) || ' ').toInt()
-    a >= 0x1f1e6 && a <= 0x1f1ff && b >= 0x1f1e6 && b <= 0x1f1ff
+    false
 }
 
 /// Incremental boundary detection, for callers that walk a string themselves.

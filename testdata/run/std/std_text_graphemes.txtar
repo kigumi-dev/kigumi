@@ -19,6 +19,8 @@ fn main() {
     print "width=${text.width('a')},${text.width('界')},${text.width('\u{301}')}"
     print "stringWidth=${text.stringWidth("a\u{301}🇯🇵👨‍👩‍👧‍👦")}"
     print "vs16=${text.clusterWidth("\u{2764}\u{fe0f}")} text=${text.clusterWidth("\u{2764}")}"
+    print "flagCluster=${text.graphemes("🇯🇵\u{301}").len()}"
+    print "flagWidth=${text.stringWidth("🇯🇵\u{301}")} ${text.stringWidth("🇯🇵\u{301}x")} ${text.stringWidth("\u{1f1ef}\u{301}")} ${text.stringWidth("界\u{301}")} ${text.stringWidth("🇯🇵\u{fe0f}")} ${text.stringWidth("e\u{301}")}"
 }
 -- stdout --
 scalars=a|😀|b
@@ -27,3 +29,5 @@ virama-leading=1 joined=1
 width=1,2,0
 stringWidth=5
 vs16=2 text=1
+flagCluster=1
+flagWidth=2 3 1 2 2 1
