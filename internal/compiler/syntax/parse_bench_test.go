@@ -3,7 +3,9 @@
 package syntax_test
 
 import (
+	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"testing"
@@ -98,8 +100,38 @@ func benchmarkParse(b *testing.B, size int) {
 func BenchmarkParse10KiB(b *testing.B) { benchmarkParse(b, 10*1024) }
 func BenchmarkParse1MiB(b *testing.B)  { benchmarkParse(b, 1024*1024) }
 
+func largestStdFile(b *testing.B) string {
+	b.Helper()
+	var path string
+	var size int64
+	err := filepath.WalkDir("../../../std", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() || filepath.Ext(p) != ".kg" {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if info.Size() > size || info.Size() == size && (path == "" || p < path) {
+			path, size = p, info.Size()
+		}
+		return nil
+	})
+	if err != nil {
+		b.Fatal(err)
+	}
+	if path == "" {
+		b.Fatal("no .kg file under std")
+	}
+	return path
+}
+
 func BenchmarkParseLargestStd(b *testing.B) {
-	src, err := os.ReadFile("../../../std/prelude/prelude.kg")
+	path := largestStdFile(b)
+	src, err := os.ReadFile(path)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -107,7 +139,7 @@ func BenchmarkParseLargestStd(b *testing.B) {
 	b.SetBytes(int64(len(src)))
 	start := cpuNanos()
 	for b.Loop() {
-		if syntax.Parse(token.NewFile("prelude.kg", src)).HasErrors() {
+		if syntax.Parse(token.NewFile(filepath.Base(path), src)).HasErrors() {
 			b.FailNow()
 		}
 	}
