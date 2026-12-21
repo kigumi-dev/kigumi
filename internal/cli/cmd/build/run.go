@@ -34,7 +34,7 @@ func run(io session.IO, opts options) error {
 	}
 	if !strings.HasSuffix(opts.root, ".kg") {
 		if _, hasProgram, err := driver.ReadBuildFile(opts.root); err != nil {
-			fmt.Fprint(io.Err, err.Error())
+			exit.PrintError(io.Err, err, false)
 			return exit.Code(1)
 		} else if hasProgram {
 			if opts.output != "" || opts.emit {

@@ -73,6 +73,17 @@ func writeHello(t *testing.T) string {
 	return file
 }
 
+func TestRootErrorsRespectColorFlag(t *testing.T) {
+	code, _, errOut := clitest.Execute(t, "--color", "always", "bogus")
+	if code != exit.Usage || !strings.Contains(errOut, "\x1b[") || !strings.Contains(errOut, "bogus") {
+		t.Fatalf("--color always error: exit %d stderr %q", code, errOut)
+	}
+	code, _, errOut = clitest.Execute(t, "--color", "never", "bogus")
+	if code != exit.Usage || strings.Contains(errOut, "\x1b[") || !strings.Contains(errOut, "bogus") {
+		t.Fatalf("--color never error: exit %d stderr %q", code, errOut)
+	}
+}
+
 func TestMissingEntryFile(t *testing.T) {
 	std, _ := filepath.Abs("../../std")
 	dir := t.TempDir()

@@ -119,7 +119,7 @@ func runStdin(r *driver.Repl, ioh session.IO, opts options, compiler buildconfig
 		if len(pending) == 0 {
 			if handled, err := shellLine(line, ioh, nil, compiler); handled {
 				if err != nil {
-					fmt.Fprintln(ioh.Err, err)
+					exit.PrintError(ioh.Err, err, false)
 					return exit.Code(1)
 				}
 				continue
@@ -205,7 +205,7 @@ func runInteractive(r *driver.Repl, ioh session.IO, opts options, compiler build
 		if len(pending) == 0 {
 			if handled, err := shellLine(line, ioh, ed, compiler); handled {
 				if err != nil {
-					fmt.Fprintln(ioh.Err, err)
+					exit.PrintError(ioh.Err, err, false)
 				}
 				continue
 			}
@@ -219,7 +219,7 @@ func runInteractive(r *driver.Repl, ioh session.IO, opts options, compiler build
 		res, err := r.Eval(src, true)
 		evaluating.Store(false)
 		if err != nil {
-			fmt.Fprintln(ioh.Err, err)
+			exit.PrintError(ioh.Err, err, false)
 			pending = nil
 			continue
 		}
@@ -274,7 +274,7 @@ func readRC(r *driver.Repl, ioh session.IO, login bool, home string) {
 			pending = nil
 			res, err := r.Eval(src, false)
 			if err != nil {
-				fmt.Fprintln(ioh.Err, err)
+				exit.PrintError(ioh.Err, err, false)
 				continue
 			}
 			if res.Message != "" {

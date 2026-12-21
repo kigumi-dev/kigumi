@@ -1,11 +1,11 @@
 package session
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
+	clicolor "kigumi/internal/cli/color"
 	"kigumi/internal/toolchain/driver"
 )
 
@@ -56,28 +56,7 @@ func ZigStoreRoot() (string, error) { return CompilerOptions().ZigStoreRoot(ZigH
 
 // Color decides ANSI colors for f: --color always/never settle it, else NO_COLOR turns it off, CLICOLOR_FORCE on,
 // and a dumb terminal or a non-terminal stays plain.
-func Color(mode string, f *os.File) (bool, error) {
-	switch mode {
-	case "", "auto":
-	case "always":
-		return true, nil
-	case "never":
-		return false, nil
-	default:
-		return false, fmt.Errorf("--color %q: want auto, always, or never", mode)
-	}
-	if _, off := os.LookupEnv("NO_COLOR"); off {
-		return false, nil
-	}
-	if os.Getenv("CLICOLOR_FORCE") != "" && os.Getenv("CLICOLOR_FORCE") != "0" {
-		return true, nil
-	}
-	if os.Getenv("TERM") == "dumb" || f == nil {
-		return false, nil
-	}
-	st, err := f.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0, nil
-}
+func Color(mode string, f *os.File) (bool, error) { return clicolor.Enabled(mode, f) }
 
 // SecretFile returns the file named by KIGUMI_SECRET_<name>, or "".
 func SecretFile(name string) string { return os.Getenv("KIGUMI_SECRET_" + name) }

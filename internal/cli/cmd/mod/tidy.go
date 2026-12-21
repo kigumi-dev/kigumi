@@ -87,11 +87,12 @@ func runTidy(io session.IO, opts options) error {
 		// depends on one of the Requires being removed. Removing a leaf cannot
 		// lower another module's selection, so tidy may drop it without a fetch.
 		risky := module.LockDependencyUses(session.CompilerOptions(), local, lock, unused)
-		fmt.Fprintf(io.Err, "%s; the lock cannot be checked against the new selection\n", err)
+		msg := fmt.Sprintf("%s; the lock cannot be checked against the new selection", err)
 		if risky && !opts.update {
-			fmt.Fprintln(io.Err, "nothing was changed; fetch the dependency, or rerun with --update to accept")
+			exit.PrintError(io.Err, errors.NewErr(msg+"\nnothing was changed; fetch the dependency, or rerun with --update to accept"), false)
 			return exit.Code(1)
 		}
+		exit.PrintWarning(io.Err, msg)
 		for name := range unused {
 			delete(lock.Entries, name)
 		}

@@ -74,7 +74,7 @@ func CheckWorkspace(io session.IO, opts CheckOptions, resolved *workspace.Resolv
 			failed = true
 			var reported *exit.Error
 			if !stderrors.As(err, &reported) {
-				fmt.Fprintf(io.Err, "%s: %v\n", member.Path, err)
+				exit.PrintError(io.Err, baseerrors.WrapErrf(err, "%s", member.Path), false)
 			}
 		}
 	}
@@ -110,6 +110,13 @@ func addModuleReport(io session.IO, opts CheckOptions, rep *session.Report) erro
 			src = m.FileStore
 		}
 		rep.Add(src, ds)
+	}
+	if ds := m.ManifestDiagnostics(); len(ds) > 0 {
+		var src diag.Sources
+		if m.FileStore != nil {
+			src = m.FileStore
+		}
+		fmt.Fprint(io.Err, diag.RenderAll(src, ds))
 	}
 	if m.HasParseErrors() {
 		return nil
@@ -160,7 +167,7 @@ func finish(io session.IO, rep *session.Report) error {
 func checkBuildFile(io session.IO, opts CheckOptions, root string) bool {
 	bf, ok, err := loadBuildFile(opts, root)
 	if err != nil {
-		fmt.Fprintf(io.Err, "%s: %v\n", driver.BuildFileName, err)
+		exit.PrintError(io.Err, baseerrors.WrapErr(err, driver.BuildFileName), false)
 		return true
 	}
 	if !ok {

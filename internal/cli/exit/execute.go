@@ -10,6 +10,8 @@ import (
 	"github.com/spf13/cobra"
 
 	"kigumi/internal/base/errors"
+	clicolor "kigumi/internal/cli/color"
+	"kigumi/internal/lang/diag"
 )
 
 // Usage is EX_USAGE: the command line itself is malformed (an unknown flag or command, a wrong number of arguments,
@@ -50,10 +52,8 @@ func Execute(root *cobra.Command, debug func() bool) (code int) {
 	markUsageErrors(root)
 	defer func() {
 		if r := recover(); r != nil {
-			fmt.Fprintf(os.Stderr, "kigumi: internal error: %v\n", r)
-			if debug != nil && debug() {
-				os.Stderr.Write(rtdebug.Stack())
-			}
+			applyRootColor(root)
+			PrintInternal(os.Stderr, r, debug != nil && debug())
 			code = Internal
 		}
 	}()
@@ -61,22 +61,40 @@ func Execute(root *cobra.Command, debug func() bool) (code int) {
 	if err == nil {
 		return 0
 	}
+	applyRootColor(root)
 	var exit *Error
 	if errors.As(err, &exit) {
 		return exit.Code
 	}
 	var usage *UsageError
 	if errors.As(err, &usage) {
-		fmt.Fprintf(os.Stderr, "kigumi: %v\n", err)
+		PrintError(os.Stderr, err, debug != nil && debug())
 		return Usage
 	}
 	var value *ValueError
 	if errors.As(err, &value) {
-		fmt.Fprintf(os.Stderr, "kigumi: %v\n", err)
+		PrintError(os.Stderr, err, debug != nil && debug())
 		return Value
 	}
 	PrintError(os.Stderr, err, debug != nil && debug())
 	return 1
+}
+
+func applyRootColor(root *cobra.Command) {
+	if root == nil {
+		return
+	}
+	flag := root.PersistentFlags().Lookup("color")
+	if flag == nil || !flag.Changed {
+		return
+	}
+	mode, err := root.PersistentFlags().GetString("color")
+	if err != nil {
+		return
+	}
+	if on, err := clicolor.Enabled(mode, os.Stderr); err == nil {
+		diag.UseColor(on)
+	}
 }
 
 // markUsageErrors makes positional-argument validation failures usage errors on every command of the tree.
@@ -96,9 +114,22 @@ func markUsageErrors(cmd *cobra.Command) {
 
 // PrintError renders an error; verbose adds the stack trace.
 func PrintError(w io.Writer, err error, verbose bool) {
+	msg := err.Error()
 	if verbose {
-		fmt.Fprintf(w, "kigumi: %+v\n", err)
-		return
+		msg = fmt.Sprintf("%+v", err)
 	}
-	fmt.Fprintf(w, "kigumi: %v\n", err)
+	fmt.Fprint(w, diag.ErrorLine(msg))
+}
+
+// PrintInternal renders a recovered panic as an internal error.
+func PrintInternal(w io.Writer, r any, verbose bool) {
+	fmt.Fprint(w, diag.ErrorLine(fmt.Sprintf("internal error: %v", r)))
+	if verbose {
+		w.Write(rtdebug.Stack())
+	}
+}
+
+// PrintWarning renders a non-fatal warning headline.
+func PrintWarning(w io.Writer, msg string) {
+	fmt.Fprint(w, diag.WarningLine(msg))
 }

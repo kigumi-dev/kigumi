@@ -9,6 +9,7 @@ import (
 
 	"kigumi/internal/base/errors"
 	"kigumi/internal/cli/exit"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/module"
 )
@@ -74,7 +75,7 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 			return nil, exit.Code(1)
 		}
 		for _, v := range m.LoadWarnings() {
-			fmt.Fprintf(errOut, "warning[%s]: %s\n", v.ID, v.Subject)
+			fmt.Fprintf(errOut, "%s[%s]: %s\n", diag.Prefix("warning"), v.ID, v.Subject)
 		}
 	}
 	return m, nil

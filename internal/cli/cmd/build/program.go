@@ -21,10 +21,7 @@ func runProgram(io session.IO, opts options) error {
 	}
 	p, ok, err := driver.LoadBuildProgram(opts.root, driver.LoadOptions{Workspace: s.Workspace, StdRoot: s.StdRoot(), NoLocal: s.NoLocal || session.LocalOff(), SizeMin: opts.shape.sizeMin, Offline: s.Offline, Policy: pol, ZigPath: session.ZigPath(), ZigHome: session.ZigHome(), PackageCache: session.PackageCache(), VerifyPasses: session.VerifyPasses(), Compiler: session.CompilerOptions()})
 	if err != nil {
-		fmt.Fprint(io.Err, err.Error())
-		if !strings.HasSuffix(err.Error(), "\n") {
-			fmt.Fprintln(io.Err)
-		}
+		exit.PrintError(io.Err, err, false)
 		return exit.Code(1)
 	}
 	if !ok {
@@ -37,7 +34,7 @@ func runProgram(io session.IO, opts options) error {
 	}
 	g, err := p.Run(target, opts.extra, opts.outDir)
 	if err != nil {
-		fmt.Fprintln(io.Err, driver.BuildFileName+": "+err.Error())
+		exit.PrintError(io.Err, errors.WrapErr(err, driver.BuildFileName), false)
 		return exit.Code(1)
 	}
 	roots, err := p.DescriptorRoots()
@@ -50,27 +47,27 @@ func runProgram(io session.IO, opts options) error {
 	}
 	compiler := session.CompilerOptions()
 	if cc, err := driver.CCompilerFor(p.Module); err != nil {
-		fmt.Fprintln(io.Err, "build: "+err.Error())
+		exit.PrintError(io.Err, errors.WrapErr(err, "build"), false)
 		return exit.Code(1)
 	} else {
 		compiler.CCompilerArgv = cc
 	}
 	rg, err := driver.ResolveGraph(compiler, g, descriptors)
 	if err != nil {
-		fmt.Fprintln(io.Err, driver.BuildFileName+": "+err.Error())
+		exit.PrintError(io.Err, errors.WrapErr(err, driver.BuildFileName), false)
 		return exit.Code(1)
 	}
 	if opts.plan {
 		plan, stats := driver.PlanJSONWithStats(rg, p)
 		if len(stats.ToolchainErrors) > 0 {
 			for _, msg := range stats.ToolchainErrors {
-				fmt.Fprintln(io.Err, "build: "+msg)
+				exit.PrintError(io.Err, errors.NewErrf("build: %s", msg), false)
 			}
 			return exit.Code(1)
 		}
 		if len(stats.EntryErrors) > 0 {
 			for _, msg := range stats.EntryErrors {
-				fmt.Fprintln(io.Err, "build: "+msg)
+				exit.PrintError(io.Err, errors.NewErrf("build: %s", msg), false)
 			}
 			return exit.Code(1)
 		}
@@ -95,7 +92,7 @@ func runProgram(io session.IO, opts options) error {
 	reports := map[string]driver.BuildReport{}
 	exec := driver.ExecOptions{CacheTools: opts.cacheTools, Secrets: secrets, CFlags: session.CFlags(), ToolEnv: session.ToolEnv(), ToolEnvSource: os.Environ(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Reports: reports}
 	if err := driver.ExecuteGraph(p, rg, opts.outDir, exec, io.Err); err != nil {
-		fmt.Fprintln(io.Err, "build: "+err.Error())
+		exit.PrintError(io.Err, errors.WrapErr(err, "build"), false)
 		return exit.Code(1)
 	}
 	fmt.Fprint(io.Err, buildSummary(s, p.Module, pol, opts.reproducible, driver.ToolCapabilities(rg.Graph), reports).Render())

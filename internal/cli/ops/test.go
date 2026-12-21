@@ -89,7 +89,7 @@ func TestWorkspace(io session.IO, opts TestOptions, resolved *workspace.Resolved
 			failed = true
 			var reported *exit.Error
 			if !stderrors.As(err, &reported) {
-				fmt.Fprintf(io.Err, "%s: %v\n", member.Path, err)
+				exit.PrintError(io.Err, baseerrors.WrapErrf(err, "%s", member.Path), false)
 			}
 		}
 	}

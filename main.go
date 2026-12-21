@@ -2,14 +2,15 @@ package main
 
 import (
 	"embed"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"kigumi/internal/cli"
+	clicolor "kigumi/internal/cli/color"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/manager"
 )
 
@@ -19,21 +20,33 @@ import (
 //go:embed all:std
 var stdFS embed.FS
 
-func main() {
-	if reexec, code, err := manager.MaybeReexec(os.Args, session.ManagerOptions(), os.Stderr); reexec {
-		if err != nil {
-			fmt.Fprintln(os.Stderr, err)
-			os.Exit(1)
+func main() { os.Exit(run()) }
+
+func run() (code int) {
+	mode, debug := clicolor.Flags(os.Args[1:])
+	if enabled, err := clicolor.Enabled(mode, os.Stderr); err == nil {
+		diag.UseColor(enabled)
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			exit.PrintInternal(os.Stderr, r, debug)
+			code = exit.Internal
 		}
-		os.Exit(code)
+	}()
+	if reexec, childCode, err := manager.MaybeReexec(os.Args, session.ManagerOptions(), os.Stderr); reexec {
+		if err != nil {
+			exit.PrintError(os.Stderr, err, debug)
+			return 1
+		}
+		return childCode
 	} else if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		exit.PrintError(os.Stderr, err, debug)
+		return 1
 	}
 	session.SetEmbeddedStd(stdFS, "std")
 	dispatchShell()
 	root := cli.New()
-	os.Exit(exit.Execute(root, cli.Debug(root)))
+	return exit.Execute(root, cli.Debug(root))
 }
 
 // dispatchShell makes the same binary usable as a login shell. A kgsh

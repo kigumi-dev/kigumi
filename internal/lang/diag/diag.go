@@ -67,6 +67,26 @@ func Warnf(loc Location, msg string) Diagnostic {
 	return Diagnostic{Severity: Warning, Loc: loc, Msg: msg}
 }
 
+// HasErrors reports whether ds contains any error-severity diagnostic.
+func HasErrors(ds []Diagnostic) bool {
+	for _, d := range ds {
+		if d.Severity == Error {
+			return true
+		}
+	}
+	return false
+}
+
+// FirstError returns the first error-severity diagnostic in ds.
+func FirstError(ds []Diagnostic) (Diagnostic, bool) {
+	for _, d := range ds {
+		if d.Severity == Error {
+			return d, true
+		}
+	}
+	return Diagnostic{}, false
+}
+
 func (d Diagnostic) WithNote(loc Location, msg string) Diagnostic {
 	d.Notes = append(d.Notes, Diagnostic{Severity: Note, Loc: loc, Msg: msg})
 	return d

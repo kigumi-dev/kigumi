@@ -1,5 +1,7 @@
 package diag
 
+import "strings"
+
 // colors is process-wide: the CLI sets it once from --color, NO_COLOR and whether stderr is a terminal.
 var colors bool
 
@@ -58,4 +60,24 @@ func Prefix(word string) string {
 		return paint(ansiYellow, word)
 	}
 	return paint(ansiBold, word)
+}
+
+// ErrorLine renders one CLI error headline; continuation lines keep their own formatting.
+func ErrorLine(msg string) string {
+	head, rest, more := strings.Cut(msg, "\n")
+	out := paint(ansiRed, "error:") + paint(ansiBold, " "+head)
+	if more {
+		out += "\n" + rest
+	}
+	return out + "\n"
+}
+
+// WarningLine renders one CLI warning headline; continuation lines keep their own formatting.
+func WarningLine(msg string) string {
+	head, rest, more := strings.Cut(msg, "\n")
+	out := paint(ansiYellow, "warning:") + paint(ansiBold, " "+head)
+	if more {
+		out += "\n" + rest
+	}
+	return out + "\n"
 }

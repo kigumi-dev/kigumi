@@ -1,1 +1,1 @@
-kigumi: target "bogus-x": unknown architecture bogus
+error: target "bogus-x": unknown architecture bogus

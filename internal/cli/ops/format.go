@@ -50,8 +50,8 @@ func RunFormat(io session.IO, opts FormatOptions) error {
 		if err := formatOne(io, path, opts.Write, opts.Check, len(paths) > 1); err != nil {
 			failed = true
 			// fmt reports one line per file instead of returning the first
-			// error to exit.Execute, so it prefixes errors the same way.
-			stdfmt.Fprintln(io.Err, "kigumi: "+strings.TrimRight(err.Error(), "\n"))
+			// error to exit.Execute, so it uses the shared error renderer.
+			exit.PrintError(io.Err, err, false)
 		}
 	}
 	if failed {
