@@ -27,13 +27,13 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1423,
-	"rt_retain":        49285,
-	"rt_release":       162422,
-	"rt_release_outer": 131233,
-	"rt_drop":          125666,
-	"rt_cell_init":     15891,
-	"rt_cell_take":     5859,
+	"fixtures":         1430,
+	"rt_retain":        49414,
+	"rt_release":       163844,
+	"rt_release_outer": 132583,
+	"rt_drop":          126618,
+	"rt_cell_init":     15785,
+	"rt_cell_take":     5889,
 	"rt_setfield_swap": 1920,
 	"rt_setindex_swap": 2159,
 }
@@ -46,9 +46,9 @@ var baselineRCCalls = map[string]int{
 	"rt_release":       51119,
 	"rt_release_outer": 12954,
 	"rt_drop":          26655,
-	"rt_cell_init":     3220,
+	"rt_cell_init":     3411,
 	"rt_cell_take":     2503,
-	"rt_setfield_swap": 203,
+	"rt_setfield_swap": 224,
 	"rt_setindex_swap": 127,
 }
 
@@ -952,6 +952,12 @@ var addedAfterBaseline = map[string]bool{
 	"json_map_encode_collision.txtar":               true,
 	"map_values_move_key.txtar":                     true,
 	"shell_filter_bytes.txtar":                      true,
+	"blocking_pool_payload_consume.txtar":           true,
+	"consume_match_payload.txtar":                   true,
+	"eval_callee_snapshot.txtar":                    true,
+	"integer_local_inference.txtar":                 true,
+	"match_guard_subject_snapshot.txtar":            true,
+	"temp_drop_full_expr_branch.txtar":              true,
 	"tui_dispatch_borrow_union.txtar":               true,
 }
 
