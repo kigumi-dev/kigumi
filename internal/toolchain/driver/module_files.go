@@ -189,7 +189,8 @@ func (m *Module) parsePackage(ip *indexedPackage) error {
 	if ip.parsed {
 		return nil
 	}
-	var trees []*syntax.Tree
+	trees := make([]*syntax.Tree, 0, len(ip.files))
+	testFiles := map[*syntax.Tree]bool{}
 	for _, f := range ip.files {
 		src, err := m.source(f)
 		if err != nil {
@@ -200,12 +201,16 @@ func (m *Module) parsePackage(ip *indexedPackage) error {
 			file.DisplayName = displayFileName(f.diagPrefix, f.display)
 		}
 		m.fileStore().Add(file)
-		trees = append(trees, syntax.Parse(file))
+		tree := syntax.Parse(file)
+		trees = append(trees, tree)
+		if strings.HasSuffix(f.name, "_test.kg") {
+			testFiles[tree] = true
+		}
 	}
 	ip.parsed = true
 	m.idxStats.PackagesParsed++
 	m.idxStats.FilesParsed += len(trees)
-	m.Packages[ip.path] = &Package{Path: ip.path, Dir: ip.dir, Files: trees, Std: ip.std, Module: ip.module, ImportPrefixes: ip.importPrefixes, Unavailable: m.offTarget(ip.path, ip.skipped)}
+	m.Packages[ip.path] = &Package{Path: ip.path, Dir: ip.dir, Files: trees, TestFiles: testFiles, Std: ip.std, Module: ip.module, ImportPrefixes: ip.importPrefixes, Unavailable: m.offTarget(ip.path, ip.skipped)}
 	return nil
 }
 

@@ -10,6 +10,8 @@ const (
 	ScopePackage
 	ScopeFile
 	ScopeEntry
+	ScopeTest
+	ScopeBuild
 	ScopeScript
 	ScopeFn
 	ScopeLambda

@@ -118,6 +118,7 @@ func newResult(mod *Module) *Result {
 		arch:            cmp.Or(mod.Arch, "amd64"),
 		pathIndex:       map[string]PackageID{},
 		fileIndex:       map[*syntax.Tree]FileID{},
+		testFiles:       mod.TestFiles,
 		placeIndex:      map[string]PlaceID{},
 		seen:            map[diagKey]struct{}{},
 		langItems:       map[string]EntityID{},

@@ -67,6 +67,33 @@ func TestCheckBuildFileDiagnostics(t *testing.T) {
 	}
 }
 
+func TestCheckBuildFileInNeverRunsConfigure(t *testing.T) {
+	t.Parallel()
+	std, _ := filepath.Abs("../../../std")
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"bfin\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte("print(\"hi\")\n"), 0o644)
+	os.WriteFile(filepath.Join(root, driver.BuildFileName), []byte(`import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    print("should-not-run")
+    let o: Option[Int] = None
+    let n = o.unwrap()
+}
+`), 0o644)
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, AllPackages: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	bf, ok, err := driver.CheckBuildFileIn(m, nil)
+	if err != nil || !ok {
+		t.Fatalf("CheckBuildFileIn: ok=%v err=%v", ok, err)
+	}
+	if bf.HasErrors() {
+		t.Fatalf("checking must not evaluate configure:\n%s", bf.Render())
+	}
+}
+
 // A module without build.kg reports ok=false and no diagnostics.
 func TestCheckBuildFileAbsent(t *testing.T) {
 	t.Parallel()

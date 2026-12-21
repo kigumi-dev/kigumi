@@ -67,6 +67,61 @@ func TestTestNativeMatchesTheVM(t *testing.T) {
 	}
 }
 
+func TestTestPrintInBlocksAndTestFilesMatchesVMAndNative(t *testing.T) {
+	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+		t.Skip("no C toolchain (zig or clang) on PATH")
+	}
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "mod.kg"), clitest.Manifest("tests", ""), 0o644)
+	os.WriteFile(filepath.Join(dir, "main.kg"), []byte(`import test from std/test
+
+pub fn helper() -> Int {
+    7
+}
+
+test "body prints" {
+    print("body line 1")
+    eprint("body err")
+    print("body line 2")
+    if helper() != 7 {
+        fail test.failure("bad helper")
+    }
+}
+`), 0o644)
+	os.WriteFile(filepath.Join(dir, "main_test.kg"), []byte(`fn testHelper(s: String) {
+    print("helper ${s}")
+}
+
+test "helper prints" {
+    testHelper("one")
+    testHelper("two")
+}
+`), 0o644)
+	target := filepath.Join(dir, "main.kg")
+
+	type runResult struct{ out, errOut string }
+	var runs [2]runResult
+	for i, args := range [][]string{{"--std", std, "test", target}, {"--std", std, "test", "--native", target}} {
+		code, out, errOut := clitest.Execute(t, args...)
+		if code != 0 {
+			t.Fatalf("%v: exit %d\nstdout %q\nstderr %q", args, code, out, errOut)
+		}
+		runs[i] = runResult{out, errOut}
+		for _, want := range []string{`ok   "body prints"`, `ok   "helper prints"`, "ok: 2 passed, 0 failed, 0 skipped", "body line 1\n", "body line 2\n", "helper one\n", "helper two\n"} {
+			if !strings.Contains(out, want) {
+				t.Errorf("%v: stdout lacks %q:\n%s", args, want, out)
+			}
+		}
+		if !strings.Contains(errOut, "body err\n") {
+			t.Errorf("%v: stderr lacks the eprint output:\n%s", args, errOut)
+		}
+	}
+	if runs[0] != runs[1] {
+		t.Errorf("native output differs from the VM:\nvm: %+v\nnative: %+v", runs[0], runs[1])
+	}
+}
+
 func TestTestNativeRejectsAForeignTarget(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	dir := t.TempDir()

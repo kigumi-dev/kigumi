@@ -56,6 +56,11 @@ func (r *Result) publishReexport(id EntityID) {
 		e.Flags |= EfPoison
 		return
 	}
+	if r.streamScopeConflict(e.Pkg, e.Name) {
+		r.errAt(e.File, e.Node, cStreamNameRedeclared, e.Name)
+		e.Flags |= EfPoison
+		return
+	}
 	scope := r.Packages[e.Pkg].Scope
 	if _, dup := r.define(scope, e.Name, Binding{Ent: id}); dup {
 		r.errAt(e.File, e.Node, cReexportConflict, e.Name)

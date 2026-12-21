@@ -93,6 +93,8 @@ type Result struct {
 	pkgEntityIndex  [][]EntityID
 	pkgEntityCount  int
 	fileScopes      []ScopeID
+	// testFiles indexes the syntax trees of loaded `_test.kg` files.
+	testFiles       map[*syntax.Tree]bool
 	implicitMain    map[PackageID]EntityID
 	importEdges     [][]PackageID
 	stdImportGraph  map[PackageID][]PackageID

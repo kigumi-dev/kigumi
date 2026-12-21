@@ -159,7 +159,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	if m.loadErr != nil {
 		return nil, m.loadErr
 	}
-	mod := &sem.Module{Sources: m.fileStore(), Cancel: m.cancel, Name: m.Name}
+	mod := &sem.Module{Sources: m.fileStore(), Cancel: m.cancel, Name: m.Name, TestFiles: map[*syntax.Tree]bool{}}
 	mod.ParseFailed = m.HasParseErrors()
 	if m.target.Freestanding() {
 		mod.Target = sem.Freestanding
@@ -194,6 +194,9 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 			continue
 		}
 		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
+		for t := range p.TestFiles {
+			mod.TestFiles[t] = true
+		}
 		if p.Std {
 			sp.Module = "std"
 		}

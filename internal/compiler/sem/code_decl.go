@@ -30,6 +30,7 @@ var (
 	cVariantPayloadMixed     = defineCode("E225", "variant-payload-mixed", "variant `{name}` mixes named and positional payload")
 	cVariantPreludeCollision = defineCode("E255", "variant-prelude-collision", "variant `{name}` collides with the {what} {kind} `{name}`; rename it")
 	cEntryNameRedeclared     = defineCode("E256", "entry-name-redeclared", "`{name}` is an entry-only intrinsic and cannot be redeclared in the entry package")
+	cStreamNameRedeclared    = defineCode("E260", "stream-name-redeclared", "`{name}` is a built-in output intrinsic in a package that uses test or build scopes; rename the declaration, import, or variant")
 	cDropSignature           = defineCode("E226", "drop-signature", "`drop` must be `fn {type}.drop(move self)` and return Void")
 	cDropOnNonResource       = defineCode("E227", "drop-on-non-resource", "only `resource` types define `drop`")
 	cDropDuplicate           = defineCode("E228", "drop-duplicate", "`{type}` already defines `drop`")

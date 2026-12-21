@@ -101,6 +101,10 @@ func (r *Result) bindImport(f FileID, node syntax.NodeID, from, target PackageID
 		r.errAt(f, node, cEntryNameRedeclared, name)
 		return
 	}
+	if r.streamScopeConflict(from, name) {
+		r.errAt(f, node, cStreamNameRedeclared, name)
+		return
+	}
 	e := Entity{Kind: EntImport, Name: name, Pkg: from, File: f, Node: node, Tok: r.tree(f).View(node).Tok().Index(), Vis: vis}
 	if reexport {
 		e.Flags |= EfReexport

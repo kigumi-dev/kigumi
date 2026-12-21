@@ -56,16 +56,54 @@ func TestCheckReportsBuildFileParseError(t *testing.T) {
 	}
 }
 
-// A valid build.kg adds no output to a clean check.
+func TestCheckAcceptsPrintInTestBlock(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte(`fn ordinary() {
+    print("still rejected")
+}
+
+test "block output" {
+    print("ok")
+    eprint("ok err")
+}
+`), 0o644)
+	code, _, errOut := clitest.Execute(t, "--std", std, "check", root)
+	if code != 1 || !strings.Contains(errOut, "E100") || strings.Count(errOut, "error[") != 1 {
+		t.Fatalf("only the ordinary helper should fail: exit %d\n%s", code, errOut)
+	}
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte(`test "block output" {
+    print("ok")
+    eprint("ok err")
+}
+`), 0o644)
+	if code, _, errOut := clitest.Execute(t, "--std", std, "check", root); code != 0 || errOut != "" {
+		t.Fatalf("test block print should check clean: exit %d, stderr %q", code, errOut)
+	}
+}
+
+// A valid build.kg adds no output to a clean check and never runs configure.
 func TestCheckAcceptsValidBuildFile(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "main.kg"), []byte("let n = 1\nprint \"${n}\"\n"), 0o644)
-	os.WriteFile(filepath.Join(root, "build.kg"), []byte("import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    let app = b.executable(\"app\", \"\", b.request().target())?\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "build.kg"), []byte(`import build from std/build
 
-	code, _, errOut := clitest.Execute(t, "--std", std, "check", root)
-	if code != 0 || errOut != "" {
-		t.Fatalf("exit %d, stderr %q", code, errOut)
+fn note(s: String) {
+    print("should-not-run:${s}")
+    eprint("should-not-run-err:${s}")
+}
+
+fn configure(b: build.Builder) -> Void! {
+    note("configure")
+    let app = b.executable("app", "", b.request().target())?
+}
+`), 0o644)
+
+	code, out, errOut := clitest.Execute(t, "--std", std, "check", root)
+	if code != 0 || out != "" || errOut != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }

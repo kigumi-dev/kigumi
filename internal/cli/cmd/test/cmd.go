@@ -14,6 +14,8 @@ func New() *cobra.Command {
 		Long: "Run the test blocks of a module.\n\n" +
 			"A test's stable id is <package>::<name>, or <module>/<package>::<name> when the package path does not\n" +
 			"already name the module. Tests take no arguments: host.args() is empty.\n\n" +
+			"print and eprint are available in test block bodies and in helpers of loaded _test.kg files; ordinary\n" +
+			"library functions still have no ambient output.\n\n" +
 			"A test that reaches C code or another native-only construct cannot run on the VM: it is reported as SKIP\n" +
 			"(native-only; run with --native) and counted separately. A run whose only skips are native-only exits 0;\n" +
 			"`--native` runs those tests.",

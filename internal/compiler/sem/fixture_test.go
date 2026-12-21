@@ -131,6 +131,7 @@ func buildModule(t *testing.T, fx fixture) *sem.Module {
 			entries[e] = true
 		}
 	}
+	testFiles := map[*syntax.Tree]bool{}
 	inlineStd := map[string]bool{}
 	for _, s := range fx.sections {
 		if s.name == "module" {
@@ -166,11 +167,14 @@ func buildModule(t *testing.T, fx fixture) *sem.Module {
 			pkgs[dir] = p
 		}
 		p.Files = append(p.Files, tree)
+		if strings.HasSuffix(name, "_test.kg") {
+			testFiles[tree] = true
+		}
 		if entries[name] {
 			p.Entry = tree
 		}
 	}
-	mod := &sem.Module{BlockingProfile: fx.opt("blocking", ""), IsrContracts: opdef.IsrContracts}
+	mod := &sem.Module{BlockingProfile: fx.opt("blocking", ""), IsrContracts: opdef.IsrContracts, TestFiles: testFiles}
 	if fx.opt("target", "hosted") == "freestanding" {
 		mod.Target = sem.Freestanding
 	}

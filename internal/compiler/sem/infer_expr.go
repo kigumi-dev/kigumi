@@ -110,7 +110,11 @@ func (c *checker) unresolved(n syntax.NodeID, name string) TypeID {
 	case name == "host" && c.r.target == Freestanding:
 		d = d.WithNote(c.loc(n), "`host` is not available on a freestanding target")
 	case name == "host" || name == "print" || name == "eprint":
-		d = d.WithNote(c.loc(n), "`"+name+"` exists only in the entry file")
+		if name == "host" {
+			d = d.WithNote(c.loc(n), "`host` exists only in the entry file")
+		} else {
+			d = d.WithNote(c.loc(n), "`"+name+"` is available in the entry file, test blocks and `_test.kg` helpers, and build.kg")
+		}
 	case name == "null" || name == "NULL":
 		d = d.WithHelp("there is no null; the absent value is `None` of an `Option`, as in `let x: Int? = None`")
 	case name == legacyArrayName:

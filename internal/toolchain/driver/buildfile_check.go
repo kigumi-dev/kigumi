@@ -146,13 +146,16 @@ func checkBuildFileOn(m *Module, tree *syntax.Tree) *BuildFile {
 // analyzeBuildFileContext checks tree as the package named build over m's std
 // and dependency packages. It never includes the module build.kg configures.
 func analyzeBuildFileContext(m *Module, tree *syntax.Tree) (*Analysis, error) {
-	mod := &sem.Module{}
+	mod := &sem.Module{TestFiles: map[*syntax.Tree]bool{}}
 	for _, path := range m.Order {
 		p := m.Packages[path]
 		if !p.Std && p.Module == "" {
 			continue
 		}
 		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
+		for t := range p.TestFiles {
+			mod.TestFiles[t] = true
+		}
 		if p.Std {
 			sp.Module = "std"
 		}

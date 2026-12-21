@@ -48,6 +48,8 @@ type Module struct {
 	deriveGen DeriveGenerator
 	// BuildProgram is the path of the package whose `configure` the build VM enters with no provider bound.
 	BuildProgram string
+	// TestFiles marks the loaded test helper files (`_test.kg`); only their bodies and test blocks may use print/eprint.
+	TestFiles map[*syntax.Tree]bool
 	// NoDefaultAllocator is the `allocator = none` profile: code
 	// reachable from the entry may allocate only inside `allocator` blocks.
 	NoDefaultAllocator bool

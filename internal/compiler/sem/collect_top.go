@@ -53,6 +53,8 @@ func (r *Result) checkTopName(f FileID, d syntax.NodeID, name string) bool {
 		r.errAt(f, d, cPredeclaredRedeclared, name)
 	case r.Packages[pkg].Entry != 0 && slices.Contains(r.entryOnlyNames(), name):
 		r.errAt(f, d, cEntryNameRedeclared, name)
+	case r.streamScopeConflict(pkg, name):
+		r.errAt(f, d, cStreamNameRedeclared, name)
 	default:
 		return true
 	}

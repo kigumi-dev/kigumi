@@ -22,19 +22,19 @@ fn helper(x: Int) -> Int {
 pub fn run(n: Int) {}
 
 fn lib() {
-    print "x" //~ ERROR undefined name `print` //~ NOTE `print` exists only in the entry file
+    print "x" //~ ERROR undefined name `print` //~ NOTE `print` is available in the entry file, test blocks and `_test.kg` helpers, and build.kg
     let h = host //~ ERROR undefined name `host`
 }
 -- expect --
 error[E100]: undefined name `print`
  --> app/lib/l.kg:4:5
   |
-4 |     print "x" //~ ERROR undefined name `print` //~ NOTE `print` exists only in the entry file
+4 |     print "x" //~ ERROR undefined name `print` //~ NOTE `print` is available in the entry file, test blocks and `_test.kg` helpers, and build.kg
   |     ^^^^^
-note: `print` exists only in the entry file
+note: `print` is available in the entry file, test blocks and `_test.kg` helpers, and build.kg
  --> app/lib/l.kg:4:5
   |
-4 |     print "x" //~ ERROR undefined name `print` //~ NOTE `print` exists only in the entry file
+4 |     print "x" //~ ERROR undefined name `print` //~ NOTE `print` is available in the entry file, test blocks and `_test.kg` helpers, and build.kg
   |     ^^^^^
 
 error[E100]: undefined name `host`
