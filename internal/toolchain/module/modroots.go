@@ -5,28 +5,23 @@ import (
 	"path/filepath"
 )
 
-// IsModuleRoot reports whether dir is a module: it holds a mod.kg manifest
-// or a cmd/ directory. A module inside another one is loaded on its own.
+// IsModuleRoot reports whether dir is a module: it holds a mod.kg manifest.
+// A module inside another one is loaded on its own; a cmd/ child directory
+// never makes its parent a module.
 func IsModuleRoot(dir string) bool {
-	if _, err := os.Stat(filepath.Join(dir, ManifestName)); err == nil {
-		return true
-	}
-	st, err := os.Stat(filepath.Join(dir, "cmd"))
-	return err == nil && st.IsDir()
+	_, err := os.Stat(filepath.Join(dir, ManifestName))
+	return err == nil
 }
 
 // FindModuleRoot walks up from dir to the nearest module root; ok is false
 // when none is found before the file system root.
 func FindModuleRoot(dir string) (string, bool) {
-	return findRoot(dir, IsModuleRoot)
+	return FindManifestRoot(dir)
 }
 
 // FindManifestRoot walks up from dir to the nearest directory holding mod.kg.
 func FindManifestRoot(dir string) (string, bool) {
-	return findRoot(dir, func(d string) bool {
-		_, err := os.Stat(filepath.Join(d, ManifestName))
-		return err == nil
-	})
+	return findRoot(dir, IsModuleRoot)
 }
 
 func findRoot(dir string, match func(string) bool) (string, bool) {
