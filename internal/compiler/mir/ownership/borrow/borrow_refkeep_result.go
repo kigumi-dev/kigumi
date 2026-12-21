@@ -58,6 +58,30 @@ func (c *borrowCheck) valueTypeParams(t sem.TypeID) []sem.EntityID {
 	return out
 }
 
+// resultUsesOwnerParam reports whether t mentions a type parameter of the receiver's owner type.
+func (c *borrowCheck) resultUsesOwnerParam(ent sem.EntityID, t sem.TypeID) bool {
+	if c.p.R.Entities[ent].Kind != sem.EntFn {
+		return false
+	}
+	info := c.p.R.Fn(ent)
+	if info.Owner == 0 || info.RecvPattern != 0 {
+		return false
+	}
+	count := len(info.RecvParams)
+	if count == 0 {
+		decl := c.p.R.TypeDecl(info.Owner)
+		if decl == nil {
+			return false
+		}
+		count = len(decl.Params)
+	}
+	if count == 0 || len(info.TypeParams) < count {
+		return false
+	}
+	owner := info.TypeParams[:count]
+	return slices.ContainsFunc(c.valueTypeParams(t), func(p sem.EntityID) bool { return slices.Contains(owner, p) })
+}
+
 // resultKeepsOwn reports whether a value of ent's result type may carry the borrow parameter slot j is.
 // A named reference borrow may appear inside a type parameter's instantiation. An anonymous one leaves
 // only when the result is deferred or names a type parameter the parameter's own type lacks; a result
@@ -72,6 +96,9 @@ func (c *borrowCheck) resultKeepsOwn(ent sem.EntityID, j int) bool {
 		return true
 	}
 	if c.p.R.Local(q).Lifetime != 0 || c.holdsDeferred(ret) {
+		return true
+	}
+	if c.resultUsesOwnerParam(ent, ret) {
 		return true
 	}
 	return c.resultNamesNewParam(ret, c.p.R.Entity(q).Type)
@@ -103,6 +130,12 @@ func (c *borrowCheck) refResultKeepsAt(ent sem.EntityID, j int, kind refKind, ar
 	if c.p.R.Local(q).Lifetime != 0 || c.holdsDeferred(dst) {
 		return true
 	}
+	if c.resultUsesOwnerParam(ent, dst) {
+		return true
+	}
+	if c.p.R.Types.Kind(dst) == sem.KRef || c.p.R.Types.CarriesBorrow(dst) || c.facts().HoldsBorrow(dst) {
+		return true
+	}
 	return c.resultNamesNewParam(dst, arg)
 }
 
@@ -127,6 +160,9 @@ func (c *borrowCheck) maskKeptResult(ent sem.EntityID, res uint64) uint64 {
 	if !ok {
 		return res
 	}
+	if c.resultUsesOwnerParam(ent, ret) {
+		return res
+	}
 	for j, q := range params {
 		if j >= contentShift || q == 0 || !c.paramIsRef(ent, q) || c.p.R.Local(q).Lifetime != 0 {
 			continue
@@ -147,6 +183,9 @@ func (c *borrowCheck) maskRefResult(ent sem.EntityID, res uint64) uint64 {
 	}
 	if !c.resultMayHoldType(ret) {
 		return 0
+	}
+	if c.resultUsesOwnerParam(ent, ret) {
+		return res
 	}
 	for j, q := range params {
 		if j >= contentShift || q == 0 || !c.paramIsRef(ent, q) || c.p.R.Local(q).Lifetime != 0 {
