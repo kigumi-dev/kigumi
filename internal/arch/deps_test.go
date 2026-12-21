@@ -37,7 +37,7 @@ var allowed = map[string][]string{
 	"toolchain/sri":                 {},
 	"toolchain/manager":             {"toolchain/module", "toolchain/sri", "toolchain/version", "lang/diag"},
 	"toolchain/version":             {"toolchain/sri"},
-	"toolchain/artifact":            {"base/fsx", "toolchain/contract/schema"},
+	"toolchain/artifact":            {"base/fsx", "toolchain/contract/schema", "toolchain/buildgraph"},
 	"toolchain/policy":              {},
 	"toolchain/catalog":             {"lang/token", "compiler/syntax", "compiler/sem", "toolchain/version", "base/errors"},
 	"base/platform":                 {"lang/target"},

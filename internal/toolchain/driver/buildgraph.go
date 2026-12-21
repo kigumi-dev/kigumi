@@ -35,6 +35,10 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		default:
 			return nil, fmt.Errorf("artifact %s: allocator %q: want \"\" or \"none\"", a.Name, a.Target.Allocator)
 		}
+		t.Profile = a.Target.Profile
+		t.BlockingExecutor = a.Target.BlockingExecutor
+		t.StrictStack = a.Target.StrictStack
+		t.StackBudgetKiB = a.Target.StackBudgetKiB
 		if a.Kind == "library" && !t.Bare() {
 			return nil, fmt.Errorf("artifact %s: host-target library archives need a freestanding target or --sys none", a.Name)
 		}

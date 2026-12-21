@@ -16,68 +16,84 @@ import (
 // artifactOut is where an artifact lands: `<out>/<name>` for an executable,
 // `<out>/<name>.a` for a library archive.
 func artifactOut(outDir string, a *buildgraph.Artifact) string {
-	if a.Kind == "library" {
-		return filepath.Join(outDir, a.Name+".a")
-	}
-	return filepath.Join(outDir, a.Name)
+	return filepath.Join(outDir, buildgraph.ArtifactOutputNames(a)[0])
 }
 
 // buildArtifact loads the module for the artifact's own target with the C sources and links of the artifact and of
 // everything it uses, so platform files and a second target's compile fall out of LoadModule, then links it with BuildWith.
-func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(int) string, outDir string, opts ExecOptions, stderr io.Writer) error {
-	g := rg.Graph
-	a, t := g.Artifacts[idx], rg.Targets[idx]
-	root, _ := p.Module.compiler.Abs(p.Module.Root)
-	var sources, linkFiles []string
-	var links []module.Link
+type artifactGraphInputs struct {
+	order     []int
+	sources   []string
+	linkFiles []string
+	links     []module.Link
+}
+
+func collectArtifactGraphInputs(g *buildgraph.Graph, idx int, root string, filePath func(int) string) artifactGraphInputs {
+	var in artifactGraphInputs
 	seen := map[int]bool{}
-	var order []int
-	var merge func(id int)
+	var merge func(int)
 	merge = func(id int) {
 		if seen[id] {
 			return
 		}
 		seen[id] = true
-		order = append(order, id)
+		in.order = append(in.order, id)
 		art := g.Artifacts[id]
 		for _, f := range art.ExtraSources {
-			sources = append(sources, filePath(f))
+			in.sources = append(in.sources, filePath(f))
 		}
 		for _, f := range art.LinkFiles {
-			linkFiles = append(linkFiles, filePath(f))
+			in.linkFiles = append(in.linkFiles, filePath(f))
 		}
 		for _, l := range art.ExtraLinks {
 			if l.Search != "" && !filepath.IsAbs(l.Search) {
 				l.Search = filepath.Join(root, filepath.FromSlash(l.Search))
 			}
-			links = append(links, module.Link{Library: l.Library, Search: l.Search})
+			in.links = append(in.links, module.Link{Library: l.Library, Search: l.Search})
 		}
 		for _, u := range art.Uses {
 			merge(u)
 		}
 	}
 	merge(idx)
+	return in
+}
+
+func loadArtifactFromGraph(p *BuildProgram, g *buildgraph.Graph, targets []buildconfig.Target, idx int, root string, filePath func(int) string) (*Module, artifactGraphInputs, error) {
+	a := g.Artifacts[idx]
+	inputs := collectArtifactGraphInputs(g, idx, root, filePath)
 	var usedModules []*Module
-	for _, id := range order {
+	for _, id := range inputs.order {
 		if id == idx {
 			continue
 		}
-		used, err := loadArtifactModule(p, g.Artifacts[id], rg.Targets[id], nativeExtras{})
+		used, err := loadArtifactModule(p, g.Artifacts[id], targets[id], nativeExtras{})
 		if err != nil {
-			return fmt.Errorf("artifact %s uses %s: %w", a.Name, g.Artifacts[id].Name, err)
+			return nil, inputs, fmt.Errorf("artifact %s uses %s: %w", a.Name, g.Artifacts[id].Name, err)
 		}
 		usedModules = append(usedModules, used)
 	}
-	m, err := loadArtifactModule(p, a, t, nativeExtras{sources, links, usedModules})
+	m, err := loadArtifactModule(p, a, targets[idx], nativeExtras{sources: inputs.sources, links: inputs.links, uses: usedModules})
 	if err != nil {
-		return fmt.Errorf("artifact %s: %w", a.Name, err)
+		return nil, inputs, fmt.Errorf("artifact %s: %w", a.Name, err)
+	}
+	return m, inputs, nil
+}
+
+func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(int) string, outDir string, opts ExecOptions, stderr io.Writer) error {
+	g := rg.Graph
+	a, t := g.Artifacts[idx], rg.Targets[idx]
+	root, _ := p.Module.compiler.Abs(p.Module.Root)
+	m, inputs, err := loadArtifactFromGraph(p, g, rg.Targets, idx, root, filePath)
+	if err != nil {
+		return err
 	}
 	link, err := artifactLink(rg, idx, opts.Link)
 	if err != nil {
 		return err
 	}
 	var built BuildReport
-	buildOpts := BuildOptions{Target: t, CFlags: append(append([]string{}, opts.CFlags...), a.CFlags...), LinkFlags: append(append([]string{}, a.LinkFlags...), linkFiles...), Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built}
+	buildOpts := BuildOptions{Target: t, CFlags: append(append([]string{}, opts.CFlags...), a.CFlags...), LinkFlags: append(append([]string{}, a.LinkFlags...), inputs.linkFiles...), Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built}
 	if a.LinkerScript != nil {
 		buildOpts.LinkerScript = filePath(*a.LinkerScript)
 	}
@@ -129,6 +145,20 @@ func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildcon
 	return m, nil
 }
 
+// graphFilePath resolves a graph file through the same roots at plan and execution time.
+func graphFilePath(root, outDir string, g *buildgraph.Graph) func(int) string {
+	return func(id int) string {
+		f := g.Files[id]
+		switch f.Kind {
+		case "literal":
+			return filepath.Join(root, filepath.FromSlash(f.Path))
+		case "artifactOutput":
+			return artifactOut(outDir, g.Artifacts[f.Artifact])
+		}
+		return filepath.Join(outDir, f.Path)
+	}
+}
+
 // cleanArtifactDir canonicalizes a root-relative artifact directory: "", "."
 // and "./" all name the module root, and repeated or leading separators collapse.
 func cleanArtifactDir(dir string) string {
@@ -156,10 +186,28 @@ func scriptUnder(m *Module, dir string) (string, error) {
 			}
 		}
 	}
+	var rootMain string
+	for _, name := range scripts {
+		if filepath.ToSlash(name) == path.Join(dir, "main.kg") {
+			rootMain = name
+			break
+		}
+	}
+	if rootMain != "" {
+		return rootMain, nil
+	}
+	var mains []string
 	for _, name := range scripts {
 		if filepath.Base(name) == "main.kg" {
-			return name, nil
+			mains = append(mains, name)
 		}
+	}
+	switch len(mains) {
+	case 1:
+		return mains[0], nil
+	case 0:
+	default:
+		return "", fmt.Errorf("several entry files under %q: %s", dir, strings.Join(scripts, ", "))
 	}
 	switch len(scripts) {
 	case 1:

@@ -78,10 +78,11 @@ func (c *planCache) provision(t buildconfig.Target) []artifact.CapabilityVerdict
 }
 
 // artifactFacts scopes to a's own entry set so a sibling artifact's usage never leaks in.
-func (c *planCache) artifactFacts(p *BuildProgram, a *buildgraph.Artifact, t buildconfig.Target) *planFacts {
-	m, err := loadArtifactModule(p, a, t, nativeExtras{})
+func (c *planCache) artifactFacts(p *BuildProgram, g *buildgraph.Graph, targets []buildconfig.Target, idx int, root string, filePath func(int) string) *planFacts {
+	a := g.Artifacts[idx]
+	m, _, err := loadArtifactFromGraph(p, g, targets, idx, root, filePath)
 	if err != nil {
-		c.stats.EntryErrors = append(c.stats.EntryErrors, fmt.Sprintf("artifact %s: %s", a.Name, err))
+		c.stats.EntryErrors = append(c.stats.EntryErrors, err.Error())
 		return nil
 	}
 	mod, err := m.semModule()

@@ -36,6 +36,10 @@ func LoadBuildProgram(root string, opts LoadOptions) (*BuildProgram, bool, error
 	if err != nil || !ok {
 		return nil, ok, err
 	}
+	return loadBuildProgramTree(root, tree, opts)
+}
+
+func loadBuildProgramTree(root string, tree *syntax.Tree, opts LoadOptions) (*BuildProgram, bool, error) {
 	// The build program sees dependencies and std only, so the module's own packages are never roots; what build.kg imports is.
 	opts.RootDirs, opts.RootImports = []string{}, importPaths(tree)
 	m, err := LoadModule(root, opts)
@@ -93,12 +97,12 @@ func (p *BuildProgram) Run(target buildconfig.Target, flags []string, outDir str
 	if err != nil {
 		return nil, err
 	}
-	req := buildgraph.Request{Target: buildgraph.Target{Triple: target.Triple, Sys: target.Sys, Allocator: target.Allocator}, Flags: []string{}}
+	req := buildgraph.Request{Target: buildgraph.Target{Triple: target.Triple, Sys: target.Sys, Allocator: target.Allocator, Profile: target.Profile, BlockingExecutor: target.BlockingExecutor, StrictStack: target.StrictStack, StackBudgetKiB: target.StackBudgetKiB}, Flags: []string{}}
 	for _, f := range flags {
 		req.Flags = append(req.Flags, strings.TrimLeft(f, "-"))
 	}
 	host := p.Module.compiler.HostOrAmbient()
-	return vm.EvalBuild(p.prog, p.Configure, req, buildgraph.Roots{Roots: roots, Host: buildgraph.Target{Sys: host.Sys, Allocator: target.Allocator}})
+	return vm.EvalBuild(p.prog, p.Configure, req, buildgraph.Roots{Roots: roots, Host: buildgraph.Target{Sys: host.Sys, Allocator: target.Allocator, Profile: target.Profile, BlockingExecutor: target.BlockingExecutor, StrictStack: target.StrictStack, StackBudgetKiB: target.StackBudgetKiB}})
 }
 
 // DescriptorRoots lists where a Framework descriptor may come from, never the

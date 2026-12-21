@@ -228,7 +228,8 @@ func TestPlanRecordsLoadErrors(t *testing.T) {
 		compiler: buildconfig.CompilerOptions{Host: host, Cwd: t.TempDir()},
 	}
 	c := newPlanCache(m.compiler)
-	facts := c.artifactFacts(&BuildProgram{Module: m}, &buildgraph.Artifact{Name: "app"}, host)
+	g := &buildgraph.Graph{Artifacts: []*buildgraph.Artifact{{ID: 0, Name: "app"}}}
+	facts := c.artifactFacts(&BuildProgram{Module: m}, g, []buildconfig.Target{host}, 0, "", func(int) string { return "" })
 	if facts != nil {
 		t.Fatalf("facts = %+v, want nil", facts)
 	}

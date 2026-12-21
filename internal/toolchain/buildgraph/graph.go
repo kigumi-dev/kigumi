@@ -2,12 +2,29 @@
 // execution. Slices keep declaration order so --plan and link order are stable.
 package buildgraph
 
-// Target is Triple/Sys (config.ParseTarget's facts) plus Allocator, the
-// root's allocation policy, which a build program cannot set itself.
+// Target is Triple/Sys (config.ParseTarget's facts) plus the root build's
+// policy fields, which a build program cannot set itself.
 type Target struct {
-	Triple    string `json:"triple,omitempty"`
-	Sys       string `json:"sys,omitempty"`
-	Allocator string `json:"allocator,omitempty"`
+	Triple           string `json:"triple,omitempty"`
+	Sys              string `json:"sys,omitempty"`
+	Allocator        string `json:"allocator,omitempty"`
+	Profile          string `json:"profile,omitempty"`
+	BlockingExecutor string `json:"blockingExecutor,omitempty"`
+	StrictStack      bool   `json:"strictStack,omitempty"`
+	StackBudgetKiB   int    `json:"stackBudgetKiB,omitempty"`
+}
+
+// FingerprintSidecarSuffix is the suffix of the fingerprint sidecar written beside an artifact.
+const FingerprintSidecarSuffix = ".kgabi.json"
+
+// ArtifactOutputNames lists the physical names an artifact writes in the
+// output directory: its file and its fingerprint sidecar.
+func ArtifactOutputNames(a *Artifact) []string {
+	name := a.Name
+	if a.Kind == "library" {
+		name += ".a"
+	}
+	return []string{name, name + FingerprintSidecarSuffix}
 }
 
 // Provenance names the module and package whose code recorded a node.

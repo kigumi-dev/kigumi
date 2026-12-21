@@ -64,11 +64,21 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 		}
 		plan.Frameworks = append(plan.Frameworks, resolvedFramework{FrameworkRef: f, Provider: provider, Tools: tools})
 	}
+	var root string
+	var filePath func(int) string
+	if p != nil {
+		root, _ = p.Module.compiler.Abs(p.Module.Root)
+		outDir := ""
+		if n := len(rg.Graph.Roots); n > 0 {
+			outDir = rg.Graph.Roots[n-1]
+		}
+		filePath = graphFilePath(root, outDir, rg.Graph)
+	}
 	artifactFacts := make([]*planFacts, len(rg.Graph.Artifacts))
 	for i, a := range rg.Graph.Artifacts {
 		var facts *planFacts
 		if p != nil {
-			facts = cache.artifactFacts(p, a, rg.Targets[i])
+			facts = cache.artifactFacts(p, rg.Graph, rg.Targets, i, root, filePath)
 		}
 		artifactFacts[i] = facts
 		fp := CurrentFingerprint(rg.Targets[i], zigVersion)
@@ -81,28 +91,11 @@ func PlanJSONWithStats(rg *ResolvedGraph, p *BuildProgram) (string, PlanStats) {
 	}
 	if p != nil {
 		for i := range plan.Artifacts {
-			seen := map[int]bool{}
 			merged := &Module{compiler: p.Module.compiler, target: rg.Targets[i]}
-			var collect func(int) error
-			collect = func(id int) error {
-				if seen[id] {
-					return nil
-				}
-				seen[id] = true
-				a := rg.Graph.Artifacts[id]
-				if facts := artifactFacts[id]; facts != nil {
-					if err := merged.mergeNative(&Module{NativeInputs: facts.native}); err != nil {
-						return err
-					}
-				}
-				for _, used := range a.Uses {
-					if err := collect(used); err != nil {
-						return err
-					}
-				}
-				return nil
+			var err error
+			if facts := artifactFacts[i]; facts != nil {
+				err = merged.mergeNative(&Module{NativeInputs: facts.native})
 			}
-			err := collect(i)
 			if err == nil {
 				err = merged.finishNative()
 			}

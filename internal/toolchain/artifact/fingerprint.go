@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"kigumi/internal/base/fsx"
+	"kigumi/internal/toolchain/buildgraph"
 	"kigumi/internal/toolchain/contract/schema"
 )
 
@@ -73,7 +74,7 @@ func OrNone(v string) string {
 
 // FingerprintSidecarPath names the metadata file WriteFingerprintSidecar
 // and ReadFingerprintSidecar use alongside a build output such as a bare archive.
-func FingerprintSidecarPath(out string) string { return out + ".kgabi.json" }
+func FingerprintSidecarPath(out string) string { return out + buildgraph.FingerprintSidecarSuffix }
 
 // WriteFingerprintSidecar records fp next to a build output (an archive,
 // or any artifact a later build might consider reusing). It replaces the

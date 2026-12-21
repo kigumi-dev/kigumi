@@ -9,10 +9,10 @@ import (
 )
 
 // graphTarget is the projection the driver performs when it records a
-// resolved target: the graph keeps the triple, sys and allocator, and an
-// empty triple means the host whose OS/Arch the resolver supplies again.
+// resolved target: the graph keeps the triple, sys and root policy fields,
+// and an empty triple means the host whose OS/Arch the resolver supplies again.
 func graphTarget(t buildconfig.Target) buildgraph.Target {
-	return buildgraph.Target{Triple: t.Triple, Sys: t.Sys, Allocator: t.Allocator}
+	return buildgraph.Target{Triple: t.Triple, Sys: t.Sys, Allocator: t.Allocator, Profile: t.Profile, BlockingExecutor: t.BlockingExecutor, StrictStack: t.StrictStack, StackBudgetKiB: t.StackBudgetKiB}
 }
 
 // TestGraphTargetRoundTrip is the graph's half of the target quadruple: a graph
@@ -45,7 +45,8 @@ func TestGraphTargetRoundTrip(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%+v: resolving %+v: %v", target, gt, err)
 		}
-		back.Allocator = gt.Allocator
+		back.Allocator, back.Profile, back.BlockingExecutor = gt.Allocator, gt.Profile, gt.BlockingExecutor
+		back.StrictStack, back.StackBudgetKiB = gt.StrictStack, gt.StackBudgetKiB
 		if back != target {
 			t.Errorf("round trip drifted: target %+v -> %+v -> %+v", target, gt, back)
 		}
@@ -55,8 +56,13 @@ func TestGraphTargetRoundTrip(t *testing.T) {
 	}
 	policy := host
 	policy.Allocator = "none"
-	if got := graphTarget(policy); got.Allocator != "none" || got.Triple != "" || got.Sys != "posix" {
-		t.Errorf("the graph projection lost the allocator: %+v", got)
+	policy.Profile = "recoverable-only"
+	policy.BlockingExecutor = "isr"
+	policy.StrictStack = true
+	policy.StackBudgetKiB = 16
+	cases = append(cases, policy)
+	if got := graphTarget(policy); got.Allocator != "none" || got.Profile != "recoverable-only" || got.BlockingExecutor != "isr" || !got.StrictStack || got.StackBudgetKiB != 16 || got.Triple != "" || got.Sys != "posix" {
+		t.Errorf("the graph projection lost root policy: %+v", got)
 	}
 }
 
@@ -72,6 +78,7 @@ func TestTargetJSONShape(t *testing.T) {
 		{buildconfig.Target{}, `{}`},
 		{buildconfig.Target{Triple: "x86_64-linux", Sys: "posix"}, `{"triple":"x86_64-linux","sys":"posix"}`},
 		{buildconfig.Target{Triple: "x86_64-freestanding", Sys: "none", Allocator: "none"}, `{"triple":"x86_64-freestanding","sys":"none","allocator":"none"}`},
+		{buildconfig.Target{Triple: "x86_64-linux", Sys: "posix", Profile: "recoverable-only", BlockingExecutor: "isr", StrictStack: true, StackBudgetKiB: 16}, `{"triple":"x86_64-linux","sys":"posix","profile":"recoverable-only","blockingExecutor":"isr","strictStack":true,"stackBudgetKiB":16}`},
 	}
 	for _, c := range cases {
 		data, err := json.Marshal(graphTarget(c.target))

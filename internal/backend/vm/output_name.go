@@ -29,14 +29,6 @@ func bareOutputName(name string) bool {
 	return true
 }
 
-// outputArtifactName is the bare file name buildArtifact finally links, same as artifactOut computes once outDir is known.
-func outputArtifactName(a *buildgraph.Artifact) string {
-	if a.Kind == "library" {
-		return a.Name + ".a"
-	}
-	return a.Name
-}
-
 // claimOutputName case-folds name for case-insensitive filesystems; only a generated or tool-produced file owns a slot in the output directory, so a literal input and an artifactOutput (whose Path mirrors the Artifact) never collide.
 func claimOutputName(g *buildgraph.Graph, name string) (string, bool) {
 	key := strings.ToLower(name)
@@ -46,8 +38,10 @@ func claimOutputName(g *buildgraph.Graph, name string) (string, bool) {
 		}
 	}
 	for _, a := range g.Artifacts {
-		if strings.ToLower(outputArtifactName(a)) == key {
-			return "artifact " + a.Name, true
+		for _, output := range buildgraph.ArtifactOutputNames(a) {
+			if strings.ToLower(output) == key {
+				return "artifact " + a.Name, true
+			}
 		}
 	}
 	return "", false
