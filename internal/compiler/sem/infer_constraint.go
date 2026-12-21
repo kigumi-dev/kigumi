@@ -155,7 +155,15 @@ func (c *checker) markerSatisfied(arg TypeID, iface EntityID) (ok, marker bool) 
 }
 
 func (c *checker) paramHasIface(arg, iface TypeID) bool {
-	for _, con := range c.r.typeParam(c.r.Types.Node(arg).Ent).Constraints {
+	return c.r.paramHasIface(arg, iface)
+}
+
+func (r *Result) paramHasIface(arg, iface TypeID) bool {
+	n := r.Types.Node(arg)
+	if n.Kind != KParam {
+		return false
+	}
+	for _, con := range r.typeParam(n.Ent).Constraints {
 		if con.Kind == CIface && con.Type == iface {
 			return true
 		}

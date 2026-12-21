@@ -122,6 +122,9 @@ func (r *Result) satisfies(t TypeID, c Constraint, from PackageID) (bool, string
 		}
 		return false, "it is not `Sync`"
 	case CIface:
+		if r.Types.Kind(t) == KParam && r.paramHasIface(t, c.Type) {
+			return true, ""
+		}
 		ent := r.Types.Node(c.Type).Ent
 		switch r.Entities[ent].Name {
 		case "Eq":

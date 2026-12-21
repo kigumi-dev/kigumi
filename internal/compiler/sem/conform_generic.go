@@ -116,13 +116,32 @@ func (r *Result) genericMethodWhy(m, req EntityID, own, undetermined []EntityID)
 // legal there, e.g. an own parameter bare where the requirement takes
 // `&Self` (Eq/Ord's `other: &Self`) determines a reference, which an
 // ordinary interface constraint essentially never satisfies.
-func (r *Result) ownConstraintWhy(m, req EntityID, own []EntityID, candOwn map[EntityID]TypeID, from PackageID) string {
+func (r *Result) ownConstraintWhy(m, req EntityID, own []EntityID, candOwn map[EntityID]TypeID, t TypeID, from PackageID) string {
+	subst := map[EntityID]TypeID{}
+	if n := r.Types.Node(t); n.Kind == KNamed {
+		for i, p := range r.typeDecl(n.Ent).Params {
+			if i < len(n.Args) {
+				subst[p] = n.Args[i]
+			}
+		}
+		for i, p := range r.Fn(m).RecvParams {
+			if i < len(n.Args) {
+				subst[p] = n.Args[i]
+			}
+		}
+	}
+	for p, a := range candOwn {
+		subst[p] = a
+	}
 	for _, p := range own {
-		t := candOwn[p]
+		val := candOwn[p]
 		for _, con := range r.typeParam(p).Constraints {
-			if ok, why := r.satisfies(t, con, from); !ok {
+			if con.Type != 0 {
+				con.Type = r.Types.Subst(con.Type, subst)
+			}
+			if ok, why := r.satisfies(val, con, from); !ok {
 				return r.genericMethodPrefix(m, req, own) + "`" + r.Entities[p].Name + "` is determined as `" +
-					r.TypeString(t) + "`, which does not satisfy its own constraint: " + why
+					r.TypeString(val) + "`, which does not satisfy its own constraint: " + why
 			}
 		}
 	}

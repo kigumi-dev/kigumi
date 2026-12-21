@@ -148,7 +148,7 @@ func (r *Result) findWitness(t TypeID, req EntityID, subst map[EntityID]TypeID, 
 				why, generic = r.genericMethodWhy(cand, req, own, undetermined), true
 				continue
 			}
-			if bad := r.ownConstraintWhy(cand, req, own, candOwn, from); bad != "" {
+			if bad := r.ownConstraintWhy(cand, req, own, candOwn, t, from); bad != "" {
 				why, generic = bad, true
 				continue
 			}
