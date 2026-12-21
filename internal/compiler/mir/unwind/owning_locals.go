@@ -56,8 +56,8 @@ func OwningLocals(f *midir.Func, r *sem.Result) map[midir.LocalID]bool {
 			default:
 				continue
 			}
-			if owned[in.Dst] != v {
-				owned[in.Dst] = v
+			if v && !owned[in.Dst] {
+				owned[in.Dst] = true
 				changed = true
 			}
 		}
