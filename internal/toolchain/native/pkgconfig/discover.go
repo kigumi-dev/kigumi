@@ -38,7 +38,7 @@ func Discover(ctx context.Context, program string, names []string, static bool) 
 		return r, err
 	}
 	r.Tool = Input{Path: resolved, Digest: digest}
-	d := discovery{ctx: ctx, program: resolved, env: []string{"LANG=C", "LC_ALL=C", "PKG_CONFIG_DISABLE_UNINSTALLED=1"}}
+	d := discovery{ctx: ctx, program: resolved, env: []string{"LANG=C", "LC_ALL=C", "PKG_CONFIG_DISABLE_UNINSTALLED=1", "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1", "PKG_CONFIG_ALLOW_SYSTEM_LIBS=1"}}
 	if value, ok := os.LookupEnv("PATH"); ok {
 		d.env = append(d.env, "PATH="+value)
 	}
@@ -102,7 +102,7 @@ func Discover(ctx context.Context, program string, names []string, static bool) 
 		option string
 		output *[]string
 	}{{"--cflags", &r.CFlags}, {"--libs", &r.LDFlags}} {
-		args := []string{"--keep-system-cflags", "--keep-system-libs", query.option}
+		args := []string{query.option}
 		if static {
 			args = append(args, "--static")
 		}
