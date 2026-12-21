@@ -6,9 +6,6 @@ func (c *checker) bindCallableConstraints() {
 	tt := c.r.Types
 	for _, cc := range c.constraints {
 		arg := c.vars.resolve(cc.arg)
-		if tt.ContainsVar(arg) && !c.vars.containsOpenKeep(arg) {
-			continue
-		}
 		sig := arg
 		switch tt.Kind(arg) {
 		case KClosure:
