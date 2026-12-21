@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"kigumi/internal/toolchain/buildgraph"
@@ -37,6 +38,59 @@ func TestRunToolStepKeepsStaleOutputOnNoOpSuccess(t *testing.T) {
 	got, readErr := os.ReadFile(stale)
 	if readErr != nil || string(got) != "STALE" {
 		t.Fatalf("the stale output must survive the refused run untouched, got %q, %v", got, readErr)
+	}
+}
+
+// TestRunToolStepRestoresGoodOutputOverDirectory checks the previous good output survives a directory placed at its slot.
+func TestRunToolStepRestoresGoodOutputOverDirectory(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name   string
+		script string
+	}{
+		{"failed-exit", `mkdir -p "$1" && echo part > "$1/part" && exit 1`},
+		{"rejected-directory", `mkdir -p "$1" && echo part > "$1/part"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			outDir := t.TempDir()
+			stale := filepath.Join(outDir, "result.txt")
+			if err := os.WriteFile(stale, []byte("GOOD"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			g := &buildgraph.Graph{
+				Roots: []string{outDir},
+				Files: []buildgraph.FileRef{{ID: 0, Kind: "toolOutput", Path: "result.txt", ProducedBy: 0}},
+				ToolSteps: []buildgraph.ToolStep{
+					{ID: 0, Framework: 0, Tool: "writer", Outputs: []int{0}, Args: []string{"$out:0"}},
+				},
+			}
+			rg := &ResolvedGraph{
+				Graph:      g,
+				Frameworks: []FrameworkDescriptor{{Name: "fw", Tools: map[string]ToolProgram{"writer": {Path: "/bin/sh", Args: []string{"-c", tc.script, "sh"}}}}},
+			}
+			filePath := func(id int) string { return filepath.Join(outDir, g.Files[id].Path) }
+			var stderr bytes.Buffer
+			if err := runToolStep(rg, 0, filePath, ExecOptions{}, outDir, nil, &stderr); err == nil {
+				t.Fatal("a tool leaving a directory at its output must fail")
+			}
+			got, err := os.ReadFile(stale)
+			if err != nil || string(got) != "GOOD" {
+				t.Fatalf("previous good output was not restored: %q, %v", got, err)
+			}
+			fi, err := os.Lstat(stale)
+			if err != nil || !fi.Mode().IsRegular() {
+				t.Fatalf("restored output is not a regular file: %v, %v", fi, err)
+			}
+			entries, err := os.ReadDir(outDir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, e := range entries {
+				if strings.Contains(e.Name(), ".stale-") {
+					t.Fatalf("quarantined copy was left behind: %s", e.Name())
+				}
+			}
+		})
 	}
 }
 

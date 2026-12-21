@@ -99,6 +99,34 @@ func actionRuns(t *testing.T, out string) int {
 	return strings.Count(string(b), "run\n")
 }
 
+// TestBuildActionSplitsWhenOutDirMoves checks that cached output naming the old output path is not reused after a move.
+func TestBuildActionSplitsWhenOutDirMoves(t *testing.T) {
+	t.Parallel()
+	root, out := actionRoot(t), t.TempDir()
+	moved := out + "-moved"
+	t.Cleanup(func() { os.RemoveAll(moved) })
+	script := "#!/bin/sh\nprintf 'run\\n' >> runs.log\nprintf '%s' \"$2\" > \"$2\"\n"
+	actionBuild(t, root, out, "1", script)
+	first, err := os.ReadFile(filepath.Join(out, "copy.txt"))
+	if err != nil || string(first) != filepath.Join(out, "copy.txt") {
+		t.Fatalf("first output = %q, %v", first, err)
+	}
+	if err := os.Rename(out, moved); err != nil {
+		t.Fatal(err)
+	}
+	log := actionBuild(t, root, moved, "1", script)
+	if strings.Contains(log, "reuses cached outputs") {
+		t.Fatalf("a moved output directory reused a cached action naming the old path:\n%s", log)
+	}
+	second, err := os.ReadFile(filepath.Join(moved, "copy.txt"))
+	if err != nil || string(second) != filepath.Join(moved, "copy.txt") {
+		t.Fatalf("moved output = %q %v, want %q", second, err, filepath.Join(moved, "copy.txt"))
+	}
+	if actionRuns(t, moved) != 2 {
+		t.Fatalf("moved output ran the tool %d times, want 2", actionRuns(t, moved))
+	}
+}
+
 // TestBuildActionSplitsWhenRootMoves covers two modules with identical input
 // bytes building into the same output directory: the cached output of the
 // first root must not be reused for the second.

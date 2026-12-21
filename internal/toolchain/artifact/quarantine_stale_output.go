@@ -1,6 +1,8 @@
 package artifact
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"strconv"
 )
@@ -31,13 +33,29 @@ func restoreAside(aside map[string]string) {
 }
 
 // RestoreQuarantined undoes a failed tool run: a quarantined path gets its last good file back, and a path with none has the tool's partial write removed.
-func RestoreQuarantined(paths []string, aside map[string]string) {
-	restoreAside(aside)
+func RestoreQuarantined(paths []string, aside map[string]string) error {
+	var errs []error
 	for _, p := range paths {
-		if _, ok := aside[p]; !ok {
-			os.Remove(p)
+		if _, err := os.Lstat(p); err == nil {
+			if err := os.RemoveAll(p); err != nil {
+				errs = append(errs, fmt.Errorf("remove partial output %s: %w", p, err))
+				continue
+			}
+		} else if !os.IsNotExist(err) {
+			errs = append(errs, fmt.Errorf("inspect output %s: %w", p, err))
+			continue
 		}
+		dst, ok := aside[p]
+		if !ok {
+			continue
+		}
+		if err := os.Rename(dst, p); err != nil {
+			errs = append(errs, fmt.Errorf("restore %s: %w", p, err))
+			continue
+		}
+		delete(aside, p)
 	}
+	return errors.Join(errs...)
 }
 
 // DropQuarantined discards the quarantined copies once the tool

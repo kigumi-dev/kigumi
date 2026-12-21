@@ -12,7 +12,7 @@ import (
 
 // ActionKeyVersion moves when the key's shape or the invocation fields it
 // covers change, so an entry recorded by another layout never matches.
-const ActionKeyVersion = 1
+const ActionKeyVersion = 2
 
 // Action is the identity of one external tool invocation: everything a
 // cached result may depend on. A differing component must split the key, so
@@ -29,8 +29,7 @@ type Action struct {
 	// Digest is the sha256 of the executable file the action runs.
 	Digest string
 	// Args are the fixed prefix arguments and the step's own arguments in
-	// order, with $in/$out/$secret placeholders kept symbolic so the key
-	// does not move with the output directory.
+	// order, with placeholders expanded to the paths the process observes.
 	Args []string
 	// Env is every variable the child process sees.
 	Env []string

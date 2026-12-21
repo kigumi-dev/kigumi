@@ -171,7 +171,7 @@ func (c *actionCache) digestFile(path string) (digest string, ok bool) {
 }
 
 // toolAction is the cache identity of one tool step: the tool (with its
-// declared version and executable digest), the symbolic argv, the child
+// declared version and executable digest), the concrete argv, the child
 // environment and the declared input content hashes. ok is false when any of
 // them is unavailable, so the step always runs rather than risk reuse.
 func toolAction(cache *actionCache, rg *ResolvedGraph, s buildgraph.ToolStep, program string, argv, env []string, filePath func(int) string, outNames []string) (action artifact.Action, ok bool) {
@@ -206,8 +206,7 @@ func toolAction(cache *actionCache, rg *ResolvedGraph, s buildgraph.ToolStep, pr
 
 // inputPathIdentity names a declared input by the path the tool can observe:
 // a literal keeps its full path (different module roots split), while an
-// output of this build is named logically so moving the output directory does
-// not move the action key.
+// output of this build is named logically in the input manifest.
 func inputPathIdentity(rg *ResolvedGraph, id int, filePath func(int) string) string {
 	f := rg.Graph.Files[id]
 	switch f.Kind {

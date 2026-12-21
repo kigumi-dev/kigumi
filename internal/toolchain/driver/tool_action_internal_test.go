@@ -135,8 +135,27 @@ func (r *toolRun) action(t *testing.T) artifact.Action {
 	t.Helper()
 	s := r.rg.Graph.ToolSteps[0]
 	tp, _ := r.rg.Frameworks[0].program(s.Tool)
+	argv := make([]string, 0, len(s.Args))
+	for _, a := range s.Args {
+		switch {
+		case strings.HasPrefix(a, "$in:"):
+			i, err := placeholderIndex(a, len(s.Inputs))
+			if err != nil {
+				t.Fatal(err)
+			}
+			argv = append(argv, r.filePath(s.Inputs[i]))
+		case strings.HasPrefix(a, "$out:"):
+			i, err := placeholderIndex(a, len(s.Outputs))
+			if err != nil {
+				t.Fatal(err)
+			}
+			argv = append(argv, r.filePath(s.Outputs[i]))
+		default:
+			argv = append(argv, a)
+		}
+	}
 	env := artifact.CanonicalEnv(toolEnv(r.opts.ToolEnv, r.rg.Graph.Request.Target))
-	a, ok := toolAction(r.cache, r.rg, s, tp.Path, s.Args, env, r.filePath, []string{r.rg.Graph.Files[1].Path})
+	a, ok := toolAction(r.cache, r.rg, s, tp.Path, argv, env, r.filePath, []string{r.rg.Graph.Files[1].Path})
 	if !ok {
 		t.Fatal("the fixture action must have a complete identity")
 	}
@@ -369,9 +388,10 @@ func TestToolActionSplitsOnInputPath(t *testing.T) {
 	}
 }
 
-// TestToolActionIgnoresOutDirMovement keeps the output-directory invariant:
-// the same inputs and symbolic outputs key the same when only outDir moves.
-func TestToolActionIgnoresOutDirMovement(t *testing.T) {
+// TestToolActionSplitsOnOutDirMovement keeps the output path concrete: a
+// moved output directory changes the path argument the tool observes, so the
+// action must split instead of restoring bytes naming the old location.
+func TestToolActionSplitsOnOutDirMovement(t *testing.T) {
 	t.Parallel()
 	r := newToolRun(t, "1")
 	before := r.action(t)
@@ -380,8 +400,8 @@ func TestToolActionIgnoresOutDirMovement(t *testing.T) {
 	other.paths[1] = filepath.Join(t.TempDir(), "copy.txt")
 	other.rg.Graph.ToolSteps[0].Args[1] = r.counter
 	after := other.action(t)
-	if before.Key() != after.Key() {
-		t.Fatal("moving the output directory moved the action key")
+	if before.Key() == after.Key() {
+		t.Fatal("moving the output directory kept the action key")
 	}
 }
 

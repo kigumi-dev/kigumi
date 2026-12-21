@@ -66,16 +66,7 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 	foldCase := pathCaseInsensitive(root) || pathCaseInsensitive(outDir)
 	keyPath := func(path string) string { return buildPathKey(path, foldCase) }
 	protected := buildProtectedPaths(root, g, keyPath)
-	filePath := func(id int) string {
-		f := g.Files[id]
-		switch f.Kind {
-		case "literal":
-			return filepath.Join(root, filepath.FromSlash(f.Path))
-		case "artifactOutput":
-			return artifactOut(outDir, g.Artifacts[f.Artifact])
-		}
-		return filepath.Join(outDir, f.Path)
-	}
+	filePath := graphFilePath(root, outDir, g)
 	canonicalOutDir := keyPath(outDir)
 	checkOutput := func(what, path string) error {
 		if fi, err := os.Lstat(path); err == nil && fi.Mode()&os.ModeSymlink != 0 {
@@ -105,8 +96,10 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 		}
 	}
 	for _, a := range g.Artifacts {
-		if err := checkOutput("artifact "+a.Name, artifactOut(outDir, a)); err != nil {
-			return err
+		for _, name := range buildgraph.ArtifactOutputNames(a) {
+			if err := checkOutput("artifact "+a.Name, filepath.Join(outDir, name)); err != nil {
+				return err
+			}
 		}
 	}
 	for _, f := range g.Files {
@@ -234,12 +227,10 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	}()
 	args := make([]string, 0, len(s.Args))
 	display := make([]string, 0, len(s.Args))
-	keyStep := make([]string, 0, len(s.Args))
 	for _, a := range s.Args {
 		if a != "" && (strings.Contains(a[1:], "$in:") || strings.Contains(a[1:], "$out:") || strings.Contains(a[1:], "$secret:")) {
 			return fmt.Errorf("tool %s: a placeholder must be a whole argument, not part of %q", name, a)
 		}
-		key := a
 		d := a
 		switch {
 		case strings.HasPrefix(a, "$in:"):
@@ -249,7 +240,6 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 			}
 			a = filePath(s.Inputs[i])
 			d = a
-			key = inputPathIdentity(rg, s.Inputs[i], filePath)
 		case strings.HasPrefix(a, "$out:"):
 			i, err := placeholderIndex(a, len(s.Outputs))
 			if err != nil {
@@ -257,8 +247,6 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 			}
 			a = filePath(s.Outputs[i])
 			d = a
-			// Keep outputs symbolic in the action key so moving the output
-			// directory does not move the key; the output names are keyed.
 		case strings.HasPrefix(a, "$secret:"):
 			i, err := placeholderIndex(a, len(s.Secrets))
 			if err != nil {
@@ -295,7 +283,6 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 		}
 		args = append(args, a)
 		display = append(display, d)
-		keyStep = append(keyStep, key)
 	}
 	outPaths := make([]string, len(s.Outputs))
 	outNames := make([]string, len(s.Outputs))
@@ -316,9 +303,7 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	env := artifact.CanonicalEnv(append(toolEnv(opts.ToolEnv, rg.Graph.Request.Target), extraEnv...))
 	fullArgs := append(append([]string{}, prefix...), args...)
 	fullDisplay := append(append([]string{}, prefix...), display...)
-	// The key expands input placeholders to path identity and leaves output placeholders symbolic,
-	// so identical bytes at different paths split the key while moving outDir does not.
-	keyArgs := append(append([]string{}, prefix...), keyStep...)
+	keyArgs := append(append([]string{}, prefix...), args...)
 	// A step that takes a secret is never cached: the secret's bytes are not
 	// part of the key, and hashing them would record a fingerprint of it.
 	cacheable := cache != nil && resolvable && len(s.Secrets) == 0
@@ -356,14 +341,18 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 		time.Sleep(10 * time.Millisecond)
 	}
 	if runErr != nil {
-		artifact.RestoreQuarantined(outPaths, quarantined)
+		if restoreErr := artifact.RestoreQuarantined(outPaths, quarantined); restoreErr != nil {
+			return errors.Join(fmt.Errorf("tool %s (%s %s) failed: %w", name, program, strings.Join(fullDisplay, " "), runErr), restoreErr)
+		}
 		return fmt.Errorf("tool %s (%s %s) failed: %w", name, program, strings.Join(fullDisplay, " "), runErr)
 	}
 	for _, o := range s.Outputs {
 		p := filePath(o)
 		fi, err := os.Lstat(p)
 		if err != nil || !fi.Mode().IsRegular() {
-			artifact.RestoreQuarantined(outPaths, quarantined)
+			if restoreErr := artifact.RestoreQuarantined(outPaths, quarantined); restoreErr != nil {
+				return errors.Join(fmt.Errorf("tool %s did not produce a regular file at %s", name, rg.Graph.Files[o].Path), restoreErr)
+			}
 			return fmt.Errorf("tool %s did not produce a regular file at %s", name, rg.Graph.Files[o].Path)
 		}
 	}
