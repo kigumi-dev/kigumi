@@ -74,6 +74,9 @@ func (p *parser) typPrimary() NodeID {
 	case p.at(token.Int), p.at(token.KwTrue), p.at(token.KwFalse):
 		// A const generic argument: the `32` of `[u8; 32]`.
 		return p.literal()
+	case p.at(token.Minus) && p.peek(1) == token.Int:
+		tok := p.advance()
+		return p.node1(Unary, tok, p.literal())
 	case p.at(token.Lifetime):
 		// A lifetime argument: `View['a]`.
 		return p.leaf(TypeLifetime, p.advance())

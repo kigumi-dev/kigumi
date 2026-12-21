@@ -13,7 +13,7 @@ var (
 
 	// typeSet includes the literals a const generic argument is written with.
 	typeSet = set(TypePath, TypeLifetime, TypeOptional, TypeResult, TypeFn, TypePtr,
-		TypeRef, TypeTuple, TypeArray, Paren, IntLit, BoolLit)
+		TypeRef, TypeTuple, TypeArray, Paren, IntLit, BoolLit, Unary)
 
 	patSet = set(PatWildcard, PatBind, PatLit, PatCtor, PatRecord, PatOr, PatTuple, PatRange)
 
