@@ -38,24 +38,8 @@ func (s *Server) SignatureHelp(ctx context.Context, p *protocol.SignatureHelpPar
 		return nil, nil
 	}
 	fn := snap.res.Fn(ent)
-	label := describe(snap.res, ent, 0)
-	if e := snap.res.Entity(ent); e.File != 0 {
-		if head := syntax.DeclHead(snap.res.Tree(e.File), e.Node); head != "" {
-			label = head
-		}
-	}
-	sig := protocol.SignatureInformation{Label: label}
-	for _, prm := range fn.Params {
-		e := snap.res.Entity(prm)
-		label := e.Name + ": " + snap.res.ParamTypeString(prm)
-		if tree := snap.res.Tree(e.File); tree != nil {
-			if def := tree.View(e.Node).AsParam().Default(); def.Valid() {
-				sp := def.Span()
-				label += " = " + string(tree.File.Src[sp.Start:sp.End])
-			}
-		}
-		sig.Parameters = append(sig.Parameters, protocol.ParameterInformation{Label: protocol.String(label)})
-	}
+	label, params := signatureLabel(snap.res, ent)
+	sig := protocol.SignatureInformation{Label: label, Parameters: params}
 	if doc := syntax.DocText(snap.res.Tree(snap.res.Entity(ent).File), snap.res.Entity(ent).Node); doc != "" && snap.res.Entity(ent).File != 0 {
 		sig.Documentation = protocol.String(doc)
 	}
@@ -71,6 +55,67 @@ func (s *Server) SignatureHelp(ctx context.Context, p *protocol.SignatureHelpPar
 	return &protocol.SignatureHelp{Signatures: []protocol.SignatureInformation{sig}, ActiveSignature: &zero, ActiveParameter: protocol.NewNullable(param)}, nil
 }
 
+// signatureLabel renders the label and parameter labels from the same
+// spellings so each parameter label is a substring of the signature.
+func signatureLabel(res *sem.Result, ent sem.EntityID) (string, []protocol.ParameterInformation) {
+	fn := res.Fn(ent)
+	params := make([]string, 0, len(fn.Params))
+	infos := make([]protocol.ParameterInformation, 0, len(fn.Params))
+	for _, prm := range fn.Params {
+		e := res.Entity(prm)
+		label := e.Name + ": " + res.ParamTypeString(prm)
+		if e.File != 0 && e.Node != 0 {
+			if tree := res.Tree(e.File); tree != nil {
+				if def := tree.View(e.Node).AsParam().Default(); def.Valid() {
+					sp := def.Span()
+					label += " = " + string(tree.File.Src[sp.Start:sp.End])
+				}
+			}
+		}
+		params = append(params, label)
+		infos = append(infos, protocol.ParameterInformation{Label: protocol.String(label)})
+	}
+	desc := describe(res, ent, 0)
+	generics := ""
+	if len(fn.TypeParams) > 0 {
+		names := make([]string, len(fn.TypeParams))
+		for i, p := range fn.TypeParams {
+			names[i] = res.Entity(p).Name
+		}
+		generics = "[" + strings.Join(names, ", ") + "]"
+	}
+	start := strings.Index(desc, "fn ")
+	if start < 0 {
+		start = 0
+	}
+	relOpen := strings.IndexByte(desc[start:], '(')
+	if relOpen < 0 {
+		return desc, infos
+	}
+	open := start + relOpen
+	close := matchingParen(desc, open)
+	if close < 0 {
+		return desc, infos
+	}
+	return desc[:open] + generics + "(" + strings.Join(params, ", ") + desc[close:], infos
+}
+
+func matchingParen(s string, open int) int {
+	depth := 0
+	for i := open; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
 // enclosingCall finds the innermost call whose argument list holds the
 // cursor and counts the arguments before it; a call still missing its
 // closing parenthesis is found through its recovered argument list.
@@ -82,14 +127,23 @@ func enclosingCall(t *syntax.Tree, pos token.Pos) (syntax.NodeID, int) {
 			continue
 		}
 		n, c := v.ID(), v.AsCall()
-		open := c.Callee().Span().End
-		if pos <= open {
+		open := c.Args().Open()
+		if !open.Valid() {
+			continue
+		}
+		openSpan := open.Span()
+		if pos <= openSpan.Start {
+			continue
+		}
+		close, closed := callParenClose(t, open.Index())
+		if closed {
+			if pos > close {
+				continue
+			}
+		} else if pos < openSpan.End {
 			continue
 		}
 		sp := v.Span()
-		if pos > sp.End && !unclosedAt(t.File.Src, open, pos) {
-			continue
-		}
 		if bestLen >= 0 && sp.Len() >= bestLen {
 			continue
 		}
@@ -100,11 +154,45 @@ func enclosingCall(t *syntax.Tree, pos token.Pos) (syntax.NodeID, int) {
 				active++
 			}
 		}
-		if active > 0 && !strings.Contains(string(t.File.Src[open:pos]), ",") {
+		if active > 0 && !hasCommaToken(t, open.Index(), pos) {
 			active = 0
 		}
 	}
 	return best, active
+}
+
+// callParenClose finds the token closing the parenthesis opened at open.
+func callParenClose(t *syntax.Tree, open uint32) (token.Pos, bool) {
+	depth := 0
+	for i := int(open); i < len(t.Toks); i++ {
+		switch t.Toks[i].Kind {
+		case token.LParen:
+			depth++
+		case token.RParen:
+			depth--
+			if depth == 0 {
+				return t.Toks[i].Span.Start, true
+			}
+		case token.EOF:
+			return 0, false
+		}
+	}
+	return 0, false
+}
+
+// hasCommaToken reports whether a comma token lies between open and pos;
+// commas inside strings and comments are not tokens.
+func hasCommaToken(t *syntax.Tree, open uint32, pos token.Pos) bool {
+	for i := int(open) + 1; i < len(t.Toks); i++ {
+		tk := t.Toks[i]
+		if tk.Start >= pos || tk.Kind == token.EOF {
+			return false
+		}
+		if tk.Kind == token.Comma {
+			return true
+		}
+	}
+	return false
 }
 
 // activeFromPlan maps a source-order argument index to its declared
@@ -127,38 +215,20 @@ func activeFromPlan(t *syntax.Tree, call syntax.NodeID, sourceIdx int, plan *sem
 	return sourceIdx
 }
 
-// unclosedAt reports whether the parenthesis opened at open is still open
-// at pos, so a call being typed counts up to the cursor.
-func unclosedAt(src []byte, open, pos token.Pos) bool {
-	depth := 0
-	for i := open; i < pos && int(i) < len(src); i++ {
-		switch src[i] {
-		case '(':
-			depth++
-		case ')':
-			depth--
-			if depth == 0 {
-				return false
-			}
-		}
-	}
-	return depth > 0
-}
-
 // DocumentHighlight marks every use of the entity under the cursor in the
 // current file, its declaration included.
 func (s *Server) DocumentHighlight(ctx context.Context, p *protocol.DocumentHighlightParams) ([]protocol.DocumentHighlight, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, _, ent := s.entityAt(ctx, p.TextDocumentPositionParams, true)
+	_, res, t, _, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, true)
 	if t == nil || ent == 0 {
 		return nil, nil
 	}
 	out := []protocol.DocumentHighlight{}
-	if e := snap.res.Entity(ent); e.File != 0 && e.Tok != 0 && snap.res.Tree(e.File) == t {
+	if e := res.Entity(ent); e.File != 0 && e.Tok != 0 && res.Tree(e.File) == t {
 		out = append(out, protocol.DocumentHighlight{Range: spanRange(t.File, t.Toks[e.Tok].Span), Kind: protocol.DocumentHighlightKindText})
 	}
-	info := snap.res.File(t)
+	info := res.File(t)
 	seen := map[token.Span]bool{}
 	for n, use := range info.Uses {
 		if sp := nameSpan(t, syntax.NodeID(n)); use == ent && !seen[sp] {

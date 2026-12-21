@@ -28,6 +28,14 @@ func (snap *snapshot) conformance() *conformIndex {
 	return snap.conf
 }
 
+func (snap *snapshot) conformanceFor(res *sem.Result) *conformIndex {
+	if snap.build != nil && res == snap.build.Res {
+		snap.buildConfOnce.Do(func() { snap.buildConf = buildConformIndex(res) })
+		return snap.buildConf
+	}
+	return snap.conformance()
+}
+
 func buildConformIndex(res *sem.Result) *conformIndex {
 	c := &conformIndex{res: res, ifaces: declared(res, sem.EntInterface), implementers: map[sem.EntityID][]sem.EntityID{}, witnesses: map[sem.EntityID][]sem.EntityID{}, perType: map[sem.EntityID]*typeConform{}}
 	for _, ty := range declared(res, sem.EntType) {
@@ -67,8 +75,8 @@ func (c *conformIndex) forType(ty sem.EntityID) *typeConform {
 
 // implementations pairs interfaces with conforming types and requirements
 // with the methods witnessing them, in either direction.
-func (snap *snapshot) implementations(ent sem.EntityID) []sem.EntityID {
-	res, c := snap.res, snap.conformance()
+func (snap *snapshot) implementationsFor(res *sem.Result, ent sem.EntityID) []sem.EntityID {
+	c := snap.conformanceFor(res)
 	e := res.Entity(ent)
 	switch {
 	case e.Kind == sem.EntInterface:
@@ -81,4 +89,8 @@ func (snap *snapshot) implementations(ent sem.EntityID) []sem.EntityID {
 		return c.forType(res.Fn(ent).Owner).requirements[ent]
 	}
 	return nil
+}
+
+func (snap *snapshot) implementations(ent sem.EntityID) []sem.EntityID {
+	return snap.implementationsFor(snap.res, ent)
 }

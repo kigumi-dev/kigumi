@@ -69,19 +69,17 @@ func letTypeHints(snap *snapshot, t *syntax.Tree, r protocol.Range) []protocol.I
 func (s *Server) TypeDefinition(ctx context.Context, p *protocol.TypeDefinitionParams) (protocol.DefinitionResult, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, n, ent := s.entityAt(ctx, p.TextDocumentPositionParams, false)
+	snap, res, t, n, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, false)
 	if t == nil {
 		return nil, nil
 	}
-	info := snap.res.File(t)
+	info := res.File(t)
 	ty := info.Types[n]
-	if ent != 0 {
-		if et := snap.res.Entity(ent).Type; et != 0 {
-			ty = et
-		}
+	if ty == 0 && ent != 0 {
+		ty = res.Entity(ent).Type
 	}
 	for ty != 0 {
-		nd := snap.res.Types.Node(ty)
+		nd := res.Types.Node(ty)
 		switch nd.Kind {
 		case sem.KRef, sem.KPtr:
 			ty = nd.Elem
@@ -89,7 +87,7 @@ func (s *Server) TypeDefinition(ctx context.Context, p *protocol.TypeDefinitionP
 			if nd.Ent == 0 {
 				return nil, nil
 			}
-			if loc := s.entityLocation(snap, nd.Ent); loc != nil {
+			if loc := s.entityLocationIn(snap, res, nd.Ent); loc != nil {
 				return loc, nil
 			}
 			return nil, nil

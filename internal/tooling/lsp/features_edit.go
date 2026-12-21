@@ -40,16 +40,16 @@ func isIdentifier(name string) bool {
 func (s *Server) PrepareRename(ctx context.Context, p *protocol.PrepareRenameParams) (protocol.PrepareRenameResult, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, n, ent := s.entityAt(ctx, p.TextDocumentPositionParams, true)
-	if t == nil || !renamable(snap, ent) {
+	snap, res, t, n, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, true)
+	if t == nil || !renamableIn(snap, res, ent) {
 		return nil, nil
 	}
 	var sp token.Span
 	if n != 0 {
 		sp = nameSpan(t, n)
 	} else {
-		e := snap.res.Entity(ent)
-		decl := snap.res.Tree(e.File)
+		e := res.Entity(ent)
+		decl := res.Tree(e.File)
 		sp = decl.Toks[e.Tok].Span
 	}
 	r := spanRange(t.File, sp)
@@ -64,21 +64,21 @@ func (s *Server) Rename(ctx context.Context, p *protocol.RenameParams) (*protoco
 	if !isIdentifier(p.NewName) {
 		return nil, errors.NewErrf("%q is not a valid identifier", p.NewName)
 	}
-	snap, t, _, ent := s.entityAt(ctx, p.TextDocumentPositionParams, true)
+	snap, res, t, _, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, true)
 	if t == nil || ent == 0 {
 		return nil, nil
 	}
-	if !renamable(snap, ent) {
+	if !renamableIn(snap, res, ent) {
 		return nil, errors.New("only declarations of this module can be renamed")
 	}
-	if collidesInPackage(snap.res, ent, p.NewName) {
-		pkgPath := snap.res.Packages[snap.res.Entity(ent).Pkg].Path
+	if collidesInPackage(res, ent, p.NewName) {
+		pkgPath := res.Packages[res.Entity(ent).Pkg].Path
 		return nil, errors.NewErrf("%q already declares a member named %q", pkgPath, p.NewName)
 	}
 	targets := []sem.EntityID{ent}
-	if isMethod(snap.res, ent) {
-		for _, m := range snap.implementations(ent) {
-			if renamable(snap, m) {
+	if isMethod(res, ent) {
+		for _, m := range snap.implementationsFor(res, ent) {
+			if renamableIn(snap, res, m) {
 				targets = append(targets, m)
 			}
 		}
@@ -101,16 +101,17 @@ func (s *Server) Rename(ctx context.Context, p *protocol.RenameParams) (*protoco
 		changes[u] = append(changes[u], protocol.TextEdit{Range: spanRange(f, sp), NewText: text})
 	}
 	for _, id := range targets {
-		e := snap.res.Entity(id)
-		decl := snap.res.Tree(e.File)
+		e := res.Entity(id)
+		decl := res.Tree(e.File)
 		text := p.NewName
 		if shorthandPatField(decl, e.Node) {
 			text = e.Name + ": " + p.NewName
 		}
 		add(decl.File, decl.Toks[e.Tok].Span, text)
 	}
-	old := snap.res.Entity(ent).Name
-	for _, u := range snap.semIndex().usesOf(targets) {
+	old := res.Entity(ent).Name
+	idx := snap.semIndexFor(res)
+	for _, u := range idx.usesOf(targets) {
 		sp := nameSpan(u.tree, u.node)
 		if text := string(u.tree.File.Src[sp.Start:sp.End]); text != old && isIdentifier(text) {
 			continue
@@ -122,8 +123,8 @@ func (s *Server) Rename(ctx context.Context, p *protocol.RenameParams) (*protoco
 		add(u.tree.File, sp, text)
 	}
 	for _, id := range targets {
-		for _, imp := range snap.semIndex().imports[id] {
-			if f, sp, ok := importedName(snap.res, imp, old); ok {
+		for _, imp := range idx.imports[id] {
+			if f, sp, ok := importedName(res, imp, old); ok {
 				add(f, sp, p.NewName)
 			}
 		}
@@ -160,14 +161,21 @@ func importedName(res *sem.Result, imp sem.EntityID, name string) (*token.File, 
 // renamable excludes std, predeclared, unnamed and any entity declared
 // outside this module, since rename only updates this module's own usages.
 func renamable(snap *snapshot, ent sem.EntityID) bool {
-	if snap == nil || snap.res == nil || ent == 0 {
+	if snap == nil {
 		return false
 	}
-	e := snap.res.Entity(ent)
+	return renamableIn(snap, snap.res, ent)
+}
+
+func renamableIn(snap *snapshot, res *sem.Result, ent sem.EntityID) bool {
+	if snap == nil || res == nil || ent == 0 {
+		return false
+	}
+	e := res.Entity(ent)
 	if e.File == 0 || e.Tok == 0 {
 		return false
 	}
-	decl := snap.res.Tree(e.File)
+	decl := res.Tree(e.File)
 	o, ok := snap.originOf(decl.File.Name)
 	return ok && o.editable
 }

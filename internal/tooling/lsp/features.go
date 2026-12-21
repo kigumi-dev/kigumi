@@ -13,57 +13,62 @@ import (
 
 // entityAt resolves the entity at a position; a stale snapshot answers unless fresh is set.
 func (s *Server) entityAt(ctx context.Context, p protocol.TextDocumentPositionParams, fresh bool) (*snapshot, *syntax.Tree, syntax.NodeID, sem.EntityID) {
+	snap, _, t, n, ent := s.entityAtResult(ctx, p, fresh)
+	return snap, t, n, ent
+}
+
+func (s *Server) entityAtResult(ctx context.Context, p protocol.TextDocumentPositionParams, fresh bool) (*snapshot, *sem.Result, *syntax.Tree, syntax.NodeID, sem.EntityID) {
 	load := s.loadDoc
 	if fresh {
 		load = s.loadDocFresh
 	}
 	snap := load(ctx, p.TextDocument.URI)
-	if snap.mod == nil || snap.res == nil {
-		return snap, nil, 0, 0
+	if snap.mod == nil && snap.build == nil {
+		return snap, nil, nil, 0, 0
 	}
-	t := snap.fileOf(uriToPath(p.TextDocument.URI))
-	if t == nil {
-		return snap, nil, 0, 0
+	t, res := snap.fileAndResult(uriToPath(p.TextDocument.URI))
+	if t == nil || res == nil {
+		return snap, res, nil, 0, 0
 	}
 	pos, ok := s.offsetIn(snap, t.File, p.Position)
 	if !ok {
-		return snap, nil, 0, 0
+		return snap, res, nil, 0, 0
 	}
 	n := snap.posIndexOf(t).nodeAt(pos)
 	if n == 0 {
-		return snap, t, 0, snap.semIndex().declaredAt(t, pos)
+		return snap, res, t, 0, snap.semIndexFor(res).declaredAt(t, pos)
 	}
-	info := snap.res.File(t)
+	info := res.File(t)
 	ent := info.Uses[n]
 	if ent == 0 {
 		ent = info.Defs[n]
 	}
-	return snap, t, n, ent
+	return snap, res, t, n, ent
 }
 
 func (s *Server) Hover(ctx context.Context, p *protocol.HoverParams) (*protocol.Hover, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, n, ent := s.entityAt(ctx, p.TextDocumentPositionParams, false)
+	snap, res, t, n, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, false)
 	if t == nil || n == 0 && ent == 0 {
 		return nil, nil
 	}
-	info := snap.res.File(t)
+	info := res.File(t)
 	text := ""
 	switch {
-	case ent != 0 && n != 0 && t.Kind(n) == syntax.MemberExpr && snap.res.Entity(ent).Kind == sem.EntType:
-		text = definedValueHover(snap.res, ent, info.Types[n])
+	case ent != 0 && n != 0 && t.Kind(n) == syntax.MemberExpr && res.Entity(ent).Kind == sem.EntType && isDefinedValueMember(res, t, info, n, ent):
+		text = definedValueHover(res, ent, info.Types[n])
 	case ent != 0:
-		text = hoverText(snap.res, ent, info.Types[n])
+		text = hoverText(res, ent, info.Types[n])
 	case info.Types[n] != 0:
-		text = "```kigumi\n" + snap.res.TypeString(info.Types[n]) + "\n```"
+		text = "```kigumi\n" + res.TypeString(info.Types[n]) + "\n```"
 	}
 	if text == "" {
 		return nil, nil
 	}
 	sp := t.Span(n)
 	if n == 0 {
-		sp = t.Toks[snap.res.Entity(ent).Tok].Span
+		sp = t.Toks[res.Entity(ent).Tok].Span
 	}
 	r := s.rng(snap, t.File, sp)
 	return &protocol.Hover{Contents: &protocol.MarkupContent{Kind: protocol.MarkupKindMarkdown, Value: text}, Range: &r}, nil
@@ -72,11 +77,11 @@ func (s *Server) Hover(ctx context.Context, p *protocol.HoverParams) (*protocol.
 func (s *Server) Definition(ctx context.Context, p *protocol.DefinitionParams) (protocol.DefinitionResult, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, _, ent := s.entityAt(ctx, p.TextDocumentPositionParams, false)
+	snap, res, t, _, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, false)
 	if t == nil || ent == 0 {
 		return nil, nil
 	}
-	if loc := s.entityLocation(snap, ent); loc != nil {
+	if loc := s.entityLocationIn(snap, res, ent); loc != nil {
 		return loc, nil
 	}
 	return nil, nil

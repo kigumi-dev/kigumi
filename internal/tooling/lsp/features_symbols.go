@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"go.lsp.dev/protocol"
+	"go.lsp.dev/uri"
 
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/token"
@@ -20,11 +21,36 @@ func (s *Server) DocumentSymbol(ctx context.Context, p *protocol.DocumentSymbolP
 		return nil, nil
 	}
 	if cached, ok := s.docSyms[p.TextDocument.URI]; ok && cached.text == text {
-		return cached.syms, nil
+		if s.hierarchicalSymbols {
+			return cached.syms, nil
+		}
+		return flattenDocumentSymbols(p.TextDocument.URI, cached.syms), nil
 	}
 	syms := documentSymbols(syntax.Parse(token.NewFile(uriToPath(p.TextDocument.URI), []byte(text))))
 	s.docSyms[p.TextDocument.URI] = docSymbols{text, syms}
-	return syms, nil
+	if s.hierarchicalSymbols {
+		return syms, nil
+	}
+	return flattenDocumentSymbols(p.TextDocument.URI, syms), nil
+}
+
+func flattenDocumentSymbols(u uri.URI, syms protocol.DocumentSymbolSlice) protocol.SymbolInformationSlice {
+	out := protocol.SymbolInformationSlice{}
+	var add func(sym protocol.DocumentSymbol, container *string)
+	add = func(sym protocol.DocumentSymbol, container *string) {
+		out = append(out, protocol.SymbolInformation{
+			BaseSymbolInformation: protocol.BaseSymbolInformation{Name: sym.Name, Kind: sym.Kind, ContainerName: container},
+			Location:              protocol.Location{URI: u, Range: sym.Range},
+		})
+		for _, child := range sym.Children {
+			name := sym.Name
+			add(child, &name)
+		}
+	}
+	for _, sym := range syms {
+		add(sym, nil)
+	}
+	return out
 }
 
 var keywords = []string{"fn", "let", "mut", "pub", "type", "interface", "const", "import", "from", "match", "if", "else", "for", "in",
@@ -105,20 +131,33 @@ func (s *Server) Completion(ctx context.Context, p *protocol.CompletionParams) (
 // declRange covers the declaration and its name token; a node span omits
 // token slots, so a bodiless `pub type Arena` would end before its name.
 func declRange(t *syntax.Tree, d syntax.NodeID, nameTok uint32) protocol.Range {
+	eof := slices.IndexFunc(t.Toks, func(tk token.Token) bool { return tk.Kind == token.EOF })
+	if eof < 0 {
+		eof = len(t.Toks)
+	}
+	return declRangeAt(t, d, nameTok, eof)
+}
+
+func declRangeAt(t *syntax.Tree, d syntax.NodeID, nameTok uint32, eof int) protocol.Range {
 	sp, name := t.Span(d), t.Toks[nameTok].Span
 	sp.Start, sp.End = min(sp.Start, name.Start), max(sp.End, name.End)
-	sp.End = closeBraces(t, sp)
+	sp.End = closeBracesAt(t, sp, eof)
 	return spanRange(t.File, sp)
 }
 
 // closeBraces extends the end of sp over the closing braces its tokens leave open, which a node span can stop short of.
 func closeBraces(t *syntax.Tree, sp token.Span) token.Pos {
+	eof := slices.IndexFunc(t.Toks, func(tk token.Token) bool { return tk.Kind == token.EOF })
+	if eof < 0 {
+		eof = len(t.Toks)
+	}
+	return closeBracesAt(t, sp, eof)
+}
+
+func closeBracesAt(t *syntax.Tree, sp token.Span, eof int) token.Pos {
 	depth := 0
 	end := sp.End
-	toks := t.Toks
-	if eof := slices.IndexFunc(toks, func(tk token.Token) bool { return tk.Kind == token.EOF }); eof >= 0 {
-		toks = toks[:eof]
-	}
+	toks := t.Toks[:eof]
 	first := sort.Search(len(toks), func(i int) bool { return toks[i].Start >= sp.Start })
 	for _, tk := range toks[first:] {
 		if tk.Start >= sp.End && depth <= 0 {

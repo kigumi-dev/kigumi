@@ -22,19 +22,23 @@ type snapshot struct {
 	res  *sem.Result
 	// build is root's build.kg parsed and checked alongside the module, nil
 	// when the module has none. It is never executed.
-	build    *driver.BuildFile
-	err      error
-	origins  map[string]fileOrigin
-	gen      uint64
-	digests  map[string]string
-	idxOnce  sync.Once
-	idx      *semIndex
-	confOnce sync.Once
-	conf     *conformIndex
-	posMu    sync.Mutex
-	pos      map[*syntax.Tree]*posIndex
-	diagOnce sync.Once
-	diags    map[string][]diag.Diagnostic
+	build         *driver.BuildFile
+	err           error
+	origins       map[string]fileOrigin
+	gen           uint64
+	digests       map[string]string
+	idxOnce       sync.Once
+	idx           *semIndex
+	buildIdxOnce  sync.Once
+	buildIdx      *semIndex
+	confOnce      sync.Once
+	conf          *conformIndex
+	buildConfOnce sync.Once
+	buildConf     *conformIndex
+	posMu         sync.Mutex
+	pos           map[*syntax.Tree]*posIndex
+	diagOnce      sync.Once
+	diags         map[string][]diag.Diagnostic
 }
 
 // loadDoc answers from the last complete snapshot while a newer analysis is pending.
@@ -210,6 +214,19 @@ func (snap *snapshot) fileOf(path string) *syntax.Tree {
 		}
 	}
 	return nil
+}
+
+// fileAndResult selects build.kg's checked tree and result when path is it,
+// else the module's file and result.
+func (snap *snapshot) fileAndResult(path string) (*syntax.Tree, *sem.Result) {
+	if snap.build != nil && snap.build.Tree != nil && filepath.Clean(path) == filepath.Join(snap.root, driver.BuildFileName) {
+		return snap.build.Tree, snap.build.Res
+	}
+	t := snap.fileOf(path)
+	if t == nil || snap.res == nil {
+		return nil, nil
+	}
+	return t, snap.res
 }
 
 // pathOfFile resolves a file's logical name via the origin map; the join

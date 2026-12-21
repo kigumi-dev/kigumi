@@ -13,12 +13,26 @@ type Member struct {
 // itself when static is set (associated functions and variants); editors
 // use it for completion.
 func (r *Result) Members(t TypeID, static bool) []Member {
+	return r.members(t, static, 0, false)
+}
+
+// MembersFrom lists the members of t that code in package from may use.
+func (r *Result) MembersFrom(t TypeID, static bool, from PackageID) []Member {
+	return r.members(t, static, from, true)
+}
+
+func (r *Result) members(t TypeID, static bool, from PackageID, filter bool) []Member {
 	n := r.Types.Node(t)
 	var out []Member
-	add := func(name string, ent EntityID) { out = append(out, Member{Name: name, Ent: ent}) }
+	add := func(name string, ent EntityID) {
+		if filter && !r.visibleFrom(r.Entities[ent].Vis, from) {
+			return
+		}
+		out = append(out, Member{Name: name, Ent: ent})
+	}
 	switch n.Kind {
 	case KRef, KPtr:
-		return r.Members(n.Elem, static)
+		return r.members(n.Elem, static, from, filter)
 	case KParam, KIface:
 		var ifaces []TypeID
 		if n.Kind == KIface {

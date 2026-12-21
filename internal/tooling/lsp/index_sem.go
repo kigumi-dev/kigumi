@@ -34,6 +34,14 @@ func (snap *snapshot) semIndex() *semIndex {
 	return snap.idx
 }
 
+func (snap *snapshot) semIndexFor(res *sem.Result) *semIndex {
+	if snap.build != nil && res == snap.build.Res {
+		snap.buildIdxOnce.Do(func() { snap.buildIdx = buildSemIndex(res) })
+		return snap.buildIdx
+	}
+	return snap.semIndex()
+}
+
 func buildSemIndex(res *sem.Result) *semIndex {
 	ix := &semIndex{uses: map[sem.EntityID][]useSite{}, decls: map[*syntax.Tree][]declTok{}, imports: map[sem.EntityID][]sem.EntityID{}}
 	for i := 1; i < len(res.Files); i++ {

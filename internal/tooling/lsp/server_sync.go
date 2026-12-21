@@ -2,8 +2,11 @@ package lsp
 
 import (
 	"context"
+	"path/filepath"
 
 	"go.lsp.dev/protocol"
+
+	"kigumi/internal/toolchain/module"
 )
 
 // Initialized analyzes the whole workspace so every file gets diagnostics
@@ -22,7 +25,11 @@ func (s *Server) DidChangeWatchedFiles(ctx context.Context, p *protocol.DidChang
 	defer s.mu.Unlock()
 	roots := map[string]bool{}
 	for _, c := range p.Changes {
-		for _, root := range s.invalidateFile(uriToPath(c.URI)) {
+		path := uriToPath(c.URI)
+		if module.IsManifest(filepath.Base(path)) {
+			s.publish(ctx, c.URI, s.manifestDiagnostics(c.URI))
+		}
+		for _, root := range s.invalidateFile(path) {
 			roots[root] = true
 		}
 	}

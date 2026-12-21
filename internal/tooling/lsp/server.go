@@ -40,19 +40,20 @@ type Server struct {
 	states map[string]*rootState
 	// pending lists the roots to analyze when the debounce timer fires,
 	// with the document to publish for even when it has no diagnostics.
-	pending  map[string]uri.URI
-	timer    *time.Timer
-	bg       context.Context
-	debounce time.Duration
-	work     sync.WaitGroup
-	counts   counters
-	cache    string
-	compiler buildconfig.CompilerOptions
-	lazyStd  bool
-	localOff bool
-	docSyms  map[uri.URI]docSymbols
-	pkgSyms  map[string]pkgSymbols
-	hook     func(stage string, in *analysisInput)
+	pending             map[string]uri.URI
+	timer               *time.Timer
+	bg                  context.Context
+	debounce            time.Duration
+	work                sync.WaitGroup
+	counts              counters
+	cache               string
+	compiler            buildconfig.CompilerOptions
+	lazyStd             bool
+	localOff            bool
+	docSyms             map[uri.URI]docSymbols
+	pkgSyms             map[string]pkgSymbols
+	hierarchicalSymbols bool
+	hook                func(stage string, in *analysisInput)
 	// depIndex maps a package directory to every root whose last snapshot
 	// read it, for invalidateFile's reverse-dependency lookup.
 	depIndex map[string]map[string]bool
@@ -66,7 +67,7 @@ type Server struct {
 const DefaultDebounce = 150 * time.Millisecond
 
 func New(stdRoot string) *Server {
-	return &Server{stdRoot: stdRoot, docs: map[uri.URI]string{}, docVersions: map[uri.URI]int32{}, published: map[string]map[uri.URI]bool{}, snaps: map[string]*snapshot{}, last: map[string]*snapshot{}, states: map[string]*rootState{}, pending: map[string]uri.URI{}, debounce: DefaultDebounce, depIndex: map[string]map[string]bool{}, life: newLifecycle(), docSyms: map[uri.URI]docSymbols{}, pkgSyms: map[string]pkgSymbols{}}
+	return &Server{stdRoot: stdRoot, docs: map[uri.URI]string{}, docVersions: map[uri.URI]int32{}, published: map[string]map[uri.URI]bool{}, snaps: map[string]*snapshot{}, last: map[string]*snapshot{}, states: map[string]*rootState{}, pending: map[string]uri.URI{}, debounce: DefaultDebounce, depIndex: map[string]map[string]bool{}, life: newLifecycle(), docSyms: map[uri.URI]docSymbols{}, pkgSyms: map[string]pkgSymbols{}, hierarchicalSymbols: true}
 }
 
 // WithDebounce sets the edit coalescing window; zero analyzes inside DidChange.

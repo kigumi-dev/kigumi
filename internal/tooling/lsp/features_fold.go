@@ -35,7 +35,7 @@ func (s *Server) FoldingRanges(ctx context.Context, p *protocol.FoldingRangePara
 		sp := v.Span()
 		// A node's span stops before its closing brace; fold through it.
 		close := sp.End
-		for int(close) < len(t.File.Src) && (t.File.Src[close] == ' ' || t.File.Src[close] == '\n' || t.File.Src[close] == '\t') {
+		for int(close) < len(t.File.Src) && isFoldSpace(t.File.Src[close]) {
 			close++
 		}
 		if int(close) < len(t.File.Src) && t.File.Src[close] == '}' {
@@ -50,4 +50,8 @@ func (s *Server) FoldingRanges(ctx context.Context, p *protocol.FoldingRangePara
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].StartLine < out[j].StartLine })
 	return out, nil
+}
+
+func isFoldSpace(b byte) bool {
+	return b == ' ' || b == '\t' || b == '\n' || b == '\r'
 }

@@ -60,7 +60,7 @@ func (s *Server) memberCompletion(ctx context.Context, p protocol.TextDocumentPo
 		return nil, false
 	}
 	var items protocol.CompletionItemSlice
-	for _, m := range snap.res.Members(rt, static) {
+	for _, m := range snap.res.MembersFrom(rt, static, info.Pkg) {
 		e := snap.res.Entity(m.Ent)
 		kind := protocol.CompletionItemKindMethod
 		switch e.Kind {

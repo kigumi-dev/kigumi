@@ -55,6 +55,12 @@ func (s *Server) Initialize(ctx context.Context, p *protocol.InitializeParams) (
 	if ws := p.Capabilities.Workspace; ws != nil && ws.WorkspaceEdit != nil && ws.WorkspaceEdit.DocumentChanges != nil {
 		s.documentChanges = *ws.WorkspaceEdit.DocumentChanges
 	}
+	if td := p.Capabilities.TextDocument; td != nil && td.DocumentSymbol != nil {
+		h := td.DocumentSymbol.HierarchicalDocumentSymbolSupport
+		s.hierarchicalSymbols = h != nil && *h
+	} else {
+		s.hierarchicalSymbols = true
+	}
 	s.logf(ctx, protocol.MessageTypeInfo, "kigumi lsp: folders %v, std %q, dependency %s", s.roots, s.stdRoot, s.workspaceMode())
 	if s.stdRoot == "" {
 		s.logf(ctx, protocol.MessageTypeWarning, "std stubs not found: set kigumi.stdRoot or $KIGUMI_STD, or keep std/ in the workspace; std imports will fail to resolve")

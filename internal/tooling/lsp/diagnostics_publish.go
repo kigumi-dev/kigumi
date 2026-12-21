@@ -66,7 +66,7 @@ func (s *Server) analyzeModule(ctx context.Context, root string, u uri.URI, forc
 func (s *Server) publishSnapshot(ctx context.Context, snap *snapshot, u uri.URI) {
 	root := snap.root
 	if snap.mod == nil {
-		if w := s.dependencyWorkspace; w != nil && w.memberRoots()[root] && snap.err != nil {
+		if snap.err != nil {
 			affected := map[uri.URI]bool{}
 			for doc := range s.published[root] {
 				affected[doc] = true
@@ -76,13 +76,15 @@ func (s *Server) publishSnapshot(ctx context.Context, snap *snapshot, u uri.URI)
 					affected[doc] = true
 				}
 			}
+			if u != "" && !module.IsManifest(filepath.Base(uriToPath(u))) {
+				affected[u] = true
+			}
 			for doc := range affected {
 				s.publish(ctx, doc, []protocol.Diagnostic{{Message: protocol.String(snap.err.Error()), Severity: protocol.DiagnosticSeverityError}})
 			}
-			s.published[root] = affected
-		}
-		if u != "" && !module.IsManifest(filepath.Base(uriToPath(u))) {
-			s.publish(ctx, u, []protocol.Diagnostic{{Message: protocol.String(snap.err.Error()), Severity: protocol.DiagnosticSeverityError}})
+			if len(affected) > 0 {
+				s.published[root] = affected
+			}
 		}
 		return
 	}

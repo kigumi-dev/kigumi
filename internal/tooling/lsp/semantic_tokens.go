@@ -129,6 +129,8 @@ func semanticTokenFor(res *sem.Result, ent sem.EntityID) (typ, mods uint32, ok b
 		return 3, mods, true
 	case sem.EntParam:
 		return 4, mods, true
+	case sem.EntLocal:
+		return 5, mods, true
 	case sem.EntConst:
 		return 5, mods | modReadonly, true
 	case sem.EntStatic:

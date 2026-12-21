@@ -15,11 +15,15 @@ import (
 // entityLocation points at the declaring name of an entity; nil for
 // entities without source (predeclared types, intrinsics).
 func (s *Server) entityLocation(snap *snapshot, ent sem.EntityID) *protocol.Location {
-	e := snap.res.Entity(ent)
+	return s.entityLocationIn(snap, snap.res, ent)
+}
+
+func (s *Server) entityLocationIn(snap *snapshot, res *sem.Result, ent sem.EntityID) *protocol.Location {
+	e := res.Entity(ent)
 	if e.File == 0 {
 		return nil
 	}
-	target := snap.res.Tree(e.File)
+	target := res.Tree(e.File)
 	if target.File.Generated {
 		return nil
 	}
@@ -49,25 +53,25 @@ func nameSpan(t *syntax.Tree, n syntax.NodeID) token.Span {
 func (s *Server) References(ctx context.Context, p *protocol.ReferenceParams) ([]protocol.Location, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, _, ent := s.entityAt(ctx, p.TextDocumentPositionParams, false)
+	snap, res, t, _, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, false)
 	if t == nil || ent == 0 {
 		return nil, nil
 	}
 	targets := []sem.EntityID{ent}
-	if isMethod(snap.res, ent) {
-		targets = append(targets, snap.implementations(ent)...)
+	if isMethod(res, ent) {
+		targets = append(targets, snap.implementationsFor(res, ent)...)
 	}
 	slices.Sort(targets)
 	targets = slices.Compact(targets)
 	out := []protocol.Location{}
 	if p.Context.IncludeDeclaration {
 		for _, id := range targets {
-			if loc := s.entityLocation(snap, id); loc != nil {
+			if loc := s.entityLocationIn(snap, res, id); loc != nil {
 				out = append(out, *loc)
 			}
 		}
 	}
-	for _, u := range snap.semIndex().usesOf(targets) {
+	for _, u := range snap.semIndexFor(res).usesOf(targets) {
 		out = append(out, protocol.Location{URI: uri.File(s.pathOfFile(snap, u.tree.File.Name)), Range: s.rng(snap, u.tree.File, nameSpan(u.tree, u.node))})
 	}
 	return out, nil
@@ -79,13 +83,13 @@ func (s *Server) References(ctx context.Context, p *protocol.ReferenceParams) ([
 func (s *Server) Implementation(ctx context.Context, p *protocol.ImplementationParams) (protocol.DefinitionResult, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	snap, t, _, ent := s.entityAt(ctx, p.TextDocumentPositionParams, false)
+	snap, res, t, _, ent := s.entityAtResult(ctx, p.TextDocumentPositionParams, false)
 	out := protocol.LocationSlice{}
 	if t == nil || ent == 0 {
 		return out, nil
 	}
-	for _, target := range snap.implementations(ent) {
-		if loc := s.entityLocation(snap, target); loc != nil {
+	for _, target := range snap.implementationsFor(res, ent) {
+		if loc := s.entityLocationIn(snap, res, target); loc != nil {
 			out = append(out, *loc)
 		}
 	}

@@ -1,9 +1,12 @@
 package lsp
 
 import (
+	"slices"
+
 	"go.lsp.dev/protocol"
 
 	"kigumi/internal/compiler/syntax"
+	"kigumi/internal/lang/token"
 )
 
 // docSymbols is the outline of one open document's text.
@@ -14,14 +17,18 @@ type docSymbols struct {
 
 func documentSymbols(t *syntax.Tree) protocol.DocumentSymbolSlice {
 	out := protocol.DocumentSymbolSlice{}
+	eof := slices.IndexFunc(t.Toks, func(tk token.Token) bool { return tk.Kind == token.EOF })
+	if eof < 0 {
+		eof = len(t.Toks)
+	}
 	for d := range t.List(t.Root).IDs() {
 		name, kind, tok, ok := declSymbol(t, d)
 		if !ok {
 			continue
 		}
-		sym := protocol.DocumentSymbol{Name: name, Kind: kind, Range: declRange(t, d, tok), SelectionRange: spanRange(t.File, t.Toks[tok].Span)}
+		sym := protocol.DocumentSymbol{Name: name, Kind: kind, Range: declRangeAt(t, d, tok, eof), SelectionRange: spanRange(t.File, t.Toks[tok].Span)}
 		for _, m := range memberSymbols(t, d) {
-			sym.Children = append(sym.Children, protocol.DocumentSymbol{Name: m.name, Kind: m.kind, Range: declRange(t, m.node, m.tok), SelectionRange: spanRange(t.File, t.Toks[m.tok].Span)})
+			sym.Children = append(sym.Children, protocol.DocumentSymbol{Name: m.name, Kind: m.kind, Range: declRangeAt(t, m.node, m.tok, eof), SelectionRange: spanRange(t.File, t.Toks[m.tok].Span)})
 		}
 		out = append(out, sym)
 	}

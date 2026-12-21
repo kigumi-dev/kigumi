@@ -35,6 +35,28 @@ func definedValueHover(res *sem.Result, ent sem.EntityID, at sem.TypeID) string 
 	return "```kigumi\n" + name + ".value: " + res.TypeString(at) + "\n```\n\npackage-private representation of `" + name + "`"
 }
 
+// isDefinedValueMember reports whether n is a defined type's `.value`
+// projection, not a package-qualified type name that happens to resolve to ent.
+func isDefinedValueMember(res *sem.Result, t *syntax.Tree, info *sem.FileInfo, n syntax.NodeID, ent sem.EntityID) bool {
+	m := t.View(n).AsMember()
+	if m.Member().Text() != "value" {
+		return false
+	}
+	ty := info.Types[m.Base().ID()]
+	for ty != 0 {
+		nd := res.Types.Node(ty)
+		switch nd.Kind {
+		case sem.KRef, sem.KPtr:
+			ty = nd.Elem
+		case sem.KNamed:
+			return nd.Ent == ent
+		default:
+			return false
+		}
+	}
+	return false
+}
+
 // ctxRequiresText lists a function's inferred context requirement, as
 // canonical `package.name` per key.
 func ctxRequiresText(res *sem.Result, ent sem.EntityID) string {

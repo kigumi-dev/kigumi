@@ -111,6 +111,13 @@ func (s *Server) Symbols(ctx context.Context, p *protocol.WorkspaceSymbolParams)
 	if p.Query == "" || len(s.roots) == 0 {
 		return out, nil
 	}
+	type symbolKey struct {
+		uri  uri.URI
+		rng  protocol.Range
+		name string
+		kind protocol.SymbolKind
+	}
+	seen := map[symbolKey]bool{}
 	for _, root := range s.allModuleRoots() {
 		snap := s.load(ctx, root, "")
 		if snap.mod == nil {
@@ -127,13 +134,18 @@ func (s *Server) Symbols(ctx context.Context, p *protocol.WorkspaceSymbolParams)
 					if !fuzzyMatch(p.Query, it.name) {
 						continue
 					}
+					key := symbolKey{u, it.rng, it.name, it.kind}
+					if seen[key] {
+						continue
+					}
+					seen[key] = true
 					container := path
 					out = append(out, protocol.SymbolInformation{BaseSymbolInformation: protocol.BaseSymbolInformation{Name: it.name, Kind: it.kind, ContainerName: &container}, Location: protocol.Location{URI: u, Range: it.rng}})
 				}
 			}
 		}
 	}
-	sort.Slice(out, func(i, j int) bool {
+	sort.SliceStable(out, func(i, j int) bool {
 		if len(out[i].Name) != len(out[j].Name) {
 			return len(out[i].Name) < len(out[j].Name)
 		}
