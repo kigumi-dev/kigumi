@@ -153,6 +153,18 @@ func (c *checker) settleIntLocals(minDepth int) {
 }
 
 func (c *checker) finishIntLiteral(node syntax.NodeID, final TypeID) {
+	switch c.t.Kind(node) {
+	case syntax.Paren:
+		inner := c.t.View(node).AsParen().Inner().ID()
+		c.finishIntLiteral(inner, final)
+		c.setType(node, c.vars.resolve(c.info.Types[inner]))
+		return
+	case syntax.BorrowExpr:
+		b := c.t.View(node).AsBorrow()
+		c.finishIntLiteral(b.Operand().ID(), final)
+		c.setType(node, c.r.Types.Ref(final, b.Flags()&syntax.FlagMut != 0))
+		return
+	}
 	lit := c.literalNode(node)
 	if !c.checkLiteralFits(lit, final) {
 		return
