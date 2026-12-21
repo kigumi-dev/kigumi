@@ -159,3 +159,80 @@ func TestWorkspaceCheckReportsEveryMember(t *testing.T) {
 		t.Fatalf("multi-member diagnostics: %d %s %s", code, out, errOut)
 	}
 }
+
+func TestWorkspaceBaselineIsPerMember(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("KIGUMI_PKG_CACHE", filepath.Join(t.TempDir(), "packages"))
+	std, err := filepath.Abs("../../../../std")
+	if err != nil {
+		t.Fatal(err)
+	}
+	workspaceWrite(t, root, "workspace.kg", "Workspace { format: \"1\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\nMember { path: \"a\" }\nMember { path: \"b\" }\n")
+	workspaceWrite(t, root, "a/mod.kg", string(clitest.Manifest("example.com/a", "")))
+	workspaceWrite(t, root, "b/mod.kg", string(clitest.Manifest("example.com/b", "")))
+	typeError := "let x: String = 1\nprint x\n"
+	workspaceWrite(t, root, "a/main.kg", typeError)
+	workspaceWrite(t, root, "b/main.kg", "print \"ok\"\n")
+	if code, out, errOut := clitest.Execute(t, "workspace", "get", "-C", root, "--offline"); code != 0 {
+		t.Fatalf("workspace get: exit %d out %q err %q", code, out, errOut)
+	}
+
+	baseline := filepath.Join(t.TempDir(), "baseline.json")
+	if code, out, errOut := clitest.Execute(t, "--std", std, "workspace", "check", "-C", root, "--write-baseline", baseline); code != 0 {
+		t.Fatalf("write baseline: exit %d out %q err %q", code, out, errOut)
+	}
+	type report struct {
+		Diagnostics []struct {
+			File, Message string
+		} `json:"diagnostics"`
+	}
+	readReport := func(out string) report {
+		t.Helper()
+		var rep report
+		if err := json.Unmarshal([]byte(out), &rep); err != nil {
+			t.Fatalf("report is not JSON: %v\n%s", err, out)
+		}
+		return rep
+	}
+	code, out, errOut := clitest.Execute(t, "--std", std, "workspace", "check", "-C", root, "--baseline", baseline, "--format", "json")
+	if code != 0 || errOut != "" {
+		t.Fatalf("baselined clean: exit %d err %q", code, errOut)
+	}
+	if rep := readReport(out); len(rep.Diagnostics) != 0 {
+		t.Fatalf("baselined clean diagnostics: %+v", rep.Diagnostics)
+	}
+
+	workspaceWrite(t, root, "b/main.kg", typeError)
+	code, out, errOut = clitest.Execute(t, "--std", std, "workspace", "check", "-C", root, "--baseline", baseline, "--format", "json")
+	if code != 1 || errOut != "" {
+		t.Fatalf("new member error: exit %d err %q", code, errOut)
+	}
+	rep := readReport(out)
+	if len(rep.Diagnostics) != 1 || rep.Diagnostics[0].File != "b/main.kg" {
+		t.Fatalf("only b/main.kg should survive the baseline: %+v", rep.Diagnostics)
+	}
+	code, _, errOut = clitest.Execute(t, "--std", std, "workspace", "check", "-C", root, "--baseline", baseline)
+	if code != 1 || !strings.Contains(errOut, " --> b/main.kg:") || strings.Contains(errOut, " --> a/main.kg:") {
+		t.Fatalf("human workspace baseline: exit %d stderr %q", code, errOut)
+	}
+
+	// A baseline written by a single-module check uses unprefixed root-relative
+	// names; workspace diagnostics now carry the member path and do not match it.
+	legacy := filepath.Join(t.TempDir(), "legacy.json")
+	if code, out, errOut := clitest.Execute(t, "--std", std, "check", "--write-baseline", legacy, filepath.Join(root, "a")); code != 0 {
+		t.Fatalf("legacy baseline: exit %d out %q err %q", code, out, errOut)
+	}
+	code, out, errOut = clitest.Execute(t, "--std", std, "workspace", "check", "-C", root, "--baseline", legacy, "--format", "json")
+	if code != 1 || errOut != "" {
+		t.Fatalf("legacy baseline must not silence members: exit %d err %q", code, errOut)
+	}
+	rep = readReport(out)
+	files := map[string]bool{}
+	for _, d := range rep.Diagnostics {
+		files[d.File] = true
+	}
+	if !files["a/main.kg"] || !files["b/main.kg"] {
+		t.Fatalf("legacy baseline matched a workspace member: %+v", rep.Diagnostics)
+	}
+}

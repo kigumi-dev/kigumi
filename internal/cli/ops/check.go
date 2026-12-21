@@ -213,6 +213,7 @@ func loadBuildFile(opts CheckOptions, root string) (*driver.BuildFile, bool, err
 	}
 	return driver.CheckBuildFile(root, driver.LoadOptions{
 		Workspace:    s.Workspace,
+		FilePrefix:   s.FilePrefix(root),
 		StdRoot:      s.StdRoot(),
 		Target:       target,
 		Policy:       s.Policy(),

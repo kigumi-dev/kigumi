@@ -41,6 +41,8 @@ func (m *Module) indexTree(root, prefix string, std, test bool, skip func(string
 		// and editors find them on disk; dependencies keep the prefix.
 		if root != m.Root {
 			fileRel = pkgPath
+		} else {
+			fileRel = prefixedFile(m.opts.FilePrefix, fileRel)
 		}
 		return m.indexPackage(path, pkgPath, fileRel, std, test)
 	})

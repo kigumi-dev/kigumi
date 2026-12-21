@@ -72,7 +72,7 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 	if err != nil {
 		return nil, false, nil
 	}
-	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler)
+	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler, prefixedFile(opts.FilePrefix, BuildFileName))
 	if err != nil || !ok {
 		return nil, ok, err
 	}
@@ -84,7 +84,7 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 // import (the editor loads with AllPackages). It loads nothing and never runs
 // configure; ok is false when root has no build.kg.
 func CheckBuildFileIn(m *Module, overlay map[string][]byte) (*BuildFile, bool, error) {
-	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler)
+	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler, prefixedFile(m.opts.FilePrefix, BuildFileName))
 	if err != nil || !ok {
 		return nil, ok, err
 	}
@@ -164,7 +164,7 @@ func buildFileFailure(tree *syntax.Tree, err error) *BuildFile {
 
 // parseBuildFile parses root/build.kg, reading overlay first so an editor's
 // unsaved build.kg is what gets checked. ok is false when there is no file.
-func parseBuildFile(root string, overlay map[string][]byte, o buildconfig.CompilerOptions) (*syntax.Tree, bool, error) {
+func parseBuildFile(root string, overlay map[string][]byte, o buildconfig.CompilerOptions, name string) (*syntax.Tree, bool, error) {
 	path := filepath.Join(root, BuildFileName)
 	src, ok := overlay[path]
 	if !ok {
@@ -180,5 +180,5 @@ func parseBuildFile(root string, overlay map[string][]byte, o buildconfig.Compil
 			return nil, false, err
 		}
 	}
-	return syntax.Parse(token.NewFile(BuildFileName, src)), true, nil
+	return syntax.Parse(token.NewFile(name, src)), true, nil
 }

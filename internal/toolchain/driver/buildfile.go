@@ -13,7 +13,7 @@ const BuildFileName = "build.kg"
 
 // ReadBuildFile parses root/build.kg; ok is false when there is none.
 func ReadBuildFile(root string) (*syntax.Tree, bool, error) {
-	t, ok, err := parseBuildFile(root, nil, buildconfig.CompilerOptions{})
+	t, ok, err := parseBuildFile(root, nil, buildconfig.CompilerOptions{}, BuildFileName)
 	if err != nil || !ok {
 		return nil, ok, err
 	}

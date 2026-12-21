@@ -40,3 +40,16 @@ func (s Session) WorkspaceTarget(target string) (Session, string, error) {
 	s.Workspace, err = ctx.ResolveForBuild(CompilerOptions())
 	return s, target, err
 }
+
+// FilePrefix names the workspace member holding root, so its files stay
+// distinguishable from another member's in diagnostics and baselines.
+func (s Session) FilePrefix(root string) string {
+	if s.Workspace == nil {
+		return ""
+	}
+	member, err := s.Workspace.MemberRoot(root)
+	if err != nil {
+		return ""
+	}
+	return member.Path
+}
