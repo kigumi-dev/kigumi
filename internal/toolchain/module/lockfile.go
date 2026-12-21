@@ -120,21 +120,30 @@ func WriteLockStateFile(path string, state LockState) error {
 
 // TreeHash digests every regular file under dir (path and content) into a
 // sha256 SRI digest, so a tampered or truncated cache entry is detectable.
-func TreeHash(dir string) (string, error) { return treeHash(dir, nil) }
+func TreeHash(dir string) (string, error) { return treeHash(dir, nil, nil) }
 
 // ContentTreeHash digests a module's content the way TreeHash does but
 // leaves out .kigumi-origin, which names the commit a cache copy came from
-// rather than belonging to the module. A vendored copy has no marker, so this
-// is the hash `kigumi mod vendor` records and verifies.
+// rather than belonging to the module, and nested module roots, which are
+// separate modules. A vendored copy has no marker, so this is the hash
+// `kigumi mod vendor` records and verifies.
 func ContentTreeHash(dir string) (string, error) {
-	return treeHash(dir, func(rel string) bool { return rel == OriginFileName })
+	return treeHash(dir,
+		func(rel string) bool { return rel == OriginFileName },
+		func(path string) bool { return path != dir && IsModuleRoot(path) })
 }
 
-func treeHash(dir string, skip func(rel string) bool) (string, error) {
+func treeHash(dir string, skip func(rel string) bool, skipDir func(path string) bool) (string, error) {
 	h := sha256.New()
 	err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
+		if err != nil {
 			return err
+		}
+		if d.IsDir() {
+			if skipDir != nil && skipDir(path) {
+				return fs.SkipDir
+			}
+			return nil
 		}
 		rel, _ := filepath.Rel(dir, path)
 		if skip != nil && skip(filepath.ToSlash(rel)) {

@@ -146,3 +146,49 @@ func TestModVendorRefusesLocalReplace(t *testing.T) {
 		t.Fatal("a refused vendor run must not leave a vendor directory")
 	}
 }
+
+// A parent module and its nested child module both vendor into the tree the
+// parent path contains; the parent's recorded hash covers only its own files.
+func TestModVendorNestedModulesStayUsable(t *testing.T) {
+	root := t.TempDir()
+	repo := filepath.Join(root, "github.com", "audit", "mono")
+	if err := os.MkdirAll(filepath.Join(repo, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	os.WriteFile(filepath.Join(repo, "mod.kg"), clitest.Manifest("github.com/audit/mono", ""), 0o644)
+	os.WriteFile(filepath.Join(repo, "parent.kg"), []byte("pub fn parent() -> Int {\n    1\n}\n"), 0o644)
+	os.WriteFile(filepath.Join(repo, "sub", "mod.kg"), clitest.Manifest("github.com/audit/mono/sub", ""), 0o644)
+	os.WriteFile(filepath.Join(repo, "sub", "sub.kg"), []byte("pub fn child() -> Int {\n    2\n}\n"), 0o644)
+	clitest.Git(t, repo, "init", "-q")
+	clitest.Git(t, repo, "add", ".")
+	clitest.Git(t, repo, "commit", "-q", "-m", "initial")
+	clitest.Git(t, repo, "tag", "v1.0.0")
+	clitest.Git(t, repo, "tag", "sub/v1.0.0")
+
+	app := filepath.Join(root, "app")
+	os.MkdirAll(app, 0o755)
+	url := "file://" + filepath.ToSlash(repo)
+	requires := "Require {\n    name: \"github.com/audit/mono\"\n    version: \"v1.0.0\"\n    url: \"" + url + "\"\n}\n" +
+		"Require {\n    name: \"github.com/audit/mono/sub\"\n    version: \"v1.0.0\"\n    url: \"" + url + "\"\n}\n"
+	os.WriteFile(filepath.Join(app, "mod.kg"), clitest.Manifest("app", requires), 0o644)
+	os.WriteFile(filepath.Join(app, "main.kg"), []byte("import {parent} from github.com/audit/mono\nimport {child} from github.com/audit/mono/sub\nprint \"${parent() + child()}\"\n"), 0o644)
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	if code, _, errOut := clitest.Execute(t, "get", app); code != 0 {
+		t.Fatalf("get: %s", errOut)
+	}
+	if code, _, errOut := clitest.Execute(t, "mod", "vendor", "-C", app); code != 0 {
+		t.Fatalf("vendor: %s", errOut)
+	}
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	code, out, errOut := clitest.Execute(t, "mod", "verify", "-C", app)
+	if code != 0 || !strings.Contains(out, "github.com/audit/mono v1.0.0: ok (vendored)") || !strings.Contains(out, "github.com/audit/mono/sub v1.0.0: ok (vendored)") {
+		t.Fatalf("verify after vendor: exit %d out %q err %q", code, out, errOut)
+	}
+	std, _ := filepath.Abs("../../../../std")
+	if code, out, errOut := clitest.Execute(t, "--std", std, "run", app); code != 0 || out != "3\n" {
+		t.Fatalf("run from vendor: exit %d out %q err %q", code, out, errOut)
+	}
+	if code, out, errOut := clitest.Execute(t, "--std", std, "check", app); code != 0 {
+		t.Fatalf("check from vendor: exit %d out %q err %q", code, out, errOut)
+	}
+}
