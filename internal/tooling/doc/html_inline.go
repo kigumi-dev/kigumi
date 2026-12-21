@@ -9,33 +9,36 @@ import (
 // plainInline strips the inline forms that would be wrong inside a TOC link or
 // an aria-label: `code` keeps its text, [label](target) keeps the label.
 func plainInline(text string) string {
+	matches := bracketMatches(text)
 	var sb strings.Builder
-	for len(text) > 0 {
-		switch {
-		case text[0] == '`':
-			end := strings.IndexByte(text[1:], '`')
-			if end < 0 {
-				sb.WriteString(text)
-				return sb.String()
+	for i := 0; i < len(text); {
+		switch text[i] {
+		case '`':
+			if start, close, end, ok := codeSpan(text, i); ok {
+				sb.WriteString(text[start:close])
+				i = end
+			} else {
+				run := backtickRun(text, i)
+				sb.WriteString(text[i : i+run])
+				i += run
 			}
-			sb.WriteString(text[1 : 1+end])
-			text = text[end+2:]
-		case text[0] == '[':
-			l, ok := scanLink(text, 0)
-			if !ok {
-				sb.WriteByte(text[0])
-				text = text[1:]
-				continue
+		case '[':
+			if close, ok := matches[i]; ok {
+				if l, ok := scanLinkMatched(text, i, close); ok {
+					sb.WriteString(l.label)
+					i = l.end
+					continue
+				}
 			}
-			sb.WriteString(l.label)
-			text = text[l.end:]
+			sb.WriteString(text[i : i+1])
+			i++
 		default:
-			i := strings.IndexAny(text, "`[")
-			if i < 0 {
-				i = len(text)
+			j := i + 1
+			for j < len(text) && text[j] != '`' && text[j] != '[' {
+				j++
 			}
-			sb.WriteString(text[:i])
-			text = text[i:]
+			sb.WriteString(text[i:j])
+			i = j
 		}
 	}
 	return sb.String()

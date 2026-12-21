@@ -93,3 +93,76 @@ func TestValidateMarkdownSiteChecksFragmentTarget(t *testing.T) {
 		t.Fatalf("existing fragment target rejected: %v", err)
 	}
 }
+
+// Code spans and fenced code blocks are where link-like strings are shown as
+// code, not parsed as links; only real inline links are validated.
+func TestValidateMarkdownSiteIgnoresLinksInCode(t *testing.T) {
+	dir := t.TempDir()
+	md := "# page\n\nUse `[x](missing.md)` and ``[y](missing.md)``.\n\n" +
+		"```kigumi\npub fn value(text: String = \"[example](missing.md)\") -> String { text }\n```\n\n" +
+		"Real [ok](other.md).\n"
+	if err := os.WriteFile(filepath.Join(dir, "page.md"), []byte(md), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "other.md"), []byte("# other\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateMarkdownSite(dir); err != nil {
+		t.Fatalf("link-like text in code must not be validated: %v", err)
+	}
+	bad := "# page\n\nReal [missing](missing.md).\n"
+	if err := os.WriteFile(filepath.Join(dir, "page.md"), []byte(bad), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateMarkdownSite(dir); err == nil || !strings.Contains(err.Error(), "missing.md") {
+		t.Fatalf("a real broken link must still fail: %v", err)
+	}
+}
+
+func TestValidateMarkdownSiteManyUnmatchedBrackets(t *testing.T) {
+	dir := t.TempDir()
+	md := strings.Repeat("[", 4000) + "\n[ok](other.md)\n"
+	if err := os.WriteFile(filepath.Join(dir, "page.md"), []byte(md), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "other.md"), []byte("# other\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := doc.ValidateMarkdownSite(dir); err != nil {
+		t.Fatalf("unmatched brackets must stay literal: %v", err)
+	}
+}
+
+// A relative link resolves against its own page before the output root, and
+// the Markdown and HTML outputs agree on the target.
+func TestHTMLSiteRelativeLinkPrefersSiblingOverRoot(t *testing.T) {
+	pages := map[string]string{
+		"a/page": "# a/page\n\nGo to [sibling](foo.md) and [parent](../foo.md).\n",
+		"a/foo":  "# a/foo\n\nSibling.\n",
+		"foo":    "# foo\n\nRoot.\n",
+	}
+	site := renderSite(t, pages, "demo")
+	page := site["a/page.html"]
+	for _, want := range []string{`<a href="foo.html">sibling</a>`, `<a href="../foo.html">parent</a>`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %q in:\n%s", want, page)
+		}
+	}
+	if strings.Contains(page, `<a href="../foo.html">sibling</a>`) {
+		t.Errorf("sibling link resolved to root foo:\n%s", page)
+	}
+
+	dir := t.TempDir()
+	for name, md := range pages {
+		p := filepath.Join(dir, filepath.FromSlash(name+".md"))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(md), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := doc.ValidateMarkdownSite(dir); err != nil {
+		t.Fatalf("Markdown and HTML must resolve the same link: %v", err)
+	}
+}

@@ -17,37 +17,40 @@ type linkContext struct {
 
 // inline turns `code` spans and [text](href) links in text into HTML.
 func inline(text string, links linkContext) string {
+	matches := bracketMatches(text)
 	var sb strings.Builder
-	for len(text) > 0 {
-		switch {
-		case text[0] == '`':
-			end := strings.IndexByte(text[1:], '`')
-			if end < 0 {
-				sb.WriteString(html.EscapeString(text))
-				return sb.String()
-			}
-			sb.WriteString("<code>" + html.EscapeString(text[1:1+end]) + "</code>")
-			text = text[end+2:]
-		case text[0] == '[':
-			l, ok := scanLink(text, 0)
-			if !ok {
-				sb.WriteString(html.EscapeString(text[:1]))
-				text = text[1:]
-				continue
-			}
-			if href, ok := resolveHref(l.dest, links); ok {
-				sb.WriteString("<a href=\"" + html.EscapeString(href) + "\">" + html.EscapeString(l.label) + "</a>")
+	for i := 0; i < len(text); {
+		switch text[i] {
+		case '`':
+			if start, close, end, ok := codeSpan(text, i); ok {
+				sb.WriteString("<code>" + html.EscapeString(text[start:close]) + "</code>")
+				i = end
 			} else {
-				sb.WriteString(html.EscapeString(l.label))
+				run := backtickRun(text, i)
+				sb.WriteString(html.EscapeString(text[i : i+run]))
+				i += run
 			}
-			text = text[l.end:]
+		case '[':
+			if close, ok := matches[i]; ok {
+				if l, ok := scanLinkMatched(text, i, close); ok {
+					if href, ok := resolveHref(l.dest, links); ok {
+						sb.WriteString("<a href=\"" + html.EscapeString(href) + "\">" + html.EscapeString(l.label) + "</a>")
+					} else {
+						sb.WriteString(html.EscapeString(l.label))
+					}
+					i = l.end
+					continue
+				}
+			}
+			sb.WriteString(html.EscapeString(text[i : i+1]))
+			i++
 		default:
-			i := strings.IndexAny(text, "`[")
-			if i < 0 {
-				i = len(text)
+			j := i + 1
+			for j < len(text) && text[j] != '`' && text[j] != '[' {
+				j++
 			}
-			sb.WriteString(html.EscapeString(text[:i]))
-			text = text[i:]
+			sb.WriteString(html.EscapeString(text[i:j]))
+			i = j
 		}
 	}
 	return sb.String()
@@ -92,16 +95,16 @@ func resolveHref(target string, links linkContext) (string, bool) {
 }
 
 // publishedTarget maps the page path a link names to the page the site serves:
-// a target is read as root-relative first, then relative to selfDir so a page
-// can link to its sibling package with a plain file name.
+// a target is read relative to selfDir first, matching RFC 3986 resolution,
+// then as a canonical package path from the output root.
 func publishedTarget(page, selfDir string, pages map[string]bool) (string, bool) {
-	if pages[page] {
-		return page, true
-	}
 	if selfDir != "" {
 		if sibling := path.Join(selfDir, page); pages[sibling] {
 			return sibling, true
 		}
+	}
+	if pages[page] {
+		return page, true
 	}
 	return "", false
 }
