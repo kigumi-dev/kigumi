@@ -9,6 +9,13 @@ import (
 
 func (b *builder) matchExpr(e *hir.Expr) midir.LocalID {
 	scrutinee := b.fullValue(func() midir.LocalID { return b.expr(e.Args[0]) })
+	var guards []*hir.Expr
+	for _, arm := range e.Arms {
+		if arm.Guard != nil {
+			guards = append(guards, arm.Guard)
+		}
+	}
+	scrutinee = b.snapshot(scrutinee, e.Args[0], e.Args[0].Node, guards...)
 	// The scrutinee's scope opens after it is assigned, so every exit of
 	// the arms (including early ones) drops a live temporary.
 	b.pushScope()

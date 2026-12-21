@@ -1,0 +1,24 @@
+-- src --
+fn first(x: Int) -> Int {
+    print "first"
+    101
+}
+
+fn second(x: Int) -> Int {
+    print "second"
+    201
+}
+
+let mut f: fn(Int) -> Int = first
+print "${f({ f = second; 1 })}"
+print "${f(1)}"
+let saved = f
+f = first
+print "${saved(1)}"
+-- stdout --
+first
+101
+second
+201
+second
+201

@@ -143,7 +143,8 @@ func (b *builder) methodArgs(e *hir.Expr) (midir.LocalID, []midir.LocalID) {
 func (b *builder) valueCallArgs(e *hir.Expr) (midir.LocalID, []midir.LocalID) {
 	full := evalOrder(len(e.Args), e.EvalOrder, func(i int) midir.LocalID {
 		if i == 0 {
-			return b.expr(e.Args[0])
+			fv := b.expr(e.Args[0])
+			return b.snapshot(fv, e.Args[0], e.Args[0].Node, laterArgs(e.Args, e.EvalOrder, 0)...)
 		}
 		return b.argValue(e.Args[i], i-1, 0, true, true)
 	})

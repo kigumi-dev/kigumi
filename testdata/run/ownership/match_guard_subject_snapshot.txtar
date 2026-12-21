@@ -1,0 +1,18 @@
+-- src --
+let mut n = 1
+let saved = n
+let a = match n {
+    1 if { n = 2; false } -> 10
+    1 -> 11
+    2 -> 20
+    _ -> 30
+}
+let b = match saved {
+    1 if { n = 3; false } -> 10
+    1 -> 12
+    2 -> 20
+    _ -> 30
+}
+print "${a} ${b} ${n}"
+-- stdout --
+11 12 3
