@@ -61,13 +61,22 @@ func isLeadingOp(k token.Kind) bool {
 // across lines in the source anywhere along its same-operator links — not
 // merely that it has 3+ terms, which a same-operator LHS also indicates.
 func (p *printer) multilineChain(b syntax.BinaryView) bool {
-	if p.opSplitsLine(b.Op().Index()) {
-		return true
+	if p.chainMulti != nil {
+		if multi, ok := p.chainMulti[b.ID()]; ok {
+			return multi
+		}
 	}
-	if left := b.Left(); left.Kind() == syntax.Binary && left.AsBinary().Op().Kind() == b.Op().Kind() {
-		return p.multilineChain(left.AsBinary())
+	multi := p.opSplitsLine(b.Op().Index())
+	if !multi {
+		if left := b.Left(); left.Kind() == syntax.Binary && left.AsBinary().Op().Kind() == b.Op().Kind() {
+			multi = p.multilineChain(left.AsBinary())
+		}
 	}
-	return false
+	if p.chainMulti == nil {
+		p.chainMulti = map[syntax.NodeID]bool{}
+	}
+	p.chainMulti[b.ID()] = multi
+	return multi
 }
 
 // opSplitsLine reports whether the source actually breaks the line at the

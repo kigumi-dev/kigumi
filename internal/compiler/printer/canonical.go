@@ -29,9 +29,15 @@ type printer struct {
 	lineStart bool
 	// chain is set once a statement has broken a method chain onto new lines,
 	// so later `.` segments do not indent again.
-	chain   bool
-	eofIdx  int
-	closing []uint32
+	chain bool
+	// voidScope counts enclosing generic scopes that bind a type named Void,
+	// so `-> Void` names the parameter rather than the predeclared type.
+	voidScope int
+	// chainMulti caches multilineChain per root so left-deep logical chains
+	// are decided once instead of rescanning the left subtree per node.
+	chainMulti map[syntax.NodeID]bool
+	eofIdx     int
+	closing    []uint32
 	// depth[i] is the delimiter nesting before token i; openers[d] lists the
 	// open delimiters at depth d. Both back lastTok's O(log n) lookup.
 	depth   []uint32
