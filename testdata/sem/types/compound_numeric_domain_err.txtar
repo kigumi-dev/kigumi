@@ -1,0 +1,62 @@
+-- src --
+fn bitwiseFloat(f: f32, n: f32) {
+    let mut x = f
+    x &= n //~ ERROR no operator `&`
+    let mut y = f
+    y |= n //~ ERROR no operator `|`
+    let mut z = f
+    z ^= n //~ ERROR no operator `^`
+    let mut s = f
+    s <<= n //~ ERROR no operator `<<`
+    let mut t = f
+    t >>= n //~ ERROR no operator `>>`
+}
+
+fn numericControls() {
+    let mut b: u8 = 1
+    b &= 3
+    b |= 4
+    b ^= 5
+    b <<= 2
+    b >>= 1
+    let mut f: Float = 1.0
+    f += 2.0
+    f *= 2.0
+    f -= 1.0
+    f /= 2.0
+    f %= 2.0
+    let mut s: String = "a"
+    s += "b"
+    let _ = "${b} ${f} ${s}"
+}
+-- expect --
+error[E600]: no operator `&` for (f32, f32)
+ --> main/main.kg:3:5
+  |
+3 |     x &= n //~ ERROR no operator `&`
+  |     ^^^^^^
+
+error[E600]: no operator `|` for (f32, f32)
+ --> main/main.kg:5:5
+  |
+5 |     y |= n //~ ERROR no operator `|`
+  |     ^^^^^^
+
+error[E600]: no operator `^` for (f32, f32)
+ --> main/main.kg:7:5
+  |
+7 |     z ^= n //~ ERROR no operator `^`
+  |     ^^^^^^
+
+error[E600]: no operator `<<` for (f32, f32)
+ --> main/main.kg:9:5
+  |
+9 |     s <<= n //~ ERROR no operator `<<`
+  |     ^^^^^^^
+
+error[E600]: no operator `>>` for (f32, f32)
+  --> main/main.kg:11:5
+   |
+11 |     t >>= n //~ ERROR no operator `>>`
+   |     ^^^^^^^
+

@@ -182,23 +182,36 @@ func (c *checker) compoundAssign(n, lhs, rhs syntax.NodeID, target TypeID) {
 		if r == TyPoison {
 			return
 		}
-	}
-	switch {
-	case tt.Kind(target) == KNamed || tt.Kind(r) == KNamed:
-	case (op == token.Shl || op == token.Shr) && tt.IsInteger(target):
-		if r != TyUsize {
-			c.errAt(rhs, cShiftCountUsize, r)
+		switch op {
+		case token.Plus, token.Minus, token.Star, token.Slash, token.Percent:
+			if target != r || !tt.IsNumeric(target) {
+				c.operandMismatch(n, rhs, opText, target, r)
+				return
+			}
+			result = target
+		case token.Amp, token.Pipe, token.Caret:
+			if target != r || !tt.IsInteger(target) {
+				c.operandMismatch(n, rhs, opText, target, r)
+				return
+			}
+			result = target
+		case token.Shl, token.Shr:
+			if !tt.IsInteger(target) {
+				c.operandMismatch(n, rhs, opText, target, r)
+				return
+			}
+			if r != TyUsize {
+				c.errAt(rhs, cShiftCountUsize, r)
+				return
+			}
+			if !c.checkConstCount(rhs, target) {
+				return
+			}
+			result = target
+		default:
+			c.operandMismatch(n, rhs, opText, target, r)
 			return
 		}
-		if !c.checkConstCount(rhs, target) {
-			return
-		}
-		result = target
-	case target == r && tt.IsNumeric(target):
-		result = target
-	default:
-		c.operandMismatch(n, rhs, opText, target, r)
-		return
 	}
 	if result != TyPoison && result != target {
 		c.errAt(n, cCompoundResultType, opText, target, r, result)
