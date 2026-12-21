@@ -96,3 +96,19 @@ func renameCmd() *cobra.Command {
 		RunE:  session.RunE(parseOptions, runRename),
 	}
 }
+
+func pkgConfigCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "pkg-config <package>...",
+		Short: "Record pkg-config inputs for Native or Header config declarations",
+		Long:  "Record pkg-config compile/link flags and .pc identities. Reference the output with Native { config: \"native/gtk.json\", package: \"gtk\", when: \"linux\" } or Header { path: \"wrapper.h\", package: \"gtk\", config: \"native/gtk.json\" }. Builds validate the recorded inputs without running pkg-config. Rerun this command when an SDK changes.",
+		Args:  cobra.MinimumNArgs(1),
+		RunE:  session.RunE(parsePkgConfigOptions, runPkgConfig),
+	}
+	cmd.Flags().String("output", "", "required output JSON path, relative to the module root")
+	cmd.Flags().String("program", "pkg-config", "pkg-config executable to run during discovery")
+	cmd.Flags().Bool("replace", false, "replace an existing file even if it is not a supported native config")
+	cmd.Flags().Bool("static", false, "include private libraries required for static linking")
+	cmd.MarkFlagRequired("output")
+	return cmd
+}

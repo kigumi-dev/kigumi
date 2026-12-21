@@ -3,22 +3,22 @@ package pkgconfig
 import (
 	"fmt"
 	"strings"
-	"unicode"
 )
 
 func words(s string) ([]string, error) {
 	var out []string
 	var word strings.Builder
-	var quote rune
+	var quote byte
 	escaped, started := false, false
-	for _, c := range s {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
 		switch {
 		case escaped:
 			if quote == '"' && c != '"' && c != '\\' && c != '$' && c != '`' && c != '\n' {
-				word.WriteRune('\\')
+				word.WriteByte('\\')
 			}
 			if c != '\n' {
-				word.WriteRune(c)
+				word.WriteByte(c)
 			}
 			escaped = false
 		case c == '\\' && quote != '\'':
@@ -27,18 +27,18 @@ func words(s string) ([]string, error) {
 			if c == quote {
 				quote = 0
 			} else {
-				word.WriteRune(c)
+				word.WriteByte(c)
 			}
 		case c == '\'' || c == '"':
 			quote, started = c, true
-		case unicode.IsSpace(c):
+		case c == ' ' || c == '\t' || c == '\n' || c == '\r':
 			if started {
 				out = append(out, word.String())
 				word.Reset()
 				started = false
 			}
 		default:
-			word.WriteRune(c)
+			word.WriteByte(c)
 			started = true
 		}
 	}

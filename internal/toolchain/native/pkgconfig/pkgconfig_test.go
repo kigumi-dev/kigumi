@@ -11,6 +11,10 @@ import (
 	"testing"
 )
 
+func testOptions() Options {
+	return Options{LookPath: exec.LookPath, Abs: filepath.Abs, LookupEnv: os.LookupEnv}
+}
+
 func TestPkgConfigWords(t *testing.T) {
 	for _, tc := range []struct {
 		raw  string
@@ -28,6 +32,15 @@ func TestPkgConfigWords(t *testing.T) {
 		if _, err := words(raw); err == nil {
 			t.Fatalf("accepted %q", raw)
 		}
+	}
+}
+
+func TestPkgConfigWordsPreservesByteEscapes(t *testing.T) {
+	raw := "-I/tmp/caf\\\xc3\\\xa9/include -I/tmp/nb\\\xc2\\\xa0dir -I/tmp/raw\u00a0dir"
+	want := []string{"-I/tmp/café/include", "-I/tmp/nb\u00a0dir", "-I/tmp/raw\u00a0dir"}
+	got, err := words(raw)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("%q: %q %v, want %q", raw, got, err, want)
 	}
 }
 
@@ -71,7 +84,7 @@ func TestPkgConfigDiscovery(t *testing.T) {
 	t.Setenv("PKG_CONFIG_LIBDIR", pcdir)
 	t.Setenv("PKG_CONFIG_PATH", "")
 	t.Setenv("KIGUMI_CFLAGS", "-DUNRECORDED=1")
-	r, err := Discover(context.Background(), program, []string{"chino-parent"}, false)
+	r, err := Discover(context.Background(), testOptions(), program, []string{"chino-parent"}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +118,7 @@ func TestPkgConfigDiscovery(t *testing.T) {
 			t.Fatalf("accepted corrupt metadata %s", bad)
 		}
 	}
-	static, err := Discover(context.Background(), program, []string{"chino-parent"}, true)
+	static, err := Discover(context.Background(), testOptions(), program, []string{"chino-parent"}, true)
 	if err != nil || !contains(static.LDFlags, "-lprivate") {
 		t.Fatalf("%+v %v", static, err)
 	}
@@ -113,11 +126,92 @@ func TestPkgConfigDiscovery(t *testing.T) {
 	if err := r.Verify(); err == nil || !strings.Contains(err.Error(), "changed or is missing") {
 		t.Fatalf("stale .pc: %v", err)
 	}
-	if _, err := Discover(context.Background(), program, []string{"chino-missing"}, false); err == nil || !strings.Contains(err.Error(), "chino-missing") {
+	if _, err := Discover(context.Background(), testOptions(), program, []string{"chino-missing"}, false); err == nil || !strings.Contains(err.Error(), "chino-missing") {
 		t.Fatalf("missing package: %v", err)
 	}
-	if _, err := Discover(context.Background(), program, []string{"--libs"}, false); err == nil {
+	if _, err := Discover(context.Background(), testOptions(), program, []string{"--libs"}, false); err == nil {
 		t.Fatal("accepted option as package")
+	}
+}
+
+func TestPkgConfigDiscoveryNonASCII(t *testing.T) {
+	program, err := exec.LookPath("pkg-config")
+	if err != nil {
+		t.Skip("pkg-config unavailable")
+	}
+	root := t.TempDir()
+	sdk := filepath.Join(root, "sdk café\u00a0path")
+	pcdir := filepath.Join(root, "pc files")
+	if err := os.MkdirAll(pcdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	escaped := strings.ReplaceAll(filepath.ToSlash(sdk), " ", `\ `)
+	pc := "Name: unicode\nDescription: non-ASCII path\nVersion: 1.0\nCflags: -I" + escaped + "/include\nLibs: -L" + escaped + "/lib\n"
+	if err := os.WriteFile(filepath.Join(pcdir, "unicode.pc"), []byte(pc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PKG_CONFIG_LIBDIR", pcdir)
+	t.Setenv("PKG_CONFIG_PATH", "")
+	r, err := Discover(context.Background(), testOptions(), program, []string{"unicode"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !contains(r.CFlags, "-I"+sdk+"/include") || !contains(r.LDFlags, "-L"+sdk+"/lib") {
+		t.Fatalf("cflags=%q ldflags=%q", r.CFlags, r.LDFlags)
+	}
+	if len(r.Packages) != 1 || r.Packages[0].Path != filepath.Join(pcdir, "unicode.pc") {
+		t.Fatalf("packages=%+v", r.Packages)
+	}
+}
+
+func TestPkgConfigDiscoveryProvides(t *testing.T) {
+	program, err := exec.LookPath("pkg-config")
+	if err != nil {
+		t.Skip("pkg-config unavailable")
+	}
+	about, err := exec.Command(program, "--about").CombinedOutput()
+	if err != nil || !strings.HasPrefix(strings.TrimSpace(string(about)), "pkgconf ") {
+		t.Skip("pkg-config does not implement pkgconf Provides")
+	}
+	root := t.TempDir()
+	pcdir := filepath.Join(root, "pc")
+	if err := os.MkdirAll(pcdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, text string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(pcdir, name+".pc"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("provider", "Name: provider\nDescription: provider\nVersion: 1.0\nProvides: virtualapi = 1.0\nCflags: -DPROVIDER=1\nLibs: -lprovider\n")
+	write("consumer", "Name: consumer\nDescription: consumer\nVersion: 1.0\nRequires: virtualapi\nCflags: -DCONSUMER=1\nLibs: -lconsumer\n")
+	t.Setenv("PKG_CONFIG_LIBDIR", pcdir)
+	t.Setenv("PKG_CONFIG_PATH", "")
+	providerPath := filepath.Join(pcdir, "provider.pc")
+	providerDigest, err := Digest(providerPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, names := range [][]string{{"provider"}, {"virtualapi"}, {"provider", "virtualapi"}, {"consumer"}} {
+		r, err := Discover(context.Background(), testOptions(), program, names, false)
+		if err != nil {
+			t.Fatalf("%v: %v", names, err)
+		}
+		virtual := false
+		for _, p := range r.Packages {
+			if p.Name == "virtualapi" {
+				virtual = true
+				if p.Path != providerPath || p.Digest != providerDigest {
+					t.Fatalf("%v: virtual package %+v", names, p)
+				}
+			}
+		}
+		if names[0] == "virtualapi" || names[0] == "consumer" || len(names) > 1 {
+			if !virtual {
+				t.Fatalf("%v: missing virtual package %+v", names, r.Packages)
+			}
+		}
 	}
 }
 
