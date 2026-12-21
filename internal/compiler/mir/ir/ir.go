@@ -117,6 +117,8 @@ type Inst struct {
 	// Emptied marks an OpDrop of a record whose every non-Copy field was moved out on every path.
 	Emptied  bool
 	DropKind DropKind
+	// EndOnly marks an OpNop that only carries a structural exit's FullEnd marker; the dump omits it.
+	EndOnly bool
 	// FullEnd numbers the full expression this instruction ends (see Local.FullExpr).
 	FullEnd int32
 	// GiveArgs marks the value-call arguments a site hands over at a type-parameter slot, declared to the call (see rt_callv_m).

@@ -142,6 +142,7 @@ func (b *builder) alwaysMoved(fromBlock midir.BlockID, local midir.LocalID, move
 // unwindTo emits the cleanups of every scope down to depth (exclusive),
 // for early exits.
 func (b *builder) unwindTo(depth int, failing bool) {
+	b.markFullExits(depth)
 	b.abandonFixups(depth)
 	for i := len(b.scopes) - 1; i >= depth; i-- {
 		b.unwindScope(b.scopes[i], failing)

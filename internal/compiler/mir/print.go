@@ -36,6 +36,9 @@ func (p *Program) dumpFunc(sb *strings.Builder, f *midir.Func) {
 	for bid, blk := range f.Blocks {
 		fmt.Fprintf(sb, "  b%d:\n", bid)
 		for _, in := range blk.Insts {
+			if in.EndOnly {
+				continue
+			}
 			sb.WriteString("    ")
 			sb.WriteString(p.inst(f, in))
 			sb.WriteByte('\n')

@@ -61,6 +61,46 @@ fn main() -> Void! {}
 	}
 }
 
+func TestPlanReleasesBranchedTemporaryAtFullExpressionEnd(t *testing.T) {
+	t.Parallel()
+	p := mirfixture.Planned(t, `
+type R = resource { pub n Int }
+fn mk() -> R { R { n: 0 } }
+fn rhs() -> Int { 0 }
+fn main() -> Void! {
+    let v = mk().n + if true { rhs() } else { rhs() }
+    Ok(())
+}
+`)
+	f := mirfixture.FuncNamed(t, p, "main.main")
+	mkTemp, found := midir.LocalID(0), false
+	binary := -1
+	for b, blk := range f.Blocks {
+		for _, in := range blk.Insts {
+			if in.Op == midir.OpCall && in.Ent != 0 && p.R.Entity(in.Ent).Name == "mk" {
+				mkTemp, found = in.Dst, true
+			}
+			if in.Op == midir.OpBinary && in.Str == "+" {
+				binary = b
+			}
+		}
+	}
+	if !found || binary < 0 {
+		t.Fatalf("main.main lacks the call or binary:\n%s", p.Dump())
+	}
+	released := releasedLocals(f)
+	if released[mkTemp] != 1 {
+		t.Fatalf("the branched resource temporary is released %d times:\n%s", released[mkTemp], p.Dump())
+	}
+	for b, blk := range f.Blocks {
+		for _, in := range blk.Insts {
+			if in.Op == midir.OpRelease && len(in.Args) == 1 && in.Args[0] == mkTemp && b != binary {
+				t.Errorf("the branched resource temporary is released before the full expression ends:\n%s", p.Dump())
+			}
+		}
+	}
+}
+
 func TestSpecializeDropsTheWitnessBindsOfAnInlinedDerivedEquals(t *testing.T) {
 	t.Parallel()
 	p := specialized(t, `

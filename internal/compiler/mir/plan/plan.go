@@ -100,6 +100,8 @@ func (p *planner) planFunc(f *midir.Func, stale map[midir.LocalID]bool) *Plan {
 	plan := map[Point][]midir.LocalID{}
 	late := lateReleases{}
 	var live *liveCtx
+	var flow *flowGraph
+	var fullEnds map[int32][]Point
 	for t, u := range last {
 		if noRelease[t] {
 			continue
@@ -113,8 +115,17 @@ func (p *planner) planFunc(f *midir.Func, stale map[midir.LocalID]bool) *Plan {
 			}
 			continue
 		}
+		lateRelease := p.releasedLate(f, t, u)
+		if lateRelease {
+			if fullEnds == nil {
+				fullEnds = collectFullEnds(f)
+			}
+			if p.placeLate(f, t, plan, fullEnds, isTemp, defBlocks[t], &flow) {
+				continue
+			}
+		}
 		if !crossUse[t] && defs[t] == 1 && defBlock[t] == u.block {
-			if p.releasedLate(f, t, u) {
+			if lateRelease {
 				late.add(f, t, u)
 				continue
 			}

@@ -155,7 +155,7 @@ func (b *builder) jump(to midir.BlockID) {
 }
 
 func (b *builder) temp(t sem.TypeID) midir.LocalID {
-	b.fn.Locals = append(b.fn.Locals, midir.Local{Name: fmt.Sprintf("t%d", len(b.fn.Locals)), Type: t, FullExpr: b.full.id})
+	b.fn.Locals = append(b.fn.Locals, midir.Local{Name: fmt.Sprintf("t%d", len(b.fn.Locals)), Type: t, FullExpr: b.full.id()})
 	b.full.note(b.r, t)
 	return midir.LocalID(len(b.fn.Locals) - 1)
 }

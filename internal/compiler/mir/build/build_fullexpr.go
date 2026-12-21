@@ -6,15 +6,37 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// fullState numbers the full expression being lowered; held: one of its temporaries may hold a resource.
+// fullState numbers full expressions as they are lowered; each frame's held notes
+// whether a temporary of that expression may hold a resource.
 type fullState struct {
-	id, next int32
-	held     bool
-	memo     map[sem.TypeID]bool
+	next   int32
+	frames []fullFrame
+	memo   map[sem.TypeID]bool
+}
+
+type fullFrame struct {
+	id    int32
+	held  bool
+	depth int
+}
+
+func (s *fullState) current() *fullFrame {
+	if len(s.frames) == 0 {
+		return nil
+	}
+	return &s.frames[len(s.frames)-1]
+}
+
+func (s *fullState) id() int32 {
+	if f := s.current(); f != nil {
+		return f.id
+	}
+	return 0
 }
 
 func (s *fullState) note(r *sem.Result, t sem.TypeID) {
-	if s.id == 0 || s.held {
+	f := s.current()
+	if f == nil || f.held {
 		return
 	}
 	held, ok := s.memo[t]
@@ -25,19 +47,47 @@ func (s *fullState) note(r *sem.Result, t sem.TypeID) {
 		held = r.HoldsResource(t)
 		s.memo[t] = held
 	}
-	s.held = held
+	f.held = held
 }
 
 // fullExpr marks the last instruction of eval, where the plan releases its resource temporaries.
 func (b *builder) fullExpr(eval func()) {
-	savedID, savedHeld := b.full.id, b.full.held
 	b.full.next++
-	b.full.id, b.full.held = b.full.next, false
+	b.full.frames = append(b.full.frames, fullFrame{id: b.full.next, depth: len(b.scopes)})
 	eval()
-	if b.full.held {
-		b.markFullEnd(b.full.id)
+	f := b.full.current()
+	if f.held {
+		b.markFullEnd(f.id)
 	}
-	b.full.id, b.full.held = savedID, savedHeld
+	b.full.frames = b.full.frames[:len(b.full.frames)-1]
+}
+
+// markFullExits closes every active full expression the exit at depth abandons.
+func (b *builder) markFullExits(depth int) {
+	for i := len(b.full.frames) - 1; i >= 0; i-- {
+		f := &b.full.frames[i]
+		if f.depth < depth {
+			continue
+		}
+		if f.held {
+			b.markExitEnd(f.id)
+		}
+	}
+}
+
+// markExitEnd adds a plan-only marker without adding an instruction to the dump when the block has no instruction to carry it.
+func (b *builder) markExitEnd(id int32) {
+	blk := b.block()
+	if blk.Term.Op != midir.TermNone {
+		return
+	}
+	n := len(blk.Insts)
+	switch {
+	case n > 0 && blk.Insts[n-1].FullEnd == 0:
+		blk.Insts[n-1].FullEnd = id
+	default:
+		b.emit(midir.Inst{Op: midir.OpNop, FullEnd: id, EndOnly: true})
+	}
 }
 
 // A block with nothing in it yet holds no temporary the mark could release.

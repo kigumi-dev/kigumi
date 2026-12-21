@@ -1,0 +1,110 @@
+-- src --
+import task from std/task
+
+type R = resource {
+    pub n Int
+}
+
+fn R.drop(move self) {
+    print "drop ${self.n}"
+}
+
+fn mk(n: Int) -> R {
+    print "make ${n}"
+    R { n: n }
+}
+
+fn rhs(n: Int) -> Int {
+    print "rhs ${n}"
+    0
+}
+
+fn early(c: Bool) -> Int {
+    let v = mk(7).n + if c { return 9 } else { rhs(7) }
+    v
+}
+
+fn arrayEarly(c: Bool) -> Int {
+    let xs = [mk(10).n, if c { return 1 } else { rhs(10) }]
+    xs[0]
+}
+
+async fn asyncBranch(c: Bool) -> Int {
+    let v = mk(11).n + if c { rhs(11) } else { rhs(12) }
+    await task.yieldNow()
+    v
+}
+
+let flag = true
+let a = mk(1).n + if flag { rhs(1) } else { rhs(2) }
+print "a ${a}"
+let a2 = mk(2).n + if false { rhs(1) } else { rhs(2) }
+print "a2 ${a2}"
+let none: Int? = None
+let b = mk(3).n + (none || rhs(3))
+print "b ${b}"
+let some: Int? = Some(4)
+let c = mk(4).n + (some || rhs(4))
+print "c ${c}"
+let d = mk(5).n + match flag {
+    true -> rhs(5)
+    false -> rhs(6)
+}
+print "d ${d}"
+print "early ${early(true)}"
+print "early2 ${early(false)}"
+print "array ${arrayEarly(true)}"
+print "array2 ${arrayEarly(false)}"
+let g = mk(8).n + (mk(9).n + if flag { rhs(8) } else { rhs(9) })
+print "g ${g}"
+let ex = task.currentThreadExecutor()
+print "async ${ex.runToCompletion(asyncBranch(true))}"
+print "async2 ${ex.runToCompletion(asyncBranch(false))}"
+-- stdout --
+make 1
+rhs 1
+drop 1
+a 1
+make 2
+rhs 2
+drop 2
+a2 2
+make 3
+rhs 3
+drop 3
+b 3
+make 4
+drop 4
+c 8
+make 5
+rhs 5
+drop 5
+d 5
+make 7
+drop 7
+early 9
+make 7
+rhs 7
+drop 7
+early2 7
+make 10
+drop 10
+array 1
+make 10
+rhs 10
+drop 10
+array2 10
+make 8
+make 9
+rhs 8
+drop 9
+drop 8
+g 17
+make 11
+rhs 11
+drop 11
+async 11
+make 11
+rhs 12
+drop 11
+async2 11
