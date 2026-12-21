@@ -15208,11 +15208,9 @@
       "stage": "run",
       "path": "testdata/run/language/method_value_generic_receiver.txtar",
       "mode": [
-        "vm"
-      ],
-      "skip": {
-        "native": "compile-error"
-      }
+        "vm",
+        "native"
+      ]
     },
     {
       "id": "run/method_value_owned_places",
