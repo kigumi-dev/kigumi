@@ -57,10 +57,11 @@ pub const Limit: Int = 10
 `
 	want := libAPI(t, base)
 	same := map[string]string{
-		"private body":       "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    helper(x) * 2\n}\n\nfn helper(x: Int) -> Int {\n    x + 0\n}\n\npub const Limit: Int = 10\n",
-		"private addition":   base + "\nfn unused() -> Int {\n    3\n}\n",
-		"non-generic body":   "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    let y = helper(x)\n    y * 2\n}\n\nfn helper(x: Int) -> Int {\n    x\n}\n\npub const Limit: Int = 10\n",
-		"generic body space": "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    // read it\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    helper(x) * 2\n}\n\nfn helper(x: Int) -> Int {\n    x\n}\n\npub const Limit: Int = 10\n",
+		"private body":               "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    helper(x) * 2\n}\n\nfn helper(x: Int) -> Int {\n    x + 0\n}\n\npub const Limit: Int = 10\n",
+		"private addition":           base + "\nfn unused() -> Int {\n    3\n}\n",
+		"non-generic body":           "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    let y = helper(x)\n    y * 2\n}\n\nfn helper(x: Int) -> Int {\n    x\n}\n\npub const Limit: Int = 10\n",
+		"generic body space":         "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    // read it\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    helper(x) * 2\n}\n\nfn helper(x: Int) -> Int {\n    x\n}\n\npub const Limit: Int = 10\n",
+		"generic body block comment": "pub type Box[T] = {\n    pub value T\n}\n\npub fn Box[T: Copy].get(self) -> T {\n    /* read it */\n    self.value\n}\n\npub fn double(x: Int) -> Int {\n    helper(x) * 2\n}\n\nfn helper(x: Int) -> Int {\n    x\n}\n\npub const Limit: Int = 10\n",
 	}
 	for name, src := range same {
 		if got := libAPI(t, src); got != want {

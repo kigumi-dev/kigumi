@@ -59,7 +59,7 @@ func tokenFingerprint(t *syntax.Tree, span token.Span) string {
 	h := sha256.New()
 	src := t.File.Src[span.Start:span.End]
 	for _, tk := range syntax.Lex(src, &diag.Bag{}) {
-		if tk.Kind == token.Comment || tk.Kind == token.Newline {
+		if tk.Kind.IsTrivia() || tk.Kind == token.Newline {
 			continue
 		}
 		fmt.Fprintf(h, "%d:%s ", tk.Kind, tk.Text(src))
