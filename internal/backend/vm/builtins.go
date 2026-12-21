@@ -31,12 +31,18 @@ func (m *Machine) builtin(name string, args []*obj) *obj {
 		if name == "eprint" {
 			if _, err := m.writeErr(line); err != nil {
 				m.noteWriteError("stderr", err)
+				if m.opts.Sandbox {
+					m.abort("write stderr: " + err.Error())
+				}
 			}
 			if m.opts.FaultArmOnEprint && m.sh.faultArmed.CompareAndSwap(false, true) {
 				m.sh.faultN.Store(0)
 			}
 		} else if _, err := m.writeOut(line); err != nil {
 			m.noteWriteError("stdout", err)
+			if m.opts.Sandbox {
+				m.abort("write stdout: " + err.Error())
+			}
 		}
 		return unitObj
 	case "panic":

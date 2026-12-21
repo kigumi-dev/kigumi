@@ -2,6 +2,8 @@ package vm_test
 
 import (
 	"bytes"
+	"errors"
+	"io"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -18,9 +20,13 @@ import (
 )
 
 func evalBuild(t *testing.T, src string, flags []string) (*buildgraph.Graph, error) {
+	return evalBuildTo(t, src, flags, io.Discard, io.Discard)
+}
+
+func evalBuildTo(t *testing.T, src string, flags []string, stdout, stderr io.Writer) (*buildgraph.Graph, error) {
 	t.Helper()
 	build := &sem.Package{Path: "build", Files: []*syntax.Tree{syntax.Parse(token.NewFile("build.kg", []byte(src)))}}
-	res := sem.CheckWith(&sem.Module{Packages: append(semfixture.LoadStd(t, "../../../std"), build)}, schema.GenerateDerive)
+	res := sem.CheckWith(&sem.Module{Packages: append(semfixture.LoadStd(t, "../../../std"), build), BuildProgram: "build"}, schema.GenerateDerive)
 	if res.HasErrors() {
 		t.Fatalf("check errors:\n%s", res.Render())
 	}
@@ -30,7 +36,7 @@ func evalBuild(t *testing.T, src string, flags []string) (*buildgraph.Graph, err
 	if err := mirplan.Apply(prog, mirplan.Transform{Name: "plan-rc", Run: mirplan.RC}); err != nil {
 		t.Fatalf("plan-rc: %v", err)
 	}
-	return vm.EvalBuild(prog, fn, buildgraph.Request{Flags: flags}, buildgraph.Roots{Roots: []string{root, out}, Host: buildgraph.Target{Sys: "posix"}})
+	return vm.EvalBuild(prog, fn, buildgraph.Request{Flags: flags}, buildgraph.Roots{Roots: []string{root, out}, Host: buildgraph.Target{Sys: "posix"}}, stdout, stderr)
 }
 
 // TestEvalBuild records artifacts, files, a tool step and links from a
@@ -141,5 +147,117 @@ fn configure(b: build.Builder) -> Void! {
 	_, err := evalBuild(t, src, nil)
 	if err == nil || !strings.Contains(err.Error(), "unwrap on None at build.kg:5") {
 		t.Fatalf("err = %v, want the panic at build.kg:5", err)
+	}
+}
+
+func TestEvalBuildPrintCapture(t *testing.T) {
+	t.Parallel()
+	src := `import build from std/build
+
+fn note(s: String) {
+    print(s)
+    eprint("err:${s}")
+}
+
+fn configure(b: build.Builder) -> Void! {
+    note("configure")
+}
+`
+	var out, errOut bytes.Buffer
+	g, err := evalBuildTo(t, src, nil, &out, &errOut)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g == nil || out.String() != "configure\n" || errOut.String() != "err:configure\n" {
+		t.Fatalf("graph=%v stdout=%q stderr=%q", g, out.String(), errOut.String())
+	}
+}
+
+func TestEvalBuildOutputBudgetBoundary(t *testing.T) {
+	t.Parallel()
+	body := func(payload string, extra string) string {
+		return "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n    print(\"" + payload + "\")\n" + extra + "}\n"
+	}
+	exact := strings.Repeat("a", vm.BuildOutputLimit-1)
+	var out bytes.Buffer
+	if _, err := evalBuildTo(t, body(exact, ""), nil, &out, io.Discard); err != nil {
+		t.Fatalf("exactly %d bytes should pass: %v", vm.BuildOutputLimit, err)
+	}
+	if out.Len() != vm.BuildOutputLimit {
+		t.Fatalf("stdout length = %d, want %d", out.Len(), vm.BuildOutputLimit)
+	}
+	out.Reset()
+	over := strings.Repeat("a", vm.BuildOutputLimit)
+	if _, err := evalBuildTo(t, body(over, ""), nil, &out, io.Discard); err == nil || !strings.Contains(err.Error(), "64 KiB limit") {
+		t.Fatalf("one byte over should fail the budget, got %v", err)
+	}
+	if out.Len() != 0 {
+		t.Fatalf("an over-budget write must not reach the writer: %q", out.String())
+	}
+
+	half := strings.Repeat("a", vm.BuildOutputLimit/2-1)
+	out.Reset()
+	if _, err := evalBuildTo(t, body(half, "    eprint(\""+half+"\")\n"), nil, &out, io.Discard); err != nil {
+		t.Fatalf("stdout+stderr at the combined limit should pass: %v", err)
+	}
+	if out.Len() != vm.BuildOutputLimit/2 {
+		t.Fatalf("stdout length = %d, want %d", out.Len(), vm.BuildOutputLimit/2)
+	}
+}
+
+type failingOutputWriter struct{ err error }
+
+func (w failingOutputWriter) Write([]byte) (int, error) { return 0, w.err }
+
+func TestEvalBuildWriterFailure(t *testing.T) {
+	t.Parallel()
+	src := `import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    print("out")
+    eprint("err")
+}
+`
+	var errOut bytes.Buffer
+	if _, err := evalBuildTo(t, src, nil, failingOutputWriter{errors.New("disk full")}, &errOut); err == nil || !strings.Contains(err.Error(), "write stdout: disk full") {
+		t.Fatalf("stdout writer failure = %v", err)
+	}
+	if _, err := evalBuildTo(t, src, nil, io.Discard, failingOutputWriter{errors.New("disk full")}); err == nil || !strings.Contains(err.Error(), "write stderr: disk full") {
+		t.Fatalf("stderr writer failure = %v", err)
+	}
+}
+
+func TestEvalBuildPanicKeepsEarlierOutput(t *testing.T) {
+	t.Parallel()
+	src := `import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    print("before-panic")
+    eprint("before-panic-err")
+    let o: Option[Int] = None
+    let n = o.unwrap()
+}
+`
+	var out, errOut bytes.Buffer
+	if _, err := evalBuildTo(t, src, nil, &out, &errOut); err == nil || !strings.Contains(err.Error(), "unwrap on None") {
+		t.Fatalf("err = %v", err)
+	}
+	if out.String() != "before-panic\n" || errOut.String() != "before-panic-err\n" {
+		t.Fatalf("stdout=%q stderr=%q", out.String(), errOut.String())
+	}
+}
+
+func TestEvalBuildInfinitePrintLoopHitsOutputBudget(t *testing.T) {
+	t.Parallel()
+	src := `import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    for true {
+        print("0123456789")
+    }
+}
+`
+	if _, err := evalBuildTo(t, src, nil, io.Discard, io.Discard); err == nil || !strings.Contains(err.Error(), "64 KiB limit") {
+		t.Fatalf("infinite print loop = %v", err)
 	}
 }

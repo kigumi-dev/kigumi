@@ -1,6 +1,7 @@
 package build_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -142,5 +143,94 @@ func TestBuildProgramPlanHonorsNoLocal(t *testing.T) {
 	}
 	if strings.Contains(errOut, "does-not-exist") {
 		t.Fatalf("the ignored mod.local.kg must not be read: %s", errOut)
+	}
+}
+
+func writeBuildProgramModule(t *testing.T, program string) string {
+	t.Helper()
+	root := t.TempDir()
+	write := func(rel, body string) {
+		t.Helper()
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("mod.kg", string(clitest.Manifest("app", "")))
+	write("cmd/app/main.kg", "print(\"hi\")\n")
+	write("build.kg", program)
+	return root
+}
+
+func TestBuildProgramConfigurePrintStaysOffPlanStdout(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := writeBuildProgramModule(t, `import build from std/build
+
+fn note(s: String) {
+    print("out:${s}")
+    eprint("err:${s}")
+}
+
+fn configure(b: build.Builder) -> Void! {
+    note("configure")
+    let a = b.executable("app", "cmd/app", b.request().target())?
+}
+`)
+	code, out, errOut := clitest.Execute(t, "--std", std, "build", "--plan", root)
+	if code != 0 {
+		t.Fatalf("exit %d\nstdout %q\nstderr %q", code, out, errOut)
+	}
+	if !json.Valid([]byte(out)) || !strings.Contains(out, `"name": "app"`) {
+		t.Fatalf("--plan stdout must be JSON only:\n%s\nstderr:\n%s", out, errOut)
+	}
+	if strings.Contains(out, "out:configure") || strings.Contains(out, "err:configure") {
+		t.Fatalf("configure output leaked into plan stdout:\n%s", out)
+	}
+	if !strings.Contains(errOut, "out:configure\n") || !strings.Contains(errOut, "err:configure\n") {
+		t.Fatalf("configure stdout/stderr missing from CLI stderr:\n%s", errOut)
+	}
+	if strings.Count(errOut, "out:configure\n") != 1 || strings.Count(errOut, "err:configure\n") != 1 {
+		t.Fatalf("configure output should be emitted once per run:\n%s", errOut)
+	}
+}
+
+func TestBuildProgramConfigurePanicKeepsOutput(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := writeBuildProgramModule(t, `import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    print("before-panic")
+    eprint("before-panic-err")
+    let o: Option[Int] = None
+    let n = o.unwrap()
+}
+`)
+	code, out, errOut := clitest.Execute(t, "--std", std, "build", "--plan", root)
+	if code == 0 || out != "" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errOut)
+	}
+	for _, want := range []string{"before-panic\n", "before-panic-err\n", "unwrap on None"} {
+		if !strings.Contains(errOut, want) {
+			t.Errorf("stderr lacks %q:\n%s", want, errOut)
+		}
+	}
+}
+
+func TestBuildProgramConfigureOutputLimitFails(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	root := writeBuildProgramModule(t, `import build from std/build
+
+fn configure(b: build.Builder) -> Void! {
+    for true {
+        print("0123456789")
+    }
+}
+`)
+	code, out, errOut := clitest.Execute(t, "--std", std, "build", "--plan", root)
+	if code == 0 || out != "" || !strings.Contains(errOut, "64 KiB limit") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, errOut)
 	}
 }

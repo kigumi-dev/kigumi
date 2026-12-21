@@ -1,6 +1,7 @@
 package build
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"strings"
@@ -32,7 +33,15 @@ func runProgram(io session.IO, opts options, file *driver.ParsedBuildFile) error
 	if report.HasErrors() {
 		return exit.Code(1)
 	}
-	g, err := p.Run(target, opts.extra, opts.outDir)
+	// EvalBuild enforces BuildOutputLimit across both streams, so these buffers stay bounded.
+	var progOut, progErr bytes.Buffer
+	g, err := p.Run(target, opts.extra, opts.outDir, &progOut, &progErr)
+	if progOut.Len() > 0 {
+		_, _ = io.Err.Write(progOut.Bytes())
+	}
+	if progErr.Len() > 0 {
+		_, _ = io.Err.Write(progErr.Bytes())
+	}
 	if err != nil {
 		exit.PrintError(io.Err, errors.WrapErr(err, driver.BuildFileName), false)
 		return exit.Code(1)

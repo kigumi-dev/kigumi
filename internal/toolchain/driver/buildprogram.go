@@ -2,6 +2,7 @@ package driver
 
 import (
 	"fmt"
+	"io"
 	"sort"
 	"strings"
 
@@ -91,8 +92,18 @@ func configureEntity(res *sem.Result, tree *syntax.Tree) (sem.EntityID, *diag.Di
 }
 
 // Run evaluates configure in the sandbox for a requested target and the flags
-// given after `--`, and returns the recorded graph.
-func (p *BuildProgram) Run(target buildconfig.Target, flags []string, outDir string) (*buildgraph.Graph, error) {
+// given after `--`, and returns the recorded graph. Configure's print and
+// eprint output go to the optional stdout and stderr writers, never the
+// process's own streams; EvalBuild bounds their combined size. Omitted
+// writers discard output.
+func (p *BuildProgram) Run(target buildconfig.Target, flags []string, outDir string, output ...io.Writer) (*buildgraph.Graph, error) {
+	var stdout, stderr io.Writer = io.Discard, io.Discard
+	if len(output) > 0 {
+		stdout = output[0]
+	}
+	if len(output) > 1 {
+		stderr = output[1]
+	}
 	roots, err := p.Roots(outDir)
 	if err != nil {
 		return nil, err
@@ -102,7 +113,7 @@ func (p *BuildProgram) Run(target buildconfig.Target, flags []string, outDir str
 		req.Flags = append(req.Flags, strings.TrimLeft(f, "-"))
 	}
 	host := p.Module.compiler.HostOrAmbient()
-	return vm.EvalBuild(p.prog, p.Configure, req, buildgraph.Roots{Roots: roots, Host: buildgraph.Target{Sys: host.Sys, Allocator: target.Allocator, Profile: target.Profile, BlockingExecutor: target.BlockingExecutor, StrictStack: target.StrictStack, StackBudgetKiB: target.StackBudgetKiB}})
+	return vm.EvalBuild(p.prog, p.Configure, req, buildgraph.Roots{Roots: roots, Host: buildgraph.Target{Sys: host.Sys, Allocator: target.Allocator, Profile: target.Profile, BlockingExecutor: target.BlockingExecutor, StrictStack: target.StrictStack, StackBudgetKiB: target.StackBudgetKiB}}, stdout, stderr)
 }
 
 // DescriptorRoots lists where a Framework descriptor may come from, never the
