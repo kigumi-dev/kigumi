@@ -30,9 +30,10 @@ func (m *Module) checkUnusedReplace() {
 		}
 	}
 	sort.Strings(names)
+	keys := m.SelectedKeys()
 	for _, name := range names {
 		hint := ""
-		for _, key := range m.SelectedKeys() {
+		for _, key := range keys {
 			if strings.EqualFold(key, name) {
 				hint = fmt.Sprintf("; did you mean %q?", key)
 			}
