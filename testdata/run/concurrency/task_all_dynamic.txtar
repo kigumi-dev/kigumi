@@ -32,11 +32,18 @@ async fn literal() -> Int! {
     (values.get(0) || 0) * 10 + (values.get(1) || 0)
 }
 
+async fn emptyOk() -> Int! {
+    let mut tasks: Array[task.Task[Int!]] = Array.empty()
+    let values = (await task.allOk(tasks))?
+    values.len().toInt() || 0
+}
+
 let ex = task.currentThreadExecutor()
 for count in Array.of(0, 1, 7) {
     print "sum ${ex.runToCompletion(sum(count))}"
 }
 print "literal ${ex.runToCompletion(literal())?}"
+print "emptyOk ${ex.runToCompletion(emptyOk())?}"
 let pool = task.threadPoolExecutor(3)
 print "pool sum ${pool.runToCompletion(sum(20))}"
 print "pool literal ${pool.runToCompletion(literal())?}"
@@ -48,6 +55,7 @@ sum 1
 7 values, first 49
 sum 140
 literal 23
+emptyOk 0
 20 values, first 400
 pool sum 2870
 pool literal 23

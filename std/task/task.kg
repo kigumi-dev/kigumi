@@ -34,17 +34,25 @@ pub fn waitAny[T](tasks: &Array[Task[T]]) -> Future[usize]
 /// Awaits every task and returns their values in the order of tasks, taking each as it finishes; a panic in one is raised here as soon as that task ends, and the calling task's scope then cancels the others.
 pub async fn all[T](tasks: Array[Task[T]]) -> Array[T] {
     let mut pending = tasks
-    let mut slots = indices(pending.len())
-    let mut taken: Array[usize] = Array.empty()
-    let mut values: Array[T] = Array.empty()
+    let n = pending.len()
+    let mut slots = indices(n)
+    let mut results: Array[T?] = Array.empty()
+    for i in 0..n {
+        results.push(None)
+    }
     for pending.len() > 0 {
         let at = await waitAny(&pending)
         let t = pending.takeAt(at) || panic("task.all lost a task")
         let slot = slots.takeAt(at) || panic("task.all lost a task")
         let v = await t
-        let pos = insertionPoint(&taken, slot)
-        _ = taken.insertAt(pos, slot)
-        _ = values.insertAt(pos, v)
+        results[slot] = Some(v)
+    }
+    let mut values: Array[T] = Array.empty()
+    for r in results {
+        match r {
+            Some(v) -> values.push(v)
+            None -> panic("task.all lost a result")
+        }
     }
     values
 }
@@ -53,18 +61,19 @@ pub async fn all[T](tasks: Array[Task[T]]) -> Array[T] {
 /// Tasks that finished together are seen lowest index first, and a panic in any task is raised as soon as that task ends.
 pub async fn allOk[T](tasks: Array[Task[T!]]) -> Array[T]! {
     let mut pending = tasks
-    let mut slots = indices(pending.len())
-    let mut taken: Array[usize] = Array.empty()
-    let mut values: Array[T] = Array.empty()
+    let n = pending.len()
+    let mut slots = indices(n)
+    let mut results: Array[T?] = Array.empty()
+    for i in 0..n {
+        results.push(None)
+    }
     for pending.len() > 0 {
         let at = await waitAny(&pending)
         let t = pending.takeAt(at) || panic("task.allOk lost a task")
         let slot = slots.takeAt(at) || panic("task.allOk lost a task")
         match await t {
             Ok(v) -> {
-                let pos = insertionPoint(&taken, slot)
-                _ = taken.insertAt(pos, slot)
-                _ = values.insertAt(pos, v)
+                results[slot] = Some(v)
             }
             Err(e) -> {
                 for rest in pending {
@@ -72,6 +81,13 @@ pub async fn allOk[T](tasks: Array[Task[T!]]) -> Array[T]! {
                 }
                 fail e
             }
+        }
+    }
+    let mut values: Array[T] = Array.empty()
+    for r in results {
+        match r {
+            Some(v) -> values.push(v)
+            None -> panic("task.allOk lost a result")
         }
     }
     values
@@ -97,14 +113,6 @@ fn indices(n: usize) -> Array[usize] {
         i = i + 1
     }
     out
-}
-
-fn insertionPoint(sorted: &Array[usize], slot: usize) -> usize {
-    let mut pos: usize = 0
-    for pos < sorted.len() && (sorted.get(pos) || 0) < slot {
-        pos = pos + 1
-    }
-    pos
 }
 
 /// A Future whose first poll puts the running task behind the other runnable tasks of its executor.
