@@ -18,7 +18,7 @@ func (c *checker) rejectBorrowedOptField(n syntax.NodeID, elem, t TypeID) bool {
 }
 
 func (c *checker) rejectBorrowedField(n, field syntax.NodeID, t TypeID) bool {
-	if c.r.isCopy(t) || c.r.Types.CarriesBorrow(t) {
+	if c.isCopyType(t) || c.r.Types.CarriesBorrow(t) {
 		return false
 	}
 	if ent := c.info.Uses[field]; ent == 0 || c.r.Entities[ent].Kind != EntField {

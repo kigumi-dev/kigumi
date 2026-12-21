@@ -22,6 +22,7 @@ func (r *Result) checkImplicitMain(id EntityID) {
 		}
 	}
 	c.closeBlock()
+	c.finishBody()
 	c.drainSites(true)
 	for _, d := range r.topDecls(f) {
 		if isStatementKind(t.Kind(d)) {

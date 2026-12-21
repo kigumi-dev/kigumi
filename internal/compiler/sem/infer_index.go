@@ -142,5 +142,5 @@ func (c *checker) indexType(n, idx syntax.NodeID, recv, index TypeID) TypeID {
 // An open numeric literal variable settles to a scalar.
 func (c *checker) copyNow(t TypeID) bool {
 	t = c.vars.resolve(t)
-	return c.vars.pendingLiteral(t) || c.r.isCopy(t)
+	return c.vars.pendingLiteral(t) || c.isCopyType(t)
 }

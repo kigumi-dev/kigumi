@@ -89,7 +89,7 @@ func (c *checker) reserveAssign(lhs syntax.NodeID, target TypeID) {
 
 func (c *checker) reserveIndexAssign(lhs syntax.NodeID, target TypeID) {
 	owner, ok := c.indexOwner(lhs)
-	if !ok || owner.Root == 0 || owner.Deref || c.r.isCopy(c.vars.resolve(target)) {
+	if !ok || owner.Root == 0 || owner.Deref || c.isCopyType(c.vars.resolve(target)) {
 		return
 	}
 	if i, held := c.reservedOver(owner.Root, owner.Fields); held {

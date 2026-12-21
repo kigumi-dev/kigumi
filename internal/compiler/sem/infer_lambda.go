@@ -36,6 +36,7 @@ func (c *checker) synthLambda(n syntax.NodeID, want TypeID) TypeID {
 	}
 	id := c.r.newEntity(Entity{Kind: EntClosure, Name: "closure", Pkg: c.pkg, File: c.f, Node: n, Tok: lam.Tok().Index(), Parent: c.fn})
 	c.r.Entities[id].Detail = c.r.addClosure(ClosureInfo{})
+	c.allClosures = append(c.allClosures, id)
 	c.info.Defs[n] = id
 	saved := c.scope
 	c.pushScope(ScopeLambda, n)
@@ -56,7 +57,9 @@ func (c *checker) synthLambda(n syntax.NodeID, want TypeID) TypeID {
 	savedConsumed, savedBranch := c.consumed, c.branch
 	c.consumed, c.branch = consumeLog{}, 0
 	mark := len(c.opens)
+	c.localDepth++
 	ret = c.lambdaBody(body, ret)
+	c.localDepth--
 	c.noteLambdaOuter(id, mark)
 	// A closure is reached through a value, so its result crosses as a carrier; a payload-free variant's box is an immortal.
 	if res := c.vars.resolve(ret); c.r.Types.ContainsVar(res) || c.r.containsClosure(res) || c.r.BoxAllocates(res) {
@@ -161,6 +164,7 @@ func (c *checker) lambdaBody(body syntax.NodeID, ret TypeID) TypeID {
 	c.breaks = savedBreaks
 	c.vars.first = savedFirst
 	c.facts = entryFacts
+	c.settleIntLocals(c.localDepth)
 	out := c.vars.resolve(ret)
 	if tt.CarriesBorrow(out) && !c.lambdas[len(c.lambdas)-1].refCapture {
 		c.errAt(body, cBorrowPosition, "closure return types")

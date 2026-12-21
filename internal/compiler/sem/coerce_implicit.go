@@ -18,7 +18,7 @@ func (c *checker) copyOutType(elem, want TypeID) bool {
 	if c.r.Types.ContainsVar(t) {
 		t = c.vars.resolve(want)
 	}
-	return !c.r.Types.ContainsVar(t) && c.r.isCopy(t)
+	return !c.r.Types.ContainsVar(t) && c.isCopyType(t)
 }
 
 // copyOutElem is the referent of got when want names it; an open want is inferred as the borrow itself instead, and a
@@ -30,8 +30,12 @@ func (c *checker) copyOutElem(n syntax.NodeID, got, want TypeID) (TypeID, bool) 
 		return 0, false
 	}
 	switch tt.Kind(want) {
-	case KRef, KVar, KUntyped, KPoison:
+	case KRef, KUntyped, KPoison:
 		return 0, false
+	case KVar:
+		if !c.vars.pendingIntLocal(want) {
+			return 0, false
+		}
 	}
 	if g.Kind != KRef || !c.vars.unifiable(g.Elem, want) {
 		return 0, false
@@ -68,7 +72,7 @@ func (c *checker) moveOutHelp(elem TypeID) string {
 func (c *checker) lendHelp(want, got TypeID) string {
 	tt := c.r.Types
 	w := tt.Node(want)
-	if w.Kind != KRef || tt.Kind(got) == KRef || tt.ContainsVar(got) {
+	if w.Kind != KRef || tt.Kind(got) == KRef || tt.ContainsVar(got) && !c.vars.pendingIntLocal(got) {
 		return ""
 	}
 	if tt.Kind(w.Elem) == KIface && w.Flags&flagMut == 0 && c.r.conforms(got, w.Elem, c.pkg).ok {
@@ -80,7 +84,7 @@ func (c *checker) lendHelp(want, got TypeID) string {
 	if w.Flags&flagMut != 0 {
 		return "a `&mut` borrow is never inserted, since the write must be visible; lend it with `&mut`"
 	}
-	if c.r.isCopy(got) {
+	if c.isCopyType(got) || c.vars.pendingIntLocal(got) {
 		return ""
 	}
 	return "`" + c.typeText(got) + "` is move-only, so a borrow of it is never inserted; lend it with `&`"

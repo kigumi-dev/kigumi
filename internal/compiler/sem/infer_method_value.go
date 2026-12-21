@@ -11,9 +11,9 @@ func (c *checker) methodValue(n, base syntax.NodeID, valueType TypeID, m EntityI
 	sig := c.r.memberSig(valueType, m)
 	c.rejectHiddenArgs(n, m)
 	async := info.Declared&EffAsync != 0
-	owned := info.Recv == RecvSelf && !c.r.isCopy(valueType)
+	owned := info.Recv == RecvSelf && !c.isCopyType(valueType)
 	// Through a reference the value would be a stored borrow, which the borrow checker rejects as an escape.
-	if info.Recv == RecvMut && !viaRef && c.r.isCopy(valueType) {
+	if info.Recv == RecvMut && !viaRef && c.isCopyType(valueType) {
 		c.errAt(n, cMethodValueCopiedRecv, c.r.Entities[m].Name)
 		return TyPoison
 	}
@@ -39,7 +39,7 @@ func (c *checker) methodValue(n, base syntax.NodeID, valueType TypeID, m EntityI
 		if !c.ownedSync(n, owned && async, valueType) || !c.bindOwnerBoundValue(n, m, valueType) {
 			return TyPoison
 		}
-	case !c.r.isCopy(valueType) && (!owned || async):
+	case !c.isCopyType(valueType) && (!owned || async):
 		c.errAt(n, cMethodValueMoveOnly, valueType)
 		return TyPoison
 	}
@@ -104,6 +104,7 @@ func (c *checker) ownedMethodValue(n, base syntax.NodeID, recv, sig TypeID, m En
 		Method:   m,
 	})
 	c.closures = append(c.closures, id)
+	c.allClosures = append(c.allClosures, id)
 	c.noteMethodClosure(id, m, key.recv)
 	if c.methodValues.shared == nil {
 		c.methodValues.shared = map[methodClosureKey][]EntityID{}

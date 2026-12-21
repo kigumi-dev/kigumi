@@ -81,7 +81,7 @@ func (c *checker) opaqueFnOrigin(expr syntax.NodeID, s exclusiveSite, seen map[s
 func (c *checker) methodValueApart(expr syntax.NodeID, s exclusiveSite) bool {
 	base := c.t.Unparen(c.t.View(expr).AsMember().Base().ID())
 	recv := c.vars.resolve(c.info.Types[base])
-	if ent, ok := c.identPlaceEnt(base); ok && c.t.Kind(base) == syntax.Ident && c.r.Entities[ent].Kind == EntLocal && c.r.isCopy(recv) {
+	if ent, ok := c.identPlaceEnt(base); ok && c.t.Kind(base) == syntax.Ident && c.r.Entities[ent].Kind == EntLocal && c.isCopyType(recv) {
 		return true
 	}
 	root, field := c.placeRoot(base)

@@ -120,7 +120,7 @@ func (c *checker) outlives(id, within syntax.NodeID) bool {
 // movedTail reports whether n, a body's tail, names an owned local whose value moves into the body's result;
 // moving a borrowed one is the error MIR reports.
 func (c *checker) movedTail(n syntax.NodeID) bool {
-	if c.t.Kind(n) != syntax.Ident || c.pathMode(n) != pathOwned || c.r.isCopy(c.vars.resolve(c.info.Types[n])) {
+	if c.t.Kind(n) != syntax.Ident || c.pathMode(n) != pathOwned || c.isCopyType(c.vars.resolve(c.info.Types[n])) {
 		return false
 	}
 	k := c.r.Entities[c.info.Uses[n]].Kind

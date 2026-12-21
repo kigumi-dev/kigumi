@@ -39,7 +39,7 @@ func (c *checker) callValue(n, callee syntax.NodeID, ft TypeID, args []syntax.No
 	}
 	if node.Kind != KFn {
 		c.synthArgs(args)
-		c.errAtHelp(n, c.spacedIndexHelp(n, callee, args), cNotCallable, ft)
+		c.errAtHelp(n, c.spacedIndexHelp(n, callee, args), cNotCallable, c.vars.defaulted(ft))
 		return TyPoison
 	}
 	c.callInvalidates()

@@ -26,6 +26,37 @@ func (c *checker) isBareNone(n syntax.NodeID) bool {
 // Two literals share one pending variable so an index position can still make them usize.
 func (c *checker) synthRange(n syntax.NodeID, op token.Kind, lhs, rhs syntax.NodeID, l, r TypeID) TypeID {
 	tt := c.r.Types
+	if c.vars.pendingIntLocal(l) {
+		l = c.vars.resolve(l)
+		switch {
+		case r == TyUntypedInt:
+			c.vars.notePendingForVar(l, rhs)
+			r = l
+		case c.vars.pendingIntLocal(r):
+			if c.vars.unify(l, r) {
+				l = c.vars.resolve(l)
+				r = l
+			}
+		case tt.IsInteger(r):
+			if c.vars.unify(l, r) {
+				l = c.vars.resolve(l)
+				r = l
+			}
+		}
+	}
+	if c.vars.pendingIntLocal(r) && !c.vars.pendingIntLocal(l) {
+		r = c.vars.resolve(r)
+		switch {
+		case l == TyUntypedInt:
+			c.vars.notePendingForVar(r, lhs)
+			l = r
+		case tt.IsInteger(l):
+			if c.vars.unify(r, l) {
+				r = c.vars.resolve(r)
+				l = r
+			}
+		}
+	}
 	lu, ru := tt.Kind(l) == KUntyped, tt.Kind(r) == KUntyped
 	switch {
 	case lu && ru:
@@ -36,16 +67,16 @@ func (c *checker) synthRange(n syntax.NodeID, op token.Kind, lhs, rhs syntax.Nod
 		v := c.vars.fresh(n, "T")
 		c.vars.unify(TyUntypedInt, v)
 		i, _ := c.vars.index(v)
-		c.vars.notePending(i, c.literalNode(lhs))
-		c.vars.notePending(i, c.literalNode(rhs))
+		c.vars.notePending(i, lhs)
+		c.vars.notePending(i, rhs)
 		l, r = v, v
 	case lu && l == TyUntypedInt && c.pendingIntVar(r):
-		i, _ := c.vars.index(r)
-		c.vars.notePending(i, c.literalNode(lhs))
+		i, _ := c.vars.index(c.vars.resolve(r))
+		c.vars.notePending(i, lhs)
 		l = r
 	case ru && r == TyUntypedInt && c.pendingIntVar(l):
-		i, _ := c.vars.index(l)
-		c.vars.notePending(i, c.literalNode(rhs))
+		i, _ := c.vars.index(c.vars.resolve(l))
+		c.vars.notePending(i, rhs)
 		r = l
 	case lu && tt.IsInteger(r):
 		l = c.adopt(c.literalNode(lhs), r)
@@ -70,7 +101,7 @@ func (c *checker) synthRange(n syntax.NodeID, op token.Kind, lhs, rhs syntax.Nod
 
 // Treats a borrow of a Copy value as the value itself, so `&Int` works in arithmetic, comparison and interpolation.
 func (c *checker) readThrough(t TypeID) TypeID {
-	if n := c.r.Types.Node(t); n.Kind == KRef && c.r.isCopy(n.Elem) {
+	if n := c.r.Types.Node(t); n.Kind == KRef && c.isCopyType(n.Elem) {
 		return n.Elem
 	}
 	return t

@@ -52,7 +52,7 @@ func (c *checker) noteSelfLentArg(a syntax.NodeID, param EntityID) {
 		return
 	}
 	ent, ok := c.identPlaceEnt(c.t.View(a).AsBorrow().Operand().ID())
-	if !ok || param != 0 && !c.r.wholeRefBinding(c.r.Entities[param].Type) {
+	if !ok || param != 0 && !c.wholeRefBinding(c.r.Entities[param].Type) {
 		return
 	}
 	e := c.r.Entities[ent]

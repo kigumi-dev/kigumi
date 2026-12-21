@@ -23,6 +23,11 @@ func (c *checker) mismatchText(want, got TypeID) (string, string) {
 
 // typeLabel is t for a diagnostic in the terms of the function being checked.
 func (c *checker) typeLabel(t TypeID) string {
+	t = c.vars.resolve(t)
+	if n := c.r.Types.Node(t); n.Kind == KClosure && n.Ent != 0 {
+		sig := c.vars.defaulted(c.r.closure(n.Ent).Sig)
+		return "closure " + c.lifetimeString(sig, c.foreignLifetimes(sig))
+	}
 	t = c.vars.namedLifetimes(c.vars.defaulted(t))
 	return c.lifetimeString(t, c.foreignLifetimes(t))
 }

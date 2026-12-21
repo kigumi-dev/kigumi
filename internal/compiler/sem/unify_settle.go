@@ -10,7 +10,7 @@ import (
 // and pending literal nodes are range-checked against the final type.
 func (v *varStore) settle(c *checker) {
 	for i := v.first; i < len(v.binding); i++ {
-		if v.binding[i] != 0 {
+		if v.binding[i] != 0 || v.keepOpen[i] {
 			continue
 		}
 		switch {
@@ -34,6 +34,9 @@ func (v *varStore) settle(c *checker) {
 		}
 	}
 	for i := v.first; i < len(v.binding); i++ {
+		if v.keepOpen[i] {
+			continue
+		}
 		final := v.resolve(v.binding[i])
 		for _, lit := range v.lits[i] {
 			if c.checkLiteralFits(lit, final) {
@@ -53,6 +56,9 @@ func (v *varStore) settleLiterals(t TypeID) TypeID {
 	}
 	n := v.r.Types.Node(t)
 	if n.Kind == KVar {
+		if v.keepOpen[n.Var] {
+			return t
+		}
 		switch v.pending[n.Var] {
 		case 1:
 			v.bind(n.Var, TyI64)
@@ -101,6 +107,9 @@ func (v *varStore) notePending(i uint32, lit syntax.NodeID) {
 // unsettled pending variable keeps its untyped literal type so the two sides don't render under the same name.
 func (v *varStore) literalLabel(t TypeID) TypeID {
 	if i, ok := v.index(v.resolve(t)); ok {
+		if v.intLocal[i] && v.pending[i] == 1 {
+			return TyI64
+		}
 		switch v.pending[i] {
 		case 1:
 			return TyUntypedInt
@@ -109,4 +118,45 @@ func (v *varStore) literalLabel(t TypeID) TypeID {
 		}
 	}
 	return v.defaulted(t)
+}
+
+// settleIntLocals binds unresolved integer-local variables at a boundary and range-checks their literals.
+func (c *checker) settleIntLocals(minDepth int) {
+	v := c.vars
+	for i := 0; i < len(v.binding); i++ {
+		if !v.intLocal[i] || v.intDepth[i] < minDepth || v.intDone[i] {
+			continue
+		}
+		if v.binding[i] == 0 {
+			v.setBinding(uint32(i), TyI64)
+		}
+	}
+	checked := map[syntax.NodeID]bool{}
+	for i := 0; i < len(v.binding); i++ {
+		if !v.intLocal[i] || v.intDepth[i] < minDepth || v.intDone[i] {
+			continue
+		}
+		v.intDone[i] = true
+		final := v.resolve(v.r.Types.Var(uint32(i)))
+		if init := v.localInit[i]; init != 0 && !checked[init] {
+			checked[init] = true
+			c.finishIntLiteral(init, final)
+		}
+		for _, lit := range v.lits[i] {
+			if checked[lit] {
+				continue
+			}
+			checked[lit] = true
+			c.finishIntLiteral(lit, final)
+		}
+	}
+}
+
+func (c *checker) finishIntLiteral(node syntax.NodeID, final TypeID) {
+	lit := c.literalNode(node)
+	if !c.checkLiteralFits(lit, final) {
+		return
+	}
+	c.adoptTails(node, final)
+	c.setType(node, final)
 }

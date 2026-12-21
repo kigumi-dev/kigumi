@@ -4,7 +4,7 @@ import "kigumi/internal/compiler/syntax"
 
 func (c *checker) noteIntegerOrigin(n syntax.NodeID, id EntityID, s letSlots, typ TypeID) {
 	init := c.t.Unparen(s.Init)
-	if s.Type != 0 || typ != TyI64 || !isNumericLiteral(c.t, init) {
+	if s.Type != 0 || (typ != TyI64 && !c.vars.openIntLocal(typ)) || !isNumericLiteral(c.t, init) {
 		return
 	}
 	value, ok := c.info.Literals[init]
@@ -53,7 +53,8 @@ func (c *checker) errIntegerOrigin(n, operand syntax.NodeID, fallback string, co
 			prefix += "mut "
 		}
 		example := prefix + e.Name + ": usize = " + value.Int.String()
-		d = c.r.noteDecl(d, Binding{Ent: id}, "`"+e.Name+"` was inferred as `Int` from this unannotated integer literal")
+		inferred := c.r.TypeString(c.vars.resolve(e.Type))
+		d = c.r.noteDecl(d, Binding{Ent: id}, "`"+e.Name+"` was inferred as `"+inferred+"` from this unannotated integer literal")
 		d.Help = []string{"if `" + e.Name + "` holds lengths or indexes, annotate its declaration: `" + example + "`"}
 		if e.Flags&EfMut != 0 && fallback != "" {
 			d.Help = append(d.Help, "if assigned values may be negative, keep `Int` and "+fallback)

@@ -31,7 +31,6 @@ func (c *checker) finishWith(nested bool) {
 	if nested {
 		return
 	}
-	c.noteTaskUses()
 	c.closures = c.closures[:c.closureBase]
 	c.touched = c.touched[:c.touchedBase]
 }
@@ -47,6 +46,10 @@ func (c *checker) resolveClosures(ids []EntityID) {
 func (c *checker) resolveTouched(nodes []syntax.NodeID) {
 	var futures []taskFutureCall
 	for _, n := range nodes {
+		if !c.finalizing && c.nodeHasOpenKeep(n) {
+			c.deferTouchedNode(n)
+			continue
+		}
 		c.info.Types[n] = c.vars.resolve(c.info.Types[n])
 		c.r.noteTaskContainerType(c.fn, c.info.Types[n])
 		stored := c.r.checkBorrowArgs(c.f, c.fn, n, c.info.Types[n])

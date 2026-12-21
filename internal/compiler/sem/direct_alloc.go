@@ -129,7 +129,7 @@ func (c *checker) sharedCellPlace(n syntax.NodeID) bool {
 // The store side runs while refCellParams is still being filled.
 func (c *checker) lentPlace(n syntax.NodeID) bool {
 	ent, ok := c.identPlaceEnt(n)
-	return ok && (c.r.IsMutSelf(ent) || c.r.wholeRefBinding(c.r.Entities[ent].Type))
+	return ok && (c.r.IsMutSelf(ent) || c.wholeRefBinding(c.r.Entities[ent].Type))
 }
 
 // crossBorrow claims the box a reference needs: it names the owner's

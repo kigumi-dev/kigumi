@@ -12,7 +12,7 @@ func (v *varStore) unifyIgnoringEscaping(a, b TypeID) bool {
 }
 
 func (v *varStore) unifyMode(a, b TypeID, ignoreEscaping bool) bool {
-	mark := len(v.trail)
+	mark := v.mark()
 	if v.unifyInner(a, b, ignoreEscaping) {
 		return true
 	}
@@ -69,13 +69,28 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 	t = tt.WithRefLifetime(tt.WithoutEscaping(t), 0)
 	switch {
 	case n.Kind == KVar:
+		undo := varTrail{from: i, to: n.Var, hasTo: true,
+			oldPending: v.pending[n.Var], oldLits: len(v.lits[n.Var]),
+			oldKeep: v.keepOpen[n.Var], oldLocal: v.intLocal[n.Var], oldDepth: v.intDepth[n.Var]}
 		if v.pending[i] != 0 && v.pending[n.Var] == 0 {
 			v.pending[n.Var] = v.pending[i]
 			v.lits[n.Var] = append(v.lits[n.Var], v.lits[i]...)
 		} else if v.pending[i] == 2 && v.pending[n.Var] == 1 {
 			v.pending[n.Var] = 2
 		}
-		v.bind(i, t)
+		if v.keepOpen[i] {
+			v.keepOpen[n.Var] = true
+		}
+		if v.intLocal[i] {
+			if !v.intLocal[n.Var] {
+				v.intLocal[n.Var] = true
+				v.intDepth[n.Var] = v.intDepth[i]
+			} else if v.intDepth[i] < v.intDepth[n.Var] {
+				v.intDepth[n.Var] = v.intDepth[i]
+			}
+		}
+		v.trail = append(v.trail, undo)
+		v.setBinding(i, t)
 		return true
 	case n.Kind == KUntyped:
 		kind := uint8(1)
@@ -90,6 +105,9 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 		if !tt.IsNumeric(t) || (v.pending[i] == 2 && tt.IsInteger(t)) {
 			return false
 		}
+		if v.intLocal[i] && !tt.IsInteger(t) {
+			return false
+		}
 		v.bind(i, t)
 		return true
 	}
@@ -102,7 +120,7 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 
 // unifiable reports whether unify would succeed, without binding.
 func (v *varStore) unifiable(a, b TypeID) bool {
-	mark := len(v.trail)
+	mark := v.mark()
 	ok := v.unifyInner(a, b, false)
 	v.rollback(mark)
 	return ok

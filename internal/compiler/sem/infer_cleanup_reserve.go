@@ -37,7 +37,7 @@ type assignSite struct {
 
 func (c *checker) ownsType(t TypeID) bool {
 	t = c.vars.resolve(t)
-	return t != TyPoison && c.r.Types.Kind(t) != KRef && !c.r.isCopy(t)
+	return t != TyPoison && c.r.Types.Kind(t) != KRef && !c.isCopyType(t)
 }
 
 func (c *checker) ownsValue(ent EntityID) bool {

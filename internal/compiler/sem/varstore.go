@@ -24,9 +24,30 @@ type varStore struct {
 	valueVars      map[uint32]bool
 	// emptyArrays are the element variables of `[]` literals, whose failure to settle is E2324.
 	emptyArrays map[uint32]bool
-	first       int // first variable created since the last boundary
-	trail       []uint32
-	resolved    map[TypeID]*varResolution
+	// keepOpen variables wait for a body boundary instead of settling at each statement.
+	keepOpen []bool
+	// intLocal variables are unannotated integer-literal locals inferred from their uses.
+	intLocal []bool
+	// intDepth is the lambda/function boundary depth that declared an intLocal variable.
+	intDepth []int
+	// localInit is the initializer expression of an intLocal declaration, adopted at settlement.
+	localInit []syntax.NodeID
+	intDone   []bool
+	first     int // first variable created since the last boundary
+	trail     []varTrail
+	resolved  map[TypeID]*varResolution
+}
+
+// varTrail records one binding plus the target-variable metadata a KVar-to-KVar bind changed.
+type varTrail struct {
+	from       uint32
+	to         uint32
+	hasTo      bool
+	oldPending uint8
+	oldLits    int
+	oldKeep    bool
+	oldLocal   bool
+	oldDepth   int
 }
 
 func newVarStore(r *Result) *varStore { return &varStore{r: r} }
@@ -40,6 +61,11 @@ func (v *varStore) fresh(origin syntax.NodeID, name string) TypeID {
 	v.hint = append(v.hint, 0)
 	v.lifetimeDefault = append(v.lifetimeDefault, 0)
 	v.lifetimeLabel = append(v.lifetimeLabel, 0)
+	v.keepOpen = append(v.keepOpen, false)
+	v.intLocal = append(v.intLocal, false)
+	v.intDepth = append(v.intDepth, 0)
+	v.localInit = append(v.localInit, 0)
+	v.intDone = append(v.intDone, false)
 	return v.r.Types.Var(uint32(len(v.binding) - 1))
 }
 
@@ -81,7 +107,7 @@ func (v *varStore) index(t TypeID) (uint32, bool) {
 
 // pendingIndex is index for an unbound variable that already carries a pending literal default.
 func (v *varStore) pendingIndex(t TypeID) (uint32, bool) {
-	i, ok := v.index(t)
+	i, ok := v.index(v.resolve(t))
 	if !ok || v.pending[i] == 0 {
 		return 0, false
 	}
@@ -135,8 +161,57 @@ func (v *varStore) resolve(t TypeID) TypeID {
 }
 
 func (v *varStore) bind(i uint32, t TypeID) {
-	v.trail = append(v.trail, i)
+	v.trail = append(v.trail, varTrail{from: i})
 	v.setBinding(i, t)
+}
+
+// openKeep reports whether t is an unresolved variable that must survive statement boundaries.
+func (v *varStore) openKeep(t TypeID) bool {
+	t = v.resolve(t)
+	i, ok := v.index(t)
+	return ok && v.keepOpen[i]
+}
+
+// pendingIntLocal reports whether t is an unbound integer-local variable with a pending integer literal.
+func (v *varStore) pendingIntLocal(t TypeID) bool {
+	t = v.resolve(t)
+	i, ok := v.index(t)
+	return ok && v.intLocal[i] && v.pending[i] == 1
+}
+
+// openIntLocal reports whether t is an unresolved integer-local variable.
+func (v *varStore) openIntLocal(t TypeID) bool {
+	t = v.resolve(t)
+	i, ok := v.index(t)
+	return ok && v.intLocal[i]
+}
+
+// containsOpenKeep recursively reports whether t still mentions a keep-open variable.
+func (v *varStore) containsOpenKeep(t TypeID) bool {
+	t = v.resolve(t)
+	if t == 0 || !v.r.Types.ContainsVar(t) {
+		return false
+	}
+	n := v.r.Types.Node(t)
+	if n.Kind == KVar {
+		return v.keepOpen[n.Var]
+	}
+	if v.containsOpenKeep(n.Elem) {
+		return true
+	}
+	for _, a := range n.Args {
+		if v.containsOpenKeep(a) {
+			return true
+		}
+	}
+	return false
+}
+
+func (v *varStore) notePendingForVar(t TypeID, node syntax.NodeID) {
+	t = v.resolve(t)
+	if i, ok := v.index(t); ok {
+		v.notePending(i, node)
+	}
 }
 
 func (v *varStore) markEmptyArray(i uint32) {

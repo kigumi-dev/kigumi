@@ -18,7 +18,7 @@ func (c *checker) dropTemporary(n syntax.NodeID, t TypeID) {
 	}
 	// A closure's Copy-ness isn't settled yet; implicitDrop records it the
 	// same way and dropEffect settles it once the closure is known.
-	if c.r.Types.Kind(t) != KClosure && c.r.isCopy(t) {
+	if c.r.Types.Kind(t) != KClosure && c.isCopyType(t) {
 		return
 	}
 	c.edge(EffectEdge{Kind: EdgeDrop, Type: t, Node: n})
@@ -140,7 +140,7 @@ func (c *checker) dropMemberBase(base syntax.NodeID, recv TypeID, fld EntityID, 
 	if fld == 0 || c.pathMode(base) != pathTemp {
 		return
 	}
-	if c.r.isCopy(field) || c.recordHasOtherResource(recv, fld) {
+	if c.isCopyType(field) || c.recordHasOtherResource(recv, fld) {
 		c.dropTemporary(base, recv)
 	}
 }
@@ -160,7 +160,7 @@ func (c *checker) recordHasOtherResource(recv TypeID, fld EntityID) bool {
 		}
 	}
 	for _, f := range decl.Fields {
-		if f != fld && !c.r.isCopy(c.r.Types.Subst(c.r.Entities[f].Type, subst)) {
+		if f != fld && !c.isCopyType(c.r.Types.Subst(c.r.Entities[f].Type, subst)) {
 			return true
 		}
 	}

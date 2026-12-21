@@ -52,6 +52,9 @@ func (c *checker) check(n syntax.NodeID, want TypeID) TypeID {
 		return c.synth(n)
 	}
 	if t := c.info.Types[n]; t != 0 {
+		if c.noteDeferredWant(n, want) {
+			return want
+		}
 		return c.coerce(n, t, want)
 	}
 	// A bare variant name shared by two ADTs is unambiguous once the
@@ -61,7 +64,11 @@ func (c *checker) check(n syntax.NodeID, want TypeID) TypeID {
 	}
 	switch c.t.Kind(n) {
 	case syntax.CallExpr, syntax.WsCallExpr, syntax.RecordLit, syntax.TupleLit, syntax.Lambda, syntax.BorrowExpr:
-		return c.coerce(n, c.setType(n, c.synthKind(n, want)), want)
+		t := c.setType(n, c.synthKind(n, want))
+		if c.noteDeferredWant(n, want) {
+			return want
+		}
+		return c.coerce(n, t, want)
 	case syntax.IntLit, syntax.FloatLit, syntax.Paren, syntax.Block, syntax.IfExpr, syntax.IfLetExpr,
 		syntax.MatchExpr, syntax.UnsafeExpr, syntax.AllocatorExpr, syntax.ContextExpr, syntax.ContractExpr, syntax.AsmExpr:
 		return c.setType(n, c.synthKind(n, want))
@@ -81,6 +88,9 @@ func (c *checker) check(n syntax.NodeID, want TypeID) TypeID {
 		}
 	}
 	got := c.synth(n)
+	if c.noteDeferredWant(n, want) {
+		return want
+	}
 	c.hintMethodValue(got, want)
 	return c.coerce(n, got, want)
 }

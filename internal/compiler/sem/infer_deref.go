@@ -43,7 +43,7 @@ func (c *checker) synthDeref(n syntax.NodeID) TypeID {
 	if c.r.Types.Kind(c.vars.resolve(elem)) == KRef {
 		return c.notSupported(n, "reading a borrow out of a borrow with `*` other than as `**r`")
 	}
-	if !c.r.isCopy(elem) {
+	if !c.isCopyType(elem) {
 		c.errAt(n, cMoveOutOfBorrow, elem)
 	}
 	return elem

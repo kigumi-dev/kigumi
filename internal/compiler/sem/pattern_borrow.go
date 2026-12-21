@@ -59,7 +59,7 @@ func (c *checker) checkPatternOn(p, expr syntax.NodeID, scrutinee TypeID, mut bo
 // (`for x in &mut xs`) must reach the source, which a by-value Copy
 // binding would not.
 func (c *checker) bindingType(t TypeID) TypeID {
-	if c.patBorrow && (c.patBorrowMut || !c.r.isCopy(t)) {
+	if c.patBorrow && (c.patBorrowMut || !c.isCopyType(t)) {
 		return c.r.Types.Ref(t, c.patBorrowMut)
 	}
 	return t

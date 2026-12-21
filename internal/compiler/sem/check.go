@@ -147,6 +147,22 @@ type checker struct {
 	lentFrom map[EntityID]lentRef
 	// mutAliasInit: the initializer of a `let mut` borrow, which cannot be rebound to another place.
 	mutAliasInit map[EntityID]syntax.NodeID
+
+	// localDepth is the function/lambda boundary nesting of the current body.
+	localDepth int
+	// finalizing suppresses deferral while the body boundary settles open variables.
+	finalizing bool
+	replaying  bool
+	// intPendingNodes are touched nodes whose recorded types still mention an open keep-open variable.
+	intPendingNodes []syntax.NodeID
+	intPendingSet   map[syntax.NodeID]bool
+	allClosures     []EntityID
+	localEdgeFns    []EntityID
+	// deferredActions replay overload, method and member resolution once integer locals settle.
+	deferredActions []*deferredAction
+	deferredAt      map[syntax.NodeID]*deferredAction
+	deferredUnary   []deferredUnaryCheck
+	deferredShifts  []deferredShiftCheck
 }
 
 // checkBodies (pass 7) type-checks every function, test and implicit main
@@ -218,7 +234,7 @@ func (c *checker) checkBodyBlock(body syntax.NodeID) {
 	c.rejectResultLeaves(body)
 	c.checkExitMoves()
 	c.checkEscapeTailReturn(body)
-	c.finish()
+	c.finishBody()
 	c.drainSites(true)
 	c.checkBorrowCarriers(body, true)
 	c.escapeHolderUses(body)

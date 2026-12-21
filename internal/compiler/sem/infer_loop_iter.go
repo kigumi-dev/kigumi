@@ -155,7 +155,7 @@ func (c *checker) iterProtocol(loop, n syntax.NodeID, head TypeID) (item TypeID,
 	// The loop owns the iterator state and drops it on every exit; a
 	// side-effecting drop must reach the pure/noalloc summaries even when
 	// the body only reads the items.
-	if !c.r.isCopy(iterType) {
+	if !c.isCopyType(iterType) {
 		c.edge(EffectEdge{Kind: EdgeDrop, Type: iterType, Node: n})
 	}
 	return item, true

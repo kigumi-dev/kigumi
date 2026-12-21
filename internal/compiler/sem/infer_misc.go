@@ -72,7 +72,7 @@ func (c *checker) shellInterp(part syntax.View, splice bool) {
 	}
 	tt := c.r.Types
 	switch {
-	case t == TyPoison, t == TyString, tt.IsInteger(t), c.shellArgTextType(t):
+	case t == TyPoison, t == TyString, tt.IsInteger(t), c.vars.pendingIntLocal(t), c.shellArgTextType(t):
 	case tt.Kind(t) == KUntyped && t == TyUntypedInt:
 		c.adopt(c.literalNode(e), TyI64)
 	default:
@@ -159,6 +159,7 @@ func (c *checker) synthContract(n syntax.NodeID, want TypeID) TypeID {
 	contract := c.t.View(n).AsContract()
 	id := c.r.newEntity(Entity{Kind: EntContract, Name: "contract", Pkg: c.pkg, File: c.f, Node: n, Parent: c.fn})
 	c.r.Entities[id].Detail = c.r.addFn(FnInfo{Declared: Effects(contract.Mods()), Body: contract.Body().ID()})
+	c.localEdgeFns = append(c.localEdgeFns, id)
 	c.info.Defs[n] = id
 	saved := c.edges
 	var edges []EffectEdge
@@ -202,7 +203,7 @@ func (c *checker) synthOptMember(n syntax.NodeID) TypeID {
 	if t == TyPoison {
 		return TyPoison
 	}
-	if (c.isPlace(member.Base().ID()) || c.pathMode(member.Base().ID()).borrowed()) && !c.r.isCopy(elem) && c.rejectOptFieldValue(n, member.Base().ID(), member.Member().Text(), t) {
+	if (c.isPlace(member.Base().ID()) || c.pathMode(member.Base().ID()).borrowed()) && !c.isCopyType(elem) && c.rejectOptFieldValue(n, member.Base().ID(), member.Member().Text(), t) {
 		return TyPoison
 	}
 	if c.rejectBorrowedOptField(n, elem, t) {

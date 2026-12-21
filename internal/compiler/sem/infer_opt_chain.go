@@ -61,7 +61,7 @@ func (c *checker) optChainOn(n, o syntax.NodeID, base TypeID) TypeID {
 		}
 		return TyPoison
 	}
-	byRef := through || (c.isPlace(baseNode) || c.pathMode(baseNode).borrowed()) && !c.r.isCopy(elem)
+	byRef := through || (c.isPlace(baseNode) || c.pathMode(baseNode).borrowed()) && !c.isCopyType(elem)
 	holeType := elem
 	if byRef {
 		holeType = c.r.Types.Ref(elem, false)
@@ -121,7 +121,7 @@ func (c *checker) rejectChainFieldLeaf(n, baseNode, body syntax.NodeID, t TypeID
 }
 
 func (c *checker) rejectOptFieldValue(n, baseNode syntax.NodeID, field string, t TypeID) bool {
-	if c.indexRooted(baseNode) || c.info.Uses[n] == 0 || c.r.Entities[c.info.Uses[n]].Kind != EntField || c.r.isCopy(t) {
+	if c.indexRooted(baseNode) || c.info.Uses[n] == 0 || c.r.Entities[c.info.Uses[n]].Kind != EntField || c.isCopyType(t) {
 		return false
 	}
 	name := c.takeName(baseNode) + "?." + field

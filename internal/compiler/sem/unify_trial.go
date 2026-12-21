@@ -13,9 +13,19 @@ func (v *varStore) count() int { return len(v.binding) }
 
 func (v *varStore) rollback(mark int) {
 	for len(v.trail) > mark {
-		i := v.trail[len(v.trail)-1]
+		entry := v.trail[len(v.trail)-1]
 		v.trail = v.trail[:len(v.trail)-1]
-		v.setBinding(i, 0)
+		if entry.hasTo {
+			j := entry.to
+			v.pending[j] = entry.oldPending
+			if entry.oldLits <= len(v.lits[j]) {
+				v.lits[j] = v.lits[j][:entry.oldLits]
+			}
+			v.keepOpen[j] = entry.oldKeep
+			v.intLocal[j] = entry.oldLocal
+			v.intDepth[j] = entry.oldDepth
+		}
+		v.setBinding(entry.from, 0)
 	}
 }
 

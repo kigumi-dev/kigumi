@@ -24,7 +24,7 @@ const (
 // literal variable can only settle to a number, any other one must wait.
 func (c *checker) mutRefShape(t TypeID) refShape {
 	t = c.vars.resolve(t)
-	if _, ok := c.r.ScalarRefElem(t); ok {
+	if _, ok := c.scalarRefElem(t); ok {
 		return refScalar
 	}
 	n := c.r.Types.Node(t)

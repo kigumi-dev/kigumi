@@ -33,7 +33,7 @@ func (c *checker) copyCarrier(n syntax.NodeID) (EntityID, copyCarry) {
 		return 0, carryNone
 	}
 	t := c.vars.resolve(c.info.Types[n])
-	if _, ok := c.r.ScalarRefElem(t); ok {
+	if _, ok := c.scalarRefElem(t); ok {
 		return src, carryDirect
 	}
 	if c.holdsMutRef(t, 0) {
@@ -99,7 +99,7 @@ func (c *checker) inheritPatternCopy(expr syntax.NodeID, bound []EntityID) {
 
 func (c *checker) bindCopy(ent, src EntityID) {
 	t := c.vars.resolve(c.r.Entities[ent].Type)
-	if _, ok := c.r.ScalarRefElem(t); ok {
+	if _, ok := c.scalarRefElem(t); ok {
 		c.held.scalarCopy[ent] = c.held.scalarCopy[src]
 		return
 	}

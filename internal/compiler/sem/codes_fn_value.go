@@ -28,7 +28,7 @@ func (c *checker) bindableMethodValue(fn EntityID) bool {
 
 // copyableBoundValue rejects a method value that would copy a move-only receiver it consumes or mutates.
 func (c *checker) copyableBoundValue(n syntax.NodeID, fn EntityID, recv TypeID) bool {
-	if c.r.isCopy(recv) || c.r.Fn(fn).Recv == RecvSelf {
+	if c.isCopyType(recv) || c.r.Fn(fn).Recv == RecvSelf {
 		return true
 	}
 	c.errAt(n, cMethodValueMoveOnly, recv)

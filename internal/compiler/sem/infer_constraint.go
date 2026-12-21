@@ -119,7 +119,7 @@ func (c *checker) unsatisfied(arg TypeID, con Constraint) string {
 		}
 		return res.missing
 	case CCopy:
-		if c.r.isCopy(arg) {
+		if c.isCopyType(arg) {
 			return ""
 		}
 		return "it is move-only"

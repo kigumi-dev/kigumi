@@ -33,6 +33,10 @@ func (c *checker) foldShift(n syntax.NodeID, op token.Kind, lhs, rhs syntax.Node
 
 // checkConstCount refuses a shift whose count is a known constant at or past the receiver's width, which can only panic.
 func (c *checker) checkConstCount(rhs syntax.NodeID, receiver TypeID) bool {
+	if c.vars.pendingIntLocal(receiver) {
+		c.deferredShifts = append(c.deferredShifts, deferredShiftCheck{rhs: rhs, typ: receiver})
+		return true
+	}
 	v, ok := c.info.Literals[c.literalNode(rhs)]
 	bits := c.r.Types.Width(receiver)
 	if !ok || v.Kind != constInt || bits == 0 || v.Int.Cmp(big.NewInt(int64(bits))) < 0 {

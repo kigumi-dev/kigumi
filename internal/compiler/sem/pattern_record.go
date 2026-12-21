@@ -152,7 +152,7 @@ func (c *checker) recordPattern(p syntax.NodeID, scrutinee TypeID, seen map[stri
 		}
 		c.noteCopyBinding(declare(f, name, c.bindingType(ft), false), fld)
 		c.patternInField(fld, func() { c.notePatternMove(ft) })
-		if !c.patBorrow && !c.r.isCopy(ft) {
+		if !c.patBorrow && !c.isCopyType(ft) {
 			info.Moves = true
 		}
 	}

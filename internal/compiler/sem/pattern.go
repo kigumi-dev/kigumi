@@ -38,7 +38,7 @@ func (c *checker) patternInner(p syntax.NodeID, scrutinee TypeID, mut bool, seen
 		}
 		c.noteCopyBinding(declare(p, name, c.bindingType(scrutinee), mut))
 		c.notePatternMove(scrutinee)
-		return PatInfo{Kind: PatBinding, Type: scrutinee, Moves: !c.patBorrow && !c.r.isCopy(scrutinee)}
+		return PatInfo{Kind: PatBinding, Type: scrutinee, Moves: !c.patBorrow && !c.isCopyType(scrutinee)}
 	case syntax.PatLit:
 		lit := node.AsPatLit().Lit().ID()
 		return c.literalPattern(p, lit, scrutinee)

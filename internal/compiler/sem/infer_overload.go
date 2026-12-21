@@ -7,6 +7,12 @@ import (
 
 // Returns 0 after reporting on failure.
 func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax.NodeID, recv, want TypeID) EntityID {
+	m, _ := c.pickOverloadOrDefer(n, set, args, recv, want, false)
+	return m
+}
+
+// pickOverloadOrDefer reports deferred=true when an open inferred local may still change which candidate matches.
+func (c *checker) pickOverloadOrDefer(n syntax.NodeID, set OverloadSetID, args []syntax.NodeID, recv, want TypeID, allowDefer bool) (EntityID, bool) {
 	os := &c.r.Overloads[set]
 	named := c.hasNamedArg(args)
 	var cands []EntityID
@@ -19,14 +25,17 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 	case 0:
 		c.errAt(n, cCallArity, os.Name, c.arityList(os.Members), "s", len(args))
 		c.synthArgs(args)
-		return 0
+		return 0, false
 	case 1:
-		return cands[0]
+		return cands[0], false
 	}
 	if c.lambdaNeedsAnnot(args) {
 		c.errAt(n, cOverloadLambdaAnnot, os.Name)
 		c.synthArgs(nonLambda(c.t, args))
-		return 0
+		return 0, false
+	}
+	if allowDefer && !c.replaying && c.overloadNeedsDefer(args, recv) {
+		return 0, true
 	}
 	shapesFor, cleanup := c.overloadShapes(args, named)
 	defer cleanup()
@@ -53,7 +62,7 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 	}
 	switch len(exact) {
 	case 1:
-		return exact[0]
+		return exact[0], false
 	case 0:
 		c.errAt(n, cOverloadNoMatch, os.Name, c.typesText(shapesFor(cands[0])), c.sigList(cands))
 	default:
@@ -67,7 +76,7 @@ func (c *checker) pickOverload(n syntax.NodeID, set OverloadSetID, args []syntax
 			c.synth(a)
 		}
 	}
-	return 0
+	return 0, false
 }
 
 func (c *checker) arityFits(m EntityID, args []syntax.NodeID) bool {

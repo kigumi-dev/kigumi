@@ -46,7 +46,7 @@ func (c *checker) refBinding(n syntax.NodeID) (EntityID, bool) {
 	if k := c.r.Entities[ent].Kind; k != EntParam && k != EntLocal {
 		return 0, false
 	}
-	return ent, c.r.wholeRefBinding(c.r.Entities[ent].Type)
+	return ent, c.wholeRefBinding(c.r.Entities[ent].Type)
 }
 
 func (c *checker) noteWholeRefAssign(lhs syntax.NodeID) {
@@ -76,7 +76,7 @@ func (c *checker) noteRefPlaceArg(a syntax.NodeID, param EntityID, async bool) {
 	if param == 0 || !async {
 		return
 	}
-	if c.r.wholeRefBinding(c.r.Entities[param].Type) {
+	if c.wholeRefBinding(c.r.Entities[param].Type) {
 		c.r.refCellArgs = append(c.r.refCellArgs, refCellSite{ent: param, file: c.f, node: a, async: true})
 	}
 }

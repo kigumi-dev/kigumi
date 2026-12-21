@@ -16,7 +16,7 @@ func (c *checker) noteCopyBinding(ent EntityID, tail ...EntityID) {
 	if !c.patBorrowMut {
 		return
 	}
-	if _, ok := c.r.ScalarRefElem(c.vars.resolve(c.r.Entities[ent].Type)); !ok {
+	if _, ok := c.scalarRefElem(c.vars.resolve(c.r.Entities[ent].Type)); !ok {
 		return
 	}
 	var names []string
@@ -93,7 +93,7 @@ func (c *checker) rejectScalarCopyArg(arg syntax.NodeID, param TypeID) {
 	if len(c.held.scalarCopy) == 0 {
 		return
 	}
-	_, ref := c.r.ScalarRefElem(c.vars.resolve(param))
+	_, ref := c.scalarRefElem(c.vars.resolve(param))
 	for _, leaf := range c.tailLeaves(arg) {
 		src, k := c.copyCarrier(leaf)
 		if k == carryNone || k == carryDirect && !ref {
@@ -115,12 +115,12 @@ func (c *checker) rejectResultLeaves(body syntax.NodeID) {
 
 // A `&mut` scalar result built from a copy binding would alias nothing the caller passed.
 func (c *checker) rejectScalarCopyResult(body syntax.NodeID) {
-	_, ref := c.r.ScalarRefElem(c.vars.resolve(c.retType))
+	_, ref := c.scalarRefElem(c.vars.resolve(c.retType))
 	c.rejectCopyLeaves(c.resultLeaves(body), ref)
 }
 
 func (c *checker) rejectScalarCopyStore(value syntax.NodeID, field TypeID) {
-	_, ref := c.r.ScalarRefElem(c.vars.resolve(field))
+	_, ref := c.scalarRefElem(c.vars.resolve(field))
 	c.rejectCopyLeaves(c.tailLeaves(value), ref)
 }
 

@@ -41,7 +41,7 @@ func (c *checker) coerceSteps(n syntax.NodeID, got, want TypeID) ([]CoStep, bool
 	case tt.Kind(got) == KUntyped && tt.Kind(want) == KVar:
 		if c.vars.unify(got, want) {
 			if i, ok := c.vars.index(want); ok {
-				c.vars.notePending(i, c.literalNode(n))
+				c.vars.notePending(i, n)
 			}
 			return nil, true
 		}

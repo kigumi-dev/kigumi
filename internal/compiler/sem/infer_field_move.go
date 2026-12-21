@@ -89,7 +89,7 @@ func (c *checker) copiedBeforeCall(a syntax.NodeID) bool {
 		return false
 	}
 	t := c.vars.resolve(c.info.Types[a])
-	return c.r.isCopy(t) && !c.carriesRef(t, 0)
+	return c.isCopyType(t) && !c.carriesRef(t, 0)
 }
 
 func (c *checker) carriesRef(t TypeID, depth int) bool {

@@ -107,7 +107,7 @@ func (c *checker) implicitDrop(id EntityID) {
 	}
 	// A closure's Copy-ness isn't settled until checkContextRequirements runs, so
 	// always record the drop here; dropEffect later finds it trivial once it is.
-	if c.r.Types.Kind(e.Type) != KClosure && c.r.isCopy(e.Type) {
+	if c.r.Types.Kind(e.Type) != KClosure && c.isCopyType(e.Type) {
 		return
 	}
 	c.edge(EffectEdge{Kind: EdgeDrop, Type: e.Type, Node: e.Node})

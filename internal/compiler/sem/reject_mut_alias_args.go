@@ -58,7 +58,7 @@ func (c *checker) borrowAliasArgOf(a syntax.NodeID, requireMut bool) (mutAliasAr
 		return mutAliasArg{}, false
 	}
 	inner := c.t.View(a).AsBorrow().Operand().ID()
-	_, scalar := c.r.ScalarRefElem(c.vars.resolve(c.info.Types[a]))
+	_, scalar := c.scalarRefElem(c.vars.resolve(c.info.Types[a]))
 	root, steps, ok := c.mutAliasChain(inner)
 	if !ok {
 		return mutAliasArg{}, false

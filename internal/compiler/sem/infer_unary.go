@@ -30,6 +30,12 @@ func (c *checker) synthUnary(n syntax.NodeID, want TypeID) TypeID {
 			return TyPoison
 		}
 	}
+	if c.vars.pendingIntLocal(operand) {
+		if op == token.Minus || op == token.Tilde {
+			c.deferredUnary = append(c.deferredUnary, deferredUnaryCheck{node: n, op: op, typ: operand})
+			return operand
+		}
+	}
 	switch op {
 	case token.Minus:
 		if tt.IsSigned(operand) {

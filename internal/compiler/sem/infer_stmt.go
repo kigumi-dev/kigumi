@@ -66,7 +66,7 @@ func (c *checker) discardsMoveOnly(t TypeID) bool {
 	case KVar, KRef, KPoison, KUntyped, KParam, KIface, KClosure:
 		return false
 	}
-	return !c.r.isCopy(t) && c.r.mayHoldResource(t, map[TypeID]bool{})
+	return !c.isCopyType(t) && c.r.mayHoldResource(t, map[TypeID]bool{})
 }
 
 func (c *checker) letStmt(n syntax.NodeID) {
@@ -83,10 +83,22 @@ func (c *checker) letStmt(n syntax.NodeID) {
 		got = c.checkAlias(s.Init, annotated, c.f, s.Type)
 	} else {
 		got = c.synth(s.Init)
-		if c.r.Types.Kind(c.vars.resolve(got)) == KUntyped {
-			got = c.adopt(c.literalNode(s.Init), defaultOf(c.vars.resolve(got)))
-		} else if b := c.t.Unparen(s.Init); c.t.Kind(b) == syntax.BorrowExpr {
-			got = c.defaultBorrowedLiteral(b, got)
+		r := c.vars.resolve(got)
+		switch {
+		case c.r.Types.Kind(r) == KUntyped:
+			if c.t.Kind(s.Pattern) == syntax.PatBind && r == TyUntypedInt && isNumericLiteral(c.t, c.t.Unparen(s.Init)) {
+				got = c.newIntLocal(n, c.t.View(s.Pattern).Tok().Text(), s.Init)
+			} else {
+				got = c.adopt(c.literalNode(s.Init), defaultOf(r))
+			}
+		case c.t.Kind(s.Pattern) != syntax.PatBind:
+			if b := c.t.Unparen(s.Init); c.t.Kind(b) == syntax.BorrowExpr {
+				got = c.defaultBorrowedLiteral(b, got)
+			}
+		default:
+			if b := c.t.Unparen(s.Init); c.t.Kind(b) == syntax.BorrowExpr {
+				got = c.defaultBorrowedLiteral(b, got)
+			}
 		}
 	}
 	c.rejectTempBorrowLet(s.Init)
@@ -101,7 +113,7 @@ func (c *checker) letStmt(n syntax.NodeID) {
 		switch {
 		case annotated != 0:
 			typ = annotated
-		case c.pathMode(s.Init).borrowed() && !c.r.isCopy(c.vars.resolve(got)) && c.r.Types.Kind(c.vars.resolve(got)) != KRef:
+		case c.pathMode(s.Init).borrowed() && !c.isCopyType(c.vars.resolve(got)) && c.r.Types.Kind(c.vars.resolve(got)) != KRef:
 			typ, borrow = c.r.Types.Ref(c.vars.resolve(got), false), true
 		}
 		if !borrow {

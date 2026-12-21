@@ -64,7 +64,7 @@ func (c *checker) synthTry(n syntax.NodeID) TypeID {
 		c.errAt(n, cTryNotResult, got)
 		return TyPoison
 	}
-	if borrowed && !c.r.isCopy(val) {
+	if borrowed && !c.isCopyType(val) {
 		c.errAt(n, cMoveOutOfBorrow, val)
 	}
 	if !borrowed {

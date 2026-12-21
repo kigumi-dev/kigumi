@@ -22,7 +22,7 @@ func (c *checker) selfExitDrop(fn EntityID) {
 func (c *checker) dropRemaining(t TypeID, moved [][]EntityID, node syntax.NodeID) {
 	n := c.r.Types.Node(t)
 	if len(moved) == 0 || n.Kind != KNamed || c.r.typeDecl(n.Ent).Drop != 0 {
-		if c.r.Types.Kind(t) == KClosure || !c.r.isCopy(t) {
+		if c.r.Types.Kind(t) == KClosure || !c.isCopyType(t) {
 			c.edge(EffectEdge{Kind: EdgeDrop, Type: t, Node: node})
 		}
 		return

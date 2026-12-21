@@ -54,24 +54,27 @@ func (c *checker) synthBinary(n syntax.NodeID, want TypeID) TypeID {
 	if (op == token.Shl || op == token.Shr) && r == TyUsize {
 		l = c.shiftReceiver(lhs, l, want)
 	}
-	l, r = c.adoptPair(lhs, rhs, l, r)
+	if !((op == token.Shl || op == token.Shr) && c.vars.pendingIntLocal(l)) {
+		l, r = c.adoptPair(lhs, rhs, l, r)
+	}
 	if l == TyPoison || r == TyPoison {
 		return TyPoison
 	}
 	if op == token.Plus && l == TyString && r == TyString {
 		return c.stringConcat(n, lhs, rhs)
 	}
+	pendingInt := c.vars.pendingIntLocal(l)
 	switch op {
 	case token.Plus, token.Minus, token.Star, token.Slash, token.Percent:
-		if l == r && tt.IsNumeric(l) {
+		if l == r && (tt.IsNumeric(l) || pendingInt) {
 			return c.builtinOp(n, op, l)
 		}
 	case token.Amp, token.Pipe, token.Caret:
-		if l == r && tt.IsInteger(l) {
+		if l == r && (tt.IsInteger(l) || pendingInt) {
 			return c.builtinOp(n, op, l)
 		}
 	case token.Shl, token.Shr:
-		if tt.IsInteger(l) {
+		if tt.IsInteger(l) || pendingInt {
 			if r != TyUsize {
 				c.errAt(rhs, cShiftCountUsize, r)
 				return TyPoison
@@ -99,20 +102,31 @@ func traps(op token.Kind, result TypeID, tt *TypeTable) bool {
 
 func (c *checker) builtinOp(n syntax.NodeID, op token.Kind, result TypeID) TypeID {
 	c.info.Calls[n] = CallInfo{Kind: CallBuiltinOp, Op: op, OpText: op.String()}
-	if traps(op, result, c.r.Types) {
+	if traps(op, result, c.r.Types) || c.vars.pendingIntLocal(result) && trapOp(op) {
 		c.edge(EffectEdge{Kind: EdgePanic, Node: n})
 	}
 	return result
 }
 
+func trapOp(op token.Kind) bool {
+	switch op {
+	case token.Plus, token.Minus, token.Star, token.Slash, token.Percent, token.Shl, token.Shr:
+		return true
+	}
+	return false
+}
+
+func (c *checker) numericLike(t TypeID) bool {
+	return c.r.Types.IsNumeric(t) || c.vars.pendingIntLocal(t)
+}
+
 func (c *checker) operandMismatch(n, rhs syntax.NodeID, op string, l, r TypeID) TypeID {
-	tt := c.r.Types
 	switch {
 	case c.isMethodValue(rhs):
 		c.mismatch(rhs, l, r)
-	case tt.IsNumeric(l) && tt.IsNumeric(r) && l != r:
+	case c.numericLike(l) && c.numericLike(r) && l != r:
 		c.errMixedIntegers(n, rhs, l, r)
-	case l != r && (tt.IsNumeric(l) || l == TyBool || l == TyString || l == TyChar || l == TyBytes):
+	case l != r && (c.numericLike(l) || l == TyBool || l == TyString || l == TyChar || l == TyBytes):
 		c.mismatch(rhs, l, r)
 	default:
 		c.errAt(n, cOperatorUndefined, op, c.r.TypeString(l)+", "+c.r.TypeString(r))
@@ -133,6 +147,9 @@ func (c *checker) equality(n, lhs, rhs syntax.NodeID, l, r TypeID, op token.Kind
 		return c.comparisonMismatch(n, rhs, l, r)
 	}
 	l = c.vars.settleLiterals(l)
+	if c.vars.pendingIntLocal(l) {
+		return c.builtinOp(n, op, TyBool)
+	}
 	if !c.r.hasEq(l) && c.r.Types.Kind(l) != KPtr {
 		if why := c.r.protocolMismatch(l, "Eq"); why != "" {
 			c.errAt(n, cProtocolMismatch, l, "equals", "Eq", why)
@@ -172,6 +189,9 @@ func (c *checker) ordering(n, rhs syntax.NodeID, l, r TypeID, op token.Kind) Typ
 		return c.comparisonMismatch(n, rhs, l, r)
 	}
 	l = c.vars.settleLiterals(l)
+	if c.vars.pendingIntLocal(l) {
+		return c.builtinOp(n, op, TyBool)
+	}
 	if !c.r.hasOrd(l) {
 		c.errAtHelp(n, c.orderingHelp(l), cOrdUnsupported, op.String(), l)
 		return TyPoison

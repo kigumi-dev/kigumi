@@ -5,7 +5,7 @@ import "kigumi/internal/compiler/syntax"
 // noteRefBacking records the bare local a `let`-bound `&mut T` borrows: a whole write through the binding can land in
 // that local's own storage, which a binding of a field, an element or a call result has none of.
 func (c *checker) noteRefBacking(init syntax.NodeID, local EntityID, mut bool) {
-	if mut || !c.r.wholeRefBinding(c.r.Entities[local].Type) {
+	if mut || !c.wholeRefBinding(c.r.Entities[local].Type) {
 		return
 	}
 	n := c.t.Unparen(init)

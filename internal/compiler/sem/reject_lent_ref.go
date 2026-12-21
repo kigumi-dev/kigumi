@@ -33,7 +33,7 @@ func (c *checker) noteLentRefArg(a syntax.NodeID, param EntityID, async bool) {
 		return
 	}
 	t := c.vars.resolve(c.info.Types[a])
-	if !c.r.wholeRefBinding(t) {
+	if !c.wholeRefBinding(t) {
 		return
 	}
 	referent, _ := c.r.MutRefElem(t)

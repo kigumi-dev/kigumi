@@ -13,6 +13,52 @@ import (
 // never floats, defaulting to Int when both sides are pending.
 func (c *checker) adoptPair(lhs, rhs syntax.NodeID, l, r TypeID) (TypeID, TypeID) {
 	tt := c.r.Types
+	l, r = c.vars.resolve(l), c.vars.resolve(r)
+	li, ri := c.vars.pendingIntLocal(l), c.vars.pendingIntLocal(r)
+	if li {
+		l = c.vars.resolve(l)
+	}
+	if ri {
+		r = c.vars.resolve(r)
+	}
+	switch {
+	case li && ri:
+		if c.vars.unify(l, r) {
+			l = c.vars.resolve(l)
+			r = l
+		}
+		return l, r
+	case li && r == TyUntypedInt:
+		c.vars.notePendingForVar(l, rhs)
+		return l, l
+	case ri && l == TyUntypedInt:
+		c.vars.notePendingForVar(r, lhs)
+		return r, r
+	case li && c.vars.openKeep(r):
+		if c.vars.unify(l, r) {
+			l = c.vars.resolve(l)
+			r = l
+		}
+		return l, r
+	case ri && c.vars.openKeep(l):
+		if c.vars.unify(l, r) {
+			r = c.vars.resolve(r)
+			l = r
+		}
+		return l, r
+	case li && tt.IsNumeric(r):
+		if c.vars.unify(l, r) {
+			l = c.vars.resolve(l)
+			r = l
+		}
+		return l, r
+	case ri && tt.IsNumeric(l):
+		if c.vars.unify(r, l) {
+			r = c.vars.resolve(r)
+			l = r
+		}
+		return l, r
+	}
 	_, lp := c.vars.pendingIndex(l)
 	_, rp := c.vars.pendingIndex(r)
 	switch {
@@ -178,25 +224,33 @@ func (c *checker) compoundAssign(n, lhs, rhs syntax.NodeID, target TypeID) {
 	if tt.Kind(target) == KNamed || tt.Kind(r) == KNamed {
 		result = c.userOperator(n, opText, []TypeID{target, r}, []syntax.NodeID{lhs, rhs})
 	} else {
-		_, r = c.adoptPair(lhs, rhs, target, r)
-		if r == TyPoison {
+		if op == token.Shl || op == token.Shr {
+			if !c.vars.pendingIntLocal(target) {
+				target, r = c.adoptPair(lhs, rhs, target, r)
+			}
+		} else {
+			target, r = c.adoptPair(lhs, rhs, target, r)
+		}
+		target, r = c.vars.resolve(target), c.vars.resolve(r)
+		if target == TyPoison || r == TyPoison {
 			return
 		}
+		pendingInt := c.vars.pendingIntLocal(target)
 		switch op {
 		case token.Plus, token.Minus, token.Star, token.Slash, token.Percent:
-			if target != r || !tt.IsNumeric(target) {
+			if target != r || (!tt.IsNumeric(target) && !pendingInt) {
 				c.operandMismatch(n, rhs, opText, target, r)
 				return
 			}
 			result = target
 		case token.Amp, token.Pipe, token.Caret:
-			if target != r || !tt.IsInteger(target) {
+			if target != r || (!tt.IsInteger(target) && !pendingInt) {
 				c.operandMismatch(n, rhs, opText, target, r)
 				return
 			}
 			result = target
 		case token.Shl, token.Shr:
-			if !tt.IsInteger(target) {
+			if !tt.IsInteger(target) && !pendingInt {
 				c.operandMismatch(n, rhs, opText, target, r)
 				return
 			}

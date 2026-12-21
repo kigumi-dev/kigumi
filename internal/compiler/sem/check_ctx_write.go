@@ -44,7 +44,7 @@ func (c *checker) rejectCtxKeyWrite(n syntax.NodeID, what string) bool {
 	case what == "":
 		what = "written through a field or element"
 	}
-	if !c.r.isCopy(c.r.Entities[key].Type) {
+	if !c.isCopyType(c.r.Entities[key].Type) {
 		return false
 	}
 	c.errAt(n, cCtxKeyAssign, key, what, ctxKeyCopyWhy)
@@ -54,7 +54,7 @@ func (c *checker) rejectCtxKeyWrite(n syntax.NodeID, what string) bool {
 // copyCtxKey: rejectCtxKeyWrite already reports every mutation through n.
 func (c *checker) copyCtxKey(n syntax.NodeID) bool {
 	key, _ := c.ctxKeyWriteRoot(n)
-	return key != 0 && c.r.isCopy(c.r.Entities[key].Type)
+	return key != 0 && c.isCopyType(c.r.Entities[key].Type)
 }
 
 // lentCtxKey is the key a `&mut key` argument lends whole; the cell a replacing callee writes back to is the lease, not the provider.
@@ -64,7 +64,7 @@ func (c *checker) lentCtxKey(a syntax.NodeID) EntityID {
 		return 0
 	}
 	key, whole := c.ctxKeyWriteRoot(b.Operand().ID())
-	if key == 0 || !whole || c.r.isCopy(c.r.Entities[key].Type) {
+	if key == 0 || !whole || c.isCopyType(c.r.Entities[key].Type) {
 		return 0
 	}
 	return key

@@ -27,7 +27,7 @@ func (c *checker) synthFor(n syntax.NodeID) TypeID {
 		iter := c.sharedIter(s.Head, c.vars.resolve(c.synthPlace(s.Head)))
 		sites = c.markLoopSites()
 		elem := c.iterElement(n, s.Head, iter)
-		if !c.r.isCopy(c.vars.resolve(elem)) {
+		if !c.isCopyType(c.vars.resolve(elem)) {
 			for _, leaf := range c.valueLeaves(s.Head) {
 				c.rejectFieldLeaf(leaf, takeIterated)
 				c.rejectForOfBorrowed(leaf, c.vars.resolve(c.info.Types[leaf]), elem)
@@ -38,7 +38,7 @@ func (c *checker) synthFor(n syntax.NodeID) TypeID {
 		// `for _ in xs` over the name-based protocol discards a non-Copy item
 		// with an OpDrop; a named binding already records its own scope-exit drop.
 		if call, ok := c.info.Calls[n]; ok && call.Kind == CallIterProtocol && c.t.Kind(s.Pattern) == syntax.PatWildcard {
-			if e := c.vars.resolve(elem); e != TyPoison && !c.r.isCopy(e) {
+			if e := c.vars.resolve(elem); e != TyPoison && !c.isCopyType(e) {
 				c.edge(EffectEdge{Kind: EdgeDrop, Type: e, Node: s.Pattern})
 			}
 		}
@@ -107,7 +107,7 @@ func (c *checker) synthFor(n syntax.NodeID) TypeID {
 func (c *checker) rejectLoopScalarMutBinds(p syntax.NodeID) {
 	if c.t.Kind(p) == syntax.PatBind {
 		if ent := c.info.Defs[p]; ent != 0 {
-			if elem, ok := c.r.ScalarRefElem(c.r.Entities[ent].Type); ok {
+			if elem, ok := c.scalarRefElem(c.r.Entities[ent].Type); ok {
 				c.errAt(p, cForLoopScalarMut, elem)
 			}
 		}

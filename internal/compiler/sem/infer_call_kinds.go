@@ -75,10 +75,16 @@ func (c *checker) callMethod(n, callee syntax.NodeID, args []syntax.NodeID, want
 		c.synthArgs(args)
 		return TyPoison
 	}
+	if !c.replaying && c.receiverOpen(recv) {
+		return c.deferMethodCall(n, callee, args, want)
+	}
 	recv, valueType, ok := c.settleReceiver(base, recv, name)
 	if !ok {
 		c.synthArgs(args)
 		return TyPoison
+	}
+	if !c.replaying && c.receiverOpen(valueType) {
+		return c.deferMethodCall(n, callee, args, want)
 	}
 	owner := EntityID(0)
 	if tt.Kind(valueType) == KNamed {
@@ -150,8 +156,15 @@ func (c *checker) callMethodOn(n, callee, base syntax.NodeID, recv, valueType Ty
 	m := members[0]
 	if len(members) == 1 {
 		c.r.useEntity(c.f, callee, m)
-	} else if m = c.pickOverload(n, set, args, valueType, want); m == 0 {
-		return TyPoison
+	} else {
+		var deferred bool
+		m, deferred = c.pickOverloadOrDefer(n, set, args, valueType, want, true)
+		if deferred {
+			return c.deferMethodOn(n, callee, base, typeArgs, args, want)
+		}
+		if m == 0 {
+			return TyPoison
+		}
 	}
 	info := c.r.Fn(m)
 	c.noteDerivedDisplayUse(m)

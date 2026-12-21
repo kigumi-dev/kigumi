@@ -171,7 +171,7 @@ func (c *checker) spreadEntry(target EntityID, subst map[EntityID]TypeID, src sy
 	// Spreading a borrow (`self`, `&S`, `&mut S`) is a logical copy when the
 	// referent is Copy: reading its fields can't alias the borrowed value.
 	if tt.Kind(st) == KRef {
-		if elem := tt.Node(st).Elem; tt.Kind(elem) == KNamed && c.r.isCopy(elem) {
+		if elem := tt.Node(st).Elem; tt.Kind(elem) == KNamed && c.isCopyType(elem) {
 			st = elem
 		}
 	}

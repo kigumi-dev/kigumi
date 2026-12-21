@@ -28,7 +28,7 @@ func (c *checker) readOnlyUse(top syntax.NodeID, above []syntax.NodeID) bool {
 		call := above[len(above)-2]
 		return c.t.Kind(call) == syntax.CallExpr && c.t.View(call).AsCall().Callee().ID() == parent && c.info.Calls[call].Recv == RecvSelf
 	}
-	return c.r.isCopy(c.vars.resolve(c.info.Types[top]))
+	return c.isCopyType(c.vars.resolve(c.info.Types[top]))
 }
 
 func (c *checker) mutBorrowOperand(above []syntax.NodeID) bool {

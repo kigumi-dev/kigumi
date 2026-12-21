@@ -19,6 +19,9 @@ func (c *checker) synthMember(n syntax.NodeID) TypeID {
 	}
 	recv := c.vars.resolve(c.synthPlace(base))
 	c.rejectJoinBase(base)
+	if !c.replaying && c.receiverOpen(recv) {
+		return c.deferMember(n, 0)
+	}
 	return c.memberOn(n, base, recv, name)
 }
 
@@ -116,12 +119,12 @@ func (c *checker) memberOn(n, base syntax.NodeID, recv TypeID, name string) Type
 			c.errAt(n, cRequirementMethodValue, name)
 			return TyPoison
 		}
-		if call.Recv == RecvMove && !c.r.isCopy(recv) {
+		if call.Recv == RecvMove && !c.isCopyType(recv) {
 			c.info.Calls[n] = call
 			c.errAt(n, cRequirementMoveValue, name, recv)
 			return TyPoison
 		}
-		owned := call.Recv == RecvSelf && !c.r.isCopy(recv)
+		owned := call.Recv == RecvSelf && !c.isCopyType(recv)
 		if owned && (!c.ownedSync(n, c.r.Fn(req).Declared&EffAsync != 0, recv) || !c.takeReceiver(n, base, recv, viaRef)) {
 			c.info.Calls[n] = call
 			return TyPoison

@@ -20,10 +20,16 @@ func (c *checker) callBracketMethod(n, callee syntax.NodeID, args []syntax.NodeI
 		c.synthArgs(args)
 		return TyPoison, true
 	}
+	if !c.replaying && c.receiverOpen(recv) {
+		return c.deferBracketMethod(n, callee, args, want), true
+	}
 	recv, valueType, ok := c.settleReceiver(base, recv, name)
 	if !ok {
 		c.synthArgs(args)
 		return TyPoison, true
+	}
+	if !c.replaying && c.receiverOpen(valueType) {
+		return c.deferBracketMethod(n, callee, args, want), true
 	}
 	owner := EntityID(0)
 	if tt.Kind(valueType) == KNamed {
@@ -80,6 +86,9 @@ func (c *checker) settleReceiver(base syntax.NodeID, recv TypeID, name string) (
 	if tt.Kind(recv) == KRef {
 		valueType = tt.Node(recv).Elem
 	}
+	if c.vars.pendingIntLocal(valueType) || c.vars.openKeep(valueType) {
+		return recv, valueType, true
+	}
 	recv, valueType = c.settlePendingReceiver(recv, valueType, name)
 	if tt.Kind(valueType) == KUntyped {
 		if lit := c.literalNode(base); c.isConstLiteral(lit) {
@@ -92,4 +101,16 @@ func (c *checker) settleReceiver(base syntax.NodeID, recv TypeID, name string) (
 		}
 	}
 	return recv, valueType, true
+}
+
+// receiverOpen reports whether a method receiver is an unresolved inferred integer local (possibly behind &).
+func (c *checker) receiverOpen(t TypeID) bool {
+	t = c.vars.resolve(t)
+	if c.vars.openKeep(t) {
+		return true
+	}
+	if n := c.r.Types.Node(t); n.Kind == KRef {
+		return c.vars.openKeep(c.vars.resolve(n.Elem))
+	}
+	return false
 }
