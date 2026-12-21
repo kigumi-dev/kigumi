@@ -12,7 +12,8 @@ func (c *checker) iterElement(loop, n syntax.NodeID, iter TypeID) TypeID {
 	}
 	// Element keeps the head's borrow, as &T/&mut T bind an argument.
 	if tt.Kind(iter) == KRef {
-		if inner := c.vars.resolve(tt.Node(iter).Elem); c.isRangeType(n, inner) {
+		inner := c.vars.resolve(tt.Node(iter).Elem)
+		if c.isRangeType(n, inner) {
 			c.errAt(n, cNotIterable, iter)
 			return TyPoison
 		} else if tt.Kind(inner) == KNamed && c.memberSetHere(inner, "iter") != 0 {
@@ -20,7 +21,15 @@ func (c *checker) iterElement(loop, n syntax.NodeID, iter TypeID) TypeID {
 			return TyPoison
 		}
 		mut := tt.Node(iter).Flags&flagMut != 0
-		elem := c.iterElement(loop, n, c.vars.resolve(tt.Node(iter).Elem))
+		if mut {
+			inode := tt.Node(inner)
+			if me := c.r.mapEntity(); inode.Kind == KNamed && me != 0 && inode.Ent == me {
+				c.info.Calls[loop] = CallInfo{Kind: CallIterMap, Callee: me}
+				tup, _ := tt.tupleEntity(2)
+				return tt.Named(tup, []TypeID{tt.Ref(inode.Args[0], false), tt.Ref(inode.Args[1], true)})
+			}
+		}
+		elem := c.iterElement(loop, n, inner)
 		if elem == TyPoison {
 			return TyPoison
 		}

@@ -1,0 +1,30 @@
+-- src --
+// Mutable Map iteration borrows keys shared and values mutably, so updating
+// values never invalidates the map's search index.
+import map from std/map
+
+type Counter = {
+    mut n Int
+}
+
+fn value(m: &map.Map[String, Counter], key: String) -> Int {
+    match m.get(&key) {
+        Some(c) -> c.n
+        None -> -1
+    }
+}
+
+fn main() {
+    let mut m = map.empty[String, Counter]()
+    m.set("a", Counter { n: 1 })
+    m.set("b", Counter { n: 2 })
+    for (k, v) in &mut m {
+        v.n += 10
+        print "${k}=${v.n}"
+    }
+    print "len=${m.len()} a=${value(&m, "a")} b=${value(&m, "b")}"
+}
+-- stdout --
+a=11
+b=12
+len=2 a=11 b=12
