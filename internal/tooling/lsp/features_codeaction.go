@@ -27,7 +27,12 @@ func (s *Server) CodeAction(ctx context.Context, p *protocol.CodeActionParams) (
 		if len(p.Context.Only) == 0 {
 			return true
 		}
-		return slices.Contains(p.Context.Only, k)
+		for _, only := range p.Context.Only {
+			if only == k || only != "" && strings.HasPrefix(string(k), string(only)+".") {
+				return true
+			}
+		}
+		return false
 	}
 	snap := s.loadDocFresh(ctx, p.TextDocument.URI)
 	if snap.mod == nil {
@@ -203,23 +208,69 @@ func findComma(t *syntax.Tree, from, to token.Pos, last bool) (token.Span, bool)
 	return found, ok
 }
 
-// removeLinesFix removes every whole line the span touches.
+// removeLinesFix removes an import declaration, keeping executable code that
+// shares its line.
 func removeLinesFix(t *syntax.Tree, text string, sp token.Span) diag.Fix {
-	start := int(sp.Start)
-	for start > 0 && text[start-1] != '\n' {
-		start--
+	start, declEnd := int(sp.Start), int(sp.End)
+	if start > len(text) {
+		start = len(text)
 	}
-	end := int(sp.End)
-	if end > len(text) {
-		end = len(text)
+	if declEnd > len(text) {
+		declEnd = len(text)
 	}
-	for end < len(text) && text[end] != '\n' {
-		end++
+	lineStart := start
+	for lineStart > 0 && text[lineStart-1] != '\n' {
+		lineStart--
 	}
-	if end < len(text) {
-		end++
+	lineEnd := declEnd
+	for lineEnd < len(text) && text[lineEnd] != '\n' {
+		lineEnd++
 	}
-	return diag.Fix{Title: "Remove unused import", Loc: diag.At(t.File, token.Span{Start: token.Pos(start), End: token.Pos(end)})}
+	after := declEnd
+	for after < lineEnd {
+		if text[after] == ' ' || text[after] == '\t' || text[after] == '\r' {
+			after++
+			continue
+		}
+		if strings.HasPrefix(text[after:lineEnd], "//") {
+			after = lineEnd
+			break
+		}
+		if strings.HasPrefix(text[after:lineEnd], "/*") {
+			end := strings.Index(text[after+2:lineEnd], "*/")
+			if end < 0 {
+				after = lineEnd
+				break
+			}
+			after += end + 4
+			continue
+		}
+		break
+	}
+	sepEnd := after
+	if after < lineEnd && text[after] == ';' {
+		sepEnd = after + 1
+		for sepEnd < lineEnd && (text[sepEnd] == ' ' || text[sepEnd] == '\t' || text[sepEnd] == '\r') {
+			sepEnd++
+		}
+	}
+	rest := text[sepEnd:lineEnd]
+	prefixOnly := strings.TrimLeft(text[lineStart:start], " \t") == ""
+	trailingOnly := strings.TrimLeft(rest, " \t\r") == "" || strings.HasPrefix(strings.TrimLeft(rest, " \t\r"), "//")
+	if prefixOnly && trailingOnly {
+		if lineEnd < len(text) && text[lineEnd] == '\n' {
+			lineEnd++
+		}
+		return diag.Fix{Title: "Remove unused import", Loc: diag.At(t.File, token.Span{Start: token.Pos(lineStart), End: token.Pos(lineEnd)})}
+	}
+	editStart, editEnd := start, sepEnd
+	if prefixOnly {
+		editStart = lineStart
+	}
+	if sepEnd == declEnd {
+		editEnd = declEnd
+	}
+	return diag.Fix{Title: "Remove unused import", Loc: diag.At(t.File, token.Span{Start: token.Pos(editStart), End: token.Pos(editEnd)})}
 }
 
 // braceInterior returns the byte offsets just inside the braces of a selected

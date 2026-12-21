@@ -37,7 +37,9 @@ func nameSpan(t *syntax.Tree, n syntax.NodeID) token.Span {
 	case syntax.MemberExpr, syntax.FieldInit, syntax.PatField, syntax.NamedArg:
 		return t.View(n).Tok().Span()
 	case syntax.TypePath:
-		return t.View(n).AsTypePath().Path().Span()
+		return t.View(n).AsTypePath().Path().Last().Span()
+	case syntax.Path:
+		return t.View(n).AsPath().Last().Span()
 	}
 	return t.Span(n)
 }

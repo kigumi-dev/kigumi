@@ -44,9 +44,13 @@ func (s *Server) PrepareRename(ctx context.Context, p *protocol.PrepareRenamePar
 	if t == nil || !renamable(snap, ent) {
 		return nil, nil
 	}
-	sp := t.Toks[snap.res.Entity(ent).Tok].Span
+	var sp token.Span
 	if n != 0 {
 		sp = nameSpan(t, n)
+	} else {
+		e := snap.res.Entity(ent)
+		decl := snap.res.Tree(e.File)
+		sp = decl.Toks[e.Tok].Span
 	}
 	r := spanRange(t.File, sp)
 	return &r, nil

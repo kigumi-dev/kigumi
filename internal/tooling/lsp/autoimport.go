@@ -90,6 +90,37 @@ func completionKind(k protocol.SymbolKind) protocol.CompletionItemKind {
 	return protocol.CompletionItemKindClass
 }
 
+// importBraces returns the `{` and `}` tokens of a selected import list, which are not nodes of the List binding.
+func importBraces(t *syntax.Tree, d syntax.ImportDeclView) (token.Token, token.Token, bool) {
+	start, end := d.Kw().Span().Start, d.Path().Span().End
+	var open token.Token
+	foundOpen := false
+	for _, tok := range t.Toks {
+		if tok.Start < start || tok.End > end {
+			continue
+		}
+		if !foundOpen {
+			if tok.Kind == token.LBrace {
+				open, foundOpen = tok, true
+			}
+			continue
+		}
+		if tok.Kind == token.RBrace {
+			return open, tok, true
+		}
+	}
+	return token.Token{}, token.Token{}, false
+}
+
+func hasCommentToken(t *syntax.Tree, start, end token.Pos) bool {
+	for _, tok := range t.Toks {
+		if tok.Start >= start && tok.End <= end && (tok.Kind == token.Comment || tok.Kind == token.BlockComment) {
+			return true
+		}
+	}
+	return false
+}
+
 func importEdit(t *syntax.Tree, path, name string) protocol.TextEdit {
 	var lastImport syntax.NodeID
 	for dv := range t.List(t.Root).Views() {
@@ -99,8 +130,13 @@ func importEdit(t *syntax.Tree, path, name string) protocol.TextEdit {
 		d := dv.AsImportDecl()
 		lastImport = d.ID()
 		if binding := d.Binding(); name != "" && d.Path().Join("/") == path && binding.Kind() == syntax.List {
+			lb, rb, ok := importBraces(t, d)
+			if !ok {
+				continue
+			}
+			list := binding.AsList()
 			items := []importItem{{key: name, text: name}}
-			for nm := range binding.AsList().Views() {
+			for nm := range list.Views() {
 				items = append(items, importItem{key: nm.Tok().Text(), text: importItemText(nm)})
 			}
 			sort.Slice(items, func(i, j int) bool { return items[i].key < items[j].key })
@@ -108,9 +144,16 @@ func importEdit(t *syntax.Tree, path, name string) protocol.TextEdit {
 			for i, it := range items {
 				names[i] = it.text
 			}
-			sp := binding.Span()
-			sp.End++ // the closing brace is not a node
-			return protocol.TextEdit{Range: spanRange(t.File, sp), NewText: "{" + strings.Join(names, ", ") + "}"}
+			open, close := int(lb.Span.End), int(rb.Span.Start)
+			interior := string(t.File.Src[open:close])
+			if list.Len() > 0 && !strings.Contains(interior, "\n") && !hasCommentToken(t, lb.Span.End, rb.Span.Start) {
+				return protocol.TextEdit{Range: spanRange(t.File, token.Span{Start: lb.Span.Start, End: rb.Span.End}), NewText: "{" + strings.Join(names, ", ") + "}"}
+			}
+			newBody := name
+			if strings.TrimSpace(interior) != "" {
+				newBody += ", " + interior
+			}
+			return protocol.TextEdit{Range: spanRange(t.File, token.Span{Start: lb.Span.Start, End: rb.Span.End}), NewText: "{" + newBody + "}"}
 		}
 	}
 	line := "import " + path[strings.LastIndex(path, "/")+1:] + " from " + path + "\n"
