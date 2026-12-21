@@ -39,7 +39,7 @@ pub fn inflateFrom(data: Bytes, start: usize, before: usize, limit: usize) -> In
         fail error.text("flate: input ends in the middle of the stream")
     }
     let end = inf.end()
-    let rest = inf.bits.data.slice(end, inf.bits.data.len()) || Bytes.zeros(0)
+    let rest = inf.remainder()
     InflateResult {
         data: Bytes.fromArray(&inf.out)
         end: end

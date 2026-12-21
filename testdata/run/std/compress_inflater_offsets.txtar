@@ -1,0 +1,53 @@
+-- src --
+import flate from std/compress/flate
+import hex from std/encoding/hex
+
+fn main() -> Void! {
+    let hello = hex.decode("cb48cdc9c90700")?
+    let data = hello.concat(b"TAIL")
+    let steps: Array[usize] = Array.of(1, 2, 3, 7, 128)
+    for step in steps {
+        let mut inf = flate.Inflater.new()
+        let mut at: usize = 0
+        for at < data.len() {
+            let end = if at + step < data.len() {
+                at + step
+            } else {
+                data.len()
+            }
+            inf.update(data.slice(at, end) || Bytes.zeros(0))?
+            at = end
+        }
+        inf.update(b"")?
+        let out = inf.finish()?
+        print "step=${step} end=${inf.end()} rem=${hex.encode(inf.remainder())} out=${String.fromBytes(out)?}"
+    }
+    let empty = hex.decode("0300")?
+    match flate.inflateFrom(empty, 0, 3, 2) {
+        Ok(r) -> print "over-ok len=${r.data.len()}"
+        Err(e) -> print "over-err ${e.message()}"
+    }
+    match flate.inflateFrom(empty, 0, 2, 2) {
+        Ok(r) -> print "equal-ok len=${r.data.len()} end=${r.end} rest=${r.rest.len()}"
+        Err(e) -> print "equal-err ${e.message()}"
+    }
+    match flate.inflateFrom(hello, 0, 2, 7) {
+        Ok(r) -> print "hello-ok len=${r.data.len()} end=${r.end}"
+        Err(e) -> print "hello-err ${e.message()}"
+    }
+    match flate.inflateFrom(hello, 0, 3, 7) {
+        Ok(r) -> print "hello2-ok len=${r.data.len()} end=${r.end}"
+        Err(e) -> print "hello2-err ${e.message()}"
+    }
+    Ok(())
+}
+-- stdout --
+step=1 end=7 rem=5441494c out=hello
+step=2 end=7 rem=5441494c out=hello
+step=3 end=7 rem=5441494c out=hello
+step=7 end=7 rem=5441494c out=hello
+step=128 end=7 rem=5441494c out=hello
+over-err flate: output exceeds the 2 byte limit
+equal-ok len=0 end=2 rest=0
+hello-ok len=5 end=7
+hello2-err flate: output exceeds the 7 byte limit
