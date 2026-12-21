@@ -9,21 +9,37 @@ import (
 
 // formatVersion is folded into the cache key; bump it whenever Generate's
 // or the manifest's shape changes, so an old entry never masks a new one.
-const formatVersion = 14
+const formatVersion = 15
 
-// cacheKey hashes each closure member's content, not its path, so the same
-// bytes reached through a different checkout still hit.
+// cacheKey hashes each closure member's stable relative path together with
+// its content and entry state, so moving a checkout still hits while moving
+// contents between files misses.
 func cacheKey(closure []SourceFile, zigDigest string, argv []string, abi ABI) string {
-	hashes := make([]string, len(closure))
-	for i, f := range closure {
-		hashes[i] = f.Sha256
+	type member struct {
+		id, sha string
+		entry   bool
 	}
-	sort.Strings(hashes)
+	members := make([]member, len(closure))
+	for i, f := range closure {
+		id := f.Rel
+		if id == "" {
+			id = f.Path
+		}
+		members[i] = member{id: id, sha: f.Sha256, entry: f.Entry}
+	}
+	sort.Slice(members, func(i, j int) bool {
+		if members[i].id != members[j].id {
+			return members[i].id < members[j].id
+		}
+		if members[i].sha != members[j].sha {
+			return members[i].sha < members[j].sha
+		}
+		return !members[i].entry && members[j].entry
+	})
 	h := sha256.New()
 	fmt.Fprintf(h, "kigumi-cheader-v%d\x00%s\x00%v\x00%v\x00", formatVersion, zigDigest, argv, abi)
-	for _, hs := range hashes {
-		h.Write([]byte(hs))
-		h.Write([]byte{0})
+	for _, m := range members {
+		fmt.Fprintf(h, "%s\x00%s\x00%t\x00", m.id, m.sha, m.entry)
 	}
 	return hex.EncodeToString(h.Sum(nil))
 }

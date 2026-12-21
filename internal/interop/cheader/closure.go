@@ -42,14 +42,41 @@ func runZigDepsWithFlags(flag, zigPath, target, headerPath string, flags []strin
 	return parseMakeDeps(out.String()), nil
 }
 
-// parseMakeDeps reads a `cc -M` Makefile rule, dropping its own target
-// (the would-be .o) and unescaping `\ ` and `\\` the way make does.
+// parseMakeDeps reads a `cc -M` Makefile rule, dropping its own target and
+// decoding the escapes make uses for prerequisite file names.
 func parseMakeDeps(out string) []string {
-	joined := strings.ReplaceAll(out, "\\\n", " ")
-	_, rhs, ok := strings.Cut(joined, ":")
-	if !ok {
-		return nil
+	joined := strings.ReplaceAll(out, "\\\r\n", " ")
+	joined = strings.ReplaceAll(joined, "\\\n", " ")
+	var deps []string
+	for _, line := range strings.Split(joined, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		colon := makeRuleColon(line)
+		if colon < 0 {
+			continue
+		}
+		deps = append(deps, parseMakeWords(line[colon+1:])...)
 	}
+	return deps
+}
+
+func makeRuleColon(line string) int {
+	for i := 0; i < len(line); i++ {
+		switch line[i] {
+		case '\\':
+			i++
+		case '#':
+			return -1
+		case ':':
+			return i
+		}
+	}
+	return -1
+}
+
+func parseMakeWords(s string) []string {
 	var deps []string
 	var cur strings.Builder
 	flush := func() {
@@ -58,11 +85,23 @@ func parseMakeDeps(out string) []string {
 			cur.Reset()
 		}
 	}
-	for i := 0; i < len(rhs); i++ {
-		switch c := rhs[i]; {
-		case c == '\\' && i+1 < len(rhs) && (rhs[i+1] == ' ' || rhs[i+1] == '\\'):
-			cur.WriteByte(rhs[i+1])
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c == '\\' && i+1 < len(s):
 			i++
+			switch s[i] {
+			case '\r', '\n':
+				flush()
+			default:
+				cur.WriteByte(s[i])
+			}
+		case c == '$' && i+1 < len(s) && s[i+1] == '$':
+			cur.WriteByte('$')
+			i++
+		case c == '#':
+			flush()
+			return deps
 		case c == ' ' || c == '\t' || c == '\n' || c == '\r':
 			flush()
 		default:

@@ -12,6 +12,7 @@ import (
 // header itself, or one reached through its #include closure.
 type SourceFile struct {
 	Path   string `json:"path"`
+	Rel    string `json:"rel,omitempty"`
 	Sha256 string `json:"sha256"`
 	Entry  bool   `json:"entry,omitempty"`
 }

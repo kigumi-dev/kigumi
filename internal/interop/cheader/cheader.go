@@ -63,9 +63,14 @@ func translateArgv(target string) []string {
 	return argv
 }
 
-// closureSources hashes headerPath and every file depRun reported; one that
-// no longer exists by the time this runs is dropped, not a failure.
-func closureSources(headerPath string, deps []string) ([]SourceFile, error) {
+// closureSources hashes headerPath and every file depRun reported. A file
+// that cannot be read fails the import rather than producing a partial
+// closure that would poison the cache key.
+func closureSources(opts Options, deps []string) ([]SourceFile, error) {
+	base := opts.Root
+	if base == "" {
+		base = filepath.Dir(opts.HeaderPath)
+	}
 	seen := map[string]bool{}
 	var out []SourceFile
 	add := func(path string, entry bool) error {
@@ -75,15 +80,12 @@ func closureSources(headerPath string, deps []string) ([]SourceFile, error) {
 		seen[path] = true
 		sum, err := hashFile(path)
 		if err != nil {
-			if entry {
-				return err
-			}
-			return nil
+			return fmt.Errorf("reading %s: %w", path, err)
 		}
-		out = append(out, SourceFile{Path: path, Sha256: sum, Entry: entry})
+		out = append(out, SourceFile{Path: path, Rel: stableSourcePath(opts, base, path), Sha256: sum, Entry: entry})
 		return nil
 	}
-	if err := add(headerPath, true); err != nil {
+	if err := add(opts.HeaderPath, true); err != nil {
 		return nil, err
 	}
 	for _, d := range deps {
@@ -92,6 +94,25 @@ func closureSources(headerPath string, deps []string) ([]SourceFile, error) {
 		}
 	}
 	return out, nil
+}
+
+func stableSourcePath(opts Options, base, path string) string {
+	abs := func(p string) string {
+		if opts.Abs != nil {
+			if a, err := opts.Abs(p); err == nil {
+				return filepath.Clean(a)
+			}
+		}
+		if a, err := filepath.Abs(p); err == nil {
+			return filepath.Clean(a)
+		}
+		return filepath.Clean(p)
+	}
+	rel, err := filepath.Rel(abs(base), abs(path))
+	if err != nil {
+		return filepath.ToSlash(filepath.Clean(path))
+	}
+	return filepath.ToSlash(rel)
 }
 
 // Import keys on opts.HeaderPath's full include closure and, on a miss,
@@ -121,7 +142,7 @@ func Import(opts Options) (Result, error) {
 	if err := confineIncludes(opts); err != nil {
 		return Result{}, err
 	}
-	closure, err := closureSources(opts.HeaderPath, deps)
+	closure, err := closureSources(opts, deps)
 	if err != nil {
 		return Result{}, err
 	}
