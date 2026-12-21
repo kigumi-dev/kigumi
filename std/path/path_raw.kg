@@ -90,13 +90,23 @@ fn rawClean(raw: Bytes) -> Bytes {
 }
 
 pure fn rawJoinKept(kept: &Array[Bytes]) -> Bytes {
-    let mut out = b""
-    for part in kept {
-        if out.len() == 0 {
-            out = part
-        } else {
-            out = out.concat(b"/").concat(part)
-        }
+    if kept.len() == 0 {
+        return b""
     }
-    out
+    let mut total = kept.len() - 1
+    for part in kept {
+        total = total + part.len()
+    }
+    let mut out = ByteBuffer.tryNew(total) || panic("out of memory")
+    let mut at: usize = 0
+    for i in 0..kept.len() {
+        if i > 0 {
+            out.set(at, 47)
+            at = at + 1
+        }
+        let part = kept.get(i) || b""
+        out.copyFrom(at, part, 0, part.len())
+        at = at + part.len()
+    }
+    out.freeze()
 }

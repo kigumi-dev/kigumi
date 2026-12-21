@@ -8,6 +8,7 @@ print "lexical=${path.clean("./a") == path.clean("x/../a")} ${path.clean("./a")}
 print "join=${path.join2("a", "b/c")} ${path.join(&Array.of("a", "b", "c"))}"
 print "parts=${debug(&path.parts("/a/b/c"))} elements=${debug(&path.elements("a/b/c"))}"
 print "rel=${debug(&path.rel("/a/b/c", "/a/d/e"))}"
+print "cleanEdges=${path.clean("/a/b/c/d/e/../../f")} ${path.clean("../a/../../b")} ${path.clean("/../..")} ${path.clean("")}"
 -- stdout --
 base=c.txt dir=a/b ext=.txt stem=c
 abs=true false root=/
@@ -16,3 +17,4 @@ lexical=true a
 join=a/b/c a/b/c
 parts=[a, b, c] elements=[a, b, c]
 rel=Some(../../d/e)
+cleanEdges=/a/b/c/f ../../b / .
