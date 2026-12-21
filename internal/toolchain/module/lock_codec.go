@@ -203,9 +203,6 @@ func parseLockHeader(name string, src []byte) (LockHeader, error) {
 	if !ok || resolver == "" {
 		return LockHeader{}, fmt.Errorf("%s: %w: header is missing resolver", name, ErrLockInvalid)
 	}
-	if resolver != LockResolverOrderedV1 {
-		return LockHeader{}, fmt.Errorf("%s: %w: %q", name, ErrLockUnknownResolver, resolver)
-	}
 	inputs, ok := rec.Fields["inputs"]
 	if !ok {
 		return LockHeader{}, fmt.Errorf("%s: %w: header is missing inputs", name, ErrLockInvalid)

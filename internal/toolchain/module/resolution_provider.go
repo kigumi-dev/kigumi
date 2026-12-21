@@ -61,7 +61,7 @@ func LockResolver(lock Lock) VersionResolver {
 			if !ok || e.Name != "" && e.Name != r.Name || e.Alias != r.Alias {
 				return Require{}, fmt.Errorf("no locked version for %s; run `kigumi get`", DescribeRequire(r))
 			}
-			if !r.Range.AcceptsString(e.Version) {
+			if !RangeAcceptsRevision(r.Range, e.Version, e.Revision) {
 				return Require{}, fmt.Errorf("locked version %s no longer satisfies %s; run `kigumi get`", e.Version, r.Version)
 			}
 			if e.Revision != nil {

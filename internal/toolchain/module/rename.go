@@ -12,6 +12,7 @@ import (
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
+	buildconfig "kigumi/internal/toolchain/config"
 )
 
 // RenameModule renames every reference to old inside the module rooted at
@@ -34,6 +35,9 @@ func RenameModule(root, old, next string) (changes, warnings []string, err error
 	}
 	if old == next {
 		return nil, nil, fmt.Errorf("%s and %s are the same module path", old, next)
+	}
+	if real, rerr := filepath.EvalSymlinks(root); rerr == nil {
+		root = real
 	}
 	mf, ok, err := ReadModFile(root)
 	if err != nil {
@@ -96,13 +100,17 @@ func RenameModule(root, old, next string) (changes, warnings []string, err error
 	}
 	nextManifest := applyEdits(src, edits)
 	if len(edits) > 0 {
-		if _, ds := ParseModFile(token.NewFile(ManifestName, nextManifest)); len(ds) > 0 {
-			return nil, nil, fmt.Errorf("%s would become invalid: %s", manifestPath, diag.RenderAll(token.NewFile(ManifestName, nextManifest), ds[:1]))
+		nf := token.NewFile(ManifestName, nextManifest)
+		_, ds := ParseModFile(nf)
+		if d, ok := diag.FirstError(ds); ok {
+			return nil, nil, fmt.Errorf("%s would become invalid: %s", manifestPath, diag.RenderAll(nf, []diag.Diagnostic{d}))
 		}
 		add(manifestPath, nextManifest)
 	}
 
-	if localFile := nearestLocal(root); localFile != "" {
+	if localFile, err := nearestLocal(root); err != nil {
+		return nil, nil, err
+	} else if localFile != "" {
 		src, err := os.ReadFile(localFile)
 		if err != nil {
 			return nil, nil, err
@@ -148,10 +156,32 @@ func RenameModule(root, old, next string) (changes, warnings []string, err error
 		paths = append(paths, p)
 	}
 	sort.Strings(paths)
+	originals := make(map[string][]byte, len(paths))
 	for _, p := range paths {
-		if err := fsx.WriteFileAtomic(p, writes[p], 0o644); err != nil {
+		fi, err := os.Lstat(p)
+		if err != nil {
 			return nil, nil, err
 		}
+		if fi.Mode()&os.ModeSymlink != 0 {
+			return nil, nil, fmt.Errorf("%s is a symlink; refusing to replace it with a regular file", p)
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return nil, nil, err
+		}
+		originals[p] = data
+	}
+	written := make([]string, 0, len(paths))
+	for _, p := range paths {
+		if err := fsx.WriteFileAtomic(p, writes[p], 0o644); err != nil {
+			for i := len(written) - 1; i >= 0; i-- {
+				if rerr := fsx.WriteFileAtomic(written[i], originals[written[i]], 0o644); rerr != nil {
+					return nil, nil, fmt.Errorf("%w (rollback %s failed: %v)", err, written[i], rerr)
+				}
+			}
+			return nil, nil, err
+		}
+		written = append(written, p)
 		rel, err := filepath.Rel(root, p)
 		if err != nil {
 			rel = p
@@ -182,21 +212,20 @@ func RenameModule(root, old, next string) (changes, warnings []string, err error
 
 // nearestLocal finds the mod.local.kg a rename must update: the one the
 // module would resolve with, at or above root.
-func nearestLocal(root string) string {
-	for d := filepath.Clean(root); ; d = filepath.Dir(d) {
-		path := filepath.Join(d, LocalName)
-		if _, err := os.Lstat(path); err == nil {
-			return path
-		}
-		if filepath.Dir(d) == d {
-			return ""
-		}
+func nearestLocal(root string) (string, error) {
+	lc, err := ReadLocal(buildconfig.CompilerOptions{}, root)
+	if err != nil {
+		return "", err
 	}
+	return lc.File, nil
 }
 
 // sourceFiles lists the .kg sources of the module at root, skipping
 // manifests, the vendor tree and nested modules (which own their sources).
 func sourceFiles(root string) ([]string, error) {
+	if real, err := filepath.EvalSymlinks(root); err == nil {
+		root = real
+	}
 	var files []string
 	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -264,11 +293,12 @@ func nameFieldEdits(name string, src []byte, kinds map[string]bool, old, next st
 			if t.Kind(value) != syntax.StringLit {
 				continue
 			}
-			parts := t.StringParts(value)
-			if len(parts) != 1 || parts[0].Expr != 0 {
+			decoded, ok := plainString(t, value)
+			if !ok || decoded != old {
 				continue
 			}
-			if string(f.Src[parts[0].Text.Start:parts[0].Text.End]) != old {
+			parts := t.StringParts(value)
+			if len(parts) != 1 || parts[0].Expr != 0 {
 				continue
 			}
 			edits = append(edits, sourceEdit{int(parts[0].Text.Start), int(parts[0].Text.End), next})

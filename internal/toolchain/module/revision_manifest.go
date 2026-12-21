@@ -75,8 +75,8 @@ func readRevisionManifest(o buildconfig.CompilerOptions, local Local, r Require,
 	}
 	file := token.NewFile(path, data)
 	mf, ds := ParseModFile(file)
-	if len(ds) > 0 {
-		return ModFile{}, false, fmt.Errorf("dependency %s: %s", DescribeRequire(r), diag.RenderAll(file, ds))
+	if d, ok := diag.FirstError(ds); ok {
+		return ModFile{}, false, fmt.Errorf("dependency %s: %s", DescribeRequire(r), diag.RenderAll(file, []diag.Diagnostic{d}))
 	}
 	return mf, true, nil
 }

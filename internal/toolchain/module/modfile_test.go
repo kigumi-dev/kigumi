@@ -1,10 +1,13 @@
 package module_test
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/lang/token"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/sri"
@@ -200,11 +203,21 @@ func TestToolchainCompatibility(t *testing.T) {
 	found := false
 	for _, d := range ds {
 		if strings.Contains(d.Msg, "needs kigumi >=9.0") && strings.Contains(d.Msg, "this toolchain is") {
+			if d.Severity != diag.Warning {
+				t.Fatalf("compatibility mismatch severity = %v, want warning", d.Severity)
+			}
 			found = true
 		}
 	}
 	if !found {
 		t.Fatalf("compatibility mismatch not reported: %+v", ds)
+	}
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, module.ManifestName), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, err := module.ReadModFile(root); err != nil || !ok {
+		t.Fatalf("ReadModFile rejected a warning-only mismatch: ok=%v err=%v", ok, err)
 	}
 }
 

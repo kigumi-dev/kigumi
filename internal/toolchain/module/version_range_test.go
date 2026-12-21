@@ -223,3 +223,33 @@ func TestRangeLockAgreesWithTidyAndVerify(t *testing.T) {
 		t.Fatalf("PruneLock = %+v, %v, %v", next, changes, err)
 	}
 }
+
+func TestVersionRangeBelowMinimum(t *testing.T) {
+	for _, tc := range []struct {
+		constraint, version string
+		want                bool
+	}{
+		{">=0.2", "0.1.0", true},
+		{">=0.2", "0.2.0", false},
+		{">=0.2", "0.3.0", false},
+		{"^0.1", "0.0.9", true},
+		{"^0.1", "0.2.0", false},
+		{">0.1.0", "0.1.0", true},
+		{">0.1.0", "0.1.1", false},
+		{"<1.0", "0.5.0", false},
+		{">=0.2 || >=0.3", "0.1.0", true},
+		{">=0.2 || <0.1", "0.1.0", false},
+	} {
+		rng, err := module.ParseVersionRange(tc.constraint)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.constraint, err)
+		}
+		v, err := module.ParseCanonicalVersion("v" + tc.version)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.version, err)
+		}
+		if got := rng.BelowMinimum(v); got != tc.want {
+			t.Errorf("%s below minimum for %s = %v, want %v", tc.version, tc.constraint, got, tc.want)
+		}
+	}
+}

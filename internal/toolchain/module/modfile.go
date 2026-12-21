@@ -154,19 +154,28 @@ func manifestSpecs() map[string]RecordSpec {
 
 // ReadModFile parses root/mod.kg; ok is false when there is none.
 func ReadModFile(root string) (ModFile, bool, error) {
-	src, ok, err := readFileMaybe(filepath.Join(root, ManifestName))
+	mf, ok, _, _, err := ReadModFileDiagnostics(root)
+	return mf, ok, err
+}
+
+// ReadModFileDiagnostics is ReadModFile returning every non-error diagnostic
+// with the parsed source file, so compatibility warnings are not discarded.
+func ReadModFileDiagnostics(root string) (ModFile, bool, *token.File, []diag.Diagnostic, error) {
+	path := filepath.Join(root, ManifestName)
+	src, ok, err := readFileMaybe(path)
 	if err != nil {
-		return ModFile{}, false, err
+		return ModFile{}, false, nil, nil, err
 	}
 	if !ok {
-		return ModFile{}, false, nil
+		return ModFile{}, false, nil, nil, nil
 	}
-	f := token.NewFile(ManifestName, src)
+	f := token.NewFile(path, src)
 	mf, ds := ParseModFile(f)
-	if len(ds) > 0 {
-		return mf, true, fmt.Errorf("%s: %s", filepath.Join(root, ManifestName), diag.RenderAll(f, ds[:1]))
+	if d, ok := diag.FirstError(ds); ok {
+		shown := token.NewFile(ManifestName, src)
+		return mf, true, f, ds, fmt.Errorf("%s: %s", path, diag.RenderAll(shown, []diag.Diagnostic{d}))
 	}
-	return mf, true, nil
+	return mf, true, f, ds, nil
 }
 
 // ParseModFile decodes a manifest; every problem becomes a diagnostic

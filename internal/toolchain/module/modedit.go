@@ -59,8 +59,10 @@ func AppendRequire(root string, r Require) error {
 	if err != nil {
 		return err
 	}
-	if _, ds := ParseModFile(token.NewFile(ManifestName, next)); len(ds) > 0 {
-		return fmt.Errorf("%s would become invalid: %s", path, diag.RenderAll(token.NewFile(ManifestName, next), ds[:1]))
+	nf := token.NewFile(ManifestName, next)
+	_, ds := ParseModFile(nf)
+	if d, ok := diag.FirstError(ds); ok {
+		return fmt.Errorf("%s would become invalid: %s", path, diag.RenderAll(nf, []diag.Diagnostic{d}))
 	}
 	return fsx.WriteFileAtomic(path, next, 0o644)
 }
@@ -94,17 +96,56 @@ func AppendScriptRequire(path string, r Require) error {
 	if stmts := t.List(t.Root); stmts.Len() > 0 {
 		if n := leadingRecords(t); n > 0 {
 			recs, _ := recordsWithSpec(t, stmts, n, scriptSpecs())
-			at = lineEnd(src, int(recs[n-1].Span.End))
+			at = scriptRecordInsertAt(src, int(recs[n-1].Span.End))
 		} else {
 			at = lineStart(src, int(stmts.At(0).Span().Start))
 			sb.WriteString("\n")
 		}
 	}
-	out := append(append(append([]byte{}, src[:at]...), sb.String()...), src[at:]...)
-	if _, _, err := parseScriptManifest(path, out); err != nil {
+	insert := sb.String()
+	if at > 0 && src[at-1] != '\n' {
+		insert = "\n" + insert
+	}
+	out := append(append(append([]byte{}, src[:at]...), insert...), src[at:]...)
+	parsed, has, err := parseScriptManifest(path, out)
+	if err != nil {
 		return fmt.Errorf("%s would become invalid: %w", path, err)
 	}
+	found := false
+	for _, have := range parsed.Requires {
+		if have.Key() == r.Key() {
+			found = true
+			break
+		}
+	}
+	if !has || !found {
+		return fmt.Errorf("%s would not record the added Require %s", path, r.Key())
+	}
 	return fsx.WriteFileAtomic(path, out, 0o644)
+}
+
+// scriptRecordInsertAt picks the end of the line holding the last leading
+// record, unless executable code follows it on that line; then the record ends
+// after the separating semicolon.
+func scriptRecordInsertAt(src []byte, recEnd int) int {
+	i := recEnd
+	for i < len(src) && (src[i] == ' ' || src[i] == '\t') {
+		i++
+	}
+	semi := i < len(src) && src[i] == ';'
+	if semi {
+		i++
+		for i < len(src) && (src[i] == ' ' || src[i] == '\t') {
+			i++
+		}
+	}
+	if i == len(src) || src[i] == '\n' || src[i] == '\r' || strings.HasPrefix(string(src[i:]), "//") {
+		return lineEnd(src, recEnd)
+	}
+	if semi {
+		return i
+	}
+	return recEnd
 }
 
 // lineEnd is the offset just past the line containing pos, so the closing
@@ -158,8 +199,9 @@ func RemoveRequires(root string, names map[string]bool) error {
 		return nil
 	}
 	out := token.NewFile(ManifestName, next)
-	if _, ds := ParseModFile(out); len(ds) > 0 {
-		return fmt.Errorf("%s would become invalid: %s", path, diag.RenderAll(out, ds[:1]))
+	_, ds = ParseModFile(out)
+	if d, ok := diag.FirstError(ds); ok {
+		return fmt.Errorf("%s would become invalid: %s", path, diag.RenderAll(out, []diag.Diagnostic{d}))
 	}
 	return fsx.WriteFileAtomic(path, next, 0o644)
 }

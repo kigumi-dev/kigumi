@@ -199,14 +199,15 @@ func parseRangeVersion(s string) (CanonicalVersion, int, bool, error) {
 		}
 	}
 	body := strings.TrimPrefix(s, "v")
-	core, hasPre := body, false
+	core := body
 	if i := strings.IndexAny(core, "-+"); i >= 0 {
-		hasPre = core[i] == '-'
+		isPrerelease := core[i] == '-'
 		core = core[:i]
-	}
-	if hasPre {
 		if parseErr != nil {
 			return CanonicalVersion{}, 0, false, parseErr
+		}
+		if !isPrerelease {
+			return CanonicalVersion{}, 0, false, fmt.Errorf("%q: build metadata needs a full three-component version", s)
 		}
 		return CanonicalVersion{}, 0, false, fmt.Errorf("%q: prerelease needs a full three-component version", s)
 	}
@@ -358,6 +359,44 @@ func (r *VersionRange) IsAny() bool {
 	return r == nil || len(r.alts) == 1 && len(r.alts[0].constraints) == 1 && r.alts[0].constraints[0].op == "any"
 }
 
+// BelowMinimum reports whether v is older than the lowest version any
+// alternative of the range could accept. Ranges with an unbounded alternative
+// have no minimum and return false.
+func (r *VersionRange) BelowMinimum(v CanonicalVersion) bool {
+	if r == nil || v.IsZero() || len(r.alts) == 0 {
+		return false
+	}
+	for _, alt := range r.alts {
+		lower, strict, ok := alt.lowerBound()
+		if !ok {
+			return false
+		}
+		cmp := v.Compare(lower)
+		if cmp > 0 || (cmp == 0 && !strict) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a rangeAlt) lowerBound() (CanonicalVersion, bool, bool) {
+	var lower CanonicalVersion
+	have, strict := false, false
+	for _, c := range a.constraints {
+		switch c.op {
+		case ">=", "=", ">":
+			isStrict := c.op == ">"
+			switch {
+			case !have || c.version.Compare(lower) > 0:
+				lower, strict, have = c.version, isStrict, true
+			case c.version.Compare(lower) == 0 && isStrict:
+				strict = true
+			}
+		}
+	}
+	return lower, strict, have
+}
+
 // Accepts reports whether v satisfies the range. A prerelease is accepted
 // only by an alternative that has a comparator with the same
 // major.minor.patch tuple and a prerelease.
@@ -400,6 +439,15 @@ func (r *VersionRange) AcceptsString(s string) bool {
 		return false
 	}
 	return r.Accepts(tag.Version)
+}
+
+// RangeAcceptsRevision checks a range against the canonical version or, for a
+// build-metadata release tag canonicalized to a pseudo-version, the requested tag.
+func RangeAcceptsRevision(rng *VersionRange, version string, revision *ResolvedRevision) bool {
+	if rng == nil || rng.AcceptsString(version) {
+		return true
+	}
+	return revision != nil && rng.AcceptsString(revision.Request.Version)
 }
 
 func (c rangeConstraint) test(v CanonicalVersion) bool {

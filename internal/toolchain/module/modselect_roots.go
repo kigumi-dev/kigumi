@@ -11,13 +11,11 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 	max := map[string]Require{}
 	by := map[string]string{}
 	manifests := map[manifestKey]ModFile{}
+	dirs := map[manifestKey]string{}
 	visited := map[manifestKey]bool{}
 	var queue []Require
 
 	claims := urlClaims{}
-	ranges := map[string][]*VersionRange{}
-	localKeys := map[string]bool{}
-	resolutions := map[string]bool{}
 	rootURLs := map[string]string{}
 	for _, root := range roots {
 		for _, r := range root.Manifest.Requires {
@@ -32,20 +30,35 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		}
 		return manifestKey{key: r.Key(), name: r.Name, version: r.Version, local: localDir}
 	}
-	visit := func(r Require, from string, isRoot bool) error {
+
+	type resolveResult struct {
+		req Require
+		err error
+	}
+	resolveCache := map[Require]resolveResult{}
+	resolveOnce := func(r Require) (Require, error) {
+		if resolve == nil {
+			return r, nil
+		}
+		if result, ok := resolveCache[r]; ok {
+			return result.req, result.err
+		}
+		resolved, err := resolve(r)
+		resolveCache[r] = resolveResult{req: resolved, err: err}
+		return resolved, err
+	}
+
+	normalize := func(r Require, from string, isRoot bool, claims urlClaims) (Require, string, bool, bool, error) {
 		if r.Alias != "" && len(members) > 0 {
 			for _, root := range roots {
 				name := root.Manifest.Name
 				if prefixOverlap(r.Alias, name) {
-					return fmt.Errorf("alias %s in %s overlaps workspace member %s; choose a disjoint import prefix", r.Alias, from, name)
+					return Require{}, "", false, false, fmt.Errorf("alias %s in %s overlaps workspace member %s; choose a disjoint import prefix", r.Alias, from, name)
 				}
 			}
 		}
-		if previous, ok := max[r.Key()]; ok && previous.Name != r.Name {
-			return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", r.Key(), previous.Name, by[r.Key()], r.Name, from)
-		}
 		if err := claims.claim(r, from, isRoot); err != nil {
-			return err
+			return Require{}, "", false, false, err
 		}
 		if r.URL == "" && rootURLs[r.Key()] != "" {
 			r.URL = rootURLs[r.Key()]
@@ -54,41 +67,88 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		member, isMember := members[r.Name]
 		if isMember {
 			if r.URL != "" && RepoURLKey(r) != RepoURLKey(Require{Name: r.Name}) {
-				return fmt.Errorf("workspace member %s has a conflicting source %s in %s; remove the URL or use the name-derived repository", r.Name, r.URL, from)
+				return Require{}, "", false, false, fmt.Errorf("workspace member %s has a conflicting source %s in %s; remove the URL or use the name-derived repository", r.Name, r.URL, from)
 			}
 			localDir, replaced = member.Directory, true
 			r = r.WithVersion("workspace")
 		}
 		if replaced {
-			localKeys[r.Key()] = true
 			if !isMember && r.IsRange() {
 				r = r.WithVersion(localVersion)
 			}
 		} else if resolve != nil {
-			resolved, err := resolve(r)
+			resolved, err := resolveOnce(r)
 			if err != nil {
-				return fmt.Errorf("dependency %s %s: %w", DescribeRequire(r), r.Version, err)
+				return Require{}, "", false, false, fmt.Errorf("dependency %s %s: %w", DescribeRequire(r), r.Version, err)
 			}
 			if resolved.Version == "" {
-				return fmt.Errorf("dependency %s %s: resolver returned no concrete version", DescribeRequire(r), r.Version)
+				return Require{}, "", false, false, fmt.Errorf("dependency %s %s: resolver returned no concrete version", DescribeRequire(r), r.Version)
 			}
-			if r.IsRange() && !r.Range.AcceptsString(resolved.Version) {
-				return fmt.Errorf("dependency %s %s: locked version %s does not satisfy the range", DescribeRequire(r), r.Version, resolved.Version)
+			if r.IsRange() && !RangeAcceptsRevision(r.Range, resolved.Version, resolved.Revision) {
+				return Require{}, "", false, false, fmt.Errorf("dependency %s %s: locked version %s does not satisfy the range", DescribeRequire(r), r.Version, resolved.Version)
 			}
 			r = resolved
-			if r.Revision != nil {
-				resolutions[LockResolutionID(LockSourceID(r.Revision.Request.Source), r.Revision.Request.Version)] = true
-			}
 		} else if r.IsRange() {
-			return fmt.Errorf("dependency %s %s: a semver range needs a locked version; run `kigumi get`", DescribeRequire(r), r.Version)
+			return Require{}, "", false, false, fmt.Errorf("dependency %s %s: a semver range needs a locked version; run `kigumi get`", DescribeRequire(r), r.Version)
 		} else if IsCommitHash(r.Version) {
-			return &MissingResolutionError{Require: r}
+			return Require{}, "", false, false, &MissingResolutionError{Require: r}
+		}
+		return r, localDir, replaced, isMember, nil
+	}
+
+	addRequire := func(dst map[string]Require, by map[string]string, r Require, from string, replaced, isMember bool) error {
+		key := r.Key()
+		if previous, ok := dst[key]; ok && previous.Name != r.Name {
+			return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", key, previous.Name, by[key], r.Name, from)
 		}
 		if isMember {
-			if _, exists := max[r.Key()]; !exists {
-				max[r.Key()], by[r.Key()] = r, from
+			if _, exists := dst[key]; !exists {
+				dst[key], by[key] = r, from
 			}
-		} else if err := mergeRequire(max, by, r, from, replaced); err != nil {
+			return nil
+		}
+		return mergeRequire(dst, by, r, from, replaced)
+	}
+
+	loadManifest := func(r Require) (ModFile, string, manifestKey, error) {
+		localDir, replaced := local.Replacement(r)
+		if member, ok := members[r.Name]; ok {
+			localDir, replaced = member.Directory, true
+			mk := manifestKeyOf(r, localDir, replaced)
+			return member.Manifest, member.Directory, mk, nil
+		}
+		mk := manifestKeyOf(r, localDir, replaced)
+		if mf, ok := manifests[mk]; ok {
+			return mf, dirs[mk], mk, nil
+		}
+		dir, missing, err := DepDir(o, local, r, true)
+		if err != nil && (r.Revision == nil || local.Vendor == "") {
+			return ModFile{}, "", mk, err
+		}
+		if missing && r.Revision == nil {
+			return ModFile{}, "", mk, &MissingError{Require: r}
+		}
+		mf, ok, err := readRevisionManifest(o, local, r, dir)
+		if err != nil {
+			return ModFile{}, "", mk, err
+		}
+		if ok && mf.Name != "" && mf.Name != r.Name {
+			return ModFile{}, "", mk, fmt.Errorf("dependency %s: its %s names the module %q", r.Name, ManifestName, mf.Name)
+		}
+		manifests[mk] = mf
+		dirs[mk] = dir
+		return mf, dir, mk, nil
+	}
+
+	visit := func(r Require, from string, isRoot bool) error {
+		if previous, ok := max[r.Key()]; ok && previous.Name != r.Name {
+			return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", r.Key(), previous.Name, by[r.Key()], r.Name, from)
+		}
+		r, localDir, replaced, isMember, err := normalize(r, from, isRoot, claims)
+		if err != nil {
+			return err
+		}
+		if err := addRequire(max, by, r, from, replaced, isMember); err != nil {
 			return err
 		}
 		mk := manifestKeyOf(r, localDir, replaced)
@@ -114,32 +174,12 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		if winner, ok := max[r.Key()]; ok && winner.Version != r.Version {
 			continue
 		}
-		var mf ModFile
-		var dir string
-		localDir, replaced := local.Replacement(r)
-		if member, ok := members[r.Name]; ok {
-			mf, dir = member.Manifest, member.Directory
-			localDir, replaced = dir, true
-		} else {
-			var missing bool
-			var err error
-			dir, missing, err = DepDir(o, local, r, true)
-			if err != nil && (r.Revision == nil || local.Vendor == "") {
-				return nil, err
-			}
-			if missing && r.Revision == nil {
-				return nil, &MissingError{Require: r}
-			}
-			var ok bool
-			mf, ok, err = readRevisionManifest(o, local, r, dir)
-			if err != nil {
-				return nil, err
-			}
-			if ok && mf.Name != "" && mf.Name != r.Name {
-				return nil, fmt.Errorf("dependency %s: its %s names the module %q", r.Name, ManifestName, mf.Name)
-			}
+		mf, dir, mk, err := loadManifest(r)
+		if err != nil {
+			return nil, err
 		}
-		manifests[manifestKeyOf(r, localDir, replaced)] = mf
+		manifests[mk] = mf
+		dirs[mk] = dir
 		for i, sub := range mf.Requires {
 			from := r.Name
 			if len(members) > 0 {
@@ -151,6 +191,92 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		}
 	}
 
+	recompute := func(selected map[string]Require) (map[string]Require, map[string]string, map[string]bool, map[string]bool, error) {
+		nextMax := map[string]Require{}
+		nextBy := map[string]string{}
+		nextLocal := map[string]bool{}
+		nextResolutions := map[string]bool{}
+		finalClaims := urlClaims{}
+		expanded := map[string]bool{}
+		var work []Require
+		add := func(r Require, from string, isRoot bool) error {
+			if previous, ok := nextMax[r.Key()]; ok && previous.Name != r.Name {
+				return fmt.Errorf("dependency key %s names both %s (from %s) and %s (from %s); aliases must be unique across the graph", r.Key(), previous.Name, nextBy[r.Key()], r.Name, from)
+			}
+			r, _, replaced, isMember, err := normalize(r, from, isRoot, finalClaims)
+			if err != nil {
+				return err
+			}
+			if replaced {
+				nextLocal[r.Key()] = true
+			}
+			if r.Revision != nil {
+				nextResolutions[LockResolutionID(LockSourceID(r.Revision.Request.Source), r.Revision.Request.Version)] = true
+			}
+			if err := addRequire(nextMax, nextBy, r, from, replaced, isMember); err != nil {
+				return err
+			}
+			work = append(work, r)
+			return nil
+		}
+		for _, root := range roots {
+			for i, r := range root.Manifest.Requires {
+				from := requirementLocation(root, i)
+				if err := add(r, from, true); err != nil {
+					return nil, nil, nil, nil, err
+				}
+			}
+		}
+		for len(work) > 0 {
+			r := work[0]
+			work = work[1:]
+			key := r.Key()
+			if expanded[key] {
+				continue
+			}
+			expanded[key] = true
+			active, ok := selected[key]
+			if !ok {
+				continue
+			}
+			mf, dir, mk, err := loadManifest(active)
+			if err != nil {
+				return nil, nil, nil, nil, err
+			}
+			manifests[mk] = mf
+			dirs[mk] = dir
+			for i, sub := range mf.Requires {
+				from := active.Name
+				if len(members) > 0 {
+					from = requirementLocation(SelectionRoot{Manifest: mf, Directory: dir}, i)
+				}
+				if err := add(sub, from, false); err != nil {
+					return nil, nil, nil, nil, err
+				}
+			}
+		}
+		return nextMax, nextBy, nextLocal, nextResolutions, nil
+	}
+
+	selected := max
+	var localKeys, resolutions map[string]bool
+	for iteration := 0; ; iteration++ {
+		nextMax, nextBy, nextLocal, nextResolutions, err := recompute(selected)
+		if err != nil {
+			return nil, err
+		}
+		if sameSelectionRequires(nextMax, selected) {
+			max, by = nextMax, nextBy
+			localKeys, resolutions = nextLocal, nextResolutions
+			break
+		}
+		if iteration >= 1000 {
+			return nil, fmt.Errorf("dependency selection did not converge")
+		}
+		selected = nextMax
+	}
+
+	ranges := map[string][]*VersionRange{}
 	for _, root := range roots {
 		for _, r := range root.Manifest.Requires {
 			if r.IsRange() && !localKeys[r.Key()] {
@@ -212,7 +338,7 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 			sel.Requires[name], sel.By[name] = r, by[name]
 			if !localKeys[name] {
 				for _, rng := range ranges[name] {
-					if !rng.AcceptsString(r.Version) {
+					if !RangeAcceptsRevision(rng, r.Version, r.Revision) {
 						return nil, fmt.Errorf("dependency %s: selected %s does not satisfy every range request", DescribeRequire(r), r.Version)
 					}
 				}
@@ -236,4 +362,34 @@ func selectRoots(o buildconfig.CompilerOptions, roots []SelectionRoot, local Loc
 		}
 	}
 	return sel, nil
+}
+
+func sameSelectionRequires(a, b map[string]Require) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for key, ra := range a {
+		rb, ok := b[key]
+		if !ok || !sameSelectedRequire(ra, rb) {
+			return false
+		}
+	}
+	return true
+}
+
+func sameSelectedRequire(a, b Require) bool {
+	if a.Name != b.Name || a.Version != b.Version || a.URL != b.URL || a.Alias != b.Alias {
+		return false
+	}
+	if (a.Range == nil) != (b.Range == nil) || a.Range != nil && a.Range.String() != b.Range.String() {
+		return false
+	}
+	if (a.Revision == nil) != (b.Revision == nil) {
+		return false
+	}
+	if a.Revision != nil {
+		return resolvedRevisionID(a.Revision) == resolvedRevisionID(b.Revision) &&
+			a.Revision.Version.String() == b.Revision.Version.String()
+	}
+	return true
 }

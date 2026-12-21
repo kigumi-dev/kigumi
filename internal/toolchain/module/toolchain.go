@@ -104,7 +104,7 @@ func ToolchainCompatibilityDiags(tc Toolchain, release string) []diag.Diagnostic
 	if span.Start == 0 && span.End == 0 {
 		span = tc.Span
 	}
-	return []diag.Diagnostic{diag.Errorf(diag.Location{Span: span}, fmt.Sprintf("this module needs kigumi %s; this toolchain is %s", tc.Kigumi.Version, release)).WithHelp(fmt.Sprintf("install or select a Kigumi release matching %s", tc.Kigumi.Version))}
+	return []diag.Diagnostic{diag.Warnf(diag.Location{Span: span}, fmt.Sprintf("this module needs kigumi %s; this toolchain is %s", tc.Kigumi.Version, release)).WithHelp(fmt.Sprintf("run `kigumi toolchain update` or `kigumi toolchain switch` to select kigumi %s", tc.Kigumi.Version))}
 }
 
 func validateToolchainSource(src *ToolchainSource, rec Record) []diag.Diagnostic {

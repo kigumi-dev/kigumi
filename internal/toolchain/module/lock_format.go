@@ -42,6 +42,9 @@ func decodeLockFormat(name string, kind LockKind, header LockHeader, src []byte)
 	if header.Format != LockFormat2 {
 		return LockState{}, fmt.Errorf("%s: %w: %d", name, ErrLockUnsupportedFormat, header.Format)
 	}
+	if header.Resolver != LockResolverOrderedV1 {
+		return LockState{}, fmt.Errorf("%s: %w: %q", name, ErrLockUnknownResolver, header.Resolver)
+	}
 	f := token.NewFile(name, src)
 	recs, ds := ParseRecords(f, lockRecordFields)
 	if len(ds) > 0 {

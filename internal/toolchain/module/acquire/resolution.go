@@ -38,7 +38,7 @@ func (f *fetcher) resolveMissing(r module.Require) error {
 	original := r
 	if r.IsRange() {
 		if !f.update {
-			if e, ok := f.lock.Entries[r.Key()]; ok && e.Name == r.Name && e.Alias == r.Alias && r.Range.AcceptsString(e.Version) && e.Revision != nil {
+			if e, ok := f.lock.Entries[r.Key()]; ok && e.Name == r.Name && e.Alias == r.Alias && module.RangeAcceptsRevision(r.Range, e.Version, e.Revision) && e.Revision != nil {
 				f.ranges[r.Key()+"\x00"+r.Version] = module.WithResolvedRevision(r, *e.Revision)
 				key := module.ResolutionKey(module.Require{Name: r.Name, Version: e.Revision.Request.Version, URL: r.URL})
 				f.revisions[key], f.used[key] = *e.Revision, true

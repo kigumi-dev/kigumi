@@ -78,8 +78,8 @@ func parseScriptManifest(path string, src []byte) (ModFile, bool, error) {
 			return mf, n > 0, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, []diag.Diagnostic{d}))
 		}
 	}
-	if len(ds) > 0 {
-		return mf, n > 0, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, ds[:1]))
+	if d, ok := diag.FirstError(ds); ok {
+		return mf, n > 0, fmt.Errorf("%s: %s", path, diag.RenderAll(t.File, []diag.Diagnostic{d}))
 	}
 	if n == 0 {
 		return ModFile{}, false, nil
