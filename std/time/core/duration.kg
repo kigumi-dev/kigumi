@@ -18,7 +18,7 @@ pub pure fn Duration.micros(n: i64) -> Duration {
 /// ```kigumi run
 /// import {Duration} from std/time/core
 /// let delay = Duration.millis(1500)
-/// print "${delay.asNanos()} ${delay.asSeconds()}"
+/// print("${delay.asNanos()} ${delay.asSeconds()}")
 /// ```
 /// ```text stdout
 /// 1500000000 1

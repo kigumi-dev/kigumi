@@ -14,8 +14,8 @@ let host = "kigumi"
 let mut stops = 0
 stops += 1
 _ = TOUR.len()
-eprint "note: stderr is ignored by the run-output oracle"
-print "1. entry: ${host} ${TOUR}, stop ${stops}"
+eprint("note: stderr is ignored by the run-output oracle")
+print("1. entry: ${host} ${TOUR}, stop ${stops}")
 
 // 2. Numerics: Int is i64 and Float is f64; every width is explicit.
 let i8v: i8 = -128
@@ -31,34 +31,34 @@ let isizev: isize = -42
 let f32v: f32 = 1.5
 let f64v: Float = 2.25
 let bytev: byte = 0x41
-print "2. widths: i8=${i8v} i16=${i16v} i32=${i32v} i64=${i64v} u8=${u8v} u16=${u16v} u32=${u32v} u64=${u64v} usize=${usizev} isize=${isizev} f32=${f32v} Float=${f64v} byte=${bytev}"
+print("2. widths: i8=${i8v} i16=${i16v} i32=${i32v} i64=${i64v} u8=${u8v} u16=${u16v} u32=${u32v} u64=${u64v} usize=${usizev} isize=${isizev} f32=${f32v} Float=${f64v} byte=${bytev}")
 // `+` panics on overflow; wrapping, rotate, saturating and the flag are methods.
 let sum = u8v.addWithOverflow(1)
-print "   wrap=${u8v.wrappingAdd(200)} rotate=${u8v.rotateLeft(3)} saturate=${i16v.saturatingAdd(1)}"
-print "   overflow=${sum.value}/${sum.overflowed} checked=${300.toU8() || 0}/${65.toU8() || 0}"
+print("   wrap=${u8v.wrappingAdd(200)} rotate=${u8v.rotateLeft(3)} saturate=${i16v.saturatingAdd(1)}")
+print("   overflow=${sum.value}/${sum.overflowed} checked=${300.toU8() || 0}/${65.toU8() || 0}")
 let wide: i128 = 170141183460469231731687303715884105727
 let uwide: u128 = 340282366920938463463374607431768211455
-print "   i128=${wide} plus1=${wide.wrappingAdd(1)} u128=${uwide} high=${uwide >> 64}"
+print("   i128=${wide} plus1=${wide.wrappingAdd(1)} u128=${uwide} high=${uwide >> 64}")
 
 // 3. Text: String is UTF-8, Bytes is raw, Char is one scalar value.
 let word = "Kigumi 言語"
 let raw: Bytes = word.bytes()
 let scalars: Array[Char] = word.chars()
-print "3. text: bytes=${raw.len()} chars=${scalars.len()} first=${raw[0]} last=${scalars[scalars.len() - 1]}"
+print("3. text: bytes=${raw.len()} chars=${scalars.len()} first=${raw[0]} last=${scalars[scalars.len() - 1]}")
 let clusters = text.graphemes("a👍🏽b")
-print "   graphemes=${clusters.len()} middle=${clusters[1]} back=${String.fromBytes(raw) || "<invalid>"} clip=${clip(word, 6)}"
+print("   graphemes=${clusters.len()} middle=${clusters[1]} back=${String.fromBytes(raw) || "<invalid>"} clip=${clip(word, 6)}")
 // StringBuilder grows a String; ByteBuffer writes bytes in place.
 let mut sb = text.StringBuilder.new()
 sb.push("built from ${clusters.len()} clusters")
-print "   builder=${sb.freeze() || "<invalid>"}"
-print "   buffer=${banner("tour", word) || "<oom>"}"
+print("   builder=${sb.freeze() || "<invalid>"}")
+print("   buffer=${banner("tour", word) || "<oom>"}")
 
 // 4. Records, a private field, self/mut self methods and a Display impl.
 let mut ticket = Ticket.new(7, "wire the tour")
-print "4. record: ${ticket.display()} status=${ticket.status().display()}"
+print("4. record: ${ticket.display()} status=${ticket.status().display()}")
 _ = ticket.advance()
 let stage = ticket.advance()
-print "   advanced twice: ${ticket.display()} final=${stage.display()}"
+print("   advanced twice: ${ticket.display()} final=${stage.display()}")
 
 // 5. Patterns: match, alternatives, ranges, if let, let else, is, `?.`, T??.
 fn classify(n: Int) -> String {
@@ -76,7 +76,7 @@ fn head(xs: Array[String]) -> String {
     first
 }
 
-print "5. patterns: ${classify(-1)} ${classify(5)} ${classify(42)} head=${head(Array.of("first"))}"
+print("5. patterns: ${classify(-1)} ${classify(5)} ${classify(42)} head=${head(Array.of("first"))}")
 
 type Locker = {
     tag String?
@@ -84,10 +84,10 @@ type Locker = {
 
 let name: String? = Some("A-17")
 if let Some(tag) = name {
-    print "   if let=${tag}"
+    print("   if let=${tag}")
 }
 if name is Some(tag) {
-    print "   is=${tag} len=${name?.len() || 0}"
+    print("   is=${tag} len=${name?.len() || 0}")
 }
 let maybe: Locker? = Some(Locker { tag: name })
 let nested: String?? = maybe?.tag
@@ -96,7 +96,7 @@ let shown = match nested {
     Some(None) -> "some(none)"
     None -> "none"
 }
-print "   optional=${shown}"
+print("   optional=${shown}")
 
 // 6. Generics: interface bounds, const parameters, closures, escaping fn.
 fn repeated[T: Display, const N: usize](value: T) -> String {
@@ -113,8 +113,8 @@ fn adder(base: Int) -> fn(Int) -> Int {
     (x) => x + base
 }
 
-print "6. generics: repeat=${repeated[Ticket, 2](ticket)}"
-print "   closures=${Array.of(1, 2, 3).map((x) => x * 2).fold(0, (a, b) => a + b)} adder=${adder(10)(5)}"
+print("6. generics: repeat=${repeated[Ticket, 2](ticket)}")
+print("   closures=${Array.of(1, 2, 3).map((x) => x * 2).fold(0, (a, b) => a + b)} adder=${adder(10)(5)}")
 
 // 7. Errors: custom Error, `?`, `||`, fail, context and error.as.
 type ParseError = NotANumber(text: String) | TooBig(n: Int)
@@ -139,19 +139,19 @@ fn load(s: String) -> Result[Int, ParseError] {
     n
 }
 
-print "7. errors: load=${load("42") || -1}"
+print("7. errors: load=${load("42") || -1}")
 let fallback = load("1000") || (e) => {
-    print "   fallback: ${error.context(e, "load").message()}"
+    print("   fallback: ${error.context(e, "load").message()}")
     -1
 }
-print "   fallback=${fallback}"
+print("   fallback=${fallback}")
 match load("abc") {
-    Ok(n) -> print "   parsed ${n}"
+    Ok(n) -> print("   parsed ${n}")
     Err(e) -> {
         match error.as[ParseError](&e) {
-            Some(NotANumber(t)) -> print "   as=NotANumber(${t})"
-            Some(TooBig(n)) -> print "   as=TooBig(${n})"
-            None -> print "   as=none"
+            Some(NotANumber(t)) -> print("   as=NotANumber(${t})")
+            Some(TooBig(n)) -> print("   as=TooBig(${n})")
+            None -> print("   as=none")
         }
     }
 }
@@ -184,7 +184,7 @@ let found = for {
         break i
     }
 }
-print "8. loops: i=${i} evens=${evens} found=${found} firstBig=${firstBig(Array.of(3, 4, 5))}"
+print("8. loops: i=${i} evens=${evens} found=${found} firstBig=${firstBig(Array.of(3, 4, 5))}")
 
 // 9. Comptime folds a table; a state machine ties the tour together.
 const STEPS = 5
@@ -222,5 +222,5 @@ let stopped = for {
     }
     light = light.next()
 }
-print "9. comptime table: ${table}"
-print "   lights: ${story}stopped at ${stopped} ticks"
+print("9. comptime table: ${table}")
+print("   lights: ${story}stopped at ${stopped} ticks")

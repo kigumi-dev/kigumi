@@ -31,5 +31,5 @@ fn main() {
     let h = [/* lead */ 0; 4]
     let i = [1, 2][0]
     let j = [T; N].adopt(items)
-    show [1, 2]
+    show([1, 2])
 }

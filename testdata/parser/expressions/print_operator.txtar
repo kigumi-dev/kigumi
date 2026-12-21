@@ -52,12 +52,12 @@ error[E2199]: `print` takes only the one argument written right after it, so thi
   |
 2 | print n + 1
   |         ^
-  = help: wrap the whole argument in parentheses, as in `print (n + 1)`
+  = help: wrap the whole argument in parentheses, as in `print(n + 1)`
 
 error[E2199]: `eprint` takes only the one argument written right after it, so this operator would apply to the result of `eprint`
  --> print_operator.txtar:4:10
   |
 4 | eprint n == 2
   |          ^^
-  = help: wrap the whole argument in parentheses, as in `eprint (n + 1)`
+  = help: wrap the whole argument in parentheses, as in `eprint(n + 1)`
 

@@ -32,5 +32,5 @@ fn main() -> Void! {
         // note
         3
     c += /* q */ 1
-    print "${z}"
+    print("${z}")
 }

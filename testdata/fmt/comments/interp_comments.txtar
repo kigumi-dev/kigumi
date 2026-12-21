@@ -12,5 +12,5 @@ fn main() {
     let line = "${ x // a } must not close the interpolation
 }"
     let block = "${ x /* } */ + 1 }"
-    print "${line}${block}"
+    print("${line}${block}")
 }

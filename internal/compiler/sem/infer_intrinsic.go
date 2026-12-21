@@ -20,7 +20,7 @@ func (c *checker) callIntrinsic(n syntax.NodeID, ent EntityID, args []syntax.Nod
 		return TyNever
 	case "print", "eprint":
 		if len(args) != 1 {
-			c.errAt(n, cPrintArg, name)
+			c.errAtHelp(n, "write one `String` in parentheses, as in `"+name+"(\"text\")` or `"+name+"(f(x))`", cPrintArg, name)
 			c.synthArgs(args)
 			return TyUnit
 		}

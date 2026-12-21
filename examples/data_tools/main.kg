@@ -52,7 +52,7 @@ fn main() -> Void! {
     p.arg("label", &mut rawLabel, help: "name of this report")
     match p.finish()? {
         cli.Outcome.Help(text) -> {
-            print text
+            print(text)
             return
         }
         cli.Outcome.Run -> {}
@@ -68,9 +68,9 @@ fn main() -> Void! {
     let opaque = os.OsString.fromPath(&namePath)
     let path = opaque.toPath()?
 
-    print "label=${trimLine(rawLabel)} min=${minCommits}"
-    print "${formatCount(rep.total, "commit")} across ${formatCount(rep.days, "day")}"
-    print "average ${formatCount(numbers.average(rep.total, rep.days), "commit")}/day"
+    print("label=${trimLine(rawLabel)} min=${minCommits}")
+    print("${formatCount(rep.total, "commit")} across ${formatCount(rep.days, "day")}")
+    print("average ${formatCount(numbers.average(rep.total, rep.days), "commit")}/day")
     let mut shown = 0
     let mut body = ""
     for stat in &rep.authors {
@@ -78,20 +78,20 @@ fn main() -> Void! {
             continue
         }
         shown += 1
-        print "${stat.display()} (${numbers.percent(stat.commits, rep.total)}%)"
+        print("${stat.display()} (${numbers.percent(stat.commits, rep.total)}%)")
         body = "${body}${stat.display()}\n"
     }
-    print "${plural(shown, "author", "authors")} shown"
-    print rejection("not-a-commit")
+    print("${plural(shown, "author", "authors")} shown")
+    print(rejection("not-a-commit"))
 
     files.writeText(path, body)?
     let back = files.read(path)?
-    print "report.txt: ${formatCount(text.lines(back).len().toInt() || 0, "line")}"
+    print("report.txt: ${formatCount(text.lines(back).len().toInt() || 0, "line")}")
 
     let matches = ($"cat report.txt" |> grep("^Alice")) |> shell.capture(host.shell())?
-    print "grep Alice: ${text.lines(String.fromBytes(matches.stdout)?).len().toInt() || 0} line(s)"
+    print("grep Alice: ${text.lines(String.fromBytes(matches.stdout)?).len().toInt() || 0} line(s)")
     files.remove(path)?
 
-    print report.digest(&rep)?
-    print helpText()?
+    print(report.digest(&rep)?)
+    print(helpText()?)
 }

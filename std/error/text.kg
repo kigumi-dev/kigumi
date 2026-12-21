@@ -13,7 +13,7 @@ pub fn TextError.message(self) -> String {
 /// ```kigumi run
 /// import error from std/error
 /// let failure = error.text("missing entry")
-/// print failure.message()
+/// print(failure.message())
 /// ```
 /// ```text stdout
 /// missing entry

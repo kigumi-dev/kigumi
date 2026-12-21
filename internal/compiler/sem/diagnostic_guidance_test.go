@@ -141,3 +141,24 @@ func TestSuggestedDiagnosticCodeChecks(t *testing.T) {
 		}
 	}
 }
+
+func TestPrintArgHelpShowsParenthesizedCall(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ name, src, want string }{
+		{"print_extra", `print("a", "b")`, "print(\"text\")"},
+		{"print_whitespace_extra", `print "a" "b"`, "print(\"text\")"},
+		{"print_zero", `print()`, "print(\"text\")"},
+		{"eprint_extra", `eprint("a", "b")`, "eprint(\"text\")"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			out := checkArgon(t, tc.src).Render()
+			if !strings.Contains(out, "`"+tc.want+"`") {
+				t.Fatalf("missing E519 parenthesized help `%s`:\n%s", tc.want, out)
+			}
+			callee := strings.TrimSuffix(tc.want, `("text")`)
+			if !strings.Contains(out, "`"+callee+"(f(x))`") {
+				t.Fatalf("missing nested-call example:\n%s", out)
+			}
+		})
+	}
+}

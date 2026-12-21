@@ -34,6 +34,6 @@ fn positions(x: Int, xs: Array[Int]) -> Bool {
     }
     let grouped = (x /* grouped */)
     for i in 0..3 /* head */ {}
-    let cast = x as /* cast */ u8
+    let cast = x(as /* cast */, u8)
     x is /* type */ Int
 }

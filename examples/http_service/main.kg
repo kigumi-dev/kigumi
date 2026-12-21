@@ -151,13 +151,13 @@ fn show(label: String, resp: http.Response) {
     let len = resp.header("Content-Length") || "-"
     let conn = resp.header("Connection") || "keep-alive"
     let cache = resp.header("Cache-Control") || "-"
-    print "${label} -> ${resp.status} id=${id} type=${kind} allow=${allow} etag=${etag} len=${len} conn=${conn} cache=${cache} body=${body}"
+    print("${label} -> ${resp.status} id=${id} type=${kind} allow=${allow} etag=${etag} len=${len} conn=${conn} cache=${cache} body=${body}")
 }
 
 // ------------------------------------------------------------------ scenario
 async fn exercise(n: net.Net, listener: net.Listener) -> Void! {
     let base = "http://127.0.0.1:${listener.port()}"
-    let mut server = http.Server.new(makeRouter().handler(), (line) => print "server: ${line}")
+    let mut server = http.Server.new(makeRouter().handler(), (line) => print("server: ${line}"))
     // Explicit per-request bounds on the server side: 2 s to read a request,
     // 2 s to write its response, after which the connection is dropped.
     server.limits.readTimeout = time.Duration.millis(2000)
@@ -219,7 +219,7 @@ async fn exercise(n: net.Net, listener: net.Listener) -> Void! {
         Ok(_) -> "unexpectedly open"
         Err(e) -> e.message()
     }
-    print "reuse 4 /greet/four -> ${why}"
+    print("reuse 4 /greet/four -> ${why}")
 
     // An explicit per-request timeout on the client. The handler sleeps for
     // 200 ms on the one executor thread, so the client's 25 ms deadline has
@@ -230,13 +230,13 @@ async fn exercise(n: net.Net, listener: net.Listener) -> Void! {
         Ok(_) -> "unexpectedly fast"
         Err(e) -> e.message()
     }
-    print "GET /slow (25 ms) -> ${lateText}"
+    print("GET /slow (25 ms) -> ${lateText}")
 
     // Graceful shutdown: stop accepting and close each connection once its
     // current exchange is done; await the server task to see it finish.
     stop.request()
     (await serving)?
-    print "shutdown: listener closed, exchanges drained"
+    print("shutdown: listener closed, exchanges drained")
 }
 
 let n = host.net()

@@ -14,25 +14,25 @@ type Ticket = resource {
 }
 
 fn Ticket.drop(move self) {
-    print "  drop ticket ${self.id}"
+    print("  drop ticket ${self.id}")
 }
 
 fn Ticket.close(move self) -> Void! {
-    print "  close ticket ${self.id}"
+    print("  close ticket ${self.id}")
 }
 
 fn hold(id: Int, limit: Int) -> Void! {
     let t = Ticket { id: id }
-    defer print "  defer on exit"
-    defer(fail) print "  rollback"
+    defer print("  defer on exit")
+    defer(fail) print("  rollback")
     if limit < 2 {
         fail test.failure("limit ${limit}")
     }
     t.close()?
 }
 
-hold(1, 3) || (e) => print "  error ${e.message()}"
-hold(2, 1) || (e) => print "  error ${e.message()}"
+hold(1, 3) || (e) => print("  error ${e.message()}")
+hold(2, 1) || (e) => print("  error ${e.message()}")
 
 // 2. Partial move: one field leaves the record; a fresh value restores it.
 type Shelf = {
@@ -47,7 +47,7 @@ type Shelf = {
     }
     let taken = move shelf.slot
     shelf.slot = Ticket { id: 2 }
-    print "refilled ${taken.id + shelf.slot.id}"
+    print("refilled ${taken.id + shelf.slot.id}")
 }
 
 // 3. &T reads, &mut T writes through a method, two disjoint fields are exclusive
@@ -67,12 +67,12 @@ r.push(1)
 s.push(2)
 let shared = &pair.a
 let slice = pair.b[0..1]
-print "borrowed ${shared.len()} ${pair.b.len()} slice ${slice.len()} ${slice[0]}"
+print("borrowed ${shared.len()} ${pair.b.len()} slice ${slice.len()} ${slice[0]}")
 
 // 4. A Box owns one value: with lends it, withMut changes it, into returns it.
 let mut cell = Box.new(Array.of(1, 2))
 cell.withMut((xs: &mut Array[Int]) => xs.push(3))
-print "box ${cell.with((xs: &Array[Int]) => xs.len())} ${cell.into().len()}"
+print("box ${cell.with((xs: &Array[Int]) => xs.len())} ${cell.into().len()}")
 
 // 5. The pool boxes items, accounts in a Shared cell and lends a Weak observer.
 let mut p = pool.Pool.new()
@@ -81,13 +81,13 @@ p.add("beta", 9)
 p.touch()
 let watcher = p.observer()
 match watcher.upgrade() {
-    Some(s) -> print "  pool ${p.describe(1)} hits ${s.get().hits}"
-    None -> print "  pool gone"
+    Some(s) -> print("  pool ${p.describe(1)} hits ${s.get().hits}")
+    None -> print("  pool gone")
 }
 
 // 6. The named-lifetime accessor borrows both items for 'a and returns one.
 let probe = pool.item("probe", 5)
-print "largest ${pool.larger(&pool.item("small", 2), &probe).name}"
+print("largest ${pool.larger(&pool.item("small", 2), &probe).name}")
 
 // 7. A strong self-cycle leaks its cell; a Weak back edge breaks the cycle.
 type Node = {
@@ -111,8 +111,8 @@ fn ring(strongBack: Bool) -> Weak[Node] {
     a.downgrade()
 }
 
-print "cycle strong alive ${ring(true).upgrade() is Some(_)}"
-print "cycle weak alive ${ring(false).upgrade() is Some(_)}"
+print("cycle strong alive ${ring(true).upgrade() is Some(_)}")
+print("cycle weak alive ${ring(false).upgrade() is Some(_)}")
 
 // 8. `[T; N]` keeps its length in the type and stackSum allocates nothing;
 // pure? carries a pure or an effectful callee through the same field.
@@ -122,7 +122,7 @@ type View = {
 
 let quiet = View { render: (x: Int) => x * 2 }
 let noisy = View { render: (x: Int) => {
-    print "  logging ${x}"
+    print("  logging ${x}")
     x + 1
 } }
 
@@ -142,8 +142,8 @@ let mut bounded = BoundedArray[Int, 3].new()
 bounded.push(10)
 bounded.push(20)
 bounded.push(30)
-print "noalloc ${stackSum(4)} pure ${quiet.render(3)} mixed ${noisy.render(3)}"
-print "fixed ${fixed.len()} ${fixed.get(0) || -1} bounded ${bounded.len()}/${bounded.capacity()} ${bounded.get(0) || -1} full ${bounded.tryPush(40) is Err(_)}"
+print("noalloc ${stackSum(4)} pure ${quiet.render(3)} mixed ${noisy.render(3)}")
+print("fixed ${fixed.len()} ${fixed.get(0) || -1} bounded ${bounded.len()}/${bounded.capacity()} ${bounded.get(0) || -1} full ${bounded.tryPush(40) is Err(_)}")
 
 // 9. An allocator block sends its allocations to the arena; a nested block shares
 // that arena, and reset/close report whether anything is still live.
@@ -163,4 +163,4 @@ let kept = allocator arena.scope() {
     }
     b.get(0).toInt() + (inner.toInt() || 0)
 }
-print "  kept ${kept} reset ${arenaState(arena.reset())} close ${arenaState(arena.close())} again ${arenaState(arena.close())}"
+print("  kept ${kept} reset ${arenaState(arena.reset())} close ${arenaState(arena.close())} again ${arenaState(arena.close())}")

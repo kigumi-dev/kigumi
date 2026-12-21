@@ -29,12 +29,12 @@ fn render(text: String, width: Int = 80) -> String {
 fn g(f: fn(...Int) -> Int, h: fn(String, ...String) -> Void, k: fn(...Int) -> Int) {}
 
 fn main() {
-    show 1 2 3
+    show(1, 2, 3)
     fs.copy(source, destination)
-    print add 1 2
-    f a b |> sink
-    submit Request { path: route } context
-    f g(x) user.name xs[0] value?
+    print(add, 1, 2)
+    f(a, b) |> sink
+    submit(Request { path: route }, context)
+    f(g(x), user.name, xs[0], value?)
     f(a, Request { x: 1 }, b)
     let y = values |> transform(option, _)
     let z = req |> send(client: c, request: _)

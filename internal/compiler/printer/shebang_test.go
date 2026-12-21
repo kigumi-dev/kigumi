@@ -24,7 +24,7 @@ func TestShebangAfterBlankLine(t *testing.T) {
 }
 
 func TestShebangOnlyAtFileStartGetsBlankLine(t *testing.T) {
-	src := "fn f() -> Int {\n    #! careful\n    let x = 1\n    x\n}\n\nprint \"${f()}\"\n"
+	src := "fn f() -> Int {\n    #! careful\n    let x = 1\n    x\n}\n\nprint(\"${f()}\")\n"
 	tree := syntax.Parse(token.NewFile("s.kg", []byte(src)))
 	if got := printer.Print(tree); got != src {
 		t.Fatalf("got:\n%s", got)

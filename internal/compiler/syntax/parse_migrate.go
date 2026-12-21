@@ -149,7 +149,7 @@ func (p *parser) printOperand(callee NodeID) {
 	if prec, _ := p.binaryPrec(); prec == 0 || !p.tok().HasSpaceBefore() {
 		return
 	}
-	p.errorHelp(p.tok().Span, "wrap the whole argument in parentheses, as in `"+name+" (n + 1)`", "`%s` takes only the one argument written right after it, so this operator would apply to the result of `%s`", name, name)
+	p.errorHelp(p.tok().Span, "wrap the whole argument in parentheses, as in `"+name+"(n + 1)`", "`%s` takes only the one argument written right after it, so this operator would apply to the result of `%s`", name, name)
 }
 
 // incrementSuffix rejects `a++` and `a--` at the end of a line, which would otherwise take the next line as the right operand.

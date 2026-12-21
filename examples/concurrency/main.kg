@@ -12,16 +12,16 @@ import task from std/task
 // Lazy futures and spawn
 // ---------------------------------------------------------------------------
 async fn label(name: String) -> String {
-    print "future: running ${name}"
+    print("future: running ${name}")
     name
 }
 
 async fn futures() -> String {
     let lazy = label("first")
-    print "future: built, nothing has run yet"
+    print("future: built, nothing has run yet")
     let first = await lazy
     let child = task.spawn(label("child"))
-    print "future: child spawned"
+    print("future: child spawned")
     let second = await child
     "${first} then ${second}"
 }
@@ -36,7 +36,7 @@ type Guard = resource {
 }
 
 fn Guard.drop(move self) {
-    print "cancel: dropped ${self.name}"
+    print("cancel: dropped ${self.name}")
 }
 
 // The request was made before this task ever polled, yet both checks see it:
@@ -45,7 +45,7 @@ async fn honours() -> Int {
     let guard = Guard { name: "honours" }
     let first = task.cancelRequested()
     let second = task.cancelRequested()
-    print "cancel: honours requested=${first} still=${second}"
+    print("cancel: honours requested=${first} still=${second}")
     0
 }
 
@@ -57,16 +57,16 @@ async fn ignores() -> Int {
     for i in 1..=4 {
         total = total + i
     }
-    print "cancel: ignores computed ${total}"
+    print("cancel: ignores computed ${total}")
     await task.yieldNow()
-    print "cancel: ignores resumed"
+    print("cancel: ignores resumed")
     total
 }
 
 async fn structured() -> Int {
     let a = task.spawn(honours())
     let b = task.spawn(ignores())
-    print "cancel: parent leaves without awaiting"
+    print("cancel: parent leaves without awaiting")
     0
 }
 
@@ -75,10 +75,10 @@ async fn structured() -> Int {
 // own return, so awaiting it yields that value instead of a cancellation.
 async fn cooperates() -> Int {
     if task.cancelRequested() {
-        print "cancel: cooperates saw the request"
+        print("cancel: cooperates saw the request")
         return 42
     }
-    print "cancel: cooperates ran unrequested"
+    print("cancel: cooperates ran unrequested")
     0
 }
 
@@ -86,7 +86,7 @@ async fn explicit() -> Int {
     let job = task.spawn(cooperates())
     job.cancel()
     let value = await job
-    print "cancel: explicit cancel returned ${value}"
+    print("cancel: explicit cancel returned ${value}")
     0
 }
 
@@ -109,16 +109,16 @@ fn crunch(seed: Int) -> Int {
 async fn offload() -> Int {
     let pool = task.BlockingPool.new(1)
     let first = pool.run(() => crunch(3)) || {
-        print "blocking: pool refused the first job"
+        print("blocking: pool refused the first job")
         return 0
     }
     match pool.run(() => crunch(5)) {
-        Ok(_) -> print "blocking: second job accepted"
-        Err(e) -> print "blocking: refused: ${e.message()}"
+        Ok(_) -> print("blocking: second job accepted")
+        Err(e) -> print("blocking: refused: ${e.message()}")
     }
-    print "blocking: awaiting the result"
+    print("blocking: awaiting the result")
     let value = await first
-    print "blocking: crunch = ${value}"
+    print("blocking: crunch = ${value}")
     value
 }
 
@@ -153,18 +153,18 @@ async fn tally() -> Int {
     let seen = counter.withMut((cell) => unsafe {
         cell.swap(0, atomic.RmwOrder.AcqRel)
     })
-    print "atomic: ${workers} workers, counter ${total}, swap saw ${seen}"
+    print("atomic: ${workers} workers, counter ${total}, swap saw ${seen}")
 
     let once = sync.Once.new()
-    _ = once.call(() => print "once: first caller ran it")
-    _ = once.call(() => print "once: second caller skipped it")
-    print "once: done=${once.done()}"
+    _ = once.call(() => print("once: first caller ran it"))
+    _ = once.call(() => print("once: second caller skipped it"))
+    print("once: done=${once.done()}")
     total.toInt() || 0
 }
 
 let ex = task.currentThreadExecutor()
-print "futures: ${ex.runToCompletion(futures())}"
-print "structured: ${ex.runToCompletion(structured())}"
-print "explicit: ${ex.runToCompletion(explicit())}"
-print "offload: ${ex.runToCompletion(offload())}"
-print "tally: ${ex.runToCompletion(tally())}"
+print("futures: ${ex.runToCompletion(futures())}")
+print("structured: ${ex.runToCompletion(structured())}")
+print("explicit: ${ex.runToCompletion(explicit())}")
+print("offload: ${ex.runToCompletion(offload())}")
+print("tally: ${ex.runToCompletion(tally())}")

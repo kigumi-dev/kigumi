@@ -6,4 +6,4 @@ print text.fromChar('x')
 #!/usr/bin/env kigumi
 
 import text from std/text
-print text.fromChar('x')
+print(text.fromChar('x'))

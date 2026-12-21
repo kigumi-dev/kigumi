@@ -21,4 +21,4 @@ let budget = unsafe {
 }
 let ring = samples(budget)
 let half = core.lerp(0, ring.sum(), core.one / 2)
-print "budget=${budget} sum=${ring.sum()} half=${half} newest=${ring.newest()} range=${ring.max() - ring.min()} full=${ring.isFull()}"
+print("budget=${budget} sum=${ring.sum()} half=${half} newest=${ring.newest()} range=${ring.max() - ring.min()} full=${ring.isFull()}")

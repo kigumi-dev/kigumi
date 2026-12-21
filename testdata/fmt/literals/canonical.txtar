@@ -60,8 +60,8 @@ pure fn g() {}
 fn h() {
     io.print("x")
     user.display(locale)
-    print "hi" // trailing
-    let v = encode text |> sink
+    print("hi") // trailing
+    let v = encode(text) |> sink
     let w = a
         |> b
         |> c

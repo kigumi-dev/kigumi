@@ -73,7 +73,7 @@ pub pure fn tryEmpty[K: Eq + Hash, V]() -> Result[Map[K, V], AllocError]
 /// let mut counts = Map.empty[String, Int]()
 /// let key = "apples"
 /// counts.set(key, 3)
-/// print "${counts.getOr(&key, 0)}"
+/// print("${counts.getOr(&key, 0)}")
 /// ```
 /// ```text stdout
 /// 3
