@@ -135,6 +135,8 @@ func (c *checker) literalType(t TypeID) bool {
 	switch {
 	case t == TyBool, t == TyChar, t == TyString, t == TyBytes, t == TyUntypedInt, t == TyUntypedFloat, t == TyPoison:
 		return true
+	case c.vars.openIntLocal(t):
+		return true
 	}
 	return c.r.Types.IsNumeric(t)
 }
