@@ -13,16 +13,6 @@ import (
 	"kigumi/internal/toolchain/module"
 )
 
-func prefixedFile(prefix, name string) string {
-	if prefix == "" || prefix == "." {
-		return name
-	}
-	if name == "" {
-		return prefix
-	}
-	return prefix + "/" + name
-}
-
 // indexScript records exactly the manifest-less script at entry as the module's
 // sole own package file. A sibling .kg in the same directory is not part of the
 // package, so nothing can resolve a name from it or report its diagnostics.
@@ -37,7 +27,6 @@ func (m *Module) indexScript(root, entry string) error {
 		}
 		display = filepath.ToSlash(rel)
 	}
-	display = prefixedFile(m.opts.FilePrefix, display)
 	src, overlaid := m.overlayAt(abs)
 	var st os.FileInfo
 	if !overlaid {

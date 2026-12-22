@@ -36,11 +36,8 @@ type LoadOptions struct {
 	Target buildconfig.Target
 	// NoLocal ignores mod.local.kg, so a build sees the same versions the
 	// module's users get.
-	NoLocal   bool
-	Workspace *workspace.Resolved
-	// FilePrefix prefixes the root module's source file names, so workspace
-	// members with the same root-relative path stay distinct.
-	FilePrefix string
+	NoLocal    bool
+	Workspace  *workspace.Resolved
 	Validation *ValidationDependencies
 	// Overlay maps absolute paths to contents that replace the files on disk
 	// (editor buffers); paths that do not exist on disk are added.
@@ -118,7 +115,6 @@ func (m *Module) loadOptions() LoadOptions {
 		ScriptOnly:    m.opts.ScriptOnly,
 		NoLocal:       m.opts.NoLocal,
 		Workspace:     m.opts.Workspace,
-		FilePrefix:    m.opts.FilePrefix,
 		DisplayPrefix: m.opts.DisplayPrefix,
 		Validation:    m.opts.Validation,
 		SizeMin:       m.opts.SizeMin,

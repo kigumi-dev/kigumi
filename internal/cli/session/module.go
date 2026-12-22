@@ -66,7 +66,7 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 	if err != nil {
 		return nil, &exit.ValueError{Err: err}
 	}
-	m, err := driver.LoadModule(spec.root, driver.LoadOptions{Workspace: s.Workspace, FilePrefix: s.FilePrefix(spec.root), DisplayPrefix: workspaceMemberPrefix(s.Workspace, spec.root), StdRoot: s.StdRoot(), Test: test, Entry: spec.entry, ScriptOnly: spec.scriptOnly, PackageDir: spec.packageDir, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
+	m, err := driver.LoadModule(spec.root, driver.LoadOptions{Workspace: s.Workspace, DisplayPrefix: s.DisplayPrefix(spec.root), StdRoot: s.StdRoot(), Test: test, Entry: spec.entry, ScriptOnly: spec.scriptOnly, PackageDir: spec.packageDir, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
 	if err != nil {
 		return nil, errors.WrapErrf(err, "load module %s", spec.root)
 	}

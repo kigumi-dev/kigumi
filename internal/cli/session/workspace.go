@@ -2,34 +2,11 @@ package session
 
 import (
 	"fmt"
-	"path/filepath"
 
 	"github.com/spf13/cobra"
 
 	"kigumi/internal/toolchain/workspace"
 )
-
-func workspaceMemberPrefix(ws *workspace.Resolved, root string) string {
-	if ws == nil || ws.Context == nil {
-		return ""
-	}
-	abs, err := CompilerOptions().Abs(root)
-	if err != nil {
-		abs = filepath.Clean(root)
-	}
-	if real, err := filepath.EvalSymlinks(abs); err == nil {
-		abs = real
-	}
-	for _, m := range ws.Context.Members {
-		if m.Directory == abs {
-			if m.Path == "." {
-				return ""
-			}
-			return m.Path
-		}
-	}
-	return ""
-}
 
 func (s Session) WorkspaceContext(file string) (*workspace.ResolutionContext, error) {
 	if s.NoWorkspace {

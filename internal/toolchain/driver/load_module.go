@@ -21,7 +21,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	}
 	entry := opts.Entry
 	if entry != "" {
-		entry = prefixedFile(opts.FilePrefix, filepath.ToSlash(entry))
+		entry = filepath.ToSlash(entry)
 	}
 	m := &Module{
 		Root:          root,

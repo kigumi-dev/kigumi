@@ -204,17 +204,17 @@ func loadBuildFile(opts CheckOptions, root string) (*driver.BuildFile, bool, err
 		return nil, false, nil
 	}
 	return driver.CheckBuildFile(root, driver.LoadOptions{
-		Workspace:    s.Workspace,
-		FilePrefix:   s.FilePrefix(root),
-		StdRoot:      s.StdRoot(),
-		Target:       target,
-		Policy:       s.Policy(),
-		NoLocal:      s.NoLocal || session.LocalOff(),
-		Offline:      s.Offline,
-		ZigPath:      session.ZigPath(),
-		ZigHome:      session.ZigHome(),
-		VerifyPasses: session.VerifyPasses(),
-		Compiler:     session.CompilerOptions(),
-		PackageCache: session.PackageCache(),
+		Workspace:     s.Workspace,
+		DisplayPrefix: s.DisplayPrefix(root),
+		StdRoot:       s.StdRoot(),
+		Target:        target,
+		Policy:        s.Policy(),
+		NoLocal:       s.NoLocal || session.LocalOff(),
+		Offline:       s.Offline,
+		ZigPath:       session.ZigPath(),
+		ZigHome:       session.ZigHome(),
+		VerifyPasses:  session.VerifyPasses(),
+		Compiler:      session.CompilerOptions(),
+		PackageCache:  session.PackageCache(),
 	})
 }

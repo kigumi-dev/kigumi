@@ -73,15 +73,12 @@ func CheckBuildFile(root string, opts LoadOptions) (*BuildFile, bool, error) {
 		return nil, false, nil
 	}
 	prefix := opts.DisplayPrefix
-	if prefix == "" {
-		prefix = opts.FilePrefix
-	}
 	if prefix == "" && opts.Workspace != nil {
 		if member, err := opts.Workspace.MemberRoot(root); err == nil && member.Path != "." {
 			prefix = member.Path
 		}
 	}
-	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler, prefixedFile(prefix, BuildFileName))
+	tree, ok, err := parseBuildFile(root, opts.Overlay, opts.Compiler, displayFileName(prefix, BuildFileName))
 	if err != nil || !ok {
 		return nil, ok, err
 	}
@@ -100,7 +97,7 @@ func displayFileName(prefix, name string) string {
 // import (the editor loads with AllPackages). It loads nothing and never runs
 // configure; ok is false when root has no build.kg.
 func CheckBuildFileIn(m *Module, overlay map[string][]byte) (*BuildFile, bool, error) {
-	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler, prefixedFile(m.opts.FilePrefix, BuildFileName))
+	tree, ok, err := parseBuildFile(m.Root, overlay, m.compiler, BuildFileName)
 	if err != nil || !ok {
 		return nil, ok, err
 	}

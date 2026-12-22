@@ -54,9 +54,8 @@ func (s Session) WorkspaceTargetPath(ctx *workspace.ResolutionContext, target st
 	return target, nil
 }
 
-// FilePrefix names the workspace member holding root, so its files stay
-// distinguishable from another member's in diagnostics and baselines.
-func (s Session) FilePrefix(root string) string {
+// DisplayPrefix names the workspace member holding root for diagnostic display.
+func (s Session) DisplayPrefix(root string) string {
 	if s.Workspace == nil {
 		return ""
 	}
