@@ -33,7 +33,7 @@ func TestRegistryTablesArePopulated(t *testing.T) {
 			elems++
 		}
 	}
-	if directs != 46 || callbacks != 16 || elems < 3 {
+	if directs != 46 || callbacks != 18 || elems < 3 {
 		t.Errorf("tables hold %d direct ops, %d callbacks, %d element ops", directs, callbacks, elems)
 	}
 }
