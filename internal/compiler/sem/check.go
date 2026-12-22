@@ -160,6 +160,7 @@ type checker struct {
 	localEdgeFns    []EntityID
 	// deferredActions replay overload, method and member resolution once integer locals settle.
 	deferredActions []*deferredAction
+	pendingCtors    []pendingCtorPath
 	deferredAt      map[syntax.NodeID]*deferredAction
 	deferredUnary   []deferredUnaryCheck
 	deferredShifts  []deferredShiftCheck

@@ -496,6 +496,7 @@ func (c *checker) finishBody() {
 	c.resolveDeferredInterps()
 	c.resolveDeferredUnary()
 	c.closeKeepVars()
+	c.resolvePendingCtorPaths()
 	c.injectPendingNodes()
 	c.finalizing = true
 	c.finishWith(false)

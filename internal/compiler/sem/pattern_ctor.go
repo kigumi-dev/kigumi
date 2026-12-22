@@ -2,6 +2,27 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
+type pendingCtorPath struct {
+	p, path   syntax.NodeID
+	scrutinee TypeID
+}
+
+// resolvePendingCtorPaths reports bare constructor paths whose scrutinee was an open inferred type.
+func (c *checker) resolvePendingCtorPaths() {
+	if len(c.pendingCtors) == 0 {
+		return
+	}
+	pending := c.pendingCtors
+	c.pendingCtors = nil
+	for _, item := range pending {
+		if c.vars.containsOpenKeep(item.scrutinee) {
+			c.pendingCtors = append(c.pendingCtors, item)
+			continue
+		}
+		c.resolveCtorPath(item.p, item.path, c.vars.resolve(item.scrutinee))
+	}
+}
+
 // resolveCtorPath resolves the path of a constructor pattern to a variant,
 // or to a type for an existential type test.
 func (c *checker) resolveCtorPath(p, path syntax.NodeID, scrutinee TypeID) (EntityID, bool) {
@@ -23,6 +44,10 @@ func (c *checker) resolveCtorPath(p, path syntax.NodeID, scrutinee TypeID) (Enti
 				return v, true
 			}
 			c.errAt(p, cVariantAmbiguous, name, c.r.entityName(c.r.Entities[vs[0]].Parent), c.r.entityName(c.r.Entities[vs[1]].Parent))
+			return 0, false
+		}
+		if c.vars.containsOpenKeep(scrutinee) {
+			c.pendingCtors = append(c.pendingCtors, pendingCtorPath{p: p, path: path, scrutinee: scrutinee})
 			return 0, false
 		}
 		if c.foreignVariantHint(p, name, scrutinee) {
