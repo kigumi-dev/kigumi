@@ -96,7 +96,7 @@ func TestRunArtifactValidation(t *testing.T) {
 
 // TestResolveGraphHostBareLibrary covers a build-program path: a
 // `library` artifact targeting a hosted OS with
-// `--sys none` (Target.Bare(), as `b.request().target()` carries when
+// `--sys none` (Target.Archive(), as `b.request().target()` carries when
 // `kigumi build --sys none` drives the whole build.kg) resolves like a
 // freestanding one, and an `executable` artifact under the same profile
 // is still refused as a runArtifact host tool, since it builds an archive

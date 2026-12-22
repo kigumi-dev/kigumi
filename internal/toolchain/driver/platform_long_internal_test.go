@@ -38,10 +38,10 @@ func TestPlatformFileLongMatchesImporterLayout(t *testing.T) {
 
 // oracleCharUnsigned is plain char's signedness written from the ABI documents, independent of the target tables.
 func oracleCharUnsigned(os, arch string) bool {
-	if os == "windows" || os == "uefi" || os == "darwin" && arch == "arm64" {
+	if os == "windows" || os == "uefi" || os == "vita" || os == "darwin" && arch == "arm64" {
 		return false
 	}
-	return arch == "arm64" || arch == "arm" || arch == "riscv64"
+	return arch == "arm64" || arch == "arm" || arch == "riscv64" || arch == "ppc"
 }
 
 // The c_char alias a target gets, the C model's plain char and the header importer's c_char each agree with the ABI documents, so a wrong entry in any one of them fails.

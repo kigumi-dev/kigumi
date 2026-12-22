@@ -63,7 +63,7 @@ var allowed = map[string][]string{
 	"compiler/mir/build":            {"lang/diag", "compiler/syntax", "compiler/sem", "compiler/hir", "compiler/mir", "compiler/mir/ir", "compiler/mir/mobility", "compiler/mir/ops", "compiler/mir/ownership", "compiler/mir/ownership/borrow", "compiler/mir/reach"},
 	"backend/llgen":                 {"lang/token", "lang/diag", "lang/target", "compiler/syntax", "compiler/sem", "compiler/mir", "compiler/sem/asmtable", "compiler/mir/ops", "compiler/mir/ir", "compiler/mir/layout", "compiler/mir/ownership", "compiler/mir/reach", "compiler/mir/unwind", "backend/llgen/ir", "backend/llgen/runtimegen", "compiler/mir/instance"},
 	"backend/llgen/ir":              {},
-	"backend/llgen/runtimegen":      {},
+	"backend/llgen/runtimegen":      {"lang/target"},
 	"base/hashkey":                  {},
 	"toolchain/zig":                 {"toolchain/zig/store"},
 	"toolchain/zig/store":           {},

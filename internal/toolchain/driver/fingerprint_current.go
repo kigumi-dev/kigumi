@@ -37,6 +37,9 @@ func targetIdentity(t buildconfig.Target) string {
 	if t.Tier != "" {
 		id += "+tier=" + t.Tier
 	}
+	if t.Device() {
+		id += "+device=" + t.DeviceDigest()
+	}
 	return id
 }
 
@@ -73,7 +76,7 @@ func ToolchainMatch(fp artifact.Fingerprint, t buildconfig.Target) []string {
 // fingerprintTargets is t and, for a hosted target with no triple of its own, the static C library triple resolveLinkage would give it.
 func fingerprintTargets(t buildconfig.Target) []buildconfig.Target {
 	out := []buildconfig.Target{t}
-	if t.Bare() || t.Triple != "" {
+	if t.Archive() || t.Triple != "" {
 		return out
 	}
 	if triple, ok := muslTriples[t.Arch]; ok && t.OS == "linux" {

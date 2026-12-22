@@ -10,7 +10,7 @@ func (m *Module) unitEligible() bool {
 	if m.pkgCache == nil || !m.unitCheck || m.lowerAll || m.verifyPasses {
 		return false
 	}
-	if t.Bare() || t.NoDefaultAllocator() || t.RecoverableOnly() || t.StrictBlocking() || t.BlockingExecutor != "" || t.StrictStack || t.StackBudgetKiB != 0 || !wantsTaskCatch(t) {
+	if t.Archive() || t.NoDefaultAllocator() || t.RecoverableOnly() || t.StrictBlocking() || t.BlockingExecutor != "" || t.StrictStack || t.StackBudgetKiB != 0 || !wantsTaskCatch(t) {
 		return false
 	}
 	plat := capabilityPlatform(t)

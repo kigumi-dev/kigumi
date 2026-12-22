@@ -9,7 +9,7 @@ import (
 var noUnwindTables = []string{"-fno-unwind-tables", "-fno-asynchronous-unwind-tables"}
 
 // lto reports a target whose link reads bitcode: an archive's embedder may not, and zig links Mach-O without LLD.
-func lto(t buildconfig.Target) bool { return !t.Bare() && t.OS != "darwin" }
+func lto(t buildconfig.Target) bool { return !t.Archive() && t.OS != "darwin" }
 
 // ltoEnabled reports whether this build selects -flto rather than only targets that could link bitcode.
 func ltoEnabled(t buildconfig.Target, sizeMin bool) bool { return sizeMin && lto(t) }
@@ -22,7 +22,7 @@ func codegenFlags(t buildconfig.Target, sizeMin bool) []string {
 		return append([]string{"-Os", "-flto"}, noUnwindTables...)
 	case sizeMin:
 		return append([]string{"-Os"}, noUnwindTables...)
-	case t.Bare() && t.Arch == "arm":
+	case t.Archive() && t.Arch == "arm":
 		return append([]string{"-O1"}, noUnwindTables...)
 	}
 	return []string{"-O1"}
@@ -32,7 +32,7 @@ func codegenFlags(t buildconfig.Target, sizeMin bool) []string {
 var elfOS = []string{"linux", "freebsd", "netbsd", "openbsd"}
 
 // sectionGC reports a hosted executable whose linker drops the sections nothing references.
-func sectionGC(t buildconfig.Target) bool { return !t.Bare() && slices.Contains(elfOS, t.OS) }
+func sectionGC(t buildconfig.Target) bool { return !t.Archive() && slices.Contains(elfOS, t.OS) }
 
 // BuildReport is what a build resolved that the build summary shows: the C library form and the size settings.
 type BuildReport struct {

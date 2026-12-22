@@ -109,6 +109,7 @@ func newResult(mod *Module) *Result {
 		noDefault:       mod.NoDefaultAllocator,
 		recoverableOnly: mod.RecoverableOnly,
 		noPlatform:      mod.NoPlatform,
+		console:         mod.Console,
 		blockingProfile: mod.BlockingProfile,
 		denyPkgs:        denySet(mod.Deny),
 		layerCeiling:    LayerShortName[mod.LayerCeiling],

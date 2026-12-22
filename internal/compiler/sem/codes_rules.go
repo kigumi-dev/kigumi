@@ -59,6 +59,7 @@ var (
 	cUnsupportedFFI          = defineCode("E919", "unsupported-ffi", "{what} is not supported yet")
 	cTargetFreestanding      = defineCode("E920", "target-freestanding", "`{name}` is not available on a freestanding target")
 	cSysNonePlatform         = defineCode("E927", "sys-none-platform", "`{name}` is not available with `--sys none`")
+	cConsolePlatform         = defineCode("E981", "console-platform", "`{name}` is not available on a console SDK target")
 	cAbiUnknown              = defineCode("E928", "abi-unknown", "unknown ABI `{name}`; only `C` is supported")
 	cCFnTypeMods             = defineCode("E929", "c-fn-type-mods", "a C function pointer type takes no `{mod}` modifier")
 	cExportGeneric           = defineCode("E2326", "export-generic", "an `export(C)` function cannot be generic; export one function per concrete type")

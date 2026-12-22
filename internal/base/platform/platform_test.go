@@ -73,6 +73,63 @@ func TestFileLongWidth(t *testing.T) {
 	}
 }
 
+func TestConsoleSuffixes(t *testing.T) {
+	for _, c := range []struct{ name, os, arch string }{
+		{"x_switch.kg", "switch", ""}, {"x_3ds.kg", "3ds", ""}, {"x_vita.kg", "vita", ""}, {"x_psp.kg", "psp", ""}, {"x_wiiu.kg", "wiiu", ""},
+		{"x_mipsle.kg", "", "mipsle"}, {"x_ppc.kg", "", "ppc"}, {"x_vita_arm.kg", "vita", "arm"}, {"x_wiiu_ppc.kg", "wiiu", "ppc"},
+	} {
+		os, arch, tagged := platform.Parse(c.name)
+		if !tagged || os != c.os || arch != c.arch {
+			t.Errorf("Parse(%q) = %q, %q, %v; want %q, %q, true", c.name, os, arch, tagged, c.os, c.arch)
+		}
+	}
+	targets := []struct{ os, arch string }{{"switch", "arm64"}, {"3ds", "arm"}, {"vita", "arm"}, {"psp", "mipsle"}, {"wiiu", "ppc"}}
+	for i, tgt := range targets {
+		for j, other := range targets {
+			_, ok := platform.File("x_"+other.os+".kg", tgt.os, tgt.arch)
+			if ok != (i == j) {
+				t.Errorf("File(x_%s.kg, %s) = %v", other.os, tgt.os, ok)
+			}
+		}
+	}
+	if _, ok := platform.File("x_ppc.kg", "wiiu", "ppc"); !ok {
+		t.Error("x_ppc.kg should match wiiu/ppc")
+	}
+	if _, ok := platform.File("x_vita_arm.kg", "3ds", "arm"); ok {
+		t.Error("x_vita_arm.kg must not match 3ds/arm")
+	}
+}
+
+// A console target takes the `bare` files, never the `hosted` ones: its std has no platform layer yet.
+func TestConsoleIsBare(t *testing.T) {
+	for _, os := range []string{"switch", "3ds", "vita", "psp", "wiiu"} {
+		if _, ok := platform.File("x_bare.kg", os, "arm"); !ok {
+			t.Errorf("%s should select bare files", os)
+		}
+		if _, ok := platform.File("x_hosted.kg", os, "arm"); ok {
+			t.Errorf("%s must not select hosted files", os)
+		}
+	}
+}
+
+func TestConsoleLong32(t *testing.T) {
+	for _, c := range []struct{ os, arch string }{{"switch", "arm64"}, {"3ds", "arm"}, {"vita", "arm"}, {"psp", "mipsle"}, {"wiiu", "ppc"}} {
+		want := 32
+		if c.arch == "arm64" {
+			want = 64
+		}
+		if got := platform.LongBits(c.os, c.arch); got != want {
+			t.Errorf("%s/%s long = %d bits, want %d", c.os, c.arch, got, want)
+		}
+	}
+	if _, signed := platform.File("c_charsigned.kg", "vita", "arm"); !signed {
+		t.Error("vita plain char is signed")
+	}
+	if _, ok := platform.File("c_charunsigned.kg", "3ds", "arm"); !ok {
+		t.Error("3ds plain char is unsigned")
+	}
+}
+
 func TestSmallAndStem(t *testing.T) {
 	for name, want := range map[string]bool{"support_small.kg": true, "support_hosted.kg": false, "small.kg": false, "x_arm64.kg": false} {
 		if got := platform.Small(name); got != want {

@@ -29,7 +29,7 @@ type hostLink struct {
 // needsLibdl limits -ldl to targets with a separate libdl; macOS, Windows,
 // WASI and the BSDs either fold it into libc or reject the flag.
 func needsLibdl(t buildconfig.Target) bool {
-	return t.OS == "linux" && !t.Bare()
+	return t.OS == "linux" && !t.Archive()
 }
 
 // run links h into staged. zig links libm itself and only for the symbols the program references, so -lm goes only to another compiler.

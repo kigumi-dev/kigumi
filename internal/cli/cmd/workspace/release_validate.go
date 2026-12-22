@@ -76,7 +76,7 @@ func (r releaseRunner) validate(v releaseplan.Validation) ([]releaseplan.Check, 
 	check.Status = "passed"
 	checks := []releaseplan.Check{check}
 	host := v.Compiler.HostOrAmbient()
-	if r.target.Bare() || r.target.OS != host.OS || r.target.Arch != host.Arch {
+	if r.target.Archive() || r.target.OS != host.OS || r.target.Arch != host.Arch {
 		return append(checks, releaseplan.Check{Name: "source tests", Status: "not-run", Detail: "no execution runner for this target"}), nil
 	}
 	opts.Test = true

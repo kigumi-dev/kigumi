@@ -30,6 +30,12 @@ func TestLayoutFacts(t *testing.T) {
 		{"linux", "mipsle", 32, false, 32, false, false, 8, 8, "mips", false, false, 8},
 		{"linux", "mips64", 64, true, 64, false, true, 16, 16, "mips", false, false, 8},
 		{"linux", "mips64le", 64, false, 64, false, true, 16, 16, "mips", false, false, 8},
+		{"linux", "ppc", 32, true, 32, true, false, 16, 16, "powerpc", true, false, 8},
+		{"switch", "arm64", 64, false, 64, true, true, 16, 16, "aapcs64", false, false, 16},
+		{"3ds", "arm", 32, false, 32, true, false, 8, 8, "aapcs32", true, false, 8},
+		{"vita", "arm", 32, false, 32, false, false, 8, 8, "aapcs32", true, false, 8},
+		{"psp", "mipsle", 32, false, 32, false, false, 8, 8, "mips", false, false, 8},
+		{"wiiu", "ppc", 32, true, 32, true, false, 16, 16, "powerpc", true, false, 8},
 		{"linux", "ppc64", 64, true, 64, true, true, 8, 8, "powerpc64", false, false, 16},
 		{"linux", "ppc64le", 64, false, 64, true, true, 8, 8, "powerpc64", false, false, 16},
 		{"linux", "s390x", 64, true, 64, true, true, 16, 8, "s390x", false, false, 16},
@@ -110,6 +116,12 @@ func TestCScalarLayout(t *testing.T) {
 		}},
 		{"wasi", "wasm32", map[Scalar]scalar{
 			CLong: {4, 4}, CLongLong: {8, 8}, CDouble: {8, 8}, CLongDouble: {16, 16}, CPointer: {4, 4},
+		}},
+		{"wiiu", "ppc", map[Scalar]scalar{
+			CChar: {1, 1}, CLong: {4, 4}, CLongLong: {8, 8}, CDouble: {8, 8}, CLongDouble: {16, 16}, CPointer: {4, 4},
+		}},
+		{"psp", "mipsle", map[Scalar]scalar{
+			CLong: {4, 4}, CLongLong: {8, 8}, CDouble: {8, 8}, CLongDouble: {8, 8}, CPointer: {4, 4},
 		}},
 		{"linux", "ppc64", map[Scalar]scalar{
 			CLong: {8, 8}, CLongDouble: {8, 8}, CPointer: {8, 8},

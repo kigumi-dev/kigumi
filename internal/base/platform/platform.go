@@ -19,18 +19,24 @@ var OS = map[string]bool{
 	"freestanding": true, "uefi": true,
 }
 
-var Arch = map[string]bool{
-	"amd64": true, "arm64": true, "riscv64": true, "wasm32": true, "386": true, "arm": true,
+func init() {
+	for _, os := range target.ConsoleOSes {
+		OS[os] = true
+	}
 }
 
-// Bare reports a target without an operating system.
-func Bare(os string) bool { return os == "freestanding" || os == "uefi" }
+var Arch = map[string]bool{
+	"amd64": true, "arm64": true, "riscv64": true, "wasm32": true, "386": true, "arm": true, "mipsle": true, "ppc": true,
+}
+
+// Bare reports a target without a std platform layer: no operating system, or a console SDK.
+func Bare(os string) bool { return os == "freestanding" || os == "uefi" || target.Console(os) }
 
 // LongBits is the width of C's `long`: 32 on Windows and UEFI (LLP64) and on
 // every 32-bit architecture, 64 elsewhere.
 func LongBits(os, arch string) int {
 	switch {
-	case os == "windows" || os == "uefi", arch == "386", arch == "arm", arch == "wasm32":
+	case os == "windows" || os == "uefi", arch == "386", arch == "arm", arch == "wasm32", arch == "mipsle", arch == "ppc":
 		return 32
 	}
 	return 64

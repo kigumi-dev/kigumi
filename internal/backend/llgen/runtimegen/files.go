@@ -2,7 +2,11 @@
 // layout and ABI fingerprint the runtime shares with the emitted module.
 package runtimegen
 
-import "slices"
+import (
+	"slices"
+
+	"kigumi/internal/lang/target"
+)
 
 // RuntimeFile is one source or header of the runtime: a C translation unit or
 // header the C compiler takes, or a Zig source `zig build-obj` compiles.
@@ -10,9 +14,14 @@ type RuntimeFile struct {
 	Name, Src string
 }
 
-// freestandingOS have no bundled libc headers at all; a hosted "--sys
+// freestandingOS have no bundled libc headers at all (console OSes get theirs from the SDK at link time); a hosted "--sys
 // none" target keeps its real OS headers (config.Target.Bare's doc).
 var freestandingOS = map[string]bool{"freestanding": true, "uefi": true}
+
+func noLibcHeaders(os string) bool { return freestandingOS[os] || target.Console(os) }
+
+// hosted reports a runtime layer with OS services; console SDK builds link newlib themselves and get none yet.
+func hosted(sys string) bool { return sys != "none" && sys != "sdk" }
 
 // posixSignalOS are the hosted OSes whose <signal.h> rt_signal_hosted.c needs;
 // the compiler's mirreach.PosixSignalOS copies this list, and llgen's test pins them together.
@@ -27,18 +36,18 @@ var stackGuardOS = map[string]bool{"linux": true, "darwin": true, "freebsd": tru
 // and rt_fs.c and rt_time_hosted.c only for hosted targets.
 func Files(sys, os string) []RuntimeFile {
 	files := []RuntimeFile{{"rt.h", runtimeHeader}, {"rt_std_ops.h", runtimeStdOps}, {"rt_core.c", runtimeCore}, {"rt_sys_weak.c", runtimeSys}}
-	if sys != "none" && !freestandingOS[os] {
+	if hosted(sys) && !noLibcHeaders(os) {
 		files = append(files, RuntimeFile{"rt_fs.c", runtimeFS}, RuntimeFile{"rt_time_hosted.c", runtimeTime})
 	}
 	files = append(files, capFiles...)
 	files = append(files, coreFragments...)
-	if sys != "none" && posixSignalOS[os] {
+	if hosted(sys) && posixSignalOS[os] {
 		files = append(files, RuntimeFile{"rt_signal_hosted.c", runtimeSignal})
 	}
-	if sys != "none" && stackGuardOS[os] {
+	if hosted(sys) && stackGuardOS[os] {
 		files = append(files, RuntimeFile{"rt_stack_guard_hosted.c", runtimeStackGuard})
 	}
-	if freestandingOS[os] {
+	if noLibcHeaders(os) {
 		files = append(files, RuntimeFile{"rt_freestanding.h", runtimeFreestandingHeader})
 	}
 	return files

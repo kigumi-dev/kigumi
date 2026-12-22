@@ -25,7 +25,7 @@ func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, 
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(l.t),
 			LTO:          ltoEnabled(l.t, opts.SizeMin),
-			Archive:      l.t.Bare(),
+			Archive:      l.t.Archive(),
 		}
 	}
 	return l.code.IR, ok, err
@@ -34,7 +34,7 @@ func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, 
 // emitOptionsFor is the one Target -> llgen.EmitOptions mapping shared by
 // IR dump (Compile), a normal build and the build graph (buildOnce).
 func emitOptionsFor(t buildconfig.Target) llgen.EmitOptions {
-	opts := llgen.EmitOptions{Freestanding: t.Bare(), Catch: wantsTaskCatch(t), AbiCheck: true, Layout: t.Layout()}
+	opts := llgen.EmitOptions{Freestanding: t.Archive(), Catch: wantsTaskCatch(t), AbiCheck: true, Layout: t.Layout()}
 	if t.OS == "darwin" {
 		opts.SymbolPrefix = "_"
 	}

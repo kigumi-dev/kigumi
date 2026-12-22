@@ -12,7 +12,7 @@ import (
 func TestExportRejectedLibcNamesCoverRuntimeCalls(t *testing.T) {
 	t.Parallel()
 	libc := sem.LibcSymbols()
-	for name := range llgen.FreestandingSymbols() {
+	for name := range llgen.FreestandingSymbols("") {
 		if strings.HasPrefix(name, "_") || strings.HasPrefix(name, "rt_") {
 			continue
 		}

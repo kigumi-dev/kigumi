@@ -24,10 +24,10 @@ const workerStackHeadroomKiB = 128
 // build of code on t, in a fixed order.
 func runtimeDefines(t buildconfig.Target, code compiled) []string {
 	var defs []string
-	if t.Freestanding() {
+	if t.Freestanding() || t.Device() {
 		defs = append(defs, "KIGUMI_FREESTANDING")
 	}
-	if t.Bare() {
+	if !t.PlatformAvailable() {
 		defs = append(defs, "KIGUMI_BARE")
 	}
 	if wantsTaskCatch(t) {

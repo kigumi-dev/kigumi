@@ -41,7 +41,7 @@ func checkNativeTarget(m *Module, b *BuildOptions) error {
 	if t.OS == "" {
 		return nil
 	}
-	if t.Bare() || t.OS != host.OS || t.Arch != host.Arch {
+	if t.Archive() || t.OS != host.OS || t.Arch != host.Arch {
 		return fmt.Errorf("--native runs the tests on this machine (%s/%s), not on the target %s/%s", host.OS, host.Arch, t.OS, t.Arch)
 	}
 	return nil

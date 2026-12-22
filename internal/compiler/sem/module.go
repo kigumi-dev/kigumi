@@ -60,6 +60,8 @@ type Module struct {
 	// implies it, but the driver sets it independently so a hosted target can
 	// opt in too.
 	NoPlatform bool
+	// Console marks a console SDK target: NoPlatform holds there too, but the diagnostics name the target, not `--sys none`.
+	Console bool
 	// BlockingProfile is "" (hosted default: warns on a direct-blocking op reached from async) or a strict
 	// profile name (isr, alloc-free-executor, single-thread-event-loop, ...) that rejects it instead.
 	BlockingProfile string

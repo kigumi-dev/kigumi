@@ -18,12 +18,12 @@ func wantsTaskCatch(t buildconfig.Target) bool {
 	if t.OS == "wasi" {
 		return false
 	}
-	return !t.Bare() || bareJumpTarget(t)
+	return !t.Archive() || bareJumpTarget(t)
 }
 
 // Only the x86 backends lower __builtin_setjmp, the one jump that needs no libc.
 func bareJumpTarget(t buildconfig.Target) bool {
-	return t.Bare() && (t.Arch == "amd64" || t.Arch == "386")
+	return t.Archive() && (t.Arch == "amd64" || t.Arch == "386")
 }
 
 // buildOnce is BuildWith's single-build implementation; buildReproducible
@@ -41,7 +41,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(t),
 			LTO:          ltoEnabled(t, opts.SizeMin),
-			Archive:      t.Bare(),
+			Archive:      t.Archive(),
 		}
 	}
 	dir, err := os.MkdirTemp("", "kigumi-build")
@@ -94,9 +94,11 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	}
 	inputs = append(inputs, native...)
 	args := append(append(cc[1:], "-Wno-override-module"), codegenFlags(t, opts.SizeMin)...)
-	if t.CompileTriple() != "" {
-		args = append(args, "-target", t.CompileTriple())
+	zig := link.IsZig(cc)
+	if triple := t.CompileTripleFor(zig); triple != "" {
+		args = append(args, "-target", triple)
 	}
+	args = append(args, t.DeviceFlags(zig)...)
 	if t.Freestanding() {
 		args = append(args, "-nostdlib")
 	}
@@ -111,17 +113,17 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		// No CRT to supply __chkstk; raise its threshold out of reach instead.
 		args = append(args, "-mstack-probe-size=1048576")
 	}
-	if t.Bare() {
+	if t.Archive() {
 		compileFlags, _, err := splitArchiveCFlags(cflags)
 		if err != nil {
 			return false, err
 		}
 		args = append(args, compileFlags...)
-		if t.Arch != "wasm32" {
+		if t.PositionIndependent() {
 			// A wasm object compiled position-independent imports __memory_base and __table_base from the linker.
 			args = append(args, "-fPIE")
 		}
-		fp := CurrentFingerprint(t, zigRuntimeVersion(cc, zrt))
+		fp := CurrentFingerprint(t, deviceZigVersion(t, cc, zrt))
 		withProvenance(&fp, m, t, code)
 		artifact.ReportStale(out, fp, stderr)
 		return artifact.PublishWithFingerprint(out, fp, func(staged string) error {
@@ -133,10 +135,10 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 			if err != nil {
 				return err
 			}
-			return audit.Archive(m.compiler, ar, staged, out, llgen.FreestandingSymbols(), m.Manifest.Embedder)
+			return audit.Archive(m.compiler, ar, staged, out, llgen.FreestandingSymbols(t.Arch), m.Manifest.Embedder)
 		})
 	}
-	fp := CurrentFingerprint(t, zigRuntimeVersion(cc, zrt))
+	fp := CurrentFingerprint(t, deviceZigVersion(t, cc, zrt))
 	withProvenance(&fp, m, t, code)
 	return artifact.PublishWithFingerprint(out, fp, func(staged string) error {
 		return hostLink{m: m, compiler: compiler, cc: cc, args: args, inputs: inputs, dir: dir, opts: opts, t: t, link: linkage, cflags: cflags, lflags: lflags, stderr: stderr}.run(staged)

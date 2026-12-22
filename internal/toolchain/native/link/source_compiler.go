@@ -67,7 +67,7 @@ func sourceIdentity(path string) (SourceIdentity, error) {
 }
 
 func CheckSourceTarget(o buildconfig.CompilerOptions, kind string, t buildconfig.Target) error {
-	if !IsHostTarget(o, t) || t.Bare() || o.HostOrAmbient().OS == "windows" {
+	if !IsHostTarget(o, t) || t.Archive() || o.HostOrAmbient().OS == "windows" {
 		return fmt.Errorf("Source %s system compiler support requires the hosted default target; cross targets, bare targets and MSVC are not supported; use a host build or an explicitly built object", kind)
 	}
 	return nil

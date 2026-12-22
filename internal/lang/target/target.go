@@ -5,7 +5,10 @@
 // from the environment.
 package target
 
-import "runtime"
+import (
+	"runtime"
+	"slices"
+)
 
 // Layout is everything the compiler needs to know about a target that is
 // not written in the source.
@@ -21,6 +24,12 @@ type Layout struct {
 	// ABI is the target's C calling convention and aggregate rule.
 	ABI ABI
 }
+
+// ConsoleOSes are the console OS names the toolchain accepts as the OS of a triple; every other table of console names derives from this one.
+var ConsoleOSes = []string{"switch", "3ds", "vita", "psp", "wiiu"}
+
+// Console reports a console OS.
+func Console(os string) bool { return slices.Contains(ConsoleOSes, os) }
 
 // Default is the layout a zero-value caller gets: 64-bit little-endian x86
 // running Linux, which is what kigumi's own emitters assume when no target

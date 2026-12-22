@@ -18,6 +18,6 @@ Global Flags:
       --stack-budget-kib int       with --stack-profile strict, the available stack capacity in KiB a bounded entry must additionally fit under (default: no numeric budget)
       --stack-profile string       stack policy: hosted-growable (default, reports the resource summary only) or strict (rejects an entry whose call chain is unbounded or unknown)
       --std string                 directory holding the std stubs (default: $KIGUMI_STD, ./std, or next to the executable)
-      --sys string                 runtime system layer, posix or none (default: from the target)
+      --sys string                 runtime system layer, posix, none, or sdk for a console target (default: from the target)
       --target string              target triple such as x86_64-linux-musl or x86_64-freestanding (default: the host)
       --workspace string           explicit workspace file (workspace commands only)

@@ -8,7 +8,7 @@ import (
 )
 
 func capabilityPlatform(t buildconfig.Target) mirreach.Platform {
-	p := mirreach.Platform{OS: t.OS, Bare: t.Bare(), NoLibc: t.Freestanding(), Allocator: t.Allocator, RecoverableOnly: t.RecoverableOnly()}
+	p := mirreach.Platform{OS: t.OS, Bare: !t.PlatformAvailable(), NoLibc: t.Freestanding(), Allocator: t.Allocator, RecoverableOnly: t.RecoverableOnly()}
 	if t.StrictBlocking() {
 		p.ThreadProfile = t.BlockingExecutor
 	}

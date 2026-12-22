@@ -12,7 +12,7 @@ type Target struct {
 	Triple string
 	OS     string
 	Arch   string
-	// Sys is "posix" or "none"; a freestanding OS forces "none".
+	// Sys is "posix", "none" or "sdk" (console targets only, their default); a freestanding OS forces "none".
 	Sys string
 	// Allocator is "" (the general allocator) or "none": the build has no
 	// default allocator and the checker enforces that from the entry.
@@ -34,9 +34,15 @@ type Target struct {
 	StackBudgetKiB int
 }
 
-var targetArch = map[string]string{"x86_64": "amd64", "aarch64": "arm64", "riscv64": "riscv64", "wasm32": "wasm32", "x86": "386", "arm": "arm"}
+var targetArch = map[string]string{"x86_64": "amd64", "aarch64": "arm64", "riscv64": "riscv64", "wasm32": "wasm32", "x86": "386", "arm": "arm", "mipsel": "mipsle", "powerpc": "ppc"}
 
 var targetOS = map[string]string{"linux": "linux", "macos": "darwin", "windows": "windows", "freebsd": "freebsd", "netbsd": "netbsd", "openbsd": "openbsd", "wasi": "wasi", "freestanding": "freestanding", "uefi": "uefi", "none": "freestanding"}
+
+func init() {
+	for _, os := range target.ConsoleOSes {
+		targetOS[os] = os
+	}
+}
 
 // knownABI lists the ABI segment (the triple's optional third component)
 // each OS is tested against; an OS absent here accepts only no ABI segment.
@@ -79,6 +85,9 @@ func parseTripleStructure(triple string) (parsedTriple, error) {
 	if os == "uefi" && arch == "wasm32" {
 		return parsedTriple{}, fmt.Errorf("target %q: wasm32 has no UEFI ABI", triple)
 	}
+	if d, ok := devices[os]; ok && d.arch != arch {
+		return parsedTriple{}, fmt.Errorf("target %q: the %s OS only builds for %s", triple, parts[1], d.zigArch)
+	}
 	p := parsedTriple{parts: parts, arch: arch, os: os, abiKnown: true}
 	switch {
 	case len(parts) == 3:
@@ -107,11 +116,17 @@ func resolveSys(t Target, sys, triple string) (Target, error) {
 	if sys == "" {
 		return t, nil
 	}
-	if sys != "posix" && sys != "none" {
-		return t, fmt.Errorf("sys %q: want posix or none", sys)
+	if sys != "posix" && sys != "none" && sys != "sdk" {
+		return t, fmt.Errorf("sys %q: want posix, none or sdk", sys)
 	}
 	if sys == "posix" && t.Freestanding() {
 		return t, fmt.Errorf("target %q has no operating system; --sys posix contradicts it", triple)
+	}
+	if sys == "posix" && t.Device() {
+		return t, fmt.Errorf("target %q has no POSIX std layer yet; use --sys sdk or none", triple)
+	}
+	if sys == "sdk" && !t.Device() {
+		return t, fmt.Errorf("--sys sdk applies to console targets only, not %q", triple)
 	}
 	t.Sys = sys
 	return t, nil
@@ -130,6 +145,9 @@ func TargetFromTriple(triple, sys string) (Target, error) {
 		return Target{}, err
 	}
 	t := Target{Triple: triple, OS: p.os, Arch: p.arch, Sys: "posix"}
+	if t.Device() {
+		t.Sys = "sdk"
+	}
 	if !p.abiKnown {
 		t.Tier = "unverified"
 	}
@@ -177,9 +195,15 @@ func (t Target) Freestanding() bool { return t.OS == "freestanding" || t.OS == "
 // COFF reports a PE/COFF object format (UEFI today); -nostdlib leaves no CRT, so rt_core.c defines `_fltused`.
 func (t Target) COFF() bool { return t.OS == "uefi" }
 
-// Bare targets get Freestanding's archive output even on a hosted OS, since `--sys none`
-// means no OS services; a host-OS bare archive still uses that OS's own headers and ABI.
-func (t Target) Bare() bool { return t.Freestanding() || t.Sys == "none" }
+// Archive reports a build that ends as a static archive for an embedder's link: freestanding, `--sys none` even on a hosted OS
+// (which still uses that OS's own headers and ABI), and console SDK targets.
+func (t Target) Archive() bool { return t.Freestanding() || t.Sys == "none" || t.Sys == "sdk" }
+
+// PlatformAvailable reports whether std's Platform layer exists for the target. Today it equals !Archive(); it stays a separate
+// question because a console gets a platform layer (newlib) before it stops being an archive build.
+func (t Target) PlatformAvailable() bool {
+	return !t.Freestanding() && t.Sys != "none" && t.Sys != "sdk"
+}
 
 // Layout is the width-dependent and C-ABI view of the target for the
 // checker, the backend and the header importer; the triple's ABI segment

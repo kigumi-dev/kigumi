@@ -84,7 +84,8 @@ func TestTargetDataLayoutMatchesCompiler(t *testing.T) {
 		t.Skip("needs a C compiler")
 	}
 	triples := []string{"x86_64-linux", "x86-linux", "x86-windows", "aarch64-linux", "riscv64-linux", "wasm32-wasi", "arm-linux-gnueabihf",
-		"x86_64-uefi", "x86-uefi", "aarch64-uefi", "arm-uefi"}
+		"x86_64-uefi", "x86-uefi", "aarch64-uefi", "arm-uefi",
+		"aarch64-switch", "arm-3ds", "arm-vita", "mipsel-psp", "powerpc-wiiu"}
 	src := filepath.Join(t.TempDir(), "e.c")
 	os.WriteFile(src, []byte("int x;\n"), 0o644)
 	for _, triple := range triples {

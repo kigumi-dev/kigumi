@@ -1,5 +1,6 @@
 # Symbols a `--sys none` archive may leave for the embedder: rt_core.c's libc calls and rt.h's rt_sys_* points; a new one must land here or TestBuildFreestandingSymbolSet fails.
 # Compiler-rt and MSVC helpers, memcpy/memmove/memset/memcmp and linker-provided names are listed too.
+# A `[arch]` line starts a section: its names are allowed only for that architecture (internal arch names), on top of the names above the first section.
 _GLOBAL_OFFSET_TABLE_
 __aeabi_d2f
 __aeabi_d2lz
@@ -94,3 +95,30 @@ strncmp
 strrchr
 strstr
 trunc
+
+[mipsle]
+__adddf3
+__divdf3
+__eqdf2
+__extendsfdf2
+__fixdfdi
+__floatdidf
+__floatdisf
+__floatundidf
+__floatundisf
+__gedf2
+__gtdf2
+__ledf2
+__ltdf2
+__muldf3
+__nedf2
+__subdf3
+__truncdfsf2
+__unorddf2
+
+[ppc]
+__fixdfdi
+__floatdidf
+__floatdisf
+__floatundidf
+__floatundisf

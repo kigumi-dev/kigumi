@@ -214,7 +214,7 @@ func TestBuildFreestandingNoCloseSymbol(t *testing.T) {
 // and checks every one is in internal/backend/llgen/runtimegen/runtime/freestanding_symbols.txt.
 func TestBuildFreestandingSymbolSet(t *testing.T) {
 	requireZig(t) // the archive leaves compiler-rt symbols for the embedder, as zig builds them
-	for _, triple := range []string{"x86_64-freestanding", "x86-freestanding", "arm-freestanding"} {
+	for _, triple := range []string{"x86_64-freestanding", "x86-freestanding", "arm-freestanding", "aarch64-switch", "arm-3ds", "arm-vita", "mipsel-psp", "powerpc-wiiu"} {
 		t.Run(triple, func(t *testing.T) { checkFreestandingSymbolSet(t, triple) })
 	}
 }
@@ -308,7 +308,7 @@ func checkFreestandingSymbols(t *testing.T, triple, src string) {
 			defined[name] = true
 		}
 	}
-	allowed := llgen.FreestandingSymbols()
+	allowed := llgen.FreestandingSymbols(target.Arch)
 	for name := range undefined {
 		if defined[name] || allowed[name] {
 			continue
@@ -337,7 +337,7 @@ func TestBuildHostBare(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if target.Freestanding() || !target.Bare() || target.OS != "linux" {
+	if target.Freestanding() || !target.Archive() || target.OS != "linux" {
 		t.Fatalf("target: %+v", target)
 	}
 	std, _ := filepath.Abs("../../../std")

@@ -19,6 +19,8 @@ func TestScalarAlign(t *testing.T) {
 		{"linux", "arm", 8, 8, 8},
 		{"linux", "arm64", 8, 8, 16},
 		{"linux", "riscv64", 8, 8, 16},
+		{"wiiu", "ppc", 8, 8, 8},
+		{"psp", "mipsle", 8, 8, 8},
 	}
 	for _, c := range cases {
 		l := ForArch(c.os, c.arch)

@@ -83,7 +83,7 @@ func (r releaseRunner) consumer(v releaseplan.Validation, opts driver.LoadOption
 	check.Status = "passed"
 	checks := []releaseplan.Check{check}
 	host := v.Compiler.HostOrAmbient()
-	if r.target.Bare() || r.target.OS != host.OS || r.target.Arch != host.Arch {
+	if r.target.Archive() || r.target.OS != host.OS || r.target.Arch != host.Arch {
 		return append(checks, releaseplan.Check{Name: "consumer execution", Status: "not-run", Detail: "no execution runner for this target"}), nil
 	}
 	vm := releaseplan.Check{Name: "consumer VM smoke", Status: "passed", Command: []string{"run", filepath.Join(v.Root, "smoke.kg")}}

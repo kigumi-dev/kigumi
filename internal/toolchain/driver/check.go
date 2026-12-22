@@ -170,7 +170,8 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	mod.Align64 = m.target.Layout().ScalarAlign(false, 64)
 	mod.NoDefaultAllocator = m.target.NoDefaultAllocator()
 	mod.RecoverableOnly = m.target.RecoverableOnly()
-	mod.NoPlatform = m.target.Sys == "none"
+	mod.NoPlatform = !m.target.PlatformAvailable()
+	mod.Console = m.target.Device()
 	mod.BlockingProfile = m.target.BlockingExecutor
 	mod.OS = m.target.OS
 	mod.IsrContracts = opdef.IsrContracts

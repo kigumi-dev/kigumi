@@ -104,7 +104,7 @@ func dynamicNeeds(m *Module, code compiled, cflags, lflags []string) []string {
 // and a static musl triple needs zig, which alone ships that libc; the host default on Linux becomes static musl unless
 // --link dynamic, a non-zig compiler, or dynamicNeeds keeps the host's.
 func resolveLinkage(m *Module, t buildconfig.Target, mode LinkMode, zig bool, code compiled, cflags, lflags []string) (buildconfig.Target, Linkage, error) {
-	if t.Bare() {
+	if t.Archive() {
 		if mode != LinkAuto {
 			return t, Linkage{}, fmt.Errorf("--link %s applies to an executable; a freestanding or --sys none build is an archive", mode)
 		}
@@ -166,7 +166,7 @@ func artifactLink(rg *ResolvedGraph, idx int, mode LinkMode) (LinkMode, error) {
 	if mode == LinkAuto {
 		return mode, nil
 	}
-	host := func(t buildconfig.Target) bool { return !t.Bare() && t.Triple == "" }
+	host := func(t buildconfig.Target) bool { return !t.Archive() && t.Triple == "" }
 	if host(rg.Targets[idx]) {
 		return mode, nil
 	}

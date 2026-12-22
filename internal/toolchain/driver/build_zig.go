@@ -81,10 +81,10 @@ func compileZigRuntime(m *Module, cc []string, t buildconfig.Target, dir string,
 	}
 	out := filepath.Join(dir, "rt_float.o")
 	args := []string{"build-obj", "-OReleaseSafe", "-fno-compiler-rt", "-fno-builtin", "-fno-stack-check", "-fstrip", "-ffunction-sections", "-fdata-sections", "-femit-bin=" + out}
-	if t.Arch != "wasm32" {
+	if t.PositionIndependent() {
 		args = append(args, "-fPIC")
 	}
-	if t.Bare() {
+	if t.Archive() {
 		// A bare target has no unwinder, and arm's table entries need
 		// compiler-rt's __aeabi_unwind_cpp_pr* helpers; the C compile path
 		// passes the same pair for bare arm.
@@ -119,6 +119,15 @@ func RuntimeZigVersion(m *Module) (string, error) {
 		return "", err
 	}
 	return link.ZigVersionOf([]string{path}), nil
+}
+
+// deviceZigVersion marks a console build compiled by a plain clang, whose flags and triple differ from zig's.
+func deviceZigVersion(t buildconfig.Target, cc []string, zrt zigRuntime) string {
+	v := zigRuntimeVersion(cc, zrt)
+	if t.Device() && !link.IsZig(cc) {
+		v += "+clang"
+	}
+	return v
 }
 
 // zigRuntimeVersion is the zig version the fingerprint records: the C

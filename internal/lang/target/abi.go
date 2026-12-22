@@ -38,7 +38,7 @@ type CModel struct {
 // with it.
 type ABI struct {
 	// Convention names the calling convention: "sysv", "win64", "aapcs64",
-	// "aapcs32", "riscv64", "wasm", "mips", "powerpc64", "s390x" or
+	// "aapcs32", "riscv64", "wasm", "mips", "powerpc", "powerpc64", "s390x" or
 	// "loongarch64".
 	Convention string
 	// NarrowExtends and WordExtends report which integer parameters and
@@ -141,6 +141,7 @@ var (
 	abiRV64    = ABI{Convention: "riscv64", NarrowExtends: true, WordExtends: true, AggregateRegBytes: 16}
 	abiWasm    = ABI{Convention: "wasm", NarrowExtends: true}
 	abiMIPS    = ABI{Convention: "mips", AggregateRegBytes: 8}
+	abiPPC32   = ABI{Convention: "powerpc", NarrowExtends: true, AggregateRegBytes: 8}
 	abiPPC64   = ABI{Convention: "powerpc64", AggregateRegBytes: 16}
 	abiS390X   = ABI{Convention: "s390x", AggregateRegBytes: 16}
 	abiLoong64 = ABI{Convention: "loongarch64", AggregateRegBytes: 16}
@@ -161,6 +162,7 @@ var archFactsTable = map[string]archFacts{
 	"mipsle":   {32, false, model(32, 64, 8, false, false), abiMIPS},
 	"mips64":   {64, true, model(64, 128, 16, false, true), abiMIPS},
 	"mips64le": {64, false, model(64, 128, 16, false, true), abiMIPS},
+	"ppc":      {32, true, model(32, 128, 16, true, false), abiPPC32},
 	"ppc64":    {64, true, model(64, 64, 8, true, true), abiPPC64},
 	"ppc64le":  {64, false, model(64, 64, 8, true, true), abiPPC64},
 	"s390x":    {64, true, model(64, 128, 8, true, true), abiS390X},
@@ -201,6 +203,9 @@ func applyPlatform(l *Layout, os, arch, abi string) {
 		case "arm64":
 			l.ABI = ABI{Convention: "aapcs64", AggregateRegBytes: 16}
 		}
+	case os == "vita":
+		// The Vita SDK compiles plain char signed, unlike other arm targets.
+		l.C.CharUnsigned = false
 	case os == "darwin" && arch == "arm64":
 		// Apple's arm64 ABI: signed char, long double is a plain double,
 		// and narrow integers extended like x86-64.

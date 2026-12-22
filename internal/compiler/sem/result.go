@@ -59,6 +59,7 @@ type Result struct {
 	noDefault       bool
 	recoverableOnly bool
 	noPlatform      bool
+	console         bool
 	blockingProfile string
 	denyPkgs        map[string]bool
 	layerCeiling    Layer

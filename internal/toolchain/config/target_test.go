@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"slices"
 	"testing"
 
 	"kigumi/internal/base/platform"
@@ -131,6 +132,11 @@ func TestTargetFromTripleQuadruple(t *testing.T) {
 		{"x86_64-none", "freestanding", "amd64", "", "none", "x86_64-freestanding", false},
 		{"aarch64-uefi", "uefi", "arm64", "", "none", "aarch64-uefi", false},
 		{"arm-uefi", "uefi", "arm", "", "none", "thumb-uefi", false},
+		{"aarch64-switch", "switch", "arm64", "", "sdk", "aarch64-switch", false},
+		{"arm-3ds", "3ds", "arm", "", "sdk", "arm-3ds", false},
+		{"arm-vita", "vita", "arm", "", "sdk", "arm-vita", false},
+		{"mipsel-psp", "psp", "mipsle", "", "sdk", "mipsel-psp", false},
+		{"powerpc-wiiu", "wiiu", "ppc", "", "sdk", "powerpc-wiiu", false},
 		{"arm-linux-musleabihf", "linux", "arm", "musleabihf", "posix", "arm-linux-musleabihf", true},
 		{"x86_64-linux-nonsense", "linux", "amd64", "nonsense", "posix", "x86_64-linux-nonsense", true},
 	}
@@ -185,7 +191,7 @@ func TestParseTargetHostDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bare.OS != host.OS || bare.Arch != host.Arch || bare.Sys != "none" || !bare.Bare() {
+	if bare.OS != host.OS || bare.Arch != host.Arch || bare.Sys != "none" || !bare.Archive() {
 		t.Fatalf("--sys none = %+v, want the host OS/Arch with the none layer", bare)
 	}
 	custom := buildconfig.Target{OS: "darwin", Arch: "arm64", Sys: "posix"}
@@ -207,7 +213,7 @@ func TestTargetFromTripleSys(t *testing.T) {
 	if err != nil {
 		t.Fatalf("hosted triple with --sys none: %v", err)
 	}
-	if bare.Sys != "none" || !bare.Bare() || bare.OS != "linux" || bare.Arch != "amd64" {
+	if bare.Sys != "none" || !bare.Archive() || bare.OS != "linux" || bare.Arch != "amd64" {
 		t.Fatalf("hosted --sys none = %+v, want linux/amd64 with the none layer", bare)
 	}
 	if _, err := buildconfig.TargetFromTriple("x86_64-freestanding", "posix"); err == nil {
@@ -348,5 +354,64 @@ func TestPlatformLongBitsMatchesLayout(t *testing.T) {
 				t.Errorf("%s/%s: platform.LongBits = %d, target layout long = %d", os, arch, got, want)
 			}
 		}
+	}
+}
+
+// TestConsoleTargets pins the console table: each triple fixes its arch, builds as an archive without a std platform layer,
+// and takes the compiler flags and triples from the one device table.
+func TestConsoleTargets(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		triple, clang, zigFlag, clangFlag string
+		bigEndian                         bool
+		charUnsigned                      bool
+	}{
+		{"aarch64-switch", "aarch64-none-elf", "-mcpu=cortex_a57+crc+crypto", "-mcpu=cortex-a57+crc+crypto", false, true},
+		{"arm-3ds", "armv6k-none-eabihf", "-march=armv6k", "-march=armv6k", false, true},
+		{"arm-vita", "armv7a-none-eabihf", "-mcpu=cortex_a9", "-mcpu=cortex-a9", false, false},
+		{"mipsel-psp", "mipsel-none-elf", "-mcpu=allegrex", "-mcpu=mips2", false, false},
+		{"powerpc-wiiu", "powerpc-none-eabi", "-mcpu=750", "-mcpu=750", true, true},
+	}
+	for _, c := range cases {
+		tg, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, c.triple, "")
+		if err != nil {
+			t.Fatalf("%s: %v", c.triple, err)
+		}
+		if !tg.Device() || !tg.Archive() || tg.PlatformAvailable() || tg.Freestanding() || tg.Unverified() {
+			t.Errorf("%s: device/archive/platform/freestanding/unverified = %v/%v/%v/%v/%v", c.triple, tg.Device(), tg.Archive(), tg.PlatformAvailable(), tg.Freestanding(), tg.Unverified())
+		}
+		if got := tg.CompileTripleFor(true); got != c.triple {
+			t.Errorf("%s: zig triple = %q", c.triple, got)
+		}
+		if got := tg.CompileTripleFor(false); got != c.clang {
+			t.Errorf("%s: clang triple = %q, want %q", c.triple, got, c.clang)
+		}
+		if !slices.Contains(tg.DeviceFlags(true), c.zigFlag) || !slices.Contains(tg.DeviceFlags(false), c.clangFlag) {
+			t.Errorf("%s: flags zig %v clang %v lack %q / %q", c.triple, tg.DeviceFlags(true), tg.DeviceFlags(false), c.zigFlag, c.clangFlag)
+		}
+		if l := tg.Layout(); l.BigEndian != c.bigEndian || l.C.CharUnsigned != c.charUnsigned || l.PtrBits != 32 && tg.Arch != "arm64" {
+			t.Errorf("%s: big-endian %v, char unsigned %v, ptr %d", c.triple, l.BigEndian, l.C.CharUnsigned, l.PtrBits)
+		}
+		if _, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, c.triple, "none"); err != nil {
+			t.Errorf("%s --sys none: %v", c.triple, err)
+		}
+		if _, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, c.triple, "posix"); err == nil {
+			t.Errorf("%s --sys posix must be refused", c.triple)
+		}
+	}
+	if flags := (buildconfig.Target{OS: "linux"}).DeviceFlags(true); flags != nil {
+		t.Errorf("a hosted target has device flags %v", flags)
+	}
+}
+
+func TestConsoleTargetRejections(t *testing.T) {
+	t.Parallel()
+	for _, triple := range []string{"x86_64-switch", "aarch64-3ds", "arm-psp", "arm-wiiu", "powerpc-vita"} {
+		if _, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, triple, ""); err == nil {
+			t.Errorf("%s must be rejected: the console fixes its architecture", triple)
+		}
+	}
+	if _, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, "x86_64-linux", "sdk"); err == nil {
+		t.Error("--sys sdk on a hosted target must be refused")
 	}
 }

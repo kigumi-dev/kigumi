@@ -150,6 +150,8 @@ func (r *Result) platformBlockedCode() (code Code, ok bool) {
 	switch {
 	case r.target == Freestanding:
 		return cTargetFreestanding, true
+	case r.noPlatform && r.console:
+		return cConsolePlatform, true
 	case r.noPlatform:
 		return cSysNonePlatform, true
 	default:

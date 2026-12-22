@@ -39,10 +39,10 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		t.BlockingExecutor = a.Target.BlockingExecutor
 		t.StrictStack = a.Target.StrictStack
 		t.StackBudgetKiB = a.Target.StackBudgetKiB
-		if a.Kind == "library" && !t.Bare() {
+		if a.Kind == "library" && !t.Archive() {
 			return nil, fmt.Errorf("artifact %s: host-target library archives need a freestanding target or --sys none", a.Name)
 		}
-		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || len(a.LinkFiles) != 0 || a.Entry != "") && t.Bare() {
+		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || len(a.LinkFiles) != 0 || a.Entry != "") && t.Archive() {
 			return nil, fmt.Errorf("artifact %s: a linker script, link inputs, link flags and entry symbol need a hosted target", a.Name)
 		}
 		rg.Targets = append(rg.Targets, t)
@@ -125,7 +125,7 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 			if art.Kind != "executable" {
 				return nil, fmt.Errorf("runArtifact %s: not an executable artifact (recorded by %s)", art.Name, s.Provenance.Package)
 			}
-			if t.Bare() || t.OS != host.OS || t.Arch != host.Arch {
+			if t.Archive() || t.OS != host.OS || t.Arch != host.Arch {
 				return nil, fmt.Errorf("runArtifact %s: not built for the host (recorded by %s)", art.Name, s.Provenance.Package)
 			}
 			continue

@@ -57,6 +57,7 @@ var freestandingTargets = []string{
 	"x86_64-freestanding", "x86-freestanding", "arm-freestanding", "aarch64-freestanding", "riscv64-freestanding", "wasm32-freestanding",
 	"x86_64-none", "x86-none", "arm-none", "aarch64-none", "riscv64-none", "wasm32-none",
 	"x86_64-uefi", "x86-uefi", "arm-uefi", "aarch64-uefi", "riscv64-uefi",
+	"aarch64-switch", "arm-3ds", "arm-vita", "mipsel-psp", "powerpc-wiiu",
 }
 
 // The backend lowers a large aggregate copy to memmove, and a 32-bit or wasm target calls compiler-rt helpers; the audit must accept both.
@@ -66,22 +67,7 @@ func TestBuildFreestandingTargetsPassAudit(t *testing.T) {
 		for _, p := range freestandingTargetPrograms {
 			t.Run(triple+"/"+p.name, func(t *testing.T) {
 				t.Parallel()
-				root := t.TempDir()
-				os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"audit\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
-				os.WriteFile(filepath.Join(root, "main.kg"), []byte(p.src), 0o644)
-				target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
-				if err != nil {
-					t.Fatal(err)
-				}
-				std, _ := filepath.Abs("../../../std")
-				m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})
-				if err != nil {
-					t.Fatal(err)
-				}
-				var buildErr bytes.Buffer
-				if ok, err := driver.BuildWith(m, filepath.Join(root, "audit.a"), &buildErr, driver.BuildOptions{Target: target}); err != nil || !ok {
-					t.Fatalf("build: %v\n%s", err, buildErr.String())
-				}
+				buildFreestandingProbe(t, triple, p.src)
 			})
 		}
 	}
@@ -116,5 +102,25 @@ func TestAuditRejectsDisallowedSymbolOnObjectFormats(t *testing.T) {
 				t.Fatalf("want an audit failure naming printf, got ok=%v err=%v", ok, err)
 			}
 		})
+	}
+}
+
+func buildFreestandingProbe(t *testing.T, triple, src string) {
+	t.Helper()
+	root := t.TempDir()
+	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"audit\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte(src), 0o644)
+	target, err := buildconfig.ParseTarget(testCompiler(), triple, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	std, _ := filepath.Abs("../../../std")
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, Target: target})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buildErr bytes.Buffer
+	if ok, err := driver.BuildWith(m, filepath.Join(root, "audit.a"), &buildErr, driver.BuildOptions{Target: target}); err != nil || !ok {
+		t.Fatalf("build: %v\n%s", err, buildErr.String())
 	}
 }

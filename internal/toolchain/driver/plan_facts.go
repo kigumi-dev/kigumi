@@ -121,7 +121,7 @@ func analysisKey(m *Module, mod *sem.Module) string {
 	h := sha256.New()
 	json.NewEncoder(h).Encode(m.NativeInputs)
 	w := func(format string, args ...any) { fmt.Fprintf(h, format+"\n", args...) }
-	w("%d %v %v %v %q %d %q %q %q", mod.Target, mod.NoDefaultAllocator, mod.RecoverableOnly, mod.NoPlatform, mod.BlockingProfile, mod.PtrBits, mod.Arch, mod.Deny, mod.LayerCeiling)
+	w("%d %v %v %v %v %q %d %q %q %q", mod.Target, mod.NoDefaultAllocator, mod.RecoverableOnly, mod.NoPlatform, mod.Console, mod.BlockingProfile, mod.PtrBits, mod.Arch, mod.Deny, mod.LayerCeiling)
 	w("%q %v %d %q", m.Entry, m.target.StrictStack, m.target.StackBudgetKiB, mod.BuildProgram)
 	w("resolution %s", m.resolutionIdentity())
 	w("isr %q %q %s", mod.OS, sem.InterruptKey(mod.Interrupt, mod.DepInterrupt), isrContractsVersion(mod))
