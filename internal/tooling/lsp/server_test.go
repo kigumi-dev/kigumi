@@ -39,7 +39,8 @@ func TestServer(t *testing.T) {
 	os.WriteFile(path, []byte(src), 0o644)
 	os.MkdirAll(filepath.Join(root, "nested", "cmd", "app"), 0o755)
 	os.MkdirAll(filepath.Join(root, "nested", "lib"), 0o755)
-	os.WriteFile(filepath.Join(root, "nested", "cmd", "app", "main.kg"), []byte("import {answer} from lib\nprint \"${answer()}\"\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "nested", "mod.kg"), []byte("Module { name: \"nested\" }\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "nested", "cmd", "app", "main.kg"), []byte("import {answer} from nested/lib\nprint \"${answer()}\"\n"), 0o644)
 	os.WriteFile(filepath.Join(root, "nested", "lib", "lib.kg"), []byte("pub fn answer() -> Int {\n    42\n}\n"), 0o644)
 	std, _ := filepath.Abs("../../../std")
 	rec := &recorder{}
