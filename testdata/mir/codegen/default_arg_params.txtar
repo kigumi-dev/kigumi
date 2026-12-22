@@ -18,21 +18,19 @@ fn main.read(%data: String, %offset: usize, %length: usize) -> String {
 fn main.main() -> Void! {
   b0:
     %t0 = const "hello": String
-    %t1 = share copy(%t0)
-    %t2 = call main.read$default.offset(%t1)
-    %t3 = share copy(%t0)
-    %t4 = share copy(%t2)
-    %t5 = call main.read$default.length(%t3, %t4)
-    %t6 = call main.read(%t0, %t2, %t5)
-    %t7 = builtin print(%t6)
-    %t8 = variant Result.Ok(%t7)
-    return %t8
+    %t1 = call main.read$default.offset
+    %t2 = share copy(%t0)
+    %t3 = share copy(%t1)
+    %t4 = call main.read$default.length(%t2, %t3)
+    %t5 = call main.read(%t0, %t1, %t4)
+    %t6 = builtin print(%t5)
+    %t7 = variant Result.Ok(%t6)
+    return %t7
 }
-fn main.read$default.offset(%data: String) -> usize {
+fn main.read$default.offset() -> usize {
   b0:
-    %t1 = const 0: usize
-    drop(%data)
-    return %t1
+    %t0 = const 0: usize
+    return %t0
 }
 fn main.read$default.length(%data: String, %offset: usize) -> usize {
   b0:

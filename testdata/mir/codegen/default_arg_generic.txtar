@@ -39,49 +39,44 @@ fn main.withTry(%a: Int, %b: Int) -> Int {
 fn main.main() -> Void! {
   b0:
     %t1 = const "s": String
-    %t3 = share copy(%t1)
-    %t2 = borrow 0(%t3)
-    %t4 = call main.pad$default.width(%t2)
-    %t5 = call main.pad(%t1, %t4)
-    %t0 = interp ""(%t5)
-    %t6 = builtin print(%t0)
-    drop(%t6)
-    %t8 = const 1: Int
-    %t9 = share copy(%t8)
-    %t10 = call main.withTry$default.b(%t9)
-    %t11 = isvariant Result.Ok(%t10)
-    branch %t11 ? b1 : b2
+    %t2 = call main.pad$default.width
+    %t3 = call main.pad(%t1, %t2)
+    %t0 = interp ""(%t3)
+    %t4 = builtin print(%t0)
+    drop(%t4)
+    %t6 = const 1: Int
+    %t7 = call main.withTry$default.b
+    %t8 = isvariant Result.Ok(%t7)
+    branch %t8 ? b1 : b2
   b1:
-    %t14 = payload 0(%t10)
-    drop(%t10)
-    %t15 = call main.withTry(%t8, %t14)
-    %t7 = interp ""(%t15)
-    %t16 = builtin print(%t7)
-    %t17 = variant Result.Ok(%t16)
-    return %t17
+    %t11 = payload 0(%t7)
+    drop(%t7)
+    %t12 = call main.withTry(%t6, %t11)
+    %t5 = interp ""(%t12)
+    %t13 = builtin print(%t5)
+    %t14 = variant Result.Ok(%t13)
+    return %t14
   b2:
-    %t12 = payload 0(%t10)
-    drop(%t10)
-    %t13 = variant Result.Err(%t12)
-    return %t13
+    %t9 = payload 0(%t7)
+    drop(%t7)
+    %t10 = variant Result.Err(%t9)
+    return %t10
 }
-fn main.pad$default.width(%x: &T) -> Int {
+fn main.pad$default.width() -> Int {
   b0:
-    %t1 = const 4: Int
-    return %t1
+    %t0 = const 4: Int
+    return %t0
 }
-fn main.withTry$default.b(%a: Int) -> Int! {
+fn main.withTry$default.b() -> Int! {
   b0:
-    %t1 = call main.load
-    %t2 = isvariant Result.Ok(%t1)
-    branch %t2 ? b1 : b2
+    %t0 = call main.load
+    %t1 = isvariant Result.Ok(%t0)
+    branch %t1 ? b1 : b2
   b1:
-    %t3 = payload 0(%t1)
-    drop(%t1)
-    %t4 = variant Result.Ok(%t3)
-    drop(%a)
-    return %t4
+    %t2 = payload 0(%t0)
+    drop(%t0)
+    %t3 = variant Result.Ok(%t2)
+    return %t3
   b2:
-    drop(%a)
-    return %t1
+    return %t0
 }
