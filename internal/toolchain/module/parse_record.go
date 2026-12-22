@@ -151,7 +151,11 @@ func (r *Record) field(t *syntax.Tree, e syntax.NodeID, spec RecordSpec, ds []di
 	nestedSpec, isNested := spec.Nested[name]
 	isList := slices.Contains(spec.Lists, name)
 	if !slices.Contains(spec.Fields, name) && !isList && !isNested {
-		return append(ds, diag.Errorf(diag.Location{Span: t.Span(e)}, fmt.Sprintf("%s has no field %s", r.Kind, name)))
+		d := diag.Errorf(diag.Location{Span: t.Span(e)}, fmt.Sprintf("%s has no field %s", r.Kind, name))
+		if r.Kind == "Module" && name == "kigumi" {
+			d = d.WithHelp(`move kigumi into a Toolchain record: Toolchain { kigumi: Kigumi { version: ">=0.1" } }`)
+		}
+		return append(ds, d)
 	}
 	_, dupString := r.Fields[name]
 	_, dupList := r.StringLists[name]

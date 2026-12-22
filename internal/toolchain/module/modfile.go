@@ -185,3 +185,12 @@ func ParseModFile(f *token.File) (ModFile, []diag.Diagnostic) {
 	mf, more := modFileOf(recs, true)
 	return mf, append(ds, more...)
 }
+
+// LegacyManifestError reports a pre-Toolchain manifest shape that fails to parse.
+func LegacyManifestError(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := err.Error()
+	return strings.Contains(msg, "Module has no field kigumi") || strings.Contains(msg, "the manifest needs a Toolchain record")
+}
