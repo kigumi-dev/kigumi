@@ -158,7 +158,11 @@ func (e *emitter) instBody(sb *strings.Builder, f *midir.Func, in midir.Inst) {
 	case midir.OpNewCell:
 		if in.Scoped && !framed(f, in.Dst) {
 			slot := e.stackSlot(sb, objSlotType()+", align 16")
-			e.irb(sb).Call(rtCellInit, vptr(slot), vptr(args[0]))
+			lent := 0
+			if in.Lent {
+				lent = 1
+			}
+			e.irb(sb).Call(rtCellInit, vptr(slot), vptr(args[0]), vi32(lent))
 			res = slot
 			break
 		}

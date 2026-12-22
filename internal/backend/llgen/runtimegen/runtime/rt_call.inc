@@ -96,7 +96,7 @@ val rt_call_slot(val recv, int slot, int n, val* args, int recvmode) {
     if (recvmode == 1 && target->u.box.src) {
         all[0] = target->u.box.src;
     } else if (recvmode == 1) {
-        rt_cell_init(&cell, rt_retain(target->u.box.v));
+        rt_cell_init(&cell, rt_retain(target->u.box.v), 0);
         all[0] = &cell;
     } else {
         all[0] = target->u.box.v;

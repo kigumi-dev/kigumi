@@ -13,7 +13,7 @@ declare ptr @rt_std_id(i32, i32, ptr)
 declare void @rt_const_num(ptr, i32, i32, i64, double)
 declare ptr @rt_payload(ptr, i64)
 declare ptr @rt_isvariant(ptr, ptr)
-declare void @rt_cell_init(ptr, ptr)
+declare void @rt_cell_init(ptr, ptr, i32)
 declare ptr @rt_interp(i32, ptr)
 declare void @rt_drop(ptr)
 declare void @rt_release(ptr)
@@ -367,7 +367,7 @@ b0:
   %v43 = load ptr, ptr %l3
   store ptr %v43, ptr %l16
   %v44 = load ptr, ptr %l16
-  call void @rt_cell_init(ptr %v4, ptr %v44)
+  call void @rt_cell_init(ptr %v4, ptr %v44, i32 1)
   store ptr %v4, ptr %l17
   store ptr @.p18, ptr %l18
   store ptr @"main.closure1$adapter.fnitem", ptr %l19
@@ -452,7 +452,7 @@ b0:
   %v88 = load ptr, ptr %l3
   store ptr %v88, ptr %l39
   %v89 = load ptr, ptr %l39
-  call void @rt_cell_init(ptr %v12, ptr %v89)
+  call void @rt_cell_init(ptr %v12, ptr %v89, i32 1)
   store ptr %v12, ptr %l40
   store ptr @.p18, ptr %l41
   store ptr @"main.closure2$adapter.fnitem", ptr %l42

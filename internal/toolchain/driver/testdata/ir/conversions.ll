@@ -27,7 +27,7 @@ declare ptr @rt_field(ptr, i64)
 declare ptr @rt_index(ptr, ptr, ptr)
 declare ptr @rt_payload(ptr, i64)
 declare i32 @rt_variant_index(ptr)
-declare void @rt_cell_init(ptr, ptr)
+declare void @rt_cell_init(ptr, ptr, i32)
 declare ptr @rt_interp(i32, ptr)
 declare void @rt_drop(ptr)
 declare ptr @rt_retain(ptr)
@@ -718,7 +718,7 @@ b18:
   %v223 = load ptr, ptr %l57
   store ptr %v223, ptr %l58
   %v224 = load ptr, ptr %l58
-  call void @rt_cell_init(ptr %v23, ptr %v224)
+  call void @rt_cell_init(ptr %v23, ptr %v224, i32 1)
   store ptr %v23, ptr %l59
   store i64 1, ptr %l60
   store i64 2, ptr %l61
@@ -750,7 +750,7 @@ b18:
   %v240 = load ptr, ptr %l57
   store ptr %v240, ptr %l69
   %v241 = load ptr, ptr %l69
-  call void @rt_cell_init(ptr %v28, ptr %v241)
+  call void @rt_cell_init(ptr %v28, ptr %v241, i32 1)
   store ptr %v28, ptr %l70
   store i64 1, ptr %l71
   store i64 2, ptr %l72
@@ -782,7 +782,7 @@ b18:
   %v257 = load ptr, ptr %l57
   store ptr %v257, ptr %l80
   %v258 = load ptr, ptr %l80
-  call void @rt_cell_init(ptr %v33, ptr %v258)
+  call void @rt_cell_init(ptr %v33, ptr %v258, i32 1)
   store ptr %v33, ptr %l81
   store i64 3, ptr %l82
   store i64 4, ptr %l83

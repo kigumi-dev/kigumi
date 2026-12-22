@@ -81,7 +81,7 @@ var (
 	rtCallvI64M           = RuntimeFn{Name: "rt_callv_i64_m", Params: []Type{TPtr, TI32, TPtr, TI32, TI32}, Ret: TI64}
 	rtStdItemInit         = RuntimeFn{Name: "rt_stditem_init", Params: []Type{TPtr, TPtr, TI32}, Ret: TVoid}
 	rtCell                = RuntimeFn{Name: "rt_cell", Params: []Type{TPtr}, Ret: TPtr}
-	rtCellInit            = RuntimeFn{Name: "rt_cell_init", Params: []Type{TPtr, TPtr}, Ret: TVoid}
+	rtCellInit            = RuntimeFn{Name: "rt_cell_init", Params: []Type{TPtr, TPtr, TI32}, Ret: TVoid}
 	rtCellget             = RuntimeFn{Name: "rt_cellget", Params: []Type{TPtr}, Ret: TPtr}
 	rtCellTake            = RuntimeFn{Name: "rt_cell_take", Params: []Type{TPtr}, Ret: TPtr}
 	rtCellset             = RuntimeFn{Name: "rt_cellset", Params: []Type{TPtr, TPtr}, Ret: TVoid}

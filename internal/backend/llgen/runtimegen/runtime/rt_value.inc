@@ -106,11 +106,12 @@ val rt_cell(val x) {
     return v;
 }
 // A `mut self` receiver's cell never outlives the call it is built for, so
-// the caller hands over frame storage instead of allocating.
-void rt_cell_init(void* slot, val x) {
+// the caller hands over frame storage instead of allocating. rc -1 owns x;
+// rc -2 only lends it, so a drop must not release x.
+void rt_cell_init(void* slot, val x, int lent) {
     val v = (val)slot;
     v->kind = K_CELL;
-    v->rc = -1;
+    v->rc = lent ? -2 : -1;
     v->u.cell.v = x;
 }
 val rt_cellget(val c) {

@@ -244,7 +244,7 @@ val rt_callv(val f, int n, val* args);
 val rt_callv_m(val f, int n, val* args, uint32_t lent, uint32_t given);
 val rt_callv_lent(val f, int n, val* args);
 int64_t rt_callv_i64_m(val f, int n, val* args, uint32_t lent, uint32_t given);
-void rt_cell_init(void* slot, val x);
+void rt_cell_init(void* slot, val x, int lent);
 val rt_cell_take(val c);
 val rt_copy(val v);
 val rt_copy_mut(val v);

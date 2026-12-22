@@ -10,7 +10,7 @@ declare ptr @rt_unit()
 declare ptr @rt_builtin(ptr, i32, ptr)
 declare ptr @rt_std_id(i32, i32, ptr)
 declare ptr @rt_variant(ptr, i64, ptr)
-declare void @rt_cell_init(ptr, ptr)
+declare void @rt_cell_init(ptr, ptr, i32)
 declare void @rt_drop(ptr)
 declare ptr @rt_retain(ptr)
 declare void @rt_release(ptr)
@@ -109,7 +109,7 @@ b0:
   %v14 = load ptr, ptr %l2
   store ptr %v14, ptr %l3
   %v15 = load ptr, ptr %l3
-  call void @rt_cell_init(ptr %v3, ptr %v15)
+  call void @rt_cell_init(ptr %v3, ptr %v15, i32 1)
   store ptr %v3, ptr %l4
   store ptr @.p15, ptr %l5
   %v16 = load ptr, ptr %l5
@@ -138,7 +138,7 @@ b1:
   %v30 = load ptr, ptr %l2
   store ptr %v30, ptr %l12
   %v31 = load ptr, ptr %l12
-  call void @rt_cell_init(ptr %v5, ptr %v31)
+  call void @rt_cell_init(ptr %v5, ptr %v31, i32 1)
   store ptr %v5, ptr %l13
   store ptr @.p16, ptr %l14
   %v32 = load ptr, ptr %l14

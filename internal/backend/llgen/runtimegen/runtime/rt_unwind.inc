@@ -33,7 +33,10 @@ static void unwind_frame_slots(kg_unwind* u) {
 // The arguments rt_invoke still owes a release; u->i counts the ones left, so a release that panics resumes with the rest.
 static void unwind_args(kg_unwind* u) {
     val* args = (val*)u->p;
-    while (u->i > 0) rt_release(args[--u->i]);
+    while (u->i > 0) {
+        val a = args[--u->i];
+        if (!frame_cell(a)) rt_release(a);
+    }
 }
 // The same, for an argument region the call also owns; freed once every release has run.
 static void unwind_args_region(kg_unwind* u) {
