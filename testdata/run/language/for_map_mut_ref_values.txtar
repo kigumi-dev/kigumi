@@ -1,0 +1,17 @@
+-- src --
+// Iterating &mut Map with owned values must not leak the per-entry tuple.
+import map from std/map
+
+fn main() {
+    let mut m = map.empty[String, String]()
+    m.set("a", "x")
+    m.set("b", "y")
+    for (k, v) in &mut m {
+        print "${k}=${v}"
+    }
+    print "len=${m.len()}"
+}
+-- stdout --
+a=x
+b=y
+len=2

@@ -1,0 +1,53 @@
+-- src --
+type Handle = resource {
+    pub n Int
+}
+
+fn Handle.drop(move self) {
+    print "drop ${self.n}"
+}
+
+type Material =
+    | Plain(h: Handle)
+    | Pair(a: Handle, b: Handle)
+
+type Key = resource {
+    material Material
+}
+
+fn Key.drop(move self) {}
+
+fn check(h: &Handle) -> Result[Int, String] {
+    if h.n < 0 {
+        fail "negative"
+    }
+    Ok(h.n)
+}
+
+fn Key.run(self) -> Result[Int, String] {
+    let r = match self.material {
+        Plain(h) -> check(h)?
+        Pair(_, _) -> 0
+    }
+    Ok(r)
+}
+
+fn main() {
+    let good = Key { material: Material.Plain(Handle { n: 4 }) }
+    print "good ${good.run().expect("run")}"
+    let bad = Key { material: Material.Plain(Handle { n: -1 }) }
+    match bad.run() {
+        Ok(_) -> print "ok"
+        Err(e) -> print e
+    }
+    let pair = Key { material: Material.Pair(Handle { n: 7 }, Handle { n: 8 }) }
+    print "pair ${pair.run().expect("run")}"
+}
+-- stdout --
+good 4
+negative
+pair 0
+drop 7
+drop 8
+drop -1
+drop 4
