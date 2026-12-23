@@ -1,0 +1,35 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+type Pt = {
+    pub x Int
+    pub y Int
+}
+
+fn id[T: Copy](x: T) -> T {
+    let y = x
+    if true { y } else { x }
+}
+
+fn viaId[T: Copy](x: T) -> T {
+    id(x)
+}
+
+fn onInt(n: Int) -> Int {
+    viaId(n)
+}
+
+fn onPt(p: Pt) -> Pt {
+    viaId(p)
+}
+
+export(C) {
+    pub fn scalar_copy(n: i64) -> i64 {
+        let _ = onInt(3)
+        n
+    }
+}
+
+fn main() {}
+-- expect --

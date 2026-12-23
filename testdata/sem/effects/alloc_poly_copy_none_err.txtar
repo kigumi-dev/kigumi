@@ -1,0 +1,47 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+type Pt = {
+    pub x Int
+    pub y Int
+}
+
+fn id[T: Copy](x: T) -> T {
+    let y = x
+    if true { y } else { x }
+}
+
+fn viaId[T: Copy](x: T) -> T {
+    id(x)
+}
+
+fn onInt(n: Int) -> Int {
+    viaId(n)
+}
+
+fn onPt(p: Pt) -> Pt {
+    viaId(p)
+}
+
+export(C) {
+    pub fn scalar_copy(n: i64) -> i64 {
+        let _ = onInt(3)
+        n
+    }
+
+    pub fn record_copy(n: i64) -> i64 {
+        let _ = onPt(Pt { x: 1, y: 2 }) //~ ERROR `onPt`, which instantiates `viaId` with `Pt`, whose copy allocates (line 20), needs the de
+        n
+    }
+}
+
+fn main() {}
+-- expect --
+error[E959]: `onPt`, which instantiates `viaId` with `Pt`, whose copy allocates (line 20), needs the default allocator, but this build has none (--allocator none)
+  --> main.kg:30:17
+   |
+30 |         let _ = onPt(Pt { x: 1, y: 2 }) //~ ERROR `onPt`, which instantiates `viaId` with `Pt`, whose copy allocates (line 20), needs the de
+   |                 ^^^^^^^^^^^^^^^^^^^^
+   = help: allocate inside an `allocator` block
+

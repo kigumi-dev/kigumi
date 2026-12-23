@@ -2,8 +2,8 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
-// boundContract: the witness picks the body that runs, so only the declared `noalloc` speaks for it.
-func (r *Result) boundContract(id EntityID) (noalloc, ok bool) {
+// boundContract: the witness picks the body that runs, so only the requirement's own summary speaks for it.
+func (r *Result) boundContract(id EntityID) (free, ok bool) {
 	if r.Entities[id].Kind != EntFn || r.Entities[r.Entities[id].Parent].Kind != EntInterface {
 		return false, false
 	}
@@ -14,6 +14,8 @@ func (r *Result) boundContract(id EntityID) (noalloc, ok bool) {
 type siteFault struct {
 	site      pendingWitnessCallback
 	impl, req EntityID
+	// copied is the type a generic is instantiated with whose copy allocates.
+	copied TypeID
 }
 
 // firstFault returns id's first failing check in source order.
@@ -21,8 +23,11 @@ func (r *Result) firstFault(id EntityID, safe map[EntityID]bool) (*siteFault, Ef
 	siteAt := func(e EffectEdge) *siteFault {
 		for _, i := range r.recoverable.byOwner[id] {
 			if s := r.recoverable.sites[i]; s.file == e.File && s.node == e.Node {
-				if impl, req, bad := r.badWitness(s.fn, s.passes, safe); bad {
-					return &siteFault{s, impl, req}
+				if impl, req, bad := r.badWitness(s.fn, s.passes, r.recoverableOK(safe)); bad {
+					return &siteFault{site: s, impl: impl, req: req}
+				}
+				if t, bad := r.copyFault(id, s); bad {
+					return &siteFault{site: s, copied: t}
 				}
 			}
 		}
@@ -32,12 +37,15 @@ func (r *Result) firstFault(id EntityID, safe map[EntityID]bool) (*siteFault, Ef
 		if f := siteAt(e); f != nil {
 			return f, e, true
 		}
-		if !r.recoverableEdgeSafe(e, safe) {
+		if !r.recoverableEdgeSafe(id, e, safe) {
 			return nil, e, true
 		}
 	}
-	if s, impl, req, bad := r.badSiteOf(id, safe); bad {
-		return &siteFault{s, impl, req}, EffectEdge{}, true
+	if s, impl, req, bad := r.badSiteOf(id, r.recoverableOK(safe)); bad {
+		return &siteFault{site: s, impl: impl, req: req}, EffectEdge{}, true
+	}
+	if s, t, bad := r.badCopySiteOf(id); bad {
+		return &siteFault{site: s, copied: t}, EffectEdge{}, true
 	}
 	return nil, EffectEdge{}, false
 }
@@ -60,7 +68,7 @@ func (r *Result) reportBoundCall(root EntityID, e EffectEdge, safe map[EntityID]
 		if leaf != e {
 			what = callee + ", which calls " + what + ","
 		}
-		r.errAt(e.File, e.Node, cRecoverableOnlyFatalAlloc, what, "a requirement declared `noalloc` or a concrete receiver")
+		r.errAt(e.File, e.Node, cRecoverableOnlyFatalAlloc, what, "a concrete receiver")
 	default:
 		return false
 	}
@@ -87,7 +95,7 @@ func (r *Result) recoverableCause(root EntityID, e EffectEdge, safe map[EntityID
 		if f != nil {
 			return f, e
 		}
-		if b, ok := r.bindIn(e.Target, func(x EffectEdge) bool { return !r.recoverableEdgeSafe(x, safe) }); ok {
+		if b, ok := r.bindIn(e.Target, func(x EffectEdge) bool { return !r.recoverableEdgeSafe(e.Target, x, safe) }); ok {
 			return nil, b
 		}
 		if !found {
@@ -102,12 +110,16 @@ func (r *Result) recoverableCause(root EntityID, e EffectEdge, safe map[EntityID
 // so its help points at the type argument.
 func (r *Result) reportSiteFault(f *siteFault, callee, verb string, file FileID, node syntax.NodeID) {
 	what, fix := callee, "the fallible (`try`-prefixed) form"
+	if f.copied != 0 {
+		what = callee + ", which copies `" + r.TypeString(f.copied) + "`,"
+		fix = "a type whose copy does not allocate"
+	}
 	if f.impl != 0 {
 		name := r.implName(f.impl)
 		what = callee + verb + " `" + name + "` as `" + r.reqName(f.req) + "`,"
-		fix = "`noalloc` or only the fallible (`try`-prefixed) forms in `" + name + "`"
+		fix = "only the fallible (`try`-prefixed) forms in `" + name + "`"
 		if r.Entities[f.impl].Flags&EfStd != 0 {
-			fix = "a type argument whose `" + r.Entities[f.req].Name + "` is `noalloc` or only uses the fallible (`try`-prefixed) forms"
+			fix = "a type argument whose `" + r.Entities[f.req].Name + "` only uses the fallible (`try`-prefixed) forms"
 		}
 	}
 	r.errAt(file, node, cRecoverableOnlyFatalAlloc, what, fix)

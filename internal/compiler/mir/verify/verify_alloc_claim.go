@@ -15,7 +15,11 @@ func (p *verifier) verifyAllocClaim(f *midir.Func) *Error {
 			if !p.AllocCopy(f, in) {
 				continue
 			}
-			return fail("alloc-claim", midir.BlockID(bid), i, "copies %s where the summary claims no allocation", p.R.TypeString(p.CopiedType(f, in)))
+			t := p.CopiedType(f, in)
+			if p.R.CopyIsConditional(f.Ent, t) {
+				continue
+			}
+			return fail("alloc-claim", midir.BlockID(bid), i, "copies %s where the summary claims no allocation", p.R.TypeString(t))
 		}
 	}
 	return nil

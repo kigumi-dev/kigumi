@@ -74,11 +74,14 @@ func (r *Result) inferRecoverableSafe(nodes []EntityID) map[EntityID]bool {
 }
 
 func (r *Result) recoverableBodySafe(id EntityID, safe map[EntityID]bool) bool {
-	if _, _, _, bad := r.badSiteOf(id, safe); bad {
+	if _, _, _, bad := r.badSiteOf(id, r.recoverableOK(safe)); bad {
+		return false
+	}
+	if _, _, bad := r.badCopySiteOf(id); bad {
 		return false
 	}
 	for _, e := range r.edgesOf(id) {
-		if !r.recoverableEdgeSafe(e, safe) {
+		if !r.recoverableEdgeSafe(id, e, safe) {
 			return false
 		}
 	}
@@ -95,8 +98,8 @@ func (r *Result) recoverableFixed(id EntityID) (bool, bool) {
 	if e.Kind != EntFn && e.Kind != EntContract && e.Kind != EntImplicitMain && e.Kind != EntTest {
 		return true, true
 	}
-	if noalloc, ok := r.boundContract(id); ok {
-		return noalloc, true
+	if free, ok := r.boundContract(id); ok {
+		return free, true
 	}
 	if e.Flags&EfStd != 0 && (r.fatalConveniences()[r.fatalAllocKey(id)] || r.storageFn(id) == "Uninit") {
 		return false, true
@@ -123,24 +126,26 @@ func (r *Result) recoverableTargetSafe(target EntityID, safe map[EntityID]bool) 
 	return false
 }
 
-// recoverableEdgeSafe: a bound call is judged at its witness site, and a callee with no body to read
-// passes only when declared `noalloc`.
-func (r *Result) recoverableEdgeSafe(e EffectEdge, safe map[EntityID]bool) bool {
+// recoverableEdgeSafe: a bound call is judged at its witness site.
+func (r *Result) recoverableEdgeSafe(owner EntityID, e EffectEdge, safe map[EntityID]bool) bool {
 	switch e.Kind {
 	case EdgeAlloc:
-		return r.profileDeferred(e)
+		return r.profileDeferred(e) || r.copyCondition(owner, e)
 	case EdgeCall, EdgeWitness, EdgeWitnessCall:
 		return r.boundLocal(e) != 0 || r.recoverableTargetSafe(e.Target, safe)
 	case EdgeCallback:
 		if e.Target == 0 {
-			return e.Why == whyWitnessCallback || e.Mods&EffNoalloc != 0
+			return e.Why == whyWitnessCallback
 		}
 		return r.recoverableTargetSafe(e.Target, safe)
 	case EdgeParamCall:
-		shape := r.fnShapeOf(r.Entities[e.Target].Type)
-		return shape != 0 && Effects(r.Types.Node(shape).Flags)&EffNoalloc != 0
+		return true
 	}
 	return true
+}
+
+func (r *Result) recoverableOK(safe map[EntityID]bool) func(EntityID) bool {
+	return func(t EntityID) bool { return r.recoverableTargetSafe(t, safe) }
 }
 
 // checkRecoverableOnly enforces the recoverable-only profile at every
@@ -177,6 +182,8 @@ func (r *Result) reportRecoverableRoot(root EntityID, safe map[EntityID]bool) {
 	switch {
 	case e.Kind == EdgeAlloc && e.Why == whyWitnessBind:
 		what, fix = "binding the witnesses of `"+r.implName(e.Target)+"` for this call", "a type argument whose impl takes no witnesses (a non-generic type)"
+	case e.Kind == EdgeCallback && e.Target == 0:
+		what, fix = "the function value `"+r.exprName(e.File, e.Node)+"`, whose body is unknown,", "a function item, or the fallible (`try`-prefixed) form"
 	case (e.Kind == EdgeCall || e.Kind == EdgeCallback) && e.Target != 0:
 		name := r.Entities[e.Target].Name
 		what = "`" + name + "`"

@@ -1,0 +1,50 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+interface Counter {
+    fn count(self) -> Int
+}
+
+type Quiet = { pub n Int }
+
+type Loud = { pub n Int }
+
+fn Quiet.count(self) -> Int {
+    self.n
+}
+
+fn Loud.count(self) -> Int {
+    let xs = Array.of(self.n, 2)
+    xs.len().toInt() || 0
+}
+
+fn total[T: Counter](g: T) -> Int {
+    g.count()
+}
+
+fn twice[T: Counter](g: T) -> Int {
+    total(g)
+}
+
+export(C) {
+    pub fn quiet_requirement(n: i64) -> i64 {
+        let _ = twice(Quiet { n: 1 })
+        n
+    }
+
+    pub fn loud_requirement(n: i64) -> i64 {
+        let _ = twice(Loud { n: 1 }) //~ ERROR `loud_requirement`, which instantiates `twice` with `Loud.count` as `Counter.count` (line
+        n
+    }
+}
+
+fn main() {}
+-- expect --
+error[E959]: `loud_requirement`, which instantiates `twice` with `Loud.count` as `Counter.count` (line 33), needs the default allocator, but this build has none (--allocator none)
+  --> main.kg:33:17
+   |
+33 |         let _ = twice(Loud { n: 1 }) //~ ERROR `loud_requirement`, which instantiates `twice` with `Loud.count` as `Counter.count` (line
+   |                 ^^^^^^^^^^^^^^^^^
+   = help: allocate inside an `allocator` block
+

@@ -14,10 +14,10 @@ func (r *Result) ScalarBoxes(t TypeID) bool {
 // boxCharged reports whether a box edge over t allocates; a witness boxes a scalar only in a shared body, which the built program decides.
 func (r *Result) boxCharged(why uint8, t TypeID) bool {
 	if witnessWhy(why) {
-		// A witness call returning the receiver's own type parameter may box
+		// A witness call returning a type that mentions a type parameter may box
 		// whatever the instantiation is; the generic summary cannot prove it
-		// avoids the box, so it must not claim noalloc.
-		if why == whyWitnessResult && r.Types.Kind(t) == KParam {
+		// avoids the box, so it must not claim to be allocation-free.
+		if why == whyWitnessResult && len(r.Types.Params(t)) > 0 {
 			return true
 		}
 		return r.BoxAllocates(t)
@@ -33,8 +33,6 @@ const (
 	// whyClosureScalar marks a scalar a closure takes or returns in a box.
 	whyClosureScalar = 22
 )
-
-var scalarCodes = map[uint8]Code{whyScalarCross: cAllocScalarArg, whyScalarStore: cAllocScalarStore, whyClosureScalar: cAllocClosureScalar, whyBoxedArg: cAllocBoxedArg}
 
 // A constant argument is handed over as its immortal, so it needs no box.
 func (c *checker) crossScalarArgs(args []syntax.NodeID, why uint8) {

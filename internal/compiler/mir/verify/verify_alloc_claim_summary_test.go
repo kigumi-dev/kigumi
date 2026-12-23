@@ -55,3 +55,27 @@ func TestVerifyAcceptsAnAllocationFreeBodyWithoutCopies(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+const genericCopySrc = `
+type Nm = {
+    pub name String
+    pub n Int
+}
+
+fn quiet[T](x: T) -> Int {
+    1
+}
+
+fn main() -> Void! {
+    let k = quiet(Nm { name: "a", n: 1 })
+}
+`
+
+func TestVerifyAcceptsACopyOfATypeParameterInAGenericBody(t *testing.T) {
+	t.Parallel()
+	p := mirfixture.Planned(t, genericCopySrc)
+	withCopy(t, p, "main.quiet")
+	if err := mirverify.Program(p); err != nil {
+		t.Fatalf("a copy of T is the instantiation's to charge: %v", err)
+	}
+}

@@ -44,6 +44,17 @@ func (p *Program) elemCopy(f *midir.Func, in midir.Inst) (sem.TypeID, bool) {
 	return elem, ok
 }
 
+// GenericElemCopy is the element type an array op hands out in an Option, read without the direct plan a shared generic body lacks.
+func (p *Program) GenericElemCopy(f *midir.Func, in midir.Inst) (sem.TypeID, bool) {
+	if in.Op != midir.OpCall {
+		return 0, false
+	}
+	if id, ok := in.StdOp(); !ok || !elemOps[opdef.StdOpNames[id]] {
+		return 0, false
+	}
+	return p.R.Types.IsOption(f.Locals[in.Dst].Type)
+}
+
 func (p *Program) CopiedType(f *midir.Func, in midir.Inst) sem.TypeID {
 	if t, ok := p.contentCopy(f, in); ok {
 		return t
@@ -58,11 +69,10 @@ func (p *Program) CopiedType(f *midir.Func, in midir.Inst) sem.TypeID {
 }
 
 func (p *Program) InstAllocates(f *midir.Func, in midir.Inst) bool {
-	if in.Op == midir.OpBoxDirect && !in.Fixed || p.BoxedResult(f, in) != 0 {
+	if in.Op == midir.OpBoxDirect && !in.Fixed && p.R.BoxAllocates(in.Type) || p.BoxedResult(f, in) != 0 {
 		return true
 	}
-	_, deferred := p.ParamCopy(f, in)
-	return p.AllocCopy(f, in) && !deferred
+	return p.AllocCopy(f, in)
 }
 
 func (p *Program) CopySite(f *midir.Func, in midir.Inst) sem.CopySite {

@@ -7,6 +7,8 @@ type recoverableProfile struct {
 	sites   []pendingWitnessCallback
 	used    map[EntityID][]bool
 	byOwner map[EntityID][]int
+	// conds are the types over a generic fn's own parameters that its body copies.
+	conds map[EntityID][]copyCond
 }
 
 // boundLocal is the witness slot's local a requirement call dispatches through, 0 for an interface value.
@@ -93,11 +95,12 @@ func (r *Result) markBoundSlots(nodes []EntityID) {
 		}
 	}
 	r.recoverable.used, r.recoverable.byOwner = used, owners
+	r.computeCopyConditions(nodes)
 }
 
 // badWitness is the first witness a site hands fn for a slot fn calls through that the profile rejects:
 // the impl that would run (0 when unresolved) and the requirement it stands for.
-func (r *Result) badWitness(fn EntityID, passes []WitnessArg, safe map[EntityID]bool) (EntityID, EntityID, bool) {
+func (r *Result) badWitness(fn EntityID, passes []WitnessArg, ok func(EntityID) bool) (EntityID, EntityID, bool) {
 	for i, u := range r.recoverable.used[fn] {
 		if !u {
 			continue
@@ -106,24 +109,24 @@ func (r *Result) badWitness(fn EntityID, passes []WitnessArg, safe map[EntityID]
 		if i >= len(passes) {
 			return 0, req, true
 		}
-		if impl, at, bad := r.badPass(passes[i], req, safe); bad {
+		if impl, at, bad := r.badPass(passes[i], req, ok); bad {
 			return impl, at, true
 		}
 	}
 	return 0, 0, false
 }
 
-func (r *Result) badPass(a WitnessArg, req EntityID, safe map[EntityID]bool) (EntityID, EntityID, bool) {
+func (r *Result) badPass(a WitnessArg, req EntityID, ok func(EntityID) bool) (EntityID, EntityID, bool) {
 	switch a.Kind {
 	case WitnessLocal:
 		_, k := r.witnessSlotOf(a.Ent)
 		return 0, req, k < 0
 	case WitnessFn, WitnessBind:
-		if !r.recoverableTargetSafe(a.Ent, safe) {
+		if !ok(a.Ent) {
 			return a.Ent, req, true
 		}
 		if a.Kind == WitnessBind {
-			return r.badWitness(a.Ent, a.Args, safe)
+			return r.badWitness(a.Ent, a.Args, ok)
 		}
 		return 0, 0, false
 	}
@@ -131,10 +134,10 @@ func (r *Result) badPass(a WitnessArg, req EntityID, safe map[EntityID]bool) (En
 }
 
 // badSiteOf is the first witness site in owner's body whose witness the profile rejects.
-func (r *Result) badSiteOf(owner EntityID, safe map[EntityID]bool) (pendingWitnessCallback, EntityID, EntityID, bool) {
+func (r *Result) badSiteOf(owner EntityID, ok func(EntityID) bool) (pendingWitnessCallback, EntityID, EntityID, bool) {
 	for _, i := range r.recoverable.byOwner[owner] {
 		s := r.recoverable.sites[i]
-		if impl, req, bad := r.badWitness(s.fn, s.passes, safe); bad {
+		if impl, req, bad := r.badWitness(s.fn, s.passes, ok); bad {
 			return s, impl, req, true
 		}
 	}

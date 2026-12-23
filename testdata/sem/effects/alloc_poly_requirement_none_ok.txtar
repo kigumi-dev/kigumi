@@ -1,0 +1,38 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+interface Counter {
+    fn count(self) -> Int
+}
+
+type Quiet = { pub n Int }
+
+type Loud = { pub n Int }
+
+fn Quiet.count(self) -> Int {
+    self.n
+}
+
+fn Loud.count(self) -> Int {
+    let xs = Array.of(self.n, 2)
+    xs.len().toInt() || 0
+}
+
+fn total[T: Counter](g: T) -> Int {
+    g.count()
+}
+
+fn twice[T: Counter](g: T) -> Int {
+    total(g)
+}
+
+export(C) {
+    pub fn quiet_requirement(n: i64) -> i64 {
+        let _ = twice(Quiet { n: 1 })
+        n
+    }
+}
+
+fn main() {}
+-- expect --
