@@ -33,8 +33,7 @@ kigumi build examples/build_system --out-dir /tmp/bs -- --big
   may claim. Blocked features are not faked.
 
 `features.json` lists every tag some example must demonstrate plus the blocked
-tags and their IDs (for example `pub(in ...)` was removed in v2.8 and reports
-`E133`, so it is blocked rather than written into an example).
+tags and their IDs, so a blocked feature is not written into an example.
 
 ## Files the harness uses
 

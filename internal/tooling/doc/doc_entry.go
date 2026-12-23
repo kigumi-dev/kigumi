@@ -61,7 +61,7 @@ func declEntry(t *syntax.Tree, d syntax.NodeID, all bool, abi string) (entry, bo
 		e.name = syntax.ArrayTypeName
 	}
 	if vis := decl.Vis(); vis.Valid() {
-		kind, _ := t.VisKind(vis.ID())
+		kind := t.VisKind(vis.ID())
 		e.scoped = kind != "pub"
 	}
 	if abi != "" {

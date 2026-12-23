@@ -151,7 +151,6 @@ type VisibilityView struct{ View }
 func (v View) AsVisibility() VisibilityView  { return VisibilityView{v} }
 func (v VisibilityView) Pub() TokenRef       { return v.Tok() }
 func (v VisibilityView) Qualifier() TokenRef { return v.tokRef(v.lhs()) }
-func (v VisibilityView) Path() PathView      { return v.at(v.rhs()).AsPath() }
 
 type LetView struct{ View }
 

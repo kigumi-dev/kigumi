@@ -13,7 +13,7 @@ func (r *Result) resolveVis(f FileID, node syntax.NodeID, pkg PackageID) Visibil
 		return Visibility{Level: VisPrivate, Scope: pkg}
 	}
 	t := r.tree(f)
-	kind, _ := t.VisKind(node)
+	kind := t.VisKind(node)
 	switch kind {
 	case "pub":
 		return Visibility{Level: VisPub}
@@ -26,9 +26,6 @@ func (r *Result) resolveVis(f FileID, node syntax.NodeID, pkg PackageID) Visibil
 			return Visibility{Level: VisPrivate, Scope: pkg}
 		}
 		return Visibility{Level: VisSuper, Scope: parent}
-	case "in":
-		r.errAt(f, node, cVisInRemoved)
-		return Visibility{Level: VisPrivate, Scope: pkg}
 	}
 	return Visibility{Level: VisPrivate, Scope: pkg}
 }
@@ -41,7 +38,7 @@ func (r *Result) visibleFrom(v Visibility, from PackageID) bool {
 		return true
 	case VisModule:
 		return r.sameModule(v.Scope, from)
-	case VisSuper, VisIn:
+	case VisSuper:
 		return from == v.Scope || r.isAncestor(v.Scope, from)
 	}
 	return from == v.Scope
@@ -54,7 +51,7 @@ func (r *Result) covers(outer, inner Visibility) bool {
 		return true
 	case VisModule:
 		return inner.Level != VisPub && r.sameModule(outer.Scope, inner.Scope)
-	case VisSuper, VisIn:
+	case VisSuper:
 		if inner.Level == VisPub || inner.Level == VisModule {
 			return false
 		}
@@ -64,12 +61,7 @@ func (r *Result) covers(outer, inner Visibility) bool {
 }
 
 func (r *Result) visText(v Visibility) string {
-	switch v.Level {
-	case VisIn:
-		return "pub(in " + r.Packages[v.Scope].Path + ")"
-	default:
-		return v.Level.String()
-	}
+	return v.Level.String()
 }
 
 // useEntity checks that ent is visible from the package of file f and

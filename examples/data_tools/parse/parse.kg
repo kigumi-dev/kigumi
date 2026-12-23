@@ -18,7 +18,6 @@ pub fn ParseError.message(self) -> String {
 }
 
 /// `pub(super)`: only the parent package data_tools may call this.
-/// `pub(in ...)` is rejected (E133), so module scope is `pub(module)`.
 pub(super) pure fn trimLine(line: String) -> String {
     line.trim()
 }

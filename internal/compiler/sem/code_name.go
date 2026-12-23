@@ -19,7 +19,6 @@ var (
 	cPkgDuplicatePath      = defineCode("E114", "pkg-duplicate-path", "package `{path}` is defined by two modules")
 	cNotVisible            = defineCode("E115", "not-visible", "`{name}` is not visible here ({vis} of package `{pkg}`)")
 	cVisSuperAtRoot        = defineCode("E116", "vis-super-at-root", "`pub(super)` has no parent package at the module root")
-	cVisInRemoved          = defineCode("E133", "vis-in-removed", "`pub(in ...)` is not allowed; use `pub(super)` or `pub(module)`")
 	cSignaturePrivateType  = defineCode("E118", "signature-private-type", "`{type}` is {vis} but appears in the {vis2} signature of `{name}`")
 	cOverloadVisibility    = defineCode("E119", "overload-visibility", "all overloads of `{name}` must share one visibility")
 	cImplWitnessVisibility = defineCode("E120", "impl-witness-visibility", "`{type}` asserts `{iface}` with {vis} visibility but witness `{m}` is {vis2}")

@@ -3,14 +3,6 @@ pub(super) fn atRoot() -> Int { //~ ERROR `pub(super)` has no parent package at 
     1
 }
 
-pub(in app.other) fn wrong() -> Int { //~ ERROR `pub(in ...)` is not allowed
-    1
-}
-
-pub(in app.core) fn selfIn() -> Int { //~ ERROR `pub(in ...)` is not allowed
-    1
-}
-
 pub(module) fn ok() -> Int {
     1
 }
@@ -34,20 +26,6 @@ error[E116]: `pub(super)` has no parent package at the module root
   |
 1 | pub(super) fn atRoot() -> Int { //~ ERROR `pub(super)` has no parent package at the module root
   | ^^^
-
-error[E133]: `pub(in ...)` is not allowed
- --> app/core/c.kg:5:1
-  |
-5 | pub(in app.other) fn wrong() -> Int { //~ ERROR `pub(in ...)` is not allowed
-  | ^^^^^^^^^^^^^^^^
-  = help: use `pub(super)` or `pub(module)`
-
-error[E133]: `pub(in ...)` is not allowed
- --> app/core/c.kg:9:1
-  |
-9 | pub(in app.core) fn selfIn() -> Int { //~ ERROR `pub(in ...)` is not allowed
-  | ^^^^^^^^^^^^^^^
-  = help: use `pub(super)` or `pub(module)`
 
 warning[W100]: unused import `up`
  --> app/core/peer/p.kg:1:9

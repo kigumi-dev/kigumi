@@ -37,7 +37,6 @@ export(C) {
 export(component) {
     instantiate IntList = List[i64]
 }
-pub(in app.core) fn helper() {}
 -- expect --
 File
   ImportDecl
@@ -229,13 +228,3 @@ File
           List
             TypePath
               Path i64
-  FnDecl
-    attrs: -
-    vis: Visibility in
-      Path app.core
-    recv: -
-    name: helper
-    generics: -
-    params: List
-    ret: -
-    body: Block

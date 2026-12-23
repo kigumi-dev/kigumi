@@ -16,7 +16,7 @@ const genChunkLines = 170
 
 func slotPos(l layout, i int) string {
 	switch l {
-	case layL, layLR, layFlagR, layTokR:
+	case layL, layLR, layFlagR, layTokR, layTok:
 		if i == 0 {
 			return "v.lhs()"
 		}

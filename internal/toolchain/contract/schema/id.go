@@ -91,7 +91,7 @@ func visibilityOf(level sem.VisLevel) Visibility {
 		return VisPub
 	case sem.VisModule:
 		return VisModule
-	case sem.VisSuper, sem.VisIn:
+	case sem.VisSuper:
 		return VisSuper
 	default:
 		return VisPrivate

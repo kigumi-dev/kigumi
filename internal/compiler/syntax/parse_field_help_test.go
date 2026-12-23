@@ -51,3 +51,10 @@ func TestExplicitFieldSyntaxStillParses(t *testing.T) {
 	parseOK(t, "fn value() { Point { x: pair._0, y: pair._1 } }\n")
 	parseOK(t, "fn value(p: Point) { let Point { x, y } = p }\n")
 }
+
+func TestPubInPathIsASyntaxError(t *testing.T) {
+	tree := syntax.Parse(token.NewFile("vis.kg", []byte("pub(in app.core) fn helper() {}\nfn after() {}\n")))
+	if !tree.HasErrors() || len(tree.Diags) == 0 || !strings.Contains(strings.Join(tree.Diags[0].Help, " "), "pub(module)") {
+		t.Fatalf("diagnostics = %v", diagMessages(tree))
+	}
+}

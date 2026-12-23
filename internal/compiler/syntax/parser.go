@@ -191,7 +191,7 @@ func (p *parser) warnRedundant(span token.Span, msg string) {
 
 // sameVisibility reports whether two visibility nodes name the same
 // visibility, so repeating it is redundant rather than conflicting. The
-// qualifier lives in Lhs and the `pub(in path)` path in Rhs.
+// qualifier lives in Lhs.
 func (p *parser) sameVisibility(a, b NodeID) bool {
 	na, nb := p.tree.nodes[a], p.tree.nodes[b]
 	if (na.Lhs == 0) != (nb.Lhs == 0) {
@@ -203,10 +203,7 @@ func (p *parser) sameVisibility(a, b NodeID) bool {
 			return false
 		}
 	}
-	if (na.Rhs == 0) != (nb.Rhs == 0) {
-		return false
-	}
-	return na.Rhs == 0 || p.sameText(NodeID(na.Rhs), NodeID(nb.Rhs))
+	return true
 }
 
 // sameText reports whether two nodes spell the same token sequence.

@@ -74,7 +74,7 @@ func exported(t *syntax.Tree, d syntax.NodeID, sameModule bool) bool {
 	if !vis.Valid() {
 		return false
 	}
-	kind, _ := t.VisKind(vis.ID())
+	kind := t.VisKind(vis.ID())
 	return kind == "pub" || (kind == "module" && sameModule)
 }
 

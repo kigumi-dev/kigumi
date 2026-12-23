@@ -50,5 +50,5 @@ var declSchema = []kindSchema{
 	{UnsafeGuarantee, "UnsafeGuarantee", layList, "Head", []slot{items(set(UGRule))}},
 	{UGRule, "UGRule", layL, "Property", []slot{olst("Requirements", set(UGRequirement))}},
 	{UGRequirement, "UGRequirement", layL, "Param", []slot{lst("Properties", set(Ident))}},
-	{Visibility, "Visibility", layTokR, "Pub", []slot{otk("Qualifier"), och("Path", set(Path))}},
+	{Visibility, "Visibility", layTok, "Pub", []slot{otk("Qualifier")}},
 }

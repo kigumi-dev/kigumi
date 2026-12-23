@@ -13,6 +13,7 @@ const (
 	layPath                // Extra[Lhs:Rhs] are token indices
 	layFlagR               // Lhs is a flag word, Rhs a child
 	layTokR                // Lhs is a token index, Rhs a child
+	layTok                 // Lhs is a token index
 )
 
 type role uint8

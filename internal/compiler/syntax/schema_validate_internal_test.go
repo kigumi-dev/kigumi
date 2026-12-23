@@ -95,6 +95,10 @@ func checkLayout(t *testing.T, ks kindSchema) {
 		if len(ks.slots) != 2 || ks.slots[0].role != roleTok || !isNodeRole(ks.slots[1].role) {
 			t.Errorf("%s: layTokR needs a token slot and a node slot", ks.kind)
 		}
+	case layTok:
+		if len(ks.slots) != 1 || ks.slots[0].role != roleTok {
+			t.Errorf("%s: layTok needs one token slot", ks.kind)
+		}
 	case layRec:
 		if len(ks.slots) == 0 {
 			t.Errorf("%s: layRec needs slots", ks.kind)
@@ -216,7 +220,7 @@ func checkNode(tr *Tree, id NodeID, ks kindSchema, report func(string, ...any)) 
 	}
 	val := func(i int) uint32 {
 		switch ks.layout {
-		case layL, layLR, layFlagR, layTokR:
+		case layL, layLR, layFlagR, layTokR, layTok:
 			if i == 0 {
 				return n.Lhs
 			}

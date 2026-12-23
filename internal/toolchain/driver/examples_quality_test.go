@@ -125,9 +125,7 @@ func TestExampleCoverage(t *testing.T) {
 	}
 }
 
-// TestBlockedExampleFeatures proves the compiler-level blocker an example
-// would otherwise have to fake. `pub(in ...)` parses but is rejected with E133,
-// so no example may claim module.visibility.pub-in.
+// TestBlockedExampleFeatures requires every blocked feature to explain its blocker.
 func TestBlockedExampleFeatures(t *testing.T) {
 	t.Parallel()
 	root, _ := filepath.Abs("../../../examples")
@@ -139,23 +137,5 @@ func TestBlockedExampleFeatures(t *testing.T) {
 		if strings.TrimSpace(b.Note) == "" {
 			t.Errorf("blocked feature %q has no note explaining the blocker", tag)
 		}
-	}
-	if _, ok := blocked["module.visibility.pub-in"]; !ok {
-		t.Fatal("features.json no longer blocks module.visibility.pub-in; its proof is stale")
-	}
-	dir := t.TempDir()
-	os.MkdirAll(filepath.Join(dir, "lib"), 0o755)
-	os.WriteFile(filepath.Join(dir, "mod.kg"), []byte("Module {\n    name: \"blocked\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
-	os.WriteFile(filepath.Join(dir, "lib", "lib.kg"), []byte("pub(in blocked) fn hidden() -> Int { 1 }\n"), 0o644)
-	m, err := driver.LoadModule(dir, driver.LoadOptions{Compiler: testCompiler()})
-	if err != nil {
-		t.Fatal(err)
-	}
-	res, err := driver.Check(m)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(res.Render(), "E133") {
-		t.Fatalf("pub(in ...) should still be rejected with E133; got:\n%s", res.Render())
 	}
 }

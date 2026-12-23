@@ -74,17 +74,16 @@ func (t *Tree) HasExplicitMain() bool {
 	return false
 }
 
-// VisKind decodes a Visibility node: kind is "pub", "module", "super" or "in";
-// path is the ancestor Path for "in".
-func (t *Tree) VisKind(id NodeID) (kind string, path NodeID) {
+// VisKind decodes a Visibility node: "pub", "module" or "super".
+func (t *Tree) VisKind(id NodeID) string {
 	n := t.nodes[id]
 	if n.Kind != Visibility {
-		return "", 0
+		return ""
 	}
 	if n.Lhs == 0 {
-		return "pub", 0
+		return "pub"
 	}
-	return t.TokText(n.Lhs), NodeID(n.Rhs)
+	return t.TokText(n.Lhs)
 }
 
 // StringPart is one piece of a string literal: literal text (still escaped,

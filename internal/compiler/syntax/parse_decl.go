@@ -119,21 +119,17 @@ func (p *parser) visibility() NodeID {
 	}
 	p.advance()
 	kindTok := p.pos
-	var path NodeID
 	switch {
 	case p.atIdent("self"):
 		p.errorf("`pub(self)` is the same as no modifier; remove it")
 		p.advance()
 	case p.atIdent("module"), p.atIdent("super"):
 		p.advance()
-	case p.at(token.KwIn):
-		p.advance()
-		path = p.path()
 	default:
-		p.errorf("expected `self`, `module`, `super` or `in path` after `pub(`")
+		p.errorHelp(p.tok().Span, "write `pub(module)` or `pub(super)`", "expected `module` or `super` after `pub(`")
 	}
 	p.expect(token.RParen)
-	return p.tree.add(rawNode{Kind: Visibility, Tok: tok, Lhs: kindTok, Rhs: uint32(path)})
+	return p.tree.add(rawNode{Kind: Visibility, Tok: tok, Lhs: kindTok})
 }
 
 func (p *parser) decl() NodeID {

@@ -160,8 +160,6 @@ func (p *printer) visibility(v syntax.VisibilityView) {
 	switch q.Text() {
 	case "self":
 		return
-	case "in":
-		p.write("pub(in " + v.Path().Join(".") + ") ")
 	default:
 		p.write("pub(" + q.Text() + ") ")
 	}

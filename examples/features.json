@@ -207,11 +207,6 @@
       "tag": "build.uefi",
       "blocked_by": "TEST-UEFI",
       "note": "UEFI boot has no stdout oracle; the r11/r12 boot tests cover it"
-    },
-    {
-      "tag": "module.visibility.pub-in",
-      "blocked_by": "E133",
-      "note": "`pub(in ...)` was removed in v2.8; the compiler reports E133 and testdata/sem/visibility_pkg.txtar pins that"
     }
   ]
 }

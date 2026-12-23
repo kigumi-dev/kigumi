@@ -64,7 +64,7 @@ func (r *Result) apiName(id EntityID) string {
 }
 
 func (r *Result) apiVis(v Visibility) string {
-	if v.Level == VisIn || v.Level == VisSuper {
+	if v.Level == VisSuper {
 		return v.Level.String() + ":" + r.Packages[v.Scope].Path
 	}
 	return v.Level.String()

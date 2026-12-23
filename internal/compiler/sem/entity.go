@@ -100,17 +100,16 @@ type VisLevel uint8
 const (
 	VisPrivate VisLevel = iota
 	VisSuper
-	VisIn
 	VisModule
 	VisPub
 )
 
-var visLevelNames = [...]string{"private", "pub(super)", "pub(in)", "pub(module)", "pub"}
+var visLevelNames = [...]string{"private", "pub(super)", "pub(module)", "pub"}
 
 func (v VisLevel) String() string { return visLevelNames[v] }
 
 // Visibility is a level plus the root package of the visible range (the
-// declaring package for private, its parent for super, P for pub(in P)).
+// declaring package for private, its parent for super).
 type Visibility struct {
 	Level VisLevel
 	Scope PackageID
