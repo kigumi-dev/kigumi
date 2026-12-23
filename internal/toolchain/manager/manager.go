@@ -451,7 +451,7 @@ func fetchIndex(opts Options) (indexFile, error) {
 		return indexFile{}, fmt.Errorf("parse kigumi toolchain index: %w", err)
 	}
 	if idx.FormatVersion != indexFormatVersion {
-		return indexFile{}, fmt.Errorf("unsupported kigumi toolchain index format %d", idx.FormatVersion)
+		return indexFile{}, fmt.Errorf("unsupported kigumi toolchain index format %d, want 3", idx.FormatVersion)
 	}
 	for i := range idx.Builds {
 		if err := validateIndexBuild(idx.Builds[i], opts); err != nil {

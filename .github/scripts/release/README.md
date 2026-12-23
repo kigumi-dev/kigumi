@@ -46,9 +46,8 @@ by commit time and then hash, newest first. Identical entries are idempotent.
 The same commit must have the same commit time and compatibility. A binary
 entry replaces its source entry; adding a source entry never replaces a binary.
 Conflicting binary metadata and unknown format versions are errors. Each
-commit appears once. Existing formatVersion 1 and 2 indexes are migrated to
-formatVersion 3 on read (hex commits and SHA256 digests become SRI); unknown
-versions are rejected without rewriting the output. Output replacement is
+commit appears once. Only formatVersion 3 is read; other versions are rejected
+without rewriting the output. Output replacement is
 atomic and limited to 1 MiB, as required by the consumer. Exceeding the limit
 fails without pruning.
 

@@ -67,48 +67,16 @@ func TestSourceIndexRejectsMixedFields(t *testing.T) {
 	}
 }
 
-func TestToolchainIndexMigratesLegacyFormats(t *testing.T) {
-	digestHex := strings.Repeat("ab", 32)
-	legacyBinary := `{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","tag":"` + testTag + `","manifestUrl":"https://example.com/manifest.json","manifestSha256":"` + digestHex + `","platforms":["linux_amd64"]}`
-	legacySource := `{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","source":{"repository":"` + toolchainRepository + `"}}`
-	expectedBinary := toolchainIndexEntry{
-		toolchainIdentity: testIdentity,
-		Tag:               testTag,
-		ManifestURL:       "https://example.com/manifest.json",
-		ManifestSHA256:    mustSHA256SRI(digestHex),
-		Platforms:         []string{"linux_amd64"},
-	}
-	for name, tc := range map[string]struct {
-		data string
-		want []toolchainIndexEntry
-	}{
-		"empty v1":  {`{"formatVersion":1,"builds":[]}`, []toolchainIndexEntry{}},
-		"v1 binary": {`{"formatVersion":1,"builds":[` + legacyBinary + `]}`, []toolchainIndexEntry{expectedBinary}},
-		"v2 source": {`{"formatVersion":2,"builds":[` + legacySource + `]}`, []toolchainIndexEntry{sourceBuild()}},
-	} {
-		t.Run(name, func(t *testing.T) {
-			index, err := parseToolchainIndex([]byte(tc.data))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if index.FormatVersion != 3 || !reflect.DeepEqual(index.Builds, tc.want) {
-				t.Fatalf("migrated index: %+v, want %+v", index, tc.want)
-			}
-		})
-	}
+func TestToolchainIndexRejectsOlderFormats(t *testing.T) {
 	for name, data := range map[string]string{
-		"missing version":      `{"builds":[]}`,
-		"unknown version":      `{"formatVersion":4,"builds":[]}`,
-		"v1 source":            `{"formatVersion":1,"builds":[` + legacySource + `]}`,
-		"uppercase commit":     `{"formatVersion":1,"builds":[` + strings.Replace(legacyBinary, testCommit, strings.ToUpper(testCommit), 1) + `]}`,
-		"sha256 legacy commit": `{"formatVersion":1,"builds":[` + strings.Replace(legacyBinary, testCommit, strings.Repeat("ab", 32), 1) + `]}`,
-		"uppercase digest":     `{"formatVersion":1,"builds":[` + strings.Replace(legacyBinary, digestHex, strings.ToUpper(digestHex), 1) + `]}`,
-		"missing digest":       `{"formatVersion":1,"builds":[{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","tag":"` + testTag + `","manifestUrl":"https://example.com/manifest.json","platforms":["linux_amd64"]}]}`,
-		"source binary fields": `{"formatVersion":2,"builds":[{"commit":"` + testCommit + `","commitTime":"` + testIdentity.CommitTime + `","compat":"0.1","source":{"repository":"` + toolchainRepository + `"},"tag":"` + testTag + `"}]}`,
+		"missing version": `{"builds":[]}`,
+		"v1":              `{"formatVersion":1,"builds":[]}`,
+		"v2":              `{"formatVersion":2,"builds":[]}`,
+		"unknown version": `{"formatVersion":4,"builds":[]}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := parseToolchainIndex([]byte(data)); err == nil {
-				t.Fatalf("accepted invalid legacy index: %s", data)
+				t.Fatalf("accepted index: %s", data)
 			}
 		})
 	}
