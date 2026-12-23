@@ -59,7 +59,7 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 				rr.unresolved = r.unresolvedEntity()
 			}
 			rr.dist[ent] = 1
-			rr.setPoisonHop(r, ent, r.poisonedFieldHop(key))
+			rr.setPoisonHop(r, ent, r.poisonedFieldHop(key), r.hasPoisonSite(key))
 			if rr.poisonedPlaces == nil {
 				rr.poisonedPlaces = map[EntityID]bool{}
 			}
@@ -69,7 +69,7 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 	for _, late := range r.lateFieldEdges {
 		if late.kind == EdgeKnownCall && r.fieldWitnessPoisoned[late.src] && r.fnTypedFieldKey(late.src) && rr.dist[late.caller] == 0 {
 			rr.dist[late.caller] = 1
-			rr.setPoisonHop(r, late.caller, r.poisonedFieldHop(late.src))
+			rr.setPoisonHop(r, late.caller, r.poisonedFieldHop(late.src), r.hasPoisonSite(late.src))
 		}
 	}
 	for _, fwd := range r.fieldPoisonForwards {
@@ -79,12 +79,26 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 	}
 }
 
-// setPoisonHop keeps the earliest source site, so the cited write does not depend on map or body order.
-func (rr *rootRun) setPoisonHop(r *Result, ent EntityID, hop OpHop) {
-	if old := rr.poisonedFnField[ent]; old != (OpHop{}) && !r.siteBefore(hop.File, hop.Node, old.File, old.Node) {
-		return
+// setPoisonHop keeps the earliest recorded write site; a hop that fell back to the field's declaration only stands in until one is found.
+func (rr *rootRun) setPoisonHop(r *Result, ent EntityID, hop OpHop, real bool) {
+	if old := rr.poisonedFnField[ent]; old != (OpHop{}) {
+		switch oldReal := rr.poisonReal[ent]; {
+		case oldReal && !real:
+			return
+		case oldReal == real && !r.siteBefore(hop.File, hop.Node, old.File, old.Node):
+			return
+		}
 	}
+	if rr.poisonReal == nil {
+		rr.poisonReal = map[EntityID]bool{}
+	}
+	rr.poisonReal[ent] = real
 	rr.poisonedFnField[ent] = hop
+}
+
+func (r *Result) hasPoisonSite(key fieldFnKey) bool {
+	_, ok := r.fieldPoisonSite[key]
+	return ok
 }
 
 func (r *Result) poisonedFieldHop(key fieldFnKey) OpHop {
@@ -133,7 +147,7 @@ func (rr *rootRun) markPoisonedBind(r *Result, fwd fieldPoisonForward) {
 		rr.unresolved = r.unresolvedEntity()
 	}
 	hop := r.poisonedFieldHop(fwd.src)
-	rr.setPoisonHop(r, fwd.dst, hop)
+	rr.setPoisonHop(r, fwd.dst, hop, r.hasPoisonSite(fwd.src))
 	rr.poisonAt[bindSite{fwd.file, fwd.node, fwd.dst}] = hop
 	if rr.poisonBySite == nil {
 		rr.poisonBySite = map[siteLoc][]EntityID{}

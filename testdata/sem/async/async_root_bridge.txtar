@@ -1924,9 +1924,9 @@ note: calls `h.cb`
 345 |     h.cb()
     |     ^^^^^
 note: `cb` was written to an unresolved value here, and could hold any fn
-   --> app/t/t.kg:783:12
+   --> app/t/t.kg:771:12
     |
-783 |     h.cb = pickCb(true)
+771 |     h.cb = pickCb(true)
     |            ^^^^^^^^^^^
 
 error[E1292]: `ping` is exported to C and cannot be `async`: a C caller has no executor to drive the Future

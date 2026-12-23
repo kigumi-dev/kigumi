@@ -47,6 +47,7 @@ type rootRun struct {
 	ifaceBound map[EntityID]bool
 	// poisonedFnField stands in for a bound argument since no caller ever supplied one.
 	poisonedFnField map[EntityID]OpHop
+	poisonReal      map[EntityID]bool
 	poisonAt        map[bindSite]OpHop
 	// unresolved stands for a call site's binding of a poisoned source, so only that site reaches the runner.
 	unresolved     EntityID
