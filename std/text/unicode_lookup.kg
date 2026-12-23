@@ -14,7 +14,7 @@
 //        7 Prepend 8 SpacingMark 9 L a V b T c Extended_Pictographic
 //   incb: 0 None 1 Consonant 2 Linker 3 Extend
 //   LV and LVT are computed from the syllable block, so they read as Other here.
-pure noalloc fn hexDigit(c: Int) -> Int {
+pure fn hexDigit(c: Int) -> Int {
     if c >= 0x61 {
         c - 0x57
     } else {
@@ -22,13 +22,13 @@ pure noalloc fn hexDigit(c: Int) -> Int {
     }
 }
 
-pure noalloc fn digitAt(t: &String, at: usize) -> Int {
+pure fn digitAt(t: &String, at: usize) -> Int {
     hexDigit(t[at].toInt())
 }
 
 /// Offset in `blocks` of the value for p, where each value is `digits`
 /// characters. The layout is described in `unicode_tables.kg`, which holds the tables.
-pure noalloc fn valueOffset(index: &String, blocks: &String, digits: usize, p: Int) -> usize {
+pure fn valueOffset(index: &String, blocks: &String, digits: usize, p: Int) -> usize {
     let q = p.toUsize() || 0
     let block = q >> 7
     let at = block * 2 + block / 64

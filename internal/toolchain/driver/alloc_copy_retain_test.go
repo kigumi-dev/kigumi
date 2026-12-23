@@ -2,7 +2,6 @@ package driver_test
 
 import (
 	"fmt"
-	"strings"
 	"testing"
 )
 
@@ -48,47 +47,47 @@ fn main() -> Void! {
 }
 `
 
-func TestRecursiveSumRegainsNoalloc(t *testing.T) {
+func TestRecursiveSumRegainsAllocFree(t *testing.T) {
 	t.Parallel()
 	a := analyzeModule(t, fmt.Sprintf(retainTreeSrc, "sum"), false, 0)
 	if a.Res.HasErrors() {
 		t.Fatalf("unexpected errors:\n%s", a.Res.Render())
 	}
 	if !a.Res.Summary(mainFn(t, a.Res, "sum")).Noalloc {
-		t.Errorf("sum is not inferred noalloc")
+		t.Errorf("sum is not inferred allocation-free")
 	}
 }
 
-const noallocArrayGetSrc = `type Named = {
+const arrayGetSummarySrc = `type Named = {
     pub name String
     pub mut n Int
 }
 
-noalloc fn getInt(a: &Array[Int], i: usize) -> Int {
+fn getInt(a: &Array[Int], i: usize) -> Int {
     let v = a.get(i)
     if v is None { 0 } else { 1 }
 }
 
-noalloc fn getStr(a: &Array[String], i: usize) -> Int {
+fn getStr(a: &Array[String], i: usize) -> Int {
     let v = a.get(i)
     if v is None { 0 } else { 1 }
 }
 
-noalloc fn getNamed(a: &Array[Named], i: usize) -> Int {
+fn getNamed(a: &Array[Named], i: usize) -> Int {
     let v = a.get(i)
     if v is None { 0 } else { 1 }
 }
 
-noalloc fn getAny[T: Copy](a: &Array[T], i: usize) -> Int {
+fn getAny[T: Copy](a: &Array[T], i: usize) -> Int {
     let v = a.get(i)
     if v is None { 0 } else { 1 }
 }
 
-noalloc fn anyInt(a: &Array[Int], i: usize) -> Int {
+fn anyInt(a: &Array[Int], i: usize) -> Int {
     getAny(a, i)
 }
 
-noalloc fn anyNamed(a: &Array[Named], i: usize) -> Int {
+fn anyNamed(a: &Array[Named], i: usize) -> Int {
     getAny(a, i)
 }
 
@@ -97,32 +96,15 @@ fn main() -> Void! {
 }
 `
 
-func TestNoallocArrayGetIsChargedUnlessDirect(t *testing.T) {
+func TestArrayGetSummaryFollowsTheElement(t *testing.T) {
 	t.Parallel()
-	out := checkAllocClaim(t, noallocArrayGetSrc)
-	for _, want := range []string{"--> main.kg:12:13", "--> main.kg:17:13", "--> main.kg:31:5"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing an E1700 at %s in:\n%s", want, out)
-		}
-	}
-	if strings.Contains(out, "main.kg:7:") || strings.Contains(out, "main.kg:27:") {
-		t.Errorf("a scalar element is read directly and must stay noalloc:\n%s", out)
-	}
-	if n := strings.Count(out, "error["); n != 3 {
-		t.Errorf("got %d errors, want 3:\n%s", n, out)
-	}
+	wantAllocFree(t, arrayGetSummarySrc, map[string]bool{"getInt": true, "getStr": false, "getNamed": false})
 }
 
-func TestNoallocFirstIsChargedLikeGet(t *testing.T) {
+func TestFirstSummaryFollowsTheElement(t *testing.T) {
 	t.Parallel()
-	scalar := "noalloc fn head(a: &Array[Int]) -> Int {\n    a.first() || 0\n}\n\nfn main() -> Void! {\n    print \"${head(&Array.of(1))}\"\n}\n"
-	if out := checkAllocClaim(t, scalar); strings.Contains(out, "error[") {
-		t.Errorf("a scalar first must stay noalloc:\n%s", out)
-	}
-	heap := "noalloc fn head(a: &Array[String]) -> Bool {\n    a.first() is Some(_)\n}\n\nfn main() -> Void! {\n    print \"${head(&Array.of(\"a\"))}\"\n}\n"
-	if out := checkAllocClaim(t, heap); !strings.Contains(out, "error[E1700]") {
-		t.Errorf("a heap element copied by first must be an E1700:\n%s", out)
-	}
+	wantAllocFree(t, "fn head(a: &Array[Int]) -> Int {\n    a.first() || 0\n}\n\nfn main() -> Void! {\n    print \"${head(&Array.of(1))}\"\n}\n", map[string]bool{"head": true})
+	wantAllocFree(t, "fn head(a: &Array[String]) -> Bool {\n    a.first() is Some(_)\n}\n\nfn main() -> Void! {\n    print \"${head(&Array.of(\"a\"))}\"\n}\n", map[string]bool{"head": false})
 }
 
 const getLoopSrc = `fn main() -> Void! {

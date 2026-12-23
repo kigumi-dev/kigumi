@@ -10,7 +10,7 @@ import (
 	"go.lsp.dev/uri"
 )
 
-func TestEditorReportsABoxOnlyTheBuildFinds(t *testing.T) {
+func TestEditorSettlesABoxOnlyTheBuildFinds(t *testing.T) {
 	for _, lazy := range []bool{false, true} {
 		t.Run(map[bool]string{false: "eager", true: "lazy-std"}[lazy], func(t *testing.T) { editorReportsABox(t, lazy) })
 	}
@@ -19,7 +19,7 @@ func TestEditorReportsABoxOnlyTheBuildFinds(t *testing.T) {
 func editorReportsABox(t *testing.T, lazyStd bool) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
-	src := "type Point = {\n    pub x Int\n    pub y Int\n}\n\nnoalloc fn keep['a](p: &'a Point) -> &'a Point { p }\n\nnoalloc fn span() -> Int {\n    let p = Point { x: 1, y: 2 }\n    keep(&p).x\n}\n\nprint \"${span()}\"\n"
+	src := "type Point = {\n    pub x Int\n    pub y Int\n}\n\nfn keep['a](p: &'a Point) -> &'a Point { p }\n\nfn span() -> Int {\n    let p = Point { x: 1, y: 2 }\n    keep(&p).x\n}\n\nprint \"${span()}\"\n"
 	path := filepath.Join(root, "main", "main.kg")
 	os.WriteFile(path, []byte(src), 0o644)
 	std, _ := filepath.Abs("../../../std")
@@ -39,8 +39,8 @@ func editorReportsABox(t *testing.T, lazyStd bool) {
 		}
 	}
 	errs := errorsOf(last)
-	if len(errs) != 1 || errs[0].Code != protocol.String("E1570") || errs[0].Range.Start.Line != 9 {
-		t.Fatalf("want one E1570 at `keep(&p)`, got %+v", last)
+	if len(errs) != 0 {
+		t.Fatalf("a box the build keeps only makes the summary allocate, got %+v", last)
 	}
 	syms, _ := s.DocumentSymbol(ctx, &protocol.DocumentSymbolParams{TextDocument: protocol.TextDocumentIdentifier{URI: doc}})
 	seen := map[string]bool{}

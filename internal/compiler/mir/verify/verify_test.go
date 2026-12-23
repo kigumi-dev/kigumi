@@ -70,7 +70,7 @@ func TestVerifyTypes(t *testing.T) {
 	}
 }
 
-// Purity is the effects pass's job, so copying a plain fn value into a `pure`/`noalloc` fn slot verifies.
+// Purity is the effects pass's job, so copying a plain fn value into a `pure` fn slot verifies.
 func TestVerifyFnPurityErasure(t *testing.T) {
 	t.Parallel()
 	p := mirfixture.Program(t)

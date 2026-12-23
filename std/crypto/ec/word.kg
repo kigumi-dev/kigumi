@@ -6,44 +6,44 @@ const zero64: u64 = 0
 const mask64: u128 = 0xFFFFFFFFFFFFFFFF
 
 /// The low 64 bits of a 128-bit value.
-pub pure noalloc fn lowHalf(x: u128) -> u64 {
+pub pure fn lowHalf(x: u128) -> u64 {
     (x & mask64).truncate[u64]()
 }
 
 /// One when a < b, zero otherwise.
-pub pure noalloc fn lt64(a: u64, b: u64) -> u64 {
+pub pure fn lt64(a: u64, b: u64) -> u64 {
     let d = a.wrappingSub(b)
     (((~a) & b) | (~(a ^ b) & d)) >> 63
 }
 
 /// Sum and carry-out of a + b + cin, where cin is zero or one.
-pub pure noalloc fn addCarry(a: u64, b: u64, cin: u64) -> (u64, u64) {
+pub pure fn addCarry(a: u64, b: u64, cin: u64) -> (u64, u64) {
     let s = a.wrappingAdd(b)
     let out = s.wrappingAdd(cin)
     (out, lt64(s, a) | lt64(out, s))
 }
 
 /// Difference and borrow-out of a - b - bin, where bin is zero or one.
-pub pure noalloc fn subBorrow(a: u64, b: u64, bin: u64) -> (u64, u64) {
+pub pure fn subBorrow(a: u64, b: u64, bin: u64) -> (u64, u64) {
     let t = a.wrappingSub(b)
     let d = t.wrappingSub(bin)
     (d, lt64(a, b) | lt64(t, bin))
 }
 
 /// All ones when a == b, zero otherwise.
-pub pure noalloc fn eqMask64(a: u64, b: u64) -> u64 {
+pub pure fn eqMask64(a: u64, b: u64) -> u64 {
     let d = a ^ b
     let nonzero = (d | zero64.wrappingSub(d)) >> 63
     nonzero.wrappingSub(1)
 }
 
 /// All ones for a one bit, zero for a zero bit.
-pub pure noalloc fn bitMask(bit: u64) -> u64 {
+pub pure fn bitMask(bit: u64) -> u64 {
     zero64.wrappingSub(bit)
 }
 
 /// Selects a when mask is zero and b when mask is all ones.
-pub pure noalloc fn sel64(mask: u64, a: u64, b: u64) -> u64 {
+pub pure fn sel64(mask: u64, a: u64, b: u64) -> u64 {
     (a & ~mask) | (b & mask)
 }
 

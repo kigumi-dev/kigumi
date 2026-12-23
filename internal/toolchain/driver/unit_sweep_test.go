@@ -143,7 +143,7 @@ func sweepMutate(rng *rand.Rand, src string) string {
 		a, b := locs[rng.Intn(len(locs))], locs[rng.Intn(len(locs))]
 		return src[:a[0]] + src[b[0]:b[1]] + src[a[1]:]
 	default:
-		for _, kw := range []string{"noalloc ", "pure ", "pub ", "mut "} {
+		for _, kw := range []string{"pure ", "pub ", "mut "} {
 			if j := strings.Index(src, kw); j >= 0 && rng.Intn(2) == 0 {
 				return src[:j] + src[j+len(kw):]
 			}

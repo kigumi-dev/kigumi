@@ -77,9 +77,6 @@ func TestCheckForEditorNeverEvaluatesComptime(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		if name == "alloc claim" && !strings.Contains(res.Render(), "E1570") {
-			t.Fatalf("the case must reach the lowering half of the editor check:\n%s", res.Render())
-		}
 		if strings.Contains(res.Render(), "E2240") || strings.Contains(res.Render(), "E2241") {
 			t.Fatalf("%s: comptime ran in the editor path:\n%s", name, res.Render())
 		}

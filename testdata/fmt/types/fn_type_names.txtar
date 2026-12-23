@@ -3,7 +3,7 @@ type Ops = {
     pub run fn(ctx: Int,n:Int)->Int
     pub plain fn(Int,Int)->Int
     pub clean pure fn(a: Int) -> Int
-    pub lean noalloc fn(a: Int) -> Int
+    pub lean fn(a: Int) -> Int
     pub raw unsafe fn(p: *const Int) -> Int
     pub poly pure? fn(f: fn(x: Int) -> Int) -> Int
     pub broken fn(
@@ -18,7 +18,7 @@ type Ops = {
     pub run fn(ctx: Int, n: Int) -> Int
     pub plain fn(Int, Int) -> Int
     pub clean pure fn(a: Int) -> Int
-    pub lean noalloc fn(a: Int) -> Int
+    pub lean fn(a: Int) -> Int
     pub raw unsafe fn(p: *const Int) -> Int
     pub poly pure? fn(f: fn(x: Int) -> Int) -> Int
     pub broken fn(left: Int, right: Int) -> Int

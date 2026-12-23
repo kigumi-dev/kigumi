@@ -103,7 +103,7 @@ fn main() {
 }
 `
 
-// The std/math functions are noalloc: refusing the first allocation after arming must not stop them on either backend.
+// The std/math functions never allocate: refusing the first allocation after arming must not stop them on either backend.
 func TestStdMathAllocatesNothing(t *testing.T) {
 	t.Parallel()
 	m := loadSweepModule(t, mathNoAllocSrc, "")

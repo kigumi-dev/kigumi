@@ -14,11 +14,11 @@ func TestVolatileAtClaimsNoAlignment(t *testing.T) {
 	ir := emitIR(t, `
 import mem from std/mem
 
-noalloc fn readStatus(addr: usize) -> u64 {
+fn readStatus(addr: usize) -> u64 {
     unsafe { mem.volatileReadAt[u64](addr) }
 }
 
-noalloc fn writeStatus(addr: usize, value: u64) {
+fn writeStatus(addr: usize, value: u64) {
     unsafe { mem.volatileWriteAt[u64](addr, value) }
 }
 

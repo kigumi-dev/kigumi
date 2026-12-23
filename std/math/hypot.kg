@@ -4,7 +4,7 @@ const hypotBig: Float = 5.260135901548374e+210
 const hypotSmall: Float = 1.90109156629516e-211
 
 /// x * x as a pair: hi is the rounded square and lo the rounding error, by Dekker's split.
-pure noalloc fn square(x: Float) -> HiLo {
+pure fn square(x: Float) -> HiLo {
     let xc = x * hypotSplit
     let xh = x - xc + xc
     let xl = x - xh
@@ -17,7 +17,7 @@ pure noalloc fn square(x: Float) -> HiLo {
 
 /// The length of the hypotenuse, sqrt(x * x + y * y), without overflow or underflow in the squares; an infinity argument
 /// gives +Inf even when the other is NaN.
-pub pure noalloc fn hypot(x: Float, y: Float) -> Float {
+pub pure fn hypot(x: Float, y: Float) -> Float {
     let bx = toBits(x) & 0x7FFFFFFFFFFFFFFF
     let by = toBits(y) & 0x7FFFFFFFFFFFFFFF
     let big = if bx < by {

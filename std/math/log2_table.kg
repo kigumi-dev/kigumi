@@ -2,7 +2,7 @@
 // Copyright (c) 2018, Arm Limited. SPDX-License-Identifier: MIT
 /// (1/c, log2(c), c rounded, the rest of c) for subinterval i of [0x1.6p-1, 0x1.6p0] and a point c near its middle, chosen so that
 /// z - c is exact to 2^-64 when computed as (z - chi) - clo.
-pure noalloc fn log2Entry(i: u64) -> (Float, Float, Float, Float) {
+pure fn log2Entry(i: u64) -> (Float, Float, Float, Float) {
     match i.wrappingShiftRight(4) {
         0 -> log2Entry0(i & 15)
         1 -> log2Entry1(i & 15)
@@ -11,7 +11,7 @@ pure noalloc fn log2Entry(i: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn log2Entry0(j: u64) -> (Float, Float, Float, Float) {
+pure fn log2Entry0(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.4463276106642393, -0.5323943771486483, 0.6914062848739648, 4.339971893418182e-17)
         1 -> (1.4301675812282968, -0.516184206053822, 0.6992187580850853, 7.805593338712074e-18)
@@ -32,7 +32,7 @@ pure noalloc fn log2Entry0(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn log2Entry1(j: u64) -> (Float, Float, Float, Float) {
+pure fn log2Entry1(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.2248804968401878, -0.2926410022678283, 0.816406173973453, -1.129659587857177e-17)
         1 -> (1.2132702353497795, -0.2789009220805383, 0.8242186867064328, 3.901543738154691e-17)
@@ -53,7 +53,7 @@ pure noalloc fn log2Entry1(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn log2Entry2(j: u64) -> (Float, Float, Float, Float) {
+pure fn log2Entry2(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.0622406576750423, -0.08711065531497297, 0.9414062555172099, 4.423669374431538e-17)
         1 -> (1.0534977607927976, -0.07518724771330199, 0.9492189136192009, -2.6059674623550364e-17)
@@ -74,7 +74,7 @@ pure noalloc fn log2Entry2(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn log2Entry3(j: u64) -> (Float, Float, Float, Float) {
+pure fn log2Entry3(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (0.882758574260473, 0.17990916589428707, 1.1328125595809087, -4.3353271744463366e-17)
         1 -> (0.8707481902241709, 0.19967252559081317, 1.1484376438870962, 5.029455257812864e-17)

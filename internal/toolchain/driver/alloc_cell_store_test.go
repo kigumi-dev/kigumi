@@ -7,7 +7,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-func closureNoalloc(t *testing.T, src, owner string) bool {
+func closureAllocFree(t *testing.T, src, owner string) bool {
 	t.Helper()
 	a, err := driver.Analyze(editorModule(t, src))
 	if err != nil || a.Prog == nil {
@@ -38,16 +38,16 @@ fn mk(n: Int) -> Point { Point { x: n, y: n } }
 		"record": "fn run(n: Int) -> Int {\n    let mut c = Point { x: 0, y: 0 }\n    let f = () => { c = mk(n) }\n    f()\n    c.x\n}\n",
 	}
 	for name, body := range cases {
-		if closureNoalloc(t, head+body+"\nfn main() -> Void! {}\n", "run") {
-			t.Errorf("%s: the closure boxes the value it stores, so its summary must not claim noalloc", name)
+		if closureAllocFree(t, head+body+"\nfn main() -> Void! {}\n", "run") {
+			t.Errorf("%s: the closure boxes the value it stores, so its summary must not claim to be allocation-free", name)
 		}
 	}
 }
 
-func TestClosureStoringAScalarIntoACellStaysNoalloc(t *testing.T) {
+func TestClosureStoringAScalarIntoACellStaysAllocFree(t *testing.T) {
 	t.Parallel()
 	src := "fn run(n: Int) -> Int {\n    let mut c = 0\n    let f = () => { c = n }\n    f()\n    c\n}\n\nfn main() -> Void! {}\n"
-	if !closureNoalloc(t, src, "run") {
+	if !closureAllocFree(t, src, "run") {
 		t.Error("a scalar store into a cell does not allocate")
 	}
 }

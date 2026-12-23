@@ -1,17 +1,17 @@
 -- src --
 import array from std/array
 
-noalloc fn literal(seed: Int) -> Int {
+fn literal(seed: Int) -> Int {
     let a = [seed, 2, 3]
     a[0] + a[2]
 }
 
-noalloc fn repeat() -> u8 {
+fn repeat() -> u8 {
     let z: [u8; 16] = [0; 16]
     z[15]
 }
 
-noalloc fn constructors() -> u16 {
+fn constructors() -> u16 {
     let f = array.filled[u16, 4](7)
     let w = array.zeroed[u16, 4]()
     f[3] + w[1]

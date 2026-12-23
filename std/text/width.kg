@@ -80,7 +80,7 @@ pub pure fn Breaker.step(self, c: Char) -> Boundary {
 /// callers must expand tabs and strip controls before measuring.
 /// 2 for East_Asian_Width W and F, 1 for the rest. A scalar that is both
 /// zero-width and Wide (U+3099, U+302A..U+302D) is 0.
-pub pure noalloc fn width(c: Char) -> Int {
+pub pure fn width(c: Char) -> Int {
     let p = c.toInt()
     if p >= 0x20 && p < 0x7f {
         return 1

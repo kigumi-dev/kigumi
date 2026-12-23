@@ -2,7 +2,7 @@
 // Copyright (c) 2018, Arm Limited. SPDX-License-Identifier: MIT
 /// (1/c, log(c), c rounded, the rest of c) for subinterval i of [0x1.6p-1, 0x1.6p0] and a point c near its middle, chosen so that
 /// z - c is exact to 2^-66 when computed as (z - chi) - clo.
-pure noalloc fn logEntry(i: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry(i: u64) -> (Float, Float, Float, Float) {
     match i.wrappingShiftRight(4) {
         0 -> logEntry0(i & 15)
         1 -> logEntry1(i & 15)
@@ -15,7 +15,7 @@ pure noalloc fn logEntry(i: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry0(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry0(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.4504249240398293, -0.3718565645633589, 0.6894531274426304, 2.60290652810535e-17)
         1 -> (1.442253508327276, -0.36620682668944937, 0.6933593811533166, 5.1607448519931415e-17)
@@ -36,7 +36,7 @@ pure noalloc fn logEntry0(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry1(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry1(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.329870114677736, -0.2850812793277555, 0.7519531335902885, 4.423423949536319e-17)
         1 -> (1.322997339161106, -0.27989987391470095, 0.7558594189116706, -4.683016762099508e-17)
@@ -57,7 +57,7 @@ pure noalloc fn logEntry1(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry2(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry2(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.2278176973028803, -0.20523836373934046, 0.8144531571720115, 1.821216920589142e-17)
         1 -> (1.2219570190618474, -0.20045368751368642, 0.8183593894061396, 4.9864288025894273e-17)
@@ -78,7 +78,7 @@ pure noalloc fn logEntry2(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry3(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry3(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.140311877374656, -0.1313018016355727, 0.8769530685783117, 4.814801507681644e-17)
         1 -> (1.1352550225747513, -0.12685731518763532, 0.8808593488818101, -9.10549533611022e-18)
@@ -99,7 +99,7 @@ pure noalloc fn logEntry3(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry4(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry4(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (1.0644491706655506, -0.06245745471915143, 0.9394530312562943, -2.7332907838481398e-17)
         1 -> (1.0600414846328305, -0.0583080438042316, 0.9433593066844669, 2.342133170803292e-17)
@@ -120,7 +120,7 @@ pure noalloc fn logEntry4(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry5(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry5(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (0.9961089923088509, 0.0038985973556009412, 1.0039062067717412, -4.596120641744973e-17)
         1 -> (0.9884170338185201, 0.011650571286395461, 1.0117187035281372, -8.152405002665349e-17)
@@ -141,7 +141,7 @@ pure noalloc fn logEntry5(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry6(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry6(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (0.8858131121185129, 0.12124928503033061, 1.1289062967338532, 1.0929327370933015e-16)
         1 -> (0.879725075760676, 0.12814583422959913, 1.1367187631150848, 6.938570551230516e-17)
@@ -162,7 +162,7 @@ pure noalloc fn logEntry6(j: u64) -> (Float, Float, Float, Float) {
     }
 }
 
-pure noalloc fn logEntry7(j: u64) -> (Float, Float, Float, Float) {
+pure fn logEntry7(j: u64) -> (Float, Float, Float, Float) {
     match j {
         0 -> (0.7975077379364331, 0.22626374162859975, 1.2539063289686938, 1.039515474644361e-17)
         1 -> (0.792569604966373, 0.23247494747693054, 1.2617188367227732, 3.297262223275499e-17)

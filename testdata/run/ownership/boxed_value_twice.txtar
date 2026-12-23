@@ -2,7 +2,7 @@
 // One construct handed two reads of overlapping places keeps them apart: two
 // reads of one field, an element next to the array it came from, a named
 // binding next to its source; a field moved to another slot whose source
-// slot is stored over right after needs no copy and stays noalloc.
+// slot is stored over right after needs no copy and stays allocation-free.
 type Named = {
     pub name String
     pub mut n Int
@@ -41,7 +41,7 @@ fn pairOf(x: Named) -> V {
     V { a: x, c: x }
 }
 
-noalloc fn swap(w: &mut V) {
+fn swap(w: &mut V) {
     let t = w.a
     w.a = w.c
     w.c = t

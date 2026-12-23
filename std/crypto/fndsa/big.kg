@@ -68,7 +68,7 @@ pure fn bigTrim(mut b: Big) -> Big {
 }
 
 /// Whether the value is zero.
-pub pure noalloc fn bigIsZero(a: &Big) -> Bool {
+pub pure fn bigIsZero(a: &Big) -> Bool {
     a.n == 0
 }
 
@@ -98,7 +98,7 @@ pub pure fn bigAbs(a: Big) -> Big {
 }
 
 /// |a| < |b|.
-pub pure noalloc fn bigLtAbs(a: &Big, b: &Big) -> Bool {
+pub pure fn bigLtAbs(a: &Big, b: &Big) -> Bool {
     if a.n != b.n {
         return a.n < b.n
     }
@@ -113,7 +113,7 @@ pub pure noalloc fn bigLtAbs(a: &Big, b: &Big) -> Bool {
 }
 
 /// Whether a == b.
-pub pure noalloc fn bigEq(a: &Big, b: &Big) -> Bool {
+pub pure fn bigEq(a: &Big, b: &Big) -> Bool {
     if a.neg != b.neg || a.n != b.n {
         return false
     }
@@ -332,7 +332,7 @@ pub pure fn bigShr(a: &Big, n: usize) -> Big {
 }
 
 /// Bit i of the magnitude.
-pure noalloc fn bigBit(a: &Big, i: usize) -> u64 {
+pure fn bigBit(a: &Big, i: usize) -> u64 {
     let w = i >> 6
     if w >= a.n {
         return 0
@@ -351,7 +351,7 @@ pure fn bigPow2(n: usize) -> Big {
 }
 
 /// Leading zero bits of a 64-bit value (64 for zero).
-pure noalloc fn clz64(v: u64) -> usize {
+pure fn clz64(v: u64) -> usize {
     if v == 0 {
         return 64
     }
@@ -534,7 +534,7 @@ pub pure fn bigToFloat(a: &Big) -> Float {
 }
 
 /// The exact bit length of |a|.
-pub pure noalloc fn bigBitLen(a: &Big) -> usize {
+pub pure fn bigBitLen(a: &Big) -> usize {
     let mut n = a.n
     for n > 0 {
         if a.limbs[n - 1] != 0 {
@@ -555,7 +555,7 @@ pub pure noalloc fn bigBitLen(a: &Big) -> usize {
 }
 
 /// The bit length rounded up to a multiple of 8, as Falcon's Reduce uses it.
-pub pure noalloc fn bigBitsize(a: &Big) -> usize {
+pub pure fn bigBitsize(a: &Big) -> usize {
     ((bigBitLen(a) + 7) >> 3) << 3
 }
 

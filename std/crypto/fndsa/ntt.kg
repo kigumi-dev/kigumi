@@ -10,7 +10,7 @@ const i2: u16 = 6145
 const sqr1: u16 = 1479
 
 /// Reduces a signed value into [0, q).
-pure noalloc fn modQ(v: i64) -> u16 {
+pure fn modQ(v: i64) -> u16 {
     let mut r = v % qi
     if r < 0 {
         r = r + qi
@@ -19,7 +19,7 @@ pure noalloc fn modQ(v: i64) -> u16 {
 }
 
 /// x mod q for an unsigned product below 2^32.
-pure noalloc fn modQu(v: u32) -> u16 {
+pure fn modQu(v: u32) -> u16 {
     (v % q).toU16() || 0
 }
 

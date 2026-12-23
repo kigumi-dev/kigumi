@@ -1,11 +1,11 @@
 -- src --
 pub type NonZero = u64
 
-pub pure noalloc fn NonZero.new(raw: u64) -> NonZero? {
+pub pure fn NonZero.new(raw: u64) -> NonZero? {
     if raw == 0 { None } else { Some(NonZero(raw)) }
 }
 
-pub pure noalloc fn NonZero.raw(self) -> u64 {
+pub pure fn NonZero.raw(self) -> u64 {
     self.value
 }
 
@@ -21,15 +21,15 @@ type Sample = {
     pub w Wide
 }
 
-pure noalloc fn some(id: UserId) -> UserId? {
+pure fn some(id: UserId) -> UserId? {
     Some(id)
 }
 
-pure noalloc fn checked(id: UserId, ok: Bool) -> Result[UserId, UserId] {
+pure fn checked(id: UserId, ok: Bool) -> Result[UserId, UserId] {
     if ok { Ok(id) } else { Err(id) }
 }
 
-pure noalloc fn sample(id: UserId, m: Meters) -> Sample {
+pure fn sample(id: UserId, m: Meters) -> Sample {
     Sample { id: id, m: m, w: Wide(7) }
 }
 

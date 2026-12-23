@@ -22,7 +22,7 @@ const aT10: Float = 0.016285820115365782
 const piLo: Float = 1.2246467991473532e-16
 
 /// Arctangent of x in radians, between -pi/2 and pi/2; NaN for NaN.
-pub pure noalloc fn atan(x0: Float) -> Float {
+pub pure fn atan(x0: Float) -> Float {
     let ix = absHighWord(x0)
     let negative = (toBits(x0) >> 63) == 1
     if ix >= 0x44100000 {
@@ -71,7 +71,7 @@ pub pure noalloc fn atan(x0: Float) -> Float {
 }
 
 /// The sum of the odd and even parts of the arctangent polynomial in t, divided by t * t * ... as fdlibm's s1 + s2.
-pure noalloc fn atanSeries(t: Float) -> Float {
+pure fn atanSeries(t: Float) -> Float {
     let z = t * t
     let w = z * z
     let s1 = z * (aT0 + w * (aT2 + w * (aT4 + w * (aT6 + w * (aT8 + w * aT10)))))
@@ -81,7 +81,7 @@ pure noalloc fn atanSeries(t: Float) -> Float {
 
 /// The angle in radians, between -pi and pi, of the point (x, y) from the positive x axis; the quadrant follows the signs
 /// of both arguments, and atan2(+-0, -0) is +-pi.
-pub pure noalloc fn atan2(y: Float, x: Float) -> Float {
+pub pure fn atan2(y: Float, x: Float) -> Float {
     if x != x {
         return invalid(x)
     }

@@ -25,9 +25,8 @@ func TestSpecializeKeepsWhatAHeldRootReaches(t *testing.T) {
 		name, root string
 		want       int
 	}{
-		{"noalloc", "noalloc fn run(n: Int) -> Int { g0[Int](n) }", 32},
 		{"interrupt", "export(interrupt) {\n    pub fn tick() {\n        let n = g0[Int](1)\n    }\n}", 32},
-		{"through a plain fn", "fn plain(n: Int) -> Int { g0[Int](n) }\n\nnoalloc fn run(n: Int) -> Int { plain(n) }", 32},
+		{"through a plain fn", "fn plain(n: Int) -> Int { g0[Int](n) }\n\nexport(interrupt) {\n    pub fn tick() {\n        let n = plain(1)\n    }\n}", 32},
 		{"plain", "fn run(n: Int) -> Int { g0[Int](n) }", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -43,33 +42,13 @@ func TestSpecializeKeepsWhatAHeldRootReaches(t *testing.T) {
 	}
 }
 
-func TestSpecializeHoldsANoallocRootPastTheBudget(t *testing.T) {
-	t.Parallel()
-	var src strings.Builder
-	for i := range 300 {
-		fmt.Fprintf(&src, "noalloc fn leaf%d[T: Copy](a: &Array[T]) -> T? { a.last() }\n", i)
-	}
-	src.WriteString("noalloc fn hub[T: Copy](a: &Array[T]) -> Int {\n    let mut c = 0\n")
-	for i := range 300 {
-		fmt.Fprintf(&src, "    if leaf%d(a) is Some(_) { c = c + 1 }\n", i)
-	}
-	src.WriteString("    c\n}\n\nnoalloc fn useHub(a: &Array[Int]) -> Int { hub(a) }\n\nfn main() -> Void! {}\n")
-	p := specialized(t, src.String())
-	if len(p.Diags) != 0 {
-		t.Fatalf("diagnostics = %+v, want none", p.Diags)
-	}
-	if n := len(instances(p)); n != 301 {
-		t.Errorf("%d instantiations kept, want 301", n)
-	}
-}
-
 func TestSpecializeReportsTheHeldLimit(t *testing.T) {
 	t.Parallel()
-	p := specialized(t, phantomFan(16, "noalloc fn run(n: Int) -> Int { g0[Int](n) }"))
+	p := specialized(t, phantomFan(16, "export(interrupt) {\n    pub fn tick() {\n        let n = g0[Int](1)\n    }\n}"))
 	if len(p.Diags) != 1 || p.Diags[0].Diag.Code != "E2269" || p.Diags[0].Diag.Severity != diag.Error {
 		t.Fatalf("diagnostics = %+v, want one E2269 error", p.Diags)
 	}
-	if msg := p.Diags[0].Diag.Msg; !strings.Contains(msg, "the `noalloc` fn `run` needs every instantiation") || !strings.Contains(msg, "past 4096 of them") {
+	if msg := p.Diags[0].Diag.Msg; !strings.Contains(msg, "the interrupt handler `tick` needs every instantiation") || !strings.Contains(msg, "past 4096 of them") {
 		t.Errorf("message %q", msg)
 	}
 	if err := mirverify.Program(p); err != nil {
@@ -79,7 +58,7 @@ func TestSpecializeReportsTheHeldLimit(t *testing.T) {
 
 func TestSpecializeCountsAnInstanceAHeldRootAdopts(t *testing.T) {
 	t.Parallel()
-	root := "fn plain(n: Int) -> Int { g0[Int](n) }\n\nnoalloc fn run(n: Int) -> Int { g0[Int](n) }"
+	root := "fn plain(n: Int) -> Int { g0[Int](n) }\n\nexport(interrupt) {\n    pub fn tick() {\n        let n = g0[Int](1)\n    }\n}"
 	p := specialized(t, phantomFan(14, root))
 	if len(p.Diags) != 1 || p.Diags[0].Diag.Code != "E2269" {
 		t.Fatalf("diagnostics = %+v, want one E2269", p.Diags)

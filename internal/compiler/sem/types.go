@@ -66,7 +66,6 @@ type Effects uint8
 
 const (
 	EffPure Effects = 1 << iota
-	EffNoalloc
 	EffAsync
 	EffUnsafe
 )

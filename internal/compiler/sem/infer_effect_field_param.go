@@ -43,7 +43,7 @@ func (c *checker) deferToFieldParam(p, field EntityID) {
 // fieldCallbackEdges implements field-argument propagation.
 func (c *checker) fieldCallbackEdges(fn EntityID, args []syntax.NodeID) {
 	info := c.r.Fn(fn)
-	need := info.Declared & (EffPure | EffNoalloc)
+	need := info.Declared & EffPure
 	for _, key := range info.CalledFieldParams {
 		i := slices.Index(info.Params, key.Param)
 		if i < 0 || i >= len(args) || c.t.Kind(args[i]) == syntax.Spread {
@@ -98,18 +98,11 @@ func (c *checker) fieldArgOperand(n syntax.NodeID) syntax.NodeID {
 }
 
 // deferredValueContract reports a fn value whose effects are known to fall
-// short of a `pure`/`noalloc` callee's own declaration. A proven fn item or
+// short of a `pure` callee's own declaration. A proven fn item or
 // closure goes through EdgeContract instead (see applyFieldFact).
 func (c *checker) deferredValueContract(n syntax.NodeID, have, need Effects) {
-	for _, mod := range []Effects{EffPure, EffNoalloc} {
-		if need&mod == 0 || have&mod != 0 {
-			continue
-		}
-		if mod == EffPure {
-			c.errAt(n, cImpureCallback, c.r.exprName(c.f, n))
-		} else {
-			c.errAt(n, cAllocCallback, c.r.exprName(c.f, n))
-		}
+	if need&EffPure != 0 && have&EffPure == 0 {
+		c.errAt(n, cImpureCallback, c.r.exprName(c.f, n))
 	}
 }
 

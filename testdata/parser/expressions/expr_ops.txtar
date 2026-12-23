@@ -25,7 +25,7 @@ let q = &value
 let r = &mut buffer
 let t = comptime f()
 let u = comptime { 1 + 2 }
-let v = pure noalloc { compute() }
+let v = pure { compute() }
 let w = if a { 1 } else { 2 }
 let y = x is Some(v) && v > 0
 let z = n - 1
@@ -217,7 +217,7 @@ File
             IntLit 2
   Let
     pattern: PatBind v
-    init: ContractExpr pure noalloc
+    init: ContractExpr pure
       Block
         ExprStmt
           Call

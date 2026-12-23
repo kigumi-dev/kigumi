@@ -16,7 +16,7 @@ const t12: Float = 2.590730518636337e-05
 const pio4lo: Float = 3.061616997868383e-17
 
 /// tan(x + y) for |x| <= pi/4, or -1 / tan(x + y) when odd is set.
-pure noalloc fn kernelTan(x0: Float, y0: Float, odd: Bool) -> Float {
+pure fn kernelTan(x0: Float, y0: Float, odd: Bool) -> Float {
     let big = absHighWord(x0) >= 0x3FE59428
     let negative = (toBits(x0) >> 63) == 1
     let mut x = x0

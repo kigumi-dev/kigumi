@@ -31,11 +31,11 @@ const directCallbackSrc = `type Point = {
     pub y Int
 }
 
-noalloc fn keep[T](v: T) -> T {
+fn keep[T](v: T) -> T {
     v
 }
 
-noalloc fn span(p: Point) -> Int {
+fn span(p: Point) -> Int {
     let q = keep(p)
     q.y - q.x
 }
@@ -45,7 +45,7 @@ fn main() -> Void! {
 }
 `
 
-func TestNoallocAcceptsAnInstantiatedCall(t *testing.T) {
+func TestAllocFreeAcceptsAnInstantiatedCall(t *testing.T) {
 	t.Parallel()
 	out := checkAllocClaim(t, directCallbackSrc)
 	if strings.Contains(out, "error") {
@@ -53,48 +53,35 @@ func TestNoallocAcceptsAnInstantiatedCall(t *testing.T) {
 	}
 }
 
-func TestNoallocRejectsABoxingSite(t *testing.T) {
+func TestBoxingSiteMakesTheSummaryAllocate(t *testing.T) {
 	t.Parallel()
-	out := checkAllocClaim(t, `type Point = {
+	wantAllocFree(t, `type Point = {
     pub x Int
     pub y Int
 }
 
-noalloc fn keep['a](p: &'a Point) -> &'a Point { p }
+fn keep['a](p: &'a Point) -> &'a Point { p }
 
-noalloc fn span(p: Point) -> Int {
+fn span(p: Point) -> Int {
     keep(&p).y
 }
 
 fn main() -> Void! {
     print "${span(Point { x: 1, y: 2 })}"
 }
-`)
-	if !strings.Contains(out, "E1570") || !strings.Contains(out, "`span` is declared `noalloc`") || strings.Contains(out, "E1610") {
-		t.Fatalf("expected the box to be rejected by the built program's check, got:\n%s", out)
-	}
+`, map[string]bool{"span": false})
 }
 
-// The same body without the promise compiles: the box is allowed, it is
-// only the claim that was wrong.
-func TestBoxingSiteWithoutTheClaimIsFine(t *testing.T) {
-	t.Parallel()
-	out := checkAllocClaim(t, strings.ReplaceAll(directCallbackSrc, "noalloc fn", "fn"))
-	if strings.Contains(out, "error") {
-		t.Fatalf("expected the same body without `noalloc` to pass, got:\n%s", out)
-	}
-}
-
-// A `noalloc` body that builds an aggregate and reads it back never reaches
+// An allocation-free body that builds an aggregate and reads it back never reaches
 // a reference slot, so nothing is rejected.
-func TestNoallocKeepsALocalAggregate(t *testing.T) {
+func TestAllocFreeKeepsALocalAggregate(t *testing.T) {
 	t.Parallel()
 	out := checkAllocClaim(t, `type Point = {
     pub x Int
     pub y Int
 }
 
-noalloc fn span(p: Point) -> Int {
+fn span(p: Point) -> Int {
     p.y - p.x
 }
 
@@ -103,11 +90,11 @@ fn main() -> Void! {
 }
 `)
 	if strings.Contains(out, "error") {
-		t.Fatalf("expected a local aggregate to stay `noalloc`, got:\n%s", out)
+		t.Fatalf("expected a local aggregate to stay allocation-free, got:\n%s", out)
 	}
 }
 
-func TestNoallocAcceptsInstantiatedLiteralsAndClosures(t *testing.T) {
+func TestAllocFreeAcceptsInstantiatedLiteralsAndClosures(t *testing.T) {
 	t.Parallel()
 	out := checkAllocClaim(t, `type Point = {
     pub x Int
@@ -118,17 +105,17 @@ fn ident[T](v: T) -> Int { 0 }
 
 fn Point.keep[T](self, v: T) -> T { v }
 
-noalloc fn applyGen[F: Fn[noalloc fn(Int) -> Bool]](f: F) -> Bool { f(1) }
+fn applyGen[F: Fn[fn(Int) -> Bool]](f: F) -> Bool { f(1) }
 
-noalloc fn literals() -> Int {
+fn literals() -> Int {
     ident(Some(1)) + ident((1, 2))
 }
 
-noalloc fn method(p: Point) -> Point {
+fn method(p: Point) -> Point {
     p.keep(p)
 }
 
-noalloc fn closure(n: Int) -> Bool {
+fn closure(n: Int) -> Bool {
     applyGen((x: Int) => x + n > 0)
 }
 
@@ -141,7 +128,7 @@ fn main() -> Void! {
 	}
 }
 
-func TestNoallocKeepsAWideRecursionInstantiated(t *testing.T) {
+func TestAllocFreeKeepsAWideRecursionInstantiated(t *testing.T) {
 	t.Parallel()
 	out := checkAllocClaim(t, `type Wide = {
     pub a Int
@@ -165,15 +152,15 @@ fn isOdd[T](x: T, n: Int) -> Bool {
     if n == 0 { false } else { isEven(x, n - 1) }
 }
 
-noalloc fn run(w: Wide, n: Int) -> Int {
+fn run(w: Wide, n: Int) -> Int {
     down(w, n).c
 }
 
-noalloc fn nested(w: Wide, n: Int) -> Int {
+fn nested(w: Wide, n: Int) -> Int {
     outer(w, n).c
 }
 
-noalloc fn parity(w: Wide, n: Int) -> Bool {
+fn parity(w: Wide, n: Int) -> Bool {
     isEven(w, n)
 }
 
@@ -182,7 +169,7 @@ fn main() -> Void! {
     print "${run(w, 4)} ${nested(w, 5)} ${parity(w, 7)}"
 }
 `)
-	if withoutW900(out) != "" {
-		t.Fatalf("expected the noalloc callers to keep their instantiations, got:\n%s", out)
+	if out != "" {
+		t.Fatalf("expected the allocation-free callers to keep their instantiations, got:\n%s", out)
 	}
 }

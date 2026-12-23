@@ -16,7 +16,7 @@ func TestParserDiagnosticsHaveNoPrivateLabels(t *testing.T) {
 		"let x: String? = nil\n",
 		"match x {\n    nil -> 0\n}\n",
 		"pub(self) fn same() {}\n",
-		"pure noalloc {\n    fn hash(self) -> u64 { 0 }\n}\n",
+		"pure {\n    fn hash(self) -> u64 { 0 }\n}\n",
 		"let g = a && b || c\n",
 	} {
 		tree := syntax.Parse(token.NewFile("x.kg", []byte(src)))

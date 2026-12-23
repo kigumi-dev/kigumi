@@ -12,7 +12,7 @@ type Pt = {
     pub mut y Int
 }
 
-noalloc fn op(b: &mut Box[%s]) -> Int {
+fn op(b: &mut Box[%s]) -> Int {
     %s
 }
 
@@ -35,7 +35,7 @@ type Pt = {
     pub mut y Int
 }
 
-noalloc fn op(b: Box[%s]) -> Int {
+fn op(b: Box[%s]) -> Int {
     %s
 }
 

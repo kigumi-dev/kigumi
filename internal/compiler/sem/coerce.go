@@ -50,7 +50,7 @@ func (c *checker) coerceSteps(n syntax.NodeID, got, want TypeID) ([]CoStep, bool
 		if tt.Kind(want) == KFn {
 			// An exactly matching item still needs its deferrals checked.
 			if item, _, ok := c.fnItemAt(n); ok {
-				if need := Effects(tt.Node(want).Flags) & (EffPure | EffNoalloc); need != 0 {
+				if need := Effects(tt.Node(want).Flags) & EffPure; need != 0 {
 					c.edge(EffectEdge{Kind: EdgeContract, Target: item, Mods: need, Node: n})
 				}
 			}
@@ -139,7 +139,7 @@ func (c *checker) coerceToFn(n syntax.NodeID, got, want TypeID) ([]CoStep, bool)
 		c.errAt(n, cEscapingCoerce, c.typeText(got), i+1, c.typeText(want))
 		return nil, true
 	}
-	need := Effects(w.Flags) & (EffPure | EffNoalloc)
+	need := Effects(w.Flags) & EffPure
 	item, _, _ := c.fnItemAt(n)
 	isItem := item != 0 && c.r.Entities[item].Kind == EntFn
 	if isItem {
@@ -154,7 +154,6 @@ func (c *checker) coerceToFn(n syntax.NodeID, got, want TypeID) ([]CoStep, bool)
 		return nil, true
 	}
 	if isItem {
-		c.noteNoallocErase(n, want)
 		return []CoStep{{CoFnItem, want}}, true
 	}
 	return nil, true

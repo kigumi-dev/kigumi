@@ -4,7 +4,7 @@ pub interface Display {
 }
 
 pub interface Identified {
-    pure noalloc fn idValue(self) -> Int //~ WARNING `noalloc` is deprecated
+    pure fn idValue(self) -> Int
 }
 
 @impl(Display, Identified)
@@ -16,7 +16,7 @@ pub fn User.display(self) -> String {
     ""
 }
 
-pub pure noalloc fn User.idValue(self) -> Int { //~ WARNING `noalloc` is deprecated
+pub pure fn User.idValue(self) -> Int {
     self.id
 }
 
@@ -34,7 +34,7 @@ pub fn Mut.display(mut self) -> String {
     ""
 }
 
-@impl(Identified) //~ ERROR `Impure` does not implement `Identified`: `idValue` is not `pure noalloc`
+@impl(Identified) //~ ERROR `Impure` does not implement `Identified`: `idValue` is not `pure`
 pub type Impure = {
     pub v Int
 }
@@ -98,20 +98,6 @@ pub fn Twice.display(self) -> String {
     ""
 }
 -- expect --
-warning[W900]: `noalloc` is deprecated
- --> app/c/c.kg:6:10
-  |
-6 |     pure noalloc fn idValue(self) -> Int //~ WARNING `noalloc` is deprecated
-  |          ^^^^^^^
-  = help: allocation is inferred, remove the modifier
-
-warning[W900]: `noalloc` is deprecated
-  --> app/c/c.kg:18:10
-   |
-18 | pub pure noalloc fn User.idValue(self) -> Int { //~ WARNING `noalloc` is deprecated
-   |          ^^^^^^^
-   = help: allocation is inferred, remove the modifier
-
 error[E304]: `Report` does not implement `Display`: missing `fn display(self) -> String`
   --> app/c/c.kg:22:7
    |
@@ -124,10 +110,10 @@ error[E304]: `Mut` does not implement `Display`: `display` takes `mut self`, the
 27 | @impl(Display) //~ ERROR `Mut` does not implement `Display`: `display` takes `mut self`, the requirement takes `self`
    |       ^^^^^^^
 
-error[E304]: `Impure` does not implement `Identified`: `idValue` is not `pure noalloc`
+error[E304]: `Impure` does not implement `Identified`: `idValue` is not `pure`
   --> app/c/c.kg:36:7
    |
-36 | @impl(Identified) //~ ERROR `Impure` does not implement `Identified`: `idValue` is not `pure noalloc`
+36 | @impl(Identified) //~ ERROR `Impure` does not implement `Identified`: `idValue` is not `pure`
    |       ^^^^^^^^^^
 
 error[E304]: `Wrong` does not implement `Display`: `display` has signature `fn display(self) -> String?`, the requirement is `fn display(self) -> String`

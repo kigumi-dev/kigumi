@@ -8,7 +8,7 @@ static mut half: f32 = 0.5
 static mut mark: Char = 'a'
 static mut big: u64 = 18446744073709551000
 
-noalloc fn bump() {
+fn bump() {
     unsafe {
         ticks = ticks.wrappingAdd(1)
         small = small.wrappingAdd(3)
@@ -42,7 +42,7 @@ fn setMark(c: Char) {
     }
 }
 
-noalloc fn readLevel() -> Int {
+fn readLevel() -> Int {
     unsafe {
         level
     }

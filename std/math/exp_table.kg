@@ -2,7 +2,7 @@
 // Copyright (c) 2018, Arm Limited. SPDX-License-Identifier: MIT
 /// (tail, sbits) where 2^(i/128) is about H * (1 + tail) and sbits is the pattern of H minus i << 45, so adding k << 45
 /// for a k with k mod 128 = i gives the pattern of H * 2^(k div 128).
-pure noalloc fn expEntry(i: u64) -> (Float, u64) {
+pure fn expEntry(i: u64) -> (Float, u64) {
     match i.wrappingShiftRight(4) {
         0 -> expEntry0(i & 15)
         1 -> expEntry1(i & 15)
@@ -15,7 +15,7 @@ pure noalloc fn expEntry(i: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry0(j: u64) -> (Float, u64) {
+pure fn expEntry0(j: u64) -> (Float, u64) {
     match j {
         0 -> (0.0, 0x3FF0000000000000)
         1 -> (9.447885451727066e-17, 0x3FEFF63DA9FB3335)
@@ -36,7 +36,7 @@ pure noalloc fn expEntry0(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry1(j: u64) -> (Float, u64) {
+pure fn expEntry1(j: u64) -> (Float, u64) {
     match j {
         0 -> (-2.7939114859515733e-17, 0x3FEF72B83C7D517B)
         1 -> (-5.399285355184285e-17, 0x3FEF6AF9388C8DEA)
@@ -57,7 +57,7 @@ pure noalloc fn expEntry1(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry2(j: u64) -> (Float, u64) {
+pure fn expEntry2(j: u64) -> (Float, u64) {
     match j {
         0 -> (3.3484623336251524e-17, 0x3FEF06FE0A31B715)
         1 -> (3.8611199774925664e-17, 0x3FEF0170FC4CD831)
@@ -78,7 +78,7 @@ pure noalloc fn expEntry2(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry3(j: u64) -> (Float, u64) {
+pure fn expEntry3(j: u64) -> (Float, u64) {
     match j {
         0 -> (1.9572585293112036e-17, 0x3FEEBFDAD5362A27)
         1 -> (6.632256961675804e-17, 0x3FEEBCB299FDDD0D)
@@ -99,7 +99,7 @@ pure noalloc fn expEntry3(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry4(j: u64) -> (Float, u64) {
+pure fn expEntry4(j: u64) -> (Float, u64) {
     match j {
         0 -> (-6.835808657661922e-17, 0x3FEEA09E667F3BCD)
         1 -> (-1.1307344092910212e-17, 0x3FEEA012750BDABF)
@@ -120,7 +120,7 @@ pure noalloc fn expEntry4(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry5(j: u64) -> (Float, u64) {
+pure fn expEntry5(j: u64) -> (Float, u64) {
     match j {
         0 -> (5.1548301170786783e-17, 0x3FEEACE5422AA0DB)
         1 -> (-9.416257568878152e-18, 0x3FEEAF3216B5448C)
@@ -141,7 +141,7 @@ pure noalloc fn expEntry5(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry6(j: u64) -> (Float, u64) {
+pure fn expEntry6(j: u64) -> (Float, u64) {
     match j {
         0 -> (4.875160526227062e-17, 0x3FEEE89F995AD3AD)
         1 -> (-5.718569790077838e-17, 0x3FEEEE07298DB666)
@@ -162,7 +162,7 @@ pure noalloc fn expEntry6(j: u64) -> (Float, u64) {
     }
 }
 
-pure noalloc fn expEntry7(j: u64) -> (Float, u64) {
+pure fn expEntry7(j: u64) -> (Float, u64) {
     match j {
         0 -> (1.790126907604513e-17, 0x3FEF5818DCFBA487)
         1 -> (-3.2211766346200164e-17, 0x3FEF60E316C98398)

@@ -19,7 +19,7 @@ type Wrap = {
     pub mut a [Pt; 3]
 }
 
-noalloc fn viaField(w: &mut Wrap) {
+fn viaField(w: &mut Wrap) {
     w.a[0] = w.a[1]
 }
 
@@ -85,11 +85,11 @@ type Outer = {
     pub mut w Wrap
 }
 
-noalloc fn fieldFromField(o: &mut Outer) {
+fn fieldFromField(o: &mut Outer) {
     o.segs[0].a = o.segs[1].b
 }
 
-noalloc fn slotFromField(o: &mut Outer) {
+fn slotFromField(o: &mut Outer) {
     o.w.a[1] = o.segs[1].a
 }
 

@@ -1,0 +1,31 @@
+-- lib/arr.kg --
+import array from std/array
+
+type Pt = { x i32, y i32 }
+
+// A literal of Copy scalars or direct records is written into the array in place.
+fn literal(seed: Int) -> Int {
+    let a = [seed, 2, 3]
+    let p = [Pt { x: 1, y: 2 }, Pt { x: 3, y: 4 }]
+    a[0] + p[1].x.toInt()
+}
+
+// The repeat form and the std/array constructors lower to the same fill.
+fn fills() -> u16 {
+    let z: [u8; 16] = [0; 16]
+    let f = array.filled[u16, 4](7)
+    let w = array.zeroed[u16, 4]()
+    z[15].toU16() + f[3] + w[1]
+}
+
+// Strings are counted references held in the array, so the literal allocates nothing.
+fn boxedItems(s: String) -> usize {
+    let a = [s, s]
+    a.len()
+}
+
+fn boxedLiteral(n: u8) -> usize {
+    let z: [u8; 8192] = [0; 8192]
+    z.len()
+}
+-- expect --

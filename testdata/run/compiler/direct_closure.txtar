@@ -79,7 +79,7 @@ fn aggregates(k: Int) -> String {
     "${moved.x} ${moved.y} ${wide[7]} ${viaFn.x} ${viaGen.y} ${again[7]} ${again[0]}"
 }
 
-noalloc fn quiet(n: Int) -> Int {
+fn quiet(n: Int) -> Int {
     let k = n + 1
     let f = (x: Bool) => x == (k > n)
     let g = f

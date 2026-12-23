@@ -21,11 +21,11 @@ var isrDeviceContracts = isrTestContracts{contracts: map[string]isr.Contract{
 }}
 
 const isrDeviceLib = `
-pub noalloc fn notify()
+pub fn notify()
 
-pub noalloc fn ack()
+pub fn ack()
 
-pub noalloc fn quiet()
+pub fn quiet()
 
 pub type Port = resource {
     pub id Int
@@ -35,7 +35,7 @@ fn Port.drop(move self) {
     ack()
 }
 
-pub noalloc fn port() -> Port
+pub fn port() -> Port
 `
 
 const isrTwoHandlers = `
@@ -144,7 +144,7 @@ func TestInterruptPermissionCallback(t *testing.T) {
 	const src = `
 import {notify} from buflib
 
-fn run(f: noalloc fn() -> Void) {
+fn run(f: fn() -> Void) {
     f()
 }
 

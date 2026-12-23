@@ -1,0 +1,115 @@
+-- module --
+mir: planned
+-- src --
+type Named = {
+    pub name String
+    pub n Int
+}
+
+type Pt = {
+    pub x Int
+    pub y Int
+}
+
+// A scalar element comes back in a direct option, so first and last allocate no more than get does.
+fn firstInt(a: &Array[Int]) -> Int {
+    a.first() || -1
+}
+
+fn lastByte(a: &Array[u8]) -> u8 {
+    a.last() || 0
+}
+
+fn getInt(a: &Array[Int]) -> Int {
+    a.get(0) || -1
+}
+
+fn firstStr(a: &Array[String]) -> Bool {
+    a.first() is Some(_)
+}
+
+fn lastNamed(a: &Array[Named]) -> Bool {
+    a.last() is Some(_)
+}
+
+fn firstPt(a: &Array[Pt]) -> Bool {
+    a.first() is Some(_)
+}
+
+// A `T: Copy` element is charged at each call; only a specialized instance hands a scalar out directly.
+fn genericGet[T: Copy](xs: &Array[T]) -> T? {
+    xs.get(0)
+}
+
+fn genericFirst[T: Copy](xs: &Array[T]) -> T? {
+    xs.first()
+}
+
+fn genericLast[T: Copy](xs: &Array[T]) -> T? {
+    xs.last()
+}
+
+fn genericThrough[T: Copy](xs: &Array[T]) -> T? {
+    genericFirst(xs)
+}
+
+fn viaInt(xs: &Array[Int]) -> Int {
+    (genericGet(xs) || 0) + (genericLast(xs) || 0) + (genericThrough(xs) || 0)
+}
+
+fn viaNamed(xs: &Array[Named]) -> Bool {
+    genericFirst(xs) is Some(_)
+}
+
+fn lastStr(xs: &Array[String]) -> Bool {
+    genericLast(xs) is Some(_)
+}
+
+fn throughStr(xs: &Array[String]) -> Bool {
+    genericThrough(xs) is Some(_)
+}
+
+// A call from an allocation-free body is always specialized; a fn value reaches the shared body, which boxes the Option.
+fn genericAny[T: Copy](xs: &Array[T]) -> Bool {
+    xs.last() is Some(_)
+}
+
+fn anyInt(xs: &Array[Int]) -> Bool {
+    genericAny(xs)
+}
+
+fn plainAnyInt(xs: &Array[Int]) -> Bool {
+    genericAny(xs)
+}
+
+fn viaPlain(xs: &Array[Int]) -> Bool {
+    plainAnyInt(xs)
+}
+
+fn someEq[T: Copy + Eq](xs: &Array[T]) -> Bool {
+    xs.last() is Some(_)
+}
+
+fn someEqInt(xs: &Array[Int]) -> Bool {
+    someEq(xs)
+}
+
+fn erasedInt(xs: &Array[Int]) -> Bool {
+    let f: fn(&Array[Int]) -> Bool = genericAny[Int]
+    f(xs)
+}
+
+fn erasedStr(xs: &Array[String]) -> Bool {
+    let f: fn(&Array[String]) -> String? = genericLast
+    f(xs) is Some(_)
+}
+
+fn plainTarget() -> fn(&Array[Named]) -> Named? {
+    genericGet[Named]
+}
+
+fn main() -> Void! {
+    let a = Array.of(1, 2)
+    print "${firstInt(&a)} ${getInt(&a)}"
+}
+-- expect --

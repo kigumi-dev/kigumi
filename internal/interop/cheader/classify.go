@@ -162,7 +162,7 @@ var kigumiKeywords = map[string]bool{
 	"interface": true, "pub": true, "import": true, "if": true, "else": true,
 	"match": true, "is": true, "for": true, "in": true, "return": true,
 	"break": true, "continue": true, "defer": true,
-	"fail": true, "pure": true, "noalloc": true, "async": true, "await": true,
+	"fail": true, "pure": true, "async": true, "await": true,
 	"unsafe": true, "move": true, "extern": true, "comptime": true,
 	"true": true, "false": true, "self": true, "resource": true,
 }

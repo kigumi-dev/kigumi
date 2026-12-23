@@ -1,7 +1,7 @@
 -- src --
 static mut ticks: u32 = 0
 
-noalloc fn bump() {
+fn bump() {
     unsafe {
         ticks = ticks.wrappingAdd(1)
     }

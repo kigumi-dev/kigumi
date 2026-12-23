@@ -167,8 +167,8 @@ func (r *Result) findWitness(t TypeID, req EntityID, subst map[EntityID]TypeID, 
 			why, generic = r.asyncWitnessWhy(cand, minfo.Declared&EffAsync != 0), false
 		case (gotNode.Flags^wantNode.Flags)&uint16(EffUnsafe) != 0:
 			why, generic = "`"+name+"` differs in `unsafe`", false
-		case Effects(gotNode.Flags)&Effects(wantNode.Flags)&(EffPure|EffNoalloc) != Effects(wantNode.Flags)&(EffPure|EffNoalloc):
-			why, generic = "`"+name+"` is not `"+effectsText(Effects(wantNode.Flags)&(EffPure|EffNoalloc))+"`", false
+		case Effects(gotNode.Flags)&Effects(wantNode.Flags)&EffPure != Effects(wantNode.Flags)&EffPure:
+			why, generic = "`"+name+"` is not `"+effectsText(Effects(wantNode.Flags)&EffPure)+"`", false
 		default:
 			if r.Entities[cand].Pkg == r.Entities[req].Pkg {
 				r.noteWitness(req, cand)

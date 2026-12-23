@@ -1,7 +1,7 @@
 // Ported from musl 1.2.5 src/math/sinh.c, cosh.c, tanh.c and __expo2.c.
 // Copyright (c) 2005-2020 Rich Felker, et al. SPDX-License-Identifier: MIT
 /// Hyperbolic sine of x.
-pub pure noalloc fn sinh(x: Float) -> Float {
+pub pure fn sinh(x: Float) -> Float {
     let h = signed(0.5, (toBits(x) >> 63) == 1)
     let ax = withoutSign(x)
     let w = absHighWord(x)
@@ -19,7 +19,7 @@ pub pure noalloc fn sinh(x: Float) -> Float {
 }
 
 /// Hyperbolic cosine of x.
-pub pure noalloc fn cosh(x: Float) -> Float {
+pub pure fn cosh(x: Float) -> Float {
     let ax = withoutSign(x)
     let w = absHighWord(x)
     if w < 0x3FE62E42 {
@@ -37,7 +37,7 @@ pub pure noalloc fn cosh(x: Float) -> Float {
 }
 
 /// Hyperbolic tangent of x.
-pub pure noalloc fn tanh(x: Float) -> Float {
+pub pure fn tanh(x: Float) -> Float {
     let ax = withoutSign(x)
     let w = absHighWord(x)
     let t = if w > 0x3FE193EA {
@@ -59,7 +59,7 @@ pub pure noalloc fn tanh(x: Float) -> Float {
 }
 
 /// exp(x) * sign / 2 for x >= log(Float max), as exp(x - 2043 ln2) * 2^1021 * 2^1021 so the scale overflows only at the end.
-pure noalloc fn expo2(x: Float, sign: Float) -> Float {
+pure fn expo2(x: Float, sign: Float) -> Float {
     let scale = fromBits(0x7FC0000000000000)
     exp(x - 1416.0996898839683) * (sign * scale) * scale
 }

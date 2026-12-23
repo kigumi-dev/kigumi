@@ -12,12 +12,12 @@ import (
 func TestCheckUnitsPrintTheWholeCheckOutput(t *testing.T) {
 	std, _ := filepath.Abs("../../../../std")
 	const mod = "Module {\n    name: \"units\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\n"
-	app := "import mid from units/mid\n\nnoalloc fn use(x: Int) -> Int {\n    mid.size(x)\n}\n\nprint \"${use(2)}\"\n"
+	app := "import mid from units/mid\n\npure fn use(x: Int) -> Int {\n    mid.size(x)\n}\n\nprint \"${use(2)}\"\n"
 	mid := "import lib from units/lib\n\npub fn size(x: Int) -> Int {\n    lib.size(x) + 1\n}\n"
 	libs := []string{
 		"pub fn size(x: Int) -> Int {\n    x * 2\n}\n",
 		"pub fn size(x: Int) -> Int {\n    x * 2 + 0\n}\n",
-		"pub fn size(x: Int) -> Int {\n    let s = \"${x}\"\n    s.len()\n}\n",
+		"import time from std/time\n\npub fn size(x: Int) -> Int {\n    let t = time.now()\n    x\n}\n",
 		"pub fn size(x: Int) -> Int {\n    x * 2\n}\n",
 	}
 	run := func(units string) []string {
@@ -39,6 +39,6 @@ func TestCheckUnitsPrintTheWholeCheckOutput(t *testing.T) {
 		}
 	}
 	if on[2] == on[0] {
-		t.Errorf("the allocating edit must break the noalloc caller: %q", on[2])
+		t.Errorf("the impure edit must break the pure caller: %q", on[2])
 	}
 }

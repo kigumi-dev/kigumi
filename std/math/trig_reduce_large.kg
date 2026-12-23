@@ -5,7 +5,7 @@ const halfPiLow: u64 = 0xC4C6628B80DC1CD1
 /// remPio2 for |x| >= 2^20 * pi/2, by Payne and Hanek's method. With |x| = m * 2^e, the bits of 2/pi worth 2^(e - 1) and
 /// below give x * 2/pi mod 4; a 256-bit window of them leaves an error under 2^-200, far below the 2^-62 closest approach
 /// of a Float to a multiple of pi/2.
-pure noalloc fn remPio2Large(x: Float) -> Reduced {
+pure fn remPio2Large(x: Float) -> Reduced {
     let u = toBits(x) & 0x7FFFFFFFFFFFFFFF
     let m = (u & fractionMask) | implicitBit
     let start = exponentField(u) - 1075 + 62
@@ -43,7 +43,7 @@ pure noalloc fn remPio2Large(x: Float) -> Reduced {
 }
 
 /// 64 bits of 2/pi starting `offset` bits into word `word` of `twoOverPiWords`.
-pure noalloc fn twoOverPiWindow(word: Int, offset: usize) -> u64 {
+pure fn twoOverPiWindow(word: Int, offset: usize) -> u64 {
     let (w, next) = twoOverPiWords(word)
     if offset == 0 {
         return w
@@ -53,7 +53,7 @@ pure noalloc fn twoOverPiWindow(word: Int, offset: usize) -> u64 {
 
 /// f / 2^254 * pi/2 for the 254-bit fraction f = (a, b, c, d), most significant word first, from the top 128 bits of f
 /// times pi/2 in 128-bit fixed point.
-pure noalloc fn timesHalfPi(a0: u64, b0: u64, c0: u64, d0: u64) -> HiLo {
+pure fn timesHalfPi(a0: u64, b0: u64, c0: u64, d0: u64) -> HiLo {
     let mut a = a0
     let mut b = b0
     let mut c = c0
@@ -119,7 +119,7 @@ pure noalloc fn timesHalfPi(a0: u64, b0: u64, c0: u64, d0: u64) -> HiLo {
 }
 
 /// x * y as its high and low words, from the products of the 32-bit halves.
-pure noalloc fn mul64(x: u64, y: u64) -> (u64, u64) {
+pure fn mul64(x: u64, y: u64) -> (u64, u64) {
     let x0 = x & 0xFFFFFFFF
     let x1 = x >> 32
     let y0 = y & 0xFFFFFFFF
@@ -131,19 +131,19 @@ pure noalloc fn mul64(x: u64, y: u64) -> (u64, u64) {
 }
 
 /// x + y + carry with the carry out (Hacker's Delight, 2-16).
-pure noalloc fn add64(x: u64, y: u64, carry: u64) -> (u64, u64) {
+pure fn add64(x: u64, y: u64, carry: u64) -> (u64, u64) {
     let sum = x.wrappingAdd(y).wrappingAdd(carry)
     (sum, ((x & y) | ((x | y) & ~sum)) >> 63)
 }
 
 /// x - y - borrow with the borrow out (Hacker's Delight, 2-16).
-pure noalloc fn sub64(x: u64, y: u64, borrow: u64) -> (u64, u64) {
+pure fn sub64(x: u64, y: u64, borrow: u64) -> (u64, u64) {
     let diff = x.wrappingSub(y).wrappingSub(borrow)
     (diff, ((~x & y) | (~(x ^ y) & diff)) >> 63)
 }
 
 /// Leading zero bits of a nonzero v.
-pure noalloc fn leadingZeros(v: u64) -> usize {
+pure fn leadingZeros(v: u64) -> usize {
     let mut n: usize = 0
     let mut x = v
     if (x >> 32) == 0 {

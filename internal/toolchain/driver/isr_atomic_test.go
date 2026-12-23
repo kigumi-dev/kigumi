@@ -15,7 +15,7 @@ static mut ticks: u32 = 0
 static mut armed: Bool = false
 static mut total: u64 = 0
 
-noalloc fn bump() {
+fn bump() {
     unsafe {
         _ = atomicAdd(&mut ticks, 1, RmwOrder.SeqCst)
     }

@@ -3,7 +3,7 @@
 import secret from std/secret
 
 /// One when a < b and zero otherwise, as a mask bit rather than a branch.
-pub pure noalloc fn ltBit(a: u64, b: u64) -> u64 {
+pub pure fn ltBit(a: u64, b: u64) -> u64 {
     secret.maskLtU64(a, b) & 1
 }
 

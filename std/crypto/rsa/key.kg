@@ -103,7 +103,7 @@ pure fn modulusFor(public: PublicKey) -> Modulus {
     modulusFromLimbs(limbsFromBytes(public.n, n), n)
 }
 
-pure noalloc fn beU64(b: Bytes) -> u64 {
+pure fn beU64(b: Bytes) -> u64 {
     let mut v: u64 = 0
     let mut i: usize = 0
     for i < b.len() {

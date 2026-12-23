@@ -42,13 +42,13 @@ func (s *specializer) pairs(sp *spec) []funcPair {
 	return append([]funcPair{{sp.fn, s.p.ByEnt[sp.gen]}}, sp.clones...)
 }
 
-// The shared body never boxes a type-parameter value, and callers rely on a `noalloc` summary.
+// The shared body never boxes a type-parameter value, and callers rely on an allocation-free summary.
 func (s *specializer) boxesMore(sp *spec) bool {
 	for _, pr := range s.pairs(sp) {
 		f, g := pr.fn, pr.gen
-		noalloc := s.p.R.Summary(g.Ent).Noalloc
+		free := s.p.R.Summary(g.Ent).Noalloc
 		derived := func(l midir.LocalID) bool { return int(l) < len(g.Locals) && g.Locals[l].Type != f.Locals[l].Type }
-		counted := func(l midir.LocalID) bool { return noalloc || derived(l) }
+		counted := func(l midir.LocalID) bool { return free || derived(l) }
 		for _, blk := range f.Blocks {
 			for _, in := range blk.Insts {
 				for i, a := range in.Args {

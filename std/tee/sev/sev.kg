@@ -449,7 +449,7 @@ pub pure fn allZero(value: Bytes) -> Bool {
 }
 
 /// The six little-endian limbs of the P-384 group order.
-pure noalloc fn p384OrderLimb(index: usize) -> u64 {
+pure fn p384OrderLimb(index: usize) -> u64 {
     match index {
         0 -> 0xECEC196ACCC52973
         1 -> 0x581A0DB248B0A77A
@@ -461,7 +461,7 @@ pure noalloc fn p384OrderLimb(index: usize) -> u64 {
 }
 
 /// The six little-endian limbs of the P-384 base-field prime.
-pure noalloc fn p384PrimeLimb(index: usize) -> u64 {
+pure fn p384PrimeLimb(index: usize) -> u64 {
     match index {
         0 -> 0x00000000FFFFFFFF
         1 -> 0xFFFFFFFF00000000

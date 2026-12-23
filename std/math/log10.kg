@@ -14,7 +14,7 @@ const lg7: Float = 0.14798198605116586
 
 /// Base-10 logarithm of x, with an error below 1 ulp: -Inf at zero, NaN for a negative x; a positive NaN is returned as
 /// it is and a negative one quiet, as musl does.
-pub pure noalloc fn log10(x: Float) -> Float {
+pub pure fn log10(x: Float) -> Float {
     let mut bits = toBits(x)
     let mut hx = bits.wrappingShiftRight(32)
     let mut k: Int = 0

@@ -8,7 +8,7 @@ import (
 const staticScalarProbe = `
 import alloc from std/alloc
 export(C) { pub static mut saved: i64 = 0 }
-noalloc fn get() -> i64 { unsafe { saved } }
+fn get() -> i64 { unsafe { saved } }
 fn main() -> Void! {
     unsafe { saved = 1024 }
     let arena = alloc.Arena.create()?
@@ -25,7 +25,7 @@ const volatileScalarProbe = `
 import alloc from std/alloc
 import ffi from std/ffi
 import mem from std/mem
-noalloc fn read(p: *const u64) -> u64 { unsafe { mem.volatileRead(p) } }
+fn read(p: *const u64) -> u64 { unsafe { mem.volatileRead(p) } }
 fn main() -> Void! {
     let cell = ffi.CValue.new[u64](1024)
     let pointer = ffi.toConst(cell.ptr())
@@ -71,7 +71,7 @@ type Regs = {
     pub eax u32
     pub ecx u32
 }
-noalloc fn read() -> u32 {
+fn read() -> u32 {
     let r: Regs = unsafe {
         asm {
             "nop"

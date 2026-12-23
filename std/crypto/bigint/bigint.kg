@@ -25,7 +25,7 @@ pub type Nat = {
 }
 
 /// The bit length of a 64-bit value; zero has length zero.
-pure noalloc fn bitLen64(v: u64) -> usize {
+pure fn bitLen64(v: u64) -> usize {
     let mut x = v
     let mut n: usize = 0
     for x != 0 {
@@ -98,7 +98,7 @@ pub pure fn Nat.fromBytes(b: &Bytes) -> Nat {
 }
 
 /// The number of significant bits.
-pure noalloc fn bitLenNat(n: &Nat) -> usize {
+pure fn bitLenNat(n: &Nat) -> usize {
     let mut top = n.limbs.len()
     for top > 0 {
         if n.limbs[top - 1] != 0 {
@@ -113,7 +113,7 @@ pure noalloc fn bitLenNat(n: &Nat) -> usize {
 }
 
 /// The number of significant bits.
-pub pure noalloc fn Nat.bitLen(self) -> usize {
+pub pure fn Nat.bitLen(self) -> usize {
     bitLenNat(&self)
 }
 
@@ -123,17 +123,17 @@ pub pure fn Nat.byteLen(self) -> usize {
 }
 
 /// Whether the value is zero.
-pub pure noalloc fn Nat.isZero(self) -> Bool {
+pub pure fn Nat.isZero(self) -> Bool {
     self.bitLen() == 0
 }
 
 /// How many limbs the value occupies.
-pub pure noalloc fn Nat.limbCount(self) -> usize {
+pub pure fn Nat.limbCount(self) -> usize {
     self.limbs.len()
 }
 
 /// The limb at `index`, or zero past the end.
-pub pure noalloc fn Nat.limb(self, index: usize) -> u64 {
+pub pure fn Nat.limb(self, index: usize) -> u64 {
     if index >= self.limbs.len() {
         return 0
     }
@@ -232,7 +232,7 @@ pub pure fn Nat.mul(self, other: Nat) -> Nat {
 }
 
 /// Whether `a` is below `b`.
-pure noalloc fn ltNat(a: &Nat, b: &Nat) -> Bool {
+pure fn ltNat(a: &Nat, b: &Nat) -> Bool {
     let ab = bitLenNat(a)
     let bb = bitLenNat(b)
     if ab != bb {
@@ -264,12 +264,12 @@ pure noalloc fn ltNat(a: &Nat, b: &Nat) -> Bool {
 }
 
 /// Whether `self` is below `other`.
-pub pure noalloc fn Nat.lt(self, other: Nat) -> Bool {
+pub pure fn Nat.lt(self, other: Nat) -> Bool {
     ltNat(&self, &other)
 }
 
 /// One when a < b, zero otherwise; branchless.
-pure noalloc fn lt64(a: u64, b: u64) -> u64 {
+pure fn lt64(a: u64, b: u64) -> u64 {
     let d = a.wrappingSub(b)
     (((~a) & b) | (~(a ^ b) & d)) >> 63
 }

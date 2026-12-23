@@ -23,7 +23,6 @@ func runScenario(t *testing.T, app string, steps []scenarioStep) {
 		writeGraph(t, root, files)
 		m, got, _ := unitCheck(t, root, cache, "cmd/app/main.kg")
 		whole, _ := wholeCheck(t, root, "cmd/app/main.kg")
-		got, whole = withoutW900(got), withoutW900(whole)
 		if got != whole {
 			t.Fatalf("step %d: unit check differs from the whole check\n--- unit\n%s--- whole\n%s", i, got, whole)
 		}
@@ -38,15 +37,14 @@ func runScenario(t *testing.T, app string, steps []scenarioStep) {
 	}
 }
 
-func TestUnitCrossPackageNoallocFlips(t *testing.T) {
+func TestUnitCrossPackagePurityFlips(t *testing.T) {
 	t.Parallel()
-	app := "import lib from xmod/lib\n\nnoalloc fn use(x: Int) -> Int {\n    lib.size(x)\n}\n\nprint \"${use(2)}\"\n"
+	app := "import lib from xmod/lib\n\npure fn use(x: Int) -> Int {\n    lib.size(x)\n}\n\nprint \"${use(2)}\"\n"
 	pure := "pub fn size(x: Int) -> Int {\n    x * 2\n}\n"
 	pureToo := "pub fn size(x: Int) -> Int {\n    x * 2 + 0\n}\n"
-	allocating := "pub fn size(x: Int) -> Int {\n    let s = \"${x}\"\n    s.len()\n}\n"
+	allocating := "import time from std/time\n\npub fn size(x: Int) -> Int {\n    let t = time.now()\n    x\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: pure},
-		// The deprecated `noalloc` spelling warns, and a warning is re-reported each run instead of replayed.
 		{lib: pureToo},
 		{lib: allocating, want: "error["},
 		{lib: pure},
@@ -85,14 +83,14 @@ func TestUnitCrossPackageEffectFlowsThroughMiddle(t *testing.T) {
 	files := map[string]string{
 		"mod.kg":          scenarioMod,
 		"mid/mid.kg":      "import lib from xmod/lib\n\npub fn size(x: Int) -> Int {\n    lib.size(x) + 1\n}\n",
-		"cmd/app/main.kg": "import mid from xmod/mid\n\nnoalloc fn use(x: Int) -> Int {\n    mid.size(x)\n}\n\nprint \"${use(2)}\"\n",
+		"cmd/app/main.kg": "import mid from xmod/mid\n\npure fn use(x: Int) -> Int {\n    mid.size(x)\n}\n\nprint \"${use(2)}\"\n",
 	}
 	libs := []struct {
 		src  string
 		want string
 	}{
 		{"pub fn size(x: Int) -> Int {\n    x * 2\n}\n", ""},
-		{"pub fn size(x: Int) -> Int {\n    let s = \"${x}\"\n    s.len()\n}\n", "error["},
+		{"import time from std/time\n\npub fn size(x: Int) -> Int {\n    let t = time.now()\n    x\n}\n", "error["},
 		{"pub fn size(x: Int) -> Int {\n    x * 3\n}\n", ""},
 	}
 	for i, l := range libs {
@@ -100,7 +98,6 @@ func TestUnitCrossPackageEffectFlowsThroughMiddle(t *testing.T) {
 		writeGraph(t, root, files)
 		_, got, _ := unitCheck(t, root, cache, "cmd/app/main.kg")
 		whole, _ := wholeCheck(t, root, "cmd/app/main.kg")
-		got, whole = withoutW900(got), withoutW900(whole)
 		if got != whole || (l.want != "" && !strings.Contains(got, l.want)) || (l.want == "" && got != "") {
 			t.Fatalf("step %d: unit %q, whole %q", i, got, whole)
 		}
@@ -123,9 +120,9 @@ func TestUnitCrossPackageRootBridgeFlips(t *testing.T) {
 func TestUnitCrossPackageConformanceFlips(t *testing.T) {
 	t.Parallel()
 	app := "import lib from xmod/lib\n\nfn use(m: lib.Maker) -> Int {\n    m.make(1)\n}\n\nprint \"${use(lib.Pm { k: 1 })}\"\n"
-	head := "pub interface Maker {\n    noalloc fn make(self, i: Int) -> Int\n}\n\npub type Pm = {\n    pub k Int\n}\n\n"
-	calm := head + "pub noalloc fn Pm.make(self, i: Int) -> Int {\n    i + self.k\n}\n"
-	allocating := head + "pub noalloc fn Pm.make(self, i: Int) -> Int {\n    let s = \"${i}\"\n    s.len() + self.k\n}\n"
+	head := "pub interface Maker {\n    pure fn make(self, i: Int) -> Int\n}\n\npub type Pm = {\n    pub k Int\n}\n\n"
+	calm := head + "pub pure fn Pm.make(self, i: Int) -> Int {\n    i + self.k\n}\n"
+	allocating := "import time from std/time\n\n" + head + "pub pure fn Pm.make(self, i: Int) -> Int {\n    let t = time.now()\n    i + self.k\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: calm},
 		{lib: allocating, want: "error["},
@@ -162,11 +159,11 @@ func TestUnitCrossPackageFieldFnWitnessFlips(t *testing.T) {
 
 func TestUnitCrossPackageDirectAggregateFlips(t *testing.T) {
 	t.Parallel()
-	app := "import lib from xmod/lib\n\nnoalloc fn use(x: Int) -> Int {\n    let p = lib.make(x)\n    p.a + lib.sum(p)\n}\n\nprint \"${use(2)}\"\n"
+	app := "import lib from xmod/lib\n\npure fn use(x: Int) -> Int {\n    let p = lib.make(x)\n    p.a + lib.sum(p)\n}\n\nprint \"${use(2)}\"\n"
 	head := "pub type Pair = {\n    pub a Int\n    pub b Int\n}\n\n"
 	plain := head + "pub fn make(x: Int) -> Pair {\n    Pair { a: x, b: 1 }\n}\n\npub fn sum(p: Pair) -> Int {\n    p.a + p.b\n}\n"
 	same := head + "pub fn make(x: Int) -> Pair {\n    Pair { a: x, b: 2 }\n}\n\npub fn sum(p: Pair) -> Int {\n    p.a + p.b + 0\n}\n"
-	allocating := head + "pub fn make(x: Int) -> Pair {\n    let s = \"${x}\"\n    Pair { a: x, b: 1 }\n}\n\npub fn sum(p: Pair) -> Int {\n    p.a + p.b\n}\n"
+	allocating := "import time from std/time\n\n" + head + "pub fn make(x: Int) -> Pair {\n    let t = time.now()\n    Pair { a: x, b: 1 }\n}\n\npub fn sum(p: Pair) -> Int {\n    p.a + p.b\n}\n"
 	runScenario(t, app, []scenarioStep{
 		{lib: plain},
 		{lib: same},

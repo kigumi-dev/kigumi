@@ -3,7 +3,7 @@ import json from std/json
 import {decode,encode} from std/json
 
 // leading comment
-noalloc pub pure fn f(  data : Bytes ) -> u64 { data.len() }
+pub pure fn f(  data : Bytes ) -> u64 { data.len() }
 /// doc
 @impl(Display)
 @impl(Identified)
@@ -41,7 +41,7 @@ import json from std/json
 import {decode, encode} from std/json
 
 // leading comment
-pub pure noalloc fn f(data: Bytes) -> u64 {
+pub pure fn f(data: Bytes) -> u64 {
     data.len()
 }
 

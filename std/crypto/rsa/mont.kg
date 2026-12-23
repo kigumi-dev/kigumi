@@ -14,7 +14,7 @@ type Modulus = {
 }
 
 /// The inverse of an odd 64-bit value modulo 2^64, by Newton iteration.
-pure noalloc fn inv64(a: u64) -> u64 {
+pure fn inv64(a: u64) -> u64 {
     let mut x = a
     let two: u64 = 2
     let mut i: usize = 0

@@ -1,27 +1,27 @@
 -- src --
-noalloc fn lit(a: Int) -> Int {
+fn lit(a: Int) -> Int {
     if a <= 0 { 0 } else { a + 1 }
 }
 
-noalloc fn multi(a: Int) -> Int {
+fn multi(a: Int) -> Int {
     if a < 0 { return 5 }
     if a == 0 { return a }
     a + 1
 }
 
-noalloc fn down(a: Int) -> Int {
+fn down(a: Int) -> Int {
     if a <= 0 { 0 } else { down(a - 1) + 1 }
 }
 
-noalloc fn flag(a: Int) -> Bool {
+fn flag(a: Int) -> Bool {
     if a > 3 { true } else { a == 2 }
 }
 
-noalloc fn mixedFloat(a: Float) -> Float {
+fn mixedFloat(a: Float) -> Float {
     if a > 1.0 { a / 2.0 } else { 0.5 }
 }
 
-noalloc fn onlyLiteral(a: Int) -> Int {
+fn onlyLiteral(a: Int) -> Int {
     if a > 0 { 7 } else { 8 }
 }
 

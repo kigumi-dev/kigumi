@@ -1,0 +1,22 @@
+-- module --
+mir: planned
+-- src --
+fn apply(f: fn(Int) -> Ordering, v: Int) -> Ordering {
+    f(v)
+}
+
+// A payload-free variant is an immortal, so handing it back through a closure allocates nothing.
+fn rank(n: Int) -> Ordering {
+    apply((x: Int) => if x > 0 { Ordering.Greater } else { Ordering.Equal }, n)
+}
+
+fn applyOpt(f: fn(Int) -> Int?, v: Int) -> Int? {
+    f(v)
+}
+
+fn payload(n: Int) -> Int? {
+    applyOpt((x: Int) => Some(x), n)
+}
+
+fn main() -> Void! {}
+-- expect --

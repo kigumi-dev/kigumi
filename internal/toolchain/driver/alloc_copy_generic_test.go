@@ -69,36 +69,36 @@ type Pt = {
     pub y Int
 }
 
-noalloc fn id[T: Copy](x: T) -> T {
+fn id[T: Copy](x: T) -> T {
     let y = x
     y
 }
 
-noalloc fn viaId[T: Copy](x: T) -> T {
+fn viaId[T: Copy](x: T) -> T {
     id(x)
 }
 
-noalloc fn onInt(n: Int) -> Int {
+fn onInt(n: Int) -> Int {
     id(n)
 }
 
-noalloc fn onStr(s: String) -> String {
+fn onStr(s: String) -> String {
     id(s)
 }
 
-noalloc fn onPt(p: Pt) -> Pt {
+fn onPt(p: Pt) -> Pt {
     id(p)
 }
 
-noalloc fn onNested(n: Int) -> Int {
+fn onNested(n: Int) -> Int {
     viaId(n)
 }
 
-noalloc fn onNamed(r: Named) -> Named {
+fn onNamed(r: Named) -> Named {
     id(r)
 }
 
-noalloc fn onNestedNamed(r: Named) -> Named {
+fn onNestedNamed(r: Named) -> Named {
     viaId(r)
 }
 
@@ -107,28 +107,12 @@ fn main() -> Void! {
 }
 `
 
-func TestGenericNoallocCopyIsDecidedAtTheCall(t *testing.T) {
-	t.Parallel()
-	out := checkAllocClaim(t, genericDecidedSrc)
-	for _, want := range []string{"--> main.kg:37:5", "--> main.kg:41:5"} {
-		if !strings.Contains(out, want) {
-			t.Errorf("missing an E1700 at %s in:\n%s", want, out)
-		}
-	}
-	if n := strings.Count(out, "error["); n != 2 {
-		t.Errorf("got %d errors, want the two calls with a boxed argument:\n%s", n, out)
-	}
-	if !strings.Contains(out, "copying `Named` here allocates a box of its own for the copy") {
-		t.Errorf("the call does not name the copied type:\n%s", out)
-	}
-}
-
 const explainInstSrc = `type Named = {
     pub name String
     pub mut n Int
 }
 
-noalloc fn id[T: Copy](x: T) -> T {
+fn id[T: Copy](x: T) -> T {
     let y = x
     y
 }
@@ -156,8 +140,8 @@ func TestExplainNamesACallThatCopiesATypeArgument(t *testing.T) {
 	if !ex.Maybe {
 		t.Fatalf("hand does not report an allocation")
 	}
-	if last := ex.Chain[len(ex.Chain)-1].Text; !strings.Contains(last, "copies `Named` into a box of its own here, because `id` copies its type argument") {
-		t.Errorf("chain %+v does not end at the instantiated copy", ex.Chain)
+	if last := ex.Chain[len(ex.Chain)-1].Text; !strings.Contains(last, "copies `T` into a box of its own here, because the local keeps its own value") {
+		t.Errorf("chain %+v does not end at the copy inside `id`", ex.Chain)
 	}
 	ex = a.Res.ExplainOpFact(mainFn(t, a.Res, "first"), sem.FactAlloc)
 	if !ex.Maybe {

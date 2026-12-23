@@ -148,12 +148,12 @@ pub pure fn Hasher.new() -> Hasher {
 }
 
 /// Bytes per compression block; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher.blockSize() -> usize {
+pub pure fn Hasher.blockSize() -> usize {
     blockSize
 }
 
 /// Bytes of output; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher.size() -> usize {
+pub pure fn Hasher.size() -> usize {
     size
 }
 
@@ -180,12 +180,12 @@ pub pure fn Hasher384.new() -> Hasher384 {
 }
 
 /// Bytes per compression block; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher384.blockSize() -> usize {
+pub pure fn Hasher384.blockSize() -> usize {
     blockSize
 }
 
 /// Bytes of output; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher384.size() -> usize {
+pub pure fn Hasher384.size() -> usize {
     size384
 }
 

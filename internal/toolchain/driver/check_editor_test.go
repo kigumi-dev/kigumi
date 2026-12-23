@@ -17,11 +17,11 @@ const deferredBoxSrc = `type Point = {
 
 fn size[T](v: &T) -> Int { 1 }
 
-noalloc fn lend[T](v: T) -> Int { size(&v) }
+fn lend[T](v: T) -> Int { size(&v) }
 
-noalloc fn keep['a](p: &'a Point) -> &'a Point { p }
+fn keep['a](p: &'a Point) -> &'a Point { p }
 
-noalloc fn span(p: Point) -> Int {
+fn span(p: Point) -> Int {
     lend(p) + keep(&p).y
 }
 
@@ -43,7 +43,7 @@ func editorModule(t *testing.T, src string) *driver.Module {
 	return m
 }
 
-func TestCheckForEditorReportsADeferredBox(t *testing.T) {
+func TestCheckForEditorSettlesADeferredBox(t *testing.T) {
 	t.Parallel()
 	only, err := driver.CheckOnly(editorModule(t, deferredBoxSrc))
 	if err != nil || only.HasErrors() || !only.DefersAllocClaims() {
@@ -54,8 +54,8 @@ func TestCheckForEditorReportsADeferredBox(t *testing.T) {
 		t.Fatal(err)
 	}
 	out := res.Render()
-	if strings.Count(out, "error[E1570]") != 1 || !strings.Contains(out, "`span` is declared `noalloc`") {
-		t.Fatalf("expected the built program's E1570, got:\n%s", out)
+	if res.HasErrors() {
+		t.Fatalf("a box the built program keeps only makes the summary allocate, got:\n%s", out)
 	}
 	if want := checkAllocClaim(t, deferredBoxSrc); out != want {
 		t.Errorf("the editor says\n%s\nbut `kigumi check` says\n%s", out, want)
@@ -80,12 +80,12 @@ const editorCopySrc = `type Nm = {
     pub mut n Int
 }
 
-noalloc fn hold(n: Nm) -> Nm {
+fn hold(n: Nm) -> Nm {
     let m = n
     m
 }
 
-noalloc fn viaCaller(n: Nm) -> Nm {
+fn viaCaller(n: Nm) -> Nm {
     let m = n
     _ = hold(m)
     m
@@ -96,24 +96,24 @@ fn main() -> Void! {
 }
 `
 
-func TestCheckForEditorReportsAPlannedCopy(t *testing.T) {
+func TestCheckForEditorMatchesCheckOnAPlannedCopy(t *testing.T) {
 	t.Parallel()
 	res, err := driver.CheckForEditor(editorModule(t, editorCopySrc))
 	if err != nil {
 		t.Fatal(err)
 	}
 	out := res.Render()
-	if strings.Count(out, "error[E1700]") != 2 {
-		t.Fatalf("expected two E1700 (the copy and its caller), got:\n%s", out)
+	if res.HasErrors() {
+		t.Fatalf("a copy only makes the summary allocate, got:\n%s", out)
 	}
-	if want := checkAllocClaim(t, editorCopySrc); withoutW900(out) != withoutW900(want) {
+	if want := checkAllocClaim(t, editorCopySrc); out != want {
 		t.Errorf("the editor says\n%s\nbut `kigumi check` says\n%s", out, want)
 	}
 }
 
 func TestCheckForEditorLeavesACopyFreeModuleAlone(t *testing.T) {
 	t.Parallel()
-	src := "noalloc fn add(a: Int, b: Int) -> Int {\n    a + b\n}\n\nfn main() -> Void! {\n    print \"${add(1, 2)}\"\n}\n"
+	src := "fn add(a: Int, b: Int) -> Int {\n    a + b\n}\n\nfn main() -> Void! {\n    print \"${add(1, 2)}\"\n}\n"
 	res, err := driver.CheckForEditor(editorModule(t, src))
 	if err != nil || res.HasErrors() {
 		t.Fatalf("expected a clean check: %v\n%s", err, res.Render())

@@ -2,7 +2,7 @@
 // Copyright (c) 2018, Arm Limited. SPDX-License-Identifier: MIT
 /// (1/c, log(c) rounded to a multiple of 2^-43, the rest of log(c)) for subinterval i of [0x1.69555p-1, 0x1.69555p0]
 /// and a point c near its middle.
-pure noalloc fn powLogEntry(i: u64) -> (Float, Float, Float) {
+pure fn powLogEntry(i: u64) -> (Float, Float, Float) {
     match i.wrappingShiftRight(4) {
         0 -> powLogEntry0(i & 15)
         1 -> powLogEntry1(i & 15)
@@ -15,7 +15,7 @@ pure noalloc fn powLogEntry(i: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry0(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry0(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (1.4140625, -0.3464667673462145, 5.929407345889625e-15)
         1 -> (1.40625, -0.34092658697056777, -2.544157440035963e-14)
@@ -36,7 +36,7 @@ pure noalloc fn powLogEntry0(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry1(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry1(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (1.296875, -0.25995752443691345, -1.2621729398885316e-14)
         1 -> (1.2890625, -0.25391520998095984, -3.600176732637335e-15)
@@ -57,7 +57,7 @@ pure noalloc fn powLogEntry1(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry2(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry2(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (1.203125, -0.18492233849406148, 4.9485167661250996e-14)
         1 -> (1.1953125, -0.1784076574728033, -1.5003333854266542e-14)
@@ -78,7 +78,7 @@ pure noalloc fn powLogEntry2(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry3(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry3(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (1.1171875, -0.11081436634026431, -2.5799991283069902e-14)
         1 -> (1.109375, -0.10379679368168127, 3.7700471749674615e-14)
@@ -99,7 +99,7 @@ pure noalloc fn powLogEntry3(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry4(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry4(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (1.046875, -0.045809536031242715, -5.148849572685811e-14)
         1 -> (1.0390625, -0.038318864302141264, 4.6652946995830086e-15)
@@ -120,7 +120,7 @@ pure noalloc fn powLogEntry4(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry5(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry5(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (0.9609375, 0.039845908547249564, -4.9893776716773285e-14)
         1 -> (0.953125, 0.048009219186383234, -2.262629393030674e-14)
@@ -141,7 +141,7 @@ pure noalloc fn powLogEntry5(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry6(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry6(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (0.859375, 0.15154989812720032, 6.157896229122976e-16)
         1 -> (0.8515625, 0.16068238169043525, 3.821577743916796e-14)
@@ -162,7 +162,7 @@ pure noalloc fn powLogEntry6(j: u64) -> (Float, Float, Float) {
     }
 }
 
-pure noalloc fn powLogEntry7(j: u64) -> (Float, Float, Float) {
+pure fn powLogEntry7(j: u64) -> (Float, Float, Float) {
     match j {
         0 -> (0.7734375, 0.2569104137850218, 5.465121253624792e-15)
         1 -> (0.76953125, 0.26197371574153294, 4.102651071698446e-14)

@@ -47,19 +47,19 @@ pub type Modulus[const N: usize] = {
 const zero64: u64 = 0
 
 /// All ones when a == b, zero otherwise; branchless.
-pure noalloc fn eqMask64(a: u64, b: u64) -> u64 {
+pure fn eqMask64(a: u64, b: u64) -> u64 {
     let d = a ^ b
     let nonzero = (d | zero64.wrappingSub(d)) >> 63
     nonzero.wrappingSub(1)
 }
 
 /// `a` when mask is zero and `b` when mask is all ones.
-pure noalloc fn sel64(mask: u64, a: u64, b: u64) -> u64 {
+pure fn sel64(mask: u64, a: u64, b: u64) -> u64 {
     (a & ~mask) | (b & mask)
 }
 
 /// The inverse of an odd 64-bit value modulo 2^64, by Newton iteration.
-pure noalloc fn inv64(a: u64) -> u64 {
+pure fn inv64(a: u64) -> u64 {
     let mut x = a
     let two: u64 = 2
     let mut i: usize = 0

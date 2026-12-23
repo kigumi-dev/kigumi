@@ -68,8 +68,6 @@ func (r *Result) declareFn(id EntityID) {
 		r.errAt(f, e.Node, cModsAsyncConflict, "pure")
 	case mods&EffAsync != 0 && mods&EffUnsafe != 0:
 		r.errAt(f, e.Node, cModsAsyncConflict, "unsafe")
-	case mods&EffAsync != 0 && mods&EffNoalloc != 0:
-		r.errAt(f, e.Node, cUnsupportedAsync)
 	}
 	if mods&EffAsync != 0 && s.Ret != 0 {
 		r.checkAsyncTaskReturn(f, s.Ret, info.Sig)

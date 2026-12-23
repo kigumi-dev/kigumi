@@ -37,7 +37,7 @@ pub pure fn String.parseInt(self) -> Int? {
     Some(-acc)
 }
 
-pure noalloc fn parseSpace(b: u8) -> Bool {
+pure fn parseSpace(b: u8) -> Bool {
     b == 32 || b == 9 || b == 10 || b == 13
 }
 

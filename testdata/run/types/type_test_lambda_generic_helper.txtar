@@ -8,7 +8,7 @@ fn W[T].show(self) -> String { "w" }
 fn W[T].same(self, s: &Show) -> Bool { s is W(_) }
 fn tests[T](s: &Show) -> Bool { W[T] { n: 0 }.same(s) }
 fn g[T](x: T) -> fn(&Show) -> Bool { (s: &Show) => tests[T](s) }
-noalloc fn fixed[T: Copy](x: T) -> fn(T, &Show) -> T { (y: T, s: &Show) => if tests[Int](s) { y } else { y } }
+fn fixed[T: Copy](x: T) -> fn(T, &Show) -> T { (y: T, s: &Show) => if tests[Int](s) { y } else { y } }
 let wi: Show = W[Int] { n: 0 }
 let ws: Show = W[String] { n: 0 }
 let f = g(1)

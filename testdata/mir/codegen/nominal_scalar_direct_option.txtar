@@ -1,11 +1,11 @@
 -- src --
 type UserId = u64
 
-pure noalloc fn some(id: UserId) -> UserId? {
+pure fn some(id: UserId) -> UserId? {
     Some(id)
 }
 
-pure noalloc fn checked(id: UserId, ok: Bool) -> Result[UserId, UserId] {
+pure fn checked(id: UserId, ok: Bool) -> Result[UserId, UserId] {
     if ok { Ok(id) } else { Err(id) }
 }
 

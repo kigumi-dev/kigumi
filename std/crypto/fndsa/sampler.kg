@@ -17,7 +17,7 @@ pub type Prg = {
 }
 
 /// Reads a 32-bit little-endian word.
-pure noalloc fn wordAt(b: Bytes, at: usize) -> u32 {
+pure fn wordAt(b: Bytes, at: usize) -> u32 {
     let mut w = b[at].toU32()
     w = w | (b[at + 1].toU32() << 8)
     w = w | (b[at + 2].toU32() << 16)
@@ -33,7 +33,7 @@ type Quad = {
 }
 
 /// RFC 8439 §2.1's quarter round.
-pure noalloc fn quarterRound(a: u32, b: u32, c: u32, d: u32) -> Quad {
+pure fn quarterRound(a: u32, b: u32, c: u32, d: u32) -> Quad {
     let a1 = a.wrappingAdd(b)
     let d1 = (d ^ a1).rotateLeft(16)
     let c1 = c.wrappingAdd(d1)

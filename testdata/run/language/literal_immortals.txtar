@@ -15,11 +15,11 @@ fn noteBody(n: &Note) -> String {
     }
 }
 
-noalloc fn tag() -> String {
+fn tag() -> String {
     "tag"
 }
 
-noalloc fn five() -> Int {
+fn five() -> Int {
     5
 }
 

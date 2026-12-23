@@ -44,7 +44,7 @@ fn callIt(f: fn() -> Void) {
 
 fn callDead(f: fn() -> Void) {}
 
-noalloc fn quiet() {}
+fn quiet() {}
 
 fn allocating() {
     let b = Box { n: "x" }
@@ -240,7 +240,7 @@ let n = 1
 	}
 }
 
-// TestOpSummaryReleaseAndSuspend checks the two facts with no `noalloc`-era
+// TestOpSummaryReleaseAndSuspend checks the two facts with no pre-inference
 // equivalent: a Shared drop releases, an `await` point suspends.
 func TestOpSummaryReleaseAndSuspend(t *testing.T) {
 	t.Parallel()

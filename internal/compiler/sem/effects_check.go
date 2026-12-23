@@ -2,24 +2,23 @@ package sem
 
 import "kigumi/internal/compiler/syntax"
 
-// checkContracts reports every edge of a declared `pure`/`noalloc` node that breaks the contract,
+// checkContracts reports every edge of a declared `pure` node that breaks the contract,
 // and every closure or fn item coerced to a contracted fn type whose summary falls short.
 func (r *Result) checkContracts(id EntityID) {
 	var declared Effects
 	if r.Entities[id].Kind != EntClosure {
-		declared = r.Fn(id).Declared & (EffPure | EffNoalloc)
+		declared = r.Fn(id).Declared & EffPure
 	}
 	for _, e := range r.edgesOf(id) {
 		if e.Kind == EdgeContract {
-			r.checkContractEdge(e, EffPure|EffNoalloc)
+			r.checkContractEdge(e, EffPure)
 			continue
 		}
 		// The built program's alloc-claim check answers for a crossing an instantiation takes unboxed or a callee takes by value.
 		if e.Kind == EdgeAlloc && (r.takenUnboxed(e) || witnessWhy(e.Why) || demotableWhy(e.Why)) {
-			r.deferredClaims = r.deferredClaims || declared&EffNoalloc != 0
 			continue
 		}
-		for _, mod := range []Effects{EffPure, EffNoalloc} {
+		for _, mod := range []Effects{EffPure} {
 			if declared&mod == 0 {
 				continue
 			}
@@ -30,7 +29,7 @@ func (r *Result) checkContracts(id EntityID) {
 				continue
 			}
 			if !r.edgeAllows(e, mod) {
-				r.reportEdge(e, mod)
+				r.reportContractEdge(e)
 			}
 		}
 	}
@@ -40,7 +39,7 @@ func (r *Result) checkContractEdge(e EffectEdge, only Effects) {
 	target := e.Target
 	s := r.summary(target)
 	fn := r.Entities[target].Kind == EntFn
-	for _, mod := range []Effects{EffPure, EffNoalloc} {
+	for _, mod := range []Effects{EffPure} {
 		if e.Mods&mod == 0 || only&mod == 0 {
 			continue
 		}
@@ -120,8 +119,7 @@ func (r *Result) violationText(target EntityID, mod Effects) string {
 	return "inferred"
 }
 
-func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
-	pure := mod == EffPure
+func (r *Result) reportContractEdge(e EffectEdge) {
 	switch e.Kind {
 	case EdgeCall, EdgeWitness, EdgeKnownCall:
 		name := r.Entities[e.Target].Name
@@ -129,71 +127,30 @@ func (r *Result) reportContractEdge(e EffectEdge, mod Effects) {
 			name = r.exprName(e.File, e.Node)
 		}
 		switch {
-		case pure && r.summary(e.Target).MutOnly:
+		case r.summary(e.Target).MutOnly:
 			r.errAt(e.File, e.Node, cImpureMutation, r.exprName(e.File, e.Node))
-		case pure && r.Entities[r.Entities[e.Target].Parent].Kind == EntInterface:
+		case r.Entities[r.Entities[e.Target].Parent].Kind == EntInterface:
 			r.errAt(e.File, e.Node, cImpureWitness, name, r.entityName(r.Entities[e.Target].Parent))
-		case pure:
-			r.errAt(e.File, e.Node, cImpureCall, name)
 		default:
-			r.errAt(e.File, e.Node, cAllocCall, name)
+			r.errAt(e.File, e.Node, cImpureCall, name)
 		}
 	case EdgeCallback:
 		switch {
 		case e.Target != 0 && r.Entities[e.Target].Kind == EntClosure:
-			r.closureContractErr(e, modName(mod), r.violationText(e.Target, mod))
+			r.closureContractErr(e, modName(EffPure), r.violationText(e.Target, EffPure))
 		case e.Target != 0:
-			r.errAt(e.File, e.Node, cFnItemContract, r.Entities[e.Target].Name, modName(mod), r.violationText(e.Target, mod))
-		case pure:
-			r.errAt(e.File, e.Node, cImpureCallback, r.exprName(e.File, e.Node))
+			r.errAt(e.File, e.Node, cFnItemContract, r.Entities[e.Target].Name, modName(EffPure), r.violationText(e.Target, EffPure))
 		default:
-			r.errAt(e.File, e.Node, cAllocCallback, r.exprName(e.File, e.Node))
+			r.errAt(e.File, e.Node, cImpureCallback, r.exprName(e.File, e.Node))
 		}
 	case EdgeIO:
-		if pure {
-			r.errAt(e.File, e.Node, cImpureIO, r.Entities[e.Target].Name)
-		} else {
-			r.errAt(e.File, e.Node, cAllocCall, r.Entities[e.Target].Name)
-		}
+		r.errAt(e.File, e.Node, cImpureIO, r.Entities[e.Target].Name)
 	case EdgeMutateCaller:
 		r.errAt(e.File, e.Node, cImpureMutation, r.exprName(e.File, e.Node))
 	case EdgeUnsafe:
 		r.errAt(e.File, e.Node, cImpureUnsafe)
-	case EdgeAlloc:
-		switch {
-		case e.Why == 1:
-			r.errAt(e.File, e.Node, cAllocInterpolation)
-		case e.Why == whyVariadic:
-			if _, lit := r.arrayLiteralAt(e.File, e.Node); !lit {
-				r.errAt(e.File, e.Node, cAllocVariadic)
-			}
-		case e.Why == whyBind:
-			r.errAt(e.File, e.Node, cAllocBind, r.Entities[e.Target].Name)
-		case e.Why == whyWitnessBind:
-			r.errAt(e.File, e.Node, cAllocBindWitness, r.implName(e.Target))
-		case e.Why == whyBuild || e.Why == whySharedValue:
-			r.errAt(e.File, e.Node, cAllocConstruct, r.TypeString(e.Type))
-		case e.Why == whyEntryBox:
-			r.errAt(e.File, e.Node, cAllocFnValueResult, r.Entities[e.Target].Name, r.TypeString(e.Type), r.Entities[e.Target].Name)
-		case e.Why == whyDynamicResult || e.Why == whyWitnessResult:
-			r.errAt(e.File, e.Node, cAllocCallResultBox, r.TypeString(e.Type))
-		case directCrossWhy(e.Why) || e.Why == whyWitnessCross:
-			r.errAt(e.File, e.Node, cAllocDirectCross, r.TypeString(e.Type))
-		case scalarCodes[e.Why].Num != "":
-			r.errAt(e.File, e.Node, scalarCodes[e.Why], r.TypeString(e.Type))
-		case copyWhy(e.Why):
-			r.errAt(e.File, e.Node, cAllocCopy, r.TypeString(e.Type))
-		case e.Type != 0:
-			r.errAt(e.File, e.Node, cAllocWiden, r.TypeString(e.From), r.TypeString(e.Type))
-		default:
-			r.errAt(e.File, e.Node, cAllocCall, r.exprName(e.File, e.Node))
-		}
 	case EdgeDrop:
-		if pure {
-			r.errAt(e.File, e.Node, cImpureDrop, r.TypeString(e.Type))
-		} else {
-			r.errAt(e.File, e.Node, cAllocDrop, r.TypeString(e.Type))
-		}
+		r.errAt(e.File, e.Node, cImpureDrop, r.TypeString(e.Type))
 	}
 }
 

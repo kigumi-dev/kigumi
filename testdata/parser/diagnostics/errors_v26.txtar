@@ -4,12 +4,12 @@ match v {
     Some(a) -> a
     nil -> 0
 }
-pure noalloc {
+pure {
     fn hash(self) -> u64 { 0 }
 }
 pub(self) fn same() {}
 pub interface Hash {
-    pure noalloc {
+    pure {
         fn hash(self) -> u64
     }
 }
@@ -34,7 +34,7 @@ File
         Arm
           pattern: PatBind nil
           body: IntLit 0
-  ContractBlock pure noalloc
+  ContractBlock pure
     List
       FnDecl
         attrs: -
@@ -63,7 +63,7 @@ File
     vis: Visibility
     name: Hash
     members: List
-      ContractBlock pure noalloc
+      ContractBlock pure
         List
           FnDecl
             attrs: -
@@ -90,11 +90,11 @@ error[E2199]: `nil` does not exist; the absent value is `None`
 4 |     nil -> 0
   |     ^^^
 
-error[E2199]: contract blocks were removed from declarations; write `pure noalloc` on each fn
- --> errors_v26.txtar:6:14
+error[E2199]: contract blocks were removed from declarations; write `pure` on each fn
+ --> errors_v26.txtar:6:6
   |
-6 | pure noalloc {
-  |              ^
+6 | pure {
+  |      ^
 
 error[E2199]: `pub(self)` is the same as no modifier; remove it
  --> errors_v26.txtar:9:5
@@ -102,9 +102,9 @@ error[E2199]: `pub(self)` is the same as no modifier; remove it
 9 | pub(self) fn same() {}
   |     ^^^^
 
-error[E2199]: contract blocks were removed from declarations; write `pure noalloc` on each fn
-  --> errors_v26.txtar:11:18
+error[E2199]: contract blocks were removed from declarations; write `pure` on each fn
+  --> errors_v26.txtar:11:10
    |
-11 |     pure noalloc {
-   |                  ^
+11 |     pure {
+   |          ^
 

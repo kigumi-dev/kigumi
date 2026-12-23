@@ -27,7 +27,7 @@ type Mod = {
 
 const zero64: u64 = 0
 
-pure noalloc fn U384.zero() -> U384 {
+pure fn U384.zero() -> U384 {
     U384 {
         l0: 0
         l1: 0
@@ -38,24 +38,24 @@ pure noalloc fn U384.zero() -> U384 {
     }
 }
 
-pure noalloc fn U384.bits() -> usize {
+pure fn U384.bits() -> usize {
     384
 }
 
-pure noalloc fn U384.size() -> usize {
+pure fn U384.size() -> usize {
     scalarSize
 }
 
-pure noalloc fn U384.isZeroMask(self) -> u64 {
+pure fn U384.isZeroMask(self) -> u64 {
     ec.eqMask64(self.l0 | self.l1 | self.l2 | self.l3 | self.l4 | self.l5, zero64)
 }
 
-pure noalloc fn U384.equals(self, other: U384) -> Bool {
+pure fn U384.equals(self, other: U384) -> Bool {
     let acc = (self.l0 ^ other.l0) | (self.l1 ^ other.l1) | (self.l2 ^ other.l2) | (self.l3 ^ other.l3) | (self.l4 ^ other.l4) | (self.l5 ^ other.l5)
     acc == zero64
 }
 
-pure noalloc fn U384.select(mask: u64, a: U384, b: U384) -> U384 {
+pure fn U384.select(mask: u64, a: U384, b: U384) -> U384 {
     U384 {
         l0: ec.sel64(mask, a.l0, b.l0)
         l1: ec.sel64(mask, a.l1, b.l1)
@@ -67,7 +67,7 @@ pure noalloc fn U384.select(mask: u64, a: U384, b: U384) -> U384 {
 }
 
 /// The bit at `pos`, for pos below 384.
-pure noalloc fn U384.bit(self, pos: usize) -> u64 {
+pure fn U384.bit(self, pos: usize) -> u64 {
     let word = if pos < 64 {
         self.l0
     } else if pos < 128 {
@@ -85,7 +85,7 @@ pure noalloc fn U384.bit(self, pos: usize) -> u64 {
 }
 
 /// r - m when r >= m, for a seven-limb r < 2m, and r otherwise.
-pure noalloc fn reduceSeven(r: U384, top: u64, m: U384) -> U384 {
+pure fn reduceSeven(r: U384, top: u64, m: U384) -> U384 {
     let (d0, b0) = ec.subBorrow(r.l0, m.l0, zero64)
     let (d1, b1) = ec.subBorrow(r.l1, m.l1, b0)
     let (d2, b2) = ec.subBorrow(r.l2, m.l2, b1)
@@ -104,7 +104,7 @@ pure noalloc fn reduceSeven(r: U384, top: u64, m: U384) -> U384 {
 }
 
 /// a + b and its carry out of the top limb.
-pure noalloc fn addLimbs(a: U384, b: U384) -> (U384, u64) {
+pure fn addLimbs(a: U384, b: U384) -> (U384, u64) {
     let (s0, c0) = ec.addCarry(a.l0, b.l0, zero64)
     let (s1, c1) = ec.addCarry(a.l1, b.l1, c0)
     let (s2, c2) = ec.addCarry(a.l2, b.l2, c1)
@@ -122,7 +122,7 @@ pure noalloc fn addLimbs(a: U384, b: U384) -> (U384, u64) {
 }
 
 /// a - b and the borrow out of the top limb.
-pure noalloc fn subLimbs(a: U384, b: U384) -> (U384, u64) {
+pure fn subLimbs(a: U384, b: U384) -> (U384, u64) {
     let (d0, b0) = ec.subBorrow(a.l0, b.l0, zero64)
     let (d1, b1) = ec.subBorrow(a.l1, b.l1, b0)
     let (d2, b2) = ec.subBorrow(a.l2, b.l2, b1)
@@ -139,23 +139,23 @@ pure noalloc fn subLimbs(a: U384, b: U384) -> (U384, u64) {
     }, b5)
 }
 
-pure noalloc fn Mod.add(self, a: U384, b: U384) -> U384 {
+pure fn Mod.add(self, a: U384, b: U384) -> U384 {
     let (sum, carry) = addLimbs(a, b)
     reduceSeven(sum, carry, self.m)
 }
 
-pure noalloc fn Mod.sub(self, a: U384, b: U384) -> U384 {
+pure fn Mod.sub(self, a: U384, b: U384) -> U384 {
     let (diff, borrow) = subLimbs(a, b)
     let (back, _) = addLimbs(diff, U384.select(ec.bitMask(borrow), U384.zero(), self.m))
     back
 }
 
-pure noalloc fn Mod.below(self, x: U384) -> Bool {
+pure fn Mod.below(self, x: U384) -> Bool {
     let (_, borrow) = subLimbs(x, self.m)
     borrow == 1
 }
 
 /// x mod m for x below 2^384, when m is above 2^383 so one subtraction suffices.
-pure noalloc fn Mod.reduce(self, x: U384) -> U384 {
+pure fn Mod.reduce(self, x: U384) -> U384 {
     reduceSeven(x, zero64, self.m)
 }

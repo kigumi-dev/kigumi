@@ -22,7 +22,7 @@ func (r *Result) metaAttrs(f FileID, list syntax.NodeID, onType bool, target str
 			if !onType {
 				r.errAt(f, a, cAttrWrongTarget)
 			}
-		case name == "linkName" || name == "section" || name == "blocking":
+		case name == "linkName" || name == "section" || name == "blocking" || name == "alloc":
 			// Target and argument validation is resolveLinkSection's job.
 		case name == "provides":
 			if !onType {

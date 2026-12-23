@@ -9,7 +9,7 @@ import (
 func TestExportInterruptWrapperNoAlloc(t *testing.T) {
 	t.Parallel()
 	src := `
-noalloc fn poke() {}
+fn poke() {}
 
 export(interrupt) {
     pub fn tick() {

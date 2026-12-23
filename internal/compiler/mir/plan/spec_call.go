@@ -27,7 +27,7 @@ func (s *specializer) instance(f *midir.Func, ctx *spec, in midir.Inst) ([]sem.T
 	if !r.Specializable(gen) && !shape {
 		return nil, nil, false
 	}
-	sharedShape := shape && s.heldIn(f, ctx) == nil && !s.p.DeclaredNoalloc(s.p.ByEnt[gen])
+	sharedShape := shape && s.heldIn(f, ctx) == nil
 	if sharedShape {
 		args = shapeArgs
 	}
@@ -49,10 +49,6 @@ func (s *specializer) instance(f *midir.Func, ctx *spec, in midir.Inst) ([]sem.T
 		return args, nil, true
 	}
 	return args, s.witnesses(ctx, gen, r.Files[f.File].Calls[in.Node]), true
-}
-
-func (p *planner) bindTypeArgs(f *midir.Func, in midir.Inst, subst func(sem.TypeID) sem.TypeID) ([]sem.TypeID, bool) {
-	return p.bindTypeArgsVia(f, in, subst, bindOptional)
 }
 
 // bindMode is how far a binding goes: a forced one also binds a lambda through its signature, which optional

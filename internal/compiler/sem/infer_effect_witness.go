@@ -37,16 +37,34 @@ type pendingWitnessCallback struct {
 	file   FileID
 	scoped bool
 	passes []WitnessArg
+	// subst maps the callee's type parameters to the call's type arguments.
+	subst map[EntityID]TypeID
+	lite  bool
 }
 
-func (c *checker) deferWitnessCallback(fn EntityID, node syntax.NodeID, passes []WitnessArg) {
+func (c *checker) deferWitnessCallback(fn EntityID, node syntax.NodeID, passes []WitnessArg, subst map[EntityID]TypeID) {
 	owner := c.fn
 	if n := len(c.lambdas); n > 0 {
 		owner = c.lambdas[n-1].ent
 	}
 	c.r.pendingWitnessCallbacks = append(c.r.pendingWitnessCallbacks, pendingWitnessCallback{
-		owner: owner, fn: fn, node: node, file: c.f, scoped: c.allocDepth > 0, passes: passes,
+		owner: owner, fn: fn, node: node, file: c.f, scoped: c.allocDepth > 0, passes: passes, subst: subst,
 	})
+}
+
+// deferInstantiation records a call to a generic that passes no witness, so the profiles can decide per instantiation what it copies.
+func (c *checker) deferInstantiation(w witnessTask, subst map[EntityID]TypeID) {
+	c.r.pendingWitnessCallbacks = append(c.r.pendingWitnessCallbacks, pendingWitnessCallback{
+		owner: w.owner, fn: w.fn, node: w.node, file: c.f, scoped: w.scoped, subst: subst, lite: true,
+	})
+}
+
+// siteOwner is the node whose body a call written now belongs to: the innermost closure, else the fn.
+func (c *checker) siteOwner() EntityID {
+	if n := len(c.lambdas); n > 0 {
+		return c.lambdas[n-1].ent
+	}
+	return c.fn
 }
 
 func (r *Result) resolvePendingWitnessCallbacks() {
@@ -54,7 +72,9 @@ func (r *Result) resolvePendingWitnessCallbacks() {
 	r.pendingWitnessCallbacks = nil
 	r.recoverable.sites = append(r.recoverable.sites, pending...)
 	for _, p := range pending {
-		r.witnessCallbackEdges(p)
+		if !p.lite {
+			r.witnessCallbackEdges(p)
+		}
 	}
 }
 
@@ -83,7 +103,7 @@ func (r *Result) witnessCallbackEdges(p pendingWitnessCallback) {
 	}
 }
 
-// checkWitnessContract holds a call to a `pure`/`noalloc` generic to the claim
+// checkWitnessContract holds a call to a `pure` generic to the claim
 // its own declaration makes: the witness resolved here must prove the same,
 // however impure the calling frame is. An erasure site reports through its
 // contract edge instead, and a forwarded witness stays the enclosing call's
@@ -97,16 +117,8 @@ func (r *Result) checkWitnessContract(p pendingWitnessCallback, pass WitnessArg,
 	default:
 		return
 	}
-	need := r.Fn(p.fn).Declared & (EffPure | EffNoalloc)
-	for _, mod := range []Effects{EffPure, EffNoalloc} {
-		if need&mod == 0 || have&mod != 0 {
-			continue
-		}
-		if mod == EffPure {
-			r.errAt(p.file, p.node, cImpureCallback, r.exprName(p.file, p.node))
-		} else {
-			r.errAt(p.file, p.node, cAllocCallback, r.exprName(p.file, p.node))
-		}
+	if r.Fn(p.fn).Declared&EffPure != 0 && have&EffPure == 0 {
+		r.errAt(p.file, p.node, cImpureCallback, r.exprName(p.file, p.node))
 	}
 }
 
@@ -129,7 +141,7 @@ func (r *Result) witnessArgMods(arg WitnessArg) Effects {
 	if arg.Ent == 0 || arg.Kind == WitnessLocal {
 		return 0
 	}
-	mods := r.Fn(arg.Ent).Declared & (EffPure | EffNoalloc)
+	mods := r.Fn(arg.Ent).Declared & EffPure
 	if arg.Kind != WitnessBind {
 		return mods
 	}

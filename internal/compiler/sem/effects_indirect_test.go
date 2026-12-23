@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// indirectRejects are the AUD-10 shapes: a `pure`/`noalloc` body must not run
+// indirectRejects are the shapes where a `pure` body must not run
 // a fn value whose declared type fixes no effect, and a call that supplies
 // such a value to a deferred `pure?` slot must be rejected.
 var indirectRejects = map[string]struct{ src, code string }{
@@ -21,15 +21,6 @@ fn main() -> Void {
 fn main() -> Void {
     print "result=${apply(() => 1)}"
 }`, "E901"},
-	"noallocParam": {`noalloc fn run(f: fn(u8) -> u8) -> u8 { f(1) }
-fn main() -> Void {
-    let g = (x: u8) => { let mut a = Array.empty[Int](); a.push(1); x }
-    print "result=${run(g)}"
-}`, "E908"},
-	"noallocFnBound": {`noalloc fn twice[A, F: Fn[fn(A) -> A]](init: A, mut step: F) -> A { step(step(init)) }
-fn main() -> Void {
-    print "${twice(1, (x) => { let mut a = Array.empty[Int](); a.push(1); x })}"
-}`, "E908"},
 	"field": {`type R = { f pure? fn() -> Int }
 pure fn call(r: &R) -> Int { (r.f)() }
 fn main() -> Void {

@@ -107,9 +107,9 @@ func (r *Result) resolveSignature(id EntityID, scope ScopeID, selfType TypeID) {
 	case info.Abi != "" || info.Naked:
 		info.Sig = r.Types.FnCPtr(params, ret, cvariadic)
 	case info.EffectPoly:
-		info.Sig = r.Types.FnEffectPoly(params, ret, info.Declared&(EffPure|EffNoalloc|EffUnsafe), variadic)
+		info.Sig = r.Types.FnEffectPoly(params, ret, info.Declared&(EffPure|EffUnsafe), variadic)
 	default:
-		info.Sig = r.Types.Fn(params, ret, info.Declared&(EffPure|EffNoalloc|EffUnsafe), variadic)
+		info.Sig = r.Types.Fn(params, ret, info.Declared&(EffPure|EffUnsafe), variadic)
 	}
 	if info.Abi == "" && !info.Naked {
 		info.Sig = r.Types.WithEscParams(info.Sig, r.escapingMarks(params, granted))

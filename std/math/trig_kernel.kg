@@ -15,7 +15,7 @@ const c5: Float = 2.087572321298175e-09
 const c6: Float = -1.1359647557788195e-11
 
 /// sin(x + y) for |x| <= pi/4, where y is the tail of a reduced argument when hasTail is set.
-pure noalloc fn kernelSin(x: Float, y: Float, hasTail: Bool) -> Float {
+pure fn kernelSin(x: Float, y: Float, hasTail: Bool) -> Float {
     let z = x * x
     let w = z * z
     let r = s2 + z * (s3 + z * s4) + z * w * (s5 + z * s6)
@@ -28,7 +28,7 @@ pure noalloc fn kernelSin(x: Float, y: Float, hasTail: Bool) -> Float {
 }
 
 /// cos(x + y) for |x| <= pi/4.
-pure noalloc fn kernelCos(x: Float, y: Float) -> Float {
+pure fn kernelCos(x: Float, y: Float) -> Float {
     let z = x * x
     let w = z * z
     let r = z * (c1 + z * (c2 + z * c3)) + w * w * (c4 + z * (c5 + z * c6))

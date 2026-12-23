@@ -3,21 +3,21 @@ mir: planned
 allocator: none
 -- src --
 interface Counter {
-    noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
+    fn count(self) -> Int
 }
 
 type Pick[T] = Neither | One(T)
 
 type Tally = Low | High
 
-noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
+fn Pick[T: Counter].count(self) -> Int {
     match self {
         Pick.Neither -> 0
         Pick.One(v) -> v.count()
     }
 }
 
-noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
+fn Tally.count(self) -> Int {
     1
 }
 
@@ -31,37 +31,16 @@ export(C) {
     }
 
     pub fn lib_wrapped(n: i64) -> i64 {
-        total(Pick.One(Tally.High)) + n //~ ERROR binding the witnesses of `Pick.count` needs the default allocator
+        total(Pick.One(Tally.High)) + n //~ ERROR binding the witnesses of `Pick.count` needs the default allocator, but this build has none
     }
 }
 
 fn main() {}
 -- expect --
-warning[W900]: `noalloc` is deprecated
- --> main.kg:2:5
-  |
-2 |     noalloc fn count(self) -> Int //~ WARNING `noalloc` is deprecated
-  |     ^^^^^^^
-  = help: allocation is inferred, remove the modifier
-
-warning[W900]: `noalloc` is deprecated
- --> main.kg:9:1
-  |
-9 | noalloc fn Pick[T: Counter].count(self) -> Int { //~ WARNING `noalloc` is deprecated
-  | ^^^^^^^
-  = help: allocation is inferred, remove the modifier
-
-warning[W900]: `noalloc` is deprecated
-  --> main.kg:16:1
-   |
-16 | noalloc fn Tally.count(self) -> Int { //~ WARNING `noalloc` is deprecated
-   | ^^^^^^^
-   = help: allocation is inferred, remove the modifier
-
 error[E959]: binding the witnesses of `Pick.count` needs the default allocator, but this build has none (--allocator none)
   --> main.kg:30:9
    |
-30 |         total(Pick.One(Tally.High)) + n //~ ERROR binding the witnesses of `Pick.count` needs the default allocator
+30 |         total(Pick.One(Tally.High)) + n //~ ERROR binding the witnesses of `Pick.count` needs the default allocator, but this build has none
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^
    = help: allocate inside an `allocator` block
 

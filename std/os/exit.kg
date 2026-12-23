@@ -6,7 +6,7 @@ pub type ExitError = {
 }
 
 /// The exit status this error asks for, 1 to 255.
-pub pure noalloc fn ExitError.status(self) -> u8 {
+pub pure fn ExitError.status(self) -> u8 {
     self.code
 }
 

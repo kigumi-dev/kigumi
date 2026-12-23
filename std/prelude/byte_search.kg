@@ -1,6 +1,6 @@
 // Two-way string matching (Crochemore-Perrin): linear time in constant space.
 // Offsets written `x1` hold x + 1 so the algorithm's -1 sentinels stay unsigned.
-pure noalloc fn Bytes.at(self, i: usize, rev: Bool) -> u8 {
+pure fn Bytes.at(self, i: usize, rev: Bool) -> u8 {
     if rev {
         self[self.len() - 1 - i]
     } else {
@@ -8,7 +8,7 @@ pure noalloc fn Bytes.at(self, i: usize, rev: Bool) -> u8 {
     }
 }
 
-pure noalloc fn Bytes.maxSuffix(self, rev: Bool, flip: Bool, wantPeriod: Bool) -> usize {
+pure fn Bytes.maxSuffix(self, rev: Bool, flip: Bool, wantPeriod: Bool) -> usize {
     let m = self.len()
     let mut ms1: usize = 0
     let mut j: usize = 0
@@ -43,7 +43,7 @@ pure noalloc fn Bytes.maxSuffix(self, rev: Bool, flip: Bool, wantPeriod: Bool) -
 }
 
 /// Offset of sub in self, both read backwards when rev; self.len() + 1 when sub does not occur.
-pure noalloc fn Bytes.twoWay(self, sub: &Bytes, rev: Bool) -> usize {
+pure fn Bytes.twoWay(self, sub: &Bytes, rev: Bool) -> usize {
     let n = self.len()
     let m = sub.len()
     if m == 0 {
@@ -108,8 +108,8 @@ pure noalloc fn Bytes.twoWay(self, sub: &Bytes, rev: Bool) -> usize {
     n + 1
 }
 
-// The String twin of the Bytes search: String.contains is noalloc, and viewing a String as Bytes copies it.
-pure noalloc fn String.maxSuffix(self, flip: Bool, wantPeriod: Bool) -> usize {
+// The String twin of the Bytes search: String.contains does not allocate, and viewing a String as Bytes copies it.
+pure fn String.maxSuffix(self, flip: Bool, wantPeriod: Bool) -> usize {
     let m = self.len()
     let mut ms1: usize = 0
     let mut j: usize = 0
@@ -143,7 +143,7 @@ pure noalloc fn String.maxSuffix(self, flip: Bool, wantPeriod: Bool) -> usize {
     }
 }
 
-pure noalloc fn String.twoWay(self, sub: &String, start: usize) -> usize {
+pure fn String.twoWay(self, sub: &String, start: usize) -> usize {
     let n = self.len()
     let m = sub.len()
     if start > n || m > n - start {

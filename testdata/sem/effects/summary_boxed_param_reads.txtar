@@ -1,0 +1,46 @@
+-- src --
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+fn putI(r: &mut Int, i: Int) {
+    *r = i
+}
+
+fn callI(f: fn(Int) -> Bool, x: Int) -> Bool {
+    f(x)
+}
+
+fn pos(x: Int) -> Bool {
+    x > 0
+}
+
+fn viaRef(r: &mut Int, p: &Pt) {
+    putI(r, p.x)
+}
+
+fn viaTuple(r: &mut Int, t: &(Int, Int)) {
+    putI(r, t.0)
+}
+
+fn viaOwned(r: &mut Int, p: Pt) {
+    putI(r, p.y)
+}
+
+fn viaSlot(r: &mut Int, xs: &Array[Int]) {
+    putI(r, xs[0])
+}
+
+fn ap[F: Fn[fn(Int) -> Bool]](f: F, n: Int) -> Bool {
+    f(n)
+}
+
+// A closure over register-wide values keeps them raw in its environment.
+fn captured(n: Int) -> Bool {
+    let k = n + 1
+    ap((x: Int) => callI(pos, k), 1)
+}
+
+fn main() -> Void! {}
+-- expect --

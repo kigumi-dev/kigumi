@@ -14,14 +14,14 @@ const claimSource = `type Point = {
 }
 
 interface Taker {
-    noalloc fn take(self, p: Point) -> Int
+    fn take(self, p: Point) -> Int
 }
 
 type Pm = {
     pub k Int
 }
 
-noalloc fn Pm.take(self, p: Point) -> Int { p.x + self.k }
+fn Pm.take(self, p: Point) -> Int { p.x + self.k }
 
 fn Pm.make(self, i: Int) -> Point { Point { x: i, y: self.k } }
 
@@ -29,7 +29,7 @@ type Named = {
     pub name String
 }
 
-noalloc fn Named.take(self, p: Point) -> Int { p.y }
+fn Named.take(self, p: Point) -> Int { p.y }
 
 fn throughValue(i: Int) -> Int {
     let pm = Pm { k: 1 }
@@ -63,7 +63,7 @@ func claimCodes(claims []mirverify.AllocClaim) []string {
 }
 
 // Each body boxes through a method value, a method table or a shared generic body; the summary now says so.
-func TestBoxingThroughValuesAndTablesIsNoLongerNoalloc(t *testing.T) {
+func TestBoxingThroughValuesAndTablesIsNoLongerAllocFree(t *testing.T) {
 	t.Parallel()
 	a, err := driver.Analyze(loadTryConstructorModule(t, claimSource))
 	if err != nil {
@@ -74,13 +74,13 @@ func TestBoxingThroughValuesAndTablesIsNoLongerNoalloc(t *testing.T) {
 	}
 	for _, name := range []string{"throughValue", "throughTable", "throughWitness"} {
 		if a.Res.Summary(mainFn(t, a.Res, name)).Noalloc {
-			t.Errorf("%s boxes, yet its summary says noalloc", name)
+			t.Errorf("%s boxes, yet its summary says it is allocation-free", name)
 		}
 	}
 }
 
-// A summary that claims noalloc for a body that boxes reaches E1770 through the built program.
-func TestAForgedNoallocSummaryReachesE1770FromSource(t *testing.T) {
+// A summary that claims no allocation for a body that boxes reaches E1770 through the built program.
+func TestAForgedAllocFreeSummaryReachesE1770FromSource(t *testing.T) {
 	t.Parallel()
 	a, err := driver.Analyze(loadTryConstructorModule(t, claimSource))
 	if err != nil || a.Res.HasErrors() {
@@ -91,7 +91,7 @@ func TestAForgedNoallocSummaryReachesE1770FromSource(t *testing.T) {
 		info.Summary.Noalloc, info.Summary.Known = true, true
 	}
 	got := strings.Join(claimCodes(mirverify.CheckAllocClaims(a.Prog)), "\n")
-	for _, want := range []string{"E1770 `keep` is inferred `noalloc`", "E1770 `throughValue` is inferred `noalloc`", "E1843 `throughValue` is inferred `noalloc`"} {
+	for _, want := range []string{"E1770 `keep` is inferred not to allocate", "E1770 `throughValue` is inferred not to allocate", "E1843 `throughValue` is inferred not to allocate"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q among the claims:\n%s", want, got)
 		}

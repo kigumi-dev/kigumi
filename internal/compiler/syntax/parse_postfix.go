@@ -98,7 +98,7 @@ func (p *parser) startsTypeOnly() bool {
 	if p.at(token.KwUnsafe) {
 		return p.fnTypeAhead()
 	}
-	return p.at(token.KwExtern) || p.at(token.KwFn) || p.at(token.KwPure) || p.at(token.KwNoalloc)
+	return p.at(token.KwExtern) || p.at(token.KwFn) || p.at(token.KwPure)
 }
 
 // markDerefPlace flags a `*r` that a projection or an assignment reaches through, which names r's referent place.

@@ -80,12 +80,21 @@ type witnessTask struct {
 	// later is looked up and captured from where the call was written.
 	scope   ScopeID
 	lambdas []*lambdaCtx
+	// lite marks a call that only records how it instantiates a generic, for the allocation profiles.
+	lite   bool
+	owner  EntityID
+	scoped bool
 }
 
 // deferWitnesses schedules the witness arguments of a call for when its
 // type arguments are known.
 func (c *checker) deferWitnesses(n syntax.NodeID, fn EntityID, self TypeID, inst []TypeID) {
-	if len(c.r.Fn(fn).Witnesses) == 0 && len(c.r.Fn(fn).ConstParams) == 0 {
+	info := c.r.Fn(fn)
+	if len(info.Witnesses) == 0 && len(info.ConstParams) == 0 {
+		if len(info.TypeParams) == 0 && len(info.RecvParams) == 0 && len(c.r.ownerParams(fn)) == 0 {
+			return
+		}
+		c.witnessTasks = append(c.witnessTasks, witnessTask{node: n, fn: fn, self: self, inst: inst, scope: c.scope, lite: true, owner: c.siteOwner(), scoped: c.allocDepth > 0})
 		return
 	}
 	c.witnessTasks = append(c.witnessTasks, witnessTask{node: n, fn: fn, self: self, inst: inst, scope: c.scope, lambdas: append([]*lambdaCtx(nil), c.lambdas...)})
@@ -99,6 +108,10 @@ func (c *checker) resolveWitnesses() {
 		subst := c.witnessSubst(w)
 		if subst == nil {
 			c.witnessTasks = append(c.witnessTasks, w)
+			continue
+		}
+		if w.lite {
+			c.deferInstantiation(w, subst)
 			continue
 		}
 		call := c.info.Calls[w.node]
@@ -121,7 +134,7 @@ func (c *checker) resolveWitnesses() {
 			info := c.r.closure(ctx.ent)
 			info.Captures, info.Copy = ctx.list, closureCopy(ctx.list)
 		}
-		c.deferWitnessCallback(w.fn, w.node, call.Passes)
+		c.deferWitnessCallback(w.fn, w.node, call.Passes, subst)
 		c.scope, c.lambdas = savedScope, savedLambdas
 		c.info.Calls[w.node] = call
 	}

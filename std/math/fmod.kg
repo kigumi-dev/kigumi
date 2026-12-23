@@ -1,6 +1,6 @@
 // Ported from musl 1.2.5 src/math/fmod.c. Copyright (c) 2005-2020 Rich Felker, et al. SPDX-License-Identifier: MIT
 /// The remainder of x / y with x's sign, as C's `fmod`; exact, and NaN when y is zero, x is infinite or either is NaN.
-pub pure noalloc fn fmod(x: Float, y: Float) -> Float {
+pub pure fn fmod(x: Float, y: Float) -> Float {
     let ux = toBits(x)
     let uy = toBits(y)
     if uy.wrappingShiftLeft(1) == 0 || isNaN(y) || exponentField(ux) == 0x7FF {
@@ -56,7 +56,7 @@ type Normalized = {
     exponent Int
 }
 
-pure noalloc fn normalized(bits: u64) -> Normalized {
+pure fn normalized(bits: u64) -> Normalized {
     let mut e = exponentField(bits)
     if e != 0 {
         return Normalized {

@@ -21,7 +21,7 @@ fn mk() -> Wrap {
 
 var chainShapes = []struct{ name, src string }{
 	{"field", chainPrelude + `
-noalloc fn op(w: &mut Wrap) {
+fn op(w: &mut Wrap) {
     %s
 }
 
@@ -38,7 +38,7 @@ fn run(rounds: Int) -> Int {
 print "ok=${run(%d)}"
 `},
 	{"method", chainPrelude + `
-noalloc fn Wrap.op(mut self) {
+fn Wrap.op(mut self) {
     %s
 }
 
@@ -126,7 +126,7 @@ type Grid = {
     pub mut rows [[Pt; 2]; 2]
 }
 
-noalloc fn op(g: &mut Grid) {
+fn op(g: &mut Grid) {
     %s
 }
 

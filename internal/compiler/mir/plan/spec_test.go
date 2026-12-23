@@ -332,49 +332,6 @@ fn main() -> Void! {}
 	}
 }
 
-func TestSpecializeKeepsAWideRecursionForANoallocCaller(t *testing.T) {
-	t.Parallel()
-	p := specialized(t, `
-type Wide = {
-    pub a Int
-    pub b Int
-    pub c Int
-}
-
-fn down[T](x: T, n: Int) -> T {
-    if n == 0 { x } else { down(x, n - 1) }
-}
-
-fn outer[T](x: T, n: Int) -> T { down(x, n) }
-
-fn isEven[T](x: T, n: Int) -> Bool {
-    if n == 0 { true } else { isOdd(x, n - 1) }
-}
-
-fn isOdd[T](x: T, n: Int) -> Bool {
-    if n == 0 { false } else { isEven(x, n - 1) }
-}
-
-noalloc fn run(w: Wide, n: Int) -> Int { down(w, n).c }
-
-noalloc fn nested(w: Wide, n: Int) -> Int { outer(w, n).c }
-
-noalloc fn parity(w: Wide, n: Int) -> Bool { isEven(w, n) }
-
-fn main() -> Void! {}
-`)
-	got := instances(p)
-	sort.Strings(got)
-	if want := "main.down[main.Wide] main.isEven[main.Wide] main.isOdd[main.Wide] main.outer[main.Wide]"; strings.Join(got, " ") != want {
-		t.Errorf("instantiations = %q, want %q", strings.Join(got, " "), want)
-	}
-	for _, name := range []string{"main.run", "main.nested", "main.parity"} {
-		if f := mirfixture.FuncNamed(t, p, name); mirfixture.CountOp(f, midir.OpBoxDirect) != 0 {
-			t.Errorf("%s still boxes:\n%s", name, p.Dump())
-		}
-	}
-}
-
 func fnItemTargets(p *mir.Program, f *midir.Func) []string {
 	var out []string
 	for _, blk := range f.Blocks {

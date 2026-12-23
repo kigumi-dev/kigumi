@@ -16,7 +16,7 @@ type Cell = {
     pub mut w Float
 }
 
-noalloc fn op(xs: &mut [%s; 2]) {
+fn op(xs: &mut [%s; 2]) {
     %s
 }
 

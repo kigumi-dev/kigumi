@@ -1,11 +1,11 @@
 // Limb 0 holds the lowest 64 bits; borrows are 0/1 limbs, not Bools, so callers select with masks.
 /// The low 64 bits of a 128-bit value.
-pure noalloc fn lowHalf(x: u128) -> u64 {
+pure fn lowHalf(x: u128) -> u64 {
     (x & mask128).truncate[u64]()
 }
 
 /// The high 64 bits of a 128-bit value.
-pure noalloc fn highHalf(x: u128) -> u64 {
+pure fn highHalf(x: u128) -> u64 {
     (x >> 64).truncate[u64]()
 }
 
@@ -14,20 +14,20 @@ const mask128: u128 = 0xFFFFFFFFFFFFFFFF
 const zero64: u64 = 0
 
 /// One when a < b, zero otherwise.
-pure noalloc fn lt64(a: u64, b: u64) -> u64 {
+pure fn lt64(a: u64, b: u64) -> u64 {
     let d = a.wrappingSub(b)
     (((~a) & b) | (~(a ^ b) & d)) >> 63
 }
 
 /// Difference and borrow-out of a - b - bin, where bin is zero or one.
-pure noalloc fn subBorrow(a: u64, b: u64, bin: u64) -> (u64, u64) {
+pure fn subBorrow(a: u64, b: u64, bin: u64) -> (u64, u64) {
     let t = a.wrappingSub(b)
     let d = t.wrappingSub(bin)
     (d, lt64(a, b) | lt64(t, bin))
 }
 
 /// Selects a when mask is zero and b when mask is all ones.
-pure noalloc fn sel64(mask: u64, a: u64, b: u64) -> u64 {
+pure fn sel64(mask: u64, a: u64, b: u64) -> u64 {
     (a & ~mask) | (b & mask)
 }
 
@@ -37,7 +37,7 @@ pure fn zeroLimbs(n: usize) -> Array[u64] {
 }
 
 /// The number of limbs a big-endian value of `bytes` octets occupies.
-pure noalloc fn limbCount(bytes: usize) -> usize {
+pure fn limbCount(bytes: usize) -> usize {
     (bytes + 7) / 8
 }
 
@@ -79,7 +79,7 @@ pure fn bytesFromLimbs(a: &Array[u64], size: usize) -> Bytes {
 }
 
 /// The bit length of a 64-bit value; zero has length zero.
-pure noalloc fn bitLen64(v: u64) -> usize {
+pure fn bitLen64(v: u64) -> usize {
     let mut x = v
     let mut n: usize = 0
     for x != 0 {
@@ -90,7 +90,7 @@ pure noalloc fn bitLen64(v: u64) -> usize {
 }
 
 /// The bit length of a big-endian octet string with a nonzero first octet.
-pure noalloc fn byteBitLen(b: Bytes) -> usize {
+pure fn byteBitLen(b: Bytes) -> usize {
     if b.len() == 0 {
         return 0
     }
@@ -104,7 +104,7 @@ pure noalloc fn byteBitLen(b: Bytes) -> usize {
 }
 
 /// One when `a < b` over `n` limbs, zero otherwise.
-pure noalloc fn ltLimbs(a: &Array[u64], b: &Array[u64], n: usize) -> u64 {
+pure fn ltLimbs(a: &Array[u64], b: &Array[u64], n: usize) -> u64 {
     let mut borrow: u64 = 0
     let mut i: usize = 0
     for i < n {

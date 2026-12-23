@@ -5,7 +5,7 @@ pub type Instant = {
 }
 
 /// current minus then, saturating at the ends of the i64 range instead of trapping.
-pub pure noalloc fn saturatingSub(current: i64, then: i64) -> i64 {
+pub pure fn saturatingSub(current: i64, then: i64) -> i64 {
     let max = 9223372036854775807
     if then < 0 && current > max + then {
         return max
@@ -17,7 +17,7 @@ pub pure noalloc fn saturatingSub(current: i64, then: i64) -> i64 {
 }
 
 /// The time between two readings (self minus earlier).
-pub pure noalloc fn Instant.since(self, earlier: Instant) -> Duration {
+pub pure fn Instant.since(self, earlier: Instant) -> Duration {
     Duration.nanos(saturatingSub(self.ns, earlier.ns))
 }
 
@@ -32,7 +32,7 @@ pub pure fn Instant.sub(self, d: Duration) -> Instant {
 }
 
 /// Orders two readings by time.
-pub pure noalloc fn Instant.compareTo(self, other: &Instant) -> Ordering {
+pub pure fn Instant.compareTo(self, other: &Instant) -> Ordering {
     if self.ns < other.ns {
         Ordering.Less
     } else if self.ns > other.ns {
@@ -43,12 +43,12 @@ pub pure noalloc fn Instant.compareTo(self, other: &Instant) -> Ordering {
 }
 
 /// The reading ns nanoseconds after the monotonic clock's origin.
-pub pure noalloc fn Instant.fromNanos(ns: i64) -> Instant {
+pub pure fn Instant.fromNanos(ns: i64) -> Instant {
     Instant { ns: ns }
 }
 
 /// This reading as nanoseconds after the clock's origin.
-pub pure noalloc fn Instant.asNanos(self) -> i64 {
+pub pure fn Instant.asNanos(self) -> i64 {
     self.ns
 }
 

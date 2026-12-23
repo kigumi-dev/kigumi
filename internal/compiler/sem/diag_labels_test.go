@@ -12,7 +12,6 @@ func TestSemDiagnosticsHaveNoPrivateLabels(t *testing.T) {
 	t.Parallel()
 	for _, src := range []string{
 		"fn nil() {}\n",
-		"async noalloc fn task() {}\n",
 	} {
 		res := checkArgon(t, src)
 		if !res.HasErrors() {

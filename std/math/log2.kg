@@ -23,7 +23,7 @@ const log2A5: Float = 0.2061202382173603
 
 /// Base-2 logarithm of x, with an error below 0.55 ulp and exact at powers of two: -Inf at zero, NaN for a negative x,
 /// and a NaN argument returned quiet.
-pub pure noalloc fn log2(x: Float) -> Float {
+pub pure fn log2(x: Float) -> Float {
     let ix = toBits(x)
     if ix.wrappingSub(log2Near1Low) < log2Near1Span {
         return log2Near1(x)
@@ -35,7 +35,7 @@ pub pure noalloc fn log2(x: Float) -> Float {
 }
 
 /// log2(x) for x in [1 - 0x1.5b51p-5, 1 + 0x1.6ab2p-5].
-pure noalloc fn log2Near1(x: Float) -> Float {
+pure fn log2Near1(x: Float) -> Float {
     if x == 1.0 {
         return 0.0
     }
@@ -52,7 +52,7 @@ pure noalloc fn log2Near1(x: Float) -> Float {
     y + (lo2 + r4 * (log2B2 + r * log2B3 + r2 * (log2B4 + r * log2B5) + r4 * (log2B6 + r * log2B7 + r2 * (log2B8 + r * log2B9))))
 }
 
-pure noalloc fn log2Reduced(ix: u64) -> Float {
+pure fn log2Reduced(ix: u64) -> Float {
     let tmp = ix.wrappingSub(logOff)
     let (invc, logc, chi, clo) = log2Entry(tmp.wrappingShiftRight(46) & 63)
     let k = tmp.truncate[Int]().wrappingShiftRight(52).toFloat()

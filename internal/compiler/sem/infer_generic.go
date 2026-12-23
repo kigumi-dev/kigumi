@@ -129,10 +129,9 @@ func (c *checker) coerceGenericFnItem(n syntax.NodeID, item EntityID, got, want 
 	// A generic item's declared flags can promise `pure` while its body calls
 	// a `pure?` field or witness whose effect is only known here, so always
 	// re-check the deferral at the erasure site.
-	if need := Effects(w.Flags) & (EffPure | EffNoalloc); need != 0 {
+	if need := Effects(w.Flags) & EffPure; need != 0 {
 		c.edge(EffectEdge{Kind: EdgeContract, Target: item, Mods: need, Node: n})
 	}
-	c.noteNoallocErase(n, want)
 	return true
 }
 

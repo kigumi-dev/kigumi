@@ -3,7 +3,7 @@ package sem
 import "kigumi/internal/lang/isr"
 
 // opFixedSummary is OpSummary's analogue of fixedSummary: a bodiless function with a reviewed contract
-// takes the contract's facts; any other one is Untrusted, its declared `noalloc` clearing only FactAlloc.
+// takes the contract's facts; any other one is Untrusted, a std fn listed as allocation-free clearing only FactAlloc.
 func (r *Result) opFixedSummary(id EntityID) (OpSummary, bool) {
 	e := &r.Entities[id]
 	if e.Kind == EntClosure {
@@ -29,7 +29,7 @@ func (r *Result) opFixedSummary(id EntityID) (OpSummary, bool) {
 		return contractSummary(c), true
 	}
 	s := OpSummary{Known: true, Untrusted: true}
-	trusted := info.Declared&EffNoalloc != 0
+	trusted := info.AllocNone || r.bodilessAllocFree(id)
 	s.Facts[FactAlloc] = OpFactState{Maybe: !trusted}
 	for f := OpFact(0); f < numOpFacts; f++ {
 		if f == FactAlloc || trusted {

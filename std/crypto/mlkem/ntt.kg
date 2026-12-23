@@ -14,29 +14,29 @@ const recipQ: u64 = 84552411148
 const recipShift: usize = 48
 
 /// x mod q for 0 <= x < 2^24, without a division instruction.
-pure noalloc fn modQ(x: u32) -> u16 {
+pure fn modQ(x: u32) -> u16 {
     let wide = x.toU64()
     let quotient = (wide * recipQ) >> recipShift
     (wide - quotient * modulusQ.toU64()).toU16() || 0
 }
 
 /// a + b mod q.
-pure noalloc fn addQ(a: u16, b: u16) -> u16 {
+pure fn addQ(a: u16, b: u16) -> u16 {
     modQ(a.toU32() + b.toU32())
 }
 
 /// a - b mod q.
-pure noalloc fn subQ(a: u16, b: u16) -> u16 {
+pure fn subQ(a: u16, b: u16) -> u16 {
     modQ(a.toU32() + modulusQ.toU32() - b.toU32())
 }
 
 /// a * b mod q.
-pure noalloc fn mulQ(a: u16, b: u16) -> u16 {
+pure fn mulQ(a: u16, b: u16) -> u16 {
     modQ(a.toU32() * b.toU32())
 }
 
 /// Reverses the low seven bits of i.
-pure noalloc fn bitRev7(i: usize) -> usize {
+pure fn bitRev7(i: usize) -> usize {
     let mut out: usize = 0
     let mut b: usize = 0
     for b < 7 {
@@ -49,7 +49,7 @@ pure noalloc fn bitRev7(i: usize) -> usize {
 }
 
 /// 17^e mod q, with a square-and-multiply over the public exponent.
-pure noalloc fn pow17(e: usize) -> u16 {
+pure fn pow17(e: usize) -> u16 {
     let mut acc: u16 = 1
     let mut base: u16 = 17
     let mut left = e

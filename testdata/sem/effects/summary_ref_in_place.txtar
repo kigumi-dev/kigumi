@@ -1,0 +1,50 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+type Wrap = {
+    pub mut a [Pt; 3]
+    pub mut k Int
+}
+
+fn setPt(p: &mut Pt, q: Pt) {
+    p.x = 1
+}
+
+fn fill(a: &mut [Int; 4], v: Int) {
+    a[0] = 5
+    a[3] = 6
+}
+
+fn viaElement(w: &mut Wrap, q: Pt) {
+    setPt(&mut w.a[1], q)
+}
+
+fn viaLocal(q: Pt) -> Int {
+    let mut a: [Int; 4] = [0; 4]
+    fill(&mut a, 1)
+    a[3]
+}
+
+fn viaChain(w: &mut Wrap, q: Pt) {
+    w.a[2] = q
+    w.a[0] = w.a[2]
+}
+
+fn viaClosure(a: &mut [Int; 4]) {
+    let f = (x: &mut [Int; 4]) => { fill(x, 2) }
+    f(a)
+}
+
+fn viaCallback(a: &mut [Int; 4]) {
+    let f = (x: &mut [Int; 4]) => { x[0] = 1 }
+    f(a)
+}
+
+fn main() -> Void! {}
+-- expect --

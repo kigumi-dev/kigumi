@@ -9,7 +9,7 @@ const expC4: Float = 0.0416666808410674
 const expC5: Float = 0.008333335853059549
 
 /// e raised to the power x, with an error below 0.52 ulp. Overflow gives +Inf and underflow a subnormal or 0.
-pub pure noalloc fn exp(x: Float) -> Float {
+pub pure fn exp(x: Float) -> Float {
     let abstop = top12(x) & 0x7FF
     if abstop < 0x3C9 {
         1.0 + x
@@ -28,7 +28,7 @@ pub pure noalloc fn exp(x: Float) -> Float {
 
 /// exp(x + xtail), negated when signBias is set, for 2^-54 <= |x| < 1024 and |xtail| < 2^-15; nearOverflow is set for
 /// |x| >= 512, where the scale may leave the normal range.
-pure noalloc fn expReduced(x: Float, xtail: Float, signBias: u64, nearOverflow: Bool) -> Float {
+pure fn expReduced(x: Float, xtail: Float, signBias: u64, nearOverflow: Bool) -> Float {
     let z = invLn2N * x
     let kd = z + roundShift
     let ki = toBits(kd)
@@ -48,7 +48,7 @@ pure noalloc fn expReduced(x: Float, xtail: Float, signBias: u64, nearOverflow: 
 
 /// scale * (1 + tmp) where scale's exponent field in sbits has overflowed by up to 460 or underflowed, rounding once in
 /// the subnormal range.
-pure noalloc fn expScaled(tmp: Float, sbits: u64, ki: u64) -> Float {
+pure fn expScaled(tmp: Float, sbits: u64, ki: u64) -> Float {
     if (ki & 0x80000000) == 0 {
         let scale = fromBits(sbits.wrappingSub(0x3F10000000000000))
         return 5.486124068793689e+303 * (scale + scale * tmp)

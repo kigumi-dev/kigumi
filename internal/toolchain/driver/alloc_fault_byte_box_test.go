@@ -12,9 +12,8 @@ import (
 func TestByteBoxesAllocateNothingNatively(t *testing.T) {
 	t.Parallel()
 	for _, c := range []struct{ name, before string }{
-		{"byte_box_noalloc", "            signed(&a)"},
-		{"byte_box_callback_noalloc", "    _ = indirect(identity, -128)"},
-		{"recoverable_noalloc_callback", "    invoke(noop)"},
+		{"byte_box_summary", "            signed(&a)"},
+		{"byte_box_callback_summary", "    _ = indirect(identity, -128)"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()

@@ -185,7 +185,7 @@ func TestHoverDocs(t *testing.T) {
 	if got := hoverAt(8, 15); !strings.Contains(got, "pub pure fn Array.of[T](items: ...T) -> Array[T]\n```\n\nCreates an array holding the given items in order.") {
 		t.Fatalf("std fn hover: %q", got)
 	}
-	if got := hoverAt(9, 19); !strings.Contains(got, "pub pure noalloc fn Array[T].len(self) -> usize") || !strings.Contains(got, "Number of elements.") {
+	if got := hoverAt(9, 19); !strings.Contains(got, "pub pure fn Array[T].len(self) -> usize") || !strings.Contains(got, "Number of elements.") {
 		t.Fatalf("std method hover: %q", got)
 	}
 	if got := hoverAt(10, 9); got != "```kigumi\nlocal n: Int\n```" {

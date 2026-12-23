@@ -17,7 +17,7 @@ func (r *Result) writeFnWith(w *typeWriter, n typeNode, write func(*typeWriter, 
 	for _, e := range []struct {
 		bit  Effects
 		name string
-	}{{EffPure, "pure "}, {EffNoalloc, "noalloc "}, {EffAsync, "async "}, {EffUnsafe, "unsafe "}} {
+	}{{EffPure, "pure "}, {EffAsync, "async "}, {EffUnsafe, "unsafe "}} {
 		if eff&e.bit != 0 {
 			w.write(e.name)
 		}

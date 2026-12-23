@@ -88,10 +88,10 @@ pub pure fn Map.tryEmpty[K: Eq + Hash, V]() -> Result[Map[K, V], AllocError] {
 }
 
 /// The per-process hash seed.
-pure noalloc fn seed() -> u64
+pure fn seed() -> u64
 
 /// Spreads every bit of h over the low bits (the murmur3 finalizer), so hashes that agree only in their low bits do not share probe chains.
-pure noalloc fn mix(h: u64) -> u64 {
+pure fn mix(h: u64) -> u64 {
     let a = h ^ h.wrappingShiftRight(33)
     let b = a.wrappingMul(0xff51afd7ed558ccd)
     let c = b ^ b.wrappingShiftRight(33)
@@ -100,12 +100,12 @@ pure noalloc fn mix(h: u64) -> u64 {
 }
 
 /// First slot of the probe sequence of a key with hash h in an index of size slots, under the per-process seed.
-pure noalloc fn startSlot(h: u64, size: usize) -> usize {
+pure fn startSlot(h: u64, size: usize) -> usize {
     mix(h ^ seed()).toUsize() & (size - 1)
 }
 
 /// Entries removed since the last reindex; each left a dead slot and a gap in the sequence numbers.
-pure noalloc fn gapOf(meta: &Array[usize]) -> usize {
+pure fn gapOf(meta: &Array[usize]) -> usize {
     meta.get(0) || 0
 }
 
@@ -144,12 +144,12 @@ pure fn fileSlot(slots: &mut Array[usize], start: usize, seq: usize) {
 }
 
 /// Whether one more entry would fill the index past half, counting dead slots.
-pure noalloc fn roomNeeded(live: usize, gap: usize, slots: usize) -> Bool {
+pure fn roomNeeded(live: usize, gap: usize, slots: usize) -> Bool {
     (live + gap + 1) * 2 > slots
 }
 
 /// The index size for live entries plus one; after removals it leaves at least as many free slots as live entries so rebuilding stays amortised.
-pure noalloc fn indexSizeFor(live: usize, gap: usize) -> usize {
+pure fn indexSizeFor(live: usize, gap: usize) -> usize {
     let wanted = (live + 1) * 2
     let mut size: usize = 8
     for size < wanted {
@@ -325,7 +325,7 @@ pub pure fn Map[K: Eq + Hash, V].take(mut self, key: &K) -> V? {
 }
 
 /// Number of entries.
-pub pure noalloc fn Map[K, V].len(self) -> usize {
+pub pure fn Map[K, V].len(self) -> usize {
     self.keyList.len()
 }
 

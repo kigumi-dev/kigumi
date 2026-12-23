@@ -1,13 +1,5 @@
 package sem
 
-// reportEdge names Uninit or BoundedArray when a noalloc break comes from their storage.
-func (r *Result) reportEdge(e EffectEdge, mod Effects) {
-	if mod == EffNoalloc && r.reportStorageAlloc(e) {
-		return
-	}
-	r.reportContractEdge(e, mod)
-}
-
 // reportStorageAlloc reports e under the storage code when it calls into std/mem's Uninit or std/array's BoundedArray.
 func (r *Result) reportStorageAlloc(e EffectEdge) bool {
 	if e.Kind != EdgeCall {

@@ -40,12 +40,12 @@ pub pure fn StringBuilder.tryPushByte(mut self, b: u8) -> Result[Void, AllocErro
 }
 
 /// Number of bytes appended so far.
-pub pure noalloc fn StringBuilder.len(self) -> usize {
+pub pure fn StringBuilder.len(self) -> usize {
     self.bytes.len()
 }
 
 /// Whether no bytes have been appended.
-pub pure noalloc fn StringBuilder.isEmpty(self) -> Bool {
+pub pure fn StringBuilder.isEmpty(self) -> Bool {
     self.bytes.len() == 0
 }
 

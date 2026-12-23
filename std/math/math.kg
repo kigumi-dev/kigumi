@@ -1,86 +1,86 @@
 /// Square root of x; NaN for negative x.
-pub pure noalloc fn sqrt(x: Float) -> Float
+pub pure fn sqrt(x: Float) -> Float
 
 /// Largest integral value not greater than x.
-pub pure noalloc fn floor(x: Float) -> Float
+pub pure fn floor(x: Float) -> Float
 
 /// Smallest integral value not less than x.
-pub pure noalloc fn ceil(x: Float) -> Float
+pub pure fn ceil(x: Float) -> Float
 
 /// x rounded to the nearest integral value, halfway cases away from zero.
-pub pure noalloc fn round(x: Float) -> Float
+pub pure fn round(x: Float) -> Float
 
 /// The IEEE 754 binary64 bit pattern of x, NaN sign and payload included. The NaN a Float operator or `sqrt` makes has no
 /// fixed sign or payload (hardware and constant folding differ); the other functions here return `nan()` for an
 /// undefined result and keep the payload of a NaN argument, x's when two are NaN. A signaling NaN comes back quiet after
 /// a Float return on 32-bit x86, whose ABI uses the x87 stack.
-pub pure noalloc fn toBits(x: Float) -> u64
+pub pure fn toBits(x: Float) -> u64
 
 /// The Float whose IEEE 754 binary64 bit pattern is bits.
-pub pure noalloc fn fromBits(bits: u64) -> Float
+pub pure fn fromBits(bits: u64) -> Float
 
 /// x truncated toward zero; None for NaN, an infinity or a value outside the Int range.
-pub pure noalloc fn toInt(x: Float) -> Int? {
+pub pure fn toInt(x: Float) -> Int? {
     x.toInt()
 }
 
 /// x as a Float (rounded above 2^53).
-pub pure noalloc fn toFloat(x: Int) -> Float {
+pub pure fn toFloat(x: Int) -> Float {
     x.toFloat()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: f32) -> f32 {
+pub pure fn abs(x: f32) -> f32 {
     x.abs()
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: i128) -> i128 {
+pub pure fn abs(x: i128) -> i128 {
     x.abs()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: u8) -> u8 {
+pub pure fn abs(x: u8) -> u8 {
     x.abs()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: u16) -> u16 {
+pub pure fn abs(x: u16) -> u16 {
     x.abs()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: u32) -> u32 {
+pub pure fn abs(x: u32) -> u32 {
     x.abs()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: u64) -> u64 {
+pub pure fn abs(x: u64) -> u64 {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: Int, b: Int) -> Int {
+pub pure fn min(a: Int, b: Int) -> Int {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: Int, b: Int) -> Int {
+pub pure fn max(a: Int, b: Int) -> Int {
     a.max(b)
 }
 
 /// The smaller of a and b; NaN when either is NaN, and -0.0 when the two are zeros of opposite sign.
-pub pure noalloc fn min(a: Float, b: Float) -> Float {
+pub pure fn min(a: Float, b: Float) -> Float {
     a.min(b)
 }
 
 /// The larger of a and b; NaN when either is NaN, and 0.0 when the two are zeros of opposite sign.
-pub pure noalloc fn max(a: Float, b: Float) -> Float {
+pub pure fn max(a: Float, b: Float) -> Float {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: Int, lo: Int, hi: Int) -> Int {
+pub pure fn clamp(x: Int, lo: Int, hi: Int) -> Int {
     if lo > hi {
         lo
     } else if x < lo {
@@ -93,7 +93,7 @@ pub pure noalloc fn clamp(x: Int, lo: Int, hi: Int) -> Int {
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi, and NaN when any argument is NaN.
-pub pure noalloc fn clamp(x: Float, lo: Float, hi: Float) -> Float {
+pub pure fn clamp(x: Float, lo: Float, hi: Float) -> Float {
     if x != x {
         x
     } else if lo != lo {
@@ -112,27 +112,27 @@ pub pure noalloc fn clamp(x: Float, lo: Float, hi: Float) -> Float {
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: Int) -> Int {
+pub pure fn abs(x: Int) -> Int {
     x.abs()
 }
 
 /// Absolute value of x.
-pub pure noalloc fn abs(x: Float) -> Float {
+pub pure fn abs(x: Float) -> Float {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: i8, b: i8) -> i8 {
+pub pure fn min(a: i8, b: i8) -> i8 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: i8, b: i8) -> i8 {
+pub pure fn max(a: i8, b: i8) -> i8 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: i8, lo: i8, hi: i8) -> i8 {
+pub pure fn clamp(x: i8, lo: i8, hi: i8) -> i8 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -145,22 +145,22 @@ pub pure noalloc fn clamp(x: i8, lo: i8, hi: i8) -> i8 {
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: i8) -> i8 {
+pub pure fn abs(x: i8) -> i8 {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: i16, b: i16) -> i16 {
+pub pure fn min(a: i16, b: i16) -> i16 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: i16, b: i16) -> i16 {
+pub pure fn max(a: i16, b: i16) -> i16 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: i16, lo: i16, hi: i16) -> i16 {
+pub pure fn clamp(x: i16, lo: i16, hi: i16) -> i16 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -173,22 +173,22 @@ pub pure noalloc fn clamp(x: i16, lo: i16, hi: i16) -> i16 {
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: i16) -> i16 {
+pub pure fn abs(x: i16) -> i16 {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: i32, b: i32) -> i32 {
+pub pure fn min(a: i32, b: i32) -> i32 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: i32, b: i32) -> i32 {
+pub pure fn max(a: i32, b: i32) -> i32 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
+pub pure fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -201,22 +201,22 @@ pub pure noalloc fn clamp(x: i32, lo: i32, hi: i32) -> i32 {
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: i32) -> i32 {
+pub pure fn abs(x: i32) -> i32 {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: isize, b: isize) -> isize {
+pub pure fn min(a: isize, b: isize) -> isize {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: isize, b: isize) -> isize {
+pub pure fn max(a: isize, b: isize) -> isize {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: isize, lo: isize, hi: isize) -> isize {
+pub pure fn clamp(x: isize, lo: isize, hi: isize) -> isize {
     if lo > hi {
         lo
     } else if x < lo {
@@ -229,22 +229,22 @@ pub pure noalloc fn clamp(x: isize, lo: isize, hi: isize) -> isize {
 }
 
 /// Absolute value of x; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn abs(x: isize) -> isize {
+pub pure fn abs(x: isize) -> isize {
     x.abs()
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: u8, b: u8) -> u8 {
+pub pure fn min(a: u8, b: u8) -> u8 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: u8, b: u8) -> u8 {
+pub pure fn max(a: u8, b: u8) -> u8 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: u8, lo: u8, hi: u8) -> u8 {
+pub pure fn clamp(x: u8, lo: u8, hi: u8) -> u8 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -257,17 +257,17 @@ pub pure noalloc fn clamp(x: u8, lo: u8, hi: u8) -> u8 {
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: u16, b: u16) -> u16 {
+pub pure fn min(a: u16, b: u16) -> u16 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: u16, b: u16) -> u16 {
+pub pure fn max(a: u16, b: u16) -> u16 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: u16, lo: u16, hi: u16) -> u16 {
+pub pure fn clamp(x: u16, lo: u16, hi: u16) -> u16 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -280,17 +280,17 @@ pub pure noalloc fn clamp(x: u16, lo: u16, hi: u16) -> u16 {
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: u32, b: u32) -> u32 {
+pub pure fn min(a: u32, b: u32) -> u32 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: u32, b: u32) -> u32 {
+pub pure fn max(a: u32, b: u32) -> u32 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: u32, lo: u32, hi: u32) -> u32 {
+pub pure fn clamp(x: u32, lo: u32, hi: u32) -> u32 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -303,17 +303,17 @@ pub pure noalloc fn clamp(x: u32, lo: u32, hi: u32) -> u32 {
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: u64, b: u64) -> u64 {
+pub pure fn min(a: u64, b: u64) -> u64 {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: u64, b: u64) -> u64 {
+pub pure fn max(a: u64, b: u64) -> u64 {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: u64, lo: u64, hi: u64) -> u64 {
+pub pure fn clamp(x: u64, lo: u64, hi: u64) -> u64 {
     if lo > hi {
         lo
     } else if x < lo {
@@ -326,17 +326,17 @@ pub pure noalloc fn clamp(x: u64, lo: u64, hi: u64) -> u64 {
 }
 
 /// The smaller of a and b.
-pub pure noalloc fn min(a: usize, b: usize) -> usize {
+pub pure fn min(a: usize, b: usize) -> usize {
     a.min(b)
 }
 
 /// The larger of a and b.
-pub pure noalloc fn max(a: usize, b: usize) -> usize {
+pub pure fn max(a: usize, b: usize) -> usize {
     a.max(b)
 }
 
 /// x restricted to lo..hi; returns lo if lo > hi.
-pub pure noalloc fn clamp(x: usize, lo: usize, hi: usize) -> usize {
+pub pure fn clamp(x: usize, lo: usize, hi: usize) -> usize {
     if lo > hi {
         lo
     } else if x < lo {

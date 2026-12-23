@@ -146,12 +146,12 @@ pure fn roundConstants() -> Array[u32] {
 }
 
 /// Bytes per compression block; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher.blockSize() -> usize {
+pub pure fn Hasher.blockSize() -> usize {
     blockSize
 }
 
 /// Bytes of output; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher.size() -> usize {
+pub pure fn Hasher.size() -> usize {
     size
 }
 
@@ -173,7 +173,7 @@ pub type SecretRound = {
     pub h secret.SecretU32
 }
 
-pure noalloc fn sha256Round(a: secret.SecretU32, b: secret.SecretU32, c: secret.SecretU32, d: secret.SecretU32, e: secret.SecretU32, f: secret.SecretU32, g: secret.SecretU32, hh: secret.SecretU32, w: secret.SecretU32, k: secret.SecretU32) -> SecretRound {
+pure fn sha256Round(a: secret.SecretU32, b: secret.SecretU32, c: secret.SecretU32, d: secret.SecretU32, e: secret.SecretU32, f: secret.SecretU32, g: secret.SecretU32, hh: secret.SecretU32, w: secret.SecretU32, k: secret.SecretU32) -> SecretRound {
     let s1 = e.rotateRight(6) ^ e.rotateRight(11) ^ e.rotateRight(25)
     let ch = (e & f) ^ ((~e) & g)
     let t1 = (hh.wrappingAdd(s1)).wrappingAdd((ch.wrappingAdd(k)).wrappingAdd(w))
@@ -193,7 +193,7 @@ pure noalloc fn sha256Round(a: secret.SecretU32, b: secret.SecretU32, c: secret.
 }
 
 /// One SHA-256 round on secret words, exported as the CT conformance shape.
-pub pure noalloc fn secretSha256Round(a: secret.SecretU32, b: secret.SecretU32, c: secret.SecretU32, d: secret.SecretU32, e: secret.SecretU32, f: secret.SecretU32, g: secret.SecretU32, hh: secret.SecretU32, w: secret.SecretU32, k: secret.SecretU32) -> SecretRound {
+pub pure fn secretSha256Round(a: secret.SecretU32, b: secret.SecretU32, c: secret.SecretU32, d: secret.SecretU32, e: secret.SecretU32, f: secret.SecretU32, g: secret.SecretU32, hh: secret.SecretU32, w: secret.SecretU32, k: secret.SecretU32) -> SecretRound {
     sha256Round(a, b, c, d, e, f, g, hh, w, k)
 }
 
@@ -216,12 +216,12 @@ pub pure fn SecretHasher.new() -> SecretHasher {
 }
 
 /// Bytes per compression block; satisfies `hash.SecretDigest`.
-pub pure noalloc fn SecretHasher.blockSize() -> usize {
+pub pure fn SecretHasher.blockSize() -> usize {
     blockSize
 }
 
 /// Bytes of output; satisfies `hash.SecretDigest`.
-pub pure noalloc fn SecretHasher.size() -> usize {
+pub pure fn SecretHasher.size() -> usize {
     size
 }
 
@@ -239,7 +239,7 @@ pub pure fn SecretHasher.updateSecret(mut self, data: &secret.SecretBuffer) {
     self.total = self.total.wrappingAdd(secret.SecretU64.classify(data.len().toU64()))
 }
 
-pure noalloc fn secretWord(v: u32) -> secret.SecretU32 {
+pure fn secretWord(v: u32) -> secret.SecretU32 {
     secret.SecretU32.classify(v)
 }
 

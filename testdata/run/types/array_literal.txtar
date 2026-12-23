@@ -88,7 +88,7 @@ print "fromArray ${sum(pair.unwrap())} ${short is None}"
 let cash = array.zeroed[Money, 2]()
 print "zeroed ${cash[1].cents}"
 
-noalloc fn inPlace(seed: Int) -> Int {
+fn inPlace(seed: Int) -> Int {
     let a = [seed, 2, 3]
     let z: [u8; 16] = [0; 16]
     let f = array.filled[u16, 4](7)

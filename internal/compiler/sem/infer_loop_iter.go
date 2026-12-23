@@ -153,7 +153,7 @@ func (c *checker) iterProtocol(loop, n syntax.NodeID, head TypeID) (item TypeID,
 	}
 	c.info.Calls[loop] = CallInfo{Kind: CallIterProtocol, Callee: iter, Next: next, Inst: inst, Recv: RecvSelf, IterType: iterType}
 	// The loop owns the iterator state and drops it on every exit; a
-	// side-effecting drop must reach the pure/noalloc summaries even when
+	// side-effecting drop must reach the pure and allocation summaries even when
 	// the body only reads the items.
 	if !c.isCopyType(iterType) {
 		c.edge(EffectEdge{Kind: EdgeDrop, Type: iterType, Node: n})

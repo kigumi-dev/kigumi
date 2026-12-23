@@ -12,6 +12,33 @@ import (
 //go:embed stdops.reg
 var stdOpRegistrySource string
 
+// AllocFact is what the registry says about an op's allocation: AllocUnset means nobody reviewed it.
+type AllocFact uint8
+
+const (
+	AllocUnset AllocFact = iota
+	AllocNone
+	AllocMay
+	// AllocCopy is an op that hands out a copy sem charges per type (an array element, a box's content): it allocates only when that copy does.
+	AllocCopy
+	// AllocExplicit is an op that allocates only through an allocator it is handed, never the ambient default.
+	AllocExplicit
+)
+
+func parseAllocFact(value string) (AllocFact, error) {
+	switch value {
+	case "none":
+		return AllocNone, nil
+	case "may":
+		return AllocMay, nil
+	case "copy":
+		return AllocCopy, nil
+	case "explicit":
+		return AllocExplicit, nil
+	}
+	return AllocUnset, fmt.Errorf("alloc wants none, may, copy or explicit, got %q", value)
+}
+
 // StdOpEntry is one op of the registry.
 type StdOpEntry struct {
 	ID       int
@@ -30,6 +57,8 @@ type StdOpEntry struct {
 	ScalarBox *ScalarBoxSource
 	// Isr is the reviewed interrupt contract (`isr` line); isr.None when the op has none.
 	Isr isr.Contract
+	// Alloc is the reviewed allocation fact (`alloc none|may` line): none means the op never calls the allocator on any backend.
+	Alloc AllocFact
 }
 
 // BodilessGroup is a `bodiless` entry: std functions lowered without an op that still carry a reviewed contract.
@@ -38,6 +67,7 @@ type BodilessGroup struct {
 	Keys     []string
 	Prefixes []string
 	Isr      isr.Contract
+	Alloc    AllocFact
 }
 
 // StdOpRegistry is the parsed registry: ops in id order, plus the builtins and the bodiless groups.
@@ -86,7 +116,7 @@ func (reg *StdOpRegistry) addLine(line string) error {
 		return reg.attachGroup(&reg.Bodiless[len(reg.Bodiless)-1], word, rest)
 	}
 	switch word {
-	case "cap", "key", "suffix", "prefix", "type", "direct", "elem", "callback", "isr", "scalar-box":
+	case "cap", "key", "suffix", "prefix", "type", "direct", "elem", "callback", "isr", "scalar-box", "alloc":
 		if len(reg.Ops) == 0 || (rest == "" && word != "elem") {
 			return fmt.Errorf("%s needs an op above it and a value", word)
 		}

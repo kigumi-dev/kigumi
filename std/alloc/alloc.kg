@@ -29,7 +29,7 @@ pub fn Arena.tryCreate() -> Result[AllocatorHandle, AllocError]
 
 /// Scope that makes this allocator current inside an `allocator` block; its
 /// bookkeeping lives in this allocator, so no ambient allocator is needed.
-pub noalloc fn AllocatorHandle.scope(self) -> AllocatorScope
+pub fn AllocatorHandle.scope(self) -> AllocatorScope
 
 /// Bytes handed out by this allocator so far; the VM reports 0.
 pub fn AllocatorHandle.allocated(self) -> Int
@@ -65,13 +65,13 @@ pub fn Block.new(n: usize) -> Block {
 }
 
 /// The byte count of the block.
-pub pure noalloc fn Block.len(self) -> usize
+pub pure fn Block.len(self) -> usize
 
 /// The byte at index; panics when index is past the end.
-pub pure noalloc fn Block.get(self, index: usize) -> u8
+pub pure fn Block.get(self, index: usize) -> u8
 
 /// Replaces the byte at index; panics when index is past the end.
-pub pure noalloc fn Block.set(mut self, index: usize, value: u8)
+pub pure fn Block.set(mut self, index: usize, value: u8)
 
 /// A type whose `clone` builds a fresh value through the current allocator,
 /// which is what `cloneIn` needs to build a copy in another arena.
@@ -146,19 +146,19 @@ pub pure fn Box.new[T](value: T) -> Box[T] {
 pub pure fn Box.tryNew[T](value: T) -> Result[Box[T], AllocError]
 
 /// A copy of the current content.
-pub pure noalloc fn Box[T: Copy].get(self) -> T
+pub pure fn Box[T: Copy].get(self) -> T
 
 /// Replaces the content; the old value is dropped.
 pub pure fn Box[T].set(mut self, value: T)
 
 /// Calls f once with a borrow of the content and returns what it returns; f is not kept (non-escaping).
-pub pure noalloc fn Box[T].with[R](self, f: fn(&T) -> R) -> R
+pub pure fn Box[T].with[R](self, f: fn(&T) -> R) -> R
 
 /// Calls f once with an exclusive borrow of the content, so f can mutate it in place; f is not kept.
-pub pure noalloc fn Box[T].withMut[R](mut self, f: fn(&mut T) -> R) -> R
+pub pure fn Box[T].withMut[R](mut self, f: fn(&mut T) -> R) -> R
 
 /// Moves the content out and frees the cell; the only way to take ownership of the content back.
-pub pure noalloc fn Box[T].into(move self) -> T
+pub pure fn Box[T].into(move self) -> T
 
 /// Equality of the contents; satisfies `Eq` when T does.
 pub pure fn Box[T: Eq].equals(self, other: &Box[T]) -> Bool {

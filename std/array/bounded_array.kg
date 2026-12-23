@@ -27,20 +27,20 @@ pub pure fn BoundedArray.new[T, const N: usize]() -> BoundedArray[T, N] {
 }
 
 /// Number of elements held, between 0 and N.
-pub pure noalloc fn BoundedArray[T, N].len(self) -> usize {
+pub pure fn BoundedArray[T, N].len(self) -> usize {
     self.used
 }
 
 /// N, whatever the length.
-pub pure noalloc fn BoundedArray[T, N].capacity(self) -> usize {
+pub pure fn BoundedArray[T, N].capacity(self) -> usize {
     N
 }
 
-pub pure noalloc fn BoundedArray[T, N].isEmpty(self) -> Bool {
+pub pure fn BoundedArray[T, N].isEmpty(self) -> Bool {
     self.used == 0
 }
 
-pub pure noalloc fn BoundedArray[T, N].isFull(self) -> Bool {
+pub pure fn BoundedArray[T, N].isFull(self) -> Bool {
     self.used == N
 }
 

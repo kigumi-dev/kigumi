@@ -1,7 +1,7 @@
 -- src --
 /// stable checksum API
-pub pure noalloc fn checksum(data: Bytes) -> u64 { data.len() }
-noalloc pub pure fn f() {}
+pub pure fn checksum(data: Bytes) -> u64 { data.len() }
+pub pure fn f() {}
 pure pure fn g() {}
 pub async fn fetch(net: Network, url: Url) -> Response! { await net.get(url) }
 pub unsafe fn readByte(ptr: *const u8) -> u8 { unsafe { mem.read(ptr) } }
@@ -22,7 +22,7 @@ File
   FnDecl
     doc: "/// stable checksum API"
     attrs: -
-    mods: pure noalloc
+    mods: pure
     vis: Visibility
     recv: -
     name: checksum
@@ -41,7 +41,7 @@ File
           List
   FnDecl
     attrs: -
-    mods: pure noalloc
+    mods: pure
     vis: Visibility
     recv: -
     name: f

@@ -11,7 +11,7 @@ const q4: Float = 4.008217827329362e-06
 const q5: Float = -2.0109921818362437e-07
 
 /// e^x - 1, accurate near zero, where exp(x) - 1 cancels.
-pure noalloc fn expm1(x0: Float) -> Float {
+pure fn expm1(x0: Float) -> Float {
     let hx = absHighWord(x0)
     let negative = (toBits(x0) >> 63) == 1
     if hx >= 0x4043687A {
@@ -51,7 +51,7 @@ pure noalloc fn expm1(x0: Float) -> Float {
 }
 
 /// e^(x + c) * 2^k - 1 for |x| <= ln2 / 2, where c is the error of the reduction that produced x.
-pure noalloc fn expm1Reduced(x: Float, c: Float, k: Int) -> Float {
+pure fn expm1Reduced(x: Float, c: Float, k: Int) -> Float {
     let hfx = 0.5 * x
     let hxs = x * hfx
     let r1 = 1.0 + hxs * (q1 + hxs * (q2 + hxs * (q3 + hxs * (q4 + hxs * q5))))

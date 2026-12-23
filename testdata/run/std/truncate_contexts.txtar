@@ -1,9 +1,9 @@
 -- src --
-pure noalloc fn low(x: u32) -> u8 {
+pure fn low(x: u32) -> u8 {
     x.truncate[u8]()
 }
 
-pure noalloc fn splitSigned(x: i32) -> i8 {
+pure fn splitSigned(x: i32) -> i8 {
     x.truncate[i8]()
 }
 

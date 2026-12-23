@@ -1,7 +1,7 @@
 // Ported from musl 1.2.5 src/math/sin.c, cos.c and tan.c. Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 // Developed at SunPro, a Sun Microsystems, Inc. business. Permission to use, copy, modify, and distribute this software is freely granted, provided that this notice is preserved.
 /// Sine of x in radians; NaN for an infinity or NaN.
-pub pure noalloc fn sin(x: Float) -> Float {
+pub pure fn sin(x: Float) -> Float {
     let ix = absHighWord(x)
     if ix <= 0x3FE921FB {
         if ix < 0x3E500000 {
@@ -22,7 +22,7 @@ pub pure noalloc fn sin(x: Float) -> Float {
 }
 
 /// Cosine of x in radians; NaN for an infinity or NaN.
-pub pure noalloc fn cos(x: Float) -> Float {
+pub pure fn cos(x: Float) -> Float {
     let ix = absHighWord(x)
     if ix <= 0x3FE921FB {
         if ix < 0x3E46A09E {
@@ -43,7 +43,7 @@ pub pure noalloc fn cos(x: Float) -> Float {
 }
 
 /// Tangent of x in radians; NaN for an infinity or NaN. No Float is a pole, so the result is always finite.
-pub pure noalloc fn tan(x: Float) -> Float {
+pub pure fn tan(x: Float) -> Float {
     let ix = absHighWord(x)
     if ix <= 0x3FE921FB {
         if ix < 0x3E400000 {

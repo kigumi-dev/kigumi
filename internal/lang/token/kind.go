@@ -96,7 +96,6 @@ const (
 	KwDefer
 	KwFail
 	KwPure
-	KwNoalloc
 	KwAsync
 	KwAwait
 	KwUnsafe
@@ -128,7 +127,7 @@ var kindNames = [...]string{
 	KwInterface: "interface", KwPub: "pub", KwImport: "import", KwIf: "if", KwElse: "else",
 	KwMatch: "match", KwIs: "is", KwFor: "for", KwIn: "in", KwReturn: "return",
 	KwBreak: "break", KwContinue: "continue", KwDefer: "defer",
-	KwFail: "fail", KwPure: "pure", KwNoalloc: "noalloc", KwAsync: "async", KwAwait: "await",
+	KwFail: "fail", KwPure: "pure", KwAsync: "async", KwAwait: "await",
 	KwUnsafe: "unsafe", KwMove: "move", KwExtern: "extern", KwComptime: "comptime",
 	KwTrue: "true", KwFalse: "false",
 }

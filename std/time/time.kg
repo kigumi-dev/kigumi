@@ -7,12 +7,12 @@ pub type SystemTime = {
 }
 
 /// The system time ms milliseconds after 1970-01-01T00:00:00Z.
-pub pure noalloc fn fromUnixMillis(ms: i64) -> SystemTime {
+pub pure fn fromUnixMillis(ms: i64) -> SystemTime {
     SystemTime { ms: ms }
 }
 
 /// Milliseconds since 1970-01-01T00:00:00Z.
-pub pure noalloc fn SystemTime.unixMillis(self) -> i64 {
+pub pure fn SystemTime.unixMillis(self) -> i64 {
     self.ms
 }
 
@@ -48,7 +48,7 @@ pub pure fn SystemTime.sub(self, d: Duration) -> SystemTime {
 }
 
 /// Orders two readings by time.
-pub pure noalloc fn SystemTime.compareTo(self, other: &SystemTime) -> Ordering {
+pub pure fn SystemTime.compareTo(self, other: &SystemTime) -> Ordering {
     if self.ms < other.ms {
         Ordering.Less
     } else if self.ms > other.ms {
@@ -66,6 +66,6 @@ pub type SystemClock = {
 }
 
 /// A clock capability over the host's wall and monotonic clocks.
-pub pure noalloc fn SystemClock.new() -> SystemClock {
+pub pure fn SystemClock.new() -> SystemClock {
     SystemClock { present: true }
 }

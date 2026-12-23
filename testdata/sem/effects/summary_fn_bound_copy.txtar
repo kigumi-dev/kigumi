@@ -1,0 +1,25 @@
+-- module --
+mir: planned
+-- src --
+type Nm = {
+    pub name String
+    pub mut n Int
+}
+
+fn take(n: Nm) -> Int { n.n }
+
+fn applyGen[F: Fn[fn(Int) -> Int]](f: F, v: Int) -> Int {
+    f(v)
+}
+
+// The closure body copies the captured record to hand it over by value, which only the built program sees.
+fn badCopy(n: Nm) -> Int {
+    applyGen((x: Int) => take(n) + x, 1)
+}
+
+fn okRead(n: Nm) -> Int {
+    applyGen((x: Int) => n.n + x, 1)
+}
+
+fn main() -> Void! {}
+-- expect --

@@ -60,6 +60,8 @@ func (p *parser) parsePrefix() prefix {
 				p.errorAt(p.tree.Span(v), "conflicting visibility modifiers")
 				pf.vis = v
 			}
+		case p.atRetiredNoalloc():
+			p.skipRetiredNoalloc()
 		case p.at(token.KwPure):
 			tok := p.tok()
 			p.advance()
@@ -72,7 +74,7 @@ func (p *parser) parsePrefix() prefix {
 				p.warnRedundantModifier(tok.Span)
 			}
 			pf.mods |= bit
-		case p.at(token.KwNoalloc), p.at(token.KwAsync), p.at(token.KwUnsafe):
+		case p.at(token.KwAsync), p.at(token.KwUnsafe):
 			bit := modBit(p.tok().Kind)
 			if pf.mods&bit != 0 {
 				p.warnRedundantModifier(p.tok().Span)
@@ -90,8 +92,6 @@ func modBit(k token.Kind) uint32 {
 	switch k {
 	case token.KwPure:
 		return ModPure
-	case token.KwNoalloc:
-		return ModNoalloc
 	case token.KwAsync:
 		return ModAsync
 	}
@@ -188,4 +188,21 @@ func (p *parser) rejectDeclPrefix(pf prefix, what string) {
 	if pf.vis != 0 || pf.mods != 0 || len(pf.attrs) > 0 {
 		p.errorAt(p.spanFrom(pf.start), "modifiers are not allowed on %s", what)
 	}
+}
+
+// atRetiredNoalloc spots the removed modifier before another modifier or `fn`, where a plain identifier cannot start anything.
+func (p *parser) atRetiredNoalloc() bool {
+	if !p.atIdent("noalloc") {
+		return false
+	}
+	switch p.peek(1) {
+	case token.KwFn, token.KwPure, token.KwPub, token.KwUnsafe, token.KwAsync, token.KwExtern:
+		return true
+	}
+	return false
+}
+
+func (p *parser) skipRetiredNoalloc() {
+	p.errorHelp(p.tok().Span, "delete `noalloc`; allocation is inferred for every function", "`noalloc` is no longer a modifier")
+	p.advance()
 }

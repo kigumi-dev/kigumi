@@ -3,13 +3,13 @@
 import sha3 from std/crypto/sha3
 
 /// Reads bit `index` (least significant bit first) of `b`.
-pure noalloc fn bitOf(b: Bytes, index: usize) -> u32 {
+pure fn bitOf(b: Bytes, index: usize) -> u32 {
     (b[index >> 3].toU32() >> (index & 7)) & 1
 }
 
 /// ByteDecode_d of the n*d/8 bytes at `offset` (FIPS 203 Algorithm 6).
 /// d = 12 reduces modulo q; smaller d keeps the raw d-bit value.
-pure noalloc fn byteDecodeAt(b: Bytes, offset: usize, d: usize) -> [u16; n] {
+pure fn byteDecodeAt(b: Bytes, offset: usize, d: usize) -> [u16; n] {
     let mut out: [u16; n] = [0; n]
     let mut i: usize = 0
     for i < n {
@@ -53,7 +53,7 @@ pure fn byteEncode(f: [u16; n], d: usize) -> Bytes {
 }
 
 /// Compress_d applied to every coefficient, without a division instruction.
-pure noalloc fn compressPoly(f: [u16; n], d: usize) -> [u16; n] {
+pure fn compressPoly(f: [u16; n], d: usize) -> [u16; n] {
     let mut out: [u16; n] = [0; n]
     let one: u64 = 1
     let mask = (one << d) - 1
@@ -67,7 +67,7 @@ pure noalloc fn compressPoly(f: [u16; n], d: usize) -> [u16; n] {
 }
 
 /// Decompress_d applied to every coefficient.
-pure noalloc fn decompressPoly(f: [u16; n], d: usize) -> [u16; n] {
+pure fn decompressPoly(f: [u16; n], d: usize) -> [u16; n] {
     let mut out: [u16; n] = [0; n]
     let one: u64 = 1
     let half = one << (d - 1)

@@ -125,7 +125,7 @@ func TestVariantRewriteInventory(t *testing.T) {
 }
 
 // A closure call used to build a heap array for its arguments, which made
-// calling one in an ISR handler or a `noalloc` body allocate unseen.
+// calling one in an ISR handler or an allocation-free body allocate unseen.
 func TestInvokeBuildsNoArgumentArray(t *testing.T) {
 	t.Parallel()
 	src := []byte(llgen.RuntimeSource())

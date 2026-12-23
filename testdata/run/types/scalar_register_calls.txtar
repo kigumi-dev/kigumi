@@ -19,9 +19,9 @@ fn Res.drop(move self) {
     print "drop ${self.id}"
 }
 
-noalloc fn keep[T: Copy](x: T) -> T { x }
+fn keep[T: Copy](x: T) -> T { x }
 
-noalloc fn pick[T: Copy](on: Bool, a: T, b: T) -> T { if on { a } else { b } }
+fn pick[T: Copy](on: Bool, a: T, b: T) -> T { if on { a } else { b } }
 
 fn add(a: Int, b: Int) -> Int { a + b }
 

@@ -46,17 +46,17 @@ pub fn Path.components(self) -> Array[Bytes] {
 }
 
 /// The exact OS name bytes.
-pub pure noalloc fn Path.toBytes(self) -> Bytes {
+pub pure fn Path.toBytes(self) -> Bytes {
     self.raw
 }
 
 /// The display text, with U+FFFD for every byte that is not valid UTF-8.
-pub pure noalloc fn Path.toString(self) -> String {
+pub pure fn Path.toString(self) -> String {
     self.text
 }
 
 /// Whether the path starts at the root.
-pub pure noalloc fn Path.isAbsolute(self) -> Bool {
+pub pure fn Path.isAbsolute(self) -> Bool {
     (self.raw.get(0) || 0) == 47
 }
 

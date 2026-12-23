@@ -17,380 +17,497 @@
 
 # isr inert|mmio DEVICE.OP|sync OP width=W impl=I [nest=C] is the reviewed interrupt contract;
 # a `bodiless NAME` group gives it to key/prefix-matched std functions lowered without an op.
+# `alloc none|may|copy|explicit` on an op or bodiless group is its reviewed allocation fact: none never reaches the allocator, copy allocates only for the copy sem charges per type, explicit only through an allocator it is handed; the sem tables are generated from it.
 
 op 0 LEN primitive (string|bytes|named) -> int
+alloc none
 isr inert
 direct Len
 key prelude.Bytes.len
 key prelude.String.len
 key prelude.ByteBuffer.len
 op 1 STRING_TO_BYTES primitive (string) -> bytes
+alloc may
 key prelude.String.toBytes
 op 2 STRING_FROM_BYTES primitive (bytes) -> result
+alloc may
 key prelude.String.fromBytes
 op 3 STRING_TRY_FROM_BYTES primitive (bytes) -> result
+alloc may
 key prelude.String.tryFromBytes
 op 4 EQUALS primitive (any, any) -> bool
+alloc none
 suffix equals
 op 5 COMPARE_TO primitive (any, any) -> named
+alloc none
 suffix compareTo
 op 6 HASH primitive (any) -> int
+alloc may
 suffix hash
 op 7 DISPLAY primitive (any) -> string
+alloc may
 key prelude.debug
 key text.fromChar
 op 8 STRING_BYTES primitive (string) -> bytes
+alloc may
 key prelude.String.bytes
 op 9 BYTES_TRY_FROM_ARRAY primitive (array) -> result
+alloc may
 direct TryRef
 key prelude.Bytes.tryFromArray
 op 10 BYTES_TRY_CONCAT primitive (bytes, bytes) -> result
+alloc may
 direct TryRef
 key prelude.Bytes.tryConcat
 op 11 ARRAY_EMPTY primitive () -> array
+alloc may
 key array.Array.empty
 op 12 ARRAY_OF primitive (array) -> array
+alloc may
 key array.Array.of
 op 13 ARRAY_PUSH primitive (array, any) -> unit
+alloc may
 key array.Array.push
 op 14 ARRAY_GROW_BY primitive (array, int) -> bool
+alloc may
 key array.Array.growBy
 op 15 ARRAY_LEN primitive (array) -> int
+alloc none
 isr inert
 direct ArrayLen
 key array.Array.len
 op 16 ARRAY_GET primitive (array, int) -> option
+alloc none
 direct ArrayGet
 elem
 key array.Array.get
 op 17 ARRAY_WITH primitive (array, int, fn) -> option
+alloc may
 callback 2
 key array.Array.with
 op 18 ARRAY_WITH_MUT primitive (array, int, fn) -> option
+alloc may
 callback 2
 key array.Array.withMut
 key prelude.FixedArray.withMut
 op 19 ARRAY_TAKE_AT primitive (array, int) -> option
+alloc may
 key array.Array.takeAt
 op 20 OPTION_TAKE primitive (option) -> option
+alloc may
 key prelude.Option.take
 op 21 TEXT_PARSE_FLOAT primitive (string) -> option
+alloc may
 direct ParseFloat
 key text.parseFloat
 op 22 HOST_SHELL provider (named) -> named
+alloc may
 cap host.shell
 key os.Host.shell
 op 23 HOST_ARGS provider (named) -> named
+alloc may
 cap host.args
 key os.Host.args
 op 24 HOST_FILES provider (named) -> named
+alloc may
 cap host.files
 key os.Host.files
 op 25 HOST_NET provider (named) -> named
+alloc may
 cap host.net
 key os.Host.net
 op 26 HOST_DL provider (named) -> named
+alloc may
 cap host.dl
 key os.Host.dl
 op 27 HOST_ENTROPY provider (named) -> named
+alloc may
 cap host.entropy
 key os.Host.entropy
 op 28 HOST_SIGNALS provider (named) -> named
+alloc may
 cap host.signals
 key os.Host.signals
 op 29 ARGS_GET provider (named, int) -> option
+alloc may
 cap host.args
 key os.Args.get
 op 30 CSTRING_NEW provider (string) -> result
+alloc may
 cap ffi.cstring
 key ffi.CString.new
 type std/ffi CString
 op 31 CSTRING_PTR provider (named) -> ptr
+alloc may
 cap ffi.cstring
 key ffi.CString.ptr
 type std/ffi CString
 op 32 CSTRING_DROP provider (named) -> unit
+alloc may
 cap ffi.cstring
 key ffi.CString.drop
 type std/ffi CString
 op 33 FFI_BYTES_FROM provider (ptr, int) -> bytes
+alloc may
 cap ffi.raw
 key ffi.bytesFrom
 op 34 FFI_BYTES_PTR provider (bytes|named) -> ptr
+alloc may
 cap ffi.raw
 key ffi.bytesPtr
 key ffi.byteBufferPtr
 op 35 BYTES_GET primitive (bytes|named, int) -> option
+alloc none
 direct BytesGet
 key prelude.Bytes.get
 key prelude.ByteBuffer.get
 op 36 SUBTLE_CT_EQ primitive (bytes, bytes) -> bool
+alloc none
 key crypto/subtle.constantTimeEq
 op 37 DL_SYMBOL_CALL provider (named) -> any
+alloc may
 cap host.dl
 key ffi/dl.Symbol.call
 op 38 HOST_STDIN provider (named) -> named
+alloc may
 cap host.stdio
 key os.Host.stdin
 op 39 HOST_STDOUT provider (named) -> named
+alloc may
 cap host.stdio
 key os.Host.stdout
 op 40 PIN_NEW provider (any) -> named
+alloc may
 cap ffi.pin
 key ffi.Pin.new
 type std/ffi Pin
 op 41 PIN_PTR provider (named) -> ptr
+alloc may
 cap ffi.pin
 key ffi.Pin.ptr
 type std/ffi Pin
 op 42 PIN_WITH provider (ptr, fn) -> any
+alloc may
 callback 1
 cap ffi.pin
 key ffi.Pin.with
 type std/ffi Pin
 op 43 PIN_DROP provider (named) -> unit
+alloc may
 cap ffi.pin
 key ffi.Pin.drop
 type std/ffi Pin
 op 44 PIN_RELEASE provider (named) -> ptr
+alloc may
 cap ffi.pin
 key ffi.Pin.release
 type std/ffi Pin
 op 45 PIN_RECLAIM provider (ptr) -> named
+alloc may
 cap ffi.pin
 key ffi.Pin.reclaim
 type std/ffi Pin
 op 46 FFI_STRING provider (ptr) -> string
+alloc may
 cap ffi.raw
 key ffi.string
 op 47 FFI_STRING_CHECKED provider (ptr) -> option
+alloc may
 cap ffi.raw
 key ffi.stringChecked
 op 48 TASK_CURRENT_EXECUTOR provider () -> named
+alloc may
 cap task.executor
 key task.currentThreadExecutor
 op 49 EXECUTOR_RUN_TO_COMPLETION provider (named, named) -> any
+alloc may
 cap task.executor
 key task.Executor.runToCompletion
 op 50 TASK_SPAWN provider (named) -> named
+alloc may
 cap task.executor
 key task.spawn
 op 51 TASK_CANCEL provider (named) -> unit
+alloc may
 cap task.executor
 key task.Task.cancel
 op 52 ARENA_CREATE primitive () -> result
+alloc may
 key alloc.Arena.create
 op 53 ALLOCATOR_SCOPE primitive (named) -> named
+alloc explicit
 key alloc.AllocatorHandle.scope
 op 54 ALLOCATOR_ALLOCATED primitive (named) -> int
+alloc may
 key alloc.AllocatorHandle.allocated
 op 55 SHARED_CLONE primitive (named) -> named
+alloc may
 key alloc.Shared.clone
 key alloc.Weak.clone
 op 56 SHARED_SET primitive (named, any) -> unit
+alloc may
 key alloc.Shared.set
 op 57 SHARED_WITH primitive (named, fn) -> any
+alloc may
 callback 1
 key alloc.Shared.with
 key alloc.Local.with
 op 58 SHARED_WITH_MUT primitive (named, fn) -> any
+alloc may
 callback 1
 key alloc.Shared.withMut
 key alloc.Local.withMut
 op 59 WEAK_UPGRADE primitive (named) -> option
+alloc may
 key alloc.Weak.upgrade
 op 60 NET_CONN_DROP provider (named) -> unit
+alloc may
 cap host.net
 key net.Conn.drop
 op 61 NET_LISTENER_DROP provider (named) -> unit
+alloc may
 cap host.net
 key net.Listener.drop
 op 62 BUILD_ONLY provider (any) -> any
+alloc may
 prefix build.
 op 63 ARGS_LEN provider (named) -> int
+alloc none
 cap host.args
 key os.Args.len
 op 64 MATH_SQRT primitive (float) -> float
+alloc none
 direct Sqrt
 key math.sqrt
 op 65 MATH_FLOOR primitive (float) -> float
+alloc none
 direct Floor
 key math.floor
 op 66 MATH_CEIL primitive (float) -> float
+alloc none
 direct Ceil
 key math.ceil
 op 67 MATH_ROUND primitive (float) -> float
+alloc none
 direct Round
 key math.round
 op 68 WRAPPING_ADD primitive (int, int) -> int
+alloc none
 isr inert
 direct WrapAdd
 suffix wrappingAdd
 op 69 WRAPPING_SUB primitive (int, int) -> int
+alloc none
 isr inert
 direct WrapSub
 suffix wrappingSub
 op 70 WRAPPING_MUL primitive (int, int) -> int
+alloc none
 isr inert
 direct WrapMul
 suffix wrappingMul
 op 71 WRAPPING_SHL primitive (int, int) -> int
+alloc none
 isr inert
 direct WrapShl
 suffix wrappingShiftLeft
 op 72 WRAPPING_SHR primitive (int, int) -> int
+alloc none
 isr inert
 direct WrapShr
 suffix wrappingShiftRight
 op 73 ROTATE_LEFT primitive (int, int) -> int
+alloc none
 isr inert
 direct Rotl
 suffix rotateLeft
 op 74 ROTATE_RIGHT primitive (int, int) -> int
+alloc none
 isr inert
 direct Rotr
 suffix rotateRight
 op 75 CHAR_FROM_INT primitive (int) -> option
+alloc none
 isr inert
 direct CharFromInt
 key prelude.Char.fromInt
 op 76 FFI_STRING_LOSSY provider (ptr) -> string
+alloc may
 cap ffi.raw
 key ffi.stringLossy
 op 77 UCELL_NEW primitive (any) -> named
+alloc may
 key mem.UnsafeCell.new
 op 78 UCELL_GET primitive (named) -> any
+alloc may
 key mem.UnsafeCell.get
 op 79 UCELL_SET primitive (named, any) -> unit
+alloc may
 key mem.UnsafeCell.set
 op 80 HOST_STDERR provider (named) -> named
+alloc may
 cap host.stdio
 key os.Host.stderr
 op 81 BYTES_TRY_ZEROS primitive (int) -> result
+alloc may
 direct TryRef
 key prelude.Bytes.tryZeros
 key prelude.ByteBuffer.tryNew
 op 82 SHARED_TRY_NEW primitive (any) -> result
+alloc may
 direct TryRef
 key alloc.Shared.tryNew
 key alloc.Local.tryNew
 op 83 BLOCKING_POOL_NEW provider (int) -> named
+alloc may
 cap task.blocking-pool
 key task.BlockingPool.new
 type std/task BlockingError
 op 84 BLOCKING_POOL_RUN provider (named, fn) -> result
+alloc may
 cap task.blocking-pool
 key task.BlockingPool.run
 type std/task BlockingError
 op 85 HANDLE_TABLE_NEW provider () -> named
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.new
 type std/ffi HandleTable
 op 86 HANDLE_TABLE_INSERT provider (named, any) -> named
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.insert
 type std/ffi FfiHandle
 op 87 HANDLE_TABLE_WITH provider (named, named, fn) -> any
+alloc may
 callback 2
 cap ffi.handle-table
 key ffi.HandleTable.with
 type std/ffi HandleTable
 op 88 HANDLE_TABLE_REMOVE provider (named, named) -> any
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.remove
 type std/ffi HandleTable
 op 89 HANDLE_TABLE_RECLAIM provider (named, named) -> result
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.reclaim
 type std/ffi FfiHandle
 type std/ffi HandleFault
 op 90 HANDLE_TABLE_CLOSE provider (named) -> result
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.close
 type std/ffi HandleTableBusy
 op 91 HANDLE_TABLE_DROP provider (named) -> unit
+alloc may
 cap ffi.handle-table
 key ffi.HandleTable.drop
 type std/ffi HandleTable
 op 92 HANDLE_RAW provider (named) -> named
+alloc may
 cap ffi.handle-table
 key ffi.FfiHandle.raw
 type std/ffi RawHandle
 op 93 HANDLE_DROP provider (named) -> unit
+alloc may
 cap ffi.handle-table
 key ffi.FfiHandle.drop
 type std/ffi HandleTable
 op 94 WITH_ADDRESS primitive (any, fn) -> any
+alloc may
 callback 1
 key ffi.withAddress
 key ffi.withAddressConst
 op 95 TASK_CANCEL_REQUESTED provider () -> bool
+alloc may
 cap task.executor
 key task.cancelRequested
 op 96 SECURE_ERASE primitive (array|named) -> unit
+alloc none
 cap mem.secure-erase
 key mem.secureErase
 key mem.eraseFixed
 key mem.eraseBuffer
 op 97 SECURE_ERASE_RAW provider (ptr, int) -> unit
+alloc may
 cap mem.secure-erase
 key ffi.secureEraseRaw
 op 98 TASK_THREAD_POOL_EXECUTOR provider (int) -> named
+alloc may
 cap task.threads
 key task.threadPoolExecutor
 op 99 TASK_HANDOFF provider (named, named) -> named
+alloc may
 cap task.executor
 key task.Executor.handoff
 op 100 ARRAY_FIRST primitive (array) -> option
+alloc none
 direct ArrayFirst
 elem
 key array.Array.first
 op 101 ARRAY_LAST primitive (array) -> option
+alloc none
 direct ArrayLast
 elem
 key array.Array.last
 op 102 ARRAY_TRY_WITH_CAPACITY primitive (int) -> result
+alloc may
 direct TryRef
 key array.Array.tryWithCapacity
 op 103 ARRAY_TRY_SLICE primitive (array, int, int) -> result
+alloc may
 direct TryOpt
 key array.Array.trySlice
 op 104 ALLOC_WRAP primitive (any) -> result
+alloc may
 direct TryRef
 key prelude.AllocError.wrap
 op 105 STRING_TRY_SLICE_BYTES primitive (string, int, int) -> result
+alloc may
 direct TryOpt
 key prelude.String.trySliceBytes
 op 106 BYTES_TRY_SLICE primitive (bytes, int, int) -> result
+alloc may
 direct TryOpt
 key prelude.Bytes.trySlice
 op 107 MAP_TRY_CLONE primitive (named) -> result
+alloc may
 direct TryRef
 key map.Map.tryClone
 op 108 MAP_TRY_ENTRIES primitive (named) -> result
+alloc may
 key map.Map.tryEntries
 type std/map Entry
 op 109 MAP_TRY_EMPTY primitive () -> result
+alloc may
 direct TryRef
 key map.tryEmpty
 type std/map Map
 op 110 STRING_BUILDER_TRY_NEW primitive () -> result
+alloc may
 direct TryRef
 key text.StringBuilder.tryNew
 type std/text StringBuilder
 op 111 ARRAY_TRY_MAP primitive (array, fn) -> result
+alloc may
 callback 1
 key array.Array.tryMap
 op 112 ARRAY_TRY_FILTER primitive (array, fn) -> result
+alloc may
 callback 1
 key array.Array.tryFilter
 op 113 ARRAY_TRY_INSERT_AT primitive (array, int, any) -> result
+alloc may
 key array.Array.tryInsertAt
 op 114 SHARED_TRY_GET primitive (named) -> result
+alloc may
 direct TryRef
 key alloc.Shared.tryGet
 key alloc.Local.tryGet
 op 115 SHARED_TRY_DOWNGRADE primitive (named) -> result
+alloc may
 direct TryRef
 key alloc.Shared.tryDowngrade
 builtin print (string) -> unit min=1 vm native=runtime
@@ -414,45 +531,60 @@ builtin type.arg (any) -> any min=1 vm native=inline
 builtin type.param (any) -> any min=1 vm native=inline
 builtin type.const (any) -> any min=1 vm native=inline
 op 116 BOX_TRY_NEW primitive (any) -> result
+alloc may
 direct TryRef
 key alloc.Box.tryNew
 op 117 BOX_GET primitive (named) -> any
+alloc copy
 key alloc.Box.get
 op 118 BOX_SET primitive (named, any) -> unit
+alloc may
 key alloc.Box.set
 op 119 BOX_WITH primitive (named, fn) -> any
+alloc none
 callback 1
 isr inert
 key alloc.Box.with
 op 120 BOX_WITH_MUT primitive (named, fn) -> any
+alloc none
 callback 1
 isr inert
 key alloc.Box.withMut
 op 121 BOX_INTO primitive (named) -> any
+alloc none
 key alloc.Box.into
 op 122 STRING_TRY_CHARS primitive (string) -> result
+alloc may
 key prelude.String.tryChars
 op 123 ARRAY_TRY_SORTED_BY primitive (array, fn) -> result
+alloc may
 callback 1
 key array.trySortedBy
 key array.Array.trySorted
 op 124 DEBUG_TRY primitive (any) -> result
+alloc may
 key prelude.tryDebug
 op 125 ARENA_TRY_CREATE primitive () -> result
+alloc may
 key alloc.Arena.tryCreate
 op 126 STRING_BUILDER_TRY_FREEZE primitive (named) -> result
+alloc may
 key text.StringBuilder.tryFreeze
 op 127 ARGS_GET_BYTES provider (named, int) -> option
+alloc may
 cap host.args
 key os.Args.getBytes
 op 128 OS_STRING_TRY_CLONE primitive (named) -> result
+alloc may
 direct TryRef
 key os.OsString.tryClone
 op 129 TASK_YIELD_NOW provider () -> named
+alloc may
 cap task.executor
 key task.yieldNow
 
 bodiless NUMERIC_CONVERSIONS
+alloc none
 prefix prelude.i8.to
 prefix prelude.i16.to
 prefix prelude.i32.to
@@ -482,33 +614,43 @@ key prelude.u128.truncate
 key prelude.usize.truncate
 isr inert
 op 130 MAP_SEED primitive () -> int
+alloc none
 direct MapSeed
 key map.seed
 op 131 UCELL_ATOMIC_LOAD primitive (named, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicLoad
 op 132 UCELL_ATOMIC_STORE primitive (named, any, any) -> unit
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicStore
 op 133 UCELL_ATOMIC_EXCHANGE primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicExchange
 op 134 UCELL_ATOMIC_COMPARE_EXCHANGE primitive (named, any, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicCompareExchange
 op 135 UCELL_ATOMIC_ADD primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicAdd
 op 136 UCELL_ATOMIC_SUB primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicSub
 op 137 UCELL_ATOMIC_AND primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicAnd
 op 138 UCELL_ATOMIC_OR primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicOr
 op 139 UCELL_ATOMIC_XOR primitive (named, any, any) -> any
+alloc may
 scalar-box 0 0
 key mem.UnsafeCell.atomicXor
 builtin atomic.load () -> any vm native=inline
@@ -524,191 +666,284 @@ builtin volatile.read (int) -> any min=1 vm native=inline
 builtin volatile.write (int, any) -> unit min=2 vm native=inline
 
 bodiless STATIC_ATOMICS
+alloc none
 prefix mem.atomic
 isr sync mem.atomic width=64 impl=native
 
 bodiless VOLATILE_READ
+alloc none
 key mem.volatileRead
 isr mmio mem.volatileRead
 
 bodiless VOLATILE_WRITE
+alloc none
 key mem.volatileWrite
 isr mmio mem.volatileWrite
 
 bodiless VOLATILE_READ_AT
+alloc none
 key mem.volatileReadAt
 isr mmio mem.volatileReadAt
 
 bodiless VOLATILE_WRITE_AT
+alloc none
 key mem.volatileWriteAt
 isr mmio mem.volatileWriteAt
 op 140 UNINIT_NEW primitive () -> named
+alloc may
 key mem.uninit
 op 141 UNINIT_INITIALIZE primitive (named, any) -> unit
+alloc none
 key mem.initialize
 op 142 UNINIT_BORROW primitive (named) -> any
+alloc none
 key mem.borrowInitialized
 op 143 UNINIT_BORROW_MUT primitive (named) -> any
+alloc none
 key mem.borrowInitializedMut
 op 144 UNINIT_TAKE primitive (named) -> any
+alloc none
 key mem.takeInitialized
 op 145 UNINIT_DROP primitive (named) -> unit
+alloc none
 key mem.dropInitialized
 op 146 UNINIT_COPY primitive (named) -> any
+alloc may
 key mem.copyInitialized
 op 147 BYTE_BUFFER_SET primitive (named, int, int) -> unit
+alloc none
 isr inert
 key prelude.ByteBuffer.set
 op 148 BYTE_BUFFER_COPY_FROM primitive (named, int, string|bytes, int, int) -> unit
+alloc none
 isr inert
 key prelude.ByteBuffer.copyFrom
 key prelude.ByteBuffer.copyFromString
 op 149 BYTE_BUFFER_FREEZE primitive (named) -> bytes
+alloc none
 isr inert
 key prelude.ByteBuffer.freeze
 op 150 BYTE_BUFFER_FREEZE_STRING primitive (named) -> string
+alloc none
 isr inert
 key prelude.ByteBuffer.freezeString
 op 151 ARRAY_PUSH_COPY primitive (array, any) -> bool
+alloc may
 key array.Array.pushCopy
 
 op 152 SECRET_BARRIER_U64 primitive (int) -> int
+alloc none
 direct SecretBarrier
 key secret.barrierU64
 op 153 SECRET_MASK_NONZERO_U64 primitive (int) -> int
+alloc none
 direct SecretMaskNonZero
 key secret.maskNonZeroU64
 op 154 SECRET_MASK_LT_U64 primitive (int, int) -> int
+alloc none
 direct SecretMaskLt
 key secret.maskLtU64
 op 155 SECRET_SELECT_U64 primitive (int, int, int) -> int
+alloc none
 direct SecretSelect
 key secret.selectU64
 op 156 SECRET_EQ_BYTES primitive (bytes|named, bytes|named) -> int
+alloc none
 key secret.eqBytes
 key secret.eqUnits
 key secret.eqUnitsPublic
 op 157 SECRET_DECLASSIFY_BYTES primitive (named) -> bytes
+alloc may
 key secret.declassifyBytes
 op 158 MATH_TO_BITS primitive (float) -> int
+alloc none
 isr inert
 direct ToBits
 key math.toBits
 op 159 MATH_FROM_BITS primitive (int) -> float
+alloc none
 isr inert
 direct FromBits
 key math.fromBits
 op 160 BLOCK_TRY_NEW primitive (int) -> result
+alloc may
 key alloc.Block.tryNew
 op 161 BLOCK_LEN primitive (named) -> int
+alloc none
 key alloc.Block.len
 op 162 BLOCK_GET primitive (named, int) -> int
+alloc none
 key alloc.Block.get
 op 163 BLOCK_SET primitive (named, int, int) -> unit
+alloc none
 key alloc.Block.set
 op 164 ALLOCATOR_RESET primitive (named) -> result
+alloc may
 type std/alloc Busy
 key alloc.AllocatorHandle.reset
 op 165 ALLOCATOR_CLOSE primitive (named) -> result
+alloc may
 type std/alloc Busy
 key alloc.AllocatorHandle.close
 op 166 SECRET_UNITS_OF primitive (string|bytes|named) -> named
+alloc may
 key secret.unitsOf
 key secret.unitsOfString
 key secret.copyUnits
 op 167 MUTEX_TRY_NEW primitive (any) -> result
+alloc may
 direct TryRef
 key sync.Mutex.tryNew
 op 168 MUTEX_WITH_LOCK_IF_AVAILABLE primitive (named, fn) -> option
+alloc may
 callback 1
 key sync.Mutex.withLockIfAvailable
 op 169 MUTEX_WITH_LOCK primitive (named, fn) -> any
+alloc may
 callback 1
 key sync.Mutex.withLock
 op 170 TASK_WAIT_ANY provider (array) -> named
+alloc may
 cap task.executor
 key task.waitAny
 op 171 MUTEX_HELD_HERE primitive (named) -> bool
+alloc may
 key sync.Mutex.isHeldByCurrentThread
 op 172 ARRAY_PUSH_BYTES primitive (bytes, array) -> bool
+alloc may
 key prelude.Bytes.pushTo
 op 173 FIXED_GENERATE primitive (fn, int) -> array
+alloc may
 callback 0
 key array.generate
 op 174 FIXED_FROM_ARRAY primitive (array, int) -> option
+alloc may
 key array.fromArray
 op 175 FIXED_FROM_ARRAY_MOVE primitive (array, int) -> option
+alloc may
 key array.fromArrayMove
 op 176 FIXED_TO_BYTES primitive (array) -> bytes
+alloc may
 key array.toBytes
 op 177 BYTES_TO_FIXED primitive (bytes, int) -> option
+alloc may
 key prelude.Bytes.toFixed
 op 178 BYTE_BUFFER_GET_U64 primitive (named, int) -> int
+alloc none
 isr inert
 direct BufferGetWord
 key prelude.ByteBuffer.getU64
 op 179 BYTE_BUFFER_SET_U64 primitive (named, int, int) -> unit
+alloc none
 isr inert
 direct BufferSetWord
 key prelude.ByteBuffer.setU64
 op 180 U64_MUL_HIGH primitive (int, int) -> int
+alloc none
 isr inert
 direct MulHigh
 key prelude.u64.mulHigh
 op 181 TASK_SLEEP_UNTIL provider (int) -> named
+alloc may
 cap task.executor
 key task.sleepFuture
 op 182 EXECUTOR_DRIVER provider (named, fn) -> named
+alloc may
 cap task.threads
 key task.Executor.driver
 op 183 DRIVER_SPAWN provider (named, named) -> unit
+alloc may
 cap task.executor
 key task.Driver.spawn
 op 184 DRIVER_POLL provider (named) -> int
+alloc may
 cap task.executor
 key task.Driver.pollCode
 op 185 DRIVER_NEXT_DEADLINE provider (named) -> int
+alloc may
 cap task.executor
 key task.Driver.nextDeadlineNs
 op 186 DRIVER_CLOSE provider (named, int) -> int
+alloc may
 cap task.executor
 key task.Driver.closeOpen
 op 187 DRIVER_WAKER provider (named) -> named
+alloc may
 cap task.executor
 key task.Driver.waker
 op 188 WAKER_WAKE provider (named) -> unit
+alloc may
 cap task.executor
 key task.Waker.wake
 op 189 MONOTONIC_NANOS primitive () -> int
+alloc may
 key time/core.monotonicNanos
 op 190 CHANNEL_OPEN primitive (int) -> named
+alloc may
 key sync.openChannel
 op 191 CHANNEL_RECEIVER primitive (named) -> named
+alloc may
 key sync.Sender.receiver
 op 192 CHANNEL_STORE primitive (named, any) -> int
+alloc may
 key sync.Sender.store
 op 193 CHANNEL_TRY_RECV primitive (named) -> option
+alloc may
 key sync.Receiver.tryRecv
 op 194 CHANNEL_SEND_WAIT provider (named, any) -> named
+alloc may
 cap task.executor
 key sync.Sender.sendWait
 op 195 CHANNEL_RECV_WAIT provider (named) -> named
+alloc may
 cap task.executor
 key sync.Receiver.recvWait
 op 196 STRING_WITH_UTF8 primitive (string, fn) -> any
+alloc may
 callback 1
 key prelude.String.withUtf8
 op 197 SHARED_REPLACE primitive (named, any) -> any
+alloc may
 key alloc.Shared.replace
 key alloc.Local.replace
 op 198 MUTEX_REPLACE primitive (named, any) -> any
+alloc may
 key sync.Mutex.replace
 op 199 PIN_WITH_MUT provider (ptr, fn) -> any
+alloc may
 cap ffi.pin
 callback 1
 key ffi.Pin.withMut
 type std/ffi Pin
 op 200 ARRAY_TRY_SORT_BY primitive (array, fn) -> result
+alloc may
 callback 1
 key array.Array.trySortBy
 key array.Array.trySort
+
+# Bodiless std functions the compiler lowers itself; `alloc` is their reviewed allocation fact.
+bodiless BRANCH_INTRINSICS
+key prelude.Bool.branch
+key prelude.Option.branch
+key prelude.Result.branch
+key prelude.Fallback.branch
+alloc none
+
+bodiless SIMD_VECTOR
+key simd.Vec.add
+key simd.Vec.sub
+key simd.Vec.mul
+key simd.Vec.splat
+key simd.Vec.fromArray
+key simd.Vec.toArray
+alloc none
+
+bodiless FFI_INTRINSICS
+prefix ffi.
+alloc may
+
+bodiless FIXED_ARRAY_INTRINSICS
+key prelude.FixedArray.filled
+key prelude.FixedArray.of
+key error.as
+alloc may

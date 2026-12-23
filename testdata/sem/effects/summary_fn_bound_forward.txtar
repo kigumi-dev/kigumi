@@ -1,0 +1,74 @@
+-- src --
+type Nm = {
+    pub name String
+    pub mut n Int
+}
+
+fn mkn(x: Int) -> Nm { Nm { name: "b", n: x } }
+
+fn plainFn(x: Int) -> Int { mkn(x).n }
+
+fn cheap(x: Int) -> Int { x + 1 }
+
+pure fn spotless(x: Int) -> Int { x * 2 }
+
+fn applyGen[F: Fn[fn(Int) -> Int]](f: F, v: Int) -> Int {
+    f(v)
+}
+
+pure fn applyPure[F: Fn[pure fn(Int) -> Int]](f: F, v: Int) -> Int {
+    f(v)
+}
+
+pure fn applyBoth[F: Fn[pure fn(Int) -> Int]](f: F, v: Int) -> Int {
+    f(v)
+}
+
+fn okAllocFree[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+
+fn okPure[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) }
+
+fn okBoth[G: Fn[pure fn(Int) -> Int]](g: G) -> Int {
+    applyGen(g, 1) + applyPure(g, 1) + applyBoth(g, 1)
+}
+
+fn okWider[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+
+fn badAllocFree[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+
+fn badPure[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+
+fn badOnlyPure[G: Fn[pure fn(Int) -> Int]](g: G) -> Int { applyGen(g, 1) }
+
+fn badOnlyAllocFree[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+
+fn badBoth[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+
+fn badChain[G: Fn[fn(Int) -> Int]](g: G) -> Int { okAllocFree(g) }
+
+fn useItems() -> Int {
+    okAllocFree(cheap) + okAllocFree((x: Int) => x + 2) + okPure(spotless)
+}
+
+fn badItem() -> Int { okAllocFree(plainFn) }
+
+fn badClosure() -> Int { okAllocFree((x: Int) => mkn(x).n) }
+-- expect --
+error[E421]: `G` cannot be used as `pure fn(Int) -> Int`: it is not declared `pure`
+  --> main/main.kg:38:60
+   |
+38 | fn badPure[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+   |                                                            ^
+
+error[E421]: `G` cannot be used as `pure fn(Int) -> Int`: it is not declared `pure`
+  --> main/main.kg:42:69
+   |
+42 | fn badOnlyAllocFree[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyPure(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+   |                                                                     ^
+
+error[E421]: `G` cannot be used as `pure fn(Int) -> Int`: it is not declared `pure`
+  --> main/main.kg:44:60
+   |
+44 | fn badBoth[G: Fn[fn(Int) -> Int]](g: G) -> Int { applyBoth(g, 1) } //~ ERROR `G` cannot be used as `pure fn(Int) -> Int`
+   |                                                            ^
+

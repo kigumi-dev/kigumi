@@ -35,7 +35,7 @@ pure fn mgf1[D: hash.Digest](seed: Bytes, length: usize) -> Bytes {
 }
 
 /// All ones in the low `keep` bits; `keep` is in 1..=8.
-pure noalloc fn lowBitsMask(keep: usize) -> u8 {
+pure fn lowBitsMask(keep: usize) -> u8 {
     let mut m: u8 = 0
     let mut i: usize = 0
     for i < keep {

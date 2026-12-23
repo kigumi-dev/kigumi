@@ -42,12 +42,12 @@ pub pure fn OsString.toUnixBytes(self) -> Bytes {
 }
 
 /// Length in native units: bytes on Unix.
-pub pure noalloc fn OsString.len(self) -> usize {
+pub pure fn OsString.len(self) -> usize {
     self.units.len()
 }
 
 /// Whether the OS string has no units.
-pub pure noalloc fn OsString.isEmpty(self) -> Bool {
+pub pure fn OsString.isEmpty(self) -> Bool {
     self.units.len() == 0
 }
 
@@ -60,7 +60,7 @@ pub pure fn OsString.clone(self) -> OsString {
 pub pure fn OsString.tryClone(self) -> Result[OsString, AllocError]
 
 /// Byte-wise equality; satisfies `Eq`.
-pub pure noalloc fn OsString.equals(self, other: &OsString) -> Bool {
+pub pure fn OsString.equals(self, other: &OsString) -> Bool {
     self.units.equals(&other.units)
 }
 
@@ -70,12 +70,12 @@ pub pure fn OsString.hash(self) -> u64 {
 }
 
 /// Byte-wise lexicographic comparison, a total order that is not a text collation.
-pub pure noalloc fn OsString.compareTo(self, other: &OsString) -> Ordering {
+pub pure fn OsString.compareTo(self, other: &OsString) -> Ordering {
     self.units.compareTo(&other.units)
 }
 
 /// Whether the units are valid UTF-8, so that `checkedString` and `intoString` succeed.
-pub pure noalloc fn OsString.isUnicode(self) -> Bool {
+pub pure fn OsString.isUnicode(self) -> Bool {
     text.isUtf8(&self.units)
 }
 

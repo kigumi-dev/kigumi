@@ -102,9 +102,9 @@ File
     ret: -
     body: Block
   AbiBlock extern
-    List
+    abis: List
       Ident C
-    List
+    decls: List
       FnDecl
         attrs: -
         mods: !

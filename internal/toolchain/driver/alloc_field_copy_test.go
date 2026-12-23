@@ -34,7 +34,7 @@ fn mk() -> Outer {
 
 var fieldCopyShapes = []struct{ name, src string }{
 	{"param", fieldCopyPrelude + `
-noalloc fn op(o: &mut Outer) {
+fn op(o: &mut Outer) {
     %s
 }
 
@@ -51,7 +51,7 @@ fn run(rounds: Int) -> Int {
 print "ok=${run(%d)}"
 `},
 	{"method", fieldCopyPrelude + `
-noalloc fn Outer.op(mut self) {
+fn Outer.op(mut self) {
     %s
 }
 

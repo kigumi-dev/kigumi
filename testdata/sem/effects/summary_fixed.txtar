@@ -1,0 +1,42 @@
+-- lib/fixed.kg --
+// An inline array's set is an index store, so it allocates nothing.
+fn setInPlace(n: Int) -> Int {
+    let mut a = [n; 8]
+    let ok = a.set(3, 1)
+    if ok { a[3] } else { 0 }
+}
+
+// A capture written later makes the local a cell, so set stays a call.
+fn setThroughCell(n: Int) -> Int {
+    let mut a = [n; 8]
+    let ok = a.set(3, 1)
+    let bump = () => { a[0] = 5 }
+    bump()
+    a[3]
+}
+
+// A long array is inline too, so building it allocates nothing.
+fn boxedFill(n: u8) -> u8 {
+    let a = [n; 8192]
+    a[1]
+}
+
+// at and withMut lend the callback a boxed element, so they allocate even for a scalar element.
+fn atBoxes(n: Int) -> Int {
+    let a = [n; 8]
+    a.at(3, (x: &Int) => x + 1) || 0
+}
+
+fn withMutBoxes(n: Int) -> Int {
+    let mut a = [n; 8]
+    let _ = a.withMut(3, (x: &mut Int) => { *x = x + 1 })
+    a[3]
+}
+
+// The ops stay fine in a function that allocates.
+fn atBoxesFreely(n: Int) -> Int {
+    let a = [n; 8]
+    a.at(3, (x: &Int) => x + 1) || 0
+}
+
+-- expect --

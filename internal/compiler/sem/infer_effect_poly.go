@@ -34,7 +34,7 @@ func (c *checker) recordEffectFacts(lit syntax.NodeID, base Place) {
 
 func (c *checker) effectFact(rhs syntax.NodeID) (NarrowFact, bool) {
 	if fn := c.info.Uses[rhs]; fn != 0 && c.r.Entities[fn].Kind == EntFn {
-		return NarrowFact{Kind: FactPureField, Mods: c.r.Fn(fn).Declared & (EffPure | EffNoalloc)}, true
+		return NarrowFact{Kind: FactPureField, Mods: c.r.Fn(fn).Declared & EffPure}, true
 	}
 	if c.t.Kind(rhs) == syntax.Lambda {
 		if cl := c.info.Defs[rhs]; cl != 0 {

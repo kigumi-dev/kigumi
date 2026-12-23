@@ -55,11 +55,11 @@ fn markName(m: Mark) -> String {
     }
 }
 
-noalloc fn absent() -> Int? {
+fn absent() -> Int? {
     None
 }
 
-noalloc fn coldest() -> Mark {
+fn coldest() -> Mark {
     Cold
 }
 

@@ -32,12 +32,12 @@ error[E2246]: `new` needs the allocator, since this implementation keeps `Bounde
    |
 15 |         let b = array.BoundedArray.new[i64, 2]() //~ ERROR `new` needs the allocator
    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
+   = help: it is unavailable under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
 
 error[E2246]: `uninit` needs the allocator, since this implementation keeps `Uninit` in heap cells
   --> main.kg:20:17
    |
 20 |         let _ = mem.uninit[i64]() //~ ERROR `uninit` needs the allocator
    |                 ^^^^^^^^^^^^^^^^
-   = help: it is unavailable in noalloc code, under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
+   = help: it is unavailable under the recoverable-only profile, and outside an `allocator` block in an `--allocator none` build
 

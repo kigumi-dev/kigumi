@@ -68,7 +68,7 @@ func checkIsrWith(t *testing.T, source, src string, contracts sem.IsrContracts, 
 func TestInterruptHandlerOK(t *testing.T) {
 	t.Parallel()
 	ok := checkIsr(t, `
-noalloc fn poke() {}
+fn poke() {}
 
 export(interrupt) {
     pub fn tick() {
@@ -77,7 +77,7 @@ export(interrupt) {
 }
 `)
 	if ok.HasErrors() {
-		t.Fatalf("a noalloc, panic-free handler must pass:\n%s", ok.Render())
+		t.Fatalf("an allocation-free, panic-free handler must pass:\n%s", ok.Render())
 	}
 }
 
@@ -450,13 +450,13 @@ fn Buf.drop(move self) {
     _ = s
 }
 
-pub noalloc fn option() -> Buf?
+pub fn option() -> Buf?
 
-pub noalloc fn buf() -> Buf
+pub fn buf() -> Buf
 
 pub type Box = Empty | Full(buf: Buf)
 
-pub noalloc fn box() -> Box
+pub fn box() -> Box
 
 pub fn consumeResource(x: Buf?) {}
 
@@ -869,7 +869,7 @@ pub interface Greeter {
     fn hello(self)
 }
 
-pub noalloc fn greeter() -> Greeter
+pub fn greeter() -> Greeter
 `, `
 import source from buflib
 
@@ -908,7 +908,7 @@ export(interrupt) {
 func TestInterruptHandlerRecursionBeforePanic(t *testing.T) {
 	t.Parallel()
 	res := checkIsr(t, `
-noalloc fn countdown(n: Int) {
+fn countdown(n: Int) {
     if n <= 0 {
         return
     }
@@ -995,11 +995,11 @@ extern(interrupt) {
 	}
 }
 
-// A bodiless noalloc declaration is no interrupt contract on its own; only a reviewed one makes it callable.
-func TestInterruptHandlerBodilessNoallocCallee(t *testing.T) {
+// A bodiless declaration is no interrupt contract on its own; only a reviewed one makes it callable.
+func TestInterruptHandlerBodilessCallee(t *testing.T) {
 	t.Parallel()
 	const lib = `
-pub noalloc fn raw_op()
+pub fn raw_op()
 `
 	const src = `
 import {raw_op} from buflib
@@ -1012,17 +1012,17 @@ export(interrupt) {
 `
 	res := checkIsrWith(t, lib, src, isrTestContracts{}, isr.Config{})
 	if out := res.Render(); !strings.Contains(out, "E1082") || !strings.Contains(out, "calls `raw_op`, which has no body the compiler can check and no reviewed interrupt contract") {
-		t.Fatalf("a bodiless noalloc callee without a contract must be rejected:\n%s", out)
+		t.Fatalf("a bodiless callee without a contract must be rejected:\n%s", out)
 	}
 	if res := checkIsrWithSource(t, lib, src); res.HasErrors() {
 		t.Fatalf("a bodiless callee with an inert contract must pass:\n%s", res.Render())
 	}
 }
 
-func TestInterruptHandlerBodilessPureNoallocCallee(t *testing.T) {
+func TestInterruptHandlerBodilessPureCallee(t *testing.T) {
 	t.Parallel()
 	res := checkIsrWith(t, `
-pub pure noalloc fn raw_op()
+pub pure fn raw_op()
 `, `
 import {raw_op} from buflib
 
@@ -1033,6 +1033,6 @@ export(interrupt) {
 }
 `, isrTestContracts{}, isr.Config{})
 	if out := res.Render(); !strings.Contains(out, "E1082") {
-		t.Fatalf("`pure noalloc` alone is no interrupt contract either:\n%s", out)
+		t.Fatalf("`pure` alone is no interrupt contract either:\n%s", out)
 	}
 }

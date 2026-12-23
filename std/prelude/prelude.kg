@@ -34,7 +34,7 @@ pub interface Error {
 
 /// Types usable on the left of `||`: Bool, Option and Result.
 pub interface Fallback[V, R] {
-    pure noalloc fn branch(move self) -> Branch[V, R]
+    pure fn branch(move self) -> Branch[V, R]
 }
 
 /// One value out of an `asm` block.
@@ -50,13 +50,13 @@ pub type Range[T] = {
 }
 
 /// Hit(true) for true, Miss(()) for false.
-pub pure noalloc fn Bool.branch(move self) -> Branch[Bool, Void]
+pub pure fn Bool.branch(move self) -> Branch[Bool, Void]
 
 /// Hit(value) for Some, Miss(()) for None.
-pub pure noalloc fn Option[T].branch(move self) -> Branch[T, Void]
+pub pure fn Option[T].branch(move self) -> Branch[T, Void]
 
 /// Hit(value) for Ok, Miss(error) for Err.
-pub pure noalloc fn Result[T, E].branch(move self) -> Branch[T, E]
+pub pure fn Result[T, E].branch(move self) -> Branch[T, E]
 
 /// The value of Some; panics on None.
 pub pure fn Option[T].unwrap(move self) -> T {
@@ -200,270 +200,270 @@ pub pure fn debug[T](value: &T) -> String
 pub pure fn tryDebug[T](value: &T) -> Result[String, AllocError]
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn i32.wrappingAdd(self, other: i32) -> i32
+pub pure fn i32.wrappingAdd(self, other: i32) -> i32
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn i32.wrappingSub(self, other: i32) -> i32
+pub pure fn i32.wrappingSub(self, other: i32) -> i32
 
 /// Product modulo 2^bits.
-pub pure noalloc fn i32.wrappingMul(self, other: i32) -> i32
+pub pure fn i32.wrappingMul(self, other: i32) -> i32
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn i32.wrappingShiftLeft(self, count: i32) -> i32
+pub pure fn i32.wrappingShiftLeft(self, count: i32) -> i32
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn i32.wrappingShiftRight(self, count: i32) -> i32
+pub pure fn i32.wrappingShiftRight(self, count: i32) -> i32
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn i32.rotateLeft(self, count: i32) -> i32
+pub pure fn i32.rotateLeft(self, count: i32) -> i32
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn i32.rotateRight(self, count: i32) -> i32
+pub pure fn i32.rotateRight(self, count: i32) -> i32
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn i64.wrappingAdd(self, other: i64) -> i64
+pub pure fn i64.wrappingAdd(self, other: i64) -> i64
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn i64.wrappingSub(self, other: i64) -> i64
+pub pure fn i64.wrappingSub(self, other: i64) -> i64
 
 /// Product modulo 2^bits.
-pub pure noalloc fn i64.wrappingMul(self, other: i64) -> i64
+pub pure fn i64.wrappingMul(self, other: i64) -> i64
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn i64.wrappingShiftLeft(self, count: i64) -> i64
+pub pure fn i64.wrappingShiftLeft(self, count: i64) -> i64
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn i64.wrappingShiftRight(self, count: i64) -> i64
+pub pure fn i64.wrappingShiftRight(self, count: i64) -> i64
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn i64.rotateLeft(self, count: i64) -> i64
+pub pure fn i64.rotateLeft(self, count: i64) -> i64
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn i64.rotateRight(self, count: i64) -> i64
+pub pure fn i64.rotateRight(self, count: i64) -> i64
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn u32.wrappingAdd(self, other: u32) -> u32
+pub pure fn u32.wrappingAdd(self, other: u32) -> u32
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn u32.wrappingSub(self, other: u32) -> u32
+pub pure fn u32.wrappingSub(self, other: u32) -> u32
 
 /// Product modulo 2^bits.
-pub pure noalloc fn u32.wrappingMul(self, other: u32) -> u32
+pub pure fn u32.wrappingMul(self, other: u32) -> u32
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn u32.wrappingShiftLeft(self, count: u32) -> u32
+pub pure fn u32.wrappingShiftLeft(self, count: u32) -> u32
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn u32.wrappingShiftRight(self, count: u32) -> u32
+pub pure fn u32.wrappingShiftRight(self, count: u32) -> u32
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn u32.rotateLeft(self, count: u32) -> u32
+pub pure fn u32.rotateLeft(self, count: u32) -> u32
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn u32.rotateRight(self, count: u32) -> u32
+pub pure fn u32.rotateRight(self, count: u32) -> u32
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn u64.wrappingAdd(self, other: u64) -> u64
+pub pure fn u64.wrappingAdd(self, other: u64) -> u64
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn u64.wrappingSub(self, other: u64) -> u64
+pub pure fn u64.wrappingSub(self, other: u64) -> u64
 
 /// Product modulo 2^bits.
-pub pure noalloc fn u64.wrappingMul(self, other: u64) -> u64
+pub pure fn u64.wrappingMul(self, other: u64) -> u64
 
 /// The high 64 bits of the 128-bit product.
-pub pure noalloc fn u64.mulHigh(self, other: u64) -> u64
+pub pure fn u64.mulHigh(self, other: u64) -> u64
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn u64.wrappingShiftLeft(self, count: u64) -> u64
+pub pure fn u64.wrappingShiftLeft(self, count: u64) -> u64
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn u64.wrappingShiftRight(self, count: u64) -> u64
+pub pure fn u64.wrappingShiftRight(self, count: u64) -> u64
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn u64.rotateLeft(self, count: u64) -> u64
+pub pure fn u64.rotateLeft(self, count: u64) -> u64
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn u64.rotateRight(self, count: u64) -> u64
+pub pure fn u64.rotateRight(self, count: u64) -> u64
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn usize.wrappingAdd(self, other: usize) -> usize
+pub pure fn usize.wrappingAdd(self, other: usize) -> usize
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn usize.wrappingSub(self, other: usize) -> usize
+pub pure fn usize.wrappingSub(self, other: usize) -> usize
 
 /// Product modulo 2^bits.
-pub pure noalloc fn usize.wrappingMul(self, other: usize) -> usize
+pub pure fn usize.wrappingMul(self, other: usize) -> usize
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn usize.wrappingShiftLeft(self, count: usize) -> usize
+pub pure fn usize.wrappingShiftLeft(self, count: usize) -> usize
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn usize.wrappingShiftRight(self, count: usize) -> usize
+pub pure fn usize.wrappingShiftRight(self, count: usize) -> usize
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn usize.rotateLeft(self, count: usize) -> usize
+pub pure fn usize.rotateLeft(self, count: usize) -> usize
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn usize.rotateRight(self, count: usize) -> usize
+pub pure fn usize.rotateRight(self, count: usize) -> usize
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn u8.wrappingAdd(self, other: u8) -> u8
+pub pure fn u8.wrappingAdd(self, other: u8) -> u8
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn u8.wrappingSub(self, other: u8) -> u8
+pub pure fn u8.wrappingSub(self, other: u8) -> u8
 
 /// Product modulo 2^bits.
-pub pure noalloc fn u8.wrappingMul(self, other: u8) -> u8
+pub pure fn u8.wrappingMul(self, other: u8) -> u8
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn u8.wrappingShiftLeft(self, count: u8) -> u8
+pub pure fn u8.wrappingShiftLeft(self, count: u8) -> u8
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn u8.wrappingShiftRight(self, count: u8) -> u8
+pub pure fn u8.wrappingShiftRight(self, count: u8) -> u8
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn u8.rotateLeft(self, count: u8) -> u8
+pub pure fn u8.rotateLeft(self, count: u8) -> u8
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn u8.rotateRight(self, count: u8) -> u8
+pub pure fn u8.rotateRight(self, count: u8) -> u8
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn i128.wrappingAdd(self, other: i128) -> i128
+pub pure fn i128.wrappingAdd(self, other: i128) -> i128
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn i128.wrappingSub(self, other: i128) -> i128
+pub pure fn i128.wrappingSub(self, other: i128) -> i128
 
 /// Product modulo 2^bits.
-pub pure noalloc fn i128.wrappingMul(self, other: i128) -> i128
+pub pure fn i128.wrappingMul(self, other: i128) -> i128
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn i128.wrappingShiftLeft(self, count: i128) -> i128
+pub pure fn i128.wrappingShiftLeft(self, count: i128) -> i128
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn i128.wrappingShiftRight(self, count: i128) -> i128
+pub pure fn i128.wrappingShiftRight(self, count: i128) -> i128
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn i128.rotateLeft(self, count: i128) -> i128
+pub pure fn i128.rotateLeft(self, count: i128) -> i128
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn i128.rotateRight(self, count: i128) -> i128
+pub pure fn i128.rotateRight(self, count: i128) -> i128
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn u128.wrappingAdd(self, other: u128) -> u128
+pub pure fn u128.wrappingAdd(self, other: u128) -> u128
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn u128.wrappingSub(self, other: u128) -> u128
+pub pure fn u128.wrappingSub(self, other: u128) -> u128
 
 /// Product modulo 2^bits.
-pub pure noalloc fn u128.wrappingMul(self, other: u128) -> u128
+pub pure fn u128.wrappingMul(self, other: u128) -> u128
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn u128.wrappingShiftLeft(self, count: u128) -> u128
+pub pure fn u128.wrappingShiftLeft(self, count: u128) -> u128
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn u128.wrappingShiftRight(self, count: u128) -> u128
+pub pure fn u128.wrappingShiftRight(self, count: u128) -> u128
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn u128.rotateLeft(self, count: u128) -> u128
+pub pure fn u128.rotateLeft(self, count: u128) -> u128
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn u128.rotateRight(self, count: u128) -> u128
+pub pure fn u128.rotateRight(self, count: u128) -> u128
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn i8.wrappingAdd(self, other: i8) -> i8
+pub pure fn i8.wrappingAdd(self, other: i8) -> i8
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn i8.wrappingSub(self, other: i8) -> i8
+pub pure fn i8.wrappingSub(self, other: i8) -> i8
 
 /// Product modulo 2^bits.
-pub pure noalloc fn i8.wrappingMul(self, other: i8) -> i8
+pub pure fn i8.wrappingMul(self, other: i8) -> i8
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn i8.wrappingShiftLeft(self, count: i8) -> i8
+pub pure fn i8.wrappingShiftLeft(self, count: i8) -> i8
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn i8.wrappingShiftRight(self, count: i8) -> i8
+pub pure fn i8.wrappingShiftRight(self, count: i8) -> i8
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn i8.rotateLeft(self, count: i8) -> i8
+pub pure fn i8.rotateLeft(self, count: i8) -> i8
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn i8.rotateRight(self, count: i8) -> i8
+pub pure fn i8.rotateRight(self, count: i8) -> i8
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn i16.wrappingAdd(self, other: i16) -> i16
+pub pure fn i16.wrappingAdd(self, other: i16) -> i16
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn i16.wrappingSub(self, other: i16) -> i16
+pub pure fn i16.wrappingSub(self, other: i16) -> i16
 
 /// Product modulo 2^bits.
-pub pure noalloc fn i16.wrappingMul(self, other: i16) -> i16
+pub pure fn i16.wrappingMul(self, other: i16) -> i16
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn i16.wrappingShiftLeft(self, count: i16) -> i16
+pub pure fn i16.wrappingShiftLeft(self, count: i16) -> i16
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn i16.wrappingShiftRight(self, count: i16) -> i16
+pub pure fn i16.wrappingShiftRight(self, count: i16) -> i16
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn i16.rotateLeft(self, count: i16) -> i16
+pub pure fn i16.rotateLeft(self, count: i16) -> i16
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn i16.rotateRight(self, count: i16) -> i16
+pub pure fn i16.rotateRight(self, count: i16) -> i16
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn u16.wrappingAdd(self, other: u16) -> u16
+pub pure fn u16.wrappingAdd(self, other: u16) -> u16
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn u16.wrappingSub(self, other: u16) -> u16
+pub pure fn u16.wrappingSub(self, other: u16) -> u16
 
 /// Product modulo 2^bits.
-pub pure noalloc fn u16.wrappingMul(self, other: u16) -> u16
+pub pure fn u16.wrappingMul(self, other: u16) -> u16
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn u16.wrappingShiftLeft(self, count: u16) -> u16
+pub pure fn u16.wrappingShiftLeft(self, count: u16) -> u16
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn u16.wrappingShiftRight(self, count: u16) -> u16
+pub pure fn u16.wrappingShiftRight(self, count: u16) -> u16
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn u16.rotateLeft(self, count: u16) -> u16
+pub pure fn u16.rotateLeft(self, count: u16) -> u16
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn u16.rotateRight(self, count: u16) -> u16
+pub pure fn u16.rotateRight(self, count: u16) -> u16
 
 /// Sum modulo 2^bits; `+` panics on overflow instead.
-pub pure noalloc fn isize.wrappingAdd(self, other: isize) -> isize
+pub pure fn isize.wrappingAdd(self, other: isize) -> isize
 
 /// Difference modulo 2^bits.
-pub pure noalloc fn isize.wrappingSub(self, other: isize) -> isize
+pub pure fn isize.wrappingSub(self, other: isize) -> isize
 
 /// Product modulo 2^bits.
-pub pure noalloc fn isize.wrappingMul(self, other: isize) -> isize
+pub pure fn isize.wrappingMul(self, other: isize) -> isize
 
 /// Left shift by count masked to the width.
-pub pure noalloc fn isize.wrappingShiftLeft(self, count: isize) -> isize
+pub pure fn isize.wrappingShiftLeft(self, count: isize) -> isize
 
 /// Right shift by count masked to the width; arithmetic for signed types.
-pub pure noalloc fn isize.wrappingShiftRight(self, count: isize) -> isize
+pub pure fn isize.wrappingShiftRight(self, count: isize) -> isize
 
 /// Bits rotated left by count masked to the width.
-pub pure noalloc fn isize.rotateLeft(self, count: isize) -> isize
+pub pure fn isize.rotateLeft(self, count: isize) -> isize
 
 /// Bits rotated right by count masked to the width.
-pub pure noalloc fn isize.rotateRight(self, count: isize) -> isize
+pub pure fn isize.rotateRight(self, count: isize) -> isize
 
 /// Length in bytes.
-pub pure noalloc fn String.len(self) -> usize
+pub pure fn String.len(self) -> usize
 
 /// Another handle to the same immutable bytes; nothing is copied.
-pub pure noalloc fn String.clone(self) -> String {
+pub pure fn String.clone(self) -> String {
     self
 }
 
 /// Whether the string has no bytes.
-pub pure noalloc fn String.isEmpty(self) -> Bool {
+pub pure fn String.isEmpty(self) -> Bool {
     self.len() == 0
 }
 
@@ -483,12 +483,12 @@ pub pure fn String.chars(self) -> Array[Char] {
 pub pure fn String.tryChars(self) -> Result[Array[Char], AllocError]
 
 /// Whether sub occurs in the string; the empty string occurs in every string. Runs in time linear in both lengths.
-pub pure noalloc fn String.contains(self, sub: String) -> Bool {
+pub pure fn String.contains(self, sub: String) -> Bool {
     self.twoWay(&sub, 0) <= self.len()
 }
 
 /// Whether the bytes of sub appear at byte offset at; false for any offset past the end.
-pub pure noalloc fn String.matchesAt(self, sub: String, at: usize) -> Bool {
+pub pure fn String.matchesAt(self, sub: String, at: usize) -> Bool {
     if sub.len() > self.len() || at > self.len() - sub.len() {
         return false
     }
@@ -503,12 +503,12 @@ pub pure noalloc fn String.matchesAt(self, sub: String, at: usize) -> Bool {
 }
 
 /// Whether the string begins with prefix.
-pub pure noalloc fn String.startsWith(self, prefix: String) -> Bool {
+pub pure fn String.startsWith(self, prefix: String) -> Bool {
     self.matchesAt(prefix, 0)
 }
 
 /// Whether the string ends with suffix.
-pub pure noalloc fn String.endsWith(self, suffix: String) -> Bool {
+pub pure fn String.endsWith(self, suffix: String) -> Bool {
     suffix.len() <= self.len() && self.matchesAt(suffix, self.len() - suffix.len())
 }
 
@@ -546,7 +546,7 @@ pure fn String.boundaryPiece(self, start: usize, end: usize) -> Result[String, A
     }
 }
 
-pure noalloc fn isAsciiSpace(b: u8) -> Bool {
+pure fn isAsciiSpace(b: u8) -> Bool {
     b == 32 || b == 9 || b == 13 || b == 10
 }
 
@@ -695,7 +695,7 @@ pub pure fn String.fromBytes(bytes: Bytes) -> String!
 pub pure fn String.tryFromBytes(bytes: Bytes) -> String!
 
 /// Byte-wise equality; satisfies `Eq`.
-pub pure noalloc fn String.equals(self, other: &String) -> Bool
+pub pure fn String.equals(self, other: &String) -> Bool
 
 /// The hash of any `Hash` value; lets generic code hash a `T: Hash`.
 pub pure fn hash[T: Hash](value: &T) -> u64 {
@@ -706,18 +706,18 @@ pub pure fn hash[T: Hash](value: &T) -> u64 {
 pub pure fn String.hash(self) -> u64
 
 /// Byte-wise lexicographic comparison.
-pub pure noalloc fn String.compareTo(self, other: &String) -> Ordering
+pub pure fn String.compareTo(self, other: &String) -> Ordering
 
 /// Number of bytes.
-pub pure noalloc fn Bytes.len(self) -> usize
+pub pure fn Bytes.len(self) -> usize
 
 /// Another handle to the same immutable bytes; nothing is copied.
-pub pure noalloc fn Bytes.clone(self) -> Bytes {
+pub pure fn Bytes.clone(self) -> Bytes {
     self
 }
 
 /// Byte at index, or None past the end.
-pub pure noalloc fn Bytes.get(self, index: usize) -> u8?
+pub pure fn Bytes.get(self, index: usize) -> u8?
 
 /// Bytes start..end of self; None unless start <= end <= self.len().
 pub pure fn Bytes.slice(self, start: usize, end: usize) -> Bytes? {
@@ -745,7 +745,7 @@ pub pure fn Bytes.lastIndexOf(self, sub: Bytes) -> usize? {
     Some(self.len() - sub.len() - at)
 }
 
-pure noalloc fn Bytes.hasAt(self, sub: &Bytes, at: usize) -> Bool {
+pure fn Bytes.hasAt(self, sub: &Bytes, at: usize) -> Bool {
     if sub.len() > self.len() || at > self.len() - sub.len() {
         return false
     }
@@ -760,17 +760,17 @@ pure noalloc fn Bytes.hasAt(self, sub: &Bytes, at: usize) -> Bool {
 }
 
 /// Whether the bytes of sub appear at byte offset at; false for any offset past the end.
-pub pure noalloc fn Bytes.matchesAt(self, sub: Bytes, at: usize) -> Bool {
+pub pure fn Bytes.matchesAt(self, sub: Bytes, at: usize) -> Bool {
     self.hasAt(&sub, at)
 }
 
 /// Whether self begins with sub.
-pub pure noalloc fn Bytes.startsWith(self, sub: Bytes) -> Bool {
+pub pure fn Bytes.startsWith(self, sub: Bytes) -> Bool {
     self.hasAt(&sub, 0)
 }
 
 /// Whether self ends with sub.
-pub pure noalloc fn Bytes.endsWith(self, sub: Bytes) -> Bool {
+pub pure fn Bytes.endsWith(self, sub: Bytes) -> Bool {
     sub.len() <= self.len() && self.hasAt(&sub, self.len() - sub.len())
 }
 
@@ -814,121 +814,121 @@ pub pure fn Bytes.concat(self, other: Bytes) -> Bytes {
 pub pure fn Bytes.tryConcat(self, other: Bytes) -> Result[Bytes, AllocError]
 
 /// Equality; satisfies `Eq`.
-pub pure noalloc fn i64.equals(self, other: &i64) -> Bool
+pub pure fn i64.equals(self, other: &i64) -> Bool
 
 /// Hash of the value; satisfies `Hash`.
 pub pure fn i64.hash(self) -> u64
 
 /// Numeric three-way comparison.
-pub pure noalloc fn i64.compareTo(self, other: &i64) -> Ordering
+pub pure fn i64.compareTo(self, other: &i64) -> Ordering
 
 /// Equality; satisfies `Eq`.
-pub pure noalloc fn i32.equals(self, other: &i32) -> Bool
+pub pure fn i32.equals(self, other: &i32) -> Bool
 
 /// Hash of the value; satisfies `Hash`.
 pub pure fn i32.hash(self) -> u64
 
 /// Numeric three-way comparison.
-pub pure noalloc fn i32.compareTo(self, other: &i32) -> Ordering
+pub pure fn i32.compareTo(self, other: &i32) -> Ordering
 
 /// Equality; satisfies `Eq`.
-pub pure noalloc fn u8.equals(self, other: &u8) -> Bool
+pub pure fn u8.equals(self, other: &u8) -> Bool
 
 /// Hash of the value; satisfies `Hash`.
 pub pure fn u8.hash(self) -> u64
 
 /// Numeric three-way comparison.
-pub pure noalloc fn u8.compareTo(self, other: &u8) -> Ordering
+pub pure fn u8.compareTo(self, other: &u8) -> Ordering
 
 /// Equality; satisfies `Eq`.
-pub pure noalloc fn usize.equals(self, other: &usize) -> Bool
+pub pure fn usize.equals(self, other: &usize) -> Bool
 
 /// Hash of the value; satisfies `Hash`.
 pub pure fn usize.hash(self) -> u64
 
 /// Numeric three-way comparison.
-pub pure noalloc fn usize.compareTo(self, other: &usize) -> Ordering
+pub pure fn usize.compareTo(self, other: &usize) -> Ordering
 
-pub pure noalloc fn i8.equals(self, other: &i8) -> Bool
+pub pure fn i8.equals(self, other: &i8) -> Bool
 
 pub pure fn i8.hash(self) -> u64
 
-pub pure noalloc fn i8.compareTo(self, other: &i8) -> Ordering
+pub pure fn i8.compareTo(self, other: &i8) -> Ordering
 
-pub pure noalloc fn i16.equals(self, other: &i16) -> Bool
+pub pure fn i16.equals(self, other: &i16) -> Bool
 
 pub pure fn i16.hash(self) -> u64
 
-pub pure noalloc fn i16.compareTo(self, other: &i16) -> Ordering
+pub pure fn i16.compareTo(self, other: &i16) -> Ordering
 
-pub pure noalloc fn isize.equals(self, other: &isize) -> Bool
+pub pure fn isize.equals(self, other: &isize) -> Bool
 
 pub pure fn isize.hash(self) -> u64
 
-pub pure noalloc fn isize.compareTo(self, other: &isize) -> Ordering
+pub pure fn isize.compareTo(self, other: &isize) -> Ordering
 
-pub pure noalloc fn u16.equals(self, other: &u16) -> Bool
+pub pure fn u16.equals(self, other: &u16) -> Bool
 
 pub pure fn u16.hash(self) -> u64
 
-pub pure noalloc fn u16.compareTo(self, other: &u16) -> Ordering
+pub pure fn u16.compareTo(self, other: &u16) -> Ordering
 
-pub pure noalloc fn u32.equals(self, other: &u32) -> Bool
+pub pure fn u32.equals(self, other: &u32) -> Bool
 
 pub pure fn u32.hash(self) -> u64
 
-pub pure noalloc fn u32.compareTo(self, other: &u32) -> Ordering
+pub pure fn u32.compareTo(self, other: &u32) -> Ordering
 
-pub pure noalloc fn u64.equals(self, other: &u64) -> Bool
+pub pure fn u64.equals(self, other: &u64) -> Bool
 
 pub pure fn u64.hash(self) -> u64
 
-pub pure noalloc fn u64.compareTo(self, other: &u64) -> Ordering
+pub pure fn u64.compareTo(self, other: &u64) -> Ordering
 
-pub pure noalloc fn i128.equals(self, other: &i128) -> Bool
+pub pure fn i128.equals(self, other: &i128) -> Bool
 
 pub pure fn i128.hash(self) -> u64
 
-pub pure noalloc fn i128.compareTo(self, other: &i128) -> Ordering
+pub pure fn i128.compareTo(self, other: &i128) -> Ordering
 
-pub pure noalloc fn u128.equals(self, other: &u128) -> Bool
+pub pure fn u128.equals(self, other: &u128) -> Bool
 
 pub pure fn u128.hash(self) -> u64
 
-pub pure noalloc fn u128.compareTo(self, other: &u128) -> Ordering
+pub pure fn u128.compareTo(self, other: &u128) -> Ordering
 
-pub pure noalloc fn f64.equals(self, other: &f64) -> Bool
+pub pure fn f64.equals(self, other: &f64) -> Bool
 
 pub pure fn f64.hash(self) -> u64
 
-pub pure noalloc fn f64.compareTo(self, other: &f64) -> Ordering
+pub pure fn f64.compareTo(self, other: &f64) -> Ordering
 
-pub pure noalloc fn f32.equals(self, other: &f32) -> Bool
+pub pure fn f32.equals(self, other: &f32) -> Bool
 
 pub pure fn f32.hash(self) -> u64
 
-pub pure noalloc fn f32.compareTo(self, other: &f32) -> Ordering
+pub pure fn f32.compareTo(self, other: &f32) -> Ordering
 
-pub pure noalloc fn Bool.equals(self, other: &Bool) -> Bool
+pub pure fn Bool.equals(self, other: &Bool) -> Bool
 
 pub pure fn Bool.hash(self) -> u64
 
-pub pure noalloc fn Bool.compareTo(self, other: &Bool) -> Ordering
+pub pure fn Bool.compareTo(self, other: &Bool) -> Ordering
 
-pub pure noalloc fn Char.equals(self, other: &Char) -> Bool
+pub pure fn Char.equals(self, other: &Char) -> Bool
 
 pub pure fn Char.hash(self) -> u64
 
-pub pure noalloc fn Char.compareTo(self, other: &Char) -> Ordering
+pub pure fn Char.compareTo(self, other: &Char) -> Ordering
 
-pub pure noalloc fn Bytes.equals(self, other: &Bytes) -> Bool
+pub pure fn Bytes.equals(self, other: &Bytes) -> Bool
 
 pub pure fn Bytes.hash(self) -> u64
 
-pub pure noalloc fn Bytes.compareTo(self, other: &Bytes) -> Ordering
+pub pure fn Bytes.compareTo(self, other: &Bytes) -> Ordering
 
-pub pure noalloc fn Void.equals(self, other: &Void) -> Bool
+pub pure fn Void.equals(self, other: &Void) -> Bool
 
 pub pure fn Void.hash(self) -> u64
 
-pub pure noalloc fn Void.compareTo(self, other: &Void) -> Ordering
+pub pure fn Void.compareTo(self, other: &Void) -> Ordering

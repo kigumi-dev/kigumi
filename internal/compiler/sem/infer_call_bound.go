@@ -12,7 +12,7 @@ func (c *checker) fnBoundMods(fn EntityID, i int) (Effects, TypeID) {
 	if shape == 0 {
 		return 0, 0
 	}
-	return Effects(tt.Node(shape).Flags) & (EffPure | EffNoalloc), shape
+	return Effects(tt.Node(shape).Flags) & EffPure, shape
 }
 
 func (c *checker) fnBoundContract(a syntax.NodeID, target EntityID, need Effects) {

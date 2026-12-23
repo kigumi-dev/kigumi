@@ -30,7 +30,7 @@ pub pure fn Xof128.squeeze(mut self, outLen: usize) -> Bytes {
 }
 
 /// Bytes absorbed per permutation.
-pub pure noalloc fn Xof128.blockSize() -> usize {
+pub pure fn Xof128.blockSize() -> usize {
     rate128
 }
 
@@ -68,7 +68,7 @@ pub pure fn Xof256.squeeze(mut self, outLen: usize) -> Bytes {
 }
 
 /// Bytes absorbed per permutation.
-pub pure noalloc fn Xof256.blockSize() -> usize {
+pub pure fn Xof256.blockSize() -> usize {
     rate256
 }
 

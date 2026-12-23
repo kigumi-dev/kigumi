@@ -15,7 +15,7 @@ fn Buf.drop(move self) {
     _ = s
 }
 
-pub noalloc fn buf() -> Buf
+pub fn buf() -> Buf
 
 pub fn Buf.finish(move self) {}
 `

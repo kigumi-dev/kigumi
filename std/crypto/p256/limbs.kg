@@ -35,7 +35,7 @@ type Mod = {
 const zero64: u64 = 0
 
 /// The modulus as a limb value.
-pure noalloc fn modValue(md: Mod) -> U256 {
+pure fn modValue(md: Mod) -> U256 {
     U256 {
         l0: md.m0
         l1: md.m1
@@ -44,7 +44,7 @@ pure noalloc fn modValue(md: Mod) -> U256 {
     }
 }
 
-pure noalloc fn U256.zero() -> U256 {
+pure fn U256.zero() -> U256 {
     U256 {
         l0: 0
         l1: 0
@@ -53,7 +53,7 @@ pure noalloc fn U256.zero() -> U256 {
     }
 }
 
-pure noalloc fn U256.one() -> U256 {
+pure fn U256.one() -> U256 {
     U256 {
         l0: 1
         l1: 0
@@ -62,24 +62,24 @@ pure noalloc fn U256.one() -> U256 {
     }
 }
 
-pure noalloc fn U256.bits() -> usize {
+pure fn U256.bits() -> usize {
     256
 }
 
-pure noalloc fn U256.size() -> usize {
+pure fn U256.size() -> usize {
     scalarSize
 }
 
-pure noalloc fn U256.isZeroMask(self) -> u64 {
+pure fn U256.isZeroMask(self) -> u64 {
     ec.eqMask64(self.l0 | self.l1 | self.l2 | self.l3, zero64)
 }
 
-pure noalloc fn U256.equals(self, other: U256) -> Bool {
+pure fn U256.equals(self, other: U256) -> Bool {
     let acc = (self.l0 ^ other.l0) | (self.l1 ^ other.l1) | (self.l2 ^ other.l2) | (self.l3 ^ other.l3)
     acc == zero64
 }
 
-pure noalloc fn U256.select(mask: u64, a: U256, b: U256) -> U256 {
+pure fn U256.select(mask: u64, a: U256, b: U256) -> U256 {
     U256 {
         l0: ec.sel64(mask, a.l0, b.l0)
         l1: ec.sel64(mask, a.l1, b.l1)
@@ -89,7 +89,7 @@ pure noalloc fn U256.select(mask: u64, a: U256, b: U256) -> U256 {
 }
 
 /// The bit at `pos`, for pos below 256.
-pure noalloc fn U256.bit(self, pos: usize) -> u64 {
+pure fn U256.bit(self, pos: usize) -> u64 {
     let word = if pos < 64 {
         self.l0
     } else if pos < 128 {
@@ -103,7 +103,7 @@ pure noalloc fn U256.bit(self, pos: usize) -> u64 {
 }
 
 /// Returns r - m when r >= m, for a five-limb r < 2m, and r otherwise.
-pure noalloc fn reduceFive(r0: u64, r1: u64, r2: u64, r3: u64, r4: u64, md: Mod) -> U256 {
+pure fn reduceFive(r0: u64, r1: u64, r2: u64, r3: u64, r4: u64, md: Mod) -> U256 {
     let (d0, b0) = ec.subBorrow(r0, md.m0, zero64)
     let (d1, b1) = ec.subBorrow(r1, md.m1, b0)
     let (d2, b2) = ec.subBorrow(r2, md.m2, b1)
@@ -118,7 +118,7 @@ pure noalloc fn reduceFive(r0: u64, r1: u64, r2: u64, r3: u64, r4: u64, md: Mod)
     }
 }
 
-pure noalloc fn Mod.add(self, a: U256, b: U256) -> U256 {
+pure fn Mod.add(self, a: U256, b: U256) -> U256 {
     let (s0, c0) = ec.addCarry(a.l0, b.l0, zero64)
     let (s1, c1) = ec.addCarry(a.l1, b.l1, c0)
     let (s2, c2) = ec.addCarry(a.l2, b.l2, c1)
@@ -126,7 +126,7 @@ pure noalloc fn Mod.add(self, a: U256, b: U256) -> U256 {
     reduceFive(s0, s1, s2, s3, c3, self)
 }
 
-pure noalloc fn Mod.sub(self, a: U256, b: U256) -> U256 {
+pure fn Mod.sub(self, a: U256, b: U256) -> U256 {
     let (t0, c0) = ec.subBorrow(self.m0, b.l0, zero64)
     let (t1, c1) = ec.subBorrow(self.m1, b.l1, c0)
     let (t2, c2) = ec.subBorrow(self.m2, b.l2, c1)
@@ -139,7 +139,7 @@ pure noalloc fn Mod.sub(self, a: U256, b: U256) -> U256 {
 }
 
 /// One when a < b, zero otherwise.
-pure noalloc fn ltU256(a: U256, b: U256) -> u64 {
+pure fn ltU256(a: U256, b: U256) -> u64 {
     let (_, c0) = ec.subBorrow(a.l0, b.l0, 0)
     let (_, c1) = ec.subBorrow(a.l1, b.l1, c0)
     let (_, c2) = ec.subBorrow(a.l2, b.l2, c1)
@@ -147,11 +147,11 @@ pure noalloc fn ltU256(a: U256, b: U256) -> u64 {
     c3
 }
 
-pure noalloc fn Mod.below(self, x: U256) -> Bool {
+pure fn Mod.below(self, x: U256) -> Bool {
     ltU256(x, modValue(self)) == 1
 }
 
 /// x mod m for x below 2^256, when m is above 2^255 so one subtraction suffices.
-pure noalloc fn Mod.reduce(self, a: U256) -> U256 {
+pure fn Mod.reduce(self, a: U256) -> U256 {
     reduceFive(a.l0, a.l1, a.l2, a.l3, zero64, self)
 }

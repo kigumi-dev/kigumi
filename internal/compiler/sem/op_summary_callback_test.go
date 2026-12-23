@@ -66,7 +66,7 @@ func TestCallbackPrimitivesComposeCallbackFacts(t *testing.T) {
 		s := r.Fn(findFn2(r, name)).Ops
 		for f := sem.OpFact(0); f <= sem.FactSpawn; f++ {
 			if s.Facts[f].Maybe {
-				t.Errorf("%s: a pure callback must leave a noalloc wrapper without %v", name, f)
+				t.Errorf("%s: a pure callback must leave an allocation-free wrapper without %v", name, f)
 			}
 		}
 	}

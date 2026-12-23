@@ -16,14 +16,14 @@ const byteMask: i64 = 255
 
 /// x mod q in [0, q). The negative-remainder correction is a mask, not a
 /// branch, so a secret coefficient does not steer control flow here.
-pure noalloc fn modQ(x: i64) -> i64 {
+pure fn modQ(x: i64) -> i64 {
     let r = x % modulusQ
     let negative = (r >> 63) & modulusQ
     r + negative
 }
 
 /// The centered representative of x mod q, in (-q/2, q/2], also by mask.
-pure noalloc fn centerQ(x: i64) -> i64 {
+pure fn centerQ(x: i64) -> i64 {
     let r = modQ(x)
     let overHalf = (((modulusQ / 2) - r) >> 63) & modulusQ
     r - overHalf
@@ -40,7 +40,7 @@ pure fn zeroVector(length: usize) -> Array[[i64; n]] {
 }
 
 /// Reverses the low eight bits of i.
-pure noalloc fn bitRev8(i: usize) -> usize {
+pure fn bitRev8(i: usize) -> usize {
     let mut out: usize = 0
     let mut b: usize = 0
     for b < 8 {
@@ -51,7 +51,7 @@ pure noalloc fn bitRev8(i: usize) -> usize {
 }
 
 /// base^exp mod q by square-and-multiply. The exponent is public.
-pure noalloc fn powMod(base: i64, exp: usize) -> i64 {
+pure fn powMod(base: i64, exp: usize) -> i64 {
     let mut acc: i64 = 1
     let mut b = modQ(base)
     let mut e = exp
@@ -66,7 +66,7 @@ pure noalloc fn powMod(base: i64, exp: usize) -> i64 {
 }
 
 /// zetas[i] = 1753^BitRev8(i) mod q; index 0 is unused by the butterflies.
-pure noalloc fn zetaAt(i: usize) -> i64 {
+pure fn zetaAt(i: usize) -> i64 {
     powMod(1753, bitRev8(i))
 }
 
@@ -172,7 +172,7 @@ pure fn centerPoly(p: [i64; n]) -> [i64; n] {
 /// Whether some coefficient has absolute value at least bound. Every
 /// coefficient is inspected, so the loop itself does not leak the position
 /// of the first offender through an early exit.
-pure noalloc fn chkNorm(p: [i64; n], bound: i64) -> Bool {
+pure fn chkNorm(p: [i64; n], bound: i64) -> Bool {
     let mut bad = false
     let mut i: usize = 0
     for i < n {
@@ -186,13 +186,13 @@ pure noalloc fn chkNorm(p: [i64; n], bound: i64) -> Bool {
 
 /// Power2Round (FIPS 204 Algorithm 35): a = a1 * 2^d + a0 with
 /// -2^(d-1) < a0 <= 2^(d-1). Assumes a is reduced.
-pure noalloc fn power2Round(a: i64) -> (i64, i64) {
+pure fn power2Round(a: i64) -> (i64, i64) {
     let a1 = (a + (1 << (droppedBits - 1)) - 1) >> droppedBits
     (a1, a - (a1 << droppedBits))
 }
 
 /// Decompose (FIPS 204 Algorithm 36) for gamma2 = (q-1)/32.
-pure noalloc fn decompose(a: i64) -> (i64, i64) {
+pure fn decompose(a: i64) -> (i64, i64) {
     let mut a1 = (a + 127) >> 7
     a1 = (a1 * 1025 + (1 << 21)) >> 22
     a1 = a1 & 15
@@ -202,7 +202,7 @@ pure noalloc fn decompose(a: i64) -> (i64, i64) {
 }
 
 /// MakeHint (FIPS 204 Algorithm 39).
-pure noalloc fn makeHint(a0: i64, a1: i64) -> i64 {
+pure fn makeHint(a0: i64, a1: i64) -> i64 {
     if a0 > gamma2 || a0 < -gamma2 || (a0 == -gamma2 && a1 != 0) {
         1
     } else {
@@ -211,7 +211,7 @@ pure noalloc fn makeHint(a0: i64, a1: i64) -> i64 {
 }
 
 /// UseHint (FIPS 204 Algorithm 40) for gamma2 = (q-1)/32.
-pure noalloc fn useHint(a: i64, hint: i64) -> i64 {
+pure fn useHint(a: i64, hint: i64) -> i64 {
     let (a1, a0) = decompose(modQ(a))
     if hint == 0 {
         return a1

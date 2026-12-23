@@ -5,7 +5,7 @@ import (
 	"kigumi/internal/compiler/sem"
 )
 
-// SameType counts a closure as its signature and ignores `pure`/`noalloc`/escaping on fn types and reference lifetimes:
+// SameType counts a closure as its signature and ignores `pure`/escaping on fn types and reference lifetimes:
 // every back end treats a closure as a function value, and those qualifiers never reach the runtime representation.
 func (p *Program) SameType(a, b sem.TypeID) bool {
 	a, b = p.FnType(a), p.FnType(b)
@@ -31,7 +31,7 @@ func (p *Program) FnType(t sem.TypeID) sem.TypeID {
 func (p *Program) sameFnRepr(a, b sem.TypeID) bool {
 	tt := p.R.Types
 	na, nb := tt.Node(a), tt.Node(b)
-	const structural = ^uint16(sem.EffPure | sem.EffNoalloc)
+	const structural = ^uint16(sem.EffPure)
 	if na.Kind != sem.KFn || nb.Kind != sem.KFn {
 		return false
 	}

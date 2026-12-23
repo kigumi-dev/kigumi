@@ -31,7 +31,7 @@ type Prop = {
     incb Incb
 }
 
-pure noalloc fn classFromCode(code: Int) -> Class {
+pure fn classFromCode(code: Int) -> Class {
     match code {
         1 -> Class.Cr
         2 -> Class.Lf
@@ -49,7 +49,7 @@ pure noalloc fn classFromCode(code: Int) -> Class {
     }
 }
 
-pure noalloc fn incbFromCode(code: Int) -> Incb {
+pure fn incbFromCode(code: Int) -> Incb {
     match code {
         1 -> Incb.IncbConsonant
         2 -> Incb.IncbLinker
@@ -58,7 +58,7 @@ pure noalloc fn incbFromCode(code: Int) -> Incb {
     }
 }
 
-pure noalloc fn propOf(p: Int) -> Prop {
+pure fn propOf(p: Int) -> Prop {
     if p >= 0x20 && p < 0x7f {
         return Prop {
             class: Class.Other
@@ -79,7 +79,7 @@ pure noalloc fn propOf(p: Int) -> Prop {
 }
 
 /// A precomposed syllable is LV when it has no trailing jamo, LVT otherwise.
-pure noalloc fn hangulSyllable(p: Int) -> Class {
+pure fn hangulSyllable(p: Int) -> Class {
     if (p - 0xac00) % 28 == 0 {
         Class.HangLv
     } else {

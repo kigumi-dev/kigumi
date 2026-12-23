@@ -14,7 +14,7 @@ type Scan = {
     linker Bool
 }
 
-pure noalloc fn start() -> Scan {
+pure fn start() -> Scan {
     Scan {
         prev: Class.Other
         riRun: 0
@@ -25,7 +25,7 @@ pure noalloc fn start() -> Scan {
 }
 
 /// Whether a boundary falls between `at.prev` and `next`.
-pure noalloc fn breaks(at: &Scan, next: Prop) -> Bool {
+pure fn breaks(at: &Scan, next: Prop) -> Bool {
     // GB3: CR LF never splits.
     if at.prev is Class.Cr && next.class is Class.Lf {
         return false
@@ -57,12 +57,12 @@ pure noalloc fn breaks(at: &Scan, next: Prop) -> Bool {
     !hangulJoins(at.prev, next.class)
 }
 
-pure noalloc fn isBreakClass(c: Class) -> Bool {
+pure fn isBreakClass(c: Class) -> Bool {
     c is Class.Control || c is Class.Cr || c is Class.Lf
 }
 
 /// GB6 / GB7 / GB8.
-pure noalloc fn hangulJoins(prev: Class, next: Class) -> Bool {
+pure fn hangulJoins(prev: Class, next: Class) -> Bool {
     match prev {
         HangL -> next is Class.HangL
             || next is Class.HangV
@@ -76,7 +76,7 @@ pure noalloc fn hangulJoins(prev: Class, next: Class) -> Bool {
     }
 }
 
-pure noalloc fn nextLinker(prev: &Scan, incb: Incb) -> Bool {
+pure fn nextLinker(prev: &Scan, incb: Incb) -> Bool {
     match incb {
         IncbLinker -> true
         IncbExtend -> prev.linker
@@ -84,7 +84,7 @@ pure noalloc fn nextLinker(prev: &Scan, incb: Incb) -> Bool {
     }
 }
 
-pure noalloc fn advance(at: &Scan, next: Prop, joined: Bool) -> Scan {
+pure fn advance(at: &Scan, next: Prop, joined: Bool) -> Scan {
     let run = if next.class is Class.Ri {
         if joined {
             at.riRun + 1

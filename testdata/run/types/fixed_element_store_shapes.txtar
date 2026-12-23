@@ -30,7 +30,7 @@ fn slotFromField(o: &mut Outer) {
     o.w.a[1] = o.segs[1].a
 }
 
-noalloc fn nested(g: &mut Grid) {
+fn nested(g: &mut Grid) {
     g.rows[0][1] = g.rows[1][0]
 }
 

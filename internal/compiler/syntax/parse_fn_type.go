@@ -33,7 +33,7 @@ func isTypeStart(k token.Kind) bool {
 
 func isFnTypeStart(k token.Kind) bool {
 	switch k {
-	case token.KwPure, token.KwNoalloc, token.KwUnsafe, token.KwFn, token.KwAsync, token.KwExtern:
+	case token.KwPure, token.KwUnsafe, token.KwFn, token.KwAsync, token.KwExtern:
 		return true
 	}
 	return false
@@ -51,7 +51,7 @@ func (p *parser) fnTypeAhead() bool {
 			if p.peek(i) == token.Question {
 				i++
 			}
-		case token.KwNoalloc, token.KwUnsafe, token.KwAsync:
+		case token.KwUnsafe, token.KwAsync:
 			i++
 		case token.KwExtern:
 			i++
@@ -75,7 +75,7 @@ func (p *parser) fnTypeAhead() bool {
 	}
 }
 
-// fnType parses `pure noalloc unsafe fn(A, B) -> R`, `pure? fn(A) -> R`
+// fnType parses `pure unsafe fn(A, B) -> R`, `pure? fn(A) -> R`
 // (effect polymorphism) and `extern(C) fn(A, ...) -> R`. Parameters are all
 // `name: A` or all `A`.
 func (p *parser) fnType(escaping bool) NodeID {
@@ -97,7 +97,7 @@ func (p *parser) fnType(escaping bool) NodeID {
 			}
 			mods |= bit
 			continue
-		case p.at(token.KwNoalloc), p.at(token.KwUnsafe):
+		case p.at(token.KwUnsafe):
 			bit := modBit(p.tok().Kind)
 			if mods&bit != 0 {
 				p.warnRedundantModifier(p.tok().Span)

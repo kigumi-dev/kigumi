@@ -87,13 +87,12 @@ const (
 // Modifier bits stored in "#mods" slots.
 const (
 	ModPure uint32 = 1 << iota
-	ModNoalloc
 	ModAsync
 	ModUnsafe
 )
 
 // ModPureVar marks `pure?`; kept out of the low byte so a bare `Effects(mods)`
-// conversion (used where mods carries only Pure/Noalloc/Async/Unsafe)
+// conversion (used where mods carries only Pure/Async/Unsafe)
 // truncates it away.
 const ModPureVar uint32 = 1 << 8
 

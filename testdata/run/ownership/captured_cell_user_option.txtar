@@ -1,5 +1,5 @@
 -- src --
-noalloc fn pick(n: Int) -> u8? {
+fn pick(n: Int) -> u8? {
     if n > 2 { n.toU8() } else { None }
 }
 

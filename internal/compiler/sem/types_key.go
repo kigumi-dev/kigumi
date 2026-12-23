@@ -155,7 +155,7 @@ func fnKeyPrefix(flags uint16) string {
 	for _, e := range []struct {
 		bit  Effects
 		name string
-	}{{EffPure, "pure "}, {EffNoalloc, "noalloc "}, {EffAsync, "async "}, {EffUnsafe, "unsafe "}} {
+	}{{EffPure, "pure "}, {EffAsync, "async "}, {EffUnsafe, "unsafe "}} {
 		if eff&e.bit != 0 {
 			sb.WriteString(e.name)
 		}

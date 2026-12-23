@@ -5,14 +5,17 @@ import (
 	"testing"
 )
 
-func TestConstFunctionValueRequiresAllocation(t *testing.T) {
+func TestConstFunctionValueAllocatesBySummary(t *testing.T) {
 	src := `fn size[const N: usize]() -> usize { N }
-noalloc fn bound() -> fn() -> usize { size[3] }
+fn bound() -> fn() -> usize { size[3] }
 fn main() { let f = bound(); let _ = f() }
 `
-	out := checkBlocking(t, "", src).Render()
-	if !strings.Contains(out, "error[E1820]") || !strings.Contains(out, "binding hidden arguments of `size`") {
-		t.Fatalf("missing binding allocation diagnostic:\n%s", out)
+	res := checkBlocking(t, "", src)
+	if res.HasErrors() {
+		t.Fatalf("unexpected errors:\n%s", res.Render())
+	}
+	if res.Summary(res.PackageMember(res.PackageByPath("main"), "bound")).Noalloc {
+		t.Fatal("binding hidden arguments into a function value allocates, yet the summary says it does not")
 	}
 }
 

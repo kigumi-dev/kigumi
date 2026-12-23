@@ -14,23 +14,23 @@ fn show(b: &Bytes) -> String {
     out
 }
 
-noalloc fn size(b: Bytes) -> usize {
+fn size(b: Bytes) -> usize {
     b.len()
 }
 
-noalloc fn twice(b: Bytes) -> usize {
+fn twice(b: Bytes) -> usize {
     size(b) + size(b)
 }
 
-noalloc fn cloneBytes(b: &Bytes) -> Bytes {
+fn cloneBytes(b: &Bytes) -> Bytes {
     b.clone()
 }
 
-noalloc fn cloneString(s: &String) -> String {
+fn cloneString(s: &String) -> String {
     s.clone()
 }
 
-noalloc fn fromField(h: &Holder) -> usize {
+fn fromField(h: &Holder) -> usize {
     size(h.key)
 }
 

@@ -9,7 +9,7 @@ import (
 // heldSpecsPerRoot only stops a blow-up: past it a held call is an error, never a shared fallback.
 const heldSpecsPerRoot = 4096
 
-// heldRoot is a body that must not box: a declared `noalloc` fn, an interrupt handler, or an allocation profile's root.
+// heldRoot is a body that must not box: an interrupt handler or an allocation profile's root.
 type heldRoot struct {
 	text   string
 	count  int
@@ -36,8 +36,6 @@ func (s *specializer) markRooted() {
 		case f.Ent == 0 || r.Entity(f.Ent).Kind != sem.EntFn:
 		case r.Fn(f.Ent).Export == "interrupt":
 			add(f, &heldRoot{text: "the interrupt handler `" + r.Entity(f.Ent).Name + "`"})
-		case s.p.DeclaredNoalloc(f):
-			add(f, &heldRoot{text: "the `noalloc` fn `" + r.Entity(f.Ent).Name + "`"})
 		}
 	}
 	for len(work) > 0 {

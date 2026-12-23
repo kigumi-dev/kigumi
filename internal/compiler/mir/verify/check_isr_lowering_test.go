@@ -13,7 +13,7 @@ import (
 const isrPairSrc = `
 type Pair = { pub x Int, pub y Int }
 
-noalloc fn poke() {}
+fn poke() {}
 
 export(interrupt) {
     pub fn tick() {

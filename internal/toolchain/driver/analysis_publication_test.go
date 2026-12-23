@@ -67,7 +67,6 @@ func TestBuildProgramRunKeepsPublishedResult(t *testing.T) {
 func TestCheckLazyRootPreservesDiagnostics(t *testing.T) {
 	for _, tc := range []struct{ name, src, code string }{
 		{"borrow", editorBorrowSrc, "E2198"},
-		{"noalloc", deferredBoxSrc, "E1570"},
 	} {
 		for _, retry := range []bool{false, true} {
 			name := tc.name + "/lazy"

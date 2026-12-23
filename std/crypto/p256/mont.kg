@@ -10,7 +10,7 @@ import ec from std/crypto/ec
 const mask64: u128 = 0xFFFFFFFFFFFFFFFF
 
 /// a * b * R^-1 mod m, for a and b below m and R = 2^256.
-pure noalloc fn montMul(a: U256, b: U256, md: Mod) -> U256 {
+pure fn montMul(a: U256, b: U256, md: Mod) -> U256 {
     let a0 = a.l0
     let a1 = a.l1
     let a2 = a.l2
@@ -182,12 +182,12 @@ pure noalloc fn montMul(a: U256, b: U256, md: Mod) -> U256 {
     reduceFive(ec.lowHalf(t4), ec.lowHalf(t5), ec.lowHalf(t6), ec.lowHalf(t7), ec.lowHalf(t8), md)
 }
 
-pure noalloc fn Mod.mul(self, a: U256, b: U256) -> U256 {
+pure fn Mod.mul(self, a: U256, b: U256) -> U256 {
     montMul(a, b, self)
 }
 
 /// x * R mod m, converting into Montgomery form.
-pure noalloc fn Mod.toMont(self, x: U256) -> U256 {
+pure fn Mod.toMont(self, x: U256) -> U256 {
     montMul(x, U256 {
         l0: self.r20
         l1: self.r21
@@ -197,12 +197,12 @@ pure noalloc fn Mod.toMont(self, x: U256) -> U256 {
 }
 
 /// x * R^-1 mod m, converting out of Montgomery form.
-pure noalloc fn Mod.fromMont(self, x: U256) -> U256 {
+pure fn Mod.fromMont(self, x: U256) -> U256 {
     montMul(x, U256.one(), self)
 }
 
 /// R mod m, the Montgomery form of one.
-pure noalloc fn Mod.one(self) -> U256 {
+pure fn Mod.one(self) -> U256 {
     U256 {
         l0: self.o0
         l1: self.o1

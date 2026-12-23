@@ -30,17 +30,16 @@ func (p *claims) namedCallees() map[sem.EntityID]bool {
 	return out
 }
 
-// An undeclared body is noalloc only while its lends stay direct; one that boxes allocates after all, which callers learn here.
-// A witness bind that survives planning allocates, declared `noalloc` or not.
+// A body is allocation-free only while its lends stay direct; one that boxes allocates after all, which callers learn here.
+// A witness bind that survives planning allocates too.
 func (p *claims) demoteLends(reached map[sem.EntityID]bool) {
 	for _, f := range p.AllFuncs() {
 		if f.Ent == 0 || p.SharedUnreached(f, reached) {
 			continue
 		}
-		declared := p.DeclaredNoalloc(f)
 		for _, blk := range f.Blocks {
 			for _, in := range blk.Insts {
-				if !declared && p.BoxedLend(f, in) != 0 || p.keptWitnessBind(f, in) {
+				if p.BoxedLend(f, in) != 0 || p.keptWitnessBind(f, in) {
 					p.R.DemoteBoxedLend(f.File, in.Node)
 				}
 			}

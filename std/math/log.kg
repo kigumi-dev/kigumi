@@ -24,7 +24,7 @@ const logA4: Float = -0.16667054827627667
 
 /// Natural logarithm of x, with an error below 0.52 ulp: -Inf at zero, NaN for a negative x, and a NaN argument
 /// returned quiet.
-pub pure noalloc fn log(x: Float) -> Float {
+pub pure fn log(x: Float) -> Float {
     let ix = toBits(x)
     if ix.wrappingSub(logNear1Low) < logNear1Span {
         return logNear1(x)
@@ -36,7 +36,7 @@ pub pure noalloc fn log(x: Float) -> Float {
 }
 
 /// log(x) for x in [1 - 2^-4, 1 + 0x1.09p-4], where log(x) is small and the table's offset would cancel.
-pure noalloc fn logNear1(x: Float) -> Float {
+pure fn logNear1(x: Float) -> Float {
     if x == 1.0 {
         return 0.0
     }
@@ -53,7 +53,7 @@ pure noalloc fn logNear1(x: Float) -> Float {
     y + lo + hi
 }
 
-pure noalloc fn logReduced(ix: u64) -> Float {
+pure fn logReduced(ix: u64) -> Float {
     let tmp = ix.wrappingSub(logOff)
     let (invc, logc, chi, clo) = logEntry(tmp.wrappingShiftRight(45) & 127)
     let k = tmp.truncate[Int]().wrappingShiftRight(52).toFloat()
@@ -68,7 +68,7 @@ pure noalloc fn logReduced(ix: u64) -> Float {
 
 /// The pattern the table reduction takes for a positive finite x, with a subnormal rescaled by 2^52 and its exponent
 /// lowered by 52; None for every other x.
-pure noalloc fn logPattern(x: Float) -> u64? {
+pure fn logPattern(x: Float) -> u64? {
     let ix = toBits(x)
     if ix.wrappingSub(implicitBit) < normalSpan {
         return Some(ix)
@@ -80,7 +80,7 @@ pure noalloc fn logPattern(x: Float) -> u64? {
 }
 
 /// log and log2 of a zero, a negative, an infinity or NaN.
-pure noalloc fn logSpecial(x: Float) -> Float {
+pure fn logSpecial(x: Float) -> Float {
     if x == 0.0 {
         return -inf()
     }

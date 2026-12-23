@@ -74,7 +74,7 @@ func TestDirectEqualsAndHashAllocateNothingNatively(t *testing.T) {
 	}
 }
 
-func TestDeclaredNoallocAcceptsDirectEqualsAndHash(t *testing.T) {
+func TestDeclaredAllocFreeAcceptsDirectEqualsAndHash(t *testing.T) {
 	t.Parallel()
 	out := checkAllocClaim(t, strings.Replace(`type Point = {
     pub x Int
@@ -83,15 +83,15 @@ func TestDeclaredNoallocAcceptsDirectEqualsAndHash(t *testing.T) {
 
 type Tag = On(n: Int) | Off
 
-noalloc fn same(a: Point, b: Point) -> Bool { a == b }
+fn same(a: Point, b: Point) -> Bool { a == b }
 
-noalloc fn differ(a: Tag, b: Tag) -> Bool { a != b }
+fn differ(a: Tag, b: Tag) -> Bool { a != b }
 
-noalloc fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool { a == b }
+fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool { a == b }
 
-noalloc fn fingerprint(a: Point) -> u64 { hash(&a) }
+fn fingerprint(a: Point) -> u64 { hash(&a) }
 
-noalloc fn call(a: Point, b: Point) -> u64 {
+fn call(a: Point, b: Point) -> u64 {
     if same(a, b) { fingerprint(a) } else { fingerprint(b) }
 }
 
@@ -99,7 +99,7 @@ fn main() -> Void! {
     print "${call(Point { x: 1, y: 2 }, Point { x: 1, y: 2 })} ${differ(On(1), Off)} ${viaTuple((1, true), (1, false))}"
 }
 `, "\t", "", 0))
-	if withoutW900(out) != "" {
+	if out != "" {
 		t.Fatalf("expected the comparisons and the hash to pass the build's check, got:\n%s", out)
 	}
 }

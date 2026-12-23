@@ -40,7 +40,7 @@ fn bump(g: Grid) -> Grid {
 }
 
 // Building, indexing, writing, iterating and measuring an inline array allocate nothing.
-noalloc fn quiet(seed: Int) -> Int {
+fn quiet(seed: Int) -> Int {
     let mut fa = [seed; 4]
     fa[1] = fa[0] + 1
     let mut s = 0

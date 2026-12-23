@@ -219,7 +219,7 @@ pure fn canonicalEncapsulationKey(ek: Bytes) -> Bool {
 
 /// All-ones when a and b hold the same bytes, all-zero otherwise, without an
 /// early exit. Both are the same length at every call site.
-pure noalloc fn bytesEqMask(a: Bytes, b: Bytes) -> u64 {
+pure fn bytesEqMask(a: Bytes, b: Bytes) -> u64 {
     let mut diff: u64 = 0
     let mut i: usize = 0
     for i < a.len() {

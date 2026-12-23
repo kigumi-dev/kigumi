@@ -43,24 +43,24 @@ const macKeySize: usize = 32
 /// Bytes of the tag.
 pub const tagSize: usize = 16
 
-pure noalloc fn pWord(v: u32) -> secret.SecretU32 {
+pure fn pWord(v: u32) -> secret.SecretU32 {
     secret.SecretU32.classify(v)
 }
 
-pure noalloc fn pWide(v: u64) -> secret.SecretU64 {
+pure fn pWide(v: u64) -> secret.SecretU64 {
     secret.SecretU64.classify(v)
 }
 
-pure noalloc fn pMaskWord() -> secret.SecretU32 {
+pure fn pMaskWord() -> secret.SecretU32 {
     pWord(limbMask)
 }
 
-pure noalloc fn pMaskWide() -> secret.SecretU64 {
+pure fn pMaskWide() -> secret.SecretU64 {
     pWide(limbMask.toU64())
 }
 
 /// The four-byte little-endian word at `at` of public data.
-pure noalloc fn pLeWord(data: Bytes, at: usize) -> u32 {
+pure fn pLeWord(data: Bytes, at: usize) -> u32 {
     let mut w = data[at].toU32()
     w = w | (data[at + 1].toU32() << 8)
     w = w | (data[at + 2].toU32() << 16)

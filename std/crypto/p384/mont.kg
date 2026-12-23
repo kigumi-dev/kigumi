@@ -17,7 +17,7 @@ type Acc = {
 }
 
 /// (t + a * w + q * m) / 2^64, with q = t0 * N0 so the low word cancels.
-pure noalloc fn montRow(acc: Acc, a: U384, w: u64, md: Mod) -> Acc {
+pure fn montRow(acc: Acc, a: U384, w: u64, md: Mod) -> Acc {
     let t = acc.t
     let wide = w.toU128()
     let x0 = t.l0.toU128() + a.l0.toU128() * wide
@@ -50,7 +50,7 @@ pure noalloc fn montRow(acc: Acc, a: U384, w: u64, md: Mod) -> Acc {
 }
 
 /// a * b * R^-1 mod m, for a and b below m and R = 2^384.
-pure noalloc fn montMul(a: U384, b: U384, md: Mod) -> U384 {
+pure fn montMul(a: U384, b: U384, md: Mod) -> U384 {
     let mut acc = Acc {
         t: U384.zero()
         top: 0
@@ -64,22 +64,22 @@ pure noalloc fn montMul(a: U384, b: U384, md: Mod) -> U384 {
     reduceSeven(acc.t, acc.top, md.m)
 }
 
-pure noalloc fn Mod.mul(self, a: U384, b: U384) -> U384 {
+pure fn Mod.mul(self, a: U384, b: U384) -> U384 {
     montMul(a, b, self)
 }
 
 /// x * R mod m, converting into Montgomery form.
-pure noalloc fn Mod.toMont(self, x: U384) -> U384 {
+pure fn Mod.toMont(self, x: U384) -> U384 {
     montMul(x, self.r2, self)
 }
 
 /// x * R^-1 mod m, converting out of Montgomery form.
-pure noalloc fn Mod.fromMont(self, x: U384) -> U384 {
+pure fn Mod.fromMont(self, x: U384) -> U384 {
     montMul(x, limbs(1, 0, 0, 0, 0, 0), self)
 }
 
 /// R mod m, the Montgomery form of one.
-pure noalloc fn Mod.one(self) -> U384 {
+pure fn Mod.one(self) -> U384 {
     self.r
 }
 

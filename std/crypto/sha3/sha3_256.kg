@@ -21,12 +21,12 @@ pub pure fn Hasher256.finish(move self) -> Bytes {
 }
 
 /// Bytes absorbed per permutation; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher256.blockSize() -> usize {
+pub pure fn Hasher256.blockSize() -> usize {
     rate256
 }
 
 /// Bytes of output; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher256.size() -> usize {
+pub pure fn Hasher256.size() -> usize {
     size256
 }
 

@@ -18,7 +18,7 @@ type Reduced = {
 
 /// x reduced by pi/2 for |x| > pi/4: one subtraction near the first four multiples, Cody and Waite's method with pi/2 cut
 /// into three 33-bit parts below 2^20 * pi/2, and `remPio2Large` above.
-pure noalloc fn remPio2(x: Float) -> Reduced {
+pure fn remPio2(x: Float) -> Reduced {
     let ix = absHighWord(x)
     let negative = (toBits(x) >> 63) == 1
     if ix <= 0x400F6A7A {
@@ -57,7 +57,7 @@ pure noalloc fn remPio2(x: Float) -> Reduced {
 }
 
 /// x - k * pi/2 for |x| within pi/4 of k * pi/2, where one subtraction of the 33-bit head keeps 85 bits.
-pure noalloc fn nearMultiple(x: Float, negative: Bool, k: Int) -> Reduced {
+pure fn nearMultiple(x: Float, negative: Bool, k: Int) -> Reduced {
     let kf = k.toFloat()
     if !negative {
         let z = x - kf * pio2a
@@ -77,7 +77,7 @@ pure noalloc fn nearMultiple(x: Float, negative: Bool, k: Int) -> Reduced {
     }
 }
 
-pure noalloc fn remPio2Medium(x: Float, ix: u64) -> Reduced {
+pure fn remPio2Medium(x: Float, ix: u64) -> Reduced {
     let mut f = x * invPio2 + roundShift - roundShift
     let mut n = f.toInt() || 0
     let mut r = x - f * pio2a

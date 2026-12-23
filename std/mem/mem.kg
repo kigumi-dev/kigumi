@@ -20,50 +20,50 @@ pub unsafe fn UnsafeCell[T].set(self, value: T)
 
 /// Zeros every element of the owned buffer region, surviving the optimizer, but not registers, the stack or reused memory.
 /// An Array is never shared, so no other value changes. Bytes is immutable and shared, so it has no erase: keep secrets in an owning buffer.
-pub pure noalloc fn secureErase(region: &mut Array[u8])
+pub pure fn secureErase(region: &mut Array[u8])
 
 /// Zeros every element of region like the Array form; a copy of a `[u8; N]` owns its elements, so other copies keep theirs.
-pub pure noalloc fn secureErase[const N: usize](region: &mut [u8; N]) {
+pub pure fn secureErase[const N: usize](region: &mut [u8; N]) {
     eraseFixed(region)
 }
 
 /// The `[u8; N]` form's runtime entry: two bodiless std overloads cannot share one dispatch key.
-pure noalloc fn eraseFixed[const N: usize](region: &mut [u8; N])
+pure fn eraseFixed[const N: usize](region: &mut [u8; N])
 
 /// Zeros the packed bytes of region in place like the Array form; a ByteBuffer is never shared, so no other value changes.
-pub pure noalloc fn secureErase(region: &mut ByteBuffer) {
+pub pure fn secureErase(region: &mut ByteBuffer) {
     eraseBuffer(region)
 }
 
 /// The ByteBuffer form's runtime entry, for the same reason as eraseFixed.
-pure noalloc fn eraseBuffer(region: &mut ByteBuffer)
+pure fn eraseBuffer(region: &mut ByteBuffer)
 
 /// Atomically reads the `static mut` named by `place` (`&name`); an integer up to 64 bits or Bool, never Release or AcqRel.
-pub noalloc unsafe fn atomicLoad[T](place: &T, order: LoadOrder) -> T
+pub unsafe fn atomicLoad[T](place: &T, order: LoadOrder) -> T
 
 /// Atomically writes value to the `static mut` named by `place` (`&mut name`); never Acquire or AcqRel.
-pub noalloc unsafe fn atomicStore[T](place: &mut T, value: T, order: StoreOrder)
+pub unsafe fn atomicStore[T](place: &mut T, value: T, order: StoreOrder)
 
 /// Atomically replaces the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicExchange[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicExchange[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Writes desired when the `static mut` holds expected; returns the value it held, so the exchange happened exactly when that equals expected. When it fails, the read uses the order without its release part.
-pub noalloc unsafe fn atomicCompareExchange[T](place: &mut T, expected: T, desired: T, order: RmwOrder) -> T
+pub unsafe fn atomicCompareExchange[T](place: &mut T, expected: T, desired: T, order: RmwOrder) -> T
 
 /// Adds value to the `static mut`, wrapping at the type's width, and returns the value it held.
-pub noalloc unsafe fn atomicAdd[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicAdd[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Subtracts value from the `static mut`, wrapping at the type's width, and returns the value it held.
-pub noalloc unsafe fn atomicSub[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicSub[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ands value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicAnd[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicAnd[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-ors value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicOr[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicOr[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Bitwise-xors value into the `static mut` and returns the value it held.
-pub noalloc unsafe fn atomicXor[T](place: &mut T, value: T, order: RmwOrder) -> T
+pub unsafe fn atomicXor[T](place: &mut T, value: T, order: RmwOrder) -> T
 
 /// Atomically reads the cell; T is an integer up to 64 bits, Bool or a raw pointer. The cell must not be read or written through `get` / `set` at the same time.
 pub unsafe fn UnsafeCell[T].atomicLoad(self, order: LoadOrder) -> T
@@ -93,40 +93,40 @@ pub unsafe fn UnsafeCell[T].atomicOr(self, value: T, order: RmwOrder) -> T
 pub unsafe fn UnsafeCell[T].atomicXor(self, value: T, order: RmwOrder) -> T
 
 /// Reads the value at p in exactly one access that the optimizer neither drops, merges nor reorders against other volatile accesses; for memory-mapped registers. T is a fixed-width number, Bool, Char or a raw pointer. It orders nothing across threads.
-pub noalloc unsafe fn volatileRead[T](p: *const T) -> T
+pub unsafe fn volatileRead[T](p: *const T) -> T
 
 /// Writes value at p in exactly one access like `volatileRead`.
-pub noalloc unsafe fn volatileWrite[T](p: *mut T, value: T)
+pub unsafe fn volatileWrite[T](p: *mut T, value: T)
 
 /// Reads the register at a fixed address like `volatileRead`, without forming a pointer; T is an integer up to 64 bits or Bool. It is called directly, never as a function value. The VM has no device memory: it keeps a table of the addresses written so far, and a register nobody wrote reads as zero.
-pub noalloc unsafe fn volatileReadAt[T](address: usize) -> T
+pub unsafe fn volatileReadAt[T](address: usize) -> T
 
 /// Writes value to the register at a fixed address like `volatileWrite`, without forming a pointer.
-pub noalloc unsafe fn volatileWriteAt[T](address: usize, value: T)
+pub unsafe fn volatileWriteAt[T](address: usize, value: T)
 
 /// Storage for one T that may or may not hold a value, with no flag saying which, so every state-dependent operation is `unsafe`.
 /// Safety: moving an Uninit[T] to another thread moves at most one T, and sharing it shares at most one T.
 @unsafeGuarantee(Send when T: Send, Sync when T: Sync)
 pub type Uninit[T]
 
-/// An empty slot. The cell behind it is allocated here, so unlike the operations below this is not `noalloc`.
+/// An empty slot. The cell behind it is allocated here, so unlike the operations below this allocates.
 pub pure fn uninit[T]() -> Uninit[T]
 
 /// Moves value into the slot, which dropping the slot will not drop: empty it with takeInitialized or dropInitialized.
 /// The caller rules out the slot already holding a value, which would be lost.
-pub pure noalloc unsafe fn initialize[T](slot: &mut Uninit[T], value: T)
+pub pure unsafe fn initialize[T](slot: &mut Uninit[T], value: T)
 
 /// The value in the slot. The caller rules out an empty slot and any write to it while the borrow lives.
-pub pure noalloc unsafe fn borrowInitialized['a, T](slot: &'a Uninit[T]) -> &'a T
+pub pure unsafe fn borrowInitialized['a, T](slot: &'a Uninit[T]) -> &'a T
 
 /// A copy of the value in the slot. The caller rules out an empty slot.
-pub pure noalloc unsafe fn copyInitialized[T: Copy](slot: &Uninit[T]) -> T
+pub pure unsafe fn copyInitialized[T: Copy](slot: &Uninit[T]) -> T
 
 /// The value in the slot, exclusively. The caller rules out an empty slot and any other access while the borrow lives.
-pub pure noalloc unsafe fn borrowInitializedMut['a, T](slot: &'a mut Uninit[T]) -> &'a mut T
+pub pure unsafe fn borrowInitializedMut['a, T](slot: &'a mut Uninit[T]) -> &'a mut T
 
 /// Moves the value out and leaves the slot empty. The caller rules out an empty slot.
-pub pure noalloc unsafe fn takeInitialized[T](slot: &mut Uninit[T]) -> T
+pub pure unsafe fn takeInitialized[T](slot: &mut Uninit[T]) -> T
 
 /// Drops the value and leaves the slot empty. The caller rules out an empty slot.
-pub pure noalloc unsafe fn dropInitialized[T](slot: &mut Uninit[T])
+pub pure unsafe fn dropInitialized[T](slot: &mut Uninit[T])

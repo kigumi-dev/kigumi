@@ -1,5 +1,5 @@
 -- src --
-noalloc fn count(xs: ...Int) -> usize {
+fn count(xs: ...Int) -> usize {
     xs.len()
 }
 

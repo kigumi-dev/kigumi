@@ -1,0 +1,182 @@
+-- lib/na.kg --
+type MyErr = {
+    pub code Int
+}
+
+fn MyErr.message(self) -> String {
+    "e"
+}
+
+fn interp(x: Int) -> String {
+    "x=${x}"
+}
+
+fn variadic() -> Array[Int] {
+    Array.of(1, 2)
+}
+
+fn widen() -> Void! {
+    fail MyErr { code: 1 }
+}
+
+pure fn ok(data: Bytes) -> usize {
+    data.len()
+}
+
+// A record of register-wide fields has no storage of its own, so building,
+// copying, reading and returning one costs nothing.
+fn buildsDirect(n: Int) -> MyErr {
+    let a = MyErr { code: n }
+    let b = a
+    MyErr { code: a.code + b.code }
+}
+
+fn directPair(n: Int) -> Int {
+    let (x, y) = (n, n + 1)
+    x + y
+}
+
+fn MyErr.doubled(self) -> MyErr {
+    MyErr { code: self.code * 2 }
+}
+
+fn directMethod(n: Int) -> Int {
+    MyErr { code: n }.doubled().code
+}
+
+fn directBorrowed(n: Int) -> Int {
+    let p = MyErr { code: n }
+    let r = &p
+    r.code
+}
+
+fn directIntoAnArray(n: Int, mut xs: Array[MyErr]) {
+    xs.push(MyErr { code: n })
+}
+
+type Mark = Cold | Hot
+
+fn nullaryVariant() -> Mark {
+    Cold
+}
+
+fn optionNone() -> Int? {
+    None
+}
+
+type Slot = Free | Busy
+
+fn Slot.release(mut self) {
+    self = Free
+}
+
+fn wholeAssignedVariant() -> Slot {
+    Free
+}
+
+fn payloadVariant(x: Int) -> Int? {
+    Some(x)
+}
+
+// Every payload is register-wide, so the tag and the payload area live in
+// the caller's own frame; matching one reads them back out.
+type Shape = Circle(r: Int) | Square(side: Int, filled: Bool) | Dot
+
+fn directVariant(n: Int) -> Int {
+    let s = Square(n, true)
+    match s {
+        Circle(r) -> r
+        Square(side, filled) -> if filled { side } else { 0 }
+        Dot -> 0
+    }
+}
+
+fn directVariantPropagates(x: Result[Int, Int]) -> Result[Int, Int] {
+    let v = x?
+    Ok(v + 1)
+}
+
+// A payload with storage of its own keeps the whole ADT boxed.
+type Tagged = Labelled(name: String) | Blank
+
+fn carrierVariant(s: String) -> Tagged {
+    Labelled(s)
+}
+
+fn directVariantIntoAnArray(n: Int, mut xs: Array[Int?]) {
+    xs.push(Some(n))
+}
+
+fn bytes(s: String) -> Bytes {
+    s.toBytes()
+}
+
+fn pushes(mut xs: Array[Int]) {
+    xs.push(1)
+}
+
+fn cb(f: fn() -> Void) {
+    f()
+}
+
+fn grows() {
+    let mut xs = Array.empty[Int]()
+    xs.push(1)
+}
+
+fn cbCaller() {
+    cb(() => grows())
+}
+
+fn noop(n: Int) {}
+
+fn cbCapturing(n: Int) {
+    cb(() => noop(n))
+}
+
+fn cbOk(f: fn() -> Void) {
+    f()
+}
+
+fn dropsErr(e: Error) {
+    _ = e
+}
+
+fn dropsErrUnused(e: Error) {}
+
+fn dropsLocalUnused(e: Error) {
+    let local = e
+}
+
+fn passThrough(e: Error) -> Error {
+    e
+}
+
+fn tailReturn(e: Error) -> Error {
+    return e
+}
+
+fn helper(xs: Array[Int]) -> usize {
+    xs.len()
+}
+
+fn inferred(xs: Array[Int]) -> usize {
+    helper(xs)
+}
+
+fn helper2(x: Int) -> String {
+    "${x}"
+}
+
+fn viaInferredAlloc(x: Int) -> String {
+    helper2(x)
+}
+
+pure fn pureOnly(xs: Array[Int]) -> usize {
+    xs.len()
+}
+
+fn callsDeclaredPure(xs: Array[Int]) -> usize {
+    pureOnly(xs)
+}
+-- expect --

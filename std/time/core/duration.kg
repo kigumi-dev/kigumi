@@ -4,7 +4,7 @@ pub type Duration = {
 }
 
 /// A span of n nanoseconds.
-pub pure noalloc fn Duration.nanos(n: i64) -> Duration {
+pub pure fn Duration.nanos(n: i64) -> Duration {
     Duration { ns: n }
 }
 
@@ -33,22 +33,22 @@ pub pure fn Duration.seconds(n: i64) -> Duration {
 }
 
 /// This span in nanoseconds.
-pub pure noalloc fn Duration.asNanos(self) -> i64 {
+pub pure fn Duration.asNanos(self) -> i64 {
     self.ns
 }
 
 /// This span in whole microseconds, truncated toward zero.
-pub pure noalloc fn Duration.asMicros(self) -> i64 {
+pub pure fn Duration.asMicros(self) -> i64 {
     self.ns / 1000
 }
 
 /// This span in whole milliseconds, truncated toward zero.
-pub pure noalloc fn Duration.asMillis(self) -> i64 {
+pub pure fn Duration.asMillis(self) -> i64 {
     self.ns / 1000000
 }
 
 /// This span in whole seconds, truncated toward zero.
-pub pure noalloc fn Duration.asSeconds(self) -> i64 {
+pub pure fn Duration.asSeconds(self) -> i64 {
     self.ns / 1000000000
 }
 
@@ -63,7 +63,7 @@ pub pure fn Duration.sub(self, other: Duration) -> Duration {
 }
 
 /// Orders two spans by length.
-pub pure noalloc fn Duration.compareTo(self, other: &Duration) -> Ordering {
+pub pure fn Duration.compareTo(self, other: &Duration) -> Ordering {
     if self.ns < other.ns {
         Ordering.Less
     } else if self.ns > other.ns {

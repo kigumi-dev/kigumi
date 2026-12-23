@@ -10,7 +10,7 @@ pub type Pt = {
 
 /// Takes a point without allocating.
 pub interface Putter {
-    noalloc fn put(self, v: Pt) -> Int
+    fn put(self, v: Pt) -> Int
 }
 
 /// Builds a point and hands it to g.
@@ -26,7 +26,7 @@ type Nm = {
     pub n Int
 }
 
-noalloc fn Nm.put(self, v: Pt) -> Int { //~ WARNING `noalloc` is deprecated
+fn Nm.put(self, v: Pt) -> Int {
     v.x + v.y + self.n
 }
 
@@ -38,19 +38,12 @@ static sink: Nm = comptime mkNm()
 
 // `Nm` holds a String, so `send` keeps one shared std body whose witness call boxes the record; the user's call is blamed.
 fn main() -> Void! {
-    let _ = probe.send(sink, 2) //~ ERROR `main` passed --allocator none as if `Pt` stayed unboxed
+    let _ = probe.send(sink, 2) //~ ERROR `main` passed --allocator none as if `Pt` stayed unboxed, yet handing it to a slot that ho
 }
 -- expect --
-warning[W900]: `noalloc` is deprecated
- --> main.kg:9:1
-  |
-9 | noalloc fn Nm.put(self, v: Pt) -> Int { //~ WARNING `noalloc` is deprecated
-  | ^^^^^^^
-  = help: allocation is inferred, remove the modifier
-
 error[E2314]: `main` passed --allocator none as if `Pt` stayed unboxed, yet handing it to a slot that holds a reference allocates a box from the default allocator here; call a form that takes it unboxed, or allocate inside an `allocator` block
   --> main.kg:21:13
    |
-21 |     let _ = probe.send(sink, 2) //~ ERROR `main` passed --allocator none as if `Pt` stayed unboxed
+21 |     let _ = probe.send(sink, 2) //~ ERROR `main` passed --allocator none as if `Pt` stayed unboxed, yet handing it to a slot that ho
    |             ^^^^^^^^^^^^^^^^^^
 

@@ -11,7 +11,7 @@ const powLogA6: Float = 1.0000415263675542
 
 /// log(x) as hi + lo with about 68 correct bits, for the pattern of a positive x where a subnormal x has been rescaled by
 /// 2^52 and its exponent lowered by 52.
-pure noalloc fn powLog(ix: u64) -> HiLo {
+pure fn powLog(ix: u64) -> HiLo {
     let tmp = ix.wrappingSub(powLogOff)
     let (invc, logc, logctail) = powLogEntry((tmp >> 45) & 127)
     let k = (tmp.truncate[Int]() >> 52).toFloat()

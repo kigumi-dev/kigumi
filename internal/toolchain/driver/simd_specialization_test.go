@@ -68,28 +68,6 @@ print "${make[3]()}"
 	}
 }
 
-func TestSimdShapeKeepsNoallocCopyDiagnostic(t *testing.T) {
-	t.Parallel()
-	root := t.TempDir()
-	writeEntryScopeModule(t, root, map[string]string{"main.kg": `import simd from std/simd
-noalloc fn strict[T: Copy, const N: usize](xs: &Array[T], v: simd.Vec[i32, N]) -> T? {
-    _ = v.add(v)
-    xs.last()
-}
-let v = simd.Vec.splat[i32, 4](1)
-let _ = strict(&Array.of((1, 2)), v)
-`})
-	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	var stderr bytes.Buffer
-	_, ok, err := driver.Compile(m, &stderr)
-	if err != nil || ok || !strings.Contains(stderr.String(), "E1700") {
-		t.Fatalf("compile: ok=%v err=%v\n%s", ok, err, stderr.String())
-	}
-}
-
 const simdCallbackShapes = `import simd from std/simd
 interface Value { fn number(self) -> Int }
 type A = { pub x Int }
@@ -107,7 +85,7 @@ fn nested[const N: usize](v: simd.Vec[i32, N]) -> Int {
     let f = () => { let inner = () => v.add(v).lane(0).toInt(); inner() }
     f()
 }
-noalloc fn strict[T: Copy, const N: usize](x: T, v: simd.Vec[i32, N]) -> simd.Vec[i32, N] {
+fn strict[T: Copy, const N: usize](x: T, v: simd.Vec[i32, N]) -> simd.Vec[i32, N] {
     v.add(v)
 }
 let v = simd.Vec.splat[i32, 4](1)

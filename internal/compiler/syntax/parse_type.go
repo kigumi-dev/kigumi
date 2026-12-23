@@ -31,7 +31,10 @@ func (p *parser) typPostfix(t NodeID) NodeID {
 
 func (p *parser) typPrimary() NodeID {
 	switch {
-	case p.at(token.KwPure), p.at(token.KwNoalloc), p.at(token.KwUnsafe), p.at(token.KwFn),
+	case p.atRetiredNoalloc():
+		p.skipRetiredNoalloc()
+		return p.typPrimary()
+	case p.at(token.KwPure), p.at(token.KwUnsafe), p.at(token.KwFn),
 		p.at(token.KwAsync):
 		return p.fnType(false)
 	case p.at(token.KwExtern):

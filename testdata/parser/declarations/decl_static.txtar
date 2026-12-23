@@ -57,9 +57,9 @@ File
       Path i32
     value: IntLit 0
   AbiBlock extern
-    List
+    abis: List
       Ident C
-    List
+    decls: List
       StaticDecl
         name: firmwareVersion
         type: TypePath
@@ -75,9 +75,9 @@ File
         type: TypePath
           Path u32
   AbiBlock export
-    List
+    abis: List
       Ident C
-    List
+    decls: List
       StaticDecl
         attrs: List
           Attr

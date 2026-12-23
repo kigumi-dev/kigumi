@@ -43,7 +43,7 @@ func (s *specializer) grows(ctx *spec, args []sem.TypeID) bool {
 }
 
 // A scalar instance gains by returning an aggregate unboxed or a type-parameter scalar in a register;
-// a noalloc generic also takes its type-parameter scalars in registers.
+// an allocation-free generic also takes its type-parameter scalars in registers.
 func (s *specializer) scalarPays(sp *spec) (pays, inReg bool) {
 	g := s.p.ByEnt[sp.gen]
 	derived := !s.p.SameType(sp.fn.Ret, g.Ret)

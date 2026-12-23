@@ -28,5 +28,5 @@ error[E1280]: `scaled`, which calls `Tally.scale` as `Scaled.scale`, may termina
    |
 19 |     let a = scaled(Tally { n: 1 }, 3) //~ ERROR `scaled`, which calls `Tally.scale` as `Scaled.scale`
    |             ^^^^^^^^^^^^^^^^^^^^^^^^
-   = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Tally.scale` instead
+   = help: use only the fallible (`try`-prefixed) forms in `Tally.scale` instead
 

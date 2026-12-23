@@ -10,7 +10,6 @@ func contractsOf(res *sem.Result, ent sem.EntityID) *Contracts {
 	ops := res.OpSummaryOf(ent)
 	c := &Contracts{
 		DeclaredPure:    fn.Declared&sem.EffPure != 0,
-		DeclaredNoalloc: fn.Declared&sem.EffNoalloc != 0,
 		DeclaredAsync:   fn.Declared&sem.EffAsync != 0,
 		DeclaredUnsafe:  fn.Declared&sem.EffUnsafe != 0,
 		InferredPure:    summary.Pure,

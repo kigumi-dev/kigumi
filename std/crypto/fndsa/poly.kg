@@ -12,12 +12,12 @@ pub pure fn zeroPoly() -> [u16; n] {
 }
 
 /// x mod q.
-pure noalloc fn modQ(v: u32) -> u16 {
+pure fn modQ(v: u32) -> u16 {
     (v % q).toU16() || 0
 }
 
 /// a + b mod q.
-pure noalloc fn addQ(a: u16, b: u16) -> u16 {
+pure fn addQ(a: u16, b: u16) -> u16 {
     let s = a.toU32() + b.toU32()
     if s >= q {
         (s - q).toU16() || 0
@@ -27,7 +27,7 @@ pure noalloc fn addQ(a: u16, b: u16) -> u16 {
 }
 
 /// a - b mod q.
-pure noalloc fn subQ(a: u16, b: u16) -> u16 {
+pure fn subQ(a: u16, b: u16) -> u16 {
     let av = a.toU32()
     let bv = b.toU32()
     if av >= bv {
@@ -70,12 +70,12 @@ pub pure fn mulPoly(a: [u16; n], b: [u16; n]) -> [u16; n] {
 }
 
 /// Bit `at`, counted from the most significant bit of byte zero.
-pure noalloc fn bitAt(data: &Bytes, at: usize) -> u32 {
+pure fn bitAt(data: &Bytes, at: usize) -> u32 {
     (data[at >> 3].toU32() >> (7 - (at & 7))) & 1
 }
 
 /// Reads `bits` bits big-endian from `data` starting at bit `pos`.
-pure noalloc fn readBits(data: &Bytes, pos: usize, bits: usize) -> u32 {
+pure fn readBits(data: &Bytes, pos: usize, bits: usize) -> u32 {
     let mut v: u32 = 0
     let mut k: usize = 0
     for k < bits {
@@ -86,7 +86,7 @@ pure noalloc fn readBits(data: &Bytes, pos: usize, bits: usize) -> u32 {
 }
 
 /// Whether every bit from `pos` to the end of the buffer is zero.
-pure noalloc fn trailingZero(data: &Bytes, pos: usize) -> Bool {
+pure fn trailingZero(data: &Bytes, pos: usize) -> Bool {
     let mut at = pos
     for at < data.len() * 8 {
         if bitAt(data, at) != 0 {
@@ -190,7 +190,7 @@ pub pure fn hashToPoint(nonce: Bytes, message: Bytes) -> [u16; n] {
 }
 
 /// The centered representative of v in (-q/2, q/2].
-pub pure noalloc fn centerQ(v: u16) -> i32 {
+pub pure fn centerQ(v: u16) -> i32 {
     let x = v.toI32()
     if x > ((q.toI32() || 0) / 2) {
         x - (q.toI32() || 0)

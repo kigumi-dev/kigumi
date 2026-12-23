@@ -28,19 +28,19 @@ fn mk() -> Outer {
     Outer { segs: [Seg { a: p, b: p }; 2], w: Wrap { a: [p; 3], p: p } }
 }
 
-noalloc fn fieldFromField(o: &mut Outer) {
+fn fieldFromField(o: &mut Outer) {
     o.segs[0].a = o.segs[1].b
 }
 
-noalloc fn slotFromField(o: &mut Outer) {
+fn slotFromField(o: &mut Outer) {
     o.w.a[1] = o.segs[1].a
 }
 
-noalloc fn fieldFromSlot(o: &mut Outer) {
+fn fieldFromSlot(o: &mut Outer) {
     o.segs[0].b = o.w.a[2]
 }
 
-noalloc fn nestedField(o: &mut Outer) {
+fn nestedField(o: &mut Outer) {
     o.w.p = o.segs[1].a
 }
 

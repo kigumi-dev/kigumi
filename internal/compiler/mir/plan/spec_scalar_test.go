@@ -23,7 +23,7 @@ fn sink[T](x: T) -> Int {
     1
 }
 
-noalloc fn sinkNoalloc[T: Copy](x: T) -> Int { 1 }
+fn sinkAllocFree[T: Copy](x: T) -> Int { 1 }
 
 fn keep[T: Copy](x: T) -> T { x }
 
@@ -31,19 +31,19 @@ fn run(n: Int) -> Int {
     let xs = Array.of(n, 2)
     let (a, b) = pair(n)
     let f = keep[Int]
-    (wrap(n) || 0) + (firstOf(&xs) || 0) + orElse(Some(n), 1) + a + b + sink(n) + sinkNoalloc(n) + f(n)
+    (wrap(n) || 0) + (firstOf(&xs) || 0) + orElse(Some(n), 1) + a + b + sink(n) + sinkAllocFree(n) + f(n)
 }
 
 fn main() -> Void! {}
 `
 
-// A scalar instance builds the aggregate it returns unboxed, and passes a returned scalar (or a noalloc
+// A scalar instance builds the aggregate it returns unboxed, and passes a returned scalar (or an allocation-free
 // generic's scalar parameter) in a register; a function value keeps the shared body.
 func TestSpecializeAScalarInstanceThatGains(t *testing.T) {
 	t.Parallel()
 	p := specialized(t, specScalarSrc)
 	got := strings.Join(instances(p), " ")
-	for _, want := range []string{"main.wrap[Int]", "main.firstOf[Int]", "main.pair[Int]", "main.orElse[Int]", "main.sinkNoalloc[Int]"} {
+	for _, want := range []string{"main.wrap[Int]", "main.firstOf[Int]", "main.pair[Int]", "main.orElse[Int]", "main.sinkAllocFree[Int]"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %s among %q", want, got)
 		}

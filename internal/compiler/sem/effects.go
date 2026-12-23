@@ -2,9 +2,8 @@ package sem
 
 import "slices"
 
-// Effect summaries: a node that declares `pure`/`noalloc` or has
-// no body is fixed by its modifiers; every other body starts pure and
-// noalloc and loses what its edges deny, iterated to a fixpoint.
+// Effect summaries: a bodiless or declared-`pure` node is fixed (a pure body still infers allocation);
+// every other body starts pure and allocation-free and loses what its edges deny.
 
 func (r *Result) checkEffects() {
 	nodes := r.effectNodes()
@@ -111,8 +110,13 @@ func (r *Result) fixedSummary(id EntityID) (EffectSummary, bool) {
 	if r.derivedInferred(id) {
 		return EffectSummary{}, false
 	}
-	if info.Body == 0 || info.Declared&(EffPure|EffNoalloc) != 0 {
-		s := EffectSummary{Pure: info.Declared&EffPure != 0, Noalloc: info.Declared&EffNoalloc != 0 || r.protoNoalloc(id), Known: true}
+	if info.Body == 0 || info.Declared&EffPure != 0 {
+		s := EffectSummary{Pure: info.Declared&EffPure != 0, Known: true}
+		if info.Body == 0 {
+			s.Noalloc = info.AllocNone || r.bodilessAllocFree(id) || r.protoAllocFree(id)
+		} else {
+			s.Noalloc = info.Summary.Noalloc || r.protoAllocFree(id)
+		}
 		if s.Pure {
 			s.MutSelf, s.MutParams = r.signatureMutations(id)
 			s.MutOnly = s.MutSelf || s.MutParams != 0
@@ -120,6 +124,15 @@ func (r *Result) fixedSummary(id EntityID) (EffectSummary, bool) {
 		return s, true
 	}
 	return EffectSummary{}, false
+}
+
+// pureBodied is a body whose purity is declared but whose allocation is still inferred.
+func (r *Result) pureBodied(id EntityID) bool {
+	if r.Entities[id].Kind == EntClosure {
+		return false
+	}
+	info := r.Fn(id)
+	return info.Body != 0 && info.Declared&EffPure != 0 && !r.derivedInferred(id)
 }
 
 func (r *Result) summary(id EntityID) EffectSummary {
@@ -135,19 +148,32 @@ func (r *Result) inferSummaries(nodes []EntityID) {
 		if _, fixed := r.fixedSummary(id); !fixed {
 			inferred = append(inferred, id)
 			*r.summaryPtr(id) = EffectSummary{Pure: true, Noalloc: true, Known: true}
+		} else if r.pureBodied(id) {
+			inferred = append(inferred, id)
+			r.summaryPtr(id).Noalloc = true
 		}
 	}
 	for changed := true; changed; {
 		changed = false
 		for _, id := range inferred {
 			s := r.summaryPtr(id)
-			pure, noalloc := true, true
+			if r.pureBodied(id) {
+				kept := true
+				for _, e := range r.edgesOf(id) {
+					kept = kept && r.edgeAllows(e, modAllocFree)
+				}
+				if kept != s.Noalloc {
+					s.Noalloc, changed = kept, true
+				}
+				continue
+			}
+			pure, free := true, true
 			mutSelf, mutParams := r.signatureMutations(id)
 			mutOther := false
 			var ownMut uint64
 			for _, e := range r.edgesOf(id) {
 				r.deferredClaims = r.deferredClaims || e.Kind == EdgeAlloc && demotableWhy(e.Why)
-				noalloc = noalloc && r.edgeAllows(e, EffNoalloc)
+				free = free && r.edgeAllows(e, modAllocFree)
 				switch e.Kind {
 				case EdgeMutateCaller:
 					if self, bit, ok := r.ownMutation(id, e.Target); ok {
@@ -192,8 +218,8 @@ func (r *Result) inferSummaries(nodes []EntityID) {
 					changed = true
 				}
 			}
-			if pure != s.Pure || noalloc != s.Noalloc || mutSelf != s.MutSelf || mutParams != s.MutParams || mutOnly != s.MutOnly {
-				s.Pure, s.Noalloc = pure, noalloc
+			if pure != s.Pure || free != s.Noalloc || mutSelf != s.MutSelf || mutParams != s.MutParams || mutOnly != s.MutOnly {
+				s.Pure, s.Noalloc = pure, free
 				s.MutSelf, s.MutParams, s.MutOnly = mutSelf, mutParams, mutOnly
 				changed = true
 			}
@@ -301,6 +327,9 @@ func (r *Result) callMutations(e EffectEdge, ts EffectSummary) (self bool, param
 	return self, params, own, other
 }
 
+// modAllocFree is the summary query edgeAllows answers for allocation; no declaration or type carries it.
+const modAllocFree Effects = 1 << 7
+
 func (r *Result) edgeAllows(e EffectEdge, mod Effects) bool {
 	switch e.Kind {
 	case EdgeCall, EdgeWitness:
@@ -328,7 +357,7 @@ func (r *Result) edgeAllows(e EffectEdge, mod Effects) bool {
 	case EdgeMutateCaller, EdgeUnsafe:
 		return mod != EffPure
 	case EdgeAlloc:
-		return mod != EffNoalloc || r.undemoted(e)
+		return mod != modAllocFree || r.undemoted(e)
 	case EdgeDrop:
 		return allows(r.dropEffect(e.Type), mod)
 	}
@@ -342,9 +371,4 @@ func allows(s EffectSummary, mod Effects) bool {
 	return s.Noalloc
 }
 
-func modName(mod Effects) string {
-	if mod == EffPure {
-		return "pure"
-	}
-	return "noalloc"
-}
+func modName(Effects) string { return "pure" }

@@ -48,7 +48,7 @@ func (r *Result) rejectDeclarationAttrs(f FileID, attrs syntax.NodeID, position 
 			r.errAt(f, a, cAttrWrongTarget)
 		case "provides":
 			r.rejectProvides(f, a)
-		case "linkName", "section", "blocking":
+		case "linkName", "section", "blocking", "alloc":
 		case "derivable":
 			if !iface {
 				r.errAt(f, a, cAttrUnknown, name)

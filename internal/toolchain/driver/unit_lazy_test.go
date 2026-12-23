@@ -25,19 +25,11 @@ func lazyAppSteps(t *testing.T, files map[string]string, want string, apps ...st
 	}
 }
 
-func TestUnitLazyImportDropGlue(t *testing.T) {
-	t.Parallel()
-	lib := "pub type Res = resource {\n    pub n Int\n}\n\npub fn make(n: Int) -> Res {\n    Res { n: n }\n}\n\nfn Res.drop(move self) {\n    _ = \"${self.n}\"\n}\n"
-	app := "import lib from xmod/lib\n\nnoalloc fn take(r: lib.Res) -> Int {\n    r.n + %s\n}\n\nprint \"${take(lib.make(1))}\"\n"
-	files := map[string]string{"mod.kg": scenarioMod, "lib/lib.kg": lib, "cmd/app/main.kg": strings.Replace(strings.Replace(app, "%s", "0", 1), "noalloc ", "", 1)}
-	lazyAppSteps(t, files, "dropping `Res` may allocate", strings.Replace(app, "%s", "1", 1), strings.Replace(app, "%s", "2", 1))
-}
-
 func TestUnitLazyImportChain(t *testing.T) {
 	t.Parallel()
-	leaf := "pub fn grow(x: Int) -> Int {\n    _ = \"${x}\"\n    x\n}\n\npub fn calm(x: Int) -> Int {\n    x\n}\n"
+	leaf := "import time from std/time\n\npub fn grow(x: Int) -> Int {\n    let t = time.now()\n    x\n}\n\npub fn calm(x: Int) -> Int {\n    x\n}\n"
 	lib := "import leaf from xmod/leaf\n\npub fn size(x: Int) -> Int {\n    leaf.grow(x) + 1\n}\n\npub fn quiet(x: Int) -> Int {\n    leaf.calm(x)\n}\n"
-	app := "import lib from xmod/lib\n\nnoalloc fn use(x: Int) -> Int {\n    lib.%s(x)\n}\n\nprint \"${use(2)}\"\n"
+	app := "import lib from xmod/lib\n\npure fn use(x: Int) -> Int {\n    lib.%s(x)\n}\n\nprint \"${use(2)}\"\n"
 	files := map[string]string{"mod.kg": scenarioMod, "leaf/leaf.kg": leaf, "lib/lib.kg": lib, "cmd/app/main.kg": strings.Replace(app, "%s", "quiet", 1)}
 	lazyAppSteps(t, files, "error[", strings.Replace(app, "%s", "size", 1))
 	clean := strings.Replace(app, "%s", "quiet", 1)

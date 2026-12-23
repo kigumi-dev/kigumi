@@ -100,7 +100,7 @@ func (r *Result) resolveFnType(f FileID, scope ScopeID, n syntax.NodeID) TypeID 
 }
 
 func (r *Result) resolveFnShape(s fnTypeSlots, params []TypeID, ret TypeID, variadic bool) TypeID {
-	eff := Effects(s.Mods) & (EffPure | EffNoalloc | EffUnsafe)
+	eff := Effects(s.Mods) & (EffPure | EffUnsafe)
 	escaping := s.Flags&syntax.FlagEscaping != 0
 	switch {
 	case s.Mods&syntax.ModPureVar != 0:

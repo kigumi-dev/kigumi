@@ -199,7 +199,7 @@ func (p *parser) primary() NodeID {
 			return p.node1(ComptimeExpr, tok, p.block())
 		}
 		return p.node1(ComptimeExpr, tok, p.unary())
-	case token.KwPure, token.KwNoalloc:
+	case token.KwPure:
 		return p.contractExpr()
 	}
 	p.errorf("expected expression, found %s", p.describe())

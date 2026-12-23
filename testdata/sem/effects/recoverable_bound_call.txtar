@@ -189,84 +189,84 @@ error[E1280]: `useBound`, which calls `Named.put` as `Putter.put`, may terminate
     |
 105 |         useBound(sink, n) //~ ERROR `useBound`, which calls `Named.put` as `Putter.put`
     |         ^^^^^^^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Named.put` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Named.put` instead
 
 error[E1280]: `build`, which calls `Count.make` as `Maker.make`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:109:24
     |
 109 |         let c: Count = build() //~ ERROR `build`, which calls `Count.make` as `Maker.make`
     |                        ^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Count.make` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Count.make` instead
 
 error[E1280]: `same`, which calls `Key.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:114:12
     |
 114 |         if same(&key, &key) { //~ ERROR `same`, which calls `Key.equals` as `Eq.equals`
     |            ^^^^^^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.equals` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.equals` instead
 
 error[E1280]: `show`, which calls `Named.display` as `Display.display`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:122:9
     |
 122 |         show(&sink) + n //~ ERROR `show`, which calls `Named.display` as `Display.display`
     |         ^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Named.display` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Named.display` instead
 
 error[E1280]: `viaClosure`, which calls `Named.put` as `Putter.put`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:126:9
     |
 126 |         viaClosure(sink) + n //~ ERROR `viaClosure`, which calls `Named.put` as `Putter.put`
     |         ^^^^^^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Named.put` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Named.put` instead
 
 error[E1280]: `run`, which calls `Putter.put` on an interface value, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:130:9
     |
 130 |         run(&sink) + n //~ ERROR `run`, which calls `Putter.put` on an interface value
     |         ^^^^^^^^^
-    = help: use a requirement declared `noalloc` or a concrete receiver instead
+    = help: use a concrete receiver instead
 
 error[E1280]: `trySet`, which calls `Key.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:136:21
     |
 136 |             let _ = m.trySet(Key { n: 1 }, 2) //~ ERROR `trySet`, which calls `Key.equals` as `Eq.equals`
     |                     ^^^^^^^^^^^^^^^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.equals` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.equals` instead
 
 error[E1280]: `lookup`, whose call to `contains` runs `Key.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:143:16
     |
 143 |             if lookup(&m0) { //~ ERROR `lookup`, whose call to `contains` runs `Key.equals` as `Eq.equals`
     |                ^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.equals` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.equals` instead
 
 error[E1280]: `outer`, which calls `Key.hash` as `Hash.hash`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:151:17
     |
 151 |         let h = outer(&Key { n: 1 }) //~ ERROR `outer`, which calls `Key.hash` as `Hash.hash`
     |                 ^^^^^^^^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.hash` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.hash` instead
 
 error[E1280]: `digest`, which calls `Key.hash` as `Hash.hash`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:156:17
     |
 156 |         let f = digest[Key] //~ ERROR `digest`, which calls `Key.hash` as `Hash.hash`
     |                 ^^^^^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.hash` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.hash` instead
 
 error[E1280]: `hashed`, whose call to `digest` runs `Key.hash` as `Hash.hash`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:161:17
     |
 161 |         let h = hashed(n) //~ ERROR `hashed`, whose call to `digest` runs `Key.hash` as `Hash.hash`
     |                 ^^^^^^
-    = help: use `noalloc` or only the fallible (`try`-prefixed) forms in `Key.hash` instead
+    = help: use only the fallible (`try`-prefixed) forms in `Key.hash` instead
 
 error[E1280]: `trySet`, which calls `Array.equals` as `Eq.equals`, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:169:25
     |
 169 |                 let _ = m.trySet(a, 1) //~ ERROR `trySet`, which calls `Array.equals` as `Eq.equals`
     |                         ^^^^^^^^^^^^^
-    = help: use a type argument whose `equals` is `noalloc` or only uses the fallible (`try`-prefixed) forms instead
+    = help: use a type argument whose `equals` only uses the fallible (`try`-prefixed) forms instead
 
 error[E1280]: `empty` may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
    --> main.kg:176:17

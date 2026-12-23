@@ -1,0 +1,34 @@
+-- module --
+mir: planned
+-- src --
+type Point = {
+    pub x Int
+    pub y Int
+}
+
+fn peek(p: &Point) -> Int { p.x + p.y }
+
+fn lendsOnce(i: Int) -> Int {
+    let p = Point { x: i, y: 2 }
+    peek(&p) + 1
+}
+
+fn lendsTwice(i: Int) -> Int {
+    let p = Point { x: i, y: 2 }
+    let q = Point { x: 1, y: i }
+    peek(&p) + peek(q) + lendsOnce(i)
+}
+
+fn direct() -> Int { lendsOnce(3) + lendsTwice(4) }
+
+fn lendsOnceOk(i: Int) -> Bool { lendsOnce(i) > 0 }
+
+fn throughClosure() -> Int {
+    let f: fn(Int) -> Bool = lendsOnceOk
+    if f(2) { 1 } else { 0 }
+}
+
+fn main() -> Void! {
+    let n = direct() + throughClosure()
+}
+-- expect --

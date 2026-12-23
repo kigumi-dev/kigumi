@@ -14,14 +14,14 @@ const qS3: Float = -0.6882839716054533
 const qS4: Float = 0.07703815055590194
 
 /// The rational correction fdlibm shares between asin and acos, in z = x * x.
-pure noalloc fn asinRatio(z: Float) -> Float {
+pure fn asinRatio(z: Float) -> Float {
     let p = z * (pS0 + z * (pS1 + z * (pS2 + z * (pS3 + z * (pS4 + z * pS5)))))
     let q = 1.0 + z * (qS1 + z * (qS2 + z * (qS3 + z * qS4)))
     p / q
 }
 
 /// Arcsine of x in radians, between -pi/2 and pi/2; NaN when |x| is above 1.
-pub pure noalloc fn asin(x: Float) -> Float {
+pub pure fn asin(x: Float) -> Float {
     let ix = absHighWord(x)
     let negative = (toBits(x) >> 63) == 1
     if ix >= 0x3FF00000 {
@@ -48,7 +48,7 @@ pub pure noalloc fn asin(x: Float) -> Float {
 }
 
 /// Arccosine of x in radians, between 0 and pi; NaN when |x| is above 1.
-pub pure noalloc fn acos(x: Float) -> Float {
+pub pure fn acos(x: Float) -> Float {
     let ix = absHighWord(x)
     let negative = (toBits(x) >> 63) == 1
     if ix >= 0x3FF00000 {

@@ -2,21 +2,21 @@ import error from std/error
 
 /// Reports whether a and b have equal length and bytes, with no data-dependent branch or early exit.
 /// Only the C runtime gives that timing guarantee; the VM makes no such promise.
-pub pure noalloc fn constantTimeEq(a: Bytes, b: Bytes) -> Bool
+pub pure fn constantTimeEq(a: Bytes, b: Bytes) -> Bool
 
 /// Mask all ones when equal, all zero otherwise, with no data-dependent branch.
-pub pure noalloc fn eqMaskU64(a: u64, b: u64) -> u64 {
+pub pure fn eqMaskU64(a: u64, b: u64) -> u64 {
     let x = a ^ b
     ((x | (0.toU64() || 0).wrappingSub(x)) >> 63).wrappingSub(1)
 }
 
 /// `a` when mask is all ones and `b` when it is all zero; other masks blend bit by bit.
-pub pure noalloc fn select(mask: u64, a: u64, b: u64) -> u64 {
+pub pure fn select(mask: u64, a: u64, b: u64) -> u64 {
     (a & mask) | (b & (mask ^ 0xffffffffffffffff))
 }
 
 /// `a` when mask is all ones and `b` when it is all zero.
-pub pure noalloc fn selectU8(mask: u8, a: u8, b: u8) -> u8 {
+pub pure fn selectU8(mask: u8, a: u8, b: u8) -> u8 {
     (a & mask) | (b & (mask ^ 0xff))
 }
 
@@ -34,7 +34,7 @@ pub pure fn copy(dst: &mut Array[u8], src: &Array[u8], mask: u64) -> Void! {
 }
 
 /// Reads table[index] by touching every entry; an out-of-range index returns 0.
-pub pure noalloc fn lookup(table: &Array[u8], index: usize) -> u8 {
+pub pure fn lookup(table: &Array[u8], index: usize) -> u8 {
     let want = index.toU64()
     let mut out: u8 = 0
     let mut i: usize = 0

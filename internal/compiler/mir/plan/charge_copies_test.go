@@ -55,7 +55,7 @@ func TestPlanDirectChargesAPlannedCopy(t *testing.T) {
 	p := mirfixture.Planned(t, chargeSrc)
 	for name, want := range map[string]bool{"main.written": false, "main.readOnly": true, "main.hand": true, "main.handKept": false} {
 		if got := p.R.Summary(mirfixture.FuncNamed(t, p, name).Ent).Noalloc; got != want {
-			t.Errorf("%s noalloc = %v, want %v:\n%s", name, got, want, p.Dump())
+			t.Errorf("%s allocation-free = %v, want %v:\n%s", name, got, want, p.Dump())
 		}
 	}
 }
@@ -65,7 +65,7 @@ func TestVerifyAllocClaimRejectsAnUnchargedCopy(t *testing.T) {
 	p := mirfixture.Planned(t, chargeSrc)
 	f := mirfixture.FuncNamed(t, p, "main.readOnly")
 	if !p.R.Summary(f.Ent).Noalloc {
-		t.Fatalf("readOnly should claim noalloc")
+		t.Fatalf("readOnly should claim to be allocation-free")
 	}
 	for bi := range f.Blocks {
 		for k, in := range f.Blocks[bi].Insts {

@@ -56,7 +56,7 @@ error[E502]: no overload of `pow` takes (f32, Float)
    |
 12 |     let r: f32 = math.pow(a, b) //~ ERROR no overload of `pow` takes (f32, Float)
    |                  ^^^^^^^^^^^^^
-   = help: candidates: `pure noalloc fn(f32, f32) -> f32`, `pure noalloc fn(Float, Float) -> Float`
+   = help: candidates: `pure fn(f32, f32) -> f32`, `pure fn(Float, Float) -> Float`
 
 error[E400]: expected `Float`, found `f32`
   --> app/t/t.kg:13:20

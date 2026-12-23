@@ -21,7 +21,7 @@ pub pure fn Reader.new(data: Bytes) -> Reader {
 }
 
 /// Bytes not consumed yet.
-pub pure noalloc fn Reader.remaining(self) -> usize {
+pub pure fn Reader.remaining(self) -> usize {
     if self.at > self.data.len() {
         0
     } else {
@@ -30,7 +30,7 @@ pub pure noalloc fn Reader.remaining(self) -> usize {
 }
 
 /// Whether every byte has been consumed.
-pub pure noalloc fn Reader.done(self) -> Bool {
+pub pure fn Reader.done(self) -> Bool {
     self.remaining() == 0
 }
 

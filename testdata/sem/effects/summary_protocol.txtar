@@ -1,0 +1,59 @@
+-- lib/np.kg --
+type Pt = {
+    pub x Int
+    pub y Int
+}
+
+type Tag = On(n: Int) | Off
+
+type Named = {
+    pub name String
+    pub n Int
+}
+
+type Cell[T] = {
+    pub v T
+}
+
+// Both backends compare and hash a direct record, tuple or closed ADT in place.
+fn same(a: Pt, b: Pt) -> Bool {
+    a == b
+}
+
+fn differ(a: Tag, b: Tag) -> Bool {
+    a != b
+}
+
+fn viaTuple(a: (Int, Bool), b: (Int, Bool)) -> Bool {
+    a == b
+}
+
+fn viaMethod(a: Pt, b: Pt) -> Bool {
+    a.equals(&b)
+}
+
+fn fingerprint(a: Pt) -> u64 {
+    hash(&a)
+}
+
+fn fingerprintTag(a: Tag) -> u64 {
+    hash(&a)
+}
+
+fn viaGeneric(a: Cell[Int], b: Cell[Int]) -> Bool {
+    a == b
+}
+
+// A record holding a String is not a direct aggregate, so its equals is an ordinary call, but one that allocates nothing.
+fn named(a: Named, b: Named) -> Bool {
+    a == b
+}
+
+fn borrowed(a: Pt) -> Int {
+    size(&a)
+}
+
+fn size(p: &Pt) -> Int {
+    p.x
+}
+-- expect --

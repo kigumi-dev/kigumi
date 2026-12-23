@@ -1,0 +1,25 @@
+-- module --
+mir: planned
+-- src --
+import {Box} from std/alloc
+
+fn pureCallback(b: &Box[Int]) -> Bool {
+    b.with((x: &Int) => x == 1)
+}
+
+fn allocatingCallback(b: &Box[Int]) -> Bool {
+    b.with((x: &Int) => {
+        let c = Box.new(x) //~ ERROR type parameter `T` of `Box` cannot be
+        true
+    })
+}
+
+fn main() -> Void! {}
+-- expect --
+error[E2328]: type parameter `T` of `Box` cannot be `&Int`: it holds an anonymous borrow, and a type parameter never does
+ --> main.kg:9:17
+  |
+9 |         let c = Box.new(x) //~ ERROR type parameter `T` of `Box` cannot be
+  |                 ^^^^^^^^^
+  = help: pass the owned value, or a concrete `Option[&T]` or tuple parameter where a borrow is meant
+

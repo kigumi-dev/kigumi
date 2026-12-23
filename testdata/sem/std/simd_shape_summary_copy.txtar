@@ -1,0 +1,25 @@
+-- module --
+mir: planned
+-- src --
+import simd from std/simd
+
+fn dup[const N: usize](a: [Int; 2000], v: simd.Vec[i32, N]) -> Int {
+    let mut b = a
+    b[0] = 1
+    a[0] + b[0] + v.add(v).toArray()[0].toInt()
+}
+
+fn copies[const N: usize](a: [Int; 2000]) -> Int {
+    let v = simd.Vec.splat[i32, N](1)
+    let mut b = a
+    b[0] = 1
+    a[0] + b[0] + v.add(v).toArray()[0].toInt()
+}
+
+fn top(a: [Int; 2000]) -> Int { copies[4](a) }
+
+fn main() {
+    let a = [5; 2000]
+    print "${dup(a, simd.Vec.splat[i32, 4](1))} ${top(a)}"
+}
+-- expect --

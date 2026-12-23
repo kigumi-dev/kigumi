@@ -13,7 +13,7 @@ func (p *parser) optionalOperand() NodeID {
 func (p *parser) contractExpr() NodeID {
 	tok := p.pos
 	var mods uint32
-	for p.at(token.KwPure) || p.at(token.KwNoalloc) {
+	for p.at(token.KwPure) {
 		mods |= modBit(p.tok().Kind)
 		p.advance()
 	}

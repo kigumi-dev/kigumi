@@ -214,7 +214,7 @@ pub fn BufReader.new(r: Reader) -> BufReader {
 }
 
 /// Bytes held in the buffer, not yet handed to the caller.
-pub pure noalloc fn BufReader.buffered(self) -> usize {
+pub pure fn BufReader.buffered(self) -> usize {
     self.buf.len()
 }
 

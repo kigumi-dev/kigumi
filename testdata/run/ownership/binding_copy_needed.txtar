@@ -4,7 +4,7 @@ type Named = {
     pub mut n Int
 }
 
-noalloc fn heldCopy(x: Named) -> Int {
+fn heldCopy(x: Named) -> Int {
     let y = x
     y.n + x.n
 }

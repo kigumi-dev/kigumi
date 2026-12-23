@@ -17,7 +17,7 @@ pub interface Iterator[Item] {
     fn next(mut self) -> Item?
 }
 pub interface Hash {
-    pure noalloc fn hash(self) -> u64
+    pure fn hash(self) -> u64
 }
 test "authorとdayを分解する" {
     let c = parseLine(1, "Alice\t2026-08-01")?
@@ -28,7 +28,7 @@ extern(C) {
     fn strlen(text: *const u8) -> usize
     fn printf(format: *const u8, ...) -> i32
 }
-extern(C, noalloc) {
+extern(C) {
     fn close(fd: i32) -> i32
 }
 export(C) {
@@ -118,7 +118,7 @@ File
     members: List
       FnDecl
         attrs: -
-        mods: pure noalloc
+        mods: pure
         vis: -
         recv: -
         name: hash
@@ -149,9 +149,9 @@ File
                 Ident c
               StringLit "Alice"
   AbiBlock extern
-    List
+    abis: List
       Ident C
-    List
+    decls: List
       TypeDecl
         name: CFile
       FnDecl
@@ -185,10 +185,9 @@ File
           Path i32
         body: -
   AbiBlock extern
-    List
+    abis: List
       Ident C
-      Ident noalloc
-    List
+    decls: List
       FnDecl
         attrs: -
         vis: -
@@ -203,9 +202,9 @@ File
           Path i32
         body: -
   AbiBlock export
-    List
+    abis: List
       Ident C
-    List
+    decls: List
       FnDecl
         attrs: -
         vis: Visibility
@@ -219,9 +218,9 @@ File
           ExprStmt
             IntLit 1
   AbiBlock export
-    List
+    abis: List
       Ident component
-    List
+    decls: List
       Instantiate IntList
         TypePath
           Path List

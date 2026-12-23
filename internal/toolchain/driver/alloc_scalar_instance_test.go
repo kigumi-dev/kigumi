@@ -47,23 +47,23 @@ func TestScalarInstancesAllocateLikeAPlainFunction(t *testing.T) {
 	}
 }
 
-const scalarCallSrc = `noalloc fn keep[T: Copy](x: T) -> T { x }
+const scalarCallSrc = `fn keep[T: Copy](x: T) -> T { x }
 
-noalloc fn keepInt(x: Int) -> Int { x + 1 }
+fn keepInt(x: Int) -> Int { x + 1 }
 
-noalloc fn pick[T: Copy](on: Bool, a: T, b: T) -> T { if on { a } else { b } }
+fn pick[T: Copy](on: Bool, a: T, b: T) -> T { if on { a } else { b } }
 
-noalloc fn half(x: Float) -> Float { x / 2.0 }
+fn half(x: Float) -> Float { x / 2.0 }
 
-noalloc fn lit(a: Int) -> Int { if a <= 0 { 0 } else { a + 100000 } }
+fn lit(a: Int) -> Int { if a <= 0 { 0 } else { a + 100000 } }
 
-noalloc fn multi(a: Int) -> Int {
+fn multi(a: Int) -> Int {
     if a < 0 { return 5 }
     if a == 0 { return a }
     a + 100000
 }
 
-noalloc fn down(a: Int) -> Int { if a <= 0 { 100000 } else { down(a - 1) + 1 } }
+fn down(a: Int) -> Int { if a <= 0 { 100000 } else { down(a - 1) + 1 } }
 
 fn inferred(a: Int) -> Int { if a <= 0 { 0 } else { a + 100000 } }
 

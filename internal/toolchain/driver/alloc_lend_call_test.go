@@ -12,11 +12,11 @@ const lendCallSrc = `type Point = {
 
 type Prio = Low | Mid(n: Int) | High
 
-noalloc fn peek(p: &Point) -> Int { p.x * 10 + p.y }
+fn peek(p: &Point) -> Int { p.x * 10 + p.y }
 
-noalloc fn forward(p: &Point) -> Int { peek(p) + 1 }
+fn forward(p: &Point) -> Int { peek(p) + 1 }
 
-pure noalloc fn Prio.rank(self) -> Int {
+pure fn Prio.rank(self) -> Int {
     match self {
         Low -> 0
         Mid(n) -> 1 + n
@@ -24,7 +24,7 @@ pure noalloc fn Prio.rank(self) -> Int {
     }
 }
 
-pure noalloc fn Prio.compareTo(self, other: &Prio) -> Ordering {
+pure fn Prio.compareTo(self, other: &Prio) -> Ordering {
     if self.rank() < other.rank() { Ordering.Less } else { Ordering.Greater }
 }
 
@@ -35,7 +35,7 @@ fn lendsInferred(i: Int) -> Int {
 
 fn lendsDeeper(i: Int) -> Int { lendsInferred(i) + 1 }
 
-noalloc fn call(i: Int) -> Int {
+fn call(i: Int) -> Int {
     %s
 }
 
@@ -59,8 +59,8 @@ var lendCallBodies = map[string]string{
 	"equals":   "let a = Point { x: i, y: 2 }\n    let b = Point { x: 1, y: 2 }\n    if a.equals(&b) && a == b { 1 } else { 0 }",
 }
 
-// A borrow the callee only reads is passed as the value, so a noalloc caller that lends allocates nothing.
-func TestLentCallsInNoallocCodeAllocateNothing(t *testing.T) {
+// A borrow the callee only reads is passed as the value, so an allocation-free caller that lends allocates nothing.
+func TestLentCallsInAllocFreeCodeAllocateNothing(t *testing.T) {
 	t.Parallel()
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")

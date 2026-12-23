@@ -45,7 +45,7 @@ pub fn twice[T](x: T, f: fn(T) -> T) -> T {
     f(f(x))
 }
 
-pub noalloc fn clamp(x: Int) -> Int {
+pub fn clamp(x: Int) -> Int {
     if x < 0 { 0 } else { x }
 }
 
@@ -68,14 +68,14 @@ pub fn touch(s: &mut Shape2, k: Int) {
 }
 
 pub interface Maker {
-    noalloc fn make(self, i: Int) -> Int
+    fn make(self, i: Int) -> Int
 }
 
 pub type Pm = {
     pub k Int
 }
 
-pub noalloc fn Pm.make(self, i: Int) -> Int {
+pub fn Pm.make(self, i: Int) -> Int {
     i + self.k
 }
 
@@ -93,7 +93,7 @@ pub fn label(n: Int) -> String {
     lib.greet("${n}")
 }
 
-pub noalloc fn safe(x: Int) -> Int {
+pub fn safe(x: Int) -> Int {
     lib.clamp(x)
 }
 
@@ -120,7 +120,7 @@ pub async fn bridged() -> Int {
 		"cmd/app/main.kg": `import lib from rich/lib
 import mid from rich/mid
 
-noalloc fn quick(x: Int) -> Int {
+fn quick(x: Int) -> Int {
     mid.safe(x)
 }
 
@@ -133,7 +133,7 @@ func TestUnitRichModuleIsClean(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	writeGraph(t, root, richFiles())
-	if got, hasErr := wholeCheck(t, root, "cmd/app/main.kg"); withoutW900(got) != "" || hasErr {
+	if got, hasErr := wholeCheck(t, root, "cmd/app/main.kg"); got != "" || hasErr {
 		t.Fatalf("the fuzz base must check clean:\n%s", got)
 	}
 }

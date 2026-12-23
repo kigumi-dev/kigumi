@@ -1,75 +1,75 @@
 // The f32 functions evaluate the f64 function and round once, so each result is within one f32 ulp of the exact value.
 /// Sine of x in radians; NaN for an infinity or NaN.
-pub pure noalloc fn sin(x: f32) -> f32 {
+pub pure fn sin(x: f32) -> f32 {
     sin(x.toF64()).toF32()
 }
 
 /// Cosine of x in radians; NaN for an infinity or NaN.
-pub pure noalloc fn cos(x: f32) -> f32 {
+pub pure fn cos(x: f32) -> f32 {
     cos(x.toF64()).toF32()
 }
 
 /// Tangent of x in radians; NaN for an infinity or NaN.
-pub pure noalloc fn tan(x: f32) -> f32 {
+pub pure fn tan(x: f32) -> f32 {
     tan(x.toF64()).toF32()
 }
 
 /// Square root of x; NaN for negative x.
-pub pure noalloc fn sqrt(x: f32) -> f32 {
+pub pure fn sqrt(x: f32) -> f32 {
     sqrt(x.toF64()).toF32()
 }
 
 /// e raised to the power x. Overflow gives +Inf and underflow a subnormal or 0.
-pub pure noalloc fn exp(x: f32) -> f32 {
+pub pure fn exp(x: f32) -> f32 {
     exp(x.toF64()).toF32()
 }
 
 /// Natural logarithm of x; NaN for negative x and -Inf for zero.
-pub pure noalloc fn log(x: f32) -> f32 {
+pub pure fn log(x: f32) -> f32 {
     log(x.toF64()).toF32()
 }
 
 /// Largest integral value not greater than x.
-pub pure noalloc fn floor(x: f32) -> f32 {
+pub pure fn floor(x: f32) -> f32 {
     floor(x.toF64()).toF32()
 }
 
 /// Smallest integral value not less than x.
-pub pure noalloc fn ceil(x: f32) -> f32 {
+pub pure fn ceil(x: f32) -> f32 {
     ceil(x.toF64()).toF32()
 }
 
 /// x rounded to the nearest integral value, halfway cases away from zero.
-pub pure noalloc fn round(x: f32) -> f32 {
+pub pure fn round(x: f32) -> f32 {
     round(x.toF64()).toF32()
 }
 
 /// Arctangent of x in radians, between -pi/2 and pi/2.
-pub pure noalloc fn atan(x: f32) -> f32 {
+pub pure fn atan(x: f32) -> f32 {
     atan(x.toF64()).toF32()
 }
 
 /// Arcsine of x in radians, between -pi/2 and pi/2; NaN when |x| is above 1.
-pub pure noalloc fn asin(x: f32) -> f32 {
+pub pure fn asin(x: f32) -> f32 {
     asin(x.toF64()).toF32()
 }
 
 /// Arccosine of x in radians, between 0 and pi; NaN when |x| is above 1.
-pub pure noalloc fn acos(x: f32) -> f32 {
+pub pure fn acos(x: f32) -> f32 {
     acos(x.toF64()).toF32()
 }
 
 /// x raised to the power y.
-pub pure noalloc fn pow(x: f32, y: f32) -> f32 {
+pub pure fn pow(x: f32, y: f32) -> f32 {
     pow(x.toF64(), y.toF64()).toF32()
 }
 
 /// The angle in radians, between -pi and pi, of the point (x, y) from the positive x axis.
-pub pure noalloc fn atan2(y: f32, x: f32) -> f32 {
+pub pure fn atan2(y: f32, x: f32) -> f32 {
     atan2(y.toF64(), x.toF64()).toF32()
 }
 
 /// The length of the hypotenuse, sqrt(x * x + y * y), without overflow or underflow in the squares.
-pub pure noalloc fn hypot(x: f32, y: f32) -> f32 {
+pub pure fn hypot(x: f32, y: f32) -> f32 {
     hypot(x.toF64(), y.toF64()).toF32()
 }

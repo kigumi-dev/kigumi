@@ -1,5 +1,5 @@
 /// Absolute value of self.
-pub pure noalloc fn f32.abs(self) -> f32 {
+pub pure fn f32.abs(self) -> f32 {
     let z: f32 = 0.0
     if self == z {
         z
@@ -11,7 +11,7 @@ pub pure noalloc fn f32.abs(self) -> f32 {
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn i128.abs(self) -> i128 {
+pub pure fn i128.abs(self) -> i128 {
     if self < 0 {
         -self
     } else {
@@ -20,27 +20,27 @@ pub pure noalloc fn i128.abs(self) -> i128 {
 }
 
 /// Absolute value of self.
-pub pure noalloc fn u8.abs(self) -> u8 {
+pub pure fn u8.abs(self) -> u8 {
     self
 }
 
 /// Absolute value of self.
-pub pure noalloc fn u16.abs(self) -> u16 {
+pub pure fn u16.abs(self) -> u16 {
     self
 }
 
 /// Absolute value of self.
-pub pure noalloc fn u32.abs(self) -> u32 {
+pub pure fn u32.abs(self) -> u32 {
     self
 }
 
 /// Absolute value of self.
-pub pure noalloc fn u64.abs(self) -> u64 {
+pub pure fn u64.abs(self) -> u64 {
     self
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn i64.abs(self) -> i64 {
+pub pure fn i64.abs(self) -> i64 {
     if self < 0 {
         -self
     } else {
@@ -49,7 +49,7 @@ pub pure noalloc fn i64.abs(self) -> i64 {
 }
 
 /// Absolute value of self.
-pub pure noalloc fn f64.abs(self) -> f64 {
+pub pure fn f64.abs(self) -> f64 {
     if self == 0.0 {
         0.0
     } else if self < 0.0 {
@@ -60,7 +60,7 @@ pub pure noalloc fn f64.abs(self) -> f64 {
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn i8.abs(self) -> i8 {
+pub pure fn i8.abs(self) -> i8 {
     if self < 0 {
         -self
     } else {
@@ -69,7 +69,7 @@ pub pure noalloc fn i8.abs(self) -> i8 {
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn i16.abs(self) -> i16 {
+pub pure fn i16.abs(self) -> i16 {
     if self < 0 {
         -self
     } else {
@@ -78,7 +78,7 @@ pub pure noalloc fn i16.abs(self) -> i16 {
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn i32.abs(self) -> i32 {
+pub pure fn i32.abs(self) -> i32 {
     if self < 0 {
         -self
     } else {
@@ -87,7 +87,7 @@ pub pure noalloc fn i32.abs(self) -> i32 {
 }
 
 /// Absolute value of self; panics with integer overflow at the minimum representable value.
-pub pure noalloc fn isize.abs(self) -> isize {
+pub pure fn isize.abs(self) -> isize {
     if self < 0 {
         -self
     } else {
@@ -96,7 +96,7 @@ pub pure noalloc fn isize.abs(self) -> isize {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn i64.min(self, other: i64) -> i64 {
+pub pure fn i64.min(self, other: i64) -> i64 {
     if self < other {
         self
     } else {
@@ -105,7 +105,7 @@ pub pure noalloc fn i64.min(self, other: i64) -> i64 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn i64.max(self, other: i64) -> i64 {
+pub pure fn i64.max(self, other: i64) -> i64 {
     if self > other {
         self
     } else {
@@ -114,7 +114,7 @@ pub pure noalloc fn i64.max(self, other: i64) -> i64 {
 }
 
 /// The smaller of self and other; NaN when either is NaN, and -0.0 when the two are zeros of opposite sign.
-pub pure noalloc fn f64.min(self, other: f64) -> f64 {
+pub pure fn f64.min(self, other: f64) -> f64 {
     if self != self {
         self
     } else if other != other {
@@ -131,7 +131,7 @@ pub pure noalloc fn f64.min(self, other: f64) -> f64 {
 }
 
 /// The larger of self and other; NaN when either is NaN, and 0.0 when the two are zeros of opposite sign.
-pub pure noalloc fn f64.max(self, other: f64) -> f64 {
+pub pure fn f64.max(self, other: f64) -> f64 {
     if self != self {
         self
     } else if other != other {
@@ -148,7 +148,7 @@ pub pure noalloc fn f64.max(self, other: f64) -> f64 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn i8.min(self, other: i8) -> i8 {
+pub pure fn i8.min(self, other: i8) -> i8 {
     if self < other {
         self
     } else {
@@ -157,7 +157,7 @@ pub pure noalloc fn i8.min(self, other: i8) -> i8 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn i8.max(self, other: i8) -> i8 {
+pub pure fn i8.max(self, other: i8) -> i8 {
     if self > other {
         self
     } else {
@@ -166,7 +166,7 @@ pub pure noalloc fn i8.max(self, other: i8) -> i8 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn i16.min(self, other: i16) -> i16 {
+pub pure fn i16.min(self, other: i16) -> i16 {
     if self < other {
         self
     } else {
@@ -175,7 +175,7 @@ pub pure noalloc fn i16.min(self, other: i16) -> i16 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn i16.max(self, other: i16) -> i16 {
+pub pure fn i16.max(self, other: i16) -> i16 {
     if self > other {
         self
     } else {
@@ -184,7 +184,7 @@ pub pure noalloc fn i16.max(self, other: i16) -> i16 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn i32.min(self, other: i32) -> i32 {
+pub pure fn i32.min(self, other: i32) -> i32 {
     if self < other {
         self
     } else {
@@ -193,7 +193,7 @@ pub pure noalloc fn i32.min(self, other: i32) -> i32 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn i32.max(self, other: i32) -> i32 {
+pub pure fn i32.max(self, other: i32) -> i32 {
     if self > other {
         self
     } else {
@@ -202,7 +202,7 @@ pub pure noalloc fn i32.max(self, other: i32) -> i32 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn isize.min(self, other: isize) -> isize {
+pub pure fn isize.min(self, other: isize) -> isize {
     if self < other {
         self
     } else {
@@ -211,7 +211,7 @@ pub pure noalloc fn isize.min(self, other: isize) -> isize {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn isize.max(self, other: isize) -> isize {
+pub pure fn isize.max(self, other: isize) -> isize {
     if self > other {
         self
     } else {
@@ -220,7 +220,7 @@ pub pure noalloc fn isize.max(self, other: isize) -> isize {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn u8.min(self, other: u8) -> u8 {
+pub pure fn u8.min(self, other: u8) -> u8 {
     if self < other {
         self
     } else {
@@ -229,7 +229,7 @@ pub pure noalloc fn u8.min(self, other: u8) -> u8 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn u8.max(self, other: u8) -> u8 {
+pub pure fn u8.max(self, other: u8) -> u8 {
     if self > other {
         self
     } else {
@@ -238,7 +238,7 @@ pub pure noalloc fn u8.max(self, other: u8) -> u8 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn u16.min(self, other: u16) -> u16 {
+pub pure fn u16.min(self, other: u16) -> u16 {
     if self < other {
         self
     } else {
@@ -247,7 +247,7 @@ pub pure noalloc fn u16.min(self, other: u16) -> u16 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn u16.max(self, other: u16) -> u16 {
+pub pure fn u16.max(self, other: u16) -> u16 {
     if self > other {
         self
     } else {
@@ -256,7 +256,7 @@ pub pure noalloc fn u16.max(self, other: u16) -> u16 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn u32.min(self, other: u32) -> u32 {
+pub pure fn u32.min(self, other: u32) -> u32 {
     if self < other {
         self
     } else {
@@ -265,7 +265,7 @@ pub pure noalloc fn u32.min(self, other: u32) -> u32 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn u32.max(self, other: u32) -> u32 {
+pub pure fn u32.max(self, other: u32) -> u32 {
     if self > other {
         self
     } else {
@@ -274,7 +274,7 @@ pub pure noalloc fn u32.max(self, other: u32) -> u32 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn u64.min(self, other: u64) -> u64 {
+pub pure fn u64.min(self, other: u64) -> u64 {
     if self < other {
         self
     } else {
@@ -283,7 +283,7 @@ pub pure noalloc fn u64.min(self, other: u64) -> u64 {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn u64.max(self, other: u64) -> u64 {
+pub pure fn u64.max(self, other: u64) -> u64 {
     if self > other {
         self
     } else {
@@ -292,7 +292,7 @@ pub pure noalloc fn u64.max(self, other: u64) -> u64 {
 }
 
 /// The smaller of self and other.
-pub pure noalloc fn usize.min(self, other: usize) -> usize {
+pub pure fn usize.min(self, other: usize) -> usize {
     if self < other {
         self
     } else {
@@ -301,7 +301,7 @@ pub pure noalloc fn usize.min(self, other: usize) -> usize {
 }
 
 /// The larger of self and other.
-pub pure noalloc fn usize.max(self, other: usize) -> usize {
+pub pure fn usize.max(self, other: usize) -> usize {
     if self > other {
         self
     } else {

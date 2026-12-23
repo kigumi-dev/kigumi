@@ -11,19 +11,19 @@ type Cell = {
     pub mut c Char
 }
 
-noalloc fn copyPt(xs: &mut [Pt; 3], to: usize, from: usize) {
+fn copyPt(xs: &mut [Pt; 3], to: usize, from: usize) {
     xs[to] = xs[from]
 }
 
-noalloc fn firstFromLast(xs: &mut [Pt; 3]) {
+fn firstFromLast(xs: &mut [Pt; 3]) {
     xs[0] = xs[2]
 }
 
-noalloc fn copyCell(xs: &mut [Cell; 2]) {
+fn copyCell(xs: &mut [Cell; 2]) {
     xs[0] = xs[1]
 }
 
-noalloc fn between(dst: &mut [Pt; 3], src: &[Pt; 3]) {
+fn between(dst: &mut [Pt; 3], src: &[Pt; 3]) {
     dst[1] = src[2]
 }
 

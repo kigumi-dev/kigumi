@@ -15,7 +15,7 @@ type AllocClaim struct {
 	Diag diag.Diagnostic
 }
 
-// A body the summary calls `noalloc`, declared or inferred, must not box; `pure` allows allocation.
+// A body the summary calls allocation-free must not box; `pure` allows allocation.
 // The lend demotion runs first because it settles the summaries the claims read.
 func CheckAllocClaims(p *mir.Program) []AllocClaim {
 	c := &claims{Program: p}
@@ -35,14 +35,10 @@ func (p *claims) allocClaims(reached map[sem.EntityID]bool) []AllocClaim {
 		if p.SharedUnreached(f, reached) {
 			continue
 		}
-		box, result := "direct-box-in-noalloc", "result-box-in-noalloc"
-		if !p.DeclaredNoalloc(f) {
-			if f.Ent == 0 || !p.R.Summary(f.Ent).Noalloc {
-				continue
-			}
-			box, result = "inferred-box-in-noalloc", "inferred-result-box-in-noalloc"
+		if f.Ent == 0 || !p.R.Summary(f.Ent).Noalloc {
+			continue
 		}
-		for _, c := range append(p.boxClaims(f, box), p.resultClaims(f, result)...) {
+		for _, c := range append(p.boxClaims(f, "inferred-alloc-box"), p.resultClaims(f, "inferred-alloc-result-box")...) {
 			if k := (claimKey{c.Diag.Loc, c.Diag.Msg}); !seen[k] {
 				seen[k] = true
 				out = append(out, c)
@@ -53,7 +49,6 @@ func (p *claims) allocClaims(reached map[sem.EntityID]bool) []AllocClaim {
 }
 
 func (p *claims) boxClaims(f *midir.Func, code string) []AllocClaim {
-	declared := p.DeclaredNoalloc(f)
 	c, ok := sem.CodeByName(code)
 	if !ok {
 		return nil
@@ -61,7 +56,7 @@ func (p *claims) boxClaims(f *midir.Func, code string) []AllocClaim {
 	var out []AllocClaim
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
-			if typ := p.boxedType(f, in); typ != 0 && (declared || !p.LendClaim(f, in)) {
+			if typ := p.boxedType(f, in); typ != 0 && !p.LendClaim(f, in) {
 				out = append(out, p.claimAt(f, c, p.SiteNode(f, in), typ))
 			}
 		}

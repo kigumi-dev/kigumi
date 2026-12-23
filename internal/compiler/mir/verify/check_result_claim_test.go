@@ -20,7 +20,7 @@ fn mk(x: Int) -> Point { Point { x: x, y: x } }
 
 fn peek(p: Point) -> Int { p.x }
 
-noalloc fn declared(p: Point) -> Int { p.y }
+fn other(p: Point) -> Int { p.y }
 
 fn main() -> Void! {}
 `
@@ -39,23 +39,22 @@ func TestAllocClaimsReportAValueWhoseEntryBoxes(t *testing.T) {
 	t.Parallel()
 	p := mirfixture.Planned(t, resultClaimSrc)
 	if !p.R.Summary(mirfixture.FuncNamed(t, p, "main.peek").Ent).Noalloc {
-		t.Fatal("peek should be inferred noalloc")
+		t.Fatal("peek should be inferred allocation-free")
 	}
 	withValueOf(t, p, "main.peek", "main.mk")
-	withValueOf(t, p, "main.declared", "main.mk")
 	codes := map[string]string{}
 	for _, c := range mirverify.CheckAllocClaims(p) {
 		codes[c.Diag.Code] = c.Diag.Msg
 	}
-	if !strings.Contains(codes["E1843"], "`peek` is inferred `noalloc`") || !strings.Contains(codes["E1842"], "`declared` is declared `noalloc`") || len(codes) != 2 {
-		t.Fatalf("want E1843 for peek and E1842 for declared, got %v", codes)
+	if !strings.Contains(codes["E1843"], "`peek` is inferred not to allocate") || len(codes) != 1 {
+		t.Fatalf("want E1843 for peek, got %v", codes)
 	}
 }
 
 func TestAllocClaimsIgnoreAValueWhoseEntryBoxesNothing(t *testing.T) {
 	t.Parallel()
 	p := mirfixture.Planned(t, resultClaimSrc)
-	withValueOf(t, p, "main.declared", "main.peek")
+	withValueOf(t, p, "main.other", "main.peek")
 	if claims := mirverify.CheckAllocClaims(p); len(claims) != 0 {
 		t.Fatalf("peek's entry only unboxes, yet got %+v", claims)
 	}

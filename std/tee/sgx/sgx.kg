@@ -78,7 +78,7 @@ pub pure fn u32At(value: Bytes, at: usize, field: String) -> Result[u32, Error] 
 }
 
 /// One byte of Intel's QE vendor ID (939A7233F79C4CA9940A0DB3957F0607).
-pure noalloc fn intelQeVendorByte(index: usize) -> u8 {
+pure fn intelQeVendorByte(index: usize) -> u8 {
     match index {
         0 -> 0x93
         1 -> 0x9A

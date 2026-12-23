@@ -1,0 +1,20 @@
+-- module --
+mir: planned
+profile: recoverable-only
+-- src --
+fn positive(i: Int) -> Bool {
+    i > 0
+}
+
+fn main() {
+    let f: fn(Int) -> Bool = positive
+    let b = f(2) //~ ERROR the function value `f`, whose body is unknown, may terminate on a refused allocation
+}
+-- expect --
+error[E1280]: the function value `f`, whose body is unknown, may terminate on a refused allocation instead of returning it as a value, which the recoverable-only profile forbids
+ --> main.kg:7:13
+  |
+7 |     let b = f(2) //~ ERROR the function value `f`, whose body is unknown, may terminate on a refused allocation
+  |             ^^^
+  = help: use a function item, or the fallible (`try`-prefixed) form instead
+

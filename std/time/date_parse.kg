@@ -82,7 +82,7 @@ pure fn parseAsctime(s: String) -> SystemTime? {
     buildSystemTime(year, month, day, hour, minute, second)
 }
 
-pure noalloc fn buildSystemTime(year: i64, month: i64, day: i64, hour: i64, minute: i64, second: i64) -> SystemTime? {
+pure fn buildSystemTime(year: i64, month: i64, day: i64, hour: i64, minute: i64, second: i64) -> SystemTime? {
     if month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month) || hour > 23 || minute > 59 || second > 60 || (second == 60 && (hour != 23 || minute != 59)) {
         return None
     }
@@ -90,7 +90,7 @@ pure noalloc fn buildSystemTime(year: i64, month: i64, day: i64, hour: i64, minu
     Some(fromUnixMillis(((days * 24 + hour) * 60 + minute) * 60000 + second * 1000))
 }
 
-pure noalloc fn digits(s: String, at: usize, n: usize) -> i64? {
+pure fn digits(s: String, at: usize, n: usize) -> i64? {
     if at + n > s.len() {
         return None
     }
@@ -105,7 +105,7 @@ pure noalloc fn digits(s: String, at: usize, n: usize) -> i64? {
     Some(value)
 }
 
-pure noalloc fn byteAt(s: String, at: usize) -> u8 {
+pure fn byteAt(s: String, at: usize) -> u8 {
     if at >= s.len() {
         0
     } else {
@@ -113,7 +113,7 @@ pure noalloc fn byteAt(s: String, at: usize) -> u8 {
     }
 }
 
-pure noalloc fn indexOfByte(s: String, b: u8) -> usize? {
+pure fn indexOfByte(s: String, b: u8) -> usize? {
     for i in 0..s.len() {
         if s[i] == b {
             return Some(i)
@@ -122,11 +122,11 @@ pure noalloc fn indexOfByte(s: String, b: u8) -> usize? {
     None
 }
 
-pure noalloc fn commaSpaced(s: String, comma: usize) -> Bool {
+pure fn commaSpaced(s: String, comma: usize) -> Bool {
     comma + 1 < s.len() && byteAt(s, comma + 1) == 32
 }
 
-pure noalloc fn weekdayFromName(name: String) -> i64? {
+pure fn weekdayFromName(name: String) -> i64? {
     for day in 0..7 {
         if weekdayName(day) == name {
             return Some(day)
@@ -135,7 +135,7 @@ pure noalloc fn weekdayFromName(name: String) -> i64? {
     None
 }
 
-pure noalloc fn weekdayFromLongName(name: String) -> i64? {
+pure fn weekdayFromLongName(name: String) -> i64? {
     match name {
         "Sunday" -> Some(0)
         "Monday" -> Some(1)

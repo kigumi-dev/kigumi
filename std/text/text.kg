@@ -82,7 +82,7 @@ pure fn boundaryPiece(s: String, start: usize, end: usize) -> Result[String, All
     }
 }
 
-pure noalloc fn utf8Width(lead: u8) -> usize {
+pure fn utf8Width(lead: u8) -> usize {
     if lead >= 240 {
         4
     } else if lead >= 224 {
@@ -250,7 +250,7 @@ pub pure fn rfind(s: String, sub: String) -> usize? {
 /// Whether `a` and `b` are equal ignoring the case of ASCII letters. Bytes
 /// outside `A-Za-z` must match exactly, so this is not Unicode case folding.
 /// HTTP field names compare this way, per RFC 9110.
-pub pure noalloc fn equalFold(a: String, b: String) -> Bool {
+pub pure fn equalFold(a: String, b: String) -> Bool {
     if a.len() != b.len() {
         return false
     }
@@ -264,7 +264,7 @@ pub pure noalloc fn equalFold(a: String, b: String) -> Bool {
     true
 }
 
-pure noalloc fn foldAscii(b: u8) -> u8 {
+pure fn foldAscii(b: u8) -> u8 {
     if b >= 65 && b <= 90 {
         b + 32
     } else {
@@ -333,7 +333,7 @@ pub pure fn parseUint(s: String, base: usize) -> u64? {
 
 /// 36 for anything that is not a digit or an ASCII letter, so a caller comparing
 /// against its base rejects it.
-pure noalloc fn digitValue(c: u8) -> usize {
+pure fn digitValue(c: u8) -> usize {
     let v = c.toUsize()
     if v >= 48 && v <= 57 {
         v - 48

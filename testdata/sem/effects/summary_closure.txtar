@@ -1,0 +1,56 @@
+-- lib/clo.kg --
+type Point = {
+    pub x Int
+    pub y Int
+}
+
+fn apply(f: fn(Int) -> Int, v: Int) -> Int {
+    f(v)
+}
+
+fn applyGen[F: Fn[fn(Int) -> Int]](f: F, v: Int) -> Int {
+    f(v)
+}
+
+// A closure over register-wide values keeps its environment inline, so
+// building, copying and calling it costs nothing.
+fn directScalars(n: Int) -> Int {
+    let k = n + 1
+    let on = n > 0
+    let f = (x: Int) => if on { x + k } else { x }
+    let g = f
+    g(2) + f(3)
+}
+
+fn directRecord(p: Point) -> Int {
+    let f = (d: Int) => p.x * d + p.y
+    f(1)
+}
+
+fn directNested(n: Int) -> Int {
+    let inner = (x: Int) => x + n
+    let outer = (x: Int) => inner(x) * 2
+    outer(1)
+}
+
+fn carrierCapture(s: String) -> Int {
+    let f = () => s.len()
+    f().toInt() || 0
+}
+
+fn erases(n: Int) -> Int {
+    apply((x: Int) => x + n, 1)
+}
+
+// The instantiation for this closure type takes its environment unboxed.
+fn toGeneric(n: Int) -> Int {
+    applyGen((x: Int) => x + n, 1)
+}
+
+fn mutCapture() -> Int {
+    let mut c = 0
+    let f = () => { c = c + 1 }
+    f()
+    c
+}
+-- expect --

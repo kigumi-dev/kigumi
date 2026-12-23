@@ -122,9 +122,7 @@ func (r *Result) applyCallbackOpEdge(s *OpSummary, e EffectEdge) {
 		mergeInto(s, r.opSummary(e.Target), e, e.Offloaded)
 		return
 	}
-	if e.Mods&EffNoalloc == 0 {
-		setDirect(s, FactAlloc, e, e.Offloaded)
-	}
+	setDirect(s, FactAlloc, e, e.Offloaded)
 	for f := OpFact(0); f < numOpFacts; f++ {
 		if f != FactAlloc {
 			setUnknown(s, f, e, e.Offloaded)

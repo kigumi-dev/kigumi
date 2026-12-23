@@ -147,7 +147,7 @@ func unfinishedAfter(t token.Token, src []byte) (string, bool) {
 	case token.KwFn, token.KwLet, token.KwConst, token.KwMut, token.KwType,
 		token.KwInterface, token.KwPub, token.KwImport, token.KwIf, token.KwElse,
 		token.KwMatch, token.KwIs, token.KwFor, token.KwIn, token.KwDefer,
-		token.KwPure, token.KwNoalloc, token.KwAsync, token.KwAwait,
+		token.KwPure, token.KwAsync, token.KwAwait,
 		token.KwUnsafe, token.KwMove, token.KwExtern, token.KwComptime:
 		return "expected more after " + quoted, true
 	}

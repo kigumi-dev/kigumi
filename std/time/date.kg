@@ -27,7 +27,7 @@ type Parts = {
     weekday i64
 }
 
-pure noalloc fn SystemTime.parts(self) -> Parts {
+pure fn SystemTime.parts(self) -> Parts {
     let secs = floorDiv(self.ms, 1000)
     let days = floorDiv(secs, 86400)
     let rem = floorMod(secs, 86400)
@@ -50,7 +50,7 @@ type Civil = {
 }
 
 // Howard Hinnant's days-to-civil-date algorithm, for days since 1970-01-01.
-pure noalloc fn civilFromDays(days: i64) -> Civil {
+pure fn civilFromDays(days: i64) -> Civil {
     let z = days + 719468
     let era = floorDiv(z, 146097)
     let doe = z - era * 146097
@@ -74,7 +74,7 @@ pure noalloc fn civilFromDays(days: i64) -> Civil {
 }
 
 // The inverse of civilFromDays; valid for every year a date parser accepts.
-pure noalloc fn daysFromCivil(year: i64, month: i64, day: i64) -> i64 {
+pure fn daysFromCivil(year: i64, month: i64, day: i64) -> i64 {
     let y = year - (if month <= 2 {
         1
     } else {
@@ -92,7 +92,7 @@ pure noalloc fn daysFromCivil(year: i64, month: i64, day: i64) -> i64 {
     era * 146097 + doe - 719468
 }
 
-pure noalloc fn floorDiv(a: i64, b: i64) -> i64 {
+pure fn floorDiv(a: i64, b: i64) -> i64 {
     let q = a / b
     if a % b < 0 {
         q - 1
@@ -101,7 +101,7 @@ pure noalloc fn floorDiv(a: i64, b: i64) -> i64 {
     }
 }
 
-pure noalloc fn floorMod(a: i64, b: i64) -> i64 {
+pure fn floorMod(a: i64, b: i64) -> i64 {
     let r = a % b
     if r < 0 {
         r + b
@@ -110,11 +110,11 @@ pure noalloc fn floorMod(a: i64, b: i64) -> i64 {
     }
 }
 
-pure noalloc fn leapYear(year: i64) -> Bool {
+pure fn leapYear(year: i64) -> Bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
-pure noalloc fn daysInMonth(year: i64, month: i64) -> i64 {
+pure fn daysInMonth(year: i64, month: i64) -> i64 {
     match month {
         1 -> 31
         2 -> if leapYear(year) {
@@ -136,7 +136,7 @@ pure noalloc fn daysInMonth(year: i64, month: i64) -> i64 {
     }
 }
 
-pure noalloc fn monthName(month: i64) -> String {
+pure fn monthName(month: i64) -> String {
     match month {
         1 -> "Jan"
         2 -> "Feb"
@@ -154,7 +154,7 @@ pure noalloc fn monthName(month: i64) -> String {
     }
 }
 
-pure noalloc fn weekdayName(day: i64) -> String {
+pure fn weekdayName(day: i64) -> String {
     match day {
         0 -> "Sun"
         1 -> "Mon"
@@ -167,7 +167,7 @@ pure noalloc fn weekdayName(day: i64) -> String {
     }
 }
 
-pure noalloc fn monthFromName(name: String) -> i64? {
+pure fn monthFromName(name: String) -> i64? {
     match name {
         "Jan" -> Some(1)
         "Feb" -> Some(2)

@@ -187,7 +187,7 @@ func (c *checker) closureErase(n syntax.NodeID, closure EntityID, want TypeID) (
 		return nil, true
 	}
 	c.noteErasure(n, closure, want)
-	need := Effects(c.r.Types.Node(want).Flags) & (EffPure | EffNoalloc)
+	need := Effects(c.r.Types.Node(want).Flags) & EffPure
 	if need != 0 {
 		c.edge(EffectEdge{Kind: EdgeContract, Target: closure, Mods: need, Node: n})
 	}

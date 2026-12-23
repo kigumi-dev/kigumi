@@ -115,7 +115,7 @@ func effectBits(e Effects) string {
 	for _, f := range []struct {
 		bit  Effects
 		name string
-	}{{EffPure, "pure"}, {EffNoalloc, "noalloc"}, {EffAsync, "async"}, {EffUnsafe, "unsafe"}} {
+	}{{EffPure, "pure"}, {EffAsync, "async"}, {EffUnsafe, "unsafe"}} {
 		if e&f.bit != 0 {
 			parts = append(parts, f.name)
 		}

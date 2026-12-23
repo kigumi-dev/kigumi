@@ -9,7 +9,7 @@ fn Res.drop(move self) {
     print "drop ${self.id}"
 }
 
-noalloc fn viaSlot(s: &mut mem.Uninit[Int]) -> Int {
+fn viaSlot(s: &mut mem.Uninit[Int]) -> Int {
     unsafe {
         mem.initialize(s, 7)
         mem.takeInitialized(s)

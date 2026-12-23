@@ -70,7 +70,7 @@ pub pure fn f64.zero() -> f64 {
 }
 
 /// Number of elements: always N, the type's own length.
-pub pure noalloc fn [T; N].len(self) -> usize {
+pub pure fn [T; N].len(self) -> usize {
     N
 }
 

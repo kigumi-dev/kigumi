@@ -153,10 +153,10 @@ pub pure fn Array[T].insertAt(mut self, index: usize, item: T) -> Bool {
 pub pure fn Array[T].tryInsertAt(mut self, index: usize, item: T) -> Result[Bool, AllocError]
 
 /// Number of elements.
-pub pure noalloc fn Array[T].len(self) -> usize
+pub pure fn Array[T].len(self) -> usize
 
 /// A copy of the element at index, or None when index is out of range.
-pub pure noalloc fn Array[T: Copy].get(self, index: usize) -> T?
+pub pure fn Array[T: Copy].get(self, index: usize) -> T?
 
 /// Calls f once with a borrow of the element at index and does not keep it (f is non-escaping); None when index is out of range.
 pub pure fn Array[T].with[R](self, index: usize, f: fn(&T) -> R) -> R?
@@ -309,13 +309,13 @@ pub pure fn Array[T: Copy].reverse(self) -> Array[T] {
 }
 
 /// The first element, or None when the array is empty.
-pub pure noalloc fn Array[T: Copy].first(self) -> T?
+pub pure fn Array[T: Copy].first(self) -> T?
 
 /// The last element, or None when the array is empty.
-pub pure noalloc fn Array[T: Copy].last(self) -> T?
+pub pure fn Array[T: Copy].last(self) -> T?
 
 /// Whether the array has no elements.
-pub pure noalloc fn Array[T].isEmpty(self) -> Bool {
+pub pure fn Array[T].isEmpty(self) -> Bool {
     self.len() == 0
 }
 

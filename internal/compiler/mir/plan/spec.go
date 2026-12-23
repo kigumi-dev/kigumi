@@ -203,9 +203,6 @@ func (s *specializer) get(f *midir.Func, ctx *spec, in midir.Inst, args []sem.Ty
 	g := s.p.ByEnt[gen]
 	shape := s.shapeArgs(gen, args)
 	required := s.p.R.HasConstComptime(gen)
-	if shape && held == nil && s.p.DeclaredNoalloc(g) {
-		held = s.rooted[g]
-	}
 	if s.noSpec[gen] || held != nil && s.overHeldLimit(f, in, held, gen, args) || held == nil && !shape && !required && s.overBudget(ctx) {
 		return nil
 	}

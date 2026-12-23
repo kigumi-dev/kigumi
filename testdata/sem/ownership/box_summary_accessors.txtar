@@ -1,0 +1,82 @@
+-- module --
+mir: planned
+-- src --
+import {Box} from std/alloc
+
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+type Named = {
+    pub name String
+    pub mut n Int
+}
+
+fn mkn(x: Int) -> Named { Named { name: "b", n: x } }
+
+fn readInt(b: &Box[Int]) -> Int {
+    b.get()
+}
+
+fn readPt(b: &Box[Pt]) -> Int {
+    let p = b.get()
+    p.x + p.y
+}
+
+fn peek(b: &Box[Pt]) -> Int {
+    b.with((p: &Pt) => p.x * 2)
+}
+
+fn bump(b: &mut Box[Pt]) -> Int {
+    b.withMut((p: &mut Pt) => {
+        p.x = p.x + 1
+        p.x
+    })
+}
+
+fn drain(b: Box[Int]) -> Int {
+    b.into()
+}
+
+fn drainPt(b: Box[Pt]) -> Pt {
+    b.into()
+}
+
+fn replace(b: &mut Box[Int], n: Int) {
+    b.set(n)
+}
+
+fn viaAllocatingCallback(b: &Box[Int]) -> Int {
+    b.with((n: &Int) => mkn(n + 0).n)
+}
+
+fn wrap(n: Int) {
+    let b = Box.new(n)
+    _ = b
+}
+
+fn wrapFallible(n: Int) {
+    let r = Box.tryNew(n)
+    _ = r
+}
+
+fn allocatingPeek(p: &Pt) -> Int {
+    let n = mkn(p.x)
+    n.n
+}
+
+fn forwardCallback(b: &Box[Pt], f: fn(&Pt) -> Int) -> Int {
+    b.with(f)
+}
+
+fn passAllocatingFn(b: &Box[Pt]) -> Int {
+    b.with(allocatingPeek)
+}
+
+fn forwardToCaller(b: &Box[Pt]) -> Int {
+    forwardCallback(b, allocatingPeek)
+}
+
+fn main() -> Void! {}
+-- expect --

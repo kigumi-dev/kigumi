@@ -22,7 +22,7 @@ const sigma: Float = 165.7366171829776
 const sigmin: Float = 1.2778336969128337
 
 /// Reads `bits` bits big-endian from a byte at a bit offset.
-pure noalloc fn skBit(data: Bytes, at: usize) -> u32 {
+pure fn skBit(data: Bytes, at: usize) -> u32 {
     (data[at >> 3].toU32() >> (7 - (at & 7))) & 1
 }
 

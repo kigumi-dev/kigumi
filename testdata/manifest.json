@@ -7,6 +7,16 @@
   },
   "fixtures": [
     {
+      "id": "fmt/abi_block_attrs",
+      "kind": "fmt",
+      "group": "declarations",
+      "stage": "format",
+      "path": "testdata/fmt/declarations/abi_block_attrs.txtar",
+      "mode": [
+        "format"
+      ]
+    },
+    {
       "id": "fmt/adt_leading_bar",
       "kind": "fmt",
       "group": "types",
@@ -6898,11 +6908,11 @@
       ]
     },
     {
-      "id": "run/box_noalloc_accessors",
+      "id": "run/box_summary_accessors",
       "kind": "run",
       "group": "ownership",
       "stage": "run",
-      "path": "testdata/run/ownership/box_noalloc_accessors.txtar",
+      "path": "testdata/run/ownership/box_summary_accessors.txtar",
       "mode": [
         "vm",
         "native"
@@ -16040,149 +16050,6 @@
       ]
     },
     {
-      "id": "run/noalloc_array_first_last",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_array_first_last.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_copy_accounting",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_copy_accounting.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_derived_protocols",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_derived_protocols.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_generic_array_elem",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_generic_array_elem.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_generic_held_spec",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_generic_held_spec.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_generic_plain_erase",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_generic_plain_erase.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_lend_calls",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_lend_calls.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_move_self_conditional",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_move_self_conditional.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_move_self_partial",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_move_self_partial.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_move_self_paths",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_move_self_paths.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_nullary_store",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_nullary_store.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_nullary_store_nested",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_nullary_store_nested.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
-      "id": "run/noalloc_overwrite_drop",
-      "kind": "run",
-      "group": "compiler",
-      "stage": "run",
-      "path": "testdata/run/compiler/noalloc_overwrite_drop.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
       "id": "run/nominal_scalar_direct_option",
       "kind": "run",
       "group": "types",
@@ -17485,17 +17352,6 @@
       ]
     },
     {
-      "id": "run/secure_erase_noalloc",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/secure_erase_noalloc.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
       "id": "run/secure_erase_raw",
       "kind": "run",
       "group": "std",
@@ -17514,6 +17370,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/secure_erase_shared.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/secure_erase_summary",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/secure_erase_summary.txtar",
       "mode": [
         "vm",
         "native"
@@ -17905,17 +17772,6 @@
       ]
     },
     {
-      "id": "run/simd_noalloc_forward",
-      "kind": "run",
-      "group": "std",
-      "stage": "run",
-      "path": "testdata/run/std/simd_noalloc_forward.txtar",
-      "mode": [
-        "vm",
-        "native"
-      ]
-    },
-    {
       "id": "run/simd_parity",
       "kind": "run",
       "group": "std",
@@ -17943,6 +17799,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/simd_shared_body_runs.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/simd_summary_forward",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/simd_summary_forward.txtar",
       "mode": [
         "vm",
         "native"
@@ -18830,6 +18697,149 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/subtle_select.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_array_first_last",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_array_first_last.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_copy_accounting",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_copy_accounting.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_derived_protocols",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_derived_protocols.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_generic_array_elem",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_generic_array_elem.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_generic_held_spec",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_generic_held_spec.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_generic_plain_erase",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_generic_plain_erase.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_lend_calls",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_lend_calls.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_move_self_conditional",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_move_self_conditional.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_move_self_partial",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_move_self_partial.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_move_self_paths",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_move_self_paths.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_nullary_store",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_nullary_store.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_nullary_store_nested",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_nullary_store_nested.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/summary_overwrite_drop",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/summary_overwrite_drop.txtar",
       "mode": [
         "vm",
         "native"
@@ -20575,6 +20585,46 @@
       ]
     },
     {
+      "id": "sem/alloc_poly_copy_none_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/alloc_poly_copy_none_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/alloc_poly_copy_none_ok",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/alloc_poly_copy_none_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/alloc_poly_requirement_none_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/alloc_poly_requirement_none_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/alloc_poly_requirement_none_ok",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/alloc_poly_requirement_none_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/alloc_recoverable_export_root",
       "kind": "sem",
       "group": "std",
@@ -21795,31 +21845,21 @@
       ]
     },
     {
-      "id": "sem/box_noalloc",
-      "kind": "sem",
-      "group": "ownership",
-      "stage": "planned",
-      "path": "testdata/sem/ownership/box_noalloc.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/box_noalloc_accessors",
-      "kind": "sem",
-      "group": "ownership",
-      "stage": "planned",
-      "path": "testdata/sem/ownership/box_noalloc_accessors.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/box_recoverable",
       "kind": "sem",
       "group": "ownership",
       "stage": "planned",
       "path": "testdata/sem/ownership/box_recoverable.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/box_summary_accessors",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "planned",
+      "path": "testdata/sem/ownership/box_summary_accessors.txtar",
       "mode": [
         "check"
       ]
@@ -21835,21 +21875,21 @@
       ]
     },
     {
-      "id": "sem/byte_box_callback_noalloc",
+      "id": "sem/byte_box_callback_summary",
       "kind": "sem",
       "group": "effects",
       "stage": "driver",
-      "path": "testdata/sem/effects/byte_box_callback_noalloc.txtar",
+      "path": "testdata/sem/effects/byte_box_callback_summary.txtar",
       "mode": [
         "check"
       ]
     },
     {
-      "id": "sem/byte_box_noalloc",
+      "id": "sem/byte_box_summary",
       "kind": "sem",
       "group": "effects",
       "stage": "driver",
-      "path": "testdata/sem/effects/byte_box_noalloc.txtar",
+      "path": "testdata/sem/effects/byte_box_summary.txtar",
       "mode": [
         "check"
       ]
@@ -21915,16 +21955,6 @@
       ]
     },
     {
-      "id": "sem/callback_noalloc_box",
-      "kind": "sem",
-      "group": "ffi",
-      "stage": "planned",
-      "path": "testdata/sem/ffi/callback_noalloc_box.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/callback_registry_err",
       "kind": "sem",
       "group": "ffi",
@@ -21940,6 +21970,16 @@
       "group": "ownership",
       "stage": "check",
       "path": "testdata/sem/ownership/callback_result_tie_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/callback_summary_box",
+      "kind": "sem",
+      "group": "ffi",
+      "stage": "planned",
+      "path": "testdata/sem/ffi/callback_summary_box.txtar",
       "mode": [
         "check"
       ]
@@ -22665,41 +22705,11 @@
       ]
     },
     {
-      "id": "sem/context_closure_chain_drop",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/context_closure_chain_drop.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/context_closure_indirect_only_drop",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/context_closure_indirect_only_drop.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/context_closure_indirect_only_drop_isr",
       "kind": "sem",
       "group": "effects",
       "stage": "check",
       "path": "testdata/sem/effects/context_closure_indirect_only_drop_isr.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/context_closure_indirect_only_drop_trivial",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/context_closure_indirect_only_drop_trivial.txtar",
       "mode": [
         "check"
       ]
@@ -23145,16 +23155,6 @@
       ]
     },
     {
-      "id": "sem/deref_owner_noalloc_err",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/deref_owner_noalloc_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/derive_json_duplicate_key",
       "kind": "sem",
       "group": "types",
@@ -23425,426 +23425,6 @@
       ]
     },
     {
-      "id": "sem/effects_noalloc",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_array_first",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_array_first.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_array_literal",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_array_literal.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_bad_recv",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_bad_recv.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_boxed_param",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_boxed_param.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_boxed_param_reads",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_boxed_param_reads.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_bytes_copy",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_bytes_copy.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_closure",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_closure.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_closure_fn_param",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_closure_fn_param.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_closure_variant",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_closure_variant.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_counted_fn_value",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_counted_fn_value.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_derived",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_derived.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_entry",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_entry.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_entry_witness",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_entry_witness.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fixed",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_fixed.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fixed_element_boxed",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_fixed_element_boxed.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fixed_element_copy",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_fixed_element_copy.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fixed_element_store",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_fixed_element_store.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fn_bind",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_fn_bind.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fn_bound",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_fn_bound.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fn_bound_copy",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_fn_bound_copy.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fn_bound_forward",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_fn_bound_forward.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_fn_bound_inferred",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_fn_bound_inferred.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_generic",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_generic.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_generic_copy",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_generic_copy.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_held_allocator_none",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_held_allocator_none.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_held_recoverable",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_held_recoverable.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_held_spec_limit",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_held_spec_limit.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_lend",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_lend.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_lend_inferred",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_lend_inferred.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_lend_inferred_refused",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_lend_inferred_refused.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_lend_planned",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_lend_planned.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_lend_refused",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_lend_refused.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_literal_cross",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_literal_cross.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_mut_lend_refused",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_mut_lend_refused.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_nullary_store",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_nullary_store.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_overwrite_drop",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_overwrite_drop.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_protocol",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_protocol.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_ref_in_place",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/effects_noalloc_ref_in_place.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_scalar_box",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_scalar_box.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_scalar_store",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_scalar_store.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/effects_noalloc_wrap",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/effects_noalloc_wrap.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/effects_param_erase",
       "kind": "sem",
       "group": "effects",
@@ -23940,6 +23520,16 @@
       "group": "effects",
       "stage": "check",
       "path": "testdata/sem/effects/effects_pure_value_erase.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/effects_summary",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/effects_summary.txtar",
       "mode": [
         "check"
       ]
@@ -24825,16 +24415,6 @@
       ]
     },
     {
-      "id": "sem/fixed_store_foreign_chain",
-      "kind": "sem",
-      "group": "ffi",
-      "stage": "check",
-      "path": "testdata/sem/ffi/fixed_store_foreign_chain.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/float_literal_range",
       "kind": "sem",
       "group": "types",
@@ -25555,21 +25135,51 @@
       ]
     },
     {
-      "id": "sem/foreign_method_signature",
+      "id": "sem/foreign_alloc_block_ok",
       "kind": "sem",
-      "group": "ffi",
-      "stage": "check",
-      "path": "testdata/sem/ffi/foreign_method_signature.txtar",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/foreign_alloc_block_ok.txtar",
       "mode": [
         "check"
       ]
     },
     {
-      "id": "sem/foreign_noalloc",
+      "id": "sem/foreign_alloc_chain_err",
       "kind": "sem",
       "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/foreign_alloc_chain_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/foreign_alloc_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/foreign_alloc_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/foreign_alloc_none_ok",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/foreign_alloc_none_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/foreign_method_signature",
+      "kind": "sem",
+      "group": "ffi",
       "stage": "check",
-      "path": "testdata/sem/effects/foreign_noalloc.txtar",
+      "path": "testdata/sem/ffi/foreign_method_signature.txtar",
       "mode": [
         "check"
       ]
@@ -26685,36 +26295,6 @@
       ]
     },
     {
-      "id": "sem/move_self_exit_drop_noalloc",
-      "kind": "sem",
-      "group": "ownership",
-      "stage": "check",
-      "path": "testdata/sem/ownership/move_self_exit_drop_noalloc.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/move_self_exit_drop_noalloc_conditional",
-      "kind": "sem",
-      "group": "ownership",
-      "stage": "check",
-      "path": "testdata/sem/ownership/move_self_exit_drop_noalloc_conditional.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/move_self_exit_drop_noalloc_paths",
-      "kind": "sem",
-      "group": "ownership",
-      "stage": "check",
-      "path": "testdata/sem/ownership/move_self_exit_drop_noalloc_paths.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/move_through_reference_err",
       "kind": "sem",
       "group": "ownership",
@@ -27010,96 +26590,6 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/negate_untyped_float_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_callee_forms",
-      "kind": "sem",
-      "group": "types",
-      "stage": "check",
-      "path": "testdata/sem/types/noalloc_callee_forms.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_deprecated_warn",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "check",
-      "path": "testdata/sem/effects/noalloc_deprecated_warn.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_drop_lambda",
-      "kind": "sem",
-      "group": "types",
-      "stage": "check",
-      "path": "testdata/sem/types/noalloc_drop_lambda.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_generic_lambda",
-      "kind": "sem",
-      "group": "types",
-      "stage": "check",
-      "path": "testdata/sem/types/noalloc_generic_lambda.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_hash_err",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "driver",
-      "path": "testdata/sem/effects/noalloc_hash_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_panic_forms",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/noalloc_panic_forms.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_slice_err",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "driver",
-      "path": "testdata/sem/effects/noalloc_slice_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_to_bytes_err",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "driver",
-      "path": "testdata/sem/effects/noalloc_to_bytes_err.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/noalloc_witness_bind",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/noalloc_witness_bind.txtar",
       "mode": [
         "check"
       ]
@@ -27805,16 +27295,6 @@
       ]
     },
     {
-      "id": "sem/recoverable_bound_noalloc",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/recoverable_bound_noalloc.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/recoverable_bound_pure_alloc",
       "kind": "sem",
       "group": "effects",
@@ -27830,6 +27310,16 @@
       "group": "effects",
       "stage": "planned",
       "path": "testdata/sem/effects/recoverable_bound_pure_impl.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/recoverable_bound_summary",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/recoverable_bound_summary.txtar",
       "mode": [
         "check"
       ]
@@ -27875,31 +27365,31 @@
       ]
     },
     {
-      "id": "sem/recoverable_noalloc_callback",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "driver",
-      "path": "testdata/sem/effects/recoverable_noalloc_callback.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/recoverable_noalloc_fn_value",
-      "kind": "sem",
-      "group": "effects",
-      "stage": "planned",
-      "path": "testdata/sem/effects/recoverable_noalloc_fn_value.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/recoverable_panic_forms",
       "kind": "sem",
       "group": "effects",
       "stage": "planned",
       "path": "testdata/sem/effects/recoverable_panic_forms.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/recoverable_summary_callback",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "driver",
+      "path": "testdata/sem/effects/recoverable_summary_callback.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/recoverable_summary_fn_value",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/recoverable_summary_fn_value.txtar",
       "mode": [
         "check"
       ]
@@ -28415,11 +27905,11 @@
       ]
     },
     {
-      "id": "sem/simd_shape_noalloc_copy",
+      "id": "sem/simd_shape_summary_copy",
       "kind": "sem",
       "group": "std",
       "stage": "planned",
-      "path": "testdata/sem/std/simd_shape_noalloc_copy.txtar",
+      "path": "testdata/sem/std/simd_shape_summary_copy.txtar",
       "mode": [
         "check"
       ]
@@ -28495,16 +27985,6 @@
       ]
     },
     {
-      "id": "sem/static_scalar_direct_store",
-      "kind": "sem",
-      "group": "runtime",
-      "stage": "check",
-      "path": "testdata/sem/runtime/static_scalar_direct_store.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/static_value_kinds_rejected",
       "kind": "sem",
       "group": "runtime",
@@ -28550,6 +28030,216 @@
       "group": "diagnostics",
       "stage": "check",
       "path": "testdata/sem/diagnostics/stray_bang_interface.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_array_first",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_array_first.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_array_literal",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_array_literal.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_bad_recv",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_bad_recv.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_boxed_param",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_boxed_param.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_boxed_param_reads",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_boxed_param_reads.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_closure",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_closure.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_closure_fn_param",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_closure_fn_param.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_closure_variant",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_closure_variant.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_fixed",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_fixed.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_fixed_element_copy",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_fixed_element_copy.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_fn_bound",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_fn_bound.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_fn_bound_copy",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_fn_bound_copy.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_fn_bound_forward",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_fn_bound_forward.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_held_allocator_none",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_held_allocator_none.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_held_recoverable",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_held_recoverable.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_held_spec_limit",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_held_spec_limit.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_lend_inferred",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_lend_inferred.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_lend_inferred_refused",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_lend_inferred_refused.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_lend_planned",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_lend_planned.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_protocol",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/summary_protocol.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/summary_ref_in_place",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/summary_ref_in_place.txtar",
       "mode": [
         "check"
       ]
@@ -29385,16 +29075,6 @@
       ]
     },
     {
-      "id": "sem/variadic_empty_alloc",
-      "kind": "sem",
-      "group": "types",
-      "stage": "check",
-      "path": "testdata/sem/types/variadic_empty_alloc.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
       "id": "sem/variadic_fn_value_err",
       "kind": "sem",
       "group": "types",
@@ -29410,16 +29090,6 @@
       "group": "types",
       "stage": "check",
       "path": "testdata/sem/types/variadic_spread_position.txtar",
-      "mode": [
-        "check"
-      ]
-    },
-    {
-      "id": "sem/variadic_spread_tail_alloc",
-      "kind": "sem",
-      "group": "types",
-      "stage": "check",
-      "path": "testdata/sem/types/variadic_spread_tail_alloc.txtar",
       "mode": [
         "check"
       ]

@@ -110,7 +110,7 @@ func (c *checker) callbackEdge(n, expr syntax.NodeID, mods Effects, param Entity
 
 // rejectUnfixedSlot reports this body calling through a fn-typed parameter
 // whose declared type fixes no effect: the call runs whatever the caller
-// passed, which a `pure`/`noalloc` declaration denies. A `pure?` slot is the
+// passed, which a `pure` declaration denies. A `pure?` slot is the
 // declared way to leave that to the caller, and std bodies are trusted
 // contracts, so neither is rechecked here.
 func (c *checker) rejectUnfixedSlot(n syntax.NodeID, p EntityID) {
@@ -120,16 +120,8 @@ func (c *checker) rejectUnfixedSlot(n syntax.NodeID, p EntityID) {
 	if c.r.Packages[c.r.Entities[c.fn].Pkg].Std {
 		return
 	}
-	declared := c.r.Fn(c.fn).Declared & (EffPure | EffNoalloc)
-	for _, mod := range []Effects{EffPure, EffNoalloc} {
-		if declared&mod == 0 || c.r.slotFixesMod(p, mod) {
-			continue
-		}
-		if mod == EffPure {
-			c.errAt(n, cImpureCallback, c.r.Entities[p].Name)
-		} else {
-			c.errAt(n, cAllocCallback, c.r.Entities[p].Name)
-		}
+	if c.r.Fn(c.fn).Declared&EffPure != 0 && !c.r.slotFixesMod(p, EffPure) {
+		c.errAt(n, cImpureCallback, c.r.Entities[p].Name)
 	}
 }
 

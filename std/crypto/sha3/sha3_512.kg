@@ -21,12 +21,12 @@ pub pure fn Hasher512.finish(move self) -> Bytes {
 }
 
 /// Bytes absorbed per permutation; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher512.blockSize() -> usize {
+pub pure fn Hasher512.blockSize() -> usize {
     rate512
 }
 
 /// Bytes of output; satisfies `hash.Digest`.
-pub pure noalloc fn Hasher512.size() -> usize {
+pub pure fn Hasher512.size() -> usize {
     size512
 }
 
