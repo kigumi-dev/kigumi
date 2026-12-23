@@ -35,6 +35,9 @@ type Output struct {
 // for a freestanding target.
 type EmitOptions struct {
 	Freestanding bool
+	// Library emits an embedder-controlled hosted library: no process main,
+	// a kigumi_main init helper, and hidden internal symbols.
+	Library bool
 	// EntrySymbol names the hosted entry function; "" is `main`.
 	EntrySymbol string
 	// SymbolPrefix is what the target prepends to C symbol names ("_" on

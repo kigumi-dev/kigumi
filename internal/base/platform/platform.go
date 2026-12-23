@@ -15,7 +15,7 @@ import (
 )
 
 var OS = map[string]bool{
-	"linux": true, "darwin": true, "windows": true, "freebsd": true, "openbsd": true, "netbsd": true, "wasi": true,
+	"linux": true, "darwin": true, "android": true, "ios": true, "windows": true, "freebsd": true, "openbsd": true, "netbsd": true, "wasi": true,
 	"freestanding": true, "uefi": true,
 }
 

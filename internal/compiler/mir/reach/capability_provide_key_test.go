@@ -8,7 +8,7 @@ import (
 )
 
 func TestProvisionKeyEqualImpliesSameVerdicts(t *testing.T) {
-	oses := []string{"linux", "darwin", "freebsd", "netbsd", "openbsd", "windows", "wasi", "freestanding", "uefi"}
+	oses := []string{"linux", "darwin", "freebsd", "netbsd", "openbsd", "windows", "wasi", "freestanding", "uefi", "android", "ios"}
 	var all []Platform
 	for _, os := range oses {
 		for _, bare := range []bool{false, true} {

@@ -33,8 +33,9 @@ func splitArchiveCFlags(flags []string) (compile, linkerLike []string, err error
 	return compile, linkerLike, nil
 }
 
-// buildArchive compiles each input to an object for the embedder to link (freestanding has no libc); dir/comp-dir is pinned so two builds don't diverge, and -ffunction/data-sections keeps the embedder's --gc-sections effective.
-func buildArchive(o buildconfig.CompilerOptions, cc, args, inputs []string, dir, out string, env []string, stderr io.Writer, stripDebug bool) (bool, error) {
+// buildArchive compiles each input to an object the embedder links: comp-dir is pinned so two builds agree,
+// -ffunction/-fdata-sections keeps the embedder's --gc-sections effective; hosted mobile archives stay PIC with libc headers.
+func buildArchive(o buildconfig.CompilerOptions, cc, args, inputs []string, dir, out string, env []string, stderr io.Writer, stripDebug, hosted bool) (bool, error) {
 	var objs []string
 	for i, in := range inputs {
 		if filepath.Ext(in) == ".o" {
@@ -54,8 +55,13 @@ func buildArchive(o buildconfig.CompilerOptions, cc, args, inputs []string, dir,
 			return false, err
 		}
 		obj := fmt.Sprintf("obj%d.o", i)
-		cargs := append(append([]string{}, args...), "-ffreestanding", "-fno-stack-protector", "-ffunction-sections", "-fdata-sections", "-fdebug-compilation-dir=.")
-		if hidesRuntimeSymbols(in) {
+		cargs := append([]string{}, args...)
+		if hosted {
+			cargs = append(cargs, `-DKG_DEFAULT=__attribute__((visibility("hidden")))`, "-fPIC", "-ffunction-sections", "-fdata-sections", "-fdebug-compilation-dir=.")
+		} else {
+			cargs = append(cargs, "-ffreestanding", "-fno-stack-protector", "-ffunction-sections", "-fdata-sections", "-fdebug-compilation-dir=.")
+		}
+		if hidesRuntimeSymbols(in) || (hosted && filepath.Base(in) == "kigumi_shim.c") {
 			cargs = append(cargs, "-fvisibility=hidden")
 		}
 		cargs = append(append(cargs, link.PrefixMapFlag(o)...), "-c", "-o", obj, rel)

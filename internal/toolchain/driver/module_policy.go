@@ -65,6 +65,9 @@ func (m *Module) checkLocalReplace(pol policy.BuildPolicy) error {
 // LinkIdentityViolations lists a violation for every
 // Link in m that link.ResolveLinkIdentity could not find against t.
 func LinkIdentityViolations(m *Module, t buildconfig.Target) []policy.Violation {
+	if t.Mobile() {
+		return nil
+	}
 	var vs []policy.Violation
 	for _, l := range m.Links {
 		if l.Library == "" && l.Framework == "" {

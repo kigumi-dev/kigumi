@@ -58,7 +58,7 @@ func (m *Module) nativeCompileOptions(dir string, options module.NativeOptions) 
 		}
 		input.Inputs = append(input.Inputs, content)
 		input.Sysroot = content.Path
-		input.CFlags = append(input.CFlags, "--sysroot", content.Path)
+		input.CFlags = append(input.CFlags, sysrootFlags(m.target, content.Path)...)
 	}
 	input.CFlags = append(input.CFlags, options.CFlags...)
 	input.LDFlags = append(input.LDFlags, options.LDFlags...)
@@ -103,8 +103,8 @@ func (m *Module) nativeFlags() (cflags, ldflags []string, err error) {
 }
 
 func (m *Module) collectNativeLink(native nativeModule, value module.Link) error {
-	if value.Framework != "" && m.target.OS != "darwin" {
-		return fmt.Errorf("framework %q requires a Darwin target; declare Link with when: \"darwin\"", value.Framework)
+	if value.Framework != "" && m.target.OS != "darwin" && m.target.OS != "ios" {
+		return fmt.Errorf("framework %q requires a Darwin or iOS target; declare Link with when: \"darwin\" or \"ios\"", value.Framework)
 	}
 	input := NativeInput{Kind: "link", Module: native.manifest.Name, Package: nativePackagePath(native.prefix, value.Package), When: value.When, Library: value.Library, Framework: value.Framework, Rpath: value.Rpath}
 	for _, path := range []*string{&value.Search, &value.FrameworkSearch} {
@@ -154,6 +154,9 @@ func (m *Module) finishNative() error {
 			}
 		}
 		if input.Kind != "link" || (input.Library == "" && input.Framework == "") {
+			continue
+		}
+		if m.target.Mobile() {
 			continue
 		}
 		if id, ok := m.nativeLinkIdentity(input.Library, input.Framework, m.target); ok {

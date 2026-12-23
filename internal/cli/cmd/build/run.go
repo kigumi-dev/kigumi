@@ -104,7 +104,7 @@ func runModule(io session.IO, opts options) error {
 	out := opts.output
 	if out == "" {
 		out = "a.out"
-		if target.Archive() {
+		if target.ArchiveOutput() {
 			out = "kigumi.a"
 		}
 	}

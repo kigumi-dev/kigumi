@@ -172,7 +172,9 @@ typedef struct {
     size_t len, cap;
 } buf;
 
+#ifndef KG_DEFAULT
 #define KG_DEFAULT __attribute__((visibility("default")))
+#endif
 // ---- system layer (rt_sys_weak.c; hosted std overrides the weak symbols) ----
 KG_DEFAULT void rt_sys_write(int fd, const char* p, size_t n);
 KG_DEFAULT void rt_sys_exit(int code);

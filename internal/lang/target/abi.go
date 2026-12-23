@@ -206,7 +206,7 @@ func applyPlatform(l *Layout, os, arch, abi string) {
 	case os == "vita":
 		// The Vita SDK compiles plain char signed, unlike other arm targets.
 		l.C.CharUnsigned = false
-	case os == "darwin" && arch == "arm64":
+	case (os == "darwin" || os == "ios") && arch == "arm64":
 		// Apple's arm64 ABI: signed char, long double is a plain double,
 		// and narrow integers extended like x86-64.
 		l.C.CharUnsigned = false

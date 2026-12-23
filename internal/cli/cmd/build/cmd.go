@@ -11,15 +11,15 @@ import (
 func New() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "build [-o <out>] [--emit-llvm] [--target <triple>] [--reproducible] <module-root|entry.kg> [-- <flags for build.kg>]",
-		Short: "Compile a module to a native executable, or an archive for a freestanding or `--sys none` target; a build.kg drives the build instead",
-		Long: "Compile a module to a native executable, or an archive for a freestanding or `--sys none` target.\n\n" +
+		Short: "Compile a module to a native executable, or an archive for a freestanding, `--sys none` or mobile target; a build.kg drives the build instead",
+		Long: "Compile a module to a native executable, or an archive for a freestanding, `--sys none` or mobile target.\n\n" +
 			"A module with build.kg runs configure in a sandbox to record its build graph. print and eprint in\n" +
 			"build.kg and its helpers are captured separately and shown on stderr, with a 64 KiB combined limit;\n" +
 			"--plan still writes only the JSON plan to stdout.",
 		Args: cobra.MinimumNArgs(1),
 		RunE: session.RunE(parseOptions, run),
 	}
-	cmd.Flags().StringP("output", "o", "", "output path (default: a.out, or kigumi.a for a freestanding or --sys none target)")
+	cmd.Flags().StringP("output", "o", "", "output path (default: a.out, or kigumi.a for a freestanding, --sys none or mobile target)")
 	cmd.Flags().Bool("emit-llvm", false, "print the LLVM IR instead of linking")
 	cmd.Flags().Bool("cache-tools", false, "with a build.kg, reuse tool outputs; requires tools to read only declared inputs and environment")
 	cmd.Flags().Bool("plan", false, "with a build.kg, print the resolved build graph as JSON and stop")

@@ -32,8 +32,9 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 	if err != nil {
 		return linked{}, false, err
 	}
-	cflags := append(nativeC, opts.CFlags...)
-	lflags := append(nativeLD, opts.LinkFlags...)
+	cflags := append(append([]string{}, nativeC...), opts.CFlags...)
+	cflags = withCompilerSysroot(m.compiler, t, cflags)
+	lflags := append(append([]string{}, nativeLD...), opts.LinkFlags...)
 	l := linked{m: m, code: withRuntimeABI(t, code, cflags), t: t}
 	if l.cflags, err = link.ResolveFlagPaths(m.compiler, cflags); err != nil {
 		return l, false, err

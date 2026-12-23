@@ -1,0 +1,15 @@
+/// open(2) flags for creating a file for writing on this platform.
+pub fn createFlags() -> i32 {
+    577
+}
+
+/// fopen mode with close-on-exec on POSIX; other targets ignore the flag.
+pub fn fopenMode(mode: String) -> String {
+    mode.concat("e")
+}
+
+/// Whether the OS keeps a file name's bytes exactly as given. POSIX entry
+/// points take byte strings, so a name that is not UTF-8 still addresses one entry.
+pub fn exactPathNames() -> Bool {
+    true
+}

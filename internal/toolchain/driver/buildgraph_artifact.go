@@ -3,6 +3,7 @@ package driver
 import (
 	"fmt"
 	"io"
+	"os"
 	"path"
 	"path/filepath"
 	"strings"
@@ -140,16 +141,56 @@ func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildcon
 	lo.ExtraSources, lo.ExtraLinks, lo.nativeUses = extras.sources, extras.links, extras.uses
 	lo.Deny, lo.Ceiling, lo.ArtifactName = a.Deny, a.Ceiling, a.Name
 	dir := cleanArtifactDir(a.Dir)
+	if a.Kind == "library" && target.MobileHosted() && dir != "" {
+		root, err := p.Module.compiler.Abs(p.Module.Root)
+		if err != nil {
+			return nil, err
+		}
+		info, err := os.Stat(filepath.Join(root, filepath.FromSlash(dir)))
+		if err != nil {
+			return nil, fmt.Errorf("artifact %s: directory %q: %w", a.Name, dir, err)
+		}
+		if !info.IsDir() {
+			return nil, fmt.Errorf("artifact %s: %q is not a directory", a.Name, dir)
+		}
+	}
 	lo.RootDirs = []string{dir}
 	m, err := LoadModule(p.Module.Root, lo)
 	if err != nil {
 		return nil, err
 	}
-	entry, err := scriptUnder(m, dir)
-	if err != nil {
-		return nil, err
+	if a.Kind == "library" && target.MobileHosted() {
+		entry, found, nested, err := mobileLibraryEntry(m, dir)
+		if err != nil {
+			return nil, fmt.Errorf("artifact %s: %w", a.Name, err)
+		}
+		if found {
+			m.Entry, m.ExplicitEntry = entry, true
+		} else {
+			if len(nested) != 0 {
+				m.skipPackages = map[string]bool{}
+				for _, name := range nested {
+					if pkg := packageOfFile(m, name); pkg != "" {
+						m.skipPackages[pkg] = true
+					}
+				}
+			}
+			if !hasOwnPackageUnder(m, dir) {
+				where := dir
+				if where == "" {
+					where = "."
+				}
+				return nil, fmt.Errorf("artifact %s: no Kigumi package under %q", a.Name, where)
+			}
+			m.Entry, m.ExplicitEntry = "", false
+		}
+	} else {
+		entry, err := scriptUnder(m, dir)
+		if err != nil {
+			return nil, err
+		}
+		m.Entry, m.ExplicitEntry = entry, true
 	}
-	m.Entry, m.ExplicitEntry = entry, true
 	report := policy.Evaluate(m.Violations, lo.Policy, LinkIdentityViolations(m, target)...)
 	if report.HasErrors() {
 		return nil, fmt.Errorf("%s", report.Render())
@@ -181,15 +222,15 @@ func cleanArtifactDir(dir string) string {
 	return clean
 }
 
-// scriptUnder names the one script-shaped file in the package tree at dir
-// (root-relative, "" for the root itself).
-func scriptUnder(m *Module, dir string) (string, error) {
+// scriptsUnder lists the script-shaped files under dir (root-relative, "" for
+// the root itself).
+func scriptsUnder(m *Module, dir string) []string {
 	dir = cleanArtifactDir(dir)
 	var scripts []string
 	for _, path := range m.Order {
 		p := m.Packages[path]
 		rel := m.Rel(path)
-		if p.Std || p.Module != "" || !(dir == "" || rel == dir || strings.HasPrefix(rel, dir+"/")) {
+		if p.Std || p.Module != "" || m.skipPackages[path] || !(dir == "" || rel == dir || strings.HasPrefix(rel, dir+"/")) {
 			continue
 		}
 		for _, t := range p.Files {
@@ -198,6 +239,64 @@ func scriptUnder(m *Module, dir string) (string, error) {
 			}
 		}
 	}
+	return scripts
+}
+
+// mobileLibraryEntry accepts a script only in the artifact directory's own
+// package. Scripts in subdirectories are separate programs and are excluded
+// from an entryless library rather than narrowing its exported surface.
+func mobileLibraryEntry(m *Module, dir string) (string, bool, []string, error) {
+	var direct, nested []string
+	for _, name := range scriptsUnder(m, dir) {
+		if cleanArtifactDir(path.Dir(filepath.ToSlash(name))) == dir {
+			direct = append(direct, name)
+		} else {
+			nested = append(nested, name)
+		}
+	}
+	switch len(direct) {
+	case 0:
+		return "", false, nested, nil
+	case 1:
+		return direct[0], true, nested, nil
+	default:
+		return "", false, nested, fmt.Errorf("several entry files under %q: %s", dir, strings.Join(direct, ", "))
+	}
+}
+
+func packageOfFile(m *Module, name string) string {
+	for _, path := range m.Order {
+		for _, t := range m.Packages[path].Files {
+			if t.File.Name == name {
+				return path
+			}
+		}
+	}
+	return ""
+}
+
+func hasOwnPackageUnder(m *Module, dir string) bool {
+	for _, path := range m.Order {
+		if m.skipPackages[path] {
+			continue
+		}
+		p := m.Packages[path]
+		if p.Std || p.Module != "" || p.Header || len(p.Files) == 0 {
+			continue
+		}
+		rel := m.Rel(path)
+		if dir == "" || rel == dir || strings.HasPrefix(rel, dir+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// scriptUnder names the one script-shaped file in the package tree at dir
+// (root-relative, "" for the root itself).
+func scriptUnder(m *Module, dir string) (string, error) {
+	dir = cleanArtifactDir(dir)
+	scripts := scriptsUnder(m, dir)
 	var rootMain string
 	for _, name := range scripts {
 		if filepath.ToSlash(name) == path.Join(dir, "main.kg") {

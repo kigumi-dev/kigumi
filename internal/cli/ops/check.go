@@ -30,7 +30,7 @@ func RunCheck(io session.IO, opts CheckOptions) error {
 	if err != nil {
 		return err
 	}
-	extra := append(s.ReleaseViolations(false), driver.LinkIdentityViolations(m, session.CompilerOptions().Host)...)
+	extra := append(s.ReleaseViolations(false), linkIdentityViolations(s, m)...)
 	report := policy.Evaluate(m.Violations, s.Policy(), extra...)
 	fmt.Fprint(io.Err, report.Render())
 	if report.HasErrors() {
@@ -117,7 +117,7 @@ func addModuleReport(io session.IO, opts CheckOptions, rep *session.Report) erro
 	for _, v := range m.LoadWarnings() {
 		rep.Add(nil, []diag.Diagnostic{{Severity: diag.Warning, Code: v.ID, Msg: v.Subject}})
 	}
-	extra := append(s.ReleaseViolations(false), driver.LinkIdentityViolations(m, session.CompilerOptions().Host)...)
+	extra := append(s.ReleaseViolations(false), linkIdentityViolations(s, m)...)
 	policyReport := policy.Evaluate(m.Violations, s.Policy(), extra...)
 	rep.AddPolicy(policyReport)
 	if policyReport.HasErrors() {
@@ -217,4 +217,13 @@ func loadBuildFile(opts CheckOptions, root string) (*driver.BuildFile, bool, err
 		Compiler:      session.CompilerOptions(),
 		PackageCache:  session.PackageCache(),
 	})
+}
+
+// linkIdentityViolations resolves Links against the host unless the target is mobile, which has no host library to find.
+func linkIdentityViolations(s session.Session, m *driver.Module) []policy.Violation {
+	target := session.CompilerOptions().Host
+	if t, err := s.Target(); err == nil && t.Mobile() {
+		target = t
+	}
+	return driver.LinkIdentityViolations(m, target)
 }

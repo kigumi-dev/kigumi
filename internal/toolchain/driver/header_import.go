@@ -69,8 +69,13 @@ func (m *Module) addHeaders(dir string, mf module.ModFile) error {
 			input.CFlags = append(recorded.CFlags, input.CFlags...)
 			input.Inputs = append(recorded.Inputs, input.Inputs...)
 		}
+		useGlobalSysroot := m.compiler.Sysroot != "" && m.target.Mobile() && !hasSysrootFlag(input.CFlags)
+		input.CFlags = withCompilerSysroot(m.compiler, m.target, input.CFlags)
 		input.Kind, input.Path, input.Module, input.Package = "header", headerPath, mf.Name, "c/"+h.Package
 		roots := nativeIncludeRoots(input.Inputs)
+		if useGlobalSysroot {
+			roots = append(roots, m.compiler.Sysroot)
+		}
 		res, err := m.importHeader(cheader.Options{
 			CFlags:       input.CFlags,
 			IncludeRoots: roots,

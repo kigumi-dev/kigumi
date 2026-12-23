@@ -39,7 +39,11 @@ func (e *emitter) exportShim(f *midir.Func) {
 	case ret == "void":
 		body = "    " + call + ";\n"
 	}
-	fmt.Fprintf(&e.shim.fns, "extern %s kg_export_%s(%s);\n%s %s(%s) {\n%s}\n", innerRet, name, orVoid(innerParams), ret, name, orVoid(params), body)
+	visible := ""
+	if e.library {
+		visible = `__attribute__((visibility("default"))) `
+	}
+	fmt.Fprintf(&e.shim.fns, "extern %s kg_export_%s(%s);\n%s%s %s(%s) {\n%s}\n", innerRet, name, orVoid(innerParams), visible, ret, name, orVoid(params), body)
 }
 
 // exportInterruptWrapper is export(interrupt)'s non-naked wrapper; sem (decl_interrupt.go) already forces Void-in, Void-out.

@@ -8,7 +8,7 @@ import (
 
 func resolveFrameworkIdentity(lib Library, t buildconfig.Target) (LinkIdentity, bool) {
 	id := LinkIdentity{Library: lib.Framework}
-	if t.OS != "darwin" {
+	if t.OS != "darwin" && t.OS != "ios" {
 		return id, false
 	}
 	dirs := append([]string{}, lib.FrameworkPaths...)

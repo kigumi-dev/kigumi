@@ -16,6 +16,9 @@ func (m *Module) HasParseErrors() bool {
 	}
 	scope := m.buildScope()
 	for _, p := range m.Order {
+		if m.skipPackages[p] {
+			continue
+		}
 		pkg := m.Packages[p]
 		if scope != nil && !pkg.Std && !pkg.Header && !scope[p] {
 			continue

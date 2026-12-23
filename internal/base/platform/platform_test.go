@@ -136,9 +136,42 @@ func TestSmallAndStem(t *testing.T) {
 			t.Errorf("Small(%q) = %v", name, got)
 		}
 	}
-	for name, want := range map[string]string{"support_small.kg": "support", "support_linux_amd64.kg": "support", "hw_amd64.kg": "hw", "foo_bar_small.kg": "foo_bar", "plain.kg": "plain"} {
+	for name, want := range map[string]string{"support_small.kg": "support", "support_linux_amd64.kg": "support", "support_android.kg": "support", "support_ios.kg": "support", "hw_amd64.kg": "hw", "foo_bar_small.kg": "foo_bar", "plain.kg": "plain"} {
 		if got := platform.Stem(name); got != want {
 			t.Errorf("Stem(%q) = %q, want %q", name, got, want)
 		}
+	}
+}
+
+func TestMobilePlatformSuffixes(t *testing.T) {
+	t.Parallel()
+	names := []string{"main_android.kg", "main_ios.kg", "x_ios_arm64.kg", "main_hosted.kg", "main_bare.kg"}
+	targets := []struct{ os, arch string }{{"android", "arm64"}, {"android", "amd64"}, {"ios", "arm64"}, {"ios", "amd64"}}
+	for _, name := range names {
+		_, _, tagged := platform.Parse(name)
+		for _, tgt := range targets {
+			wantTagged, _ := platform.File(name, tgt.os, tgt.arch)
+			if tagged != wantTagged {
+				t.Errorf("Parse(%q) tagged=%v disagrees with File(%q, %q, %q) tagged=%v", name, tagged, name, tgt.os, tgt.arch, wantTagged)
+			}
+		}
+	}
+	if _, match := platform.File("main_android.kg", "ios", "arm64"); match {
+		t.Error("_android must not match ios")
+	}
+	if _, match := platform.File("main_darwin.kg", "ios", "arm64"); match {
+		t.Error("_darwin must not match ios")
+	}
+	if _, match := platform.File("main_ios.kg", "darwin", "arm64"); match {
+		t.Error("_ios must not match darwin")
+	}
+	if _, match := platform.File("main_hosted.kg", "android", "arm64"); !match {
+		t.Error("_hosted must match android")
+	}
+	if _, match := platform.File("main_hosted.kg", "ios", "arm64"); !match {
+		t.Error("_hosted must match ios")
+	}
+	if _, match := platform.File("main_bare.kg", "android", "arm64"); match {
+		t.Error("_bare must not match android")
 	}
 }

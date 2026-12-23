@@ -115,6 +115,8 @@ type Module struct {
 	rootImports []string
 	// targetPkgDir is the root-relative package directory a CLI directory target selected.
 	targetPkgDir string
+	// skipPackages are script-bearing packages excluded from an entryless mobile library artifact.
+	skipPackages map[string]bool
 	allPackages  bool
 	allOwn       bool
 	// deferred marks a load whose reachable packages are not parsed yet (ensureParsed).

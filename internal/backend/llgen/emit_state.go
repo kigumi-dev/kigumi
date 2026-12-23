@@ -16,6 +16,7 @@ type emitter struct {
 	cancelFlag   string
 	hoisting     bool
 	freestanding bool
+	library      bool
 	exportFrames bool
 	// foreignDeclared is set once the module declares the runtime's thread-local frame state.
 	foreignDeclared bool

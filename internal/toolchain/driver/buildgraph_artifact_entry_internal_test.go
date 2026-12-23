@@ -27,6 +27,26 @@ func scriptModule(files ...string) *Module {
 	return m
 }
 
+func TestMobileLibraryEntryUsesOnlyTheArtifactPackage(t *testing.T) {
+	t.Parallel()
+	root := scriptModule("main.kg", "cmd/tool/main.kg")
+	if got, found, nested, err := mobileLibraryEntry(root, ""); err != nil || !found || got != "main.kg" || len(nested) != 1 {
+		t.Fatalf("root entry = %q, %v, %v, %v; want main.kg, true, [cmd/tool/main.kg], nil", got, found, nested, err)
+	}
+	nested := scriptModule("cmd/tool/main.kg")
+	if got, found, scripts, err := mobileLibraryEntry(nested, ""); err != nil || found || got != "" || len(scripts) != 1 {
+		t.Fatalf("nested script = %q, %v, %v, %v; want entryless with one nested script", got, found, scripts, err)
+	}
+	empty := scriptModule()
+	if got, found, scripts, err := mobileLibraryEntry(empty, ""); err != nil || found || got != "" || len(scripts) != 0 {
+		t.Fatalf("empty library = %q, %v, %v, %v; want entryless, nil", got, found, scripts, err)
+	}
+	lib := scriptModule("lib/main.kg")
+	if got, found, _, err := mobileLibraryEntry(lib, "lib"); err != nil || !found || got != "lib/main.kg" {
+		t.Fatalf("library entry = %q, %v, %v; want lib/main.kg, true, nil", got, found, err)
+	}
+}
+
 func TestScriptUnderSelectsRootMainAndRejectsSiblingMains(t *testing.T) {
 	t.Parallel()
 	rootMain := scriptModule("main.kg", "a/main.kg")

@@ -39,10 +39,13 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		t.BlockingExecutor = a.Target.BlockingExecutor
 		t.StrictStack = a.Target.StrictStack
 		t.StackBudgetKiB = a.Target.StackBudgetKiB
-		if a.Kind == "library" && !t.Archive() {
-			return nil, fmt.Errorf("artifact %s: host-target library archives need a freestanding target or --sys none", a.Name)
+		if a.Kind == "library" && !(t.Archive() || t.MobileHosted()) {
+			return nil, fmt.Errorf("artifact %s: host-target library archives need a freestanding, --sys none or mobile target", a.Name)
 		}
-		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || len(a.LinkFiles) != 0 || a.Entry != "") && t.Archive() {
+		if a.Kind == "executable" && t.MobileHosted() {
+			return nil, fmt.Errorf("artifact %s: mobile target %s builds a library archive; use Builder.library", a.Name, t.Name())
+		}
+		if (a.LinkerScript != nil || len(a.LinkFlags) != 0 || len(a.LinkFiles) != 0 || a.Entry != "") && (t.Archive() || t.MobileHosted()) {
 			return nil, fmt.Errorf("artifact %s: a linker script, link inputs, link flags and entry symbol need a hosted target", a.Name)
 		}
 		rg.Targets = append(rg.Targets, t)

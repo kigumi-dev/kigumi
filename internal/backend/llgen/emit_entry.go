@@ -78,6 +78,8 @@ func (e *emitter) mainWrapper(main string) string {
 		name = "kigumi_main"
 	case e.entrySymbol != "":
 		name = e.entrySymbol
+	case e.library:
+		name = "kigumi_main"
 	}
 	var sb strings.Builder
 	fmt.Fprintf(&sb, "define i32 @%s(i32 %%argc, ptr %%argv) {\n", name)
@@ -85,16 +87,25 @@ func (e *emitter) mainWrapper(main string) string {
 		sb.WriteString("  call void @kg_init_once(i32 %argc, ptr %argv)\n  ret i32 0\n}\n")
 		return sb.String() + e.initOnce() + e.tnGlobals()
 	}
-	e.initRuntime(&sb, "%argc", "%argv")
+	if e.library {
+		sb.WriteString("  call void @kg_init_once(i32 %argc, ptr %argv)\n")
+	} else {
+		e.initRuntime(&sb, "%argc", "%argv")
+	}
 	if e.directMain() {
 		e.callDirectMain(&sb, main)
 	} else {
 		fmt.Fprintf(&sb, "  %%r = call ptr %s()\n", main)
 	}
-	sb.WriteString("  call void @kg_fini_statics()\n")
+	if !e.library {
+		sb.WriteString("  call void @kg_fini_statics()\n")
+	}
 	exitDesc, ctxDesc, wrapped, code := e.exitDescriptors()
 	e.irb(&sb).CallAs("%c", rtExitCode, vptr("%r"), vptr(exitDesc), vptr(ctxDesc), vi64(wrapped), vi64(code))
 	sb.WriteString("  ret i32 %c\n}\n")
+	if e.library {
+		return sb.String() + e.initOnce() + e.tnGlobals()
+	}
 	return sb.String() + e.tnGlobals()
 }
 

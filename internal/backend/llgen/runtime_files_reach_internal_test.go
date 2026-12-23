@@ -10,7 +10,7 @@ import (
 // set in step with the capability layer's copy of it.
 func TestRuntimeFilesSignalGatingMatchesReach(t *testing.T) {
 	t.Parallel()
-	for _, os := range []string{"linux", "darwin", "freebsd", "netbsd", "openbsd", "wasi", "windows", "freestanding", "uefi", "android", "plan9"} {
+	for _, os := range []string{"linux", "darwin", "freebsd", "netbsd", "openbsd", "wasi", "windows", "freestanding", "uefi", "android", "ios", "plan9"} {
 		has := false
 		for _, f := range RuntimeFiles("posix", os) {
 			if f.Name == "rt_signal_hosted.c" {
@@ -36,6 +36,8 @@ func TestRuntimeFilesTargetGating(t *testing.T) {
 		{"posix", "linux", true, true},
 		{"posix", "darwin", true, true},
 		{"posix", "freebsd", true, true},
+		{"posix", "android", true, true},
+		{"posix", "ios", true, true},
 		{"posix", "netbsd", true, false},
 		{"posix", "openbsd", true, false},
 		{"posix", "windows", true, false},

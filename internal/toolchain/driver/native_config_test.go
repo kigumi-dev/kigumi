@@ -250,6 +250,58 @@ Header { path: "wrapper.h", package: "sdk", config: "native.json", sysroot: %q }
 	}
 }
 
+func TestNativeConfigAddsMobileSysrootIncludes(t *testing.T) {
+	root := t.TempDir()
+	nativeScopeFile(t, root, "main.kg", "print 1\n")
+	nativeScopeFile(t, root, "sample.pc", "Version: 1.0\n")
+	sdk := filepath.Join(root, "sdk")
+	if err := os.MkdirAll(filepath.Join(sdk, "usr", "include"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	real, err := filepath.EvalSymlinks(sdk)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "sample.pc")
+	digest, err := pkgconfig.Digest(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record := pkgconfig.Record{
+		SchemaVersion: 1,
+		Tool:          pkgconfig.Input{Path: "/recorded/pkg-config", Digest: strings.Repeat("a", 64)},
+		ToolVersion:   "1.0",
+		Names:         []string{"sample"},
+		Packages:      []pkgconfig.Package{{Name: "sample", Version: "1.0", Input: pkgconfig.Input{Path: path, Digest: digest}}},
+		CFlags:        []string{"--sysroot=" + sdk},
+	}
+	data, _ := json.Marshal(record)
+	nativeScopeFile(t, root, "sdk.json", string(data))
+	nativeScopeFile(t, root, "mod.kg", `Module { name: "app" }
+Toolchain { kigumi: Kigumi { version: ">=0.1" } }
+Native { config: "sdk.json" }
+`)
+	target, err := buildconfig.ParseTarget(testCompiler(), "aarch64-linux-android26", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: mustStd(t), Target: target})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantInclude := "-I" + filepath.Join(real, "usr", "include")
+	for _, input := range m.NativeInputs {
+		if input.Kind != "native" {
+			continue
+		}
+		if !strings.Contains(strings.Join(input.CFlags, "\n"), wantInclude) {
+			t.Fatalf("mobile config sysroot cflags %q lack %q", input.CFlags, wantInclude)
+		}
+		return
+	}
+	t.Fatal("native config input missing")
+}
+
 func mustStd(t *testing.T) string {
 	t.Helper()
 	std, err := filepath.Abs("../../../std")

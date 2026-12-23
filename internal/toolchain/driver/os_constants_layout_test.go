@@ -30,6 +30,17 @@ func TestSockoptConstants(t *testing.T) {
 			{"soRcvTimeo", 0x1006}, {"soSndTimeo", 0x1005},
 			{"oNonBlock", 4}, {"pollOut", 4}, {"soError", 0x1007},
 		},
+		"ios": {
+			{"solSocket", 0xffff}, {"soReuseAddr", 4},
+			{"soRcvTimeo", 0x1006}, {"soSndTimeo", 0x1005},
+			{"oNonBlock", 4}, {"pollOut", 4}, {"soError", 0x1007},
+		},
+		// android bionic asm-generic/socket.h.
+		"android": {
+			{"solSocket", 1}, {"soReuseAddr", 2},
+			{"soRcvTimeo", 20}, {"soSndTimeo", 21},
+			{"oNonBlock", 2048}, {"pollOut", 4}, {"soError", 4},
+		},
 		// generic-freebsd/sys/socket.h, fcntl.h, errno.h.
 		"freebsd": {
 			{"solSocket", 0xffff}, {"soReuseAddr", 4},
@@ -102,6 +113,8 @@ func TestShellOpenFlagsConstants(t *testing.T) {
 	type want struct{ creat, trunc, append, wronly int64 }
 	cases := map[string]want{
 		"darwin":  {512, 1024, 8, 1},
+		"ios":     {512, 1024, 8, 1},
+		"android": {64, 512, 1024, 1},
 		"freebsd": {512, 1024, 8, 1},
 		"linux":   {64, 512, 1024, 1},
 		"netbsd":  {512, 1024, 8, 1},
@@ -187,10 +200,12 @@ func TestFsOsShellErrnoConstants(t *testing.T) {
 	// shares with Linux.
 	eintr := map[string]int64{
 		"darwin": 4, "freebsd": 4, "linux": 4, "netbsd": 4, "openbsd": 4, "windows": 4,
+		"android": 4, "ios": 4,
 		"wasi": 27,
 	}
 	eexist := map[string]int64{
 		"darwin": 17, "freebsd": 17, "linux": 17, "netbsd": 17, "openbsd": 17, "windows": 17,
+		"android": 17, "ios": 17,
 		"wasi": 20,
 	}
 
@@ -210,10 +225,12 @@ func TestFsOsShellErrnoConstants(t *testing.T) {
 	}
 	enoent := map[string]int64{
 		"darwin": 2, "freebsd": 2, "linux": 2, "netbsd": 2, "openbsd": 2, "windows": 2,
+		"android": 2, "ios": 2,
 		"wasi": 44,
 	}
 	eloop := map[string]int64{
 		"darwin": 62, "freebsd": 62, "linux": 40, "netbsd": 62, "openbsd": 62, "windows": 114,
+		"android": 40, "ios": 62,
 		"wasi": 32,
 	}
 	for os, want := range enoent {
@@ -229,6 +246,28 @@ func TestFsOsShellErrnoConstants(t *testing.T) {
 			t.Parallel()
 			checkFnLiteral(t, "platform", "errno_"+os+".kg", "eloop", want)
 		})
+	}
+}
+
+func TestMobilePlatformLayouts(t *testing.T) {
+	t.Parallel()
+	for _, os := range []string{"android", "ios"} {
+		src := platformFile(t, "platform", "addrinfo_"+os+".kg")
+		fields := parseLayoutCFields(t, src, "AddrInfo")
+		var got []string
+		for _, f := range fields {
+			got = append(got, f.name)
+		}
+		want := "flags,family,socktype,protocol,addrlen,canonname,addr,next"
+		if strings.Join(got, ",") != want {
+			t.Errorf("%s addrinfo field order = %v, want %s", os, got, want)
+		}
+	}
+	for _, tc := range []struct {
+		os   string
+		want int64
+	}{{"android", 19}, {"ios", 21}} {
+		checkFnLiteral(t, "platform", "dirent_"+tc.os+".kg", "direntNameOffset", tc.want)
 	}
 }
 

@@ -25,11 +25,11 @@ func hosted(sys string) bool { return sys != "none" && sys != "sdk" }
 
 // posixSignalOS are the hosted OSes whose <signal.h> rt_signal_hosted.c needs;
 // the compiler's mirreach.PosixSignalOS copies this list, and llgen's test pins them together.
-var posixSignalOS = map[string]bool{"linux": true, "darwin": true, "freebsd": true, "netbsd": true, "openbsd": true}
+var posixSignalOS = map[string]bool{"linux": true, "darwin": true, "freebsd": true, "netbsd": true, "openbsd": true, "android": true, "ios": true}
 
 // stackGuardOS have either the guard-page implementation or the OS hash seed
 // in rt_stack_guard_hosted.c; the other POSIX OSes keep the weak defaults.
-var stackGuardOS = map[string]bool{"linux": true, "darwin": true, "freebsd": true}
+var stackGuardOS = map[string]bool{"linux": true, "darwin": true, "freebsd": true, "android": true, "ios": true}
 
 // Files includes rt_signal_hosted.c only for hosted POSIX OSes, which alone
 // have <signal.h>; rt_stack_guard_hosted.c only where it has a body or seed;

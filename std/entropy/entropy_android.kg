@@ -1,0 +1,10 @@
+extern(C) {
+    fn arc4random_buf(buf: *mut u8, n: usize)
+}
+
+/// Fills buf from Bionic's arc4random_buf(3), available on every supported Android API level.
+fn fillEntropy(buf: *mut u8, n: usize) -> Void! {
+    unsafe {
+        arc4random_buf(buf, n)
+    }
+}

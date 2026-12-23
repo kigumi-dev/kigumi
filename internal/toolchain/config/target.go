@@ -2,9 +2,16 @@ package config
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"kigumi/internal/lang/target"
+)
+
+const (
+	defaultAndroidAPI = 26
+	minAndroidAPI     = 26
+	defaultIOSVersion = "15.0"
 )
 
 // Target is what kigumi build --target compiles for: a zig-style triple; OS and Arch use the platform-file names, Sys picks the runtime layer.
@@ -67,6 +74,10 @@ type parsedTriple struct {
 	abi string
 	// abiKnown false means an unrecognized ABI segment; still builds, Unverified.
 	abiKnown bool
+	// osVersion and apiLevel are the mobile target's minimum OS version. They
+	// are filled only for ios and android.
+	osVersion string
+	apiLevel  int
 }
 
 func parseTripleStructure(triple string) (parsedTriple, error) {
@@ -77,6 +88,49 @@ func parseTripleStructure(triple string) (parsedTriple, error) {
 	arch, ok := targetArch[parts[0]]
 	if !ok {
 		return parsedTriple{}, fmt.Errorf("target %q: unknown architecture %s", triple, parts[0])
+	}
+	if strings.HasPrefix(parts[1], "ios") {
+		version, err := parseIOSVersion(triple, strings.TrimPrefix(parts[1], "ios"))
+		if err != nil {
+			return parsedTriple{}, err
+		}
+		if arch != "arm64" && arch != "amd64" {
+			return parsedTriple{}, fmt.Errorf("target %q: iOS supports only aarch64 and x86_64", triple)
+		}
+		p := parsedTriple{parts: parts, arch: arch, os: "ios", abiKnown: true, osVersion: version}
+		switch len(parts) {
+		case 2:
+		case 3:
+			if parts[2] != "simulator" {
+				return parsedTriple{}, fmt.Errorf("target %q: unknown iOS ABI %s (want simulator)", triple, parts[2])
+			}
+			p.abi = "simulator"
+		default:
+			return parsedTriple{}, fmt.Errorf("target %q: malformed iOS triple", triple)
+		}
+		if arch == "amd64" && p.abi != "simulator" {
+			return parsedTriple{}, fmt.Errorf("target %q: x86_64-ios is only supported with -simulator", triple)
+		}
+		return p, nil
+	}
+	if parts[1] == "linux" && len(parts) >= 3 && strings.HasPrefix(parts[2], "android") {
+		if len(parts) > 3 {
+			return parsedTriple{}, fmt.Errorf("target %q: malformed Android triple", triple)
+		}
+		api, err := parseAndroidABI(triple, parts[2])
+		if err != nil {
+			return parsedTriple{}, err
+		}
+		if arch == "arm" || arch == "386" {
+			return parsedTriple{}, fmt.Errorf("target %q: 32-bit Android ABI is not supported yet; use aarch64-linux-android or x86_64-linux-android", triple)
+		}
+		if arch != "arm64" && arch != "amd64" {
+			return parsedTriple{}, fmt.Errorf("target %q: unsupported Android architecture %s; use aarch64-linux-android or x86_64-linux-android", triple, parts[0])
+		}
+		if strings.HasPrefix(parts[2], "androideabi") {
+			return parsedTriple{}, fmt.Errorf("target %q: 32-bit Android ABI is not supported yet; use aarch64-linux-android or x86_64-linux-android", triple)
+		}
+		return parsedTriple{parts: parts, arch: arch, os: "android", abi: parts[2], abiKnown: true, apiLevel: api}, nil
 	}
 	os, ok := targetOS[parts[1]]
 	if !ok {
@@ -100,6 +154,85 @@ func parseTripleStructure(triple string) (parsedTriple, error) {
 		p.abiKnown = false
 	}
 	return p, nil
+}
+
+func parseIOSVersion(triple, version string) (string, error) {
+	if version == "" {
+		return defaultIOSVersion, nil
+	}
+	version = strings.TrimPrefix(version, ".")
+	if version == "" {
+		return "", fmt.Errorf("target %q: invalid iOS version", triple)
+	}
+	fields := strings.Split(version, ".")
+	if len(fields) < 1 || len(fields) > 3 {
+		return "", fmt.Errorf("target %q: invalid iOS version %q", triple, version)
+	}
+	numbers := make([]int, len(fields))
+	for i, field := range fields {
+		if field == "" {
+			return "", fmt.Errorf("target %q: invalid iOS version %q", triple, version)
+		}
+		for _, r := range field {
+			if r < '0' || r > '9' {
+				return "", fmt.Errorf("target %q: invalid iOS version %q", triple, version)
+			}
+		}
+		if len(field) > 1 && field[0] == '0' {
+			return "", fmt.Errorf("target %q: invalid iOS version %q", triple, version)
+		}
+		n, err := strconv.Atoi(field)
+		if err != nil || n < 0 {
+			return "", fmt.Errorf("target %q: invalid iOS version %q", triple, version)
+		}
+		numbers[i] = n
+	}
+	if numbers[0] < 15 {
+		return "", fmt.Errorf("target %q: iOS %s is below the minimum 15.0", triple, version)
+	}
+	parts := make([]string, len(numbers))
+	for i, n := range numbers {
+		parts[i] = strconv.Itoa(n)
+	}
+	if len(fields) == 1 {
+		parts = append(parts, "0")
+	}
+	return strings.Join(parts, "."), nil
+}
+
+func parseAndroidABI(triple, abi string) (int, error) {
+	rest := ""
+	switch {
+	case strings.HasPrefix(abi, "androideabi"):
+		rest = strings.TrimPrefix(abi, "androideabi")
+	case strings.HasPrefix(abi, "android"):
+		rest = strings.TrimPrefix(abi, "android")
+	default:
+		return 0, fmt.Errorf("target %q: unknown Android ABI %s", triple, abi)
+	}
+	if rest == "" {
+		return defaultAndroidAPI, nil
+	}
+	rest = strings.TrimPrefix(rest, ".")
+	if rest == "" {
+		return 0, fmt.Errorf("target %q: invalid Android ABI %s", triple, abi)
+	}
+	for _, r := range rest {
+		if r < '0' || r > '9' {
+			return 0, fmt.Errorf("target %q: invalid Android ABI %s", triple, abi)
+		}
+	}
+	if rest[0] == '0' {
+		return 0, fmt.Errorf("target %q: invalid Android ABI %s", triple, abi)
+	}
+	api, err := strconv.Atoi(rest)
+	if err != nil {
+		return 0, fmt.Errorf("target %q: invalid Android API level %s", triple, rest)
+	}
+	if api < minAndroidAPI {
+		return 0, fmt.Errorf("target %q: Android API level %d is below the minimum %d", triple, api, minAndroidAPI)
+	}
+	return api, nil
 }
 
 // normalizeTarget applies the one invariant ParseTarget must not let a
@@ -147,6 +280,9 @@ func TargetFromTriple(triple, sys string) (Target, error) {
 	t := Target{Triple: triple, OS: p.os, Arch: p.arch, Sys: "posix"}
 	if t.Device() {
 		t.Sys = "sdk"
+	}
+	if t.Mobile() {
+		t.Triple = t.CompileTriple()
 	}
 	if !p.abiKnown {
 		t.Tier = "unverified"
@@ -205,6 +341,17 @@ func (t Target) PlatformAvailable() bool {
 	return !t.Freestanding() && t.Sys != "none" && t.Sys != "sdk"
 }
 
+// Mobile reports the Android and iOS platform families.
+func (t Target) Mobile() bool { return t.OS == "android" || t.OS == "ios" }
+
+// MobileHosted reports a hosted mobile target, which builds an entryless
+// static library archive for a native app embedder rather than an executable.
+func (t Target) MobileHosted() bool { return t.Mobile() && !t.Archive() }
+
+// ArchiveOutput reports a target that builds a static library archive instead
+// of a linked executable.
+func (t Target) ArchiveOutput() bool { return t.Archive() || t.MobileHosted() }
+
 // Layout is the width-dependent and C-ABI view of the target for the
 // checker, the backend and the header importer; the triple's ABI segment
 // picks the C library variant (Windows msvc makes long double a double).
@@ -257,13 +404,28 @@ var strictBlockingProfiles = map[string]bool{
 func (t Target) StrictBlocking() bool { return strictBlockingProfiles[t.BlockingExecutor] }
 
 // CompileTriple is the triple handed to the C compiler: as given, except that zig names the OS-less "none" OS "freestanding"
-// and has no 32-bit ARM Windows ABI in ARM mode, which UEFI on arm needs as thumb.
+// and has no 32-bit ARM Windows ABI in ARM mode, which UEFI on arm needs as thumb. Mobile triples get their default or
+// minimum OS version filled in, since the zig driver keys availability and the C library off that component.
 func (t Target) CompileTriple() string {
 	p, err := parseTripleStructure(t.Triple)
 	if err != nil {
 		return t.Triple
 	}
 	parts := append([]string(nil), p.parts...)
+	switch p.os {
+	case "android":
+		abi := "android." + strconv.Itoa(p.apiLevel)
+		if len(parts) == 2 {
+			parts = append(parts, abi)
+		} else {
+			parts[2] = abi
+		}
+	case "ios":
+		parts[1] = "ios." + p.osVersion
+		if p.abi == "simulator" && len(parts) == 2 {
+			parts = append(parts, "simulator")
+		}
+	}
 	if parts[1] == "none" {
 		parts[1] = "freestanding"
 	}

@@ -18,6 +18,7 @@ func TestPlatformFileLongMatchesImporterLayout(t *testing.T) {
 		"x86_64-windows-gnu", "x86_64-windows-msvc", "aarch64-windows-msvc", "x86-windows-gnu",
 		"x86_64-uefi", "aarch64-uefi", "x86-uefi", "wasm32-wasi", "wasm32-freestanding",
 		"x86_64-freestanding", "aarch64-freestanding", "riscv64-freestanding", "x86-freestanding",
+		"aarch64-linux-android26", "x86_64-linux-android26", "aarch64-ios15.0", "x86_64-ios15.0-simulator",
 	}
 	for _, triple := range triples {
 		for _, sys := range []string{"", "none"} {
@@ -38,7 +39,7 @@ func TestPlatformFileLongMatchesImporterLayout(t *testing.T) {
 
 // oracleCharUnsigned is plain char's signedness written from the ABI documents, independent of the target tables.
 func oracleCharUnsigned(os, arch string) bool {
-	if os == "windows" || os == "uefi" || os == "vita" || os == "darwin" && arch == "arm64" {
+	if os == "windows" || os == "uefi" || os == "vita" || (os == "darwin" || os == "ios") && arch == "arm64" {
 		return false
 	}
 	return arch == "arm64" || arch == "arm" || arch == "riscv64" || arch == "ppc"

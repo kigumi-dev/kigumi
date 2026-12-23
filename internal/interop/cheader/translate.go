@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"kigumi/internal/toolchain/zig"
@@ -23,12 +24,62 @@ func RunZig(zigPath, target, headerPath string) ([]byte, error) {
 
 func normalizeFlags(flags []string) []string {
 	var out []string
-	for i, flag := range flags {
-		if value, ok := strings.CutPrefix(flag, "--sysroot="); ok {
-			if out == nil {
-				out = append([]string(nil), flags[:i]...)
+	seen := func(flag string) bool { return slices.Contains(out, flag) || slices.Contains(flags, flag) }
+	addSysrootIncludes := func(root string) {
+		if out == nil {
+			out = []string{}
+		}
+		if root == "" {
+			return
+		}
+		include := "-I" + filepath.Join(root, "usr", "include")
+		if !seen(include) {
+			out = append(out, include)
+		}
+		if fw := filepath.Join(root, "System", "Library", "Frameworks"); dirExists(fw) {
+			if flag := "-F" + fw; !seen(flag) {
+				out = append(out, flag)
 			}
-			out = append(out, "--sysroot", value)
+		}
+	}
+	for i := 0; i < len(flags); i++ {
+		flag := flags[i]
+		switch {
+		case flag == "-isysroot":
+			if out == nil {
+				out = append([]string{}, flags[:i]...)
+			}
+			if i+1 < len(flags) {
+				root := flags[i+1]
+				i++
+				addSysrootIncludes(root)
+			}
+			continue
+		case strings.HasPrefix(flag, "-isysroot="):
+			if out == nil {
+				out = append([]string{}, flags[:i]...)
+			}
+			addSysrootIncludes(strings.TrimPrefix(flag, "-isysroot="))
+			continue
+		case flag == "--sysroot":
+			if out == nil {
+				out = append([]string{}, flags[:i]...)
+			}
+			out = append(out, flag)
+			if i+1 < len(flags) {
+				root := flags[i+1]
+				i++
+				out = append(out, root)
+				addSysrootIncludes(root)
+			}
+			continue
+		case strings.HasPrefix(flag, "--sysroot="):
+			if out == nil {
+				out = append([]string{}, flags[:i]...)
+			}
+			root := strings.TrimPrefix(flag, "--sysroot=")
+			out = append(out, "--sysroot", root)
+			addSysrootIncludes(root)
 			continue
 		}
 		if out != nil {
@@ -39,6 +90,11 @@ func normalizeFlags(flags []string) []string {
 		return flags
 	}
 	return out
+}
+
+func dirExists(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 func runZigWithFlags(zigPath, target, headerPath string, flags []string) ([]byte, error) {

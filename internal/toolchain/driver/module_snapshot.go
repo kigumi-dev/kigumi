@@ -15,6 +15,9 @@ func (m *Module) ParseSnapshot() *syntax.ParseSnapshot {
 	}
 	pkgs := make([]syntax.ParsePackage, 0, len(m.Order))
 	for _, path := range m.Order {
+		if m.skipPackages[path] {
+			continue
+		}
 		p := m.Packages[path]
 		if p == nil {
 			continue

@@ -106,7 +106,27 @@ func layoutFlags(cflags []string) []string {
 // therefore never share a fingerprint, so mixing their archives is E1880 instead of a silent layout disagreement.
 func runtimeFingerprint(t buildconfig.Target, flags, cflags []string) string {
 	inputs := append(slices.Clone(flags), "target="+targetIdentity(t))
-	return llgen.CurrentAbiFingerprint(version.AbiRevision, append(inputs, layoutFlags(cflags)...))
+	inputs = append(inputs, layoutFlags(cflags)...)
+	if t.Mobile() {
+		inputs = append(inputs, sysrootFingerprintFlags(cflags)...)
+	}
+	return llgen.CurrentAbiFingerprint(version.AbiRevision, inputs)
+}
+
+// sysrootFingerprintFlags keeps different mobile SDK paths from sharing artifacts.
+func sysrootFingerprintFlags(cflags []string) []string {
+	var out []string
+	for i := range len(cflags) {
+		f := cflags[i]
+		if (f == "--sysroot" || f == "-isysroot") && i+1 < len(cflags) {
+			out = append(out, f, cflags[i+1])
+			continue
+		}
+		if strings.HasPrefix(f, "--sysroot=") || strings.HasPrefix(f, "-isysroot=") {
+			out = append(out, f)
+		}
+	}
+	return out
 }
 
 // abiDefine is the -D that compiles fp into the runtime object; the quotes make the macro a string literal.

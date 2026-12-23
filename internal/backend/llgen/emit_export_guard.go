@@ -12,14 +12,14 @@ var posixTLSOS = map[string]bool{"linux": true, "darwin": true, "freebsd": true,
 
 // A library keeps the call: initial-exec TLS in a dlopen'd .so can fail to load.
 func (e *emitter) inlineForeign() bool {
-	return e.p.Entry != nil && !e.freestanding && posixTLSOS[e.layout.OS]
+	return e.p.Entry != nil && !e.freestanding && !e.library && posixTLSOS[e.layout.OS]
 }
 
 // The runtime calls its rt_sys_ overrides itself, so a panic under one has no foreign caller to protect.
 func (e *emitter) framed(f *midir.Func) bool { return !isRuntimeHook(e.cName(f.Ent)) }
 
 func (e *emitter) exportEnter(sb *strings.Builder, f *midir.Func) {
-	if e.p.Entry == nil {
+	if e.p.Entry == nil || e.library {
 		sb.WriteString("  %kg.state = load atomic i32, ptr @kg.once acquire, align 4\n")
 		sb.WriteString("  %kg.done = icmp eq i32 %kg.state, 2\n")
 		sb.WriteString("  br i1 %kg.done, label %kg.ready, label %kg.cold\nkg.cold:\n")

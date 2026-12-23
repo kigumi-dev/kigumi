@@ -3,8 +3,10 @@ package driver
 import (
 	"fmt"
 	"io"
+	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"sort"
 
 	buildconfig "kigumi/internal/toolchain/config"
@@ -79,6 +81,11 @@ func compileZigRuntime(m *Module, cc []string, t buildconfig.Target, dir string,
 	if err != nil {
 		return zigRuntime{}, err
 	}
+	if t.MobileHosted() {
+		if err := hideZigExports(filepath.Join(dir, "zig", "rt_float.zig")); err != nil {
+			return zigRuntime{}, err
+		}
+	}
 	out := filepath.Join(dir, "rt_float.o")
 	args := []string{"build-obj", "-OReleaseSafe", "-fno-compiler-rt", "-fno-builtin", "-fno-stack-check", "-fstrip", "-ffunction-sections", "-fdata-sections", "-femit-bin=" + out}
 	if t.PositionIndependent() {
@@ -137,4 +144,26 @@ func zigRuntimeVersion(cc []string, zrt zigRuntime) string {
 		return v
 	}
 	return link.ZigVersionOf([]string{zrt.compiler})
+}
+
+var zigExport = regexp.MustCompile(`(?m)^export fn (\w+)\(`)
+
+// hideZigExports rewrites the written copy so a mobile archive keeps the float runtime private to the app;
+// the shared source stays untouched so other targets are byte-identical.
+func hideZigExports(path string) error {
+	src, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var names []string
+	for _, m := range zigExport.FindAllSubmatch(src, -1) {
+		names = append(names, string(m[1]))
+	}
+	out := zigExport.ReplaceAll(src, []byte("fn $1("))
+	out = append(out, "\ncomptime {\n"...)
+	for _, n := range names {
+		out = append(out, fmt.Sprintf("    @export(&%s, .{ .name = %q, .visibility = .hidden });\n", n, n)...)
+	}
+	out = append(out, "}\n"...)
+	return os.WriteFile(path, out, 0o644)
 }

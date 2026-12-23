@@ -110,6 +110,12 @@ func resolveLinkage(m *Module, t buildconfig.Target, mode LinkMode, zig bool, co
 		}
 		return t, Linkage{}, nil
 	}
+	if t.MobileHosted() {
+		if mode != LinkAuto {
+			return t, Linkage{}, fmt.Errorf("--link %s applies to an executable; a mobile target builds a library archive", mode)
+		}
+		return t, Linkage{}, nil
+	}
 	if t.Triple != "" {
 		static := t.StaticLibc()
 		form := LinkDynamic

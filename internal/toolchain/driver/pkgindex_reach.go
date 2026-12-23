@@ -24,7 +24,7 @@ func (m *Module) rootPackages() []string {
 			roots = append(roots, path)
 		case ip.module != "":
 		case m.rootDirs != nil:
-			if m.underRootDirs(path) {
+			if m.underRootDirs(path) && !m.skipPackages[path] {
 				roots = append(roots, path)
 			}
 		case entryPkg != "":

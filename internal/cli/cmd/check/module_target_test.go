@@ -132,3 +132,20 @@ func TestCheckTypechecksTestFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckCrossTargetKeepsHostLinkIdentity(t *testing.T) {
+	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
+	root := t.TempDir()
+	writeTree(t, root, map[string]string{
+		"mod.kg":  "Module {\n    name: \"example.com/app\"\n}\nToolchain {\n    kigumi: Kigumi {\n        version: \">=0.1\"\n    }\n}\nLink {\n    library: \"m\"\n}\n",
+		"main.kg": "print 1\n",
+	})
+	std := stdRoot(t)
+	t.Chdir(root)
+	for _, target := range []string{"aarch64-linux", "x86_64-windows-gnu", "aarch64-linux-android26"} {
+		code, _, errOut := clitest.Execute(t, "--std", std, "check", "--target", target, ".")
+		if strings.Contains(errOut, "release-native-link-identity") {
+			t.Errorf("%s: unexpected link identity report (code %d): %s", target, code, errOut)
+		}
+	}
+}

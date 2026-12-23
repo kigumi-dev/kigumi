@@ -38,6 +38,9 @@ func (e *emitter) hideInternals(ir string) string {
 	keep := e.publicSymbols()
 	public := func(quoted string) bool {
 		name := strings.Trim(quoted, `"`)
+		if e.library && isRuntimeHook(name) {
+			return false
+		}
 		return keep[name] || isRuntimeHook(name) || strings.HasPrefix(name, "llvm.")
 	}
 	lines := strings.Split(ir, "\n")

@@ -10,7 +10,7 @@ func (e *emitter) probesStack() bool {
 		return false
 	}
 	switch e.layout.OS + "/" + e.layout.Arch {
-	case "linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64":
+	case "linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64", "android/amd64", "android/arm64", "ios/amd64", "ios/arm64":
 		return true
 	}
 	return false

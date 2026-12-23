@@ -26,6 +26,11 @@ var stdSysRows = []struct{ triple, sys string }{
 	{"x86_64-openbsd", "posix"},
 	{"aarch64-macos", "posix"},
 	{"x86_64-windows-gnu", "posix"},
+	{"aarch64-linux-android26", "posix"},
+	{"x86_64-linux-android26", "posix"},
+	{"aarch64-ios15.0", "posix"},
+	{"aarch64-ios15.0-simulator", "posix"},
+	{"x86_64-ios15.0-simulator", "posix"},
 }
 
 // Every std package is checked whatever the entry imports, so a hosted-only name

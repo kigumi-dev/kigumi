@@ -17,10 +17,13 @@ func (m *Module) finishRecordedLibraries() error {
 		if err != nil {
 			return err
 		}
-		if len(flags.Frameworks) > 0 && m.target.OS != "darwin" {
-			return fmt.Errorf("recorded frameworks require a Darwin target; select the native config with when: \"darwin\"")
+		if len(flags.Frameworks) > 0 && m.target.OS != "darwin" && m.target.OS != "ios" {
+			return fmt.Errorf("recorded frameworks require a Darwin or iOS target; select the native config with when: \"darwin\" or \"ios\"")
 		}
 		input.Libraries = nil
+		if m.target.Mobile() {
+			continue
+		}
 		record := func(library, framework string) {
 			if identity, ok := m.nativeLinkIdentity(library, framework, m.target); ok {
 				input.Libraries = append(input.Libraries, NativeContent{identity.ResolvedPath, identity.Digest})

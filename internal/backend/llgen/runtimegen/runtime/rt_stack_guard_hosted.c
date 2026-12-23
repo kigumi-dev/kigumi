@@ -9,13 +9,25 @@
 #include <unistd.h>
 #ifdef __linux__
 #include <sys/syscall.h>
+#if !defined(__ANDROID__)
 // A `-include` header may pull in pthread.h before _GNU_SOURCE is set, hiding this prototype.
 int pthread_getattr_np(pthread_t, pthread_attr_t*);
+#endif
 #endif
 
 #include "rt.h"
 
-#if defined(__linux__) || defined(__APPLE__) || defined(__FreeBSD__)
+#if defined(__ANDROID__) || defined(__APPLE__)
+#include <stdlib.h>
+#if !defined(__BIONIC__) && !defined(__APPLE__)
+void arc4random_buf(void* buf, size_t n);
+#endif
+int64_t rt_sys_seed(void) {
+    int64_t seed = 0;
+    arc4random_buf(&seed, sizeof seed);
+    return seed;
+}
+#elif defined(__linux__) || defined(__FreeBSD__)
 #include <sys/random.h>
 int64_t rt_sys_seed(void) {
     int64_t seed = 0;
@@ -100,7 +112,7 @@ static void install_handler(void) {
 }
 
 // musl reports a made-up size for the main thread, so its limit comes from RLIMIT_STACK.
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
 static uintptr_t main_stack_low(void) {
     struct rlimit rl;
     if (getrlimit(RLIMIT_STACK, &rl) != 0 || rl.rlim_cur == RLIM_INFINITY) return 0;
@@ -112,6 +124,14 @@ static uintptr_t stack_low(void) {
 #ifdef __APPLE__
     pthread_t self = pthread_self();
     return (uintptr_t)pthread_get_stackaddr_np(self) - pthread_get_stacksize_np(self);
+#elif defined(__ANDROID__)
+    pthread_attr_t attr;
+    void* addr = NULL;
+    size_t size = 0;
+    if (pthread_getattr_np(pthread_self(), &attr) != 0) return 0;
+    pthread_attr_getstack(&attr, &addr, &size);
+    pthread_attr_destroy(&attr);
+    return (uintptr_t)addr;
 #else
     if (syscall(SYS_gettid) == getpid()) return main_stack_low();
     pthread_attr_t attr;
@@ -126,7 +146,7 @@ static uintptr_t stack_low(void) {
 
 void rt_sys_stack_force(void) { raise(SIGSEGV); }
 
-#if defined(__linux__) && defined(KIGUMI_MAIN_STACK_KIB)
+#if defined(__linux__) && !defined(__ANDROID__) && defined(KIGUMI_MAIN_STACK_KIB)
 // The main thread drives tasks too, so a hard limit below the budget ends the run at startup.
 static void raise_main_stack(void) {
     struct rlimit rl;
@@ -144,7 +164,7 @@ static void raise_main_stack(void) {
 #endif
 
 void rt_sys_stack_guard(void) {
-#if defined(__linux__) && defined(KIGUMI_MAIN_STACK_KIB)
+#if defined(__linux__) && !defined(__ANDROID__) && defined(KIGUMI_MAIN_STACK_KIB)
     if (syscall(SYS_gettid) == getpid()) raise_main_stack();
 #endif
     stack_t cur;

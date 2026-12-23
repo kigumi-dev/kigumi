@@ -35,6 +35,9 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	}
 	reportBuildStage(opts.Progress, StageLinking)
 	m, code, t, linkage, cc, cflags, lflags := l.m, l.code, l.t, l.link, l.cc, l.cflags, l.lflags
+	if err := checkMobileSysroot(t, cflags); err != nil {
+		return false, err
+	}
 	if opts.Report != nil {
 		*opts.Report = BuildReport{
 			NativeInputs: m.NativeInputs,
@@ -42,7 +45,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(t),
 			LTO:          ltoEnabled(t, opts.SizeMin),
-			Archive:      t.Archive(),
+			Archive:      t.ArchiveOutput(),
 		}
 	}
 	dir, err := os.MkdirTemp("", "kigumi-build")
@@ -66,13 +69,18 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		}
 		inputs = append(inputs, shim)
 	}
+	var weakInputs []string
 	for _, f := range llgen.RuntimeFiles(t.Sys, t.OS) {
 		path := filepath.Join(dir, f.Name)
 		if err := os.WriteFile(path, []byte(f.Src), 0o644); err != nil {
 			return false, err
 		}
 		if strings.HasSuffix(f.Name, ".c") {
-			inputs = append(inputs, path)
+			if t.MobileHosted() && f.Name == "rt_sys_weak.c" {
+				weakInputs = append(weakInputs, path)
+			} else {
+				inputs = append(inputs, path)
+			}
 		}
 	}
 	for _, f := range llgen.RuntimeZigFiles() {
@@ -94,6 +102,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		return false, err
 	}
 	inputs = append(inputs, native...)
+	inputs = append(inputs, weakInputs...)
 	args := append(append(cc[1:], "-Wno-override-module"), codegenFlags(t, opts.SizeMin)...)
 	zig := link.IsZig(cc)
 	if triple := t.CompileTripleFor(zig); triple != "" {
@@ -114,13 +123,13 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		// No CRT to supply __chkstk; raise its threshold out of reach instead.
 		args = append(args, "-mstack-probe-size=1048576")
 	}
-	if t.Archive() {
+	if t.ArchiveOutput() {
 		compileFlags, _, err := splitArchiveCFlags(cflags)
 		if err != nil {
 			return false, err
 		}
 		args = append(args, compileFlags...)
-		if t.PositionIndependent() {
+		if !t.MobileHosted() && t.PositionIndependent() {
 			// A wasm object compiled position-independent imports __memory_base and __table_base from the linker.
 			args = append(args, "-fPIE")
 		}
@@ -128,9 +137,12 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		withProvenance(&fp, m, t, code)
 		artifact.ReportStale(out, fp, stderr)
 		return artifact.PublishWithFingerprint(out, fp, func(staged string) error {
-			built, err := buildArchive(compiler, cc, args, inputs, dir, staged, opts.ccEnv, stderr, opts.pinCompDir && t.COFF())
+			built, err := buildArchive(compiler, cc, args, inputs, dir, staged, opts.ccEnv, stderr, opts.pinCompDir && t.COFF(), t.MobileHosted())
 			if err != nil || !built {
 				return err
+			}
+			if !t.Archive() {
+				return nil
 			}
 			ar, err := link.Archiver(m.compiler, cc)
 			if err != nil {

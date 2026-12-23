@@ -30,7 +30,7 @@ func TestStdMemberUnavailableOnTarget(t *testing.T) {
 		{"package with --sys none and a clock", "x86_64-linux-musl", "none", "import clock from std/random/clock\nexport(C) {\n    pub fn f() -> i32 {\n        1\n    }\n}\n",
 			[]string{"E927", "`std/random/clock` is not available with `--sys none`"}},
 		{"posix package on windows", "x86_64-windows-gnu", "", "import sys from std/sys\nexport(C) {\n    pub fn f() -> i32 {\n        1\n    }\n}\n",
-			[]string{"package `std/sys` not found", "`std/sys` is not available on target x86_64-windows-gnu; declared only for darwin, freebsd, linux, netbsd, openbsd"}},
+			[]string{"package `std/sys` not found", "`std/sys` is not available on target x86_64-windows-gnu; declared only for android, darwin, freebsd, ios, linux, netbsd, openbsd"}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

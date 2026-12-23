@@ -31,8 +31,14 @@ func (m *Module) defaultEntry() string {
 	m.ensureParsed()
 	var scripts, rootScripts []string
 	for _, path := range m.Order {
+		if m.skipPackages[path] {
+			continue
+		}
 		p := m.Packages[path]
 		if p.Std || p.Module != "" {
+			continue
+		}
+		if m.rootDirs != nil && !m.underRootDirs(path) {
 			continue
 		}
 		rel := m.Rel(path)

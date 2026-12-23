@@ -18,6 +18,9 @@ type CompilerOptions struct {
 	PathDirs []string
 	// Home is the user's home directory, the base of the managed zig store.
 	Home string
+	// Sysroot is the mobile SDK sysroot (KIGUMI_SYSROOT: NDK or iPhoneOS / simulator SDK);
+	// it is passed to the C compiler without walking or hashing the SDK tree.
+	Sysroot string
 	// CCompilerArgv replaces the PATH search in CCompiler when non-empty.
 	CCompilerArgv []string
 	// PrefixMaps rewrite the directory prefixes the C compiler embeds in its

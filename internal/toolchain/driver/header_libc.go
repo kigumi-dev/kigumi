@@ -33,6 +33,12 @@ func (m *Module) headerTriple() string {
 func (m *Module) importHeader(opts cheader.Options, path string) (cheader.Result, error) {
 	opts.Target = m.headerTriple()
 	res, err := cheader.Import(opts)
+	if m.target.Mobile() {
+		if err == nil {
+			m.headers.triples = append(m.headers.triples, opts.Target)
+		}
+		return res, err
+	}
 	if host := m.target.CompileTriple(); err != nil && opts.Target != host && m.headers.opts.headerTriple == nil {
 		static := opts.Target
 		opts.Target = host
@@ -72,6 +78,7 @@ func reloadForHeaders(m *Module, t buildconfig.Target) (*Module, error) {
 	}
 	r.Entry, r.ExplicitEntry = m.Entry, m.ExplicitEntry
 	r.headers.hostOnly = m.headers.hostOnly
+	r.skipPackages = m.skipPackages
 	r.diagsReported = m.diagsReported
 	return r, nil
 }

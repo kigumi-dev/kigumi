@@ -69,6 +69,9 @@ func (m *Module) Diagnostics() string {
 	scope := m.buildScope()
 	var sb strings.Builder
 	for _, p := range m.Order {
+		if m.skipPackages[p] {
+			continue
+		}
 		pkg := m.Packages[p]
 		if scope != nil && !pkg.Std && !pkg.Header && !scope[p] {
 			continue
@@ -96,6 +99,9 @@ func (m *Module) ParseDiags() []diag.Diagnostic {
 	scope := m.buildScope()
 	var out []diag.Diagnostic
 	for _, p := range m.Order {
+		if m.skipPackages[p] {
+			continue
+		}
 		pkg := m.Packages[p]
 		if scope != nil && !pkg.Std && !pkg.Header && !scope[p] {
 			continue
@@ -187,6 +193,9 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	}
 	scope := m.buildScope()
 	for _, path := range m.Order {
+		if m.skipPackages[path] {
+			continue
+		}
 		p := m.Packages[path]
 		if scope != nil && !p.Std && !p.Header && !scope[path] {
 			continue

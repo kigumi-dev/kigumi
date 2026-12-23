@@ -40,7 +40,7 @@ func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, 
 			SizeMin:      opts.SizeMin,
 			SectionGC:    sectionGC(l.t),
 			LTO:          ltoEnabled(l.t, opts.SizeMin),
-			Archive:      l.t.Archive(),
+			Archive:      l.t.ArchiveOutput(),
 		}
 	}
 	return l.code.IR, ok, err
@@ -50,8 +50,12 @@ func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, 
 // IR dump (Compile), a normal build and the build graph (buildOnce).
 func emitOptionsFor(t buildconfig.Target) llgen.EmitOptions {
 	opts := llgen.EmitOptions{Freestanding: t.Archive(), Catch: wantsTaskCatch(t), AbiCheck: true, Layout: t.Layout()}
-	if t.OS == "darwin" {
+	if t.OS == "darwin" || t.OS == "ios" {
 		opts.SymbolPrefix = "_"
+	}
+	if t.MobileHosted() {
+		opts.Library = true
+		opts.EntrySymbol = "kigumi_main"
 	}
 	if t.OS == "wasi" {
 		opts.EntrySymbol = "__main_argc_argv"

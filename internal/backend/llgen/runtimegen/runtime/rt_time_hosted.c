@@ -50,7 +50,7 @@ int rt_time_sleep(const struct timespec* req, struct timespec* rem) {
     return 0;
 }
 
-#if defined(__unix__) || defined(__APPLE__)
+#if defined(__unix__) || defined(__APPLE__) || defined(__ANDROID__)
 #include <pthread.h>
 int64_t rt_sys_thread_id(void) { return (int64_t)(uintptr_t)pthread_self(); }
 #endif

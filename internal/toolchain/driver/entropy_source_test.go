@@ -11,6 +11,8 @@ var entropySourceRows = []struct {
 }{
 	{"x86_64-linux-musl", []string{"getrandom"}},
 	{"aarch64-macos", []string{"getentropy"}},
+	{"aarch64-linux-android26", []string{"arc4random_buf"}},
+	{"aarch64-ios15.0", []string{"arc4random_buf"}},
 	{"x86_64-windows-gnu", []string{"BCryptGenRandom"}},
 	{"wasm32-wasi", []string{"__wasi_random_get"}},
 	{"x86_64-freebsd", []string{"getentropy", "arc4random_buf"}},

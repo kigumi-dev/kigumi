@@ -49,6 +49,9 @@ func (m *Module) recordedNativeConfig(root, path string, linking bool) (NativeIn
 		input.Inputs = append(input.Inputs, content...)
 	}
 	if !linking {
+		if input.Sysroot != "" {
+			input.CFlags = append(input.CFlags, sysrootIncludeFlags(m.target, input.Sysroot)...)
+		}
 		return input, nil
 	}
 	flags, _ := pkgconfig.Flags(record.LDFlags, true)
@@ -79,6 +82,9 @@ func (m *Module) recordedNativeConfig(root, path string, linking bool) (NativeIn
 		if _, err := nativeDirectoryPath("", root); err != nil {
 			return input, err
 		}
+	}
+	if input.Sysroot != "" {
+		input.CFlags = append(input.CFlags, sysrootIncludeFlags(m.target, input.Sysroot)...)
 	}
 	return input, nil
 }

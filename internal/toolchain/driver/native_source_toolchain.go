@@ -129,7 +129,8 @@ func (m *Module) finishPlannedSystemSources(extra []string) error {
 	if err != nil {
 		return err
 	}
-	cflags, err = link.ResolveFlagPaths(m.compiler, append(cflags, extra...))
+	cflags = withCompilerSysroot(m.compiler, m.target, append(cflags, extra...))
+	cflags, err = link.ResolveFlagPaths(m.compiler, cflags)
 	if err != nil {
 		return err
 	}

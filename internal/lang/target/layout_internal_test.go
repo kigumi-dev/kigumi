@@ -49,6 +49,10 @@ func TestLayoutFacts(t *testing.T) {
 		{"uefi", "arm", 32, false, 32, false, false, 8, 8, "aapcs32", true, false, 8},
 		{"darwin", "arm64", 64, false, 64, false, true, 8, 8, "aapcs64", true, false, 16},
 		{"darwin", "amd64", 64, false, 64, false, true, 16, 16, "sysv", true, false, 16},
+		{"android", "arm64", 64, false, 64, true, true, 16, 16, "aapcs64", false, false, 16},
+		{"android", "amd64", 64, false, 64, false, true, 16, 16, "sysv", true, false, 16},
+		{"ios", "arm64", 64, false, 64, false, true, 8, 8, "aapcs64", true, false, 16},
+		{"ios", "amd64", 64, false, 64, false, true, 16, 16, "sysv", true, false, 16},
 		{"freebsd", "arm64", 64, false, 64, true, true, 16, 16, "aapcs64", false, false, 16},
 		{"freestanding", "amd64", 64, false, 64, false, true, 16, 16, "sysv", true, false, 16},
 	}

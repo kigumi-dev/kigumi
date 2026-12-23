@@ -9,7 +9,7 @@ import (
 var noUnwindTables = []string{"-fno-unwind-tables", "-fno-asynchronous-unwind-tables"}
 
 // lto reports a target whose link reads bitcode: an archive's embedder may not, and zig links Mach-O without LLD.
-func lto(t buildconfig.Target) bool { return !t.Archive() && t.OS != "darwin" }
+func lto(t buildconfig.Target) bool { return !t.Archive() && !t.Mobile() && t.OS != "darwin" }
 
 // ltoEnabled reports whether this build selects -flto rather than only targets that could link bitcode.
 func ltoEnabled(t buildconfig.Target, sizeMin bool) bool { return sizeMin && lto(t) }

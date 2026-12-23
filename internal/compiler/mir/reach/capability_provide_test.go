@@ -24,6 +24,16 @@ func TestPlatformProvides(t *testing.T) {
 			opdef.CapHostShell: false, opdef.CapHostNet: false, opdef.CapHostDL: false, opdef.CapHostSignals: false,
 			opdef.CapTaskExecutor: true, opdef.CapTaskThreads: false,
 		}},
+		{"android apps cannot spawn processes", hosted("android"), map[opdef.Capability]bool{
+			opdef.CapHostStdio: true, opdef.CapHostArgs: true, opdef.CapHostFiles: true, opdef.CapHostNet: true,
+			opdef.CapHostDL: true, opdef.CapHostEntropy: true, opdef.CapHostSignals: true, opdef.CapHostShell: false,
+			opdef.CapTaskBlocking: true, opdef.CapTaskExecutor: true, opdef.CapTaskThreads: true,
+		}},
+		{"ios apps cannot spawn processes", hosted("ios"), map[opdef.Capability]bool{
+			opdef.CapHostStdio: true, opdef.CapHostArgs: true, opdef.CapHostFiles: true, opdef.CapHostNet: true,
+			opdef.CapHostDL: true, opdef.CapHostEntropy: true, opdef.CapHostSignals: true, opdef.CapHostShell: false,
+			opdef.CapTaskBlocking: true, opdef.CapTaskExecutor: true, opdef.CapTaskThreads: true,
+		}},
 		{"freestanding", Platform{OS: "freestanding", Bare: true, NoLibc: true}, map[opdef.Capability]bool{
 			opdef.CapHostStdio: false, opdef.CapHostArgs: false, opdef.CapHostShell: false, opdef.CapHostSignals: false,
 			opdef.CapTaskBlocking: false, opdef.CapTaskThreads: false, opdef.CapTaskExecutor: true, opdef.CapFFICString: true, opdef.CapFFIHandleTable: true,

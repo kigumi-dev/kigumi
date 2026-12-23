@@ -12615,6 +12615,17 @@
       ]
     },
     {
+      "id": "run/for_map_mut_ref_values",
+      "kind": "run",
+      "group": "language",
+      "stage": "run",
+      "path": "testdata/run/language/for_map_mut_ref_values.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/for_owned_consume",
       "kind": "run",
       "group": "language",
@@ -14921,6 +14932,17 @@
       "group": "std",
       "stage": "run",
       "path": "testdata/run/std/map_values_move_key.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/match_arm_try_borrowed_payload",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/match_arm_try_borrowed_payload.txtar",
       "mode": [
         "vm",
         "native"

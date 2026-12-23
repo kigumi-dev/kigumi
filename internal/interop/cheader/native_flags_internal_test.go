@@ -73,11 +73,21 @@ func TestImportExplicitSysroot(t *testing.T) {
 func TestNormalizeFlags(t *testing.T) {
 	flags := []string{"-I/a", "--sysroot=/sdk dir", "-include-pch=/x", "--sysroot", "/other"}
 	got := normalizeFlags(flags)
-	want := []string{"-I/a", "--sysroot", "/sdk dir", "-include-pch=/x", "--sysroot", "/other"}
+	want := []string{"-I/a", "--sysroot", "/sdk dir", "-I/sdk dir/usr/include", "-include-pch=/x", "--sysroot", "/other", "-I/other/usr/include"}
 	if strings.Join(got, "\x00") != strings.Join(want, "\x00") {
 		t.Fatalf("%q, want %q", got, want)
 	}
 	if flags[1] != "--sysroot=/sdk dir" {
 		t.Fatalf("mutated input: %q", flags)
+	}
+	got = normalizeFlags([]string{"-isysroot", "/sdk", "-I/sdk/usr/include"})
+	if strings.Join(got, "\x00") != "-I/sdk/usr/include" {
+		t.Fatalf("-isysroot: %q", got)
+	}
+	if got := normalizeFlags([]string{"-isysroot", "/sdk"}); strings.Join(got, "\x00") != "-I/sdk/usr/include" {
+		t.Fatalf("-isysroot alone: %q", got)
+	}
+	if got := normalizeFlags([]string{"--sysroot=/sdk"}); strings.Join(got, "\x00") != "--sysroot\x00/sdk\x00-I/sdk/usr/include" {
+		t.Fatalf("--sysroot alone: %q", got)
 	}
 }

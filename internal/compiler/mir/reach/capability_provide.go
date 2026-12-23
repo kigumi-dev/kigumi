@@ -21,7 +21,7 @@ type Platform struct {
 
 func PosixSignalOS(os string) bool {
 	switch os {
-	case "linux", "darwin", "freebsd", "netbsd", "openbsd":
+	case "linux", "darwin", "freebsd", "netbsd", "openbsd", "android", "ios":
 		return true
 	}
 	return false
@@ -37,9 +37,22 @@ var provisionRules = map[opdef.Capability]func(Platform) string{
 	opdef.CapHostArgs:    needsOS,
 	opdef.CapHostFiles:   needsOS,
 	opdef.CapHostEntropy: needsOS,
-	opdef.CapHostShell:   needsOSExcept("wasi", "has no process spawning"),
-	opdef.CapHostNet:     needsOSExcept("wasi", "has no sockets"),
-	opdef.CapHostDL:      needsOSExcept("wasi", "has no dynamic loader"),
+	opdef.CapHostShell: func(p Platform) string {
+		if why := needsOS(p); why != "" {
+			return why
+		}
+		switch p.OS {
+		case "wasi":
+			return "wasi has no process spawning"
+		case "android":
+			return "android apps have no process spawning"
+		case "ios":
+			return "ios apps have no process spawning"
+		}
+		return ""
+	},
+	opdef.CapHostNet: needsOSExcept("wasi", "has no sockets"),
+	opdef.CapHostDL:  needsOSExcept("wasi", "has no dynamic loader"),
 	opdef.CapHostSignals: func(p Platform) string {
 		if why := needsOS(p); why != "" {
 			return why

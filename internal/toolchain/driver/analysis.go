@@ -251,6 +251,9 @@ func (m *Module) buildProvenance(res *sem.Result) []schema.GeneratedArtifact {
 	}
 	scope := provenanceScope{}
 	for _, path := range m.Order {
+		if m.skipPackages[path] {
+			continue
+		}
 		p := m.Packages[path]
 		if p == nil || p.Std || p.Module != "" {
 			continue

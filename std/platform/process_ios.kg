@@ -1,0 +1,17 @@
+import error from std/error
+
+pub fn spawnProcess(program: String, args: Array[String]) -> i32! {
+    fail error.text("process spawning is not supported on iOS")
+}
+
+pub fn waitProcess(pid: i32) -> Int! {
+    fail error.text("process waiting is not supported on iOS")
+}
+
+pub fn tryWaitProcess(pid: i32) -> Int?! {
+    fail error.text("process waiting is not supported on iOS")
+}
+
+pub fn signalProcess(pid: i32, sig: i32) -> Void! {
+    fail error.text("process signals are not supported on iOS")
+}

@@ -2,6 +2,7 @@ package config_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"kigumi/internal/base/platform"
@@ -128,6 +129,16 @@ func TestTargetFromTripleQuadruple(t *testing.T) {
 		{"x86_64-freebsd", "freebsd", "amd64", "", "posix", "x86_64-freebsd", false},
 		{"x86_64-netbsd", "netbsd", "amd64", "", "posix", "x86_64-netbsd", false},
 		{"aarch64-openbsd", "openbsd", "arm64", "", "posix", "aarch64-openbsd", false},
+		{"aarch64-linux-android", "android", "arm64", "android.26", "posix", "aarch64-linux-android.26", false},
+		{"aarch64-linux-android26", "android", "arm64", "android.26", "posix", "aarch64-linux-android.26", false},
+		{"aarch64-linux-android.26", "android", "arm64", "android.26", "posix", "aarch64-linux-android.26", false},
+		{"x86_64-linux-android26", "android", "amd64", "android.26", "posix", "x86_64-linux-android.26", false},
+		{"aarch64-ios", "ios", "arm64", "", "posix", "aarch64-ios.15.0", false},
+		{"aarch64-ios15.0", "ios", "arm64", "", "posix", "aarch64-ios.15.0", false},
+		{"aarch64-ios.15.0", "ios", "arm64", "", "posix", "aarch64-ios.15.0", false},
+		{"aarch64-ios-simulator", "ios", "arm64", "simulator", "posix", "aarch64-ios.15.0-simulator", false},
+		{"aarch64-ios15.0-simulator", "ios", "arm64", "simulator", "posix", "aarch64-ios.15.0-simulator", false},
+		{"x86_64-ios.15.0-simulator", "ios", "amd64", "simulator", "posix", "x86_64-ios.15.0-simulator", false},
 		{"x86_64-freestanding", "freestanding", "amd64", "", "none", "x86_64-freestanding", false},
 		{"x86_64-none", "freestanding", "amd64", "", "none", "x86_64-freestanding", false},
 		{"aarch64-uefi", "uefi", "arm64", "", "none", "aarch64-uefi", false},
@@ -145,8 +156,12 @@ func TestTargetFromTripleQuadruple(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.triple, err)
 		}
-		if got.Triple != c.triple || got.OS != c.os || got.Arch != c.arch || got.Sys != c.sys {
-			t.Errorf("%s: quadruple = %q/%q/%q/%q, want %q/%q/%q/%q", c.triple, got.Triple, got.OS, got.Arch, got.Sys, c.triple, c.os, c.arch, c.sys)
+		wantTriple := c.triple
+		if got.Mobile() {
+			wantTriple = c.compile
+		}
+		if got.Triple != wantTriple || got.OS != c.os || got.Arch != c.arch || got.Sys != c.sys {
+			t.Errorf("%s: quadruple = %q/%q/%q/%q, want %q/%q/%q/%q", c.triple, got.Triple, got.OS, got.Arch, got.Sys, wantTriple, c.os, c.arch, c.sys)
 		}
 		if got.ABISegment() != c.abi {
 			t.Errorf("%s: ABISegment = %q, want %q", c.triple, got.ABISegment(), c.abi)
@@ -413,5 +428,90 @@ func TestConsoleTargetRejections(t *testing.T) {
 	}
 	if _, err := buildconfig.ParseTarget(buildconfig.CompilerOptions{}, "x86_64-linux", "sdk"); err == nil {
 		t.Error("--sys sdk on a hosted target must be refused")
+	}
+}
+
+func TestMobileTargetPredicates(t *testing.T) {
+	t.Parallel()
+	android, err := buildconfig.TargetFromTriple("aarch64-linux-android26", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ios, err := buildconfig.TargetFromTriple("aarch64-ios15.0", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	desktop, err := buildconfig.TargetFromTriple("aarch64-linux", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !android.Mobile() || !android.MobileHosted() || !android.ArchiveOutput() {
+		t.Errorf("android target predicates wrong: %+v", android)
+	}
+	if !ios.Mobile() || !ios.MobileHosted() || !ios.ArchiveOutput() {
+		t.Errorf("ios target predicates wrong: %+v", ios)
+	}
+	if desktop.Mobile() || desktop.MobileHosted() || desktop.ArchiveOutput() {
+		t.Errorf("desktop target predicates wrong: %+v", desktop)
+	}
+	bareAndroid, err := buildconfig.TargetFromTriple("aarch64-linux-android26", "none")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bareAndroid.Mobile() || bareAndroid.MobileHosted() || !bareAndroid.ArchiveOutput() {
+		t.Errorf("bare android target predicates wrong: %+v", bareAndroid)
+	}
+}
+
+func TestMobileTargetRejectsUnsupportedTriples(t *testing.T) {
+	t.Parallel()
+	for _, triple := range []string{
+		"arm-linux-androideabi",
+		"x86-linux-android26",
+		"aarch64-linux-android25",
+		"aarch64-linux-android26-extra",
+		"x86_64-ios",
+		"aarch64-ios14.9",
+		"aarch64-ios+15.0",
+		"aarch64-ios15.+0",
+		"aarch64-ios15.0.0.0",
+		"riscv64-ios15.0",
+		"riscv64-linux-android",
+		"aarch64-linux-android026",
+		"aarch64-ios015.0",
+		"aarch64-ios.",
+		"aarch64-ios15.00",
+		"aarch64-ios15.0-arm64",
+		"aarch64-ios15.0-simulator-extra",
+	} {
+		if _, err := buildconfig.TargetFromTriple(triple, ""); err == nil {
+			t.Errorf("%s: expected an error", triple)
+		}
+	}
+}
+
+func TestMobileTripleSpellingsShareOneIdentity(t *testing.T) {
+	t.Parallel()
+	for _, group := range [][]string{
+		{"aarch64-linux-android", "aarch64-linux-android26", "aarch64-linux-android.26"},
+		{"aarch64-ios", "aarch64-ios15.0", "aarch64-ios.15.0"},
+		{"aarch64-ios-simulator", "aarch64-ios15.0-simulator", "aarch64-ios.15.0-simulator"},
+	} {
+		want, err := buildconfig.TargetFromTriple(group[0], "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, spelling := range group[1:] {
+			got, err := buildconfig.TargetFromTriple(spelling, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != want || got.Name() != want.Name() {
+				t.Errorf("%s = %+v, want the same target as %s: %+v", spelling, got, group[0], want)
+			}
+		}
+	}
+	if _, err := buildconfig.TargetFromTriple("riscv64-linux-android", ""); err == nil || !strings.Contains(err.Error(), "unsupported Android architecture") {
+		t.Errorf("riscv64-linux-android error = %v", err)
 	}
 }

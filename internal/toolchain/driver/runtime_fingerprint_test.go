@@ -35,6 +35,18 @@ func TestRuntimeFingerprintCoversTargetAndLayout(t *testing.T) {
 			t.Errorf("%v must move the runtime fingerprint", cflags)
 		}
 	}
+	mobile := mustInternalTarget(t, "aarch64-linux-android26")
+	for _, pair := range [][2][]string{
+		{{"--sysroot", "/sdk/a"}, {"--sysroot", "/sdk/b"}},
+		{{"-isysroot", "/sdk/a"}, {"-isysroot", "/sdk/b"}},
+	} {
+		if runtimeFingerprint(mobile, flags, pair[0]) == runtimeFingerprint(mobile, flags, pair[1]) {
+			t.Errorf("different sysroots must not share a mobile runtime fingerprint: %v vs %v", pair[0], pair[1])
+		}
+		if runtimeFingerprint(host, flags, pair[0]) != runtimeFingerprint(host, flags, pair[1]) {
+			t.Errorf("a sysroot must not move a non-mobile runtime fingerprint: %v vs %v", pair[0], pair[1])
+		}
+	}
 	for _, cflags := range [][]string{{"-O2"}, {"-Wall"}, {"-I/usr/include"}, {"-DFOO=1"}} {
 		if got := runtimeFingerprint(host, flags, cflags); got != base {
 			t.Errorf("%v must not move the runtime fingerprint, got %s want %s", cflags, got, base)
@@ -138,4 +150,28 @@ func TestLinkedArtifactsResolvesLibraryFlags(t *testing.T) {
 	if len(got) != 1 || got[0] != nearLib {
 		t.Errorf("linkedArtifacts = %v, want just the first match %s", got, nearLib)
 	}
+}
+
+func TestTargetIdentitySharedAcrossMobileSpellings(t *testing.T) {
+	t.Parallel()
+	for _, group := range [][]string{
+		{"aarch64-linux-android", "aarch64-linux-android26", "aarch64-linux-android.26"},
+		{"aarch64-ios", "aarch64-ios15.0", "aarch64-ios.15.0"},
+	} {
+		want := targetIdentity(mustInternalTarget(t, group[0]))
+		for _, spelling := range group[1:] {
+			if got := targetIdentity(mustInternalTarget(t, spelling)); got != want {
+				t.Errorf("%s identity %q, want %q", spelling, got, want)
+			}
+		}
+	}
+}
+
+func mustInternalTarget(t *testing.T, triple string) buildconfig.Target {
+	t.Helper()
+	target, err := buildconfig.TargetFromTriple(triple, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return target
 }

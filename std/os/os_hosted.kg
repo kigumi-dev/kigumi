@@ -11,8 +11,10 @@ pub fn Host.dl(self) -> dl.Loader
 /// The CSPRNG; see `std/entropy`.
 pub fn Host.entropy(self) -> entropy.Entropy
 
-/// Child-process control; the capability is a stateless marker.
+/// Child-process control; the capability is a stateless marker. It requires
+/// the same host.shell capability, since a mobile app cannot fork or exec.
 pub fn Host.processes(self) -> proc.Processes {
+    let _ = self.shell()
     proc.Processes {
     }
 }
