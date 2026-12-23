@@ -68,7 +68,7 @@ func (s Session) load(target string, test, deferParse, whole, report bool, errOu
 	}
 	m, err := driver.LoadModule(spec.root, driver.LoadOptions{Workspace: s.Workspace, DisplayPrefix: s.DisplayPrefix(spec.root), StdRoot: s.StdRoot(), Test: test, Entry: spec.entry, ScriptOnly: spec.scriptOnly, PackageDir: spec.packageDir, NoLocal: s.NoLocal || LocalOff(), Target: tgt, Policy: s.Policy(), ZigPath: ZigPath(), ZigHome: ZigHome(), Offline: s.Offline, VerifyPasses: VerifyPasses(), Compiler: CompilerOptions(), PackageCache: PackageCache(), DeferParse: deferParse, UnitCheck: deferParse && UnitCheck(), NoSettled: !UnitCheck(), LazyStd: UnitCheck(), AllOwnPackages: whole, SizeMin: s.SizeMin})
 	if err != nil {
-		return nil, errors.WrapErrf(err, "load module %s", spec.root)
+		return nil, errors.WrapErrf(err, "load module %s", diag.ShortPath(spec.root))
 	}
 	if report {
 		if m.ReportDiagnostics(errOut) {
@@ -102,18 +102,18 @@ func resolveTarget(target string) (root, entry string, scriptOnly bool, err erro
 func resolveTargetSpec(target string) (targetSpec, error) {
 	abs, err := CompilerOptions().Abs(target)
 	if err != nil {
-		return targetSpec{}, errors.WrapErrf(err, "resolve target %s", target)
+		return targetSpec{}, errors.WrapErrf(err, "resolve target %s", diag.ShortPath(target))
 	}
 	target = abs
 	st, err := os.Stat(target)
 	if err != nil {
-		return targetSpec{}, errors.WrapErrf(err, "load module %s", target)
+		return targetSpec{}, errors.WrapErrf(err, "load module %s", diag.ShortPath(target))
 	}
 	if st.IsDir() {
 		return resolveDirTargetSpec(target)
 	}
 	if !strings.HasSuffix(target, ".kg") {
-		return targetSpec{}, &exit.ValueError{Err: errors.NewErrf("%s is not a .kg file or a directory", target)}
+		return targetSpec{}, &exit.ValueError{Err: errors.NewErrf("%s is not a .kg file or a directory", diag.ShortPath(target))}
 	}
 	return resolveFileTargetSpec(target)
 }

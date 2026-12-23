@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"kigumi/internal/lang/diag"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/module/vcs"
@@ -52,6 +53,15 @@ func Run(opts Options) (Result, error) {
 		return Result{}, err
 	}
 	return Result{State: state, Selection: f.selection, Manifests: f.after}, nil
+}
+
+func (f *fetcher) log(icon, format string, args ...any) {
+	msg := fmt.Sprintf(format, args...)
+	if diag.PrettyFor(f.options.Output) {
+		fmt.Fprintf(f.options.Output, "%s %s\n", diag.Cyan(icon), msg)
+		return
+	}
+	fmt.Fprintln(f.options.Output, msg)
 }
 
 func (f *fetcher) checkContext() error { return f.options.Context.Err() }

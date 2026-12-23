@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"kigumi/internal/base/errors"
+	"kigumi/internal/lang/diag"
 
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/module/vcs"
@@ -63,7 +64,7 @@ func (f *fetcher) fetch() error {
 	for _, key := range sel.Names() {
 		r := sel.Requires[key]
 		if source := sel.Sources[key]; source.Kind == "member" {
-			fmt.Fprintf(f.options.Output, "%s: %s (workspace)\n", module.DescribeRequire(r), source.Directory)
+			f.log(diag.IconPackage, "%s: %s (workspace)", module.DescribeRequire(r), diag.ShortPath(source.Directory))
 			continue
 		}
 		dir, missing, err := module.DepDir(f.options.Compiler, f.local, r, true)
@@ -72,7 +73,7 @@ func (f *fetcher) fetch() error {
 		}
 		if _, replaced := f.local.Replacement(r); replaced {
 			f.replaced[key] = true
-			fmt.Fprintf(f.options.Output, "%s %s: %s (replace)\n", module.DescribeRequire(r), r.Version, dir)
+			f.log(diag.IconOverrides, "%s %s: %s (replace)", module.DescribeRequire(r), r.Version, diag.ShortPath(dir))
 		} else if err := f.cached(r, dir, missing); err != nil {
 			return err
 		}
@@ -146,24 +147,24 @@ func (f *fetcher) cached(r module.Require, dir string, missing bool) error {
 			os.RemoveAll(dir)
 			return errors.NewErrf("%s %s now points at %s but the lock recorded %s; run `kigumi get -u` to accept the new commit", module.DescribeRequire(r), r.Version, short(commit), short(prev.Commit))
 		}
-		fmt.Fprintf(f.options.Output, "%s %s: fetched into %s\n", module.DescribeRequire(r), r.Version, dir)
+		f.log(diag.IconFetch, "%s %s: fetched", module.DescribeRequire(r), r.Version)
 	} else if !f.options.Offline && r.Revision == nil && f.update && locked && isTagVersion(r.Version) {
 		remote, err := f.git.RemoteTagCommit(r)
 		if err != nil {
 			return errors.WrapErrf(err, "%s %s: check the remote tag", module.DescribeRequire(r), r.Version)
 		}
 		if module.TagCommit(remote) == prev.Commit {
-			fmt.Fprintf(f.options.Output, "%s %s: %s (up to date)\n", module.DescribeRequire(r), r.Version, dir)
+			f.log(diag.IconSuccess, "%s %s: up to date", module.DescribeRequire(r), r.Version)
 		} else if newCommit, err := f.git.Refetch(r, dir); err != nil {
 			return err
 		} else {
-			fmt.Fprintf(f.options.Output, "%s %s: moved from %s to %s; refetched into %s\n", module.DescribeRequire(r), r.Version, short(prev.Commit), short(newCommit), dir)
+			f.log(diag.IconMove, "%s %s: moved from %s to %s; refetched", module.DescribeRequire(r), r.Version, short(prev.Commit), short(newCommit))
 			missing = true
 		}
 	} else if f.update && locked && r.Revision != nil && prev.Commit == r.Revision.Commit.String() {
-		fmt.Fprintf(f.options.Output, "%s %s: %s (up to date)\n", module.DescribeRequire(r), r.Version, dir)
+		f.log(diag.IconSuccess, "%s %s: up to date", module.DescribeRequire(r), r.Version)
 	} else {
-		fmt.Fprintf(f.options.Output, "%s %s: %s\n", module.DescribeRequire(r), r.Version, dir)
+		f.log(diag.IconPackage, "%s %s: ready", module.DescribeRequire(r), r.Version)
 	}
 	if err := module.VerifyRevisionManifest(r, dir); err != nil {
 		return err

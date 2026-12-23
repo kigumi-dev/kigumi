@@ -81,7 +81,7 @@ func ReadLocal(o buildconfig.CompilerOptions, dir string) (Local, error) {
 			f := token.NewFile(LocalName, src)
 			lc, ds := ParseLocal(f, d)
 			if len(ds) > 0 {
-				return lc, fmt.Errorf("%s: %s", path, diag.RenderAll(f, ds[:1]))
+				return lc, fmt.Errorf("%s: %s", diag.ShortPath(path), diag.RenderAll(f, ds[:1]))
 			}
 			lc.File = path
 			for name, loc := range lc.Provenance {

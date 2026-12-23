@@ -9,6 +9,7 @@ import (
 	"kigumi/internal/base/errors"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/module/acquire"
 	"kigumi/internal/toolchain/module/vcs"
@@ -132,7 +133,11 @@ func (t *target) add(io session.IO, git vcs.Git, spec, url, alias string, offlin
 	if err != nil {
 		return &exit.ValueError{Err: err}
 	}
-	fmt.Fprintf(io.Err, "added %s %s\n", module.DescribeRequire(r), r.Version)
+	if diag.PrettyFor(io.Err) {
+		fmt.Fprintf(io.Err, "%s %s\n", diag.IconPackage, diag.Green(fmt.Sprintf("added %s %s", module.DescribeRequire(r), r.Version)))
+	} else {
+		fmt.Fprintf(io.Err, "added %s %s\n", module.DescribeRequire(r), r.Version)
+	}
 	t.manifest.Requires = append(t.manifest.Requires, r)
 	return nil
 }
@@ -153,7 +158,11 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 			// does not know, cannot guide this fetch. It is exactly the file
 			// get exists to replace, so start from an empty view and rewrite
 			// it after resolving rather than making the user delete it.
-			fmt.Fprintf(io.Err, "replacing unreadable lock %s\n", t.lockPath)
+			if diag.PrettyFor(io.Err) {
+				fmt.Fprintf(io.Err, "%s %s\n", diag.IconWarning, diag.Yellow("replacing unreadable lock "+diag.ShortPath(t.lockPath)))
+			} else {
+				fmt.Fprintf(io.Err, "replacing unreadable lock %s\n", diag.ShortPath(t.lockPath))
+			}
 		default:
 			return errors.WrapErr(err, "read lock")
 		}

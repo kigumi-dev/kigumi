@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"kigumi/internal/cli/session"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/module"
 )
 
@@ -15,11 +16,21 @@ func printNativeChanges(out session.IO, changes []nativeChange, asJSON bool) {
 		w = out.Err
 	}
 	if len(changes) > 0 {
-		fmt.Fprintln(w, "native changes:")
-	}
-	for _, c := range changes {
-		for _, line := range c.Lines {
-			fmt.Fprintf(w, "  %s: %s\n", c.Module, line)
+		if diag.PrettyFor(w) {
+			fmt.Fprintf(w, "%s %s %s\n", diag.Cyan("╭─"), diag.IconGear, diag.Bold("native changes"))
+			for _, c := range changes {
+				for _, line := range c.Lines {
+					fmt.Fprintf(w, "%s %s: %s\n", diag.Cyan("│"), diag.Bold(c.Module), line)
+				}
+			}
+			fmt.Fprintf(w, "%s\n", diag.Cyan("╰─"))
+		} else {
+			fmt.Fprintln(w, "native changes:")
+			for _, c := range changes {
+				for _, line := range c.Lines {
+					fmt.Fprintf(w, "  %s: %s\n", c.Module, line)
+				}
+			}
 		}
 	}
 	if asJSON {
