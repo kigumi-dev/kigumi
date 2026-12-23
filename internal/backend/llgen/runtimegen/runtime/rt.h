@@ -38,6 +38,7 @@ enum { K_INT = 1,
 
 typedef struct obj* val;
 typedef val (*adapter_fn)(val env, val args);
+typedef val (*std_op_fn)(int n, val* a);
 struct obj {
     int kind;
     int nk;

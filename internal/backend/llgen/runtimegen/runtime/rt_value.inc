@@ -311,6 +311,13 @@ void rt_fixed_set(val a, int64_t i, val x) {
     rt_release(old);
 }
 #else
+// The Fixed* op bodies compile in every build; only a program that makes a FixedArray reaches them.
+static val fixed_new(const rt_felem* el, int64_t n) {
+    (void)el;
+    (void)n;
+    rt_panic("this build has no FixedArray support");
+    return NULL;
+}
 static inline int is_arr(val v) {
     return v->kind == K_ARRAY;
 }

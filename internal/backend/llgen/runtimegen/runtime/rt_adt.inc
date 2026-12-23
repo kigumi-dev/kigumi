@@ -17,6 +17,7 @@ static val g_alloc_error_payload[1];
 // The same refusal as a plain Error, for results typed `T!`.
 static struct obj g_oom_text, g_oom_box, g_oom_error;
 static val g_oom_error_payload[1];
+static void oom_fill(void);
 #ifndef KIGUMI_ABI_FINGERPRINT
 #define KIGUMI_ABI_FINGERPRINT "kgabi1:unbound"
 #endif
@@ -49,17 +50,9 @@ void rt_init(int argc, char** argv, int ntypes, rt_type** types) {
         g_alloc_error_payload[0] = rt_nullary(oom);
         rt_const_variant(&g_alloc_error, g_alloc_error_payload, V_Err, 1);
     }
-    g_oom_text.kind = K_OPAQUE;
-    g_oom_text.rc = -1;
-    g_oom_text.u.op.kind = "Error";
-    g_oom_text.u.op.data = (void*)"out of memory";
-    g_oom_box.kind = K_BOX;
-    g_oom_box.rc = -1;
-    g_oom_box.u.box.dyn = &TN_Error;
-    g_oom_box.u.box.v = &g_oom_text;
-    g_oom_box.u.box.vt = T_Error_vt;
-    g_oom_error_payload[0] = &g_oom_box;
-    if (V_Err) rt_const_variant(&g_oom_error, g_oom_error_payload, V_Err, 1);
+#ifndef KIGUMI_STD_PERFN
+    oom_fill();
+#endif
 }
 val rt_some(val v) {
     return rt_variant(V_Some, 1, &v);
@@ -81,9 +74,36 @@ static val alloc_error(void) {
     if (g_alloc_error.kind == 0) return rt_err_msg("out of memory");
     return &g_alloc_error;
 }
+static void oom_fill(void) {
+    g_oom_text.kind = K_OPAQUE;
+    g_oom_text.rc = -1;
+    g_oom_text.u.op.kind = "Error";
+    g_oom_text.u.op.data = (void*)"out of memory";
+    g_oom_box.kind = K_BOX;
+    g_oom_box.rc = -1;
+    g_oom_box.u.box.dyn = &TN_Error;
+    g_oom_box.u.box.v = &g_oom_text;
+    g_oom_box.u.box.vt = T_Error_vt;
+    g_oom_error_payload[0] = &g_oom_box;
+    if (V_Err) rt_const_variant(&g_oom_error, g_oom_error_payload, V_Err, 1);
+}
+#ifdef KIGUMI_STD_PERFN
+// Filled on first use, not in rt_init, so a program that never returns it drops the objects; the loser of a race takes the allocating path.
+static int g_oom_state;
+static val oom_error(void) {
+    int none = 0;
+    if (__atomic_load_n(&g_oom_state, __ATOMIC_ACQUIRE) != 2) {
+        if (!V_Err || !__atomic_compare_exchange_n(&g_oom_state, &none, 1, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) return rt_err_msg("out of memory");
+        oom_fill();
+        __atomic_store_n(&g_oom_state, 2, __ATOMIC_RELEASE);
+    }
+    return &g_oom_error;
+}
+#else
 static val oom_error(void) {
     return g_oom_error.kind == 0 ? rt_err_msg("out of memory") : &g_oom_error;
 }
+#endif
 // NULL-on-refusal counterparts to alloc_in/rt_str_take/rt_opaque/rt_cell/rt_variant;
 // callers release/free what they already hold on a NULL return.
 static val alloc_in_try(rt_allocator* a, int kind) {

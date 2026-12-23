@@ -20,7 +20,6 @@ declare ptr @rt_int(i64, i32)
 declare ptr @rt_bool(i32)
 declare ptr @rt_at(ptr, i64)
 declare ptr @rt_builtin(ptr, i32, ptr)
-declare ptr @rt_std_id(i32, i32, ptr)
 declare ptr @rt_record(ptr, i64, ptr)
 declare void @rt_const_num(ptr, i32, i32, i64, double)
 declare ptr @rt_field(ptr, i64)
@@ -36,7 +35,7 @@ declare void @rt_panic(ptr)
 declare i64 @rt_int_val(ptr)
 declare i64 @rt_d_array_len(ptr)
 declare i64 @rt_d_hash_int(i64, i32)
-declare ptr @rt_d_try(i32, i32, ptr)
+declare ptr @rt_d_try_fn(ptr, i32, ptr)
 @".type.universe.Option" = global %rt_type { ptr @.p0, i32 2, i32 0, ptr null, i32 2, ptr @".type.universe.Option.variants", ptr null, i64 0, i64 0, ptr null, ptr null }
 @".variant.universe.Option.Some" = global %rt_variant { ptr @.p1, ptr @".type.universe.Option", i32 0, i32 1, [64 x i8] zeroinitializer }
 @".variant.universe.Option.None" = global %rt_variant { ptr @.p2, ptr @".type.universe.Option", i32 1, i32 0, [64 x i8] zeroinitializer }
@@ -960,7 +959,7 @@ b0:
   store ptr %v5, ptr %v7
   %v8 = getelementptr ptr, ptr %v1, i32 1
   store ptr %v6, ptr %v8
-  %v9 = call ptr @rt_d_try(i32 109, i32 2, ptr %v1)
+  %v9 = call ptr @rt_d_try_fn(ptr @rt_std_op_MAP_TRY_EMPTY, i32 2, ptr %v1)
   call void @llvm.memset.p0.i64(ptr %l4, i8 0, i64 ptrtoint (ptr getelementptr (%"kg.adt.Result[std/map.Map[golden.Point,String],std/prelude.AllocError]", ptr null, i32 1) to i64), i1 false)
   %v10 = icmp ne ptr %v9, null
   %v11 = select i1 %v10, i32 0, i32 1
@@ -2228,6 +2227,45 @@ define i32 @main(i32 %argc, ptr %argv) {
   call void @kg_fini_statics()
   %c = call i32 @rt_exit_code(ptr %r, ptr null, ptr null, i64 0, i64 0)
   ret i32 %c
+}
+declare ptr @rt_std_op_ARRAY_PUSH(i32, ptr)
+declare ptr @rt_std_op_ARRAY_GET(i32, ptr)
+declare ptr @rt_std_op_ARRAY_TRY_WITH_CAPACITY(i32, ptr)
+declare ptr @rt_std_op_ALLOC_WRAP(i32, ptr)
+declare ptr @rt_std_op_MAP_TRY_EMPTY(i32, ptr)
+declare ptr @rt_std_op_ARRAY_PUSH_COPY(i32, ptr)
+declare ptr @rt_std_bad_op()
+define ptr @rt_std_id(i32 %op, i32 %n, ptr %a) {
+entry:
+  switch i32 %op, label %bad [
+    i32 13, label %op13
+    i32 16, label %op16
+    i32 102, label %op102
+    i32 104, label %op104
+    i32 109, label %op109
+    i32 151, label %op151
+  ]
+op13:
+  %r13 = tail call ptr @rt_std_op_ARRAY_PUSH(i32 %n, ptr %a)
+  ret ptr %r13
+op16:
+  %r16 = tail call ptr @rt_std_op_ARRAY_GET(i32 %n, ptr %a)
+  ret ptr %r16
+op102:
+  %r102 = tail call ptr @rt_std_op_ARRAY_TRY_WITH_CAPACITY(i32 %n, ptr %a)
+  ret ptr %r102
+op104:
+  %r104 = tail call ptr @rt_std_op_ALLOC_WRAP(i32 %n, ptr %a)
+  ret ptr %r104
+op109:
+  %r109 = tail call ptr @rt_std_op_MAP_TRY_EMPTY(i32 %n, ptr %a)
+  ret ptr %r109
+op151:
+  %r151 = tail call ptr @rt_std_op_ARRAY_PUSH_COPY(i32 %n, ptr %a)
+  ret ptr %r151
+bad:
+  %r = tail call ptr @rt_std_bad_op()
+  ret ptr %r
 }
 
 @.p0 = private constant [8 x i8] c".Option\00"

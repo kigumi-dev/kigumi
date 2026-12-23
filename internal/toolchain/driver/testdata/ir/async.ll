@@ -12,7 +12,6 @@ declare ptr @rt_int(i64, i32)
 declare ptr @rt_bool(i32)
 declare i1 @rt_truth(ptr)
 declare ptr @rt_builtin(ptr, i32, ptr)
-declare ptr @rt_std_id(i32, i32, ptr)
 declare ptr @rt_interp(i32, ptr)
 declare void @rt_drop(ptr)
 declare void @rt_release(ptr)
@@ -855,6 +854,30 @@ define i32 @main(i32 %argc, ptr %argv) {
   call void @kg_fini_statics()
   %c = call i32 @rt_exit_code(ptr %r, ptr null, ptr null, i64 0, i64 0)
   ret i32 %c
+}
+declare ptr @rt_std_op_TASK_CURRENT_EXECUTOR(i32, ptr)
+declare ptr @rt_std_op_EXECUTOR_RUN_TO_COMPLETION(i32, ptr)
+declare ptr @rt_std_op_TASK_SPAWN(i32, ptr)
+declare ptr @rt_std_bad_op()
+define ptr @rt_std_id(i32 %op, i32 %n, ptr %a) {
+entry:
+  switch i32 %op, label %bad [
+    i32 48, label %op48
+    i32 49, label %op49
+    i32 50, label %op50
+  ]
+op48:
+  %r48 = tail call ptr @rt_std_op_TASK_CURRENT_EXECUTOR(i32 %n, ptr %a)
+  ret ptr %r48
+op49:
+  %r49 = tail call ptr @rt_std_op_EXECUTOR_RUN_TO_COMPLETION(i32 %n, ptr %a)
+  ret ptr %r49
+op50:
+  %r50 = tail call ptr @rt_std_op_TASK_SPAWN(i32 %n, ptr %a)
+  ret ptr %r50
+bad:
+  %r = tail call ptr @rt_std_bad_op()
+  ret ptr %r
 }
 
 @.p0 = private constant [8 x i8] c".Option\00"

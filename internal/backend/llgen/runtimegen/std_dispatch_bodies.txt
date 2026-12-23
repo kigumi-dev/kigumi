@@ -260,7 +260,17 @@
             return rt_unit();
         }
 @op U64_MUL_HIGH
+
+#ifdef __SIZEOF_INT128__
  return rt_int((int64_t)(((unsigned __int128)(uint64_t)a0->u.i * (uint64_t)a1->u.i) >> 64), 64);
+#else
+ {
+        uint64_t x = (uint64_t)a0->u.i, y = (uint64_t)a1->u.i, xl = (uint32_t)x, xh = x >> 32, yl = (uint32_t)y, yh = y >> 32;
+        uint64_t t = xh * yl + ((xl * yl) >> 32);
+        uint64_t w = (uint64_t)(uint32_t)t + xl * yh;
+        return rt_int((int64_t)(xh * yh + (t >> 32) + (w >> 32)), 64);
+    }
+#endif
 @op BYTE_BUFFER_COPY_FROM
  {
         val src = a2;

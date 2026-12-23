@@ -69,3 +69,30 @@ func TestStdOpOfMatchesSuffixesOnlyAfterADot(t *testing.T) {
 		}
 	}
 }
+
+func TestStdDispatchDefinesTheUsedOps(t *testing.T) {
+	t.Parallel()
+	for name, src := range stdUseCases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			out := llgen.EmitProgram(plannedProgram(t, src), llgen.EmitOptions{PerOp: true})
+			used := stdIdCallRe.FindAllStringSubmatch(out.IR, -1)
+			want := len(used) > 0 || keyedCallRe.MatchString(out.IR)
+			if !slices.Contains(out.StdOps, "KIGUMI_STD_PERFN") {
+				t.Fatalf("StdOps = %v, want KIGUMI_STD_PERFN", out.StdOps)
+			}
+			if got := strings.Contains(out.IR, "define ptr @rt_std_id("); got != want {
+				t.Fatalf("rt_std_id defined = %v with %d calls", got, len(used))
+			}
+			if strings.Contains(out.IR, "declare ptr @rt_std_id(") && strings.Contains(out.IR, "define ptr @rt_std_id(") {
+				t.Errorf("rt_std_id is declared and defined")
+			}
+			for _, m := range used {
+				id, _ := strconv.Atoi(m[1])
+				if want := "call ptr @rt_std_op_" + opdef.Registry.Ops[id].Name + "(i32 %n, ptr %a)"; !strings.Contains(out.IR, want) {
+					t.Errorf("rt_std_id does not reach op %d: want %q", id, want)
+				}
+			}
+		})
+	}
+}

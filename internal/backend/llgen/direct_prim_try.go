@@ -9,8 +9,10 @@ import (
 )
 
 var (
-	rtDTry    = RuntimeFn{Name: "rt_d_try", Params: []Type{TI32, TI32, TPtr}, Ret: TPtr}
-	rtDTryOpt = RuntimeFn{Name: "rt_d_try_opt", Params: []Type{TI32, TI32, TPtr, TPtr}, Ret: TI32}
+	rtDTry      = RuntimeFn{Name: "rt_d_try", Params: []Type{TI32, TI32, TPtr}, Ret: TPtr}
+	rtDTryOpt   = RuntimeFn{Name: "rt_d_try_opt", Params: []Type{TI32, TI32, TPtr, TPtr}, Ret: TI32}
+	rtDTryFn    = RuntimeFn{Name: "rt_d_try_fn", Params: []Type{TPtr, TI32, TPtr}, Ret: TPtr}
+	rtDTryOptFn = RuntimeFn{Name: "rt_d_try_opt_fn", Params: []Type{TPtr, TI32, TPtr, TPtr}, Ret: TI32}
 )
 
 // tryRefCall runs a try op that hands back its Ok payload bare, or null for AllocError, and builds the Result in place.
@@ -21,13 +23,23 @@ func (e *emitter) tryRefCall(sb *strings.Builder, f *midir.Func, in midir.Inst) 
 	e.std.add(op)
 	if in.DPrim == opdef.DPTryOpt {
 		out := e.stackSlot(sb, "ptr")
-		k := e.irb(sb).Call(rtDTryOpt, vi32(int(op)), vi32(len(args)), vptr(arr), vptr(out)).Text
+		var k string
+		if e.std.perOp {
+			k = e.irb(sb).Call(rtDTryOptFn, vptr(stdOpSym(op)), vi32(len(args)), vptr(arr), vptr(out)).Text
+		} else {
+			k = e.irb(sb).Call(rtDTryOpt, vi32(int(op)), vi32(len(args)), vptr(arr), vptr(out)).Text
+		}
 		e.releaseScalarArgs(sb, in, args)
 		e.storeTryOpt(sb, e.direct[in.Dst], aggPtr(in.Dst), k, out)
 		e.releaseAggArgs(sb, in, args, boxed)
 		return
 	}
-	h := e.irb(sb).Call(rtDTry, vi32(int(op)), vi32(len(args)), vptr(arr)).Text
+	var h string
+	if e.std.perOp {
+		h = e.irb(sb).Call(rtDTryFn, vptr(stdOpSym(op)), vi32(len(args)), vptr(arr)).Text
+	} else {
+		h = e.irb(sb).Call(rtDTry, vi32(int(op)), vi32(len(args)), vptr(arr)).Text
+	}
 	e.releaseScalarArgs(sb, in, args)
 	e.storeTryRef(sb, e.direct[in.Dst], aggPtr(in.Dst), h)
 	e.releaseAggArgs(sb, in, args, boxed)

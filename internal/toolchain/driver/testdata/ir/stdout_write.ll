@@ -8,7 +8,6 @@ declare void @rt_abi_check(ptr)
 declare i32 @rt_exit_code(ptr, ptr, ptr, i64, i64)
 declare ptr @rt_unit()
 declare ptr @rt_builtin(ptr, i32, ptr)
-declare ptr @rt_std_id(i32, i32, ptr)
 declare ptr @rt_variant(ptr, i64, ptr)
 declare void @rt_cell_init(ptr, ptr, i32)
 declare void @rt_drop(ptr)
@@ -317,6 +316,55 @@ define i32 @main(i32 %argc, ptr %argv) {
 @rt_tt = private constant [1 x { i64, ptr, ptr, i32, i32 }] [{ i64, ptr, ptr, i32, i32 } zeroinitializer]
 @rt_tt_args = private constant [1 x i32] [i32 0]
 @rt_tn = internal global [1 x ptr] zeroinitializer
+declare ptr @rt_std_op_STRING_TO_BYTES(i32, ptr)
+declare ptr @rt_std_op_ARRAY_PUSH(i32, ptr)
+declare ptr @rt_std_op_ARRAY_GROW_BY(i32, ptr)
+declare ptr @rt_std_op_FFI_BYTES_PTR(i32, ptr)
+declare ptr @rt_std_op_HOST_STDOUT(i32, ptr)
+declare ptr @rt_std_op_ARRAY_TRY_WITH_CAPACITY(i32, ptr)
+declare ptr @rt_std_op_ALLOC_WRAP(i32, ptr)
+declare ptr @rt_std_op_STRING_TRY_SLICE_BYTES(i32, ptr)
+declare ptr @rt_std_bad_op()
+define ptr @rt_std_id(i32 %op, i32 %n, ptr %a) {
+entry:
+  switch i32 %op, label %bad [
+    i32 1, label %op1
+    i32 13, label %op13
+    i32 14, label %op14
+    i32 34, label %op34
+    i32 39, label %op39
+    i32 102, label %op102
+    i32 104, label %op104
+    i32 105, label %op105
+  ]
+op1:
+  %r1 = tail call ptr @rt_std_op_STRING_TO_BYTES(i32 %n, ptr %a)
+  ret ptr %r1
+op13:
+  %r13 = tail call ptr @rt_std_op_ARRAY_PUSH(i32 %n, ptr %a)
+  ret ptr %r13
+op14:
+  %r14 = tail call ptr @rt_std_op_ARRAY_GROW_BY(i32 %n, ptr %a)
+  ret ptr %r14
+op34:
+  %r34 = tail call ptr @rt_std_op_FFI_BYTES_PTR(i32 %n, ptr %a)
+  ret ptr %r34
+op39:
+  %r39 = tail call ptr @rt_std_op_HOST_STDOUT(i32 %n, ptr %a)
+  ret ptr %r39
+op102:
+  %r102 = tail call ptr @rt_std_op_ARRAY_TRY_WITH_CAPACITY(i32 %n, ptr %a)
+  ret ptr %r102
+op104:
+  %r104 = tail call ptr @rt_std_op_ALLOC_WRAP(i32 %n, ptr %a)
+  ret ptr %r104
+op105:
+  %r105 = tail call ptr @rt_std_op_STRING_TRY_SLICE_BYTES(i32 %n, ptr %a)
+  ret ptr %r105
+bad:
+  %r = tail call ptr @rt_std_bad_op()
+  ret ptr %r
+}
 
 @.p0 = private constant [8 x i8] c".Option\00"
 @.p1 = private constant [5 x i8] c"Some\00"

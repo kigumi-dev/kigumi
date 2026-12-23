@@ -147,13 +147,16 @@ func TestRegistryChangeInvalidatesRuntime(t *testing.T) {
 			t.Fatalf("run: %q, %v", out, err)
 		}
 	}
+	real, _ := os.UserCacheDir()
+	t.Setenv("ZIG_GLOBAL_CACHE_DIR", filepath.Join(real, "zig"))
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	runtimeCompiles := logRuntimeCompiles(t)
 	first := buildProgram(t, singleThreadSrc)
 	compiled := runtimeCompiles()
 	again := buildProgram(t, singleThreadSrc)
 	before := embeddedFingerprints(t, first)
-	if cached := runtimeCompiles()[len(compiled):]; len(compiled) != 1 || len(cached) != 1 || cached[0] != compiled[0] || compiled[0] != before[0] {
-		t.Fatalf("the runtime was compiled as %v then %v, want one compile under %v each time", compiled, cached, before)
+	if cached := runtimeCompiles()[len(compiled):]; len(compiled) != 1 || len(cached) != 0 || compiled[0] != before[0] {
+		t.Fatalf("the runtime was compiled as %v then %v, want one compile under %v and the second build served from the runtime cache", compiled, cached, before)
 	}
 	if len(before) != 1 || !slices.Equal(before, embeddedFingerprints(t, again)) {
 		t.Fatalf("two builds of one program disagree: %v vs %v", before, embeddedFingerprints(t, again))

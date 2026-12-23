@@ -8,10 +8,13 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strings"
 
+	"kigumi/internal/backend/llgen"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/native/link"
+	"kigumi/internal/toolchain/native/rtcache"
 	"kigumi/internal/toolchain/zig/store"
 )
 
@@ -76,18 +79,18 @@ func (m *Module) installedZig() string {
 // --reproducible builds. A position-independent object is not requested for
 // wasm32, where it would import __memory_base/__table_base (the C compile
 // path skips -fPIE for the same reason).
-func compileZigRuntime(m *Module, cc []string, t buildconfig.Target, dir string, env []string, stderr io.Writer) (zigRuntime, error) {
+func compileZigRuntime(m *Module, cc []string, t buildconfig.Target, srcDir, dir string, env []string, stderr io.Writer) (zigRuntime, error) {
 	zig, err := zigCompilerFor(m, cc)
 	if err != nil {
 		return zigRuntime{}, err
 	}
 	if t.MobileHosted() {
-		if err := hideZigExports(filepath.Join(dir, "zig", "rt_float.zig")); err != nil {
+		if err := hideZigExports(filepath.Join(srcDir, "zig", "rt_float.zig")); err != nil {
 			return zigRuntime{}, err
 		}
 	}
 	out := filepath.Join(dir, "rt_float.o")
-	args := []string{"build-obj", "-OReleaseSafe", "-fno-compiler-rt", "-fno-builtin", "-fno-stack-check", "-fstrip", "-ffunction-sections", "-fdata-sections", "-femit-bin=" + out}
+	args := []string{"build-obj", "-OReleaseSafe", "-fno-compiler-rt", "-fno-builtin", "-fno-stack-check", "-fstrip", "-ffunction-sections", "-fdata-sections"}
 	if t.PositionIndependent() {
 		args = append(args, "-fPIC")
 	}
@@ -100,15 +103,32 @@ func compileZigRuntime(m *Module, cc []string, t buildconfig.Target, dir string,
 	if triple := t.CompileTriple(); triple != "" {
 		args = append(args, "-target", triple)
 	}
-	args = append(args, filepath.Join(dir, "zig", "rt_float.zig"))
-	cmd := exec.Command(zig, args...)
-	cmd.Dir = dir
-	cmd.Stderr = stderr
-	if env != nil {
-		cmd.Env = env
+	run := func(emit string) error {
+		full := append(append([]string{}, args...), "-femit-bin="+emit, filepath.Join(srcDir, "zig", "rt_float.zig"))
+		cmd := exec.Command(zig, full...)
+		cmd.Dir = dir
+		cmd.Stderr = stderr
+		if env != nil {
+			cmd.Env = env
+		}
+		if err := cmd.Run(); err != nil {
+			return fmt.Errorf("compile the Zig float runtime: %w", err)
+		}
+		return nil
 	}
-	if err := cmd.Run(); err != nil {
-		return zigRuntime{}, fmt.Errorf("compile the Zig float runtime: %w", err)
+	// zig never caches a build-obj, so a build on the shared source dir keeps the object in the runtime cache too.
+	if cache, ok := m.runtimeCache(); ok && srcDir != dir && env == nil && !t.MobileHosted() {
+		if ident, err := zigIdentity(zig); err == nil {
+			key := rtcache.Key(ident, strings.Join(args, "\x01"), runtimeSourceKey(llgen.RuntimeZigFiles()))
+			cached, err := cache.Publish("float", key, func(stage string) error { return run(filepath.Join(stage, "rt_float.o")) })
+			if err != nil {
+				return zigRuntime{}, err
+			}
+			return zigRuntime{object: filepath.Join(cached, "rt_float.o"), compiler: zig}, nil
+		}
+	}
+	if err := run(out); err != nil {
+		return zigRuntime{}, err
 	}
 	return zigRuntime{object: out, compiler: zig}, nil
 }

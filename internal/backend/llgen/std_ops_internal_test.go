@@ -13,7 +13,7 @@ import (
 var (
 	enumBlockRe = regexp.MustCompile(`(?s)enum std_op \{(.*?)\};`)
 	enumEntryRe = regexp.MustCompile(`OP_([A-Z0-9_]+)`)
-	caseLabelRe = regexp.MustCompile(`case OP_([A-Z0-9_]+):`)
+	caseLabelRe = regexp.MustCompile(`case OP_([A-Z0-9_]+):|(?m:^val rt_std_op_([A-Z0-9_]+)\(int n, val\* a\))`)
 	ppIfRe      = regexp.MustCompile(`^#\s*(if|ifdef|ifndef)\b`)
 	ppElseRe    = regexp.MustCompile(`^#\s*(elif|else)\b`)
 	ppEndifRe   = regexp.MustCompile(`^#\s*endif\b`)
@@ -44,7 +44,8 @@ func caseSites(src []byte) map[string][][]ppFrame {
 			}
 		}
 		for _, m := range caseLabelRe.FindAllStringSubmatch(line, -1) {
-			sites[m[1]] = append(sites[m[1]], append([]ppFrame(nil), stack...))
+			name := m[1] + m[2]
+			sites[name] = append(sites[name], append([]ppFrame(nil), stack...))
 		}
 	}
 	return sites

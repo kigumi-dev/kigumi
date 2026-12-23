@@ -409,7 +409,9 @@ enum std_op {
 #define KIGUMI_OP_MUTEX_REPLACE
 #define KIGUMI_OP_PIN_WITH_MUT
 #define KIGUMI_OP_ARRAY_TRY_SORT_BY
+#ifndef KIGUMI_STD_PERFN
 #define KIGUMI_STD_DYNAMIC
+#endif
 #endif
 #ifdef KIGUMI_STD_DYNAMIC
 static int rt_std_op_of(const char* key) {

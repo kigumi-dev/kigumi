@@ -46,7 +46,7 @@ func cParamMatches(t Type, c string) bool { return t != TI1 && cTypeMatches(t, c
 func cTypeMatches(t Type, c string) bool {
 	switch t {
 	case TPtr:
-		return c == "val" || c == "adapter_fn" || strings.HasSuffix(c, "*")
+		return c == "val" || c == "adapter_fn" || c == "std_op_fn" || strings.HasSuffix(c, "*")
 	case TI32, TI1:
 		return c == "int" || c == "uint32_t"
 	case TI64:

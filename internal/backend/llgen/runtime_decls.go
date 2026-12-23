@@ -166,6 +166,6 @@ var runtimeFns = []RuntimeFn{
 	rtDropOuter, rtReleaseOuter, rtSweepRelease, rtOuterFatal, rtDropPartial, rtDropPartialOuter, rtReleaseOuterPartial,
 	rtSetfieldSwap, rtSetindexSwap, rtSetindexCopySwap, rtSetfieldCopySwap, rtCellsetSwap,
 	rtDLen, rtDArrayLen, rtDMapSeed, rtDBufGetWord, rtDBufSetWord, rtDBytesGet, rtDArrayGet, rtDParseFloat,
-	rtDHashInt, rtDHashBool, rtDHashChar, rtDHashFloat, rtDTry, rtDTryOpt,
+	rtDHashInt, rtDHashBool, rtDHashChar, rtDHashFloat, rtDTry, rtDTryOpt, rtDTryFn, rtDTryOptFn,
 	rtTnInit, rtTnMake, rtTnTmpl, rtTnTmpl1, rtTnConst, rtTnConstWords, rtTnValue, rtTnArg, rtTnDesc, rtTnBoxarg, rtTnEnv, rtIstypeTn, rtErrorAsTn,
 }

@@ -36,7 +36,7 @@ func StdOpHeader(ops []Op) string {
 	for _, op := range ops {
 		fmt.Fprintf(&sb, "#define %s\n", OpMacro(op.Name))
 	}
-	sb.WriteString("#define KIGUMI_STD_DYNAMIC\n#endif\n#ifdef KIGUMI_STD_DYNAMIC\n")
+	sb.WriteString("#ifndef KIGUMI_STD_PERFN\n#define KIGUMI_STD_DYNAMIC\n#endif\n#endif\n#ifdef KIGUMI_STD_DYNAMIC\n")
 	sb.WriteString("static int rt_std_op_of(const char* key) {\n    const char* k = key;\n    if (!strncmp(k, \"std/\", 4)) k += 4;\n")
 	for _, op := range ops {
 		writeMatch(&sb, "    ", "k", op.Keys, op.Name)

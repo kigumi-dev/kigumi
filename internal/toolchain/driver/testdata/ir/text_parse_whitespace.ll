@@ -11,7 +11,6 @@ declare i32 @rt_exit_code(ptr, ptr, ptr, i64, i64)
 declare ptr @rt_unit()
 declare ptr @rt_int(i64, i32)
 declare ptr @rt_builtin(ptr, i32, ptr)
-declare ptr @rt_std_id(i32, i32, ptr)
 declare ptr @rt_variant(ptr, i64, ptr)
 declare void @rt_const_num(ptr, i32, i32, i64, double)
 declare ptr @rt_box_int128(i64, i64, i32)
@@ -713,6 +712,30 @@ define i32 @main(i32 %argc, ptr %argv) {
   call void @kg_fini_statics()
   %c = call i32 @rt_exit_code(ptr %r, ptr null, ptr null, i64 0, i64 0)
   ret i32 %c
+}
+declare ptr @rt_std_op_DISPLAY(i32, ptr)
+declare ptr @rt_std_op_ALLOC_WRAP(i32, ptr)
+declare ptr @rt_std_op_STRING_TRY_SLICE_BYTES(i32, ptr)
+declare ptr @rt_std_bad_op()
+define ptr @rt_std_id(i32 %op, i32 %n, ptr %a) {
+entry:
+  switch i32 %op, label %bad [
+    i32 7, label %op7
+    i32 104, label %op104
+    i32 105, label %op105
+  ]
+op7:
+  %r7 = tail call ptr @rt_std_op_DISPLAY(i32 %n, ptr %a)
+  ret ptr %r7
+op104:
+  %r104 = tail call ptr @rt_std_op_ALLOC_WRAP(i32 %n, ptr %a)
+  ret ptr %r104
+op105:
+  %r105 = tail call ptr @rt_std_op_STRING_TRY_SLICE_BYTES(i32 %n, ptr %a)
+  ret ptr %r105
+bad:
+  %r = tail call ptr @rt_std_bad_op()
+  ret ptr %r
 }
 
 @.p0 = private constant [8 x i8] c".Option\00"

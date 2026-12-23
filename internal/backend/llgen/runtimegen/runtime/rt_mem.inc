@@ -124,6 +124,40 @@ static val with_address(val arg, val value, val f) {
 // for rt_std's few dynamic callers).
 val rt_std_id(int op, int n, val* a);
 // A try op for a caller holding Result[T, AllocError] inline: the Ok payload, or NULL for the refusal.
+#ifdef KIGUMI_STD_PERFN
+static val d_try_finish(val r) {
+    int bare = !g_try_bare;
+    g_try_bare = 0;
+    if (bare || !r || r->kind != K_VARIANT) return r;
+    if (r->u.var.v == V_Err) {
+        rt_release(r);
+        return NULL;
+    }
+    val p = rt_retain(r->u.var.payload[0]);
+    rt_release(r);
+    return p;
+}
+// The same for an Ok payload that is an Option: 0 is the refusal, 1 Ok(None), 2 Ok(Some(*out)).
+static int d_try_opt_finish(val r, val* out) {
+    *out = NULL;
+    if (!r) return 0;
+    if (r->kind == K_VARIANT && r->u.var.v == V_None) return 1;
+    if (r->kind == K_VARIANT && r->u.var.v == V_Some) {
+        *out = rt_retain(r->u.var.payload[0]);
+        rt_release(r);
+        return 2;
+    }
+    *out = r;
+    return 2;
+}
+val rt_d_try_fn(std_op_fn fn, int n, val* a) {
+    g_try_bare = 1;
+    return d_try_finish(fn(n, a));
+}
+int rt_d_try_opt_fn(std_op_fn fn, int n, val* a, val* out) {
+    return d_try_opt_finish(rt_d_try_fn(fn, n, a), out);
+}
+#else
 val rt_d_try(int op, int n, val* a) {
     g_try_bare = 1;
     val r = rt_std_id(op, n, a);
@@ -152,3 +186,4 @@ int rt_d_try_opt(int op, int n, val* a, val* out) {
     *out = r;
     return 2;
 }
+#endif

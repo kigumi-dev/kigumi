@@ -12,7 +12,22 @@ import (
 //go:embed std_dispatch_bodies.txt
 var stdDispatchBodies string
 
-const stdDispatchHead = `val rt_std_id(int op, int n, val* a) {
+const stdDispatchHead = `#ifdef KIGUMI_STD_PERFN
+#define STD_ARGS(op) \
+    val a0 __attribute__((unused)) = n > 0 ? rt_deref(a[0]) : NULL; \
+    val a1 __attribute__((unused)) = n > 1 ? rt_deref(a[1]) : NULL; \
+    val a2 __attribute__((unused)) = n > 2 ? rt_deref(a[2]) : NULL; \
+    if (a0 && a0->kind == K_BOX && !op_stores_a0(op)) a0 = a0->u.box.v
+val rt_std_bad_op(void) {
+    rt_panic("rt_std_id: bad op");
+    return NULL;
+}
+`
+
+const stdPerOpTail = `#else
+`
+
+const stdLegacyHead = `val rt_std_id(int op, int n, val* a) {
     val a0 = n > 0 ? rt_deref(a[0]) : NULL, a1 = n > 1 ? rt_deref(a[1]) : NULL, a2 = n > 2 ? rt_deref(a[2]) : NULL;
     if (a0 && a0->kind == K_BOX && !op_stores_a0(op)) a0 = a0->u.box.v;
     switch ((enum std_op)op) {
@@ -21,10 +36,11 @@ const stdDispatchHead = `val rt_std_id(int op, int n, val* a) {
 #endif
 `
 
-const stdDispatchTail = `    }
+const stdLegacyTail = `    }
     rt_panic("rt_std_id: bad op");
     return NULL;
 }
+#endif
 `
 
 // stdDispatchKind is the directive of std_dispatch_bodies.txt an entry came from.
@@ -75,7 +91,12 @@ func StdDispatch(ops []Op) (string, error) {
 	for _, b := range blocks {
 		writeStdDispatchBlock(&sb, b)
 	}
-	sb.WriteString(stdDispatchTail)
+	sb.WriteString(stdPerOpTail)
+	sb.WriteString(stdLegacyHead)
+	for _, b := range blocks {
+		writeStdLegacyBlock(&sb, b)
+	}
+	sb.WriteString(stdLegacyTail)
 	return sb.String(), nil
 }
 
@@ -275,7 +296,7 @@ func checkStdDispatchBlocks(ops []Op, blocks []stdDispatchBlock) error {
 func writeStdDispatchBlock(sb *strings.Builder, b stdDispatchBlock) {
 	switch b.Kind {
 	case stdDispatchSection:
-		fmt.Fprintf(sb, "    // %s\n", b.Text)
+		fmt.Fprintf(sb, "// %s\n", b.Text)
 	case stdDispatchOp:
 		writeStdArm(sb, b.Names, b.Body)
 	case stdDispatchCap:
@@ -291,8 +312,7 @@ func writeStdDispatchBlock(sb *strings.Builder, b stdDispatchBlock) {
 	}
 }
 
-// writeStdArm emits one guarded `case` arm; with several names the labels stand alone and share the body.
-func writeStdArm(sb *strings.Builder, names, body []string) {
+func writeStdGuard(sb *strings.Builder, names []string) {
 	sb.WriteString("#if ")
 	for i, name := range names {
 		if i > 0 {
@@ -301,6 +321,65 @@ func writeStdArm(sb *strings.Builder, names, body []string) {
 		fmt.Fprintf(sb, "defined(KIGUMI_OP_%s)", name)
 	}
 	sb.WriteString("\n")
+}
+
+// writeStdArm emits one guarded function per op. Ops sharing a body share a static function taking the op id,
+// so each op keeps its own symbol and the linker can drop it alone.
+func writeStdArm(sb *strings.Builder, names, body []string) {
+	writeStdGuard(sb, names)
+	if len(names) == 1 {
+		fmt.Fprintf(sb, "val rt_std_op_%s(int n, val* a) {\n    STD_ARGS(OP_%s);\n", names[0], names[0])
+		writeStdBody(sb, body)
+		sb.WriteString("}\n#endif\n")
+		return
+	}
+	fmt.Fprintf(sb, "static val rt_std_arm_%s(int op, int n, val* a) {\n    STD_ARGS(op);\n", names[0])
+	writeStdBody(sb, body)
+	sb.WriteString("}\n#endif\n")
+	for _, name := range names {
+		writeStdGuard(sb, []string{name})
+		fmt.Fprintf(sb, "val rt_std_op_%s(int n, val* a) { return rt_std_arm_%s(OP_%s, n, a); }\n#endif\n", name, names[0], name)
+	}
+}
+
+func writeStdBody(sb *strings.Builder, body []string) {
+	for _, line := range body {
+		sb.WriteString(line)
+		sb.WriteString("\n")
+	}
+	sb.WriteString("    return rt_std_bad_op();\n")
+}
+
+// writeStdStub panics for every op of one guard when the build lacks the capability the case bodies need.
+func writeStdStub(sb *strings.Builder, names []string, capability string) {
+	for _, name := range names {
+		writeStdGuard(sb, []string{name})
+		fmt.Fprintf(sb, "val rt_std_op_%s(int n, val* a) {\n    (void)n;\n    (void)a;\n    rt_panic(\"this build has no %s capability\");\n    return NULL;\n}\n#endif\n", name, capability)
+	}
+}
+
+// writeStdLegacyBlock is the one-switch form: the runtime's own rt_std_id, whose cases the per-program macros prune.
+func writeStdLegacyBlock(sb *strings.Builder, b stdDispatchBlock) {
+	switch b.Kind {
+	case stdDispatchSection:
+		fmt.Fprintf(sb, "    // %s\n", b.Text)
+	case stdDispatchOp:
+		writeStdLegacyArm(sb, b.Names, b.Body)
+	case stdDispatchCap:
+		fmt.Fprintf(sb, "#ifdef %s\n", b.Macro)
+		for _, arm := range b.Arms {
+			writeStdLegacyArm(sb, arm.Names, arm.Body)
+		}
+		sb.WriteString("#else\n")
+		for _, stub := range b.Stubs {
+			writeStdLegacyStub(sb, stub, b.Text)
+		}
+		sb.WriteString("#endif\n")
+	}
+}
+
+func writeStdLegacyArm(sb *strings.Builder, names, body []string) {
+	writeStdGuard(sb, names)
 	for _, name := range names {
 		if len(names) == 1 {
 			fmt.Fprintf(sb, "    case OP_%s:", name)
@@ -315,16 +394,8 @@ func writeStdArm(sb *strings.Builder, names, body []string) {
 	sb.WriteString("#endif\n")
 }
 
-// writeStdStub panics for every op of one guard when the build lacks the capability the case bodies need.
-func writeStdStub(sb *strings.Builder, names []string, capability string) {
-	sb.WriteString("#if ")
-	for i, name := range names {
-		if i > 0 {
-			sb.WriteString(" || ")
-		}
-		fmt.Fprintf(sb, "defined(KIGUMI_OP_%s)", name)
-	}
-	sb.WriteString("\n")
+func writeStdLegacyStub(sb *strings.Builder, names []string, capability string) {
+	writeStdGuard(sb, names)
 	if len(names) == 1 {
 		fmt.Fprintf(sb, "    case OP_%s: rt_panic(\"this build has no %s capability\"); return NULL;\n", names[0], capability)
 	} else {

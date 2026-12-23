@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"kigumi/internal/backend/llgen"
@@ -70,12 +71,14 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 		inputs = append(inputs, shim)
 	}
 	var weakInputs []string
+	cached := cachesRuntime(t, cc, cflags, opts)
+	rtDir, err := stageRuntime(m, t, dir, opts)
+	if err != nil {
+		return false, err
+	}
 	for _, f := range llgen.RuntimeFiles(t.Sys, t.OS) {
-		path := filepath.Join(dir, f.Name)
-		if err := os.WriteFile(path, []byte(f.Src), 0o644); err != nil {
-			return false, err
-		}
-		if strings.HasSuffix(f.Name, ".c") {
+		if strings.HasSuffix(f.Name, ".c") && !cached {
+			path := filepath.Join(rtDir, f.Name)
 			if t.MobileHosted() && f.Name == "rt_sys_weak.c" {
 				weakInputs = append(weakInputs, path)
 			} else {
@@ -83,16 +86,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 			}
 		}
 	}
-	for _, f := range llgen.RuntimeZigFiles() {
-		path := filepath.Join(dir, filepath.FromSlash(f.Name))
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			return false, err
-		}
-		if err := os.WriteFile(path, []byte(f.Src), 0o644); err != nil {
-			return false, err
-		}
-	}
-	zrt, err := compileZigRuntime(m, cc, t, dir, opts.ccEnv, stderr)
+	zrt, err := compileZigRuntime(m, cc, t, rtDir, dir, opts.ccEnv, stderr)
 	if err != nil {
 		return false, err
 	}
@@ -115,13 +109,28 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	if sectionGC(t) {
 		args = append(args, "-ffunction-sections", "-fdata-sections")
 	}
-	for _, def := range append(runtimeDefines(t, code), code.StdOps...) {
+	defs := append(runtimeDefines(t, code), code.StdOps...)
+	if cached {
+		defs = append(runtimeDefines(t, code), stdDynamicDefs(code.StdOps)...)
+	}
+	for _, def := range defs {
 		args = append(args, "-D"+def)
 	}
 	args = append(args, abiDefine(code.Abi))
 	if t.COFF() {
 		// No CRT to supply __chkstk; raise its threshold out of reach instead.
 		args = append(args, "-mstack-probe-size=1048576")
+	}
+	if cached {
+		compileFlags, _, err := splitArchiveCFlags(cflags)
+		if err != nil {
+			return false, err
+		}
+		objs, err := runtimeObjects(m, cc, append(append([]string{}, args...), compileFlags...), rtDir, llgen.RuntimeFiles(t.Sys, t.OS))
+		if err != nil {
+			return false, err
+		}
+		inputs = append(inputs, objs...)
 	}
 	if t.ArchiveOutput() {
 		compileFlags, _, err := splitArchiveCFlags(cflags)
@@ -156,4 +165,15 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	return artifact.PublishWithFingerprint(out, fp, func(staged string) error {
 		return hostLink{m: m, compiler: compiler, cc: cc, args: args, inputs: inputs, dir: dir, opts: opts, t: t, link: linkage, cflags: cflags, lflags: lflags, stderr: stderr}.run(staged)
 	})
+}
+
+// stdDynamicDefs keeps the keyed-dispatch macro among the per-op ones a cached runtime drops.
+func stdDynamicDefs(stdOps []string) []string {
+	var defs []string
+	for _, d := range []string{"KIGUMI_STD_DYNAMIC", "KIGUMI_STD_PERFN"} {
+		if slices.Contains(stdOps, d) {
+			defs = append(defs, d)
+		}
+	}
+	return defs
 }

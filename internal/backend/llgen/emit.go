@@ -19,6 +19,7 @@ func prepareEmitter(p *mir.Program, opts EmitOptions) *emitter {
 	e := &emitter{p: p, r: p.R, strs: map[string]string{}, descs: map[sem.EntityID]string{}, vdescs: map[sem.EntityID]string{}, foreign: map[string]string{}, stdDrops: map[sem.EntityID]bool{}, cio: map[string]bool{}, fnItems: map[string]fnItem{}, stdBindOf: map[string]string{}, constVals: map[string]constVal{}, constShape: map[string]constVal{}, immortalStatics: map[sem.EntityID]bool{}, constIndex: map[string]int{}, aggs: map[sem.TypeID]*aggInfo{}, aggDone: map[sem.TypeID]bool{}, stbDone: map[sem.TypeID]bool{}, refDone: map[string]bool{}, sigs: map[*midir.Func]*aggSig{}, wrapNeed: map[wrapperKey]bool{}, wrapDone: map[wrapperKey]bool{}, freestanding: opts.Freestanding, library: opts.Library, entrySymbol: opts.EntrySymbol, symPrefix: opts.SymbolPrefix, reachable: opts.Reachable, shim: newCshim()}
 	e.threads = opts.Reachable != nil && slices.Contains(opdef.CapabilityMacros(opts.Reachable.Ops), opdef.CapTaskThreads.Macro())
 	e.catch = e.wantsCatch(opts)
+	e.std.perOp = opts.PerOp
 	e.layout = opts.Layout
 	if e.layout.Arch == "" {
 		e.layout = target.Default()
@@ -78,7 +79,12 @@ func EmitProgram(p *mir.Program, opts EmitOptions) Output {
 	e.out.WriteString(memIntrinsics)
 	e.out.WriteString(e.intrinsicDecls())
 	e.out.WriteString(e.modAsm.String())
-	e.out.WriteString(externs)
+	stdDispatch := e.std.stdDispatchIR()
+	if e.std.definesStdID() {
+		e.out.WriteString(externsOwnStd)
+	} else {
+		e.out.WriteString(externs)
+	}
 	for _, name := range slices.Sorted(maps.Keys(e.foreign)) {
 		e.out.WriteString(e.foreign[name] + "\n")
 	}
@@ -89,6 +95,10 @@ func EmitProgram(p *mir.Program, opts EmitOptions) Output {
 	e.out.WriteString(e.helpers.String())
 	e.out.WriteString(e.initImmortals())
 	e.out.WriteString(e.mainWrapper(main))
+	if e.std.stdDispatchIR() != stdDispatch {
+		panic("llgen: a std op was first used after the module header was written")
+	}
+	e.out.WriteString(stdDispatch)
 	var caps []string
 	if opts.Reachable != nil {
 		caps = opdef.CapabilityMacros(opts.Reachable.Ops)

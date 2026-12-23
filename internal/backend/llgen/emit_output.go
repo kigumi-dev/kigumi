@@ -48,6 +48,8 @@ type EmitOptions struct {
 	Reachable *mirreach.Reachability
 	// AbiCheck makes the entry verify, before anything else runs, that the linked runtime reports the fingerprint BindAbi installs.
 	AbiCheck bool
+	// PerOp has the module define rt_std_id over per-op runtime functions instead of calling the runtime's one switch.
+	PerOp bool
 	// Catch lets the build unwind on a panic; it also needs the runtime built with KIGUMI_TASK_CATCH.
 	Catch bool
 	// Layout is the target's C layout and calling convention (pointer width,
