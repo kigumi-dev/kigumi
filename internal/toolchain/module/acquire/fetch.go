@@ -78,9 +78,6 @@ func (f *fetcher) fetch() error {
 			return err
 		}
 		if depMf, ok, err := module.ReadModFile(dir); err != nil {
-			if module.LegacyManifestError(err) {
-				return fmt.Errorf("dependency %s %s uses obsolete manifest syntax; update its Require version to a commit or tag whose mod.kg has a Toolchain record: %w", module.DescribeRequire(r), r.Version, err)
-			}
 			return errors.WrapErr(err, "read dependency manifest")
 		} else if ok {
 			f.native(key, depMf)

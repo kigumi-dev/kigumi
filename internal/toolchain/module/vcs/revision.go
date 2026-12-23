@@ -94,9 +94,6 @@ func revisionManifest(dir, subdir string, r module.Require) ([]byte, error) {
 	}
 	mf, ok, err := module.ReadModFile(source)
 	if err != nil {
-		if module.LegacyManifestError(err) {
-			return nil, fmt.Errorf("%w; update the dependency revision to a commit or tag whose mod.kg has a Toolchain record", err)
-		}
 		return nil, err
 	}
 	if !ok || mf.Name != r.Name {

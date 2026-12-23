@@ -83,7 +83,7 @@ func ReadLockFile(path string) (Lock, error) {
 }
 
 // LockRegenerable reports whether err means the lock cannot be read by this
-// build but `get` may replace it wholesale. A headerless (older toolchain) or
+// build but `get` may replace it wholesale. A headerless or
 // empty file, an unknown format, and an unknown resolver have no decoder
 // here; keeping them would leave the project unable to run `get` at all. Any
 // other error is a real read or semantic failure and must be reported.

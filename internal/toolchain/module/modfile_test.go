@@ -68,20 +68,6 @@ func TestParseModFile(t *testing.T) {
 	}
 }
 
-func TestOldModuleKigumiHelp(t *testing.T) {
-	_, ds := module.ParseModFile(token.NewFile("mod.kg", []byte("Module { name: \"a\", kigumi: \"0.1\" }\n")))
-	for _, d := range ds {
-		if !strings.Contains(d.Msg, "Module has no field kigumi") {
-			continue
-		}
-		if len(d.Help) != 1 || !strings.Contains(d.Help[0], "Toolchain { kigumi: Kigumi { version:") {
-			t.Fatalf("old manifest help = %q", d.Help)
-		}
-		return
-	}
-	t.Fatalf("missing old manifest diagnostic: %+v", ds)
-}
-
 func TestParseModFileZig(t *testing.T) {
 	nested := "Module { name: \"a\" }\n\nToolchain {\n    kigumi: Kigumi { version: \">=0.1\" }\n    zig: Zig { version: \"0.17.0\" }\n}\n"
 	mf, ds := module.ParseModFile(token.NewFile("mod.kg", []byte(nested)))
