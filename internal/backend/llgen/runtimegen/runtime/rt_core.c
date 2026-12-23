@@ -177,7 +177,7 @@ static void foreign_abort(const char* msg);
 #include "rt_call.inc"
 #include "rt_types.inc"
 void rt_drop(val v) {
-    rt_release(v);
+    release_owner(v);
 }
 #include "rt_async.inc"
 #include "rt_drop.inc"

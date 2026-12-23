@@ -396,8 +396,7 @@ static val invoke_args(adapter_fn fn, val env, int n, val* args, int owned) {
     UNWIND_POP(u);
 #else
     val r = fn(env, &arr);
-    for (int i = n - 1; i >= 0; i--)
-        if (!frame_cell(args[i])) rt_release(args[i]);
+    for (int i = n - 1; i >= 0; i--) rt_release(args[i]);
     if (owned) gen_free(&g_general, args);
 #endif
     return r;

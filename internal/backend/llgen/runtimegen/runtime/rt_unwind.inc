@@ -18,7 +18,7 @@ static void unwind_slots(val* slots, uint64_t* mask, int64_t n) {
             ((void (*)(void*))slots[k + 1])((void*)((uintptr_t)v & ~(uintptr_t)1));
             continue;
         }
-        rt_release(v);
+        release_owner(v);
     }
 }
 // A release that panics leaves the other set bits for the nested fault to run.
@@ -34,8 +34,7 @@ static void unwind_frame_slots(kg_unwind* u) {
 static void unwind_args(kg_unwind* u) {
     val* args = (val*)u->p;
     while (u->i > 0) {
-        val a = args[--u->i];
-        if (!frame_cell(a)) rt_release(a);
+        rt_release(args[--u->i]);
     }
 }
 // The same, for an argument region the call also owns; freed once every release has run.
@@ -100,18 +99,18 @@ void rt_unwind_leave(void* rec) {
 // Nothing catches a panic outside a task, so the caller sweeps its own frame after a faulting release.
 int rt_release_outer(val v) {
     if (g_task_catch) {
-        rt_release(v);
+        release_owner(v);
         return 0;
     }
     uint64_t seen = g_fault_count;
     g_outer_drop++;
-    rt_release(v);
+    release_owner(v);
     g_outer_drop--;
     return g_fault_count != seen;
 }
 void rt_sweep_release(val v) {
     g_outer_drop++;
-    rt_release(v);
+    release_owner(v);
     g_outer_drop--;
 }
 void rt_outer_fatal(void) {
@@ -122,17 +121,17 @@ void rt_drop_outer(val v) {
 }
 #else
 int rt_release_outer(val v) {
-    rt_release(v);
+    release_owner(v);
     return 0;
 }
 void rt_sweep_release(val v) {
-    rt_release(v);
+    release_owner(v);
 }
 void rt_outer_fatal(void) {
     rt_fatal("panic");
 }
 void rt_drop_outer(val v) {
-    rt_release(v);
+    release_owner(v);
 }
 void rt_unwind_enter(void* rec, int64_t n) {
     (void)rec;

@@ -1,0 +1,32 @@
+-- src --
+type Counter = {
+    pub mut n Int
+}
+
+fn Counter.tick(mut self) {
+    self.n = self.n + 1
+}
+
+fn bump(x: &mut Counter) { x.tick() }
+
+fn move0(from: &mut Array[Int], to: &mut Array[Int]) {
+    let t = from.takeAt(0)
+    if let Some(x) = t { to.push(x) }
+}
+
+fn viaValue(f: fn(&mut Counter) -> Void, c: &mut Counter) { f(c) }
+
+fn moveVia(f: fn(&mut Array[Int], &mut Array[Int]) -> Void, a: &mut Array[Int], b: &mut Array[Int]) { f(a, b) }
+
+let mut c = Counter { n: 0 }
+viaValue(bump, &mut c)
+viaValue((x: &mut Counter) => { x.tick() }, &mut c)
+print("counter ${c.n}")
+
+let mut a = Array.of(1, 2)
+let mut b: Array[Int] = Array.empty()
+moveVia(move0, &mut a, &mut b)
+print("moved ${a.len()} ${b.len()}")
+-- stdout --
+counter 2
+moved 1 1

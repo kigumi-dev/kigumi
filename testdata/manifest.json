@@ -4793,6 +4793,39 @@
       ]
     },
     {
+      "id": "run/async_cell_param_awaited_fn_value",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/async_cell_param_awaited_fn_value.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/async_cell_param_fn_value_forward",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/async_cell_param_fn_value_forward.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/async_cell_param_unused",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/async_cell_param_unused.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/async_const_key",
       "kind": "run",
       "group": "async",
@@ -4853,6 +4886,17 @@
       "group": "async",
       "stage": "run",
       "path": "testdata/run/async/async_fn_value.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/async_fn_value_frame_cell_args",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/async_fn_value_frame_cell_args.txtar",
       "mode": [
         "vm",
         "native"
@@ -4941,6 +4985,17 @@
       "group": "async",
       "stage": "run",
       "path": "testdata/run/async/async_method.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/async_method_value_plain_mut_ref_arg",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/async_method_value_plain_mut_ref_arg.txtar",
       "mode": [
         "vm",
         "native"
@@ -7259,6 +7314,50 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/cell_local_borrow.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cell_param_forwarded_to_plain_param",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_param_forwarded_to_plain_param.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cell_param_replaced_then_plain",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_param_replaced_then_plain.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cell_param_value_call_chain",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_param_value_call_chain.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/cell_param_value_call_replaced",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/cell_param_value_call_replaced.txtar",
       "mode": [
         "vm",
         "native"
@@ -12455,6 +12554,17 @@
       "group": "language",
       "stage": "run",
       "path": "testdata/run/language/fn_value_param_part_ok.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fn_value_plain_mut_ref_param",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/fn_value_plain_mut_ref_param.txtar",
       "mode": [
         "vm",
         "native"

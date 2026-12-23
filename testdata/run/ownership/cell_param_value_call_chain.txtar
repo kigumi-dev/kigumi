@@ -1,0 +1,23 @@
+-- src --
+type Counter = {
+    pub mut n Int
+}
+fn Counter.tick(mut self) { self.n = self.n + 1 }
+fn inner(x: &mut Counter) { x.tick() }
+fn setNest(x: &mut Counter) { inner(x); *x = Counter { n: x.n + 10 }; inner(x) }
+fn viaV(f: fn(&mut Counter) -> Void, c: &mut Counter) { f(c); f(c) }
+fn chain(f: fn(&mut Counter) -> Void, g: fn(&mut Counter) -> Void, c: &mut Counter) { viaV(f, c); viaV(g, c); f(c); g(c) }
+fn setThenV(x: &mut Counter, f: fn(&mut Counter) -> Void) { *x = Counter { n: 0 }; f(x); viaV(f, x); *x = Counter { n: x.n * 2 }; f(x) }
+let mut c = Counter { n: 0 }
+chain(setNest, inner, &mut c)
+chain(inner, setNest, &mut c)
+let w = setNest
+let v = inner
+chain(w, v, &mut c)
+setThenV(&mut c, v)
+setThenV(&mut c, w)
+let k = (x: &mut Counter, f: fn(&mut Counter) -> Void) => { f(x); viaV(f, x); setThenV(x, f) }
+k(&mut c, v)
+print("${c.n}")
+-- stdout --
+7

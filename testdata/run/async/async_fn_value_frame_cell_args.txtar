@@ -1,0 +1,32 @@
+-- src --
+import task from std/task
+
+fn run[T](f: Future[T]) -> T {
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn sum(a: Array[Future[usize]]) -> usize {
+    let mut n: usize = 0
+    for f in move a {
+        n = n + run(f)
+    }
+    n
+}
+
+async fn cnt(c: &mut Int, a: &mut Array[Future[usize]]) -> usize {
+    *c = c + 1
+    1
+}
+
+fn main() {
+    let mut c = 0
+    let mut a = Array.empty[Future[usize]]()
+    let z = run(cnt(&mut c, &mut a))
+    c = 4
+    let w = cnt
+    let y = run(w(&mut c, &mut a))
+    c = 8
+    print "${z + y + sum(a) + (c.toUsize() || 0)}"
+}
+-- stdout --
+10

@@ -114,6 +114,9 @@ void rt_cell_init(void* slot, val x, int lent) {
     v->rc = lent ? -2 : -1;
     v->u.cell.v = x;
 }
+val rt_ref_view(val a) {
+    return rt_deref(a);
+}
 val rt_cellget(val c) {
     return rt_retain(c->u.cell.v);
 }

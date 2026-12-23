@@ -62,13 +62,38 @@ func (e *emitter) adapter(f *midir.Func) string {
 			// Borrowed in place, so a panic in the callee leaves no reference to give back.
 			e.irb(&sb).CallAs(v, rtIterAt, vptr("%env"), vi64(s.index), vi32(1))
 		} else {
-			e.slotArg(&sb, v, s)
+			v = e.slotArgView(&sb, f, i, v, s)
 		}
 		vals = append(vals, v)
 	}
 	res := e.callBoxed(&sb, f, vals)
 	fmt.Fprintf(&sb, "  ret ptr %s\n}\n\n", res)
 	return sb.String()
+}
+
+func (e *emitter) slotArgView(sb *strings.Builder, f *midir.Func, i int, v string, s paramSlot) string {
+	e.slotArg(sb, v, s)
+	if s.env || !e.plainRefParam(f, i) {
+		return v
+	}
+	w := v + "v"
+	e.irb(sb).CallAs(w, rtRefView, vptr(v))
+	return w
+}
+
+// A lent plain `&mut` parameter takes the referent, but a value call hands it the caller's cell.
+func (e *emitter) plainRefParam(f *midir.Func, i int) bool {
+	l := f.Locals[f.Params[i]]
+	if l.Ent == 0 || e.r.RefCellParam(l.Ent) {
+		return false
+	}
+	if _, ok := e.r.MutRefElem(l.Type); !ok {
+		return false
+	}
+	if _, scalar := e.r.ScalarRefElem(l.Type); scalar {
+		return false
+	}
+	return e.r.Entity(f.Ent).Kind == sem.EntClosure || e.p.ParamLent(f.Ent, i)
 }
 
 // bindSym names the adapter of a function whose trailing witness
@@ -92,7 +117,7 @@ func (e *emitter) bindAdapter(f *midir.Func, open int) string {
 	slots := paramSlots(midir.BoundTrails(midir.OpBind), nw, len(f.Params), open)
 	for i := range f.Params {
 		v := fmt.Sprintf("%%a%d", i)
-		e.slotArg(&sb, v, slots[i])
+		v = e.slotArgView(&sb, f, i, v, slots[i])
 		vals = append(vals, v)
 	}
 	fmt.Fprintf(&sb, "  ret ptr %s\n}\n\n", e.callBoxed(&sb, f, vals))

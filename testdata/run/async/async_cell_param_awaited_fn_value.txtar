@@ -1,0 +1,12 @@
+-- src --
+import task from std/task
+type Counter = {
+    pub mut n Int
+}
+fn Counter.tick(mut self) { self.n = self.n + 1 }
+fn run[T](f: Future[T]) -> T { task.currentThreadExecutor().runToCompletion(f) }
+
+async fn drive(f: fn(&mut Counter) -> Future[Int], x: &mut Counter) -> Int { await f(x) }
+fn main() { print("hi") }
+-- stdout --
+hi

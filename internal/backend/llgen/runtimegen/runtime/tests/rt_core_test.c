@@ -56,6 +56,34 @@ static void test_value_and_copy(void) {
     CHECK_LIVE(live);
 }
 
+// A frame cell is immortal: retain and release through an alias leave its content alone, and only the owner's drop
+// (rt_drop, rt_release_outer) releases it; a lent cell's drop never does.
+static void test_frame_cell_owner_drop(void) {
+    int64_t live = g_general.live;
+    struct obj slot;
+    val item = rt_array(0, NULL);
+    rt_cell_init(&slot, item, 0);
+    val alias = rt_cellget(&slot);
+    rt_release(rt_retain(&slot));
+    rt_release(alias);
+    CHECK(slot.u.cell.v == item && item->rc == 1);
+    rt_drop(&slot);
+    CHECK(slot.u.cell.v == NULL);
+    CHECK_LIVE(live);
+
+    item = rt_array(0, NULL);
+    rt_cell_init(&slot, item, 0);
+    CHECK(rt_release_outer(&slot) == 0 && slot.u.cell.v == NULL);
+    CHECK_LIVE(live);
+
+    item = rt_array(0, NULL);
+    rt_cell_init(&slot, item, 1);
+    rt_drop(&slot);
+    CHECK(slot.u.cell.v == item && item->rc == 1);
+    rt_release(item);
+    CHECK_LIVE(live);
+}
+
 static void test_drop_hook(void) {
     int64_t live = g_general.live;
     val record = rt_record(&dropped_type, 0, NULL);
@@ -359,6 +387,7 @@ int main(int argc, char** argv) {
         test_constructor_storage_failure();
     } else {
         test_value_and_copy();
+        test_frame_cell_owner_drop();
         test_drop_hook();
         test_borrow_field_drop();
         test_unwind();

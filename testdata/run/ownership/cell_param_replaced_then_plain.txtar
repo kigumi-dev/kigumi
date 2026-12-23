@@ -1,0 +1,13 @@
+-- src --
+type Counter = {
+    pub mut n Int
+}
+fn Counter.tick(mut self) { self.n = self.n + 1 }
+fn inner(x: &mut Counter) { x.tick() }
+fn setNest(x: &mut Counter) { inner(x); *x = Counter { n: x.n + 10 }; inner(x) }
+let mut c = Counter { n: 0 }
+setNest(&mut c)
+setNest(&mut c)
+print("${c.n}")
+-- stdout --
+24

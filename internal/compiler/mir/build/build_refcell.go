@@ -87,6 +87,23 @@ func (b *builder) mutRefArg(a *hir.Expr, idx int, ent sem.EntityID, sync bool) (
 	return b.coerce(a.Coercion, n, cell), true
 }
 
+// A callee that takes its `&mut` plainly gets the referent a cell binding holds, never the cell.
+func (b *builder) plainRefArg(a *hir.Expr, idx int, ent sem.EntityID, sync bool) (midir.LocalID, bool) {
+	if !sync || ent == 0 || b.wantsRefCell(ent, idx) {
+		return 0, false
+	}
+	id, ok := b.refCellBase(a)
+	if !ok {
+		return 0, false
+	}
+	elem, ok := b.r.MutRefElem(b.fn.Locals[id].Type)
+	if !ok {
+		return 0, false
+	}
+	v := b.emit(midir.Inst{Op: midir.OpCellGet, Dst: b.temp(elem), Args: []midir.LocalID{id}, Node: a.Node})
+	return b.borrowRetag(v, elem, a.Type, a.Node), true
+}
+
 // Any other `&mut` value names no place of this frame's, so sem rejects it (E1503); the cell here only keeps the callee's store well formed.
 func (b *builder) lentRefArg(a *hir.Expr) (midir.LocalID, bool) {
 	elem, ok := b.r.MutRefElem(a.Type)

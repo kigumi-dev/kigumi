@@ -81,6 +81,7 @@ var (
 	rtCallvI64M           = RuntimeFn{Name: "rt_callv_i64_m", Params: []Type{TPtr, TI32, TPtr, TI32, TI32}, Ret: TI64}
 	rtStdItemInit         = RuntimeFn{Name: "rt_stditem_init", Params: []Type{TPtr, TPtr, TI32}, Ret: TVoid}
 	rtCell                = RuntimeFn{Name: "rt_cell", Params: []Type{TPtr}, Ret: TPtr}
+	rtRefView             = RuntimeFn{Name: "rt_ref_view", Params: []Type{TPtr}, Ret: TPtr}
 	rtCellInit            = RuntimeFn{Name: "rt_cell_init", Params: []Type{TPtr, TPtr, TI32}, Ret: TVoid}
 	rtCellget             = RuntimeFn{Name: "rt_cellget", Params: []Type{TPtr}, Ret: TPtr}
 	rtCellTake            = RuntimeFn{Name: "rt_cell_take", Params: []Type{TPtr}, Ret: TPtr}
@@ -155,7 +156,7 @@ var runtimeFns = []RuntimeFn{
 	rtBinop, rtUnop, rtCast,
 	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray, rtFixed, rtFixedRaw, rtFixedData, rtFixedVals, rtFixedPut, rtFixedAt, rtFixedIterAt, rtFixedIterAtInt,
 	rtIndex, rtSetindex, rtSetindexCopy, rtSetfieldCopy, rtPayload, rtIsvariant, rtVariantIndex, rtIstypeAny, rtUnbox, rtBox, rtBoxLent,
-	rtClosure, rtClosureAsync, rtClosureBindAsync, rtClosureEnv, rtArrayPush, rtFnItemInit, rtFnItemLent, rtClosureLent, rtCallvM, rtCallvI64M, rtStdItemInit, rtCell, rtCellInit, rtCellget, rtCellTake, rtCellset, rtInterp, rtDisplay, rtDrop,
+	rtClosure, rtClosureAsync, rtClosureBindAsync, rtClosureEnv, rtArrayPush, rtFnItemInit, rtFnItemLent, rtClosureLent, rtCallvM, rtCallvI64M, rtStdItemInit, rtCell, rtRefView, rtCellInit, rtCellget, rtCellTake, rtCellset, rtInterp, rtDisplay, rtDrop,
 	rtRetain, rtRelease, rtPanic, rtPanicIndex, rtIntVal, rtPtr, rtConvert, rtPtrVal, rtBytesData,
 	rtFloatVal, rtCstr, rtFromCstr, rtCharVal,
 	rtFutureNew, rtFutureSlots, rtFutureState, rtFutureArg, rtFutureStarted,

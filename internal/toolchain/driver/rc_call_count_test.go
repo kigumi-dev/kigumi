@@ -27,13 +27,13 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1430,
-	"rt_retain":        49414,
-	"rt_release":       163844,
-	"rt_release_outer": 132583,
-	"rt_drop":          127142,
-	"rt_cell_init":     15785,
-	"rt_cell_take":     5889,
+	"fixtures":         1442,
+	"rt_retain":        49474,
+	"rt_release":       163645,
+	"rt_release_outer": 132539,
+	"rt_drop":          127345,
+	"rt_cell_init":     15820,
+	"rt_cell_take":     5919,
 	"rt_setfield_swap": 1920,
 	"rt_setindex_swap": 2159,
 }
@@ -53,6 +53,8 @@ var baselineRCCalls = map[string]int{
 }
 
 var addedAfterBaseline = map[string]bool{
+	"for_map_mut_ref_values.txtar":                  true,
+	"match_arm_try_borrowed_payload.txtar":          true,
 	"crypto_aes_modes.txtar":                        true,
 	"crypto_aes_vectors.txtar":                      true,
 	"crypto_aes_secret_san.txtar":                   true,
@@ -959,6 +961,16 @@ var addedAfterBaseline = map[string]bool{
 	"match_guard_subject_snapshot.txtar":            true,
 	"temp_drop_full_expr_branch.txtar":              true,
 	"tui_dispatch_borrow_union.txtar":               true,
+	"async_fn_value_frame_cell_args.txtar":          true,
+	"async_method_value_plain_mut_ref_arg.txtar":    true,
+	"cell_param_forwarded_to_plain_param.txtar":     true,
+	"cell_param_replaced_then_plain.txtar":          true,
+	"cell_param_value_call_chain.txtar":             true,
+	"cell_param_value_call_replaced.txtar":          true,
+	"fn_value_plain_mut_ref_param.txtar":            true,
+	"async_cell_param_awaited_fn_value.txtar":       true,
+	"async_cell_param_fn_value_forward.txtar":       true,
+	"async_cell_param_unused.txtar":                 true,
 }
 
 // slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.

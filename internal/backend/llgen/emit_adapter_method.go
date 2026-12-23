@@ -21,7 +21,7 @@ func (e *emitter) methodAdapter(f *midir.Func) string {
 		if s := slots[i]; s.env && e.p.ParamLent(f.Ent, i) {
 			e.irb(&sb).CallAs(v, rtIterAt, vptr("%env"), vi64(s.index), vi32(1))
 		} else {
-			e.slotArg(&sb, v, s)
+			v = e.slotArgView(&sb, f, i, v, s)
 		}
 		vals = append(vals, v)
 	}

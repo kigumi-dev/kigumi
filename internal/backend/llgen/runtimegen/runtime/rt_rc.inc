@@ -26,23 +26,18 @@ static int release_dec(val v) {
     return --v->rc == 0;
 #endif
 }
-static int frame_cell(val v) {
-    return v && v->kind == K_CELL && v->rc < 0;
-}
-void rt_release(val v);
-// Out of line so -O1 does not inline it into every runtime helper that releases.
-static __attribute__((noinline, cold)) void release_frame_cell(val v) {
-    val inner = v->u.cell.v;
-    v->u.cell.v = NULL;
-    rt_release(inner);
-}
 void rt_release(val v) {
-    if (release_dec(v)) {
-        free_obj(v);
+    if (release_dec(v)) free_obj(v);
+}
+// A frame cell is immortal, so only its owner's drop releases the content (rc -1; rc -2 only lends it).
+static void release_owner(val v) {
+    if (v && v->kind == K_CELL && v->rc == -1) {
+        val inner = v->u.cell.v;
+        v->u.cell.v = NULL;
+        rt_release(inner);
         return;
     }
-    // An owning frame cell is immortal, so its content is released here instead of in free_obj.
-    if (v && v->kind == K_CELL && v->rc == -1) release_frame_cell(v);
+    rt_release(v);
 }
 #ifdef KIGUMI_LEAK_CHECK
 // Test-only: how many allocations are still live at a fatal exit.

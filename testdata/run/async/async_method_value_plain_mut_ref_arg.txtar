@@ -1,0 +1,30 @@
+-- src --
+import task from std/task
+
+type Maker = { pub k Int }
+
+async fn mut1(a: &mut Array[String]) -> usize {
+    a.push("x")
+    a.len()
+}
+
+fn Maker.out(self, f: fn(&mut Array[String]) -> Future[usize], c: &mut Array[String], o: &mut Array[Future[usize]]) {
+    o.push(f(c))
+}
+
+fn run[T](f: Future[T]) -> T {
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn main() {
+    let mut c = Array.of("a")
+    let m = Maker { k: 1 }
+    let p = m.out
+    let mut a = Array.empty[Future[usize]]()
+    p(mut1, &mut c, &mut a)
+    let mut n: usize = 0
+    for f in move a { n = n + run(f) }
+    print "${n}"
+}
+-- stdout --
+2

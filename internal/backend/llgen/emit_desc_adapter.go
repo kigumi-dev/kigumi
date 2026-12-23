@@ -82,7 +82,7 @@ func (e *emitter) descAdapterFn(req *descAdapter) string {
 	var vals []string
 	for i := range n {
 		v := fmt.Sprintf("%%a%d", i)
-		e.slotArg(&sb, v, slots[i])
+		v = e.slotArgView(&sb, req.body, i, v, slots[i])
 		vals = append(vals, v)
 	}
 	if req.body.HasEnv {

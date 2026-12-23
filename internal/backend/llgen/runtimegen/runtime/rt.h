@@ -248,6 +248,7 @@ val rt_callv_lent(val f, int n, val* args);
 int64_t rt_callv_i64_m(val f, int n, val* args, uint32_t lent, uint32_t given);
 void rt_cell_init(void* slot, val x, int lent);
 val rt_cell_take(val c);
+val rt_ref_view(val a);
 val rt_copy(val v);
 val rt_copy_mut(val v);
 void rt_setindex_copy(val base, val idx, val src, const char* site);
