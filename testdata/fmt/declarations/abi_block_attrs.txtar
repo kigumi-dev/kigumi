@@ -1,0 +1,12 @@
+-- src --
+@alloc(none)
+extern( C ){
+@blocking
+fn read(fd: i32) -> i32
+}
+-- expect --
+@alloc(none)
+extern(C) {
+    @blocking
+    fn read(fd: i32) -> i32
+}

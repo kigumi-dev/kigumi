@@ -131,7 +131,9 @@ func (r Require) Key() string {
 type HeaderImport struct {
 	Path, Package         string
 	When, Sysroot, Config string
-	Include, Define       []string
+	// Alloc is "none" when every extern fn the header declares is trusted not to allocate.
+	Alloc           string
+	Include, Define []string
 }
 
 var manifestFields = map[string][]string{
@@ -141,7 +143,7 @@ var manifestFields = map[string][]string{
 	"Link":      {"library", "search", "framework", "frameworkSearch", "rpath", "package", "when"},
 	"Native":    {"package", "when", "sysroot", "config"},
 	"Source":    {"c", "asm", "cxx", "objc", "objcxx", "package", "when", "compiler", "cxx_std", "cxx_runtime"},
-	"Header":    {"path", "package", "when", "sysroot", "config"},
+	"Header":    {"path", "package", "when", "sysroot", "config", "alloc"},
 	"Interrupt": {"handler", "allow"},
 	"Embedder":  {"symbol"},
 }

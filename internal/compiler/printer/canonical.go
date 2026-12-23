@@ -143,6 +143,9 @@ func (p *printer) decl(id syntax.NodeID) {
 		p.block(d.Body().ID())
 	case syntax.AbiBlock:
 		p.docLines(p.t.View(id).AsDecl())
+		if attrs := p.t.View(id).AsDecl().Attrs(); attrs.Valid() {
+			p.attrs(attrs)
+		}
 		p.abiBlock(id)
 	case syntax.ContractBlock:
 		d := p.t.View(id).AsContractBlock()
@@ -192,7 +195,7 @@ func modsText(m uint32) string {
 	for _, e := range []struct {
 		bit  uint32
 		name string
-	}{{syntax.ModNoalloc, "noalloc"}, {syntax.ModAsync, "async"}, {syntax.ModUnsafe, "unsafe"}} {
+	}{{syntax.ModAsync, "async"}, {syntax.ModUnsafe, "unsafe"}} {
 		if m&e.bit != 0 {
 			parts = append(parts, e.name)
 		}

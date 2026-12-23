@@ -42,7 +42,7 @@ var declSchema = []kindSchema{
 	{ImportDecl, "ImportDecl", layRec, "Kw", []slot{och("Vis", set(Visibility)), ch("Binding", set(Ident, List)), ch("Path", set(Path))}},
 	{ImportAlias, "ImportAlias", layLR, "", []slot{ch("Name", set(Ident)), ch("Alias", set(Ident))}},
 	{TestDecl, "TestDecl", layTokR, "Kw", []slot{tk("Name"), ch("Body", blk)}},
-	{AbiBlock, "AbiBlock", layLR, "Kw", []slot{lst("Abis", set(Ident)), lst("Decls", declOrStmt)}},
+	{AbiBlock, "AbiBlock", layRec, "Kw", []slot{olst("Attrs", set(Attr, UnsafeGuarantee)), lst("Abis", set(Ident)), lst("Decls", declOrStmt)}},
 	{ContractBlock, "ContractBlock", layFlagR, "Head", []slot{num("Mods"), ch("Body", lists)}},
 	{InstantiateDecl, "InstantiateDecl", layTokR, "Name", []slot{tk("Kw"), ch("Type", typeSet)}},
 	{LayoutClause, "LayoutClause", layL, "Kw", []slot{lst("Args", exprSet.or(set(FieldInit)))}},

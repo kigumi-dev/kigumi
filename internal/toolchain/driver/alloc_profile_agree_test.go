@@ -20,9 +20,9 @@ type Loud = { pub n Int, pub m Int }
 
 type Wrap[T] = { pub v T }
 
-fn Wrap[T].peek(self) -> Int {
+fn Wrap[T: Copy].peek(self) -> T {
     let c = self.v
-    1
+    c
 }
 
 `
@@ -33,7 +33,7 @@ func TestCheckAndBuildAgreeUnderAllocatorNone(t *testing.T) {
 		body string
 		want string
 	}{
-		"record field of T": {"fn body(n: Int) -> Int { let a = Wrap { v: Loud { n: n, m: 2 } }; a.peek() }", "E2314"},
+		"record field of T": {"fn body(n: Int) -> Int { let a = Wrap { v: Loud { n: n, m: 2 } }; a.peek().n }", "E959"},
 		"scalar field of T": {"fn body(n: Int) -> Int { let a = Wrap { v: n }; a.peek() }", ""},
 	} {
 		t.Run(name, func(t *testing.T) {

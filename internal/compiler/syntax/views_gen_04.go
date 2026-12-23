@@ -99,8 +99,9 @@ type AbiBlockView struct{ View }
 
 func (v View) AsAbiBlock() AbiBlockView { return AbiBlockView{v} }
 func (v AbiBlockView) Kw() TokenRef     { return v.Tok() }
-func (v AbiBlockView) Abis() ListView   { return ListView{v.at(v.lhs())} }
-func (v AbiBlockView) Decls() ListView  { return ListView{v.at(v.rhs())} }
+func (v AbiBlockView) Attrs() ListView  { return ListView{v.at(v.rec(0))} }
+func (v AbiBlockView) Abis() ListView   { return ListView{v.at(v.rec(1))} }
+func (v AbiBlockView) Decls() ListView  { return ListView{v.at(v.rec(2))} }
 
 type ContractBlockView struct{ View }
 

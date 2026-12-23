@@ -113,6 +113,7 @@ func (m *Module) loadHeaderPackage(h module.HeaderImport, res cheader.Result) er
 		return nil
 	}
 	pkg.Header = true
+	pkg.AllocNone = h.Alloc == "none"
 	if len(res.Skipped) == 0 {
 		return nil
 	}

@@ -89,20 +89,22 @@ func (r *Result) collectAbi(f FileID, block syntax.NodeID) {
 	} else if abi != "C" && abi != "interrupt" {
 		r.errAt(f, abiArgs.ItemID(0), cAbiUnknown, abi)
 	}
-	noalloc, naked := false, false
+	blockBlocking, blockAllocNone := r.resolveBlockFacts(f, blk.Attrs(), !export)
+	blockAllocNone = blockAllocNone || !export && r.Packages[r.packageOf(f)].AllocNone
+	naked := false
 	for i, av := range abiArgs.Enumerate() {
 		if i == 0 {
 			continue
 		}
 		a := av.ID()
 		switch av.Tok().Text() {
-		case "noalloc":
-			noalloc = true
 		case "naked":
 			naked = true
 			if !export {
 				r.errAt(f, a, cNakedExtern)
 			}
+		default:
+			r.errAt(f, a, cAbiOptionUnknown, av.Tok().Text())
 		}
 	}
 	for d := range blk.Decls().IDs() {
@@ -117,8 +119,8 @@ func (r *Result) collectAbi(f FileID, block syntax.NodeID) {
 				continue
 			}
 			r.collectFn(f, d, abi)
-			if id := r.Files[f].Defs[d]; id != 0 && noalloc {
-				r.Fn(id).Declared |= EffNoalloc
+			if id := r.Files[f].Defs[d]; id != 0 {
+				r.Fn(id).Blocking, r.Fn(id).AllocNone = blockBlocking, blockAllocNone
 			}
 		case syntax.TypeDecl:
 			r.collectType(f, d, true)

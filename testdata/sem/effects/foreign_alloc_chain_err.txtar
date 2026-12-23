@@ -1,0 +1,25 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+extern(C) {
+    fn serial_putc(c: u8)
+}
+
+fn emit() {
+    unsafe {
+        serial_putc(65)
+    }
+}
+
+fn main() {
+    emit() //~ ERROR `emit`, which calls `serial_putc`, an `extern` function without `@alloc(none)` on it or its `extern` block
+}
+-- expect --
+error[E959]: `emit`, which calls `serial_putc`, an `extern` function without `@alloc(none)` on it or its `extern` block (a trusted declaration, not checked), needs the default allocator, but this build has none (--allocator none)
+  --> main.kg:12:5
+   |
+12 |     emit() //~ ERROR `emit`, which calls `serial_putc`, an `extern` function without `@alloc(none)` on it or its `extern` block
+   |     ^^^^^
+   = help: allocate inside an `allocator` block
+

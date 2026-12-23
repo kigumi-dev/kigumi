@@ -21,6 +21,8 @@ type PackageInfo struct {
 	// ImportPrefixes is Package.ImportPrefixes copied for import resolution.
 	ImportPrefixes map[string]string
 	Unavailable    func(name string) string
+	AllocNone      bool
+	Header         bool
 }
 
 // Result is the checked module. The checker builds it; Snapshot seals it into
@@ -162,7 +164,6 @@ type Result struct {
 	literalFieldEnts        map[literalEntKey]EntityID
 	fnUnions                []fnUnion
 	fnFieldUnions           []fnFieldUnion
-	noallocErase            map[literalEntKey]bool
 	flow                    flowState
 	fieldFnSites            map[fieldSiteKey]fieldPoisonSiteInfo
 	edgeFnSites             map[edgeSiteKey]fieldPoisonSiteInfo

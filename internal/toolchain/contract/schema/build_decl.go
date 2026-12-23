@@ -2,6 +2,7 @@ package schema
 
 import (
 	"strconv"
+	"strings"
 
 	"kigumi/internal/base/platform"
 	"kigumi/internal/compiler/sem"
@@ -20,7 +21,7 @@ func buildDeclaration(res *sem.Result, t *syntax.Tree, d syntax.NodeID, pkg stri
 		Package:      pkg,
 		Name:         e.Name,
 		Visibility:   visibilityOf(e.Vis.Level),
-		Display:      syntax.DeclHead(t, d),
+		Display:      declDisplay(syntax.DeclHead(t, d)),
 		Doc:          syntax.DocText(t, d),
 		Origin:       originOf(t, d),
 		Availability: availabilityOf(t.File.Name),
@@ -163,4 +164,17 @@ func availabilityOf(fileName string) *TargetAvailability {
 		return nil
 	}
 	return &TargetAvailability{OS: os, Arch: arch}
+}
+
+// declDisplay drops the attribute lines in front of a declaration head and the indentation of one inside an `extern` block.
+func declDisplay(head string) string {
+	lines := strings.Split(head, "\n")
+	for len(lines) > 1 && strings.HasPrefix(strings.TrimSpace(lines[0]), "@") {
+		lines = lines[1:]
+	}
+	indent := lines[0][:len(lines[0])-len(strings.TrimLeft(lines[0], " \t"))]
+	for i, l := range lines {
+		lines[i] = strings.TrimPrefix(l, indent)
+	}
+	return strings.Join(lines, "\n")
 }

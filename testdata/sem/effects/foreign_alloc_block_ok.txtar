@@ -1,0 +1,16 @@
+-- module --
+mir: planned
+allocator: none
+-- src --
+@alloc(none)
+extern(C) {
+    fn serial_putc(c: u8)
+    fn serial_getc() -> u8
+}
+
+fn main() {
+    unsafe {
+        serial_putc(serial_getc())
+    }
+}
+-- expect --

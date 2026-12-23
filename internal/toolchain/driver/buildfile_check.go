@@ -149,7 +149,7 @@ func analyzeBuildFileContext(m *Module, tree *syntax.Tree) (*Analysis, error) {
 		if !p.Std && p.Module == "" {
 			continue
 		}
-		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
+		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, AllocNone: p.AllocNone, Header: p.Header, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
 		for t := range p.TestFiles {
 			mod.TestFiles[t] = true
 		}

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"kigumi/internal/lang/diag"
@@ -92,8 +93,11 @@ func modFileOf(recs []Record, module bool) (ModFile, []diag.Diagnostic) {
 			mf.Embedder = append(mf.Embedder, sym)
 		case "Header":
 			ds = append(ds, headerDiags(r)...)
+			if slices.ContainsFunc(mf.Headers, func(h HeaderImport) bool { return h.Package == r.Fields["package"] && h.When == r.Fields["when"] }) {
+				ds = append(ds, diag.Errorf(diag.Location{Span: r.Span}, fmt.Sprintf("Header package %q is declared twice for the same `when`", r.Fields["package"])))
+			}
 			ds = append(ds, nativeOptionsDiags(r)...)
-			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Config: r.Fields["config"], Include: r.StringLists["include"], Define: r.StringLists["define"]})
+			mf.Headers = append(mf.Headers, HeaderImport{Path: r.Fields["path"], Package: r.Fields["package"], When: r.Fields["when"], Sysroot: r.Fields["sysroot"], Config: r.Fields["config"], Alloc: r.Fields["alloc"], Include: r.StringLists["include"], Define: r.StringLists["define"]})
 		}
 	}
 	ds = append(ds, requireAliasDiags(mf, recs)...)
@@ -180,10 +184,17 @@ func headerDiags(r Record) []diag.Diagnostic {
 		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Header needs both `path` and `package`")}
 	case !insideModule(path):
 		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Header path must be a file inside the module")}
+	case hasField(r, "alloc") && r.Fields["alloc"] != "none":
+		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Header alloc must be \"none\": the declarations are trusted not to allocate, or left unmarked")}
 	case !validPackageName.MatchString(pkg):
 		return []diag.Diagnostic{diag.Errorf(diag.Location{Span: r.Span}, "Header package must look like an identifier (letters, digits, `_`)")}
 	}
 	return nil
+}
+
+func hasField(r Record, name string) bool {
+	_, ok := r.Fields[name]
+	return ok
 }
 
 // insideModule accepts relative paths that never leave the module.

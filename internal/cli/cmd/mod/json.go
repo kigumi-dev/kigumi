@@ -42,6 +42,7 @@ type headerJSON struct {
 	Package string   `json:"package,omitempty"`
 	When    string   `json:"when,omitempty"`
 	Sysroot string   `json:"sysroot,omitempty"`
+	Alloc   string   `json:"alloc,omitempty"`
 	Include []string `json:"include,omitempty"`
 	Define  []string `json:"define,omitempty"`
 }
@@ -95,7 +96,7 @@ func runJSON(io session.IO, opts options) error {
 		out.Native = append(out.Native, nativeJSON{Package: n.Package, When: n.When, Sysroot: n.Sysroot, Include: n.Include, Define: n.Define, CFlags: n.CFlags, LDFlags: n.LDFlags})
 	}
 	for _, h := range mf.Headers {
-		out.Headers = append(out.Headers, headerJSON{Path: h.Path, Package: h.Package, When: h.When, Sysroot: h.Sysroot, Include: h.Include, Define: h.Define})
+		out.Headers = append(out.Headers, headerJSON{Path: h.Path, Package: h.Package, When: h.When, Sysroot: h.Sysroot, Alloc: h.Alloc, Include: h.Include, Define: h.Define})
 	}
 	for name, e := range lock.Entries {
 		out.Lock[name] = lockJSON{Name: e.Name, Alias: e.Alias, Version: e.Version, Commit: e.Commit, Hash: e.Hash}

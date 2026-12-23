@@ -24,14 +24,14 @@ export(C) {
     }
 }
 -- expect --
-error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block, or on the block
  --> main/main.kg:1:1
   |
 1 | @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
   | ^^^^^^^^^
   = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
 
-error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block, or on the block
  --> main/main.kg:6:1
   |
 6 | @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
@@ -50,14 +50,14 @@ error[E2341]: `@blocking` takes no arguments
 13 |     @blocking(1) //~ ERROR `@blocking` takes no arguments
    |     ^^^^^^^^^^^
 
-error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block, or on the block
   --> main/main.kg:15:5
    |
 15 |     @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block
    |     ^^^^^^^^^
    = help: the compiler cannot know whether a foreign function blocks the calling thread, so the declaration states it
 
-error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block
+error[E2340]: `@blocking` is only allowed on a function declared in an `extern` block, or on the block
   --> main/main.kg:20:5
    |
 20 |     @blocking //~ ERROR `@blocking` is only allowed on a function declared in an `extern` block

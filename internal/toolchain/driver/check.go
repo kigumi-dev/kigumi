@@ -203,7 +203,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 		if keep != nil && !p.Std && !keep(path) {
 			continue
 		}
-		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
+		sp := &sem.Package{Path: p.Path, Files: p.Files, Std: p.Std, AllocNone: p.AllocNone, Header: p.Header, Module: p.Module, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
 		for t := range p.TestFiles {
 			mod.TestFiles[t] = true
 		}

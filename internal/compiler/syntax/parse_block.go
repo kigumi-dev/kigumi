@@ -113,7 +113,9 @@ func (p *parser) contractBlock(pf prefix) NodeID {
 }
 
 func (p *parser) abiBlock(pf prefix) NodeID {
-	p.rejectDeclPrefix(pf, "ABI blocks")
+	if pf.vis != 0 || pf.mods != 0 {
+		p.errorAt(p.spanFrom(pf.start), "modifiers are not allowed on ABI blocks")
+	}
 	tok := p.advance()
 	var args []NodeID
 	p.layoutList(token.LParen, token.RParen, func() {
@@ -126,7 +128,9 @@ func (p *parser) abiBlock(pf prefix) NodeID {
 	if len(args) == 0 {
 		p.errorAt(p.toks[tok].Span, "expected an ABI name after `%s(`", p.toks[tok].Text(p.tree.File.Src))
 	}
-	return p.node2(AbiBlock, tok, p.tree.addList(List, tok, args), p.declBlock())
+	abis := p.tree.addList(List, tok, args)
+	decls := p.declBlock()
+	return p.tree.addRec(AbiBlock, tok, []uint32{uint32(p.attrList(pf)), uint32(abis), uint32(decls)})
 }
 
 func (p *parser) declBlock() NodeID {
