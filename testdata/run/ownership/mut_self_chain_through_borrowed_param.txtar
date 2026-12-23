@@ -1,0 +1,30 @@
+-- src --
+type Item = resource { label String }
+fn Item.drop(move self) { print "drop ${self.label}" }
+type Page = resource { mut items Array[Item] }
+fn Page.poke(mut self, n: usize) { print "poke ${self.items.len() + n}" }
+type Store = resource { mut page Page }
+fn Store.withPage[R](mut self, f: fn(&mut Page) -> R) -> R {
+    f(&mut self.page)
+}
+type Buf = resource { mut store Store }
+fn Buf.withStore[R](mut self, f: fn(&mut Store) -> R) -> R {
+    f(&mut self.store)
+}
+type Arr = resource { mut inner Buf }
+fn Arr.withStore[R](mut self, f: fn(&mut Store) -> R) -> R {
+    self.inner.withStore(f)
+}
+let mut o = Arr { inner: Buf { store: Store { page: Page { items: Array.of(Item { label: "a" }) } } } }
+o.withStore((st: &mut Store) =>
+    st.withPage((p: &mut Page) => p.poke(1)))
+print "mid"
+o.withStore((st: &mut Store) =>
+    st.withPage((p: &mut Page) => p.poke(2)))
+print "end"
+-- stdout --
+poke 2
+mid
+poke 3
+end
+drop a
