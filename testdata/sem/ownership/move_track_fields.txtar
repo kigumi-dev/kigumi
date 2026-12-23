@@ -164,7 +164,7 @@ fn matchArmTail(c: Int) {
 
 fn tupleElemTail(c: Bool) {
     let p = (mkr(7), 1)
-    let t = if c { p._0 } else { mkr(8) } //~ ERROR reading `p._0` by value would copy a `Res`
+    let t = if c { p.0 } else { mkr(8) } //~ ERROR reading `p.0` by value would copy a `Res`
 }
 
 fn nestedTail(c: Bool) {
@@ -300,12 +300,12 @@ error[E2153]: reading `w.a` by value would copy a `Res`, which is not `Copy`
     |              ^^^
     = help: write `move w.a` to take it out, or borrow it with `&w.a`
 
-error[E2153]: reading `p._0` by value would copy a `Res`, which is not `Copy`
+error[E2153]: reading `p.0` by value would copy a `Res`, which is not `Copy`
    --> main.kg:164:20
     |
-164 |     let t = if c { p._0 } else { mkr(8) } //~ ERROR reading `p._0` by value would copy a `Res`
-    |                    ^^^^
-    = help: write `move p._0` to take it out, or borrow it with `&p._0`
+164 |     let t = if c { p.0 } else { mkr(8) } //~ ERROR reading `p.0` by value would copy a `Res`
+    |                    ^^^
+    = help: write `move p.0` to take it out, or borrow it with `&p.0`
 
 error[E2153]: reading `n.w.a` by value would copy a `Res`, which is not `Copy`
    --> main.kg:169:20

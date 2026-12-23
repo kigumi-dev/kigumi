@@ -183,7 +183,7 @@ fn tupleAlias(o: Pair?) -> Int {
     match o {
         Some(z) -> {
             let t = (z, 1)
-            let f = t._0.left.get
+            let f = t.0.left.get
             f(1)
         }
         None -> 0

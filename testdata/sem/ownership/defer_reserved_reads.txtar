@@ -165,7 +165,7 @@ fn lambdaCallsMutSelf() {
 
 fn tupleSecondElement() {
     let t = pair()
-    defer { take(t._0) }
+    defer { take(t.0) }
     match t {
         (_, y) -> y.close()
     }
@@ -173,7 +173,7 @@ fn tupleSecondElement() {
 
 fn tupleReservedElement() {
     let t = pair()
-    defer { take(t._0) }
+    defer { take(t.0) }
     match t { //~ ERROR
         (x, _) -> x.close()
     }
@@ -189,7 +189,7 @@ fn tupleReservedBoth() {
 
 fn tupleNestedSibling() {
     let t = ((mkh(1), mkh(2)), mkh(3))
-    defer { take(t._1) }
+    defer { take(t.1) }
     match t {
         ((a, _), _) -> a.close()
     }
@@ -197,14 +197,14 @@ fn tupleNestedSibling() {
 
 fn tupleReservedLet() {
     let t = pair()
-    defer { take(t._1) }
+    defer { take(t.1) }
     let (_, y) = t //~ ERROR
     y.close()
 }
 
 fn tupleNested() {
     let t = ((mkh(1), mkh(2)), mkh(3))
-    defer { take(t._0) }
+    defer { take(t.0) }
     match t { //~ ERROR
         ((a, _), _) -> a.close()
     }
@@ -346,17 +346,17 @@ note: `b.inner` is reserved by this cleanup
 158 |     defer { b.inner.close() }
     |     ^^^^^^^^^^^^^^^^^^^^^^
 
-error[E2101]: `t._0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+error[E2101]: `t.0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
    --> main.kg:174:11
     |
 174 |     match t { //~ ERROR
     |           ^
     = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
-note: `t._0` is reserved by this cleanup
+note: `t.0` is reserved by this cleanup
    --> main.kg:173:5
     |
-173 |     defer { take(t._0) }
-    |     ^^^^^^^^^^^^^^^^^
+173 |     defer { take(t.0) }
+    |     ^^^^^^^^^^^^^^^^
 
 error[E2101]: `t` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
    --> main.kg:182:11
@@ -370,29 +370,29 @@ note: `t` is reserved by this cleanup
 181 |     defer { take(t) }
     |     ^^^^^^^^^^^^^^
 
-error[E2101]: `t._1` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+error[E2101]: `t.1` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
    --> main.kg:198:9
     |
 198 |     let (_, y) = t //~ ERROR
     |         ^^^^^
     = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
-note: `t._1` is reserved by this cleanup
+note: `t.1` is reserved by this cleanup
    --> main.kg:197:5
     |
-197 |     defer { take(t._1) }
-    |     ^^^^^^^^^^^^^^^^^
+197 |     defer { take(t.1) }
+    |     ^^^^^^^^^^^^^^^^
 
-error[E2101]: `t._0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+error[E2101]: `t.0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
    --> main.kg:205:11
     |
 205 |     match t { //~ ERROR
     |           ^
     = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
-note: `t._0` is reserved by this cleanup
+note: `t.0` is reserved by this cleanup
    --> main.kg:204:5
     |
-204 |     defer { take(t._0) }
-    |     ^^^^^^^^^^^^^^^^^
+204 |     defer { take(t.0) }
+    |     ^^^^^^^^^^^^^^^^
 
 error[E1050]: reading `Pack` out of an index by value needs `Copy`
    --> main.kg:213:11

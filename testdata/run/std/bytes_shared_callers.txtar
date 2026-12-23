@@ -50,7 +50,7 @@ fn keyOf(h: Holder) -> Bytes { h.key }
 
 fn Holder.intoKey(move self) -> Bytes { self.key }
 
-fn tupleFirst(t: (Bytes, Int)) -> Bytes { t._0 }
+fn tupleFirst(t: (Bytes, Int)) -> Bytes { t.0 }
 
 static G: Bytes = b"\x05\x05"
 
@@ -106,7 +106,7 @@ print "static ${wipe(fromStatic())} ${show(&G)}"
 let h10 = Holder { key: Bytes.fill(2, 2) }
 print "moveself ${wipe(h10.intoKey())}"
 let t = (Bytes.fill(3, 2), 1)
-print "tuple ${wipe(tupleFirst(t))} ${show(&t._0)}"
+print "tuple ${wipe(tupleFirst(t))} ${show(&t.0)}"
 let h11 = Holder { key: Bytes.fill(4, 2) }
 let k = keyOf(h11)
 print "named ${seal(k)} ${show(&h11.key)}"

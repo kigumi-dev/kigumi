@@ -56,7 +56,7 @@ var boxSiteCases = []boxSiteCase{
 	},
 	{
 		name:  "tuple",
-		decls: "fn use(t: (Int, Bool)) -> Bool { t._1 }\n",
+		decls: "fn use(t: (Int, Bool)) -> Bool { t.1 }\n",
 		ty:    "(Int, Bool)", callee: "use", arg: "(i, true)",
 	},
 	{

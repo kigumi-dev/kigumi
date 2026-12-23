@@ -21,7 +21,7 @@ noalloc fn viaRef(r: &mut Int, p: &Pt) { //~ WARNING `noalloc` is deprecated
 }
 
 noalloc fn viaTuple(r: &mut Int, t: &(Int, Int)) { //~ WARNING `noalloc` is deprecated
-    putI(r, t._0) //~ ERROR goes to a parameter its callee keeps in a box
+    putI(r, t.0) //~ ERROR goes to a parameter its callee keeps in a box
 }
 
 noalloc fn viaOwned(r: &mut Int, p: Pt) { //~ WARNING `noalloc` is deprecated
@@ -89,8 +89,8 @@ warning[W900]: `noalloc` is deprecated
 error[E2147]: this computed `Int` goes to a parameter its callee keeps in a box, so the call allocates one for it
   --> main/main.kg:23:13
    |
-23 |     putI(r, t._0) //~ ERROR goes to a parameter its callee keeps in a box
-   |             ^^^^
+23 |     putI(r, t.0) //~ ERROR goes to a parameter its callee keeps in a box
+   |             ^^^
    = help: pass a constant or a value that is already boxed, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated

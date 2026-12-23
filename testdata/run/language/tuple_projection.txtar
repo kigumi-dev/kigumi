@@ -1,5 +1,5 @@
 -- src --
-// Numeric tuple projections resolve to the same fields and ownership as `._0`.
+// Numeric tuple projections keep the ownership and move tracking of fields.
 fn projPair() -> ((Int, Int), (Int, Int)) {
     ((1, 2), (3, 4))
 }
@@ -24,7 +24,7 @@ fn projPairOpt() -> Option[((Int, Int), Int)] {
 }
 
 let np = projPair()
-print "proj=${np.0.0},${np._0._1},${np.1.0}"
+print "proj=${np.0.0},${np.0.1},${np.1.0}"
 print "optproj=${projOpt()?.0 || 0},${projOpt()?.1 || 0}"
 
 let pc = (projCall, 7)

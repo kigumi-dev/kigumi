@@ -28,7 +28,7 @@ noalloc fn viaMethod(p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
 
 // The shared body builds `(T, T)` as an object, which the summary still counts.
 noalloc fn viaDup(p: Pt) -> Int { //~ WARNING `noalloc` is deprecated
-    dup(p)._0.x //~ ERROR `dup` is not `noalloc`
+    dup(p).0.x //~ ERROR `dup` is not `noalloc`
 }
 
 noalloc fn viaValue(f: fn(Pt) -> Pt, p: Pt) -> Pt { //~ WARNING `noalloc` is deprecated
@@ -63,7 +63,7 @@ warning[W900]: `noalloc` is deprecated
 error[E907]: `dup` is not `noalloc`
   --> lib/na.kg:30:5
    |
-30 |     dup(p)._0.x //~ ERROR `dup` is not `noalloc`
+30 |     dup(p).0.x //~ ERROR `dup` is not `noalloc`
    |     ^^^^^
 
 warning[W900]: `noalloc` is deprecated

@@ -251,7 +251,7 @@ func TestInterruptHandlerDirectTupleAccepted(t *testing.T) {
 export(interrupt) {
     pub fn tick() {
         let p = (1, 2)
-        _ = p._0 == p._1
+        _ = p.0 == p.1
     }
 }
 `)

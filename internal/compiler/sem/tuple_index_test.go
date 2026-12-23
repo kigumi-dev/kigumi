@@ -22,9 +22,9 @@ fn id(x: Int) -> Int { x }
 
 fn projections(p: (Int, (Int, Int)), o: Option[(Int, (Int, Int))], rec: Point) -> Int {
     let a = p.0
-    let b = p._0
+    let b = p.0
     let c = p.1.0
-    let d = p.1._1
+    let d = p.1.1
     let e = o?.0 || 0
     let f = o?.1.1 || 0
     let g = rec._0
@@ -99,14 +99,22 @@ func TestTupleNumericProjectionDiagnostics(t *testing.T) {
 	}
 }
 
+func TestTupleUnderscoreProjectionRejected(t *testing.T) {
+	t.Parallel()
+	out := checkArgon(t, "fn f(p: (Int, Int)) -> Int { p._0 }").Render()
+	if out == "" {
+		t.Fatal("`p._0` on a tuple must be rejected")
+	}
+}
+
 func TestTupleNumericProjectionKeepsFieldMutabilityRules(t *testing.T) {
 	t.Parallel()
-	assign := checkArgon(t, "fn f() {\n    let mut m = (1, 2)\n    m.0 = 3\n    m._0 = 4\n}\n").Render()
+	assign := checkArgon(t, "fn f() {\n    let mut m = (1, 2)\n    m.0 = 3\n    m.1 = 4\n}\n").Render()
 	if strings.Count(assign, "E702") != 2 {
-		t.Fatalf("tuple field assignment must stay E702 for both spellings:\n%s", assign)
+		t.Fatalf("tuple field assignment must stay E702 for every index:\n%s", assign)
 	}
-	borrow := checkArgon(t, "fn f() {\n    let mut m = (1, 2)\n    let a = &mut m.0\n    let b = &mut m._0\n    _ = a\n    _ = b\n}\n").Render()
+	borrow := checkArgon(t, "fn f() {\n    let mut m = (1, 2)\n    let a = &mut m.0\n    let b = &mut m.1\n    _ = a\n    _ = b\n}\n").Render()
 	if strings.Count(borrow, "E703") != 2 {
-		t.Fatalf("tuple field `&mut` must stay E703 for both spellings:\n%s", borrow)
+		t.Fatalf("tuple field `&mut` must stay E703 for every index:\n%s", borrow)
 	}
 }

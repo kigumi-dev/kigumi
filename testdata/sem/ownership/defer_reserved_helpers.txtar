@@ -269,7 +269,7 @@ fn letDestructureWhole() {
 
 fn letDestructureTuple() {
     let t = (mkh(1), mkh(2))
-    defer { t._0.close() }
+    defer { t.0.close() }
     let (_, y) = t //~ ERROR cannot be moved
     y.close()
 }
@@ -784,17 +784,17 @@ note: `b` is reserved by this cleanup
 262 |     defer { takePack(b) }
     |     ^^^^^^^^^^^^^^^^^^
 
-error[E2101]: `t._0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
+error[E2101]: `t.0` is reserved by a cleanup that consumes it and cannot be moved before the scope exits
    --> main.kg:270:9
     |
 270 |     let (_, y) = t //~ ERROR cannot be moved
     |         ^^^^^
     = help: move it after the scope, return it as the success value when only a `defer(fail)` reserves it, or drop the cleanup and consume it yourself
-note: `t._0` is reserved by this cleanup
+note: `t.0` is reserved by this cleanup
    --> main.kg:269:5
     |
-269 |     defer { t._0.close() }
-    |     ^^^^^^^^^^^^^^^^^^^
+269 |     defer { t.0.close() }
+    |     ^^^^^^^^^^^^^^^^^^
 
 error[E2103]: a cleanup reads `h`, which can already be moved when the cleanup runs
    --> main.kg:331:9

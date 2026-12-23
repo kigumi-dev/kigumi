@@ -31,7 +31,7 @@ func tupleName(n int) string {
 }
 
 func tupleFieldName(i int) string {
-	return "_" + itoa(i)
+	return itoa(i)
 }
 
 // resolveTupleType resolves a syntax.TypeTuple node to `TupleN[A, B, ...]`.

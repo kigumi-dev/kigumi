@@ -51,7 +51,7 @@ let encoded = json.encode(t1) || ""
 print "json=${encoded}"
 let decoded: (Int, Int)! = json.decode(encoded)
 match decoded {
-    Ok(v) -> print "decoded=${v._0},${v._1}"
+    Ok(v) -> print "decoded=${v.0},${v.1}"
     Err(_) -> print "decode failed"
 }
 -- stdout --

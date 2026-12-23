@@ -18,7 +18,7 @@ fn pairOpt(xs: &Array[Item]) -> Option[(&Item, Int)] {
 
 fn leaf(xs: &Array[Item]) -> Int {
     let t = find(xs, 1)?.tags //~ ERROR reading `find(xs, 1)?.tags` by value would copy
-    let u = pairOpt(xs)?._0.tags //~ ERROR reading `pairOpt(xs)?._0.tags` by value would copy
+    let u = pairOpt(xs)?.0.tags //~ ERROR reading `pairOpt(xs)?.0.tags` by value would copy
     let n = find(xs, 1)?.tags.len()
     let k = find(xs, 1)?.key
     0
@@ -31,10 +31,10 @@ error[E2153]: reading `find(xs, 1)?.tags` by value would copy a `Array[Int]`, wh
    |             ^^^^^^^^^^^^^^^^^
    = help: match on the option and borrow the field with `&`, or clone it
 
-error[E2153]: reading `pairOpt(xs)?._0.tags` by value would copy a `Array[Int]`, which is not `Copy`
+error[E2153]: reading `pairOpt(xs)?.0.tags` by value would copy a `Array[Int]`, which is not `Copy`
   --> main/main.kg:20:13
    |
-20 |     let u = pairOpt(xs)?._0.tags //~ ERROR reading `pairOpt(xs)?._0.tags` by value would copy
-   |             ^^^^^^^^^^^^^^^^^^^^
+20 |     let u = pairOpt(xs)?.0.tags //~ ERROR reading `pairOpt(xs)?.0.tags` by value would copy
+   |             ^^^^^^^^^^^^^^^^^^^
    = help: match on the option and borrow the field with `&`, or clone it
 

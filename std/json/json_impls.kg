@@ -556,8 +556,8 @@ fn tupleItems(value: Value, n: usize) -> Array[Value]! {
 }
 
 pub fn Tuple2[A: Encode, B: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
     Ok(Value.List(Array.of(a, b)))
 }
 
@@ -569,9 +569,9 @@ pub fn Tuple2[A: Decode, B: Decode].fromJson(value: Value) -> Tuple2[A, B]! {
 }
 
 pub fn Tuple3[A: Encode, B: Encode, C: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
     Ok(Value.List(Array.of(a, b, c)))
 }
 
@@ -584,10 +584,10 @@ pub fn Tuple3[A: Decode, B: Decode, C: Decode].fromJson(value: Value) -> Tuple3[
 }
 
 pub fn Tuple4[A: Encode, B: Encode, C: Encode, D: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
-    let d = self._3.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
+    let d = self.3.toJson()?
     Ok(Value.List(Array.of(a, b, c, d)))
 }
 
@@ -601,11 +601,11 @@ pub fn Tuple4[A: Decode, B: Decode, C: Decode, D: Decode].fromJson(value: Value)
 }
 
 pub fn Tuple5[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
-    let d = self._3.toJson()?
-    let e = self._4.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
+    let d = self.3.toJson()?
+    let e = self.4.toJson()?
     Ok(Value.List(Array.of(a, b, c, d, e)))
 }
 
@@ -620,12 +620,12 @@ pub fn Tuple5[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode].fromJson(va
 }
 
 pub fn Tuple6[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
-    let d = self._3.toJson()?
-    let e = self._4.toJson()?
-    let f = self._5.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
+    let d = self.3.toJson()?
+    let e = self.4.toJson()?
+    let f = self.5.toJson()?
     Ok(Value.List(Array.of(a, b, c, d, e, f)))
 }
 
@@ -641,13 +641,13 @@ pub fn Tuple6[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode].
 }
 
 pub fn Tuple7[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
-    let d = self._3.toJson()?
-    let e = self._4.toJson()?
-    let f = self._5.toJson()?
-    let g = self._6.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
+    let d = self.3.toJson()?
+    let e = self.4.toJson()?
+    let f = self.5.toJson()?
+    let g = self.6.toJson()?
     Ok(Value.List(Array.of(a, b, c, d, e, f, g)))
 }
 
@@ -664,14 +664,14 @@ pub fn Tuple7[A: Decode, B: Decode, C: Decode, D: Decode, E: Decode, F: Decode, 
 }
 
 pub fn Tuple8[A: Encode, B: Encode, C: Encode, D: Encode, E: Encode, F: Encode, G: Encode, H: Encode].toJson(self) -> Value! {
-    let a = self._0.toJson()?
-    let b = self._1.toJson()?
-    let c = self._2.toJson()?
-    let d = self._3.toJson()?
-    let e = self._4.toJson()?
-    let f = self._5.toJson()?
-    let g = self._6.toJson()?
-    let h = self._7.toJson()?
+    let a = self.0.toJson()?
+    let b = self.1.toJson()?
+    let c = self.2.toJson()?
+    let d = self.3.toJson()?
+    let e = self.4.toJson()?
+    let f = self.5.toJson()?
+    let g = self.6.toJson()?
+    let h = self.7.toJson()?
     Ok(Value.List(Array.of(a, b, c, d, e, f, g, h)))
 }
 

@@ -103,7 +103,7 @@ fn readPairMatch(b: &mut B) -> Int {
 fn tupleField(b: &mut B) {
     let B { n, m } = b
     let t = (n, 0)
-    bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+    bump(t.0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
 }
 
 fn tupleMatch(b: &mut B) {
@@ -118,7 +118,7 @@ fn tupleAlias(b: &mut B) {
     let B { n, m } = b
     let t = (n, 0)
     let u = t //~ ERROR cannot be bound by `let` to anything but a call
-    let r = u._0
+    let r = u.0
     *r = 5 //~ ERROR assignment to `r` is lost
 }
 
@@ -133,7 +133,7 @@ fn tupleThroughCall(b: &mut B) {
 fn tupleCaptured(b: &mut B) {
     let B { n, m } = b
     let t = (n, 0)
-    let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
+    let g = () => bump(t.0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
     g()
 }
 -- expect --
@@ -196,8 +196,8 @@ error[E2261]: `n` holds a copy of the scalar from a `&mut` match, so returning o
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
    --> main/main.kg:105:10
     |
-105 |     bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
-    |          ^^^^
+105 |     bump(t.0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
+    |          ^^^
     = help: pass `&mut b.n` instead
 
 error[E2170]: `r` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
@@ -238,13 +238,13 @@ error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's 
 error[E412]: closure cannot capture the borrow `t`
    --> main/main.kg:135:24
     |
-135 |     let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
+135 |     let g = () => bump(t.0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
     |                        ^
 
 error[E2170]: `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost
    --> main/main.kg:135:24
     |
-135 |     let g = () => bump(t._0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
-    |                        ^^^^
+135 |     let g = () => bump(t.0) //~ ERROR `n` holds a copy of the scalar from a `&mut` match, so a callee's write through it is lost //~ ERROR closure cannot capture the borrow `t`
+    |                        ^^^
     = help: pass `&mut b.n` instead
 

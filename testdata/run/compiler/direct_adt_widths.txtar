@@ -108,7 +108,7 @@ let of: Float? = Some(1.25)
 let ou: u8? = Some(255)
 print "opts=${ob is Some(false)} ${oc is Some('q')} ${of || 0.0} ${ou || 0}"
 let pair = (Some(3), Flag(true))
-print "tuple=${pair._0 || 0} ${describe(pair._1)}"
+print "tuple=${pair.0 || 0} ${describe(pair.1)}"
 
 print "iface=${total(Counter { step: 2 })}"
 print "deep=${deep(mkHolder(0))} ${deep(mkHolder(1))} ${deep(mkHolder(3))} ${deep(Full(Big { a: 1, b: 1, c: 1 }, Flat))}"

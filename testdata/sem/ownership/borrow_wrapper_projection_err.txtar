@@ -73,7 +73,7 @@ fn tupleWhole() -> Int {
     match one(&xs) {
         Some(t) -> {
             xs[0].n = 9 //~ ERROR `xs` is borrowed and cannot be mutated here
-            t._0.n
+            t.0.n
         }
         None -> 0
     }

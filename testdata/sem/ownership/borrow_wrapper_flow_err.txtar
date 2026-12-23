@@ -48,7 +48,7 @@ fn moveWhileShared() -> Int {
     let y = local()
     let t = (&y, 0)
     let moved = y //~ ERROR `y` is borrowed and cannot be moved or dropped here
-    t._0.key + moved.key
+    t.0.key + moved.key
 }
 
 fn take(a: Option[&mut Item], b: &Item) -> Int {

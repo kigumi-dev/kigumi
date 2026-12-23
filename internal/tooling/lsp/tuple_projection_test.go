@@ -23,10 +23,9 @@ func testPos(t *testing.T, src, needle string, nth, offset int) protocol.Positio
 }
 
 func TestTupleProjectionReferencesAndDefinition(t *testing.T) {
-	src := "fn f(p: (Int, Int), q: Option[(Int, Int)]) -> Int {\n    p.0 + p._0 + (q?.0 || 0)\n}\n"
+	src := "fn f(p: (Int, Int), q: Option[(Int, Int)]) -> Int {\n    p.0 + (q?.0 || 0)\n}\n"
 	s, ctx, doc, _ := openModule(t, src)
 	dot0 := testPos(t, src, "p.0", 0, 2)
-	under0 := testPos(t, src, "p._0", 0, 2)
 	opt0 := testPos(t, src, "q?.0", 0, 3)
 	params := at(doc, dot0.Line, dot0.Character)
 	refs, err := s.References(ctx, &protocol.ReferenceParams{TextDocumentPositionParams: params, Context: protocol.ReferenceContext{IncludeDeclaration: true}})
@@ -39,13 +38,13 @@ func TestTupleProjectionReferencesAndDefinition(t *testing.T) {
 			local = append(local, r)
 		}
 	}
-	if len(local) != 3 {
-		t.Fatalf("local references = %+v, want p.0, p._0 and q?.0", local)
+	if len(local) != 2 {
+		t.Fatalf("local references = %+v, want p.0 and q?.0", local)
 	}
 	for _, want := range []struct {
 		pos  protocol.Position
 		span uint32
-	}{{dot0, 1}, {under0, 2}, {opt0, 1}} {
+	}{{dot0, 1}, {opt0, 1}} {
 		found := false
 		for _, r := range local {
 			end := protocol.Position{Line: want.pos.Line, Character: want.pos.Character + want.span}
@@ -68,8 +67,8 @@ func TestTupleProjectionReferencesAndDefinition(t *testing.T) {
 			optLocal++
 		}
 	}
-	if optLocal != 3 {
-		t.Fatalf("references from q?.0 = %+v, want 3 local", optRefs)
+	if optLocal != 2 {
+		t.Fatalf("references from q?.0 = %+v, want 2 local", optRefs)
 	}
 	hover := func(pos protocol.Position) string {
 		h, err := s.Hover(ctx, &protocol.HoverParams{TextDocumentPositionParams: at(doc, pos.Line, pos.Character)})
@@ -78,10 +77,10 @@ func TestTupleProjectionReferencesAndDefinition(t *testing.T) {
 		}
 		return h.Contents.(*protocol.MarkupContent).Value
 	}
-	if h0, h1 := hover(dot0), hover(under0); h0 != h1 || !strings.Contains(h0, "field _0:") {
+	if h0, h1 := hover(dot0), hover(opt0); h0 != h1 || !strings.Contains(h0, "field 0:") {
 		t.Fatalf("hover spellings differ: %q vs %q", h0, h1)
 	}
-	for _, pos := range []protocol.Position{dot0, under0, opt0} {
+	for _, pos := range []protocol.Position{dot0, opt0} {
 		def, err := s.Definition(ctx, &protocol.DefinitionParams{TextDocumentPositionParams: at(doc, pos.Line, pos.Character)})
 		if err != nil || def != nil {
 			t.Fatalf("predeclared tuple field definition at %+v = %+v, err=%v", pos, def, err)

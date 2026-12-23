@@ -11,11 +11,11 @@ let c = C { n: 5 }
 let f = move c.get
 print "${f()}"
 let t = (1, 2)
-let y = move t._0
-print "${y} ${t._0} ${t._1}"
+let y = move t.0
+print "${y} ${t.0} ${t.1}"
 let u = ("a", 2)
-let s = move u._0
-print "${s} ${u._1}"
+let s = move u.0
+print "${s} ${u.1}"
 -- stdout --
 5
 1 1 2

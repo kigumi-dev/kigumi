@@ -58,7 +58,7 @@ fn literalMoves() {
     let t = (move x.a, x.n)
     let y = Wrap { a: mkr(11), n: 12 }
     let h = Holder { f: move y.a }
-    print "literals ${t._1}"
+    print "literals ${t.1}"
 }
 
 fn nestedMove() {
@@ -112,8 +112,8 @@ fn branchMoves(c: Bool) {
 fn armMoves(k: Int) {
     let t = (mkr(40), Wrap { a: mkr(41), n: 0 })
     let x = match k {
-        0 -> move t._0
-        1 -> move t._1.a
+        0 -> move t.0
+        1 -> move t.1.a
         _ -> mkr(42)
     }
     x.close()

@@ -21,9 +21,9 @@ fn wrap[T](x: T) -> T? { Some(x) }
 
 fn hold[T](x: T, n: Int) -> Holder[T] { Holder { v: x, n: n } }
 
-fn first[A, B](p: (A, B)) -> A { p._0 }
+fn first[A, B](p: (A, B)) -> A { p.0 }
 
-fn swap[A, B](p: (A, B)) -> (B, A) { (move p._1, move p._0) }
+fn swap[A, B](p: (A, B)) -> (B, A) { (move p.1, move p.0) }
 
 // An Array slot holds a reference, so this instantiation would box inside;
 // it keeps the shared body and the box stays at the call.
@@ -56,7 +56,7 @@ print "both=${a.x + b.y}"
 print "wrap=${wrap(p) is Some(w) && w.y == 4} ${wrap(Circle(2)) is Some(Circle(2))}"
 let h = hold(p, 7)
 print "hold=${h.v.x} ${h.n}"
-print "pair=${first((p, 9)).y} ${swap((p, Rect(2, 5)))._0 is Rect(2, 5)}"
+print "pair=${first((p, 9)).y} ${swap((p, Rect(2, 5))).0 is Rect(2, 5)}"
 let xs = store(p)
 print "store=${xs.len()} ${xs.get(0) is Some(s) && s.x == 3}"
 print "or=${pickOr(None, p).x} ${pickOr(Some(Point { x: 1, y: 1 }), p).x}"

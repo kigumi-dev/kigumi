@@ -33,17 +33,17 @@ fn tupleElementInLoop() {
     let t = (mkh(1), mkh(2))
     for i in 0..2 {
         match t {
-            (_, b) -> b.close() //~ ERROR `t._1` was moved
+            (_, b) -> b.close() //~ ERROR `t.1` was moved
         }
     }
 }
 
 fn tupleElementInLoopUnderCleanup() {
     let t = (mkh(1), mkh(2))
-    defer { t._0.close() }
+    defer { t.0.close() }
     for i in 0..2 {
         match t {
-            (_, b) -> b.close() //~ ERROR `t._1` was moved
+            (_, b) -> b.close() //~ ERROR `t.1` was moved
         }
     }
 }
@@ -90,7 +90,7 @@ fn perIterationRecord() {
 
 fn referenceScrutinee() {
     let t = (mkh(1), mkh(2))
-    defer { t._0.close() }
+    defer { t.0.close() }
     for i in 0..2 {
         match &t {
             (_, b) -> sink(b.peek())
@@ -120,17 +120,17 @@ fn movedOnceAfterLoop() {
     }
 }
 -- expect --
-error[E2197]: `t._1` was moved; it cannot be used again
+error[E2197]: `t.1` was moved; it cannot be used again
   --> main.kg:33:17
    |
-33 |             (_, b) -> b.close() //~ ERROR `t._1` was moved
+33 |             (_, b) -> b.close() //~ ERROR `t.1` was moved
    |                 ^
    = help: borrow it with `&` where it is used before the move, or make the move its last use
 
-error[E2197]: `t._1` was moved; it cannot be used again
+error[E2197]: `t.1` was moved; it cannot be used again
   --> main.kg:43:17
    |
-43 |             (_, b) -> b.close() //~ ERROR `t._1` was moved
+43 |             (_, b) -> b.close() //~ ERROR `t.1` was moved
    |                 ^
    = help: borrow it with `&` where it is used before the move, or make the move its last use
 

@@ -78,7 +78,7 @@ if ends(&es) is Some((first, last)) {
     print "ends=${first.key}${last.key}"
 }
 let p = withLen(&names[2])
-print "pair=${p._0}/${p._1}"
+print "pair=${p.0}/${p.1}"
 -- stdout --
 letters=12
 b=60

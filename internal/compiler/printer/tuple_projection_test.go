@@ -10,7 +10,7 @@ import (
 
 func TestTupleProjectionFormatting(t *testing.T) {
 	for _, src := range []string{
-		"let a = p.0 + p._0 + p.1\n",
+		"let a = p.0 + p.1\n",
 		"let b = p.1.0\n",
 		"let c = p?.0\n",
 		"let d = \"x${p.0}y\"\n",

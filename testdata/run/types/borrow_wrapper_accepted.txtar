@@ -133,7 +133,7 @@ match viaTry(&xs) {
 print "early ${early(&xs)?.key || 0}"
 let t = (&xs[0], 3)
 let (first, k) = t
-print "tuple ${first.key} ${k} ${t._1}"
+print "tuple ${first.key} ${k} ${t.1}"
 if pair(&xs) is Some((p, q)) {
     print "pair ${p.key}${q.key}"
 }
@@ -147,7 +147,7 @@ print "twice ${sum2(shared, shared)}"
 let base = 5
 for i in 0..2 {
     let r = (&base, i)
-    print "loop ${*r._0 + r._1}"
+    print "loop ${*r.0 + r.1}"
 }
 -- stdout --
 param 0 0

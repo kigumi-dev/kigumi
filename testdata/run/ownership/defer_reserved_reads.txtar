@@ -76,7 +76,7 @@ fn borrowLambdaImmediate() {
 
 fn tupleSecondElement() {
     let t = pair(50)
-    defer { t._0.close() }
+    defer { t.0.close() }
     match t {
         (_, y) -> y.close()
     }
@@ -84,7 +84,7 @@ fn tupleSecondElement() {
 
 fn tupleNestedSibling() {
     let t = ((mkh(70), mkh(71)), mkh(72))
-    defer { t._1.close() }
+    defer { t.1.close() }
     match t {
         ((a, b), _) -> {
             a.close()

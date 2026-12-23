@@ -34,7 +34,7 @@ fn later[T: Copy](x: T) -> fn() -> T {
 
 fn run(x: Int) -> Int {
     let p = Point { x: x, y: x }
-    hold(p).x + twice(p)._0.y + later(p)().x
+    hold(p).x + twice(p).0.y + later(p)().x
 }
 
 fn main() -> Void! {}

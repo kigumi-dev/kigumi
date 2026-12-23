@@ -32,7 +32,7 @@ fn tupleBlock() -> String {
         let s = mk(8)
         t = (&s, 1) //~ ERROR `(&String, Int)` carries a borrow and cannot be assigned
     }
-    "${t._0}"
+    "${t.0}"
 }
 
 fn resBlock() {

@@ -89,9 +89,9 @@ print "${arrayThenFallback(1, 2)} ${arrayThenFallback("a", "b")}"
 print "${resultFallback(Ok(3), 4)} ${resultFallback(Err(0), 4)}"
 print "${handlerFallback(Err(9), "h")} ${handlerFallback(Ok("ok"), "h")}"
 let t1 = fallbackTwice(None, Some(5), 4)
-print "${t1._0} ${t1._1} ${t1._2}"
+print "${t1.0} ${t1.1} ${t1.2}"
 let t2 = fallbackTwice(Some("x"), None, "y")
-print "${t2._0} ${t2._1} ${t2._2}"
+print "${t2.0} ${t2.1} ${t2.2}"
 print "${fallbackInIf(true, None, 6, 7)} ${fallbackInIf(false, None, 6, 7)}"
 print "${fallbackInMatch(None, None, "m")} ${fallbackInMatch(Some("s"), None, "m")}"
 print "${fallbackInLoop(8, 2).len()}"

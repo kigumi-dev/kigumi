@@ -32,11 +32,11 @@ fn useExplicit[T: Conv](x: T) -> String {
 }
 fn usePairExplicit[T: Pair](x: T) -> String {
     let p = x.pair[Int, String](2, "two")
-    "${p._0}${p._1}"
+    "${p.0}${p.1}"
 }
 fn usePair[T: Pair](x: T) -> String {
     let p = x.pair(1, "one")
-    "${p._0}${p._1}"
+    "${p.0}${p.1}"
 }
 fn useGen[T: Gen](x: T) -> String {
     let a = x.gen(() => 7)
