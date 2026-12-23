@@ -35,10 +35,38 @@ func TestRender(t *testing.T) {
 func TestRenderColor(t *testing.T) {
 	diag.UseColor(true)
 	defer diag.UseColor(false)
+	diag.UsePretty(false)
 	f := token.NewFile("a.kg", []byte("let x = 1\n"))
 	got := diag.Render(f, diag.Warnf(diag.At(f, token.Span{Start: 4, End: 5}), "unused"))
 	if want := "\x1b[1;33mwarning\x1b[0m\x1b[1m: unused\x1b[0m\n"; got[:len(want)] != want {
 		t.Errorf("colored header = %q", got[:len(want)])
+	}
+	if strings.Contains(got, diag.IconWarning) || strings.Contains(got, "┌─▶") {
+		t.Errorf("colors alone must not enable pretty decorations:\n%s", got)
+	}
+}
+
+func TestRenderPretty(t *testing.T) {
+	diag.UseColor(false)
+	diag.UsePretty(true)
+	defer diag.UsePretty(false)
+	f := token.NewFile("a.kg", []byte("let x = 1\n"))
+	d := diag.Warnf(diag.At(f, token.Span{Start: 4, End: 5}), "unused").WithHelp("remove it")
+	got := diag.Render(f, d)
+	for _, want := range []string{
+		diag.IconWarning + " ",
+		"warning: unused",
+		"┌─▶",
+		"│",
+		"╰─",
+		diag.IconNote + " help:",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("pretty diagnostic lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "\x1b[") {
+		t.Errorf("pretty decorations without color must not emit ANSI:\n%q", got)
 	}
 }
 

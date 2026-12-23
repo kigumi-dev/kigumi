@@ -30,7 +30,15 @@ func renderInto(sb *strings.Builder, src Sources, d Diagnostic) {
 	if f != nil {
 		renderSnippet(sb, f, d.Loc.Span, d.Severity, width)
 	}
-	for _, h := range d.Help {
+	for i, h := range d.Help {
+		if Pretty() {
+			connector := "├─"
+			if i == len(d.Help)-1 {
+				connector = "╰─"
+			}
+			fmt.Fprintf(sb, "%s %s %s %s\n", strings.Repeat(" ", width), paint(ansiBlue, connector), paint(ansiCyan, IconNote+" help:"), escapeC0(h))
+			continue
+		}
 		fmt.Fprintf(sb, "%s = %s %s\n", strings.Repeat(" ", width), paint(ansiCyan, "help:"), escapeC0(h))
 	}
 	for _, n := range d.Notes {
@@ -56,18 +64,34 @@ func renderHead(sb *strings.Builder, d Diagnostic) {
 	if d.Code != "" {
 		word += "[" + d.Code + "]"
 	}
+	if Pretty() {
+		fmt.Fprintf(sb, "%s %s%s\n", severityIcon(d.Severity), paint(severityColor(d.Severity), word), paint(ansiBold, ": "+escapeC0(d.Msg)))
+		return
+	}
 	fmt.Fprintf(sb, "%s%s\n", paint(severityColor(d.Severity), word), paint(ansiBold, ": "+escapeC0(d.Msg)))
 }
 
 // renderSnippet positions the underline in display cells, not byte columns, since CJK/emoji/tab bytes vary in width.
 func renderSnippet(sb *strings.Builder, f *token.File, span token.Span, sev Severity, width int) {
 	line, col := f.Line(span.Start), f.Column(span.Start)
+	name := ShortPath(f.ShownName())
 	pad := strings.Repeat(" ", width)
-	fmt.Fprintf(sb, "%s%s %s:%d:%d\n", pad, paint(ansiBlue, "-->"), f.ShownName(), line, col)
-	fmt.Fprintf(sb, "%s %s\n", pad, paint(ansiBlue, "|"))
+	if Pretty() {
+		fmt.Fprintf(sb, "%s%s %s\n", pad, paint(ansiBlue, "┌─▶"), paint(ansiCyan, fmt.Sprintf("%s:%d:%d", name, line, col)))
+		fmt.Fprintf(sb, "%s %s\n", pad, paint(ansiBlue, "│"))
+	} else {
+		fmt.Fprintf(sb, "%s%s %s:%d:%d\n", pad, paint(ansiBlue, "-->"), name, line, col)
+		fmt.Fprintf(sb, "%s %s\n", pad, paint(ansiBlue, "|"))
+	}
 	num := strconv.Itoa(line)
 	lineStart := f.LineSpan(line).Start
 	lineText, leadCells, cells := snippetLine(f.LineText(line), int(span.Start-lineStart), int(span.End-lineStart))
+	if Pretty() {
+		fmt.Fprintf(sb, "%s%s %s %s\n", strings.Repeat(" ", width-len(num)), paint(ansiBlue, num), paint(ansiBlue, "│"), lineText)
+		carets := strings.Repeat("^", cells)
+		fmt.Fprintf(sb, "%s %s %s%s\n", pad, paint(ansiBlue, "│"), strings.Repeat(" ", leadCells), paint(underlineColor(sev), carets))
+		return
+	}
 	fmt.Fprintf(sb, "%s%s %s %s\n", strings.Repeat(" ", width-len(num)), paint(ansiBlue, num), paint(ansiBlue, "|"), lineText)
 	carets := strings.Repeat("^", cells)
 	fmt.Fprintf(sb, "%s %s %s%s\n", pad, paint(ansiBlue, "|"), strings.Repeat(" ", leadCells), paint(underlineColor(sev), carets))
