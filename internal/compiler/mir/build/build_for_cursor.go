@@ -62,16 +62,28 @@ func (b *builder) indexCursor(e *hir.Expr) *indexCursor {
 	c.idx = b.own(b.emit(midir.Inst{Op: midir.OpConst, Dst: b.temp(sem.TyUsize), Lit: sem.Literal{Kind: sem.LitInt}, Type: sem.TyUsize, Str: "0", Node: n}))
 	c.length = b.own(b.emit(midir.Inst{Op: midir.OpBuiltin, Dst: b.temp(sem.TyUsize), Str: "iter.len", Args: []midir.LocalID{c.iter}, Node: n}))
 	// Copy keeps iter.at (std loops like Array.reverse re-read by index); a borrowed head binds through
-	// iter.at_ref; an owned element moves once via iter.at_move.
+	// iter.at_ref; an owned element moves once via iter.at_move. A Map borrow has no element storage to point
+	// at, so its pair record is owned and released like iter.at.
 	c.at = "iter.at"
-	switch {
-	case b.r.IsCopy(pattern.Type):
-	case refHead:
-		c.at = "iter.at_ref"
-	default:
+	if b.r.IsCopy(pattern.Type) {
+		return c
+	}
+	if !refHead {
 		c.at = "iter.at_move"
+	} else if b.mapIterable(head.Type) {
+		c.at = "iter.at"
+	} else {
+		c.at = "iter.at_ref"
 	}
 	return c
+}
+
+func (b *builder) mapIterable(t sem.TypeID) bool {
+	for b.r.Types.Kind(t) == sem.KRef {
+		t = b.r.Types.Node(t).Elem
+	}
+	n := b.r.Types.Node(t)
+	return n.Kind == sem.KNamed && n.Ent == b.r.MapEntity()
 }
 
 func (c *indexCursor) test(n syntax.NodeID, _ midir.BlockID) midir.LocalID {
