@@ -132,7 +132,7 @@ fn run() -> Void! {
     }
 }
 `,
-			want: "make then\nmake other\nthen/other\ndrop then\ndrop other\nmake a\nmake b\na/b\ndrop b\ndrop a\nmake a\nmake b\na/b\ndrop b\ndrop a\nerror=false\n",
+			want: "make then\nmake other\nthen/other\ndrop other\ndrop then\nmake a\nmake b\na/b\ndrop b\ndrop a\nmake a\nmake b\na/b\ndrop b\ndrop a\nerror=false\n",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
