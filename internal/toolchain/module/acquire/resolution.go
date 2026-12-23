@@ -103,6 +103,87 @@ func (f *fetcher) lockState(inputs string) (module.LockState, error) {
 		sourceID := module.LockSourceID(r.Request.Source)
 		state.Locks = append(state.Locks, module.LockBinding{Name: e.Name, Alias: e.Alias, SourceID: sourceID, ResolutionID: module.LockResolutionID(sourceID, r.Request.Version), Version: r.Version, Commit: r.Commit, Hash: e.Hash, URL: e.URL})
 	}
+	f.preserveReplaced(&state)
 	state.SortRecords()
 	return state, state.Validate()
+}
+
+func (f *fetcher) preserveReplaced(state *module.LockState) {
+	prev := f.options.Previous
+	if len(prev.Locks) == 0 || len(f.replaced) == 0 {
+		return
+	}
+	locked := map[string]bool{}
+	for _, lk := range state.Locks {
+		locked[lk.Key()] = true
+	}
+	sources := map[string]module.LockSource{}
+	for _, src := range state.Sources {
+		sources[src.ID] = src
+	}
+	resolutions := map[string]module.LockResolution{}
+	for _, res := range state.Resolutions {
+		resolutions[res.ID] = res
+	}
+	prevSources := map[string]module.LockSource{}
+	for _, src := range prev.Sources {
+		prevSources[src.ID] = src
+	}
+	prevResolutions := map[string]module.LockResolution{}
+	for _, res := range prev.Resolutions {
+		prevResolutions[res.ID] = res
+	}
+	for _, lk := range prev.Locks {
+		key := lk.Key()
+		if !f.replaced[key] || locked[key] {
+			continue
+		}
+		if lk.SourceID != "" {
+			src, ok := prevSources[lk.SourceID]
+			if !ok {
+				continue
+			}
+			if have, ok := sources[lk.SourceID]; ok && have != src {
+				continue
+			}
+		}
+		if lk.ResolutionID != "" {
+			res, ok := prevResolutions[lk.ResolutionID]
+			if !ok {
+				continue
+			}
+			if have, ok := resolutions[lk.ResolutionID]; ok && !sameLockResolution(have, res) {
+				continue
+			}
+		}
+		if lk.SourceID != "" {
+			if _, ok := sources[lk.SourceID]; !ok {
+				sources[lk.SourceID] = prevSources[lk.SourceID]
+				state.Sources = append(state.Sources, prevSources[lk.SourceID])
+			}
+		}
+		if lk.ResolutionID != "" {
+			if _, ok := resolutions[lk.ResolutionID]; !ok {
+				resolutions[lk.ResolutionID] = prevResolutions[lk.ResolutionID]
+				state.Resolutions = append(state.Resolutions, prevResolutions[lk.ResolutionID])
+			}
+		}
+		state.Locks = append(state.Locks, lk)
+		locked[key] = true
+	}
+}
+
+func sameLockResolution(a, b module.LockResolution) bool {
+	if a.ID != b.ID || a.SourceID != b.SourceID || a.Requested != b.Requested ||
+		a.Version != b.Version || a.Commit != b.Commit || !a.Time.Equal(b.Time) ||
+		a.Manifest != b.Manifest || a.Tag != b.Tag {
+		return false
+	}
+	if (a.Base == nil) != (b.Base == nil) {
+		return false
+	}
+	if a.Base != nil && *a.Base != *b.Base {
+		return false
+	}
+	return true
 }

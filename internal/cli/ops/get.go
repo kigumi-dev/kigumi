@@ -79,8 +79,8 @@ func WorkspaceGet(ctx context.Context, io session.IO, w *workspaceconfig.Resolut
 	}
 	defer writer.Close()
 	state, err := module.ReadLockStateFile(w.LockPath, module.LockKindWorkspace)
-	if err != nil && !errors.Is(err, module.ErrLockMissing) {
-		if !module.LockRegenerable(err) {
+	if err != nil {
+		if !errors.Is(err, module.ErrLockMissing) && !module.LockRegenerable(err) {
 			return err
 		}
 		state = module.EmptyLockState(module.LockKindWorkspace)
@@ -88,7 +88,7 @@ func WorkspaceGet(ctx context.Context, io session.IO, w *workspaceconfig.Resolut
 	lock := state.LockView()
 	before := snapshotNative(lock)
 	compiler := session.CompilerOptions()
-	result, err := acquire.Run(acquire.Options{Context: ctx, Compiler: compiler, Git: newGit(io), Output: io.Err, Update: opts.Update, Refresh: opts.Refresh, Offline: opts.Offline, Lock: lock, Kind: module.LockKindWorkspace, Inputs: w.Inputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
+	result, err := acquire.Run(acquire.Options{Context: ctx, Compiler: compiler, Git: newGit(io), Output: io.Err, Update: opts.Update, Refresh: opts.Refresh, Offline: opts.Offline, Lock: lock, Previous: state, Kind: module.LockKindWorkspace, Inputs: w.Inputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
 		return w.Select(compiler, resolve)
 	}})
 	if err != nil {

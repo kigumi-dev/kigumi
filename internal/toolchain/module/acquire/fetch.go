@@ -19,6 +19,7 @@ type fetcher struct {
 	update, refresh bool
 	lock, next      module.Lock
 	local           module.Local
+	replaced        map[string]bool
 	revisions       map[string]module.ResolvedRevision
 	used            map[string]bool
 	ranges          map[string]module.Require
@@ -70,6 +71,7 @@ func (f *fetcher) fetch() error {
 			return errors.WrapErr(err, "resolve dependency")
 		}
 		if _, replaced := f.local.Replacement(r); replaced {
+			f.replaced[key] = true
 			fmt.Fprintf(f.options.Output, "%s %s: %s (replace)\n", module.DescribeRequire(r), r.Version, dir)
 		} else if err := f.cached(r, dir, missing); err != nil {
 			return err

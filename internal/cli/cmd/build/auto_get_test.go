@@ -61,6 +61,65 @@ func TestBuildRunsGetAutomatically(t *testing.T) {
 	}
 }
 
+func TestBuildWithLocalReplacePreservesLock(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	dep := filepath.Join(root, "dep")
+	localDep := filepath.Join(root, "localdep")
+	app := filepath.Join(root, "app")
+	for _, dir := range []string{dep, localDep, app} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dep, "mod.kg"), clitest.Manifest("example.com/dep", ""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dep, "dep.kg"), []byte("pub fn v() -> Int {\n    7\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	clitest.Git(t, dep, "init", "-q")
+	clitest.Git(t, dep, "add", "-A")
+	clitest.Git(t, dep, "commit", "-q", "-m", "one")
+	clitest.Git(t, dep, "tag", "v1.0.0")
+	if err := os.WriteFile(filepath.Join(localDep, "mod.kg"), clitest.Manifest("example.com/dep", ""), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(localDep, "dep.kg"), []byte("pub fn v() -> Int {\n    9\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	appManifest := clitest.Manifest("app", "Require {\n    name: \"example.com/dep\"\n    version: \"v1.0.0\"\n    url: \"file://"+dep+"\"\n}\n")
+	if err := os.WriteFile(filepath.Join(app, "mod.kg"), appManifest, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(app, "main.kg"), []byte("import dep from example.com/dep\nprint \"${dep.v()}\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out, errOut := clitest.Execute(t, "--no-local", "get", app); code != 0 {
+		t.Fatalf("get: exit %d %s%s", code, out, errOut)
+	}
+	if err := os.WriteFile(filepath.Join(app, module.LocalName), []byte("Replace {\n    name: \"example.com/dep\"\n    path: \"../localdep\"\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	std, _ := filepath.Abs("../../../../std")
+	if code, out, errOut := clitest.Execute(t, "--std", std, "build", "--emit-llvm", app); code != 0 {
+		t.Fatalf("build with local replace failed: exit %d\n%s%s", code, out, errOut)
+	}
+	state, err := module.ReadLockState(app, module.LockKindModule)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Locks) != 1 || len(state.Sources) != 1 || len(state.Resolutions) != 1 {
+		t.Fatalf("build dropped the lock records of a replaced dependency: %+v", state)
+	}
+	if lock := state.LockView(); lock.Entries["example.com/dep"].Version != "v1.0.0" {
+		t.Fatalf("preserved entry = %+v", lock.Entries["example.com/dep"])
+	}
+	if code, out, errOut := clitest.Execute(t, "--std", std, "run", "--no-local", app); code != 0 || strings.TrimSpace(out) != "7" {
+		t.Fatalf("run --no-local after build = exit %d, stdout %q, stderr %q", code, out, errOut)
+	}
+}
+
 func TestBuildReleaseDoesNotAutoFetchUnlockedDependency(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())

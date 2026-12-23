@@ -141,21 +141,24 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 	if t.script != "" && len(t.manifest.Requires) > 0 {
 		t.lockPath = t.script + ".lock.kg"
 	}
-	lock := module.Lock{Entries: map[string]module.LockEntry{}}
+	previous := module.EmptyLockState(module.LockKindModule)
 	if t.lockPath != "" {
-		var err error
-		if lock, err = module.ReadLockFile(t.lockPath); err != nil {
-			if !module.LockRegenerable(err) {
-				return errors.WrapErr(err, "read lock")
-			}
+		state, err := module.ReadLockStateFile(t.lockPath, module.LockKindModule)
+		switch {
+		case err == nil:
+			previous = state
+		case errors.Is(err, module.ErrLockMissing):
+		case module.LockRegenerable(err):
 			// An old headerless lock, or one written by a format this build
 			// does not know, cannot guide this fetch. It is exactly the file
 			// get exists to replace, so start from an empty view and rewrite
 			// it after resolving rather than making the user delete it.
 			fmt.Fprintf(io.Err, "replacing unreadable lock %s\n", t.lockPath)
-			lock = module.Lock{Entries: map[string]module.LockEntry{}}
+		default:
+			return errors.WrapErr(err, "read lock")
 		}
 	}
+	lock := previous.LockView()
 	local, err := opts.Session.ReadLocal(t.dir)
 	if err != nil {
 		return errors.WrapErr(err, "read local overrides")
@@ -167,7 +170,7 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 	}
 	before := snapshotNative(lock)
 	compiler := session.CompilerOptions()
-	result, err := acquire.Run(acquire.Options{Compiler: compiler, Git: git, Output: io.Err, Update: opts.Update, Refresh: opts.Refresh, Offline: opts.Offline, Lock: lock, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
+	result, err := acquire.Run(acquire.Options{Compiler: compiler, Git: git, Output: io.Err, Update: opts.Update, Refresh: opts.Refresh, Offline: opts.Offline, Lock: lock, Previous: previous, Local: local, Kind: module.LockKindModule, Inputs: initialInputs, Select: func(resolve module.VersionResolver) (*module.Selection, error) {
 		return module.SelectVersionsResolved(compiler, t.manifest, local, resolve)
 	}})
 	if err != nil {

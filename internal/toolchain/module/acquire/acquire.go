@@ -17,6 +17,7 @@ type Options struct {
 	Output                   io.Writer
 	Update, Refresh, Offline bool
 	Lock                     module.Lock
+	Previous                 module.LockState
 	ReuseResolution          func(module.Require) bool
 	Local                    module.Local
 	Kind                     module.LockKind
@@ -38,7 +39,7 @@ func Run(opts Options) (Result, error) {
 		opts.Output = io.Discard
 	}
 	opts.Git.Context = opts.Context
-	f := fetcher{options: opts, git: opts.Git, update: opts.Update, refresh: opts.Refresh, lock: opts.Lock, local: opts.Local,
+	f := fetcher{options: opts, git: opts.Git, update: opts.Update, refresh: opts.Refresh, lock: opts.Lock, local: opts.Local, replaced: map[string]bool{},
 		revisions: map[string]module.ResolvedRevision{}, used: map[string]bool{}, ranges: map[string]module.Require{}, requests: map[string]module.Require{}, next: module.Lock{Entries: map[string]module.LockEntry{}}, after: map[string]module.ModFile{}}
 	if err := f.fetch(); err != nil {
 		return Result{}, err
