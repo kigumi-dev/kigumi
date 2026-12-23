@@ -69,6 +69,7 @@ func (r *Result) phases() []func() {
 		r.reportUnused,
 		r.reportUnusedLets,
 		r.reportEqHash,
+		r.reportLangItemsMissing,
 		r.emit,
 		r.indexPackageEntities,
 	}

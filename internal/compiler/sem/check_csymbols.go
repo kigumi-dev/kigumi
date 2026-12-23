@@ -1,6 +1,7 @@
 package sem
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -13,7 +14,20 @@ type cSymbolSite struct {
 
 func (r *Result) checkCSymbols() {
 	first := map[string]cSymbolSite{}
-	for id := range r.Entities {
+	ids := make([]EntityID, len(r.Entities))
+	for i := range ids {
+		ids[i] = EntityID(i)
+	}
+	slices.SortFunc(ids, func(a, b EntityID) int {
+		switch {
+		case r.EntityBefore(a, b):
+			return -1
+		case r.EntityBefore(b, a):
+			return 1
+		}
+		return 0
+	})
+	for _, id := range ids {
 		e := &r.Entities[id]
 		if e.File == 0 {
 			continue
@@ -25,27 +39,27 @@ func (r *Result) checkCSymbols() {
 		)
 		switch e.Kind {
 		case EntFn:
-			info := r.Fn(EntityID(id))
+			info := r.Fn(id)
 			if info.Abi == "" && info.Export == "" || info.Sig == 0 {
 				continue
 			}
 			exportAbi = info.Export
-			name = r.FnLinkNameOf(EntityID(id))
+			name = r.FnLinkNameOf(id)
 			shape = r.cSignatureShape(info.Sig)
 		case EntStatic:
-			info := r.Static(EntityID(id))
+			info := r.Static(id)
 			if info.Owner == StaticOwned || e.Type == 0 {
 				continue
 			}
 			if info.Owner == StaticExport {
 				exportAbi = info.Abi
 			}
-			name = r.StaticSymbolOf(EntityID(id))
+			name = r.StaticSymbolOf(id)
 			shape = r.cShape(e.Type)
 		default:
 			continue
 		}
-		here := cSymbolSite{EntityID(id), exportAbi != "", shape}
+		here := cSymbolSite{id, exportAbi != "", shape}
 		if here.export && exportAbi != "interrupt" {
 			if libcSymbols[name] && !(r.bareTarget() && compilerCalledSymbols[name]) {
 				r.errAt(e.File, e.Node, cCSymbolConflict, name, "is already defined by the C library")

@@ -17,7 +17,7 @@ func libAPI(t *testing.T, src string) string {
 	f := token.NewFile("lib/lib.kg", []byte(src))
 	pkgs := append(semfixture.LoadStd(t, "../../../std"), &sem.Package{Path: "lib", Files: []*syntax.Tree{syntax.Parse(f)}})
 	res := sem.CheckWith(&sem.Module{Packages: pkgs}, schema.GenerateDerive)
-	for i := 1; i < len(res.Files); i++ {
+	for _, i := range res.FileOrder() {
 		for _, d := range res.Files[i].Diags {
 			if d.Severity == diag.Error {
 				t.Fatalf("fixture does not check:\n%s", res.Render())

@@ -41,7 +41,7 @@ func scanDeclaredAt(res *sem.Result, t *syntax.Tree, pos token.Pos) sem.EntityID
 
 func scanUses(res *sem.Result, targets map[sem.EntityID]bool) []useSite {
 	var out []useSite
-	for i := 1; i < len(res.Files); i++ {
+	for _, i := range res.FileOrder() {
 		f := &res.Files[i]
 		if f.Tree.File.Generated {
 			continue
@@ -53,7 +53,7 @@ func scanUses(res *sem.Result, targets map[sem.EntityID]bool) []useSite {
 			}
 			if sp := nameSpan(f.Tree, syntax.NodeID(n)); !seen[sp] {
 				seen[sp] = true
-				out = append(out, useSite{i, f.Tree, syntax.NodeID(n)})
+				out = append(out, useSite{int(i), f.Tree, syntax.NodeID(n)})
 			}
 		}
 	}

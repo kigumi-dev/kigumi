@@ -2117,27 +2117,6 @@ entry:
   %v10 = mul i64 %v9, 1099511628211
   ret i64 %v10
 }
-define internal void @"kg.unbox.Option[usize]"(ptr %d, ptr %b) {
-entry:
-  %tp = getelementptr %"kg.adt.Option[usize]", ptr %d, i32 0, i32 0
-  %pb = getelementptr %"kg.adt.Option[usize]", ptr %d, i32 0, i32 1
-  call void @llvm.memset.p0.i64(ptr %d, i8 0, i64 ptrtoint (ptr getelementptr (%"kg.adt.Option[usize]", ptr null, i32 1) to i64), i1 false)
-  %tag = call i32 @rt_variant_index(ptr %b)
-  store i32 %tag, ptr %tp
-  switch i32 %tag, label %bad [ i32 0, label %c0 i32 1, label %c1 ]
-c0:
-  %v1 = call ptr @rt_payload(ptr %b, i64 0)
-  %v2 = call i64 @rt_int_val(ptr %v1)
-  store i64 %v2, ptr %pb
-  call void @rt_release(ptr %v1)
-  br label %done
-c1:
-  br label %done
-bad:
-  unreachable
-done:
-  ret void
-}
 define internal ptr @"kg.box.golden.Point"(ptr %v) {
 entry:
   %v1 = alloca ptr, i32 2
@@ -2180,6 +2159,27 @@ c0:
   call void @llvm.memset.p0.i64(ptr %v, i8 0, i64 ptrtoint (ptr getelementptr (%"kg.adt.Option[String]", ptr null, i32 1) to i64), i1 false)
   call void @rt_release(ptr %v2)
   br label %done
+done:
+  ret void
+}
+define internal void @"kg.unbox.Option[usize]"(ptr %d, ptr %b) {
+entry:
+  %tp = getelementptr %"kg.adt.Option[usize]", ptr %d, i32 0, i32 0
+  %pb = getelementptr %"kg.adt.Option[usize]", ptr %d, i32 0, i32 1
+  call void @llvm.memset.p0.i64(ptr %d, i8 0, i64 ptrtoint (ptr getelementptr (%"kg.adt.Option[usize]", ptr null, i32 1) to i64), i1 false)
+  %tag = call i32 @rt_variant_index(ptr %b)
+  store i32 %tag, ptr %tp
+  switch i32 %tag, label %bad [ i32 0, label %c0 i32 1, label %c1 ]
+c0:
+  %v1 = call ptr @rt_payload(ptr %b, i64 0)
+  %v2 = call i64 @rt_int_val(ptr %v1)
+  store i64 %v2, ptr %pb
+  call void @rt_release(ptr %v1)
+  br label %done
+c1:
+  br label %done
+bad:
+  unreachable
 done:
   ret void
 }

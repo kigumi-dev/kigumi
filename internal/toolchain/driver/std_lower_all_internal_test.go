@@ -33,7 +33,7 @@ func TestStdLowersAndVerifiesWhole(t *testing.T) {
 	if lowered < 500 {
 		t.Fatalf("only %d std bodies lowered", lowered)
 	}
-	for i := 1; i < len(res.Files); i++ {
+	for _, i := range res.FileOrder() {
 		if ds := res.Diagnostics(res.Files[i].Tree); len(ds) > 0 {
 			t.Errorf("std reports diagnostics:\n%s", diag.RenderAll(res, ds))
 		}

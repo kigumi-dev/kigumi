@@ -46,7 +46,7 @@ func TestSemCorpus(t *testing.T) {
 				bodies[name] = s.body
 			}
 			var got strings.Builder
-			for i := 1; i < len(res.Files); i++ {
+			for _, i := range res.FileOrder() {
 				tree := res.Files[i].Tree
 				got.WriteString(diag.RenderAll(res, res.Diagnostics(tree)))
 				if body, ok := bodies[tree.File.Name]; ok {

@@ -89,7 +89,7 @@ func reportedIn(t *testing.T, fx fixture, idx int, head string, blocks []string)
 	mod.sections[idx].body = body
 	res := sem.CheckWith(buildModule(t, mod), schema.GenerateDerive)
 	var out []string
-	for i := 1; i < len(res.Files); i++ {
+	for _, i := range res.FileOrder() {
 		for _, d := range res.Diagnostics(res.Files[i].Tree) {
 			if d.Code != "E1291" {
 				continue

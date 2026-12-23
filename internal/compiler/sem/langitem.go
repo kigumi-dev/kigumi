@@ -1,6 +1,11 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"maps"
+	"slices"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // Lang items are compiler-known names that live in std packages. They
 // resolve lazily; a missing package is reported once.
@@ -44,12 +49,7 @@ func (r *Result) langItem(f FileID, node syntax.NodeID, name string) EntityID {
 			}
 		}
 	}
-	if !r.langItemMissing[name] {
-		r.langItemMissing[name] = true
-		if f != 0 {
-			r.errAt(f, node, cLangItemMissing, name, pkgPath)
-		}
-	}
+	r.noteLangItemMissing(f, node, name, name, pkgPath)
 	return 0
 }
 
@@ -57,8 +57,34 @@ func (r *Result) langItem(f FileID, node syntax.NodeID, name string) EntityID {
 // `filled`, as a missing lang item.
 func (r *Result) langItemMissingAt(f FileID, node syntax.NodeID, member string) {
 	name := arrayTypeKey + "." + member
-	if !r.langItemMissing[name] {
-		r.langItemMissing[name] = true
-		r.errAt(f, node, cLangItemMissing, syntax.ArrayTypeName+"."+member, "std/prelude")
+	r.noteLangItemMissing(f, node, name, syntax.ArrayTypeName+"."+member, "std/prelude")
+}
+
+type langItemSite struct {
+	file       FileID
+	node       syntax.NodeID
+	item, path string
+}
+
+// noteLangItemMissing keeps the earliest site per item and reports it in emit, so the answer does not depend on body order.
+func (r *Result) noteLangItemMissing(f FileID, node syntax.NodeID, key, item, path string) {
+	r.langItemMissing[key] = true
+	if f == 0 {
+		return
+	}
+	here := langItemSite{f, node, item, path}
+	if old, ok := r.langItemSites[key]; ok && !r.siteBefore(f, node, old.file, old.node) {
+		return
+	}
+	if r.langItemSites == nil {
+		r.langItemSites = map[string]langItemSite{}
+	}
+	r.langItemSites[key] = here
+}
+
+func (r *Result) reportLangItemsMissing() {
+	for _, key := range slices.Sorted(maps.Keys(r.langItemSites)) {
+		s := r.langItemSites[key]
+		r.errAt(s.file, s.node, cLangItemMissing, s.item, s.path)
 	}
 }

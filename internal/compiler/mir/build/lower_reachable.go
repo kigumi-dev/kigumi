@@ -1,7 +1,6 @@
 package build
 
 import (
-	"cmp"
 	"slices"
 
 	"kigumi/internal/compiler/hir"
@@ -63,7 +62,7 @@ func (p *lowering) lowerReachable(all bool) {
 	}
 	p.runPendingChecks()
 	top := p.top
-	slices.SortStableFunc(p.Funcs, func(a, b *midir.Func) int { return cmp.Compare(top[a], top[b]) })
+	slices.SortStableFunc(p.Funcs, func(a, b *midir.Func) int { return p.compareTop(top[a], top[b]) })
 	if !all {
 		left := make([]bool, len(p.R.Entities))
 		for i := 1; i < len(left); i++ {
@@ -88,7 +87,18 @@ func (p *lowering) lowerRoots(all bool) []sem.EntityID {
 			roots = append(roots, id)
 		}
 	}
+	slices.SortStableFunc(roots, p.compareTop)
 	return roots
+}
+
+func (p *lowering) compareTop(a, b sem.EntityID) int {
+	switch {
+	case a == b:
+		return 0
+	case p.R.EntityBefore(a, b):
+		return -1
+	}
+	return 1
 }
 
 func (p *lowering) keepsRoot(id sem.EntityID) bool {

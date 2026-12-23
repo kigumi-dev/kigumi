@@ -56,13 +56,35 @@ func (r *Result) HasErrors() bool {
 	return false
 }
 
+// FileOrder lists the checked files, non-std before std, each in FileID order.
+func (r *Result) FileOrder() []FileID {
+	out := make([]FileID, 0, len(r.Files))
+	for _, std := range []bool{false, true} {
+		for i := 1; i < len(r.Files); i++ {
+			if r.Packages[r.Files[i].Pkg].Std == std {
+				out = append(out, FileID(i))
+			}
+		}
+	}
+	return out
+}
+
+// EntityBefore orders entities by non-std before std, then by id.
+func (r *Result) EntityBefore(a, b EntityID) bool {
+	sa, sb := r.Packages[r.Entities[a].Pkg].Std, r.Packages[r.Entities[b].Pkg].Std
+	if sa != sb {
+		return sb
+	}
+	return a < b
+}
+
 // Render renders all diagnostics in file order; "" when clean.
 func (r *Result) Render() string {
 	if r.replay != nil {
 		return r.replay.text
 	}
 	var sb strings.Builder
-	for i := 1; i < len(r.Files); i++ {
+	for _, i := range r.FileOrder() {
 		if t := r.Files[i].Tree; r.parseFailed && t != nil {
 			sb.WriteString(diag.RenderAll(r, slices.DeleteFunc(slices.Clone(t.Diags), func(d diag.Diagnostic) bool { return d.Severity != diag.Error })))
 		}
@@ -79,7 +101,7 @@ func (r *Result) DiagnosticsAll() []diag.Diagnostic {
 		return nil
 	}
 	var out []diag.Diagnostic
-	for i := 1; i < len(r.Files); i++ {
+	for _, i := range r.FileOrder() {
 		if t := r.Files[i].Tree; r.parseFailed && t != nil {
 			out = append(out, slices.DeleteFunc(slices.Clone(t.Diags), func(d diag.Diagnostic) bool { return d.Severity != diag.Error })...)
 		}

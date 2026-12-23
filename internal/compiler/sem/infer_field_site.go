@@ -85,7 +85,26 @@ func keepEarlier[K comparable](r *Result, m *map[K]fieldPoisonSiteInfo, k K, sit
 }
 
 func (r *Result) siteEarlier(a, b fieldPoisonSiteInfo) bool {
-	return a.File == b.File && r.Files[a.File].span(a.Node).Start < r.Files[b.File].span(b.Node).Start
+	return r.siteBefore(a.File, a.Node, b.File, b.Node)
+}
+
+// siteBefore orders sites by non-std before std, then file, then offset; it never reads an id's allocation order across packages.
+func (r *Result) siteBefore(fa FileID, na syntax.NodeID, fb FileID, nb syntax.NodeID) bool {
+	if fa != fb {
+		sa, sb := r.Packages[r.Files[fa].Pkg].Std, r.Packages[r.Files[fb].Pkg].Std
+		if sa != sb {
+			return sb
+		}
+		return fa < fb
+	}
+	sa, sb := r.Files[fa].span(na), r.Files[fb].span(nb)
+	if sa.Start != sb.Start {
+		return sa.Start < sb.Start
+	}
+	if sa.End != sb.End {
+		return sa.End < sb.End
+	}
+	return na < nb
 }
 
 func (r *Result) noteEdgeSite(key fieldFnKey, file FileID, node syntax.NodeID, tgt, param EntityID) {

@@ -88,6 +88,7 @@ type Result struct {
 	ctorMemo map[TypeID]*ctorEntry
 
 	langItemMissing map[string]bool
+	langItemSites   map[string]langItemSite
 	dropMemo        map[TypeID]EffectSummary
 	opDropMemo      map[TypeID]OpSummary
 	fatalFamily     map[string]bool

@@ -1,6 +1,11 @@
 package sem
 
-import "kigumi/internal/compiler/syntax"
+import (
+	"cmp"
+	"slices"
+
+	"kigumi/internal/compiler/syntax"
+)
 
 // checkNomono rejects polymorphic recursion, after Featherweight Go's nomono check.
 func (r *Result) checkNomono() {
@@ -71,6 +76,7 @@ func (g *instGraph) build() {
 func (g *instGraph) report() {
 	comp := g.scc()
 	seen := map[instVertex]bool{}
+	slices.SortStableFunc(g.edges, g.compareEdges)
 	for _, e := range g.edges {
 		if !e.grow || comp[g.index[e.from]] != comp[g.index[e.to]] || seen[e.from] {
 			continue
@@ -128,4 +134,16 @@ func (g *instGraph) scc() []int {
 		}
 	}
 	return comp
+}
+
+// compareEdges orders edges by site, so the reported edge of a vertex does not depend on map iteration.
+func (g *instGraph) compareEdges(a, b instEdge) int {
+	r := g.r
+	switch {
+	case r.siteBefore(a.file, syntax.NodeID(a.node), b.file, syntax.NodeID(b.node)):
+		return -1
+	case r.siteBefore(b.file, syntax.NodeID(b.node), a.file, syntax.NodeID(a.node)):
+		return 1
+	}
+	return cmp.Or(cmp.Compare(a.from.fn, b.from.fn), cmp.Compare(a.from.param, b.from.param), cmp.Compare(a.to.fn, b.to.fn), cmp.Compare(a.to.param, b.to.param), cmp.Compare(a.arg, b.arg))
 }
