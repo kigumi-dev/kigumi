@@ -38,14 +38,6 @@ func run(io session.IO, opts options) error {
 			return exit.Code(1)
 		}
 	}
-	if !opts.ir {
-		out, err := doc.SchemaJSON(doc.Declarations(m, res, opts.attr))
-		if err != nil {
-			return errors.WrapErr(err, "build schema JSON")
-		}
-		fmt.Fprintln(io.Out, string(out))
-		return nil
-	}
 	tgt, err := opts.session.Target()
 	if err != nil {
 		return &exit.ValueError{Err: err}

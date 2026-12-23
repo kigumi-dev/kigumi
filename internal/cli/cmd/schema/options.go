@@ -11,7 +11,6 @@ type options struct {
 	target      string
 	attr        string
 	allowErrors bool
-	ir          bool
 	catalog     bool
 }
 
@@ -22,7 +21,6 @@ func parseOptions(cmd *cobra.Command, args []string) (options, error) {
 	}
 	opts.attr, _ = cmd.Flags().GetString("attr")
 	opts.allowErrors, _ = cmd.Flags().GetBool("allow-errors")
-	opts.ir, _ = cmd.Flags().GetBool("ir")
 	opts.catalog, _ = cmd.Flags().GetBool("catalog")
 	return opts, nil
 }

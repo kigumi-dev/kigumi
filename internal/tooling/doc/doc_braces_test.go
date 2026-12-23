@@ -11,8 +11,7 @@ import (
 )
 
 // AUD-26: a brace in a doc comment is comment text. It must not extend a
-// declaration head past its closing brace, swallow a following declaration
-// into the schema signature, or drop later public fields from the doc.
+// declaration head past its closing brace or drop later public fields from the doc.
 func TestDocCommentBracesKeepDeclarationBounds(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "braces"), 0o755)
@@ -52,31 +51,4 @@ pub fn after() -> Int {
 		t.Errorf("private field rendered:\n%s", page)
 	}
 
-	res, err := driver.Check(m)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if res.HasErrors() {
-		t.Fatalf("check errors:\n%s", res.Render())
-	}
-	decls := map[string]doc.Declaration{}
-	for _, d := range doc.Declarations(m, res, "") {
-		decls[d.Name] = d
-	}
-	for name, want := range map[string]string{
-		"R":     "pub type R = {\n    pub first Int\n    /// uses the { placeholder\n    hidden Int\n    pub shown String\n}",
-		"T":     "pub type T = {\n    /// tag { for docs\n    pub field Int\n}",
-		"after": "pub fn after() -> Int",
-	} {
-		if got := decls[name].Signature; got != want {
-			t.Errorf("%s signature =\n%s\nwant\n%s", name, got, want)
-		}
-	}
-	var fields []string
-	for _, f := range decls["R"].Fields {
-		fields = append(fields, f.Name)
-	}
-	if got := strings.Join(fields, ","); got != "first,hidden,shown" {
-		t.Errorf("R fields = %q", got)
-	}
 }

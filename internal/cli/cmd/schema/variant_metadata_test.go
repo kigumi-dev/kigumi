@@ -9,7 +9,6 @@ import (
 
 	"kigumi/internal/cli/clitest"
 	ir "kigumi/internal/toolchain/contract/schema"
-	"kigumi/internal/tooling/doc"
 )
 
 func TestSchemaVariantMetadata(t *testing.T) {
@@ -32,47 +31,15 @@ func TestSchemaVariantMetadata(t *testing.T) {
 			if tc.diagnostic != "" {
 				args = append(args, "--allow-errors")
 			}
-			code, out, errOut := clitest.Execute(t, append(args, "--ir=false", root)...)
+			code, out, errOut := clitest.Execute(t, append(args, root)...)
 			if code != 0 || (tc.diagnostic != "" && !strings.Contains(errOut, tc.diagnostic)) {
 				t.Fatalf("exit %d: %s", code, errOut)
-			}
-			var legacy struct {
-				Declarations []doc.Declaration `json:"declarations"`
-			}
-			if err := json.Unmarshal([]byte(out), &legacy); err != nil {
-				t.Fatal(err)
-			}
-			found := false
-			for _, decl := range legacy.Declarations {
-				if decl.Name != "Event" {
-					continue
-				}
-				if len(decl.Variants) != 1 {
-					t.Fatalf("variants: %+v", decl.Variants)
-				}
-				v := decl.Variants[0]
-				if tc.diagnostic == "" {
-					if len(v.Attributes) != 1 || v.Attributes[0].Name != "tag" || len(v.Attributes[0].Args) != 1 || v.Attributes[0].Args[0] != "idle" {
-						t.Fatalf("attributes: %+v", v)
-					}
-				} else if len(v.Attributes) != 0 || len(v.UnresolvedAttributes) != 1 || v.UnresolvedAttributes[0] != tc.call {
-					t.Fatalf("unresolved: %+v", v)
-				}
-				found = true
-			}
-			if !found {
-				t.Fatal("missing Event declaration")
-			}
-			args = append(args, "--ir", root)
-			code, out, errOut = clitest.Execute(t, args...)
-			if code != 0 {
-				t.Fatalf("IR exit %d: %s", code, errOut)
 			}
 			var typed ir.Module
 			if err := json.Unmarshal([]byte(out), &typed); err != nil {
 				t.Fatal(err)
 			}
-			found = false
+			found := false
 			for _, decl := range typed.Declarations {
 				if decl.Name != "Event" {
 					continue
