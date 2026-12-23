@@ -230,6 +230,7 @@ val rt_fixed_raw(const rt_felem* el, int64_t n);
 void* rt_fixed_data(val v);
 val rt_fixed_vals(int64_t n);
 void rt_fixed_put(val a, val x);
+void rt_fixed_set(val a, int64_t i, val x);
 void rt_push(val a, val x);
 val rt_record(rt_type* t, int64_t n, val* fields);
 val rt_nullary(rt_vdesc* d);

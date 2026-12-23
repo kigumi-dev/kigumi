@@ -20,14 +20,32 @@ func (r *Result) lendableRefParam(fn, p EntityID) bool {
 	return tt.Kind(t) == KRef && !tt.RefMut(t) && r.DirectAgg(tt.Node(t).Elem) && r.LendableParamSlot(fn, p)
 }
 
+func (r *Result) directRefParam(fn, p EntityID) bool {
+	if fn == 0 || p == 0 || r.Entities[fn].Kind != EntFn || r.Fn(fn).Body == 0 {
+		return false
+	}
+	t := r.Entities[p].Type
+	return r.Types.Kind(t) == KRef && r.AddrAgg(r.Types.Node(t).Elem) && r.DirectRefParamSlot(fn, p)
+}
+
 func (c *checker) retagLendCross(from int, a syntax.NodeID, param EntityID, async bool) {
-	if async || param == 0 || !c.r.lendableRefParam(c.r.Entities[param].Parent, param) {
+	if async || param == 0 {
+		return
+	}
+	fn := c.r.Entities[param].Parent
+	byAddr, lendable := c.r.directRefParam(fn, param), c.r.lendableRefParam(fn, param)
+	if !byAddr && !lendable {
 		return
 	}
 	inner := c.t.Unparen(a)
 	switch {
-	case c.t.Kind(inner) == syntax.BorrowExpr && c.t.View(inner).AsBorrow().Flags()&syntax.FlagMut == 0:
-		inner = c.t.View(inner).AsBorrow().Operand().ID()
+	case c.t.Kind(inner) == syntax.BorrowExpr:
+		b := c.t.View(inner).AsBorrow()
+		operand := b.Operand().ID()
+		if !(lendable && b.Flags()&syntax.FlagMut == 0 || byAddr && c.addrChain(operand)) {
+			return
+		}
+		inner = operand
 	case c.borrowCoerced(a):
 	default:
 		return

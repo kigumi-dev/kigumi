@@ -38,15 +38,15 @@ noalloc fn fieldFromSlot(o: &mut Outer) { o.segs[0].b = o.w.a[2] } //~ WARNING `
 
 noalloc fn Outer.shift(mut self) { self.segs[1].a = self.segs[0].b } //~ WARNING `noalloc` is deprecated
 
-noalloc fn fieldFromOwnedLocal(o: &mut Outer, s: &Seg) { o.segs[0].a = s.b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+noalloc fn fieldFromOwnedLocal(o: &mut Outer, s: &Seg) { o.segs[0].a = s.b } //~ WARNING `noalloc` is deprecated
 
-noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ WARNING `noalloc` is deprecated
 
-noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ WARNING `noalloc` is deprecated
 
 noalloc fn localSlots() -> Int { //~ WARNING `noalloc` is deprecated
     let mut w = Wrap { a: [Pt { x: 0, y: 0 }; 3] }
-    w.a[0] = w.a[1] //~ ERROR allocates a box
+    w.a[0] = w.a[1]
     w.a[0].x
 }
 
@@ -63,12 +63,12 @@ fn undeclaredLocal(p: Pt) -> Int {
 
 noalloc fn viaLocal(w: &mut Wrap) { //~ WARNING `noalloc` is deprecated
     let t = w.a[0]
-    w.a[1] = t //~ ERROR allocates a box
+    w.a[1] = t
 }
 
-noalloc fn literalStore(w: &mut Wrap) { w.a[0] = Pt { x: 1, y: 2 } } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+noalloc fn literalStore(w: &mut Wrap) { w.a[0] = Pt { x: 1, y: 2 } } //~ WARNING `noalloc` is deprecated
 
-noalloc fn valueStore(w: &mut Wrap, p: Pt) { w.a[0] = p } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+noalloc fn valueStore(w: &mut Wrap, p: Pt) { w.a[0] = p } //~ WARNING `noalloc` is deprecated
 
 type Tw = {
     pub mut ws Array[Int]
@@ -143,44 +143,23 @@ warning[W900]: `noalloc` is deprecated
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:40:1
    |
-40 | noalloc fn fieldFromOwnedLocal(o: &mut Outer, s: &Seg) { o.segs[0].a = s.b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+40 | noalloc fn fieldFromOwnedLocal(o: &mut Outer, s: &Seg) { o.segs[0].a = s.b } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:40:58
-   |
-40 | noalloc fn fieldFromOwnedLocal(o: &mut Outer, s: &Seg) { o.segs[0].a = s.b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
-   |                                                          ^^^^^^^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:42:1
    |
-42 | noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+42 | noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Wrap` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:42:40
-   |
-42 | noalloc fn byValueSlots(mut w: Wrap) { w.a[0] = w.a[1] } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
-   |                                        ^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:44:1
    |
-44 | noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+44 | noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Outer` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:44:42
-   |
-44 | noalloc fn byValueFields(mut o: Outer) { o.segs[0].a = o.segs[1].b } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
-   |                                          ^^^^^^^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:46:1
@@ -189,13 +168,6 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E1610]: handing `Wrap` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:48:5
-   |
-48 |     w.a[0] = w.a[1] //~ ERROR allocates a box
-   |     ^^^^^
-   = help: keep it in a value of its own, or drop the declaration
-
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:63:1
    |
@@ -203,40 +175,19 @@ warning[W900]: `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
 
-error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:65:5
-   |
-65 |     w.a[1] = t //~ ERROR allocates a box
-   |     ^^^^^
-   = help: keep it in a value of its own, or drop the declaration
-
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:68:1
    |
-68 | noalloc fn literalStore(w: &mut Wrap) { w.a[0] = Pt { x: 1, y: 2 } } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+68 | noalloc fn literalStore(w: &mut Wrap) { w.a[0] = Pt { x: 1, y: 2 } } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:68:41
-   |
-68 | noalloc fn literalStore(w: &mut Wrap) { w.a[0] = Pt { x: 1, y: 2 } } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
-   |                                         ^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:70:1
    |
-70 | noalloc fn valueStore(w: &mut Wrap, p: Pt) { w.a[0] = p } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
+70 | noalloc fn valueStore(w: &mut Wrap, p: Pt) { w.a[0] = p } //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Pt` to a slot that holds a reference allocates a box for it
-  --> main/main.kg:70:46
-   |
-70 | noalloc fn valueStore(w: &mut Wrap, p: Pt) { w.a[0] = p } //~ ERROR allocates a box //~ WARNING `noalloc` is deprecated
-   |                                              ^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 
 warning[W900]: `noalloc` is deprecated
   --> main/main.kg:93:1

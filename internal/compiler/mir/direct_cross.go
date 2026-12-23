@@ -47,6 +47,16 @@ func (p *Program) ArgPos(f *midir.Func, in midir.Inst, i int) sem.TypeID {
 		return p.moveCrossPos(f, in)
 	case midir.OpBoxDirect:
 		return in.Type
+	case midir.OpStoreBack:
+		if i == 1 {
+			return in.Type
+		}
+	case midir.OpBorrow, midir.OpNewCell:
+		if f.IsAddr(in.Dst) {
+			return p.WholePos(f, in.Args[0])
+		}
+	case midir.OpCellGet, midir.OpCellTake, midir.OpCellSet:
+		return p.WholePos(f, in.Args[0])
 	case midir.OpIndex, midir.OpSetIndex, midir.OpBuiltin:
 		return p.fixedArgPos(f, in, i)
 	}
@@ -75,8 +85,12 @@ func (p *Program) DstPos(f *midir.Func, in midir.Inst) sem.TypeID {
 		return p.WholePos(f, in.Dst)
 	case midir.OpMove:
 		return p.moveCrossPos(f, in)
-	case midir.OpUnboxDirect:
+	case midir.OpUnboxDirect, midir.OpLoadBox:
 		return in.Type
+	case midir.OpBorrow, midir.OpNewCell:
+		return p.WholePos(f, in.Dst)
+	case midir.OpCellGet, midir.OpCellTake:
+		return p.WholePos(f, in.Args[0])
 	case midir.OpIndex, midir.OpBuiltin:
 		return p.fixedDstPos(f, in)
 	case midir.OpCallValue:
@@ -102,7 +116,14 @@ func (p *Program) WholePos(f *midir.Func, l midir.LocalID) sem.TypeID {
 	if !f.IsDirect(l) {
 		return 0
 	}
-	return f.Locals[l].Type
+	return p.Target(f.Locals[l].Type)
+}
+
+func (p *Program) Target(t sem.TypeID) sem.TypeID {
+	if p.R.Types.Kind(t) == sem.KRef {
+		return p.R.Types.Node(t).Elem
+	}
+	return t
 }
 
 func (p *Program) fieldPos(f *midir.Func, base midir.LocalID, i int) sem.TypeID {

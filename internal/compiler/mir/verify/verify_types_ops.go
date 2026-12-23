@@ -31,7 +31,7 @@ func yieldsData(op midir.Opcode) bool {
 	switch op {
 	case midir.OpConst, midir.OpBinary, midir.OpUnary, midir.OpRecord, midir.OpVariant, midir.OpArray, midir.OpField, midir.OpFieldMove, midir.OpIndex, midir.OpTag, midir.OpPayload,
 		midir.OpIsVariant, midir.OpIsType, midir.OpUnbox, midir.OpBox, midir.OpClosure, midir.OpFnItem, midir.OpBind, midir.OpBorrow, midir.OpNewCell, midir.OpCellGet, midir.OpCellTake,
-		midir.OpInterp, midir.OpBoxDirect, midir.OpUnboxDirect, midir.OpLendBox:
+		midir.OpInterp, midir.OpBoxDirect, midir.OpUnboxDirect, midir.OpLoadBox, midir.OpLendBox:
 		return true
 	}
 	return false

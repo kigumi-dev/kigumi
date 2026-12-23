@@ -1,0 +1,41 @@
+-- src --
+type Pt = { pub mut x Int
+ pub mut y Int }
+type W = { pub mut a [Int; 4]
+ pub mut p Pt
+ pub mut n Int }
+fn W.step(mut self) { self.a[0] = self.a[0] + 2
+ self.p.x = self.p.x + 5 }
+fn W.wm(mut self) -> Int { self.step()
+ self.n }
+fn wv(w: &mut W) -> Int { w.step()
+ w.n }
+fn wf(f: fn(&mut W) -> Int, w: &mut W) -> Int { f(w) }
+fn step2(w: &mut W) -> Int { w.a[0] = w.a[0] + 7
+ w.n }
+let mut q = W { a: [10, 2, 3, 4], p: Pt { x: 1, y: 2 }, n: 100 }
+q.a[0] = wv(&mut q)
+q.p.x = wv(&mut q)
+print "q ${q.a[0]} ${q.p.x}"
+let mut r = W { a: [10, 2, 3, 4], p: Pt { x: 1, y: 2 }, n: 100 }
+r.a[0] = r.wm()
+r.p.y = r.wm()
+print "r ${r.a[0]} ${r.p.y}"
+let mut s = W { a: [10, 2, 3, 4], p: Pt { x: 1, y: 2 }, n: 100 }
+s.a[1] = wf(step2, &mut s)
+s.p.y = wf(step2, &mut s)
+print "s ${s.a[0]} ${s.a[1]} ${s.p.y}"
+let mut t = W { a: [10, 2, 3, 4], p: Pt { x: 1, y: 2 }, n: 100 }
+t.a[0] += wv(&mut t)
+t.p.x += wv(&mut t)
+print "t ${t.a[0]} ${t.p.x}"
+let mut u = [W { a: [10, 2, 3, 4], p: Pt { x: 1, y: 2 }, n: 100 }; 2]
+u[1].a[0] = wv(&mut u[1])
+u[0].p.x = wv(&mut u[0])
+print "u ${u[1].a[0]} ${u[0].p.x}"
+-- stdout --
+q 102 100
+r 102 100
+s 24 100 100
+t 112 106
+u 100 100

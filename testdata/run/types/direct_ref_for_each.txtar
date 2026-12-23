@@ -1,0 +1,25 @@
+-- src --
+type Pt = { pub mut x Int
+ pub mut y Int }
+fn bump(p: &mut Pt) { p.x = p.x + 1 }
+fn inc(x: &mut Int) { *x = *x + 1 }
+fn incA(a: &mut [Int; 2]) { a[0] = a[0] + 1 }
+let mut a = [Pt { x: 0, y: 0 }; 3]
+for p in &mut a { p.x = p.x + 1 }
+print "A ${a[0].x} ${a[1].x}"
+let mut b = [0; 3]
+let mut c = [0; 3]
+let mut d = [[0; 2]; 3]
+for r in &mut d { incA(r) }
+print "D ${d[0][0]} ${d[1][0]}"
+let mut e = [Pt { x: 0, y: 0 }; 3]
+for p in &mut e { bump(p) }
+print "E ${e[0].x} ${e[1].x}"
+let mut f: Array[Pt] = Array.of(Pt { x: 0, y: 0 }, Pt { x: 5, y: 0 })
+for p in &mut f { bump(p) }
+print "F ${f[0].x} ${f[1].x}"
+-- stdout --
+A 1 1
+D 1 1
+E 1 1
+F 1 6

@@ -43,7 +43,7 @@ func (vf *variantFlow) step(s *variantFacts, in midir.Inst) {
 		if src != d && !vf.multi[d] {
 			s.setAt(d, vplace{root: srcPlace.root, path: s.paths.child(srcPlace.path, fieldSlot|in.Index)})
 		}
-	case midir.OpAlias, midir.OpCopy, midir.OpMove, midir.OpShare, midir.OpBoxDirect, midir.OpUnboxDirect:
+	case midir.OpAlias, midir.OpCopy, midir.OpMove, midir.OpShare, midir.OpBoxDirect, midir.OpUnboxDirect, midir.OpLoadBox:
 		if src == d {
 			return
 		}

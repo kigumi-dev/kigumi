@@ -7,6 +7,22 @@ import "kigumi/internal/compiler/sem"
 type DirectSig struct {
 	Params []sem.TypeID
 	Ret    sem.TypeID
+	Refs   []RefKind
+}
+
+type RefKind uint8
+
+const (
+	ByValue RefKind = iota
+	ByRef
+	ByMutRef
+)
+
+func (s *DirectSig) Ref(i int) RefKind {
+	if s == nil || i >= len(s.Refs) {
+		return ByValue
+	}
+	return s.Refs[i]
 }
 
 func (s *DirectSig) Param(i int) sem.TypeID {

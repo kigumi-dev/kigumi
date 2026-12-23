@@ -19,6 +19,10 @@ func frameBytes(r *sem.Result, f *midir.Func, word uint64) uint64 {
 	}
 	var total uint64
 	for i, l := range locals {
+		if f.IsAddr(midir.LocalID(i)) {
+			total += word
+			continue
+		}
 		if f.IsDirect(midir.LocalID(i)) {
 			size, _ := mirlayout.AggLayout(r, l.Type)
 			total += max(uint64(size), word)

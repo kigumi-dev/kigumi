@@ -172,9 +172,10 @@ fn Point.bump(mut self) { self.y += 1 }
 
 fn run() -> Int {
     let mut p = Point { x: 1, y: 2 }
-    p.bump()
+    let lift = (q: &mut Point) => { q.y += 1 }
+    lift(&mut p)
     let copy = p
-    p.bump()
+    lift(&mut p)
     copy.y + p.y
 }
 

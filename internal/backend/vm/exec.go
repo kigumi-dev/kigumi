@@ -23,6 +23,9 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = unitObj
 		return
 	case midir.OpAlias, midir.OpBorrow:
+		if f.IsAddr(in.Dst) && in.Op == midir.OpBorrow {
+			m.ownRoot(fr, in.Args[0])
+		}
 		loc[in.Dst] = loc[in.Args[0]]
 		return
 	case midir.OpMove:
@@ -34,6 +37,10 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		return
 	case midir.OpShare:
 		v := loc[in.Args[0]]
+		if f.IsAddr(in.Dst) {
+			loc[in.Dst] = v
+			return
+		}
 		if ic.lend {
 			loc[in.Dst] = retain(v)
 			return
@@ -49,11 +56,17 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = v
 		return
 	case midir.OpRelease:
+		if f.IsAddr(in.Args[0]) {
+			return
+		}
 		if v := loc[in.Args[0]]; v != nil && atomic.LoadInt32(&v.rc) >= 0 {
 			m.dropChecked(fr, v)
 		}
 		return
 	case midir.OpDrop:
+		if f.IsAddr(in.Args[0]) {
+			return
+		}
 		v := loc[in.Args[0]]
 		if f.Locals[in.Args[0]].Ent != 0 {
 			loc[in.Args[0]] = nil
@@ -77,7 +90,12 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = m.unop(in.Str, loc[in.Args[0]])
 		return
 	case midir.OpField:
-		loc[in.Dst] = m.field(loc[in.Args[0]], in.Index)
+		if f.IsAddr(in.Dst) {
+			m.ownRoot(fr, in.Args[0])
+			loc[in.Dst] = m.ownSlot(loc[in.Args[0]], in.Index, lent(m.field(loc[in.Args[0]], in.Index)))
+			return
+		}
+		loc[in.Dst] = m.detached(f, in.Args[0], m.field(loc[in.Args[0]], in.Index))
 		return
 	case midir.OpIsVariant:
 		v := m.deref(loc[in.Args[0]])
@@ -87,10 +105,25 @@ func (m *Machine) exec(fr *frame, in *midir.Inst, ic *instCode) {
 		loc[in.Dst] = m.deriveTaint(retain(m.deref(loc[in.Args[0]]).fields[in.Index]), m.chainLabel(loc[in.Args[0]]))
 		return
 	case midir.OpIndex:
+		if f.IsAddr(in.Dst) {
+			m.ownRoot(fr, in.Args[0])
+		}
 		m.inflateView(f, in, loc[in.Args[0]])
 		loc[in.Dst] = m.index(loc[in.Args[0]], loc[in.Args[1]])
+		if f.IsAddr(in.Dst) {
+			loc[in.Dst] = m.ownSlot(loc[in.Args[0]], int(deref(loc[in.Args[1]]).i), lent(loc[in.Dst]))
+		} else {
+			loc[in.Dst] = m.detached(f, in.Args[0], loc[in.Dst])
+		}
 		return
 	case midir.OpCellGet:
+		if f.IsAddr(in.Args[0]) {
+			loc[in.Dst] = loc[in.Args[0]]
+			if !f.IsAddr(in.Dst) {
+				loc[in.Dst] = m.detached(f, in.Args[0], retain(loc[in.Dst]))
+			}
+			return
+		}
 		loc[in.Dst] = m.deriveTaint(retain(loc[in.Args[0]].inner), m.chainLabel(loc[in.Args[0]]))
 		return
 	case midir.OpCall:

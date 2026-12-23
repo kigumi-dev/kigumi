@@ -1,0 +1,34 @@
+-- src --
+type Pt = { pub mut x Int
+ pub mut y Int }
+type B = { pub mut s String
+ pub mut g [Pt; 2] }
+type Bi = { pub mut v Array[Int]
+ pub mut g [[Int; 2]; 2] }
+fn viaParam(b: &mut Bi) { for r in &mut b.g { r[0] = 5 } }
+let mut b = B { s: "a", g: [Pt { x: 9, y: 0 }; 2] }
+for r in &mut b.g { r.x = 5 }
+print "field ${b.g[0].x} ${b.g[1].x}"
+let mut bi = Bi { v: Array.of(1), g: [[9; 2]; 2] }
+viaParam(&mut bi)
+print "param ${bi.g[0][0]} ${bi.g[1][0]}"
+let mut g: Array[[[Int; 2]; 2]] = Array.of([[9; 2]; 2])
+for r in &mut g[0] { r[0] = 5 }
+print "elem ${g[0][0][0]} ${g[0][1][0]}"
+let mut a: Array[[Pt; 2]] = Array.of([Pt { x: 5, y: 1 }; 2], [Pt { x: 8, y: 0 }; 2])
+for r in &mut a {
+ for p in r { p.x = p.x + 1 }
+}
+print "nested ${a[0][0].x} ${a[1][1].x}"
+let mut arr: Array[B] = Array.of(b)
+for p in &mut arr[0].g { p.y = 4 }
+print "arrfield ${arr[0].g[1].y}"
+for q in &mut arr { q.g[0].y = 7 }
+print "each ${arr[0].g[0].y}"
+-- stdout --
+field 5 5
+param 5 5
+elem 5 5
+nested 6 9
+arrfield 4
+each 7

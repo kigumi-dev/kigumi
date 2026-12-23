@@ -14,13 +14,15 @@ func (p *planner) planDirect() error {
 	p.Entries = nil
 	p.lendByValue()
 	fs := p.AllFuncs()
+	p.addrs = p.planAddrs(fs)
 	pins := make([][]bool, len(fs))
 	for i, f := range fs {
 		p.markDirectPrims(f)
-		pins[i] = p.unpinEnv(f, p.pinned(f))
+		pins[i] = p.unpinEnv(f, p.pinnedGiven(f, p.addrs.of(f)))
 		f.DSig = p.directSig(f, pins[i])
 	}
 	for i, f := range fs {
+		f.Addr = p.addrs.padded(f)
 		f.Direct = p.classifyDirect(f, pins[i])
 		p.settlePrims(f, pins[i])
 	}
@@ -54,7 +56,19 @@ func (p *planner) crossFunc(f *midir.Func) {
 
 func (p *planner) crossInst(f *midir.Func, in midir.Inst, out []midir.Inst, countless []bool) []midir.Inst {
 	src := in
+	var after []midir.Inst
+	converted := make([]bool, len(src.Args))
 	for i, a := range src.Args {
+		if pre, tmp, post, ok := p.refConversion(f, src, i, a); ok {
+			out, after = append(out, pre...), append(after, post...)
+			in.Args = replaceArg(in.Args, i, tmp)
+			converted[i] = true
+		}
+	}
+	for i, a := range src.Args {
+		if converted[i] {
+			continue
+		}
 		cross, ct, ok := p.argCross(f, src, i, a)
 		if !ok {
 			continue
@@ -65,19 +79,19 @@ func (p *planner) crossInst(f *midir.Func, in midir.Inst, out []midir.Inst, coun
 	}
 	cross, ct, ok := p.dstCross(f, in)
 	if !ok {
-		return append(out, in)
+		return append(append(out, in), after...)
 	}
 	dst := in.Dst
 	in.Dst = crossTemp(f, ct, cross == midir.OpBoxDirect)
-	out = append(out, in)
-	return append(out, midir.Inst{Op: cross, Dst: dst, Type: ct, Args: []midir.LocalID{in.Dst}, Node: in.Node})
+	out = append(out, in, midir.Inst{Op: cross, Dst: dst, Type: ct, Args: []midir.LocalID{in.Dst}, Node: in.Node})
+	return append(out, after...)
 }
 
 func (p *planner) argCross(f *midir.Func, in midir.Inst, i int, a midir.LocalID) (midir.Opcode, sem.TypeID, bool) {
 	want := p.ArgPos(f, in, i)
 	switch {
 	case f.IsDirect(a) && want == 0:
-		return midir.OpBoxDirect, f.Locals[a].Type, true
+		return midir.OpBoxDirect, p.WholePos(f, a), true
 	case !f.IsDirect(a) && want != 0:
 		return midir.OpUnboxDirect, want, true
 	}
@@ -91,7 +105,7 @@ func (p *planner) dstCross(f *midir.Func, in midir.Inst) (midir.Opcode, sem.Type
 	want := p.DstPos(f, in)
 	switch {
 	case f.IsDirect(in.Dst) && want == 0:
-		return midir.OpUnboxDirect, f.Locals[in.Dst].Type, true
+		return midir.OpUnboxDirect, p.WholePos(f, in.Dst), true
 	case !f.IsDirect(in.Dst) && want != 0:
 		return midir.OpBoxDirect, want, true
 	}
@@ -117,7 +131,7 @@ func (p *planner) returnCross(f *midir.Func, a midir.LocalID) (midir.Opcode, sem
 	carried := f.DSig.Result()
 	switch {
 	case f.IsDirect(a) && carried == 0:
-		return midir.OpBoxDirect, f.Locals[a].Type, true
+		return midir.OpBoxDirect, p.WholePos(f, a), true
 	case !f.IsDirect(a) && carried != 0:
 		return midir.OpUnboxDirect, carried, true
 	}

@@ -1,0 +1,111 @@
+-- src --
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+type Wrap = {
+    pub mut a [Pt; 3]
+    pub mut k Int
+}
+
+type Counter = {
+    pub mut n Int
+    pub mut hist [Int; 4]
+}
+
+fn Counter.tick(mut self) {
+    self.hist[(self.n % 4).toUsize() || 0] = self.n
+    self.n = self.n + 1
+}
+
+fn Counter.twice(mut self) {
+    self.tick()
+    self.tick()
+}
+
+fn fill(a: &mut [Int; 5], v: Int) {
+    for i in 0..5 { a[i] = v + (i.toInt() || 0) }
+}
+
+fn total(a: &[Int; 5]) -> Int {
+    let mut s = 0
+    for x in a { s = s + x }
+    s
+}
+
+fn swap01(a: &mut [Int; 5]) {
+    let t = a[0]
+    a[0] = a[1]
+    a[1] = t
+}
+
+fn twist(w: &mut Wrap) {
+    w.a[0] = w.a[1]
+    w.a[2].x = w.a[0].y + w.k
+    w.k = w.k + 1
+}
+
+fn bumpPt(p: &mut Pt) { p.x = p.x + 1 }
+
+fn viaElement(w: &mut Wrap) {
+    bumpPt(&mut w.a[1])
+    bumpPt(&mut w.a[1])
+    bumpPt(&mut w.a[2])
+}
+
+fn sumMut(a: &mut [Int; 5]) -> Int {
+    let mut s = 0
+    for i in 0..5 { s = s + a[i] }
+    s
+}
+
+fn nested(a: &mut [Int; 5], n: Int) -> Int {
+    if n == 0 { return sumMut(a) }
+    swap01(a)
+    a[2] = a[2] + n
+    nested(a, n - 1)
+}
+
+fn apply(f: fn(&mut [Int; 5]) -> Int, a: &mut [Int; 5]) -> Int { f(a) }
+
+fn viaClosure(a: &mut [Int; 5]) -> Int {
+    let g = (x: &mut [Int; 5]) => { x[4] = 100
+ sumMut(x) }
+    apply(g, a)
+}
+
+let mut a: [Int; 5] = [0; 5]
+fill(&mut a, 10)
+swap01(&mut a)
+print "arr ${total(&a)} ${a[0]} ${a[1]} ${a[4]}"
+print "nested ${nested(&mut a, 3)} ${a[0]} ${a[2]}"
+print "closure ${viaClosure(&mut a)} ${a[4]}"
+
+let mut w = Wrap { a: [Pt { x: 1, y: 2 }; 3], k: 5 }
+w.a[1] = Pt { x: 7, y: 8 }
+twist(&mut w)
+viaElement(&mut w)
+print "wrap ${w.a[0].x} ${w.a[0].y} ${w.a[1].x} ${w.a[2].x} ${w.k}"
+
+let mut c = Counter { n: 0, hist: [0; 4] }
+c.twice()
+c.twice()
+c.tick()
+print "counter ${c.n} ${c.hist[0]} ${c.hist[1]} ${c.hist[2]} ${c.hist[3]}"
+let before = c
+c.twice()
+print "copy ${before.n} ${c.n}"
+
+let mut cs = [Counter { n: 0, hist: [0; 4] }; 2]
+cs[1].twice()
+twist(&mut w)
+print "arr of counters ${cs[0].n} ${cs[1].n} ${w.k}"
+-- stdout --
+arr 60 11 10 14
+nested 66 10 18
+closure 152 100
+wrap 7 8 9 14 6
+counter 5 4 1 2 3
+copy 5 7
+arr of counters 0 2 7

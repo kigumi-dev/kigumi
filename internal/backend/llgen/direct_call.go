@@ -7,10 +7,11 @@ import (
 	midir "kigumi/internal/compiler/mir/ir"
 )
 
-func (e *emitter) aggArg(sb *strings.Builder, a *aggInfo, l midir.LocalID) string {
+func (e *emitter) aggArg(sb *strings.Builder, s *aggSig, i int, l midir.LocalID) string {
+	a := s.param(i)
 	e.requireDirect(l, "argument")
 	l = e.copySource(l)
-	if e.byValueAgg(a) {
+	if e.passesByValue(s, i) {
 		return a.Name + " " + e.aggValue(sb, a, aggPtr(l))
 	}
 	return "ptr " + aggPtr(l)
@@ -71,8 +72,8 @@ func (e *emitter) directCallArgs(sb *strings.Builder, in midir.Inst, s *aggSig, 
 			args = append(args, e.nativeArg(sb, in, i, l, info))
 			continue
 		}
-		if a := s.param(i); a != nil {
-			args = append(args, e.aggArg(sb, a, l))
+		if s.param(i) != nil {
+			args = append(args, e.aggArg(sb, s, i, l))
 			continue
 		}
 		e.noteHanded(i)

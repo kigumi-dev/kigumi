@@ -159,7 +159,8 @@ func (b *builder) discard(s *hir.Stmt) {
 }
 
 func (b *builder) assignStmt(s *hir.Stmt) {
-	p := b.resolvePlace(s.Place)
+	late := b.lateBase(s)
+	p := b.resolvePlace(s.Place, late && !s.Compound)
 	if s.Place.Kind == hir.PlaceIndex {
 		p.idx = b.snapshot(p.idx, s.Place.Idx, s.Place.Idx.Node, s.Expr)
 	}
@@ -180,10 +181,11 @@ func (b *builder) assignStmt(s *hir.Stmt) {
 		} else {
 			out = b.emit(midir.Inst{Op: midir.OpBinary, Dst: b.temp(t), Str: s.OpText, Args: []midir.LocalID{cur, r}, Node: s.Node})
 		}
-		b.storePlace(p, out)
+		b.storePlace(b.rebased(p, late), out)
 		return
 	}
-	b.storePlace(p, b.exprMoved(s.Expr))
+	v := b.exprMoved(s.Expr)
+	b.storePlace(b.rebased(p, late), v)
 }
 
 func (b *builder) selfFieldMove(e *hir.Expr) bool {

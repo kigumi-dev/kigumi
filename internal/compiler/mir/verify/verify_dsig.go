@@ -30,6 +30,12 @@ func (p *verifier) verifyDirectSig(f *midir.Func) *Error {
 	for i, t := range s.Params {
 		prm := f.Params[i]
 		have := f.Locals[prm].Type
+		if s.Ref(i) != midir.ByValue {
+			if t == 0 || env || !p.R.AddrAgg(t) || !p.SameType(t, p.Target(have)) || !p.R.DirectRefParamSlot(f.Ent, f.Locals[prm].Ent) {
+				return &Error{Rule: "direct", Msg: "direct signature takes " + p.R.TypeString(have) + " by address as parameter " + itoa(i) + ", which it cannot"}
+			}
+			continue
+		}
 		unboxable := p.R.DirectAgg(have) && (env || p.R.DirectParamSlot(f.Ent, f.Locals[prm].Ent))
 		switch {
 		case t != 0 && (!unboxable || !p.SameType(t, have)):

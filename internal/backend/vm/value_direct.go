@@ -104,7 +104,7 @@ func (m *Machine) settleReturn(fr *frame, l midir.LocalID) {
 
 // Native writes the local's own frame slot, so copy first unless the local is its only holder.
 func (m *Machine) ownDirect(fr *frame, l midir.LocalID, v *obj) *obj {
-	if v == nil || !fr.f.IsDirect(l) || atomic.LoadInt32(&v.rc) == 1 {
+	if v == nil || !fr.f.IsDirect(l) || fr.f.IsAddr(l) || atomic.LoadInt32(&v.rc) == 1 {
 		return v
 	}
 	c := m.copy(v)

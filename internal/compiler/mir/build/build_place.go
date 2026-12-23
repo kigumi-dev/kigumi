@@ -20,12 +20,18 @@ type place struct {
 	wb bool
 }
 
-func (b *builder) resolvePlace(pl *hir.Place) place {
+func (b *builder) resolvePlace(pl *hir.Place, deferBase bool) place {
 	switch pl.Kind {
 	case hir.PlaceField:
+		if deferBase {
+			return place{src: pl}
+		}
 		return place{src: pl, base: b.storeBase(pl.Base)}
 	case hir.PlaceIndex:
-		base := b.storeBase(pl.Base)
+		var base midir.LocalID
+		if !deferBase {
+			base = b.storeBase(pl.Base)
+		}
 		idx := b.expr(pl.Idx)
 		return place{src: pl, base: base, idx: idx}
 	case hir.PlaceGlobal:

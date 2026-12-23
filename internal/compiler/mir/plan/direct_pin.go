@@ -3,22 +3,28 @@ package plan
 import midir "kigumi/internal/compiler/mir/ir"
 
 // pinned marks locals that keep the boxed form: reference and cell objects, and roots a view writes through.
-func (p *planner) pinned(f *midir.Func) []bool {
+func (p *planner) pinned(f *midir.Func) []bool { return p.pinnedGiven(f, nil) }
+
+func (p *planner) pinnedGiven(f *midir.Func, addr []bool) []bool {
+	held := func(l midir.LocalID) bool { return int(l) < len(addr) && addr[l] }
 	out := make([]bool, len(f.Locals))
 	for i := range f.Locals {
-		out[i] = f.Locals[i].Cell
+		out[i] = f.Locals[i].Cell && !held(midir.LocalID(i))
 	}
-	foreign := foreignLocals(f)
+	foreign := foreignLocalsOf(f, addr, p.R.Types)
 	defs, count := defCounts(f)
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
 			switch in.Op {
 			case midir.OpBorrow, midir.OpNewCell:
+				if held(in.Dst) {
+					continue
+				}
 				// Both yield an object over the argument's storage, and
 				// OpNewCell's result keeps the content's type while holding a cell.
 				out[in.Args[0]], out[in.Dst] = true, true
 			case midir.OpSetField, midir.OpSetIndex:
-				if foreign[in.Args[0]] && !detachedPayload(f, defs, count, in.Args[0]) {
+				if foreign[in.Args[0]] && !held(in.Args[0]) && !detachedPayload(f, defs, count, in.Args[0]) {
 					out[in.Args[0]] = true
 				}
 			}

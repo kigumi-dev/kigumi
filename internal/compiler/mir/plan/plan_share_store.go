@@ -15,7 +15,7 @@ func (w *shareFacts) storesPlaceCopy(in midir.Inst, i int) bool {
 		return false
 	}
 	if w.foreign == nil {
-		w.foreign = foreignLocals(w.f)
+		w.foreign = foreignLocals(w.f, nil)
 	}
 	return w.foreign[in.Args[0]] && w.p.R.InPlaceCopy(w.f.Locals[v].Type)
 }

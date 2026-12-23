@@ -22,7 +22,7 @@ func (e *emitter) inPlaceParams(f *midir.Func) map[midir.LocalID]bool {
 		if _, ok := e.ssigs[f].param(i); ok {
 			continue
 		}
-		if a := s.param(i); a != nil && !e.byValueAgg(a) && e.p.ReadOnlyParam(f, i) {
+		if a := s.param(i); a != nil && !s.byAddress(i) && !e.byValueAgg(a) && e.p.ReadOnlyParam(f, i) {
 			out[f.Params[i]] = true
 		}
 	}
@@ -34,8 +34,9 @@ func (e *emitter) inPlaceParams(f *midir.Func) map[midir.LocalID]bool {
 // and drops its copy of the bits.
 func (e *emitter) elideCopies(f *midir.Func) map[midir.LocalID]midir.LocalID {
 	return e.p.ElidedCopies(f, func(g *midir.Func, k int) bool {
-		a := e.directSig(g).param(k)
-		return a != nil && (!a.counted() || !e.byValueAgg(a) && e.p.ReadOnlyParam(g, k))
+		s := e.directSig(g)
+		a := s.param(k)
+		return a != nil && !s.byAddress(k) && (!a.counted() || !e.byValueAgg(a) && e.p.ReadOnlyParam(g, k))
 	})
 }
 

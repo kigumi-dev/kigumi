@@ -303,6 +303,13 @@ static __attribute__((noinline, cold)) void fixed_ready(val v) {
 static inline __attribute__((always_inline)) void arr_ready(val v) {
     if (__builtin_expect(v->kind == K_FIXED && !FIX_VALS(v), 0)) fixed_ready(v);
 }
+void rt_fixed_set(val a, int64_t i, val x) {
+    a = rt_deref(a);
+    arr_ready(a);
+    val old = a->u.fix.items[i];
+    a->u.fix.items[i] = x;
+    rt_release(old);
+}
 #else
 static inline int is_arr(val v) {
     return v->kind == K_ARRAY;

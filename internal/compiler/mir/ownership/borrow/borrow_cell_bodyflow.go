@@ -30,8 +30,8 @@ var bodyRoles = map[midir.Opcode]bodyRole{
 	midir.OpCopy: roleCarry, midir.OpMove: roleCarry, midir.OpRecord: roleCarry, midir.OpVariant: roleCarry, midir.OpField: roleCarry, midir.OpFieldMove: roleCarry,
 	midir.OpArray: roleCarry, midir.OpIndex: roleCarry, midir.OpPayload: roleCarry, midir.OpUnbox: roleCarry, midir.OpBox: roleCarry, midir.OpClosure: roleCarry,
 	midir.OpBind: roleCarry, midir.OpBorrow: roleCarry, midir.OpNewCell: roleCarry, midir.OpCellGet: roleCarry, midir.OpCellTake: roleCarry, midir.OpAlias: roleCarry,
-	midir.OpShare: roleCarry, midir.OpBoxDirect: roleCarry, midir.OpUnboxDirect: roleCarry, midir.OpLendBox: roleCarry,
-	midir.OpSetField: roleStore, midir.OpSetIndex: roleStore, midir.OpCellSet: roleStore, midir.OpGlobalSet: roleStore,
+	midir.OpShare: roleCarry, midir.OpBoxDirect: roleCarry, midir.OpUnboxDirect: roleCarry, midir.OpLendBox: roleCarry, midir.OpLoadBox: roleCarry,
+	midir.OpSetField: roleStore, midir.OpSetIndex: roleStore, midir.OpCellSet: roleStore, midir.OpGlobalSet: roleStore, midir.OpStoreBack: roleStore,
 	midir.OpCall: roleCall, midir.OpCallValue: roleCall, midir.OpCallC: roleCall, midir.OpBuiltin: roleCall, midir.OpAwait: roleCall, midir.OpAsm: roleCall, midir.OpFutureNew: roleCall,
 	midir.OpDrop: roleVoid, midir.OpRelease: roleVoid, midir.OpPanic: roleVoid, midir.OpNop: roleVoid, midir.OpFutureDone: roleVoid, midir.OpCancelDone: roleVoid,
 }

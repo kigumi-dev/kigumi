@@ -76,7 +76,7 @@ fn main() {
 `,
 }
 
-// A scalar-only Copy record copied into a boxed slot is written in place: neither backend allocates for it.
+// A scalar-only Copy record copied into a slot is written in place: neither backend allocates for it, boxed slot or not.
 func TestCopyStoreTickParityAgrees(t *testing.T) {
 	t.Parallel()
 	for name, src := range copyStoreSources {
@@ -91,8 +91,8 @@ func TestCopyStoreTickParityAgrees(t *testing.T) {
 			for _, f := range a.Prog.Funcs {
 				stores += len(a.Prog.CopyStores(f))
 			}
-			if stores == 0 {
-				t.Fatalf("no copy store in the MIR:\n%s", a.Prog.Dump())
+			if held := name == "closure_held"; (stores > 0) != held {
+				t.Fatalf("%d copy stores, but a slot held by address needs none and a captured one needs them:\n%s", stores, a.Prog.Dump())
 			}
 			checkArmedTickParity(t, m)
 		})

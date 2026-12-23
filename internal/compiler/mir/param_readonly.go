@@ -8,7 +8,7 @@ import (
 
 // ReadOnlyParam reports a direct parameter g only reads, so a caller can lend its storage.
 func (p *Program) ReadOnlyParam(g *midir.Func, i int) bool {
-	if g.Async || g.DSig == nil || i >= len(g.Params) || g.DSig.Param(i) == 0 || !g.IsDirect(g.Params[i]) {
+	if g.Async || g.DSig == nil || i >= len(g.Params) || g.DSig.Param(i) == 0 || g.DSig.Ref(i) != midir.ByValue || !g.IsDirect(g.Params[i]) {
 		return false
 	}
 	prm := g.Params[i]
@@ -22,7 +22,7 @@ func (p *Program) ReadOnlyParam(g *midir.Func, i int) bool {
 				return false
 			}
 			for k, a := range in.Args {
-				if a == prm && !p.readsParam(in, k, counted) {
+				if a == prm && (!p.readsParam(in, k, counted) || in.Op.Yields() && g.IsAddr(in.Dst)) {
 					return false
 				}
 			}
@@ -45,6 +45,8 @@ func (p *Program) readsParam(in midir.Inst, k int, counted bool) bool {
 		return false
 	}
 	switch in.Op {
+	case midir.OpBorrow, midir.OpNewCell:
+		return false
 	case midir.OpSetIndex, midir.OpSetField:
 		return k != 0
 	case midir.OpBuiltin:

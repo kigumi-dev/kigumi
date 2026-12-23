@@ -1,0 +1,132 @@
+-- src --
+type Q = { x Int, y Int }
+type H = { mut n Int, q Q }
+type W = { q Q, n Int }
+fn Q.setX(mut self, v: Int) { self = Q { x: v, y: self.y } }
+fn W.setQ(mut self, v: Int) { self = W { q: Q { x: v, y: 0 }, n: self.n } }
+fn H.rep(mut self) { self = H { n: 6, q: Q { x: 8, y: 8 } } }
+fn rep(r: &mut Q) { *r = Q { x: 9, y: 9 } }
+fn repH(r: &mut H) { *r = H { n: 5, q: Q { x: 9, y: 9 } } }
+fn repA(r: &mut [Q; 2]) { *r = [Q { x: 7, y: 7 }; 2] }
+fn repA2(r: &mut [Q; 2]) { r[0] = Q { x: 3, y: 3 } }
+fn mkQ(n: Int) -> Q { Q { x: n, y: 2 } }
+fn mkH() -> H { H { n: 1, q: Q { x: 1, y: 2 } } }
+static sq: Q = comptime mkQ(1)
+static sh: H = comptime mkH()
+fn s1() -> Int { let mut c = sq
+  rep(&mut c)
+  c.x * 10 + sq.x }
+fn s2() -> Int { let mut c = sq
+  c.setX(4)
+  c.x * 10 + sq.x }
+fn bump[T: Copy](v: T, f: fn(&mut T) -> Void) -> T { let mut c = v
+  f(&mut c)
+  c }
+fn f1(v: Q) -> Int { let mut c = v
+  rep(&mut c)
+  c.x + v.x }
+fn f2() -> Int { let a = mkQ(1)
+  let mut b = a
+  b.setX(5)
+  b.x + a.x }
+fn f3(w: W) -> Int { let mut c = w
+  c.setQ(6)
+  c.q.x + w.q.x }
+fn f4(w: W) -> Int { let mut c = w.q
+  rep(&mut c)
+  c.x + w.q.x }
+fn f5() -> Int { let a = [mkQ(1), mkQ(2)]
+  let mut b = a[0]
+  rep(&mut b)
+  b.x + a[0].x }
+fn f6() -> Int { let a = [mkQ(1), mkQ(2)]
+  let mut b = a
+  rep(&mut b[1])
+  b[1].x + a[1].x }
+fn f7(v: Q) -> Int { let mut c = v
+  c.setX(4)
+  c.x + v.x }
+fn f8(a: [Q; 2]) -> Int { let mut c = a
+  c[0].setX(4)
+  c[0].x + a[0].x }
+fn f9(a: [Q; 2]) -> Int { let mut c = a
+  c[0] = Q { x: 8, y: 8 }
+  c[0].x + a[0].x }
+fn a1() -> Int { let mut h = H { n: 1, q: mkQ(1) }
+  let q2 = h.q
+  repH(&mut h)
+  q2.x * 100 + h.q.x }
+fn a2() -> Int { let mut h = H { n: 1, q: mkQ(1) }
+  let q2 = h.q
+  h.rep()
+  q2.x * 100 + h.q.x }
+fn a3() -> Int { let mut a = [mkQ(1), mkQ(2)]
+  let e = a[0]
+  repA(&mut a)
+  e.x * 100 + a[0].x }
+fn a4() -> Int { let mut a = [mkQ(1), mkQ(2)]
+  let e = a[0]
+  repA2(&mut a)
+  e.x * 100 + a[0].x }
+fn a5(h: H) -> Int { let mut c = h
+  repH(&mut c)
+  h.q.x * 100 + c.q.x }
+fn a6(h: H) -> Int { let mut c = h
+  c.rep()
+  h.q.x * 100 + c.q.x }
+fn a7(a: [Q; 2]) -> Int { let mut c = a
+  repA(&mut c)
+  a[0].x * 100 + c[0].x }
+fn b1(mut ar: Array[H]) -> Int { let mut h = ar.get(0).unwrap()
+  let q2 = h.q
+  repH(&mut h)
+  q2.x * 100 + h.q.x }
+fn b2(mut ar: Array[H]) -> Int { let mut h = ar.get(0).unwrap()
+  let q2 = h.q
+  h.rep()
+  q2.x * 100 + h.q.x }
+fn b3(mut ar: Array[[Q; 2]]) -> Int { let mut a = ar.get(0).unwrap()
+  let e = a[0]
+  repA(&mut a)
+  e.x * 100 + a[0].x }
+fn b4(mut ar: Array[H]) -> Int { let mut h = ar.get(0).unwrap()
+  let q2 = h.q
+  repH(&mut ar[0])
+  q2.x * 100 + ar[0].q.x }
+fn b5(mut ar: Array[H]) -> Int { 
+  let q2 = ar[0].q
+  ar[0].rep()
+  q2.x * 100 + ar[0].q.x }
+fn b6(mut ar: Array[[Q; 2]]) -> Int { let e = ar[0][0]
+  repA(&mut ar[0])
+  e.x * 100 + ar[0][0].x }
+fn c1(ar: Array[H]) -> Int { let mut h = ar[0]
+  repH(&mut h)
+  h.q.x }
+fn c2() -> Int { let mut h = sh
+  repH(&mut h)
+  h.q.x * 100 + sh.q.x }
+fn c3() -> Int { let mut h = sh
+  h.rep()
+  h.q.x * 100 + sh.q.x }
+fn c4() -> Int { let a = [sh, sh]
+  let mut b = a
+  repH(&mut b[1])
+  b[1].q.x * 100 + a[1].q.x }
+let q = mkQ(1)
+let w = W { q: q, n: 1 }
+let hh = H { n: 1, q: q }
+let aa = [q, mkQ(2)]
+print "static ${s1()} ${s2()} ${sq.x} ${bump(sq, rep).x} ${sq.x}"
+print "copy ${f1(mkQ(1))} ${f2()} ${f3(W { q: mkQ(3), n: 1 })} ${f4(W { q: mkQ(3), n: 1 })} ${f5()} ${f6()} ${f7(mkQ(1))} ${f8([mkQ(1), mkQ(2)])} ${f9([mkQ(1), mkQ(2)])}"
+print "bound ${f1(q)} ${f3(w)} ${f4(w)} ${f7(q)} ${f8(aa)} ${f9(aa)} ${q.x}"
+print "child ${a1()} ${a2()} ${a3()} ${a4()} ${a5(hh)} ${a6(hh)} ${a7(aa)} ${hh.q.x} ${aa[0].x}"
+print "boxed ${b1(Array.of(H { n: 1, q: mkQ(1) }))} ${b2(Array.of(H { n: 1, q: mkQ(1) }))} ${b3(Array.of([mkQ(1), mkQ(2)]))} ${b4(Array.of(H { n: 1, q: mkQ(1) }))} ${b5(Array.of(H { n: 1, q: mkQ(1) }))} ${b6(Array.of([mkQ(1), mkQ(2)]))}"
+print "immortal ${c1(Array.of(sh))} ${c2()} ${c3()} ${c4()} ${sh.q.x}"
+-- stdout --
+static 91 41 1 9 1
+copy 10 6 9 12 10 11 5 5 9
+bound 10 7 10 5 5 9 1
+child 109 108 107 103 109 108 107 1 1
+boxed 109 108 107 109 108 107
+immortal 9 901 801 901 1

@@ -189,7 +189,7 @@ func (b *builder) exprPlace(base, inner *hir.Expr, sync bool) (place, bool) {
 	default:
 		return place{}, false
 	}
-	p := b.resolvePlace(pl)
+	p := b.resolvePlace(pl, false)
 	p.wb = true
 	return p, true
 }

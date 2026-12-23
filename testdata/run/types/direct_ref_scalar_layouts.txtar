@@ -1,0 +1,63 @@
+-- src --
+type Mixed = {
+    pub mut tag u8
+    pub mut w u16
+    pub mut big i128
+    pub mut f f32
+    pub mut d Float
+    pub mut ok Bool
+    pub mut c Char
+    pub mut bytes [u8; 5]
+}
+
+fn touch(m: &mut Mixed, k: Int) {
+    m.tag = 7
+    m.w = 513
+    m.big = 170141183460469231731687303715884105727
+    m.f = 1.5
+    m.d = 2.25
+    m.ok = !m.ok
+    m.c = 'z'
+    m.bytes[(k % 5).toUsize() || 0] = 200
+}
+
+fn Mixed.flip(mut self) {
+    self.ok = !self.ok
+    self.bytes[0] = self.bytes[1]
+}
+
+fn zeroLen(a: &mut [Int; 0]) -> Int { 0 }
+
+fn pick(a: &mut [Int; 3], b: &mut [Int; 3], first: Bool) {
+    if first { a[0] = 1 } else { b[0] = 2 }
+}
+
+fn bigFill(a: &mut [u8; 100000]) {
+    for i in 0..100000 { a[i] = 7 }
+}
+
+fn bigSum(a: &[u8; 100000]) -> Int {
+    let mut s = 0
+    for i in 0..100000 { s = s + a[i].toInt() }
+    s
+}
+
+let mut m = Mixed { tag: 0, w: 0, big: 0, f: 0.0, d: 0.0, ok: false, c: 'a', bytes: [0; 5] }
+touch(&mut m, 7)
+m.flip()
+print "${m.tag} ${m.w} ${m.big == 170141183460469231731687303715884105727} ${m.f} ${m.d} ${m.ok} ${m.c} ${m.bytes[2]} ${m.bytes[0]}"
+let mut z: [Int; 0] = []
+print "zero ${zeroLen(&mut z)}"
+let mut x: [Int; 3] = [0; 3]
+let mut y: [Int; 3] = [0; 3]
+pick(&mut x, &mut y, true)
+pick(&mut x, &mut y, false)
+print "pick ${x[0]} ${y[0]}"
+let mut big: [u8; 100000] = [0; 100000]
+bigFill(&mut big)
+print "big ${bigSum(&big)}"
+-- stdout --
+7 513 true 1.5 2.25 false z 200 0
+zero 0
+pick 1 2
+big 700000

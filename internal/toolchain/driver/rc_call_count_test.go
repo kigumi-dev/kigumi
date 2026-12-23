@@ -27,15 +27,15 @@ var rcCallSites = map[string]*regexp.Regexp{
 
 // Upper bounds on the call sites of the count and cell runtime calls in the IR of every native run fixture, std included; "fixtures" is exact.
 var pinnedRCCalls = map[string]int{
-	"fixtures":         1442,
-	"rt_retain":        49474,
-	"rt_release":       163645,
-	"rt_release_outer": 132539,
-	"rt_drop":          127345,
-	"rt_cell_init":     15820,
-	"rt_cell_take":     5919,
-	"rt_setfield_swap": 1920,
-	"rt_setindex_swap": 2159,
+	"fixtures":         1459,
+	"rt_retain":        49477,
+	"rt_release":       162190,
+	"rt_release_outer": 131765,
+	"rt_drop":          127439,
+	"rt_cell_init":     15749,
+	"rt_cell_take":     5940,
+	"rt_setfield_swap": 1861,
+	"rt_setindex_swap": 1947,
 }
 
 // The same call sites over the fixtures that existed before the retain / release elimination, re-measured when a
@@ -971,6 +971,23 @@ var addedAfterBaseline = map[string]bool{
 	"async_cell_param_awaited_fn_value.txtar":       true,
 	"async_cell_param_fn_value_forward.txtar":       true,
 	"async_cell_param_unused.txtar":                 true,
+	"direct_ref_async_frame.txtar":                  true,
+	"direct_ref_boxed_callers.txtar":                true,
+	"direct_ref_for_boxed_roots.txtar":              true,
+	"direct_ref_for_each.txtar":                     true,
+	"direct_ref_for_each_calls.txtar":               true,
+	"direct_ref_generic_views.txtar":                true,
+	"direct_ref_mut_self_const_store.txtar":         true,
+	"direct_ref_nested_lends.txtar":                 true,
+	"direct_ref_nested_lends_panic.txtar":           true,
+	"direct_ref_replace_direct_roots.txtar":         true,
+	"direct_ref_replace_inside_store.txtar":         true,
+	"direct_ref_scalar_layouts.txtar":               true,
+	"direct_ref_shapes.txtar":                       true,
+	"direct_ref_shared_copy.txtar":                  true,
+	"direct_ref_shared_copy_write_back.txtar":       true,
+	"direct_ref_store_target_first.txtar":           true,
+	"mut_self_chain_through_borrowed_param.txtar":   true,
 }
 
 // slack reports a measurement more than 1% under its pin, which is room for a regression to hide in.

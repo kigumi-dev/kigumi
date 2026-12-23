@@ -220,7 +220,7 @@ fn main() -> Void! {
 	}
 }
 
-func TestPlanDirectBoxesAMutReceiver(t *testing.T) {
+func TestPlanDirectLendsAMutReceiverByAddress(t *testing.T) {
 	t.Parallel()
 	p := mirfixture.Planned(t, `
 type Point = {
@@ -243,15 +243,15 @@ fn main() -> Void! {
 }
 `)
 	g := mirfixture.FuncNamed(t, p, "main.Point.raise")
-	if g.DSig != nil && g.DSig.Param(0) != 0 {
-		t.Fatalf("a write-back receiver is carried as a value:\n%s", p.Dump())
+	if g.DSig.Ref(0) != midir.ByMutRef || g.DSig.Param(0) == 0 {
+		t.Fatalf("a write-back receiver is not taken by address:\n%s", p.Dump())
 	}
 	f := mirfixture.FuncNamed(t, p, "main.touch")
-	if countDirect(f) != 0 {
-		t.Errorf("a value lent for a write-back is kept unboxed:\n%s", p.Dump())
+	if countDirect(f) == 0 {
+		t.Errorf("a value lent for a write-back is boxed:\n%s", p.Dump())
 	}
 	if n := mirfixture.CountOp(f, midir.OpBoxDirect); n != 0 {
-		t.Errorf("a value boxed from the start crosses %d more times:\n%s", n, p.Dump())
+		t.Errorf("the receiver crosses %d times:\n%s", n, p.Dump())
 	}
 }
 

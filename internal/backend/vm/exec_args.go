@@ -66,6 +66,15 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		}
 		m.site, m.siteFn = in, f
 		res = m.callBuiltin(in.Str, args)
+		if f.IsAddr(in.Dst) {
+			m.ownRoot(fr, in.Args[0])
+			if in.Str == "iter.at" {
+				res = lent(res)
+			}
+			res = m.ownSlot(args[0], int(deref(args[1]).i), res)
+		} else if elementRead(in.Str) {
+			res = m.detached(f, in.Args[0], res)
+		}
 		m.chargeMemory(res)
 	case midir.OpFutureNew:
 		res = m.newFuture(args)
@@ -155,14 +164,34 @@ func (m *Machine) execArgs(fr *frame, in *midir.Inst, ic *instCode) {
 		}
 		res = m.closure(in, ic, args)
 		m.chargeMemory(res)
+	case midir.OpLoadBox:
+		res = m.copy(deref(args[0]))
+		m.chargeMemory(res)
+	case midir.OpStoreBack:
+		m.overwrite(args[0], args[1])
+		return
 	case midir.OpNewCell:
+		if f.IsAddr(in.Dst) {
+			res = args[0]
+			break
+		}
 		res = mkCell(args[0])
 		res.b = in.Lent
 		m.chargeMemory(res)
 	case midir.OpCellTake:
+		if f.IsAddr(in.Args[0]) {
+			res = m.copy(args[0])
+			m.chargeMemory(res)
+			break
+		}
 		res = args[0].inner
 		args[0].inner = nil
 	case midir.OpCellSet:
+		if f.IsAddr(in.Args[0]) {
+			m.overwrite(args[0], args[1])
+			m.release(args[1])
+			return
+		}
 		m.storeTick(f, in, in.Args[1], args[1])
 		old := args[0].inner
 		args[0].inner = args[1]

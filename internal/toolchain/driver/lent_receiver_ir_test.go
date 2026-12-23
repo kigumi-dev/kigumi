@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-// A callee that never replaces its receiver gets a view over the place: no retain, no taking the content back, no store afterwards.
+// A receiver the callee writes in place travels by address when its owner is direct, and no call takes the content back or stores it afterwards.
 func TestLentReceiverBuildsNoWriteBack(t *testing.T) {
 	t.Parallel()
 	ir := fixtureIR(t, fixturePath(t, "run/mut_self_lent_receiver"))
 	for _, name := range []string{"main.viaArgs", "main.bumpTwice"} {
 		body := functionBody(t, ir, name)
-		if !strings.Contains(body, "@rt_cell_init") {
-			t.Errorf("%s hands its callee no cell:\n%s", name, body)
+		if strings.Contains(body, "@rt_cell_init") && name == "main.viaArgs" {
+			t.Errorf("%s hands its callee a cell although the receiver is a direct local:\n%s", name, body)
 		}
 		for _, banned := range []string{"@rt_cell_take", "@rt_setfield_swap", "@rt_setindex_swap"} {
 			if strings.Contains(body, banned) {

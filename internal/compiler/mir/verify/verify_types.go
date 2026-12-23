@@ -75,12 +75,16 @@ func (p *verifier) verifyTypes(f *midir.Func) *Error {
 				if r := tt.Node(ty(in.Dst)); r.Kind != sem.KRef || tt.Kind(r.Elem) != sem.KIface || in.Type != tt.Node(ty(in.Args[0])).Elem {
 					return fail("types", bid, i, "lendbox of %s as %s into %s", p.R.TypeString(ty(in.Args[0])), p.R.TypeString(in.Type), p.R.TypeString(ty(in.Dst)))
 				}
-			case midir.OpBoxDirect, midir.OpUnboxDirect:
+			case midir.OpStoreBack:
+				if !p.SameType(in.Type, p.Target(ty(in.Args[1]))) || !p.compatible(in.Type, ty(in.Args[0])) {
+					return fail("types", bid, i, "storeback of %s into %s from %s", p.R.TypeString(in.Type), p.R.TypeString(ty(in.Args[0])), p.R.TypeString(ty(in.Args[1])))
+				}
+			case midir.OpBoxDirect, midir.OpUnboxDirect, midir.OpLoadBox:
 				// Only the unboxed side is named: the carrier may be a
 				// reference or a defined type handing the same object on.
 				side, carrier := ty(in.Dst), ty(in.Args[0])
 				if in.Op == midir.OpBoxDirect {
-					side, carrier = carrier, side
+					side, carrier = p.Target(carrier), side
 				}
 				if !p.SameType(in.Type, side) {
 					return fail("types", bid, i, "%s of %s holds %s", in.Op, p.R.TypeString(in.Type), p.R.TypeString(side))

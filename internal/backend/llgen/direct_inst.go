@@ -8,6 +8,10 @@ import (
 )
 
 func (e *emitter) tryDirectInst(sb *strings.Builder, f *midir.Func, in midir.Inst) bool {
+	if in.Op.Yields() && e.addr[in.Dst] {
+		e.addrDef(sb, f, in)
+		return true
+	}
 	if e.tryFixedInst(sb, f, in) {
 		return true
 	}
@@ -93,6 +97,31 @@ func (e *emitter) tryDirectInst(sb *strings.Builder, f *midir.Func, in midir.Ins
 			return true
 		}
 		return e.isDirect(in.Args[0])
+	case midir.OpCellGet:
+		if a, ok := e.direct[in.Args[0]]; ok && e.addr[in.Args[0]] {
+			copyAgg(sb, a, aggPtr(in.Dst), aggPtr(in.Args[0]))
+			return true
+		}
+	case midir.OpCellTake:
+		if a, ok := e.direct[in.Args[0]]; ok && e.addr[in.Args[0]] {
+			copyAgg(sb, a, aggPtr(in.Dst), aggPtr(in.Args[0]))
+			return true
+		}
+	case midir.OpCellSet:
+		if a, ok := e.direct[in.Args[0]]; ok && e.addr[in.Args[0]] {
+			copyAgg(sb, a, aggPtr(in.Args[0]), aggPtr(in.Args[1]))
+			return true
+		}
+	case midir.OpLoadBox:
+		if a, ok := e.agg(in.Type); ok {
+			e.unboxAgg(sb, a, aggPtr(in.Dst), e.load(sb, in.Args[0]))
+			return true
+		}
+	case midir.OpStoreBack:
+		if a, ok := e.agg(in.Type); ok {
+			e.storeBack(sb, a, e.load(sb, in.Args[0]), aggPtr(in.Args[1]))
+			return true
+		}
 	case midir.OpFutureDone:
 		// The runtime only marks the frame done; the return hands the boxed result over.
 		if e.isDirect(in.Args[0]) {

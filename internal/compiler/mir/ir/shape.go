@@ -65,6 +65,8 @@ var shapes = map[Opcode]Shape{
 	OpCancelDone:  {0, 0, false, false, false, false, false},
 	OpBoxDirect:   {1, 1, true, false, true, false, false},
 	OpUnboxDirect: {1, 1, true, false, true, false, false},
+	OpLoadBox:     {1, 1, true, false, true, false, false},
+	OpStoreBack:   {2, 2, false, false, true, false, false},
 }
 
 var yielding = func() (out [256]bool) {

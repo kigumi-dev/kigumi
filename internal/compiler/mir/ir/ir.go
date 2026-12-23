@@ -66,6 +66,8 @@ const (
 	OpBoxDirect                     // Dst = a carrier holding the direct aggregate Args[0] (Type: its type)
 	OpUnboxDirect                   // Dst = the direct aggregate in carrier Args[0] (Type: its type)
 	OpLendBox                       // Dst = `&Interface` view over the borrow Args[0], owning nothing (Type = dynamic type)
+	OpLoadBox                       // Dst = a direct copy of the aggregate in carrier Args[0], which keeps its owner (Type: its type)
+	OpStoreBack                     // the carrier Args[0] takes the value of the direct aggregate Args[1] in place (Type: its type)
 )
 
 // Inst is one instruction; the fields used depend on Op.
@@ -190,7 +192,9 @@ type Func struct {
 	// Direct marks the locals a backend keeps as an unboxed aggregate and
 	// DSig does the same for the parameters and the result; PlanDirect sets both.
 	Direct []bool
-	DSig   *DirectSig
+	// Addr marks the direct locals that point at their aggregate instead of holding it.
+	Addr []bool
+	DSig *DirectSig
 	// RCBase is the local count before plan-rc added its temporaries.
 	RCBase int
 	// Proto is "equals" or "hash" for a body specialization replaced by the direct comparison or hash.

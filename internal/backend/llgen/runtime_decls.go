@@ -55,6 +55,8 @@ var (
 	rtFixedData           = RuntimeFn{Name: "rt_fixed_data", Params: []Type{TPtr}, Ret: TPtr}
 	rtFixedVals           = RuntimeFn{Name: "rt_fixed_vals", Params: []Type{TI64}, Ret: TPtr}
 	rtFixedPut            = RuntimeFn{Name: "rt_fixed_put", Params: []Type{TPtr, TPtr}, Ret: TVoid}
+	rtFixedSet            = RuntimeFn{Name: "rt_fixed_set", Params: []Type{TPtr, TI64, TPtr}, Ret: TVoid}
+	rtDeref               = RuntimeFn{Name: "rt_deref", Params: []Type{TPtr}, Ret: TPtr}
 	rtFixedAt             = RuntimeFn{Name: "rt_fixed_at", Params: []Type{TPtr, TI64}, Ret: TPtr}
 	rtFixedIterAt         = RuntimeFn{Name: "rt_fixed_iter_at", Params: []Type{TPtr, TI64, TI32}, Ret: TPtr}
 	rtFixedIterAtInt      = RuntimeFn{Name: "rt_fixed_iter_at_int", Params: []Type{TPtr, TI64}, Ret: TI64}
@@ -154,7 +156,7 @@ var runtimeFns = []RuntimeFn{
 	rtInit, rtAbiCheck, rtExitCode, rtUnit, rtForeignEnter, rtForeignLeave, rtOnceBegin, rtOnceEnd, rtInt, rtFloat, rtBool, rtChar, rtStr, rtCopy, rtCopyMut,
 	rtTruth, rtAt, rtCallv, rtCallvI64, rtIterCount, rtIterAt, rtIterAtInt, rtBuiltin, rtStd, rtStdId, rtStdClosure, rtStdBind, rtCallSlot,
 	rtBinop, rtUnop, rtCast,
-	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray, rtFixed, rtFixedRaw, rtFixedData, rtFixedVals, rtFixedPut, rtFixedAt, rtFixedIterAt, rtFixedIterAtInt,
+	rtRecord, rtVariant, rtNullary, rtConstVariant, rtConstRecord, rtConstNum, rtConstInt128, rtBoxInt128, rtInt128Lo, rtInt128Hi, rtConstText, rtInitNullary, rtField, rtFieldMove, rtSetfield, rtArray, rtFixed, rtFixedRaw, rtFixedData, rtFixedVals, rtFixedPut, rtFixedSet, rtDeref, rtFixedAt, rtFixedIterAt, rtFixedIterAtInt,
 	rtIndex, rtSetindex, rtSetindexCopy, rtSetfieldCopy, rtPayload, rtIsvariant, rtVariantIndex, rtIstypeAny, rtUnbox, rtBox, rtBoxLent,
 	rtClosure, rtClosureAsync, rtClosureBindAsync, rtClosureEnv, rtArrayPush, rtFnItemInit, rtFnItemLent, rtClosureLent, rtCallvM, rtCallvI64M, rtStdItemInit, rtCell, rtRefView, rtCellInit, rtCellget, rtCellTake, rtCellset, rtInterp, rtDisplay, rtDrop,
 	rtRetain, rtRelease, rtPanic, rtPanicIndex, rtIntVal, rtPtr, rtConvert, rtPtrVal, rtBytesData,

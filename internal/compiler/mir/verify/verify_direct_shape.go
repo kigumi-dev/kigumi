@@ -82,9 +82,9 @@ func (p *verifier) protoShape(f *midir.Func, in midir.Inst) string {
 	if len(in.Args) != want || f.Locals[in.Dst].Type != ret {
 		return "takes the wrong operands or yields the wrong type"
 	}
-	t := f.Locals[in.Args[0]].Type
+	t := p.Target(f.Locals[in.Args[0]].Type)
 	for _, a := range in.Args {
-		if f.Locals[a].Type != t {
+		if p.Target(f.Locals[a].Type) != t {
 			return "compares or hashes operands of different types"
 		}
 	}

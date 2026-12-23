@@ -1,0 +1,18 @@
+-- src --
+type W = { pub mut n Int }
+fn W.setAll(mut self) { self.n = 7 }
+fn W.sub(mut self) -> Int { self.setAll()
+ 5 }
+fn W.subRead(mut self) -> Int { self.setAll()
+ self.n }
+fn viaRef(w: &mut W) -> Int { w.sub() }
+let mut w = W { n: 0 }
+print "a ${w.sub()} ${w.n}"
+let mut v = W { n: 1 }
+print "b ${v.subRead()}"
+let mut u = W { n: 2 }
+print "c ${viaRef(&mut u)} ${u.n}"
+-- stdout --
+a 5 7
+b 7
+c 5 7

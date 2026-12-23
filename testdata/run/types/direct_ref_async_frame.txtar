@@ -1,0 +1,39 @@
+-- src --
+import task from std/task
+
+type Counter = {
+    pub mut n Int
+    pub mut hist [Int; 4]
+}
+
+fn Counter.tick(mut self) {
+    self.hist[(self.n % 4).toUsize() || 0] = self.n
+    self.n = self.n + 1
+}
+
+fn fill(a: &mut [Int; 4], v: Int) {
+    for i in 0..4 { a[i] = v + (i.toInt() || 0) }
+}
+
+async fn bump(c: &mut Counter) -> Int {
+    await task.yieldNow()
+    c.tick()
+    c.n
+}
+
+async fn root() -> Int {
+    let mut a: [Int; 4] = [0; 4]
+    let mut c = Counter { n: 0, hist: [0; 4] }
+    fill(&mut a, 1)
+    c.tick()
+    let x = await bump(&mut c)
+    fill(&mut a, 10)
+    c.tick()
+    let y = await bump(&mut c)
+    x + y + a[3] + c.hist[1]
+}
+
+let ex = task.currentThreadExecutor()
+print "sum ${ex.runToCompletion(root())}"
+-- stdout --
+sum 20

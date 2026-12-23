@@ -1,6 +1,9 @@
 package plan
 
-import midir "kigumi/internal/compiler/mir/ir"
+import (
+	midir "kigumi/internal/compiler/mir/ir"
+	"kigumi/internal/compiler/sem"
+)
 
 // In the boxed model, a write through one of these reaches the owner's
 // storage, not a copy.
@@ -12,17 +15,20 @@ func readsForeign(op midir.Opcode) bool {
 	return false
 }
 
-func foreignLocals(f *midir.Func) []bool {
+func foreignLocals(f *midir.Func, addr []bool) []bool { return foreignLocalsOf(f, addr, nil) }
+
+// A name for the referent of a boxed reference shares the referent; tt is nil where plan-rc has no types.
+func foreignLocalsOf(f *midir.Func, addr []bool, tt *sem.TypeTable) []bool {
 	out := make([]bool, len(f.Locals))
 	for changed := true; changed; {
 		changed = false
 		for _, blk := range f.Blocks {
 			for _, in := range blk.Insts {
-				if !in.Op.Yields() || out[in.Dst] {
+				if !in.Op.Yields() || out[in.Dst] || int(in.Dst) < len(addr) && addr[in.Dst] {
 					continue
 				}
 				same := in.Op == midir.OpMove || in.Op == midir.OpAlias || (in.Op == midir.OpShare && !in.Copy)
-				if readsForeign(in.Op) || (same && out[in.Args[0]]) {
+				if readsForeign(in.Op) || elementAt(in) || (same && (out[in.Args[0]] || derefName(f, in, addr, tt))) {
 					out[in.Dst], changed = true, true
 				}
 			}
@@ -44,9 +50,17 @@ func (p *planner) classifyDirect(f *midir.Func, pin []bool) []bool {
 		out[prm] = f.DSig.Param(i) != 0
 	}
 	for i, use := range p.directUses(f, cand) {
-		if !use {
+		if !use && !f.IsAddr(midir.LocalID(i)) {
 			out[i] = false
 		}
 	}
+	for i := range out {
+		out[i] = out[i] || f.IsAddr(midir.LocalID(i))
+	}
 	return out
+}
+
+func derefName(f *midir.Func, in midir.Inst, addr []bool, tt *sem.TypeTable) bool {
+	src := in.Args[0]
+	return tt != nil && tt.Kind(f.Locals[src].Type) == sem.KRef && tt.Kind(f.Locals[in.Dst].Type) != sem.KRef && !(int(src) < len(addr) && addr[src])
 }

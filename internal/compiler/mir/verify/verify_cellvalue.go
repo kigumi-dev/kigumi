@@ -29,7 +29,7 @@ func (p *verifier) verifyCellValues(f *midir.Func) *Error {
 			if in.Op.Yields() && f.Locals[in.Dst].Cell && !p.cellDef(f, in) {
 				return fail("cellops", midir.BlockID(bid), i, "%s sets the cell %%%s to a value that is no cell", in.Op, f.Locals[in.Dst].Name)
 			}
-			if k := p.mutReceiver(in); k >= 0 && k < len(in.Args) && !p.canBeCell(f, in.Args[k], map[midir.LocalID]bool{}) {
+			if k := p.mutReceiver(in); k >= 0 && k < len(in.Args) && !p.byAddress(in, k) && !p.canBeCell(f, in.Args[k], map[midir.LocalID]bool{}) {
 				return fail("cellops", midir.BlockID(bid), i, "%s hands %%%s, which is no cell, to a mut receiver", in.Op, f.Locals[in.Args[k]].Name)
 			}
 			for k, a := range in.Args {
@@ -80,7 +80,7 @@ func (p *verifier) hasCells(f *midir.Func) bool {
 
 func readsValue(op midir.Opcode, k int) bool {
 	switch op {
-	case midir.OpField, midir.OpFieldMove, midir.OpTag, midir.OpPayload, midir.OpIsVariant, midir.OpIsType, midir.OpUnbox, midir.OpBox, midir.OpUnary, midir.OpBoxDirect, midir.OpUnboxDirect:
+	case midir.OpField, midir.OpFieldMove, midir.OpTag, midir.OpPayload, midir.OpIsVariant, midir.OpIsType, midir.OpUnbox, midir.OpBox, midir.OpUnary, midir.OpBoxDirect, midir.OpUnboxDirect, midir.OpLoadBox:
 		return k == 0
 	case midir.OpIndex, midir.OpBinary, midir.OpSetField, midir.OpSetIndex, midir.OpRecord, midir.OpVariant, midir.OpArray:
 		return true

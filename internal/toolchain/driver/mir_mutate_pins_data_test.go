@@ -116,11 +116,11 @@ opcode-any "main.Pair.show" b0/2 callv | i15
 	{"generics", "aggregates", `
 opcode-any "main" b2/1 alias | i14
 `},
-	{"adt", "refs", `
-local-flag "main" b14/3 alias | i25 i3
+	{"generics", "refs", `
+local-flag "main" b0/0 const | i2 i3
 `},
-	{"adt", "refs", `
-local-flag "main" b2/6 interp | i25 i3
+	{"generics", "refs", `
+local-flag "main" b0/0 const | i6 i3
 `},
 	{"mut_self_dispatch", "shape", `
 opcode-arity "main" b0/219 release | i3
@@ -129,7 +129,7 @@ opcode-arity "main" b0/219 release | i3
 arg-drop "main" b4/25 call | i0
 `},
 	{"mut_self_dispatch", "cellops", `
-opcode-any "main.Tally.bump" b0/10 release | i3
+opcode-any "main.Tally.bump" b0/3 release | i3
 `},
 	{"generics", "refs", `
 operand "main.tally" b3/3 drop | i0 l"t5"

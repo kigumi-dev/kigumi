@@ -1,0 +1,51 @@
+-- src --
+type Counter = {
+    pub mut n Int
+    pub mut hist [Int; 4]
+}
+
+fn Counter.tick(mut self) {
+    self.hist[(self.n % 4).toUsize() || 0] = self.n
+    self.n = self.n + 1
+}
+
+interface Tick {
+    fn tick(mut self)
+}
+
+fn drive[T: Tick](x: &mut T, k: Int) {
+    for i in 0..k { x.tick() }
+}
+
+fn driveDyn(x: &mut Tick, k: Int) {
+    for i in 0..k { x.tick() }
+}
+
+fn grow(a: &mut [Int; 4]) { a[0] = a[0] + 1 }
+
+fn callBoth(f: fn(&mut [Int; 4]) -> Void, a: &mut [Int; 4]) {
+    f(a)
+    f(a)
+}
+
+fn viaMap(f: fn(&mut Counter) -> Void, c: &mut Counter) { f(c) }
+
+let mut c = Counter { n: 0, hist: [0; 4] }
+drive(&mut c, 3)
+print "generic ${c.n} ${c.hist[2]}"
+driveDyn(&mut c, 2)
+print "dyn ${c.n} ${c.hist[1]}"
+let mut a: [Int; 4] = [0; 4]
+callBoth(grow, &mut a)
+print "fnvalue ${a[0]}"
+viaMap((x: &mut Counter) => { x.tick() }, &mut c)
+print "method value ${c.n}"
+let mut boxed = [Counter { n: 10, hist: [0; 4] }; 2]
+viaMap((x: &mut Counter) => { x.tick() }, &mut boxed[1])
+print "elem ${boxed[0].n} ${boxed[1].n}"
+-- stdout --
+generic 3 2
+dyn 5 1
+fnvalue 2
+method value 6
+elem 10 11

@@ -44,7 +44,7 @@ func stackLocalBytes(r *sem.Result, f *midir.Func) uint64 {
 	var total uint64
 	for i, l := range f.Locals {
 		id := midir.LocalID(i)
-		if !f.IsDirect(id) || f.Async && f.Slot[i] >= 0 {
+		if !f.IsDirect(id) || f.IsAddr(id) || f.Async && f.Slot[i] >= 0 {
 			continue
 		}
 		size, _ := mirlayout.AggLayout(r, l.Type)

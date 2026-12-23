@@ -106,16 +106,19 @@ func TestPlanDirectKeepsAFixedArrayInline(t *testing.T) {
 	}
 }
 
-func TestPlanDirectBoxesAnArrayWrittenThroughAView(t *testing.T) {
+func TestPlanDirectWritesThroughAViewInPlace(t *testing.T) {
 	t.Parallel()
 	p := mirfixture.Planned(t, fixedSrc)
 	f := mirfixture.FuncNamed(t, p, "main.viewWrite")
 	set, ok := mirfixture.FirstOp(f, midir.OpSetField)
-	if !ok || f.IsDirect(set.Args[0]) {
-		t.Fatalf("the element view is not boxed:\n%s", p.Dump())
+	if !ok || !f.IsAddr(set.Args[0]) {
+		t.Fatalf("the element view is not held by address:\n%s", p.Dump())
 	}
 	idx, ok := mirfixture.FirstOp(f, midir.OpIndex)
-	if !ok || f.IsDirect(idx.Args[0]) {
-		t.Errorf("the array the view writes through is not boxed:\n%s", p.Dump())
+	if !ok || !f.IsDirect(idx.Args[0]) || f.IsAddr(idx.Args[0]) {
+		t.Errorf("the array the view writes through is not an inline local:\n%s", p.Dump())
+	}
+	if n := mirfixture.CountOp(f, midir.OpBoxDirect); n != 0 {
+		t.Errorf("the write boxes %d times:\n%s", n, p.Dump())
 	}
 }

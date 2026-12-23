@@ -58,8 +58,10 @@ type emitter struct {
 	aggs         map[sem.TypeID]*aggInfo
 	aggOrder     []sem.TypeID
 	aggDone      map[sem.TypeID]bool
+	stbDone      map[sem.TypeID]bool
 	protoDone    map[protoKey]bool
 	direct       map[midir.LocalID]*aggInfo
+	addr         map[midir.LocalID]bool
 	boxTmp       map[midir.LocalID]bool
 	crossSrc     map[midir.LocalID]midir.LocalID
 	countedX     map[midir.LocalID]countedCross

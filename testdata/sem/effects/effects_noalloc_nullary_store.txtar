@@ -49,7 +49,7 @@ noalloc fn setUp(t: &mut Tick, n: Int) { //~ WARNING `noalloc` is deprecated
 }
 
 noalloc fn setNested(o: &mut Outer, n: Int) { //~ WARNING `noalloc` is deprecated
-    o.inner.tick = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
+    o.inner.tick = Up(n)
 }
 
 fn main() -> Void! {
@@ -134,11 +134,4 @@ warning[W900]: `noalloc` is deprecated
 48 | noalloc fn setNested(o: &mut Outer, n: Int) { //~ WARNING `noalloc` is deprecated
    | ^^^^^^^
    = help: allocation is inferred, remove the modifier
-
-error[E1610]: handing `Tick` to a slot that holds a reference allocates a box for it
-  --> main.kg:49:5
-   |
-49 |     o.inner.tick = Up(n) //~ ERROR handing `Tick` to a slot that holds a reference allocates a box for it
-   |     ^^^^^^^^^^^^
-   = help: keep it in a value of its own, or drop the declaration
 

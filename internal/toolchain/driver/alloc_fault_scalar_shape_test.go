@@ -43,7 +43,7 @@ print "${s > 0}"`, 0},
 let mut c = 0
 for i in 0..%[1]d { bump(&mut c, i) }
 print "${c > 0}"`, 1},
-	{"store into a record through a reference", `type P = {
+	{"store into a direct record through a reference", `type P = {
     pub mut a Int
     pub mut b Float
 }
@@ -52,6 +52,18 @@ fn bump(p: &mut P, i: Int) {
     p.b = 0.5
 }
 let mut p = P { a: 0, b: 0.0 }
+for i in 0..%[1]d { bump(&mut p, i) }
+print "${p.a > 0}"`, 0},
+	{"store into a boxed record through a reference", `type P = {
+    pub mut a Int
+    pub mut b Float
+    pub name String
+}
+fn bump(p: &mut P, i: Int) {
+    p.a = i + 2000
+    p.b = 0.5
+}
+let mut p = P { a: 0, b: 0.0, name: "p" }
 for i in 0..%[1]d { bump(&mut p, i) }
 print "${p.a > 0}"`, 1},
 	{"store into an array element", `fn put(xs: &mut Array[Int], i: Int) { xs[0] = i + 2000 }

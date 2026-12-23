@@ -1,0 +1,27 @@
+-- src --
+type Q = { x Int, y Int }
+type G = { mut qs [Q; 2], n Int }
+fn mkQ(a: Int) -> Q { Q { x: a, y: a + 1 } }
+fn mkG(a: Int) -> G { G { qs: [mkQ(a), mkQ(a + 3)], n: a } }
+fn Q.swap(mut self) { self = Q { x: self.y, y: self.x } }
+fn repG(r: &mut G, v: Int) { *r = G { qs: [Q { x: v, y: v }; 2], n: v } }
+fn elQ(r: &mut [Q; 2], v: Int) { r[1] = Q { x: v, y: 5 } }
+fn repQs(r: &mut [Q; 2], v: Int) { *r = [Q { x: v, y: 4 }; 2] }
+fn dQ(q: Q) -> Int { q.x * 3 + q.y }
+fn dG(g: G) -> Int { dQ(g.qs[0]) * 3 + dQ(g.qs[1]) + g.n }
+
+fn main() {
+  let mut g = mkG(2)
+  repG(&mut g, 25)
+  elQ(&mut g.qs, 38)
+  let mut e = g.qs[0]
+  let mut f = g.qs
+  repQs(&mut g.qs, 32)
+  print "write-back ${dQ(e)} ${dQ(f[0])} ${dQ(f[1])} ${dG(g)}"
+  e.swap()
+  elQ(&mut f, 9)
+  print "copies ${dQ(e)} ${dQ(f[0])} ${dQ(f[1])} ${dG(g)}"
+}
+-- stdout --
+write-back 100 100 119 425
+copies 100 100 32 425

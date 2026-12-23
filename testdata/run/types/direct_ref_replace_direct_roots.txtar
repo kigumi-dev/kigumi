@@ -1,0 +1,62 @@
+-- src --
+type Pt = { pub mut x Int
+ pub mut y Int }
+type W = { pub mut a [Int; 4]
+ pub mut p Pt
+ pub mut ps [Pt; 2]
+ pub mut n Int }
+type H = { pub mut fx [W; 2]
+ pub mut k Int }
+fn put(v: &mut [Pt; 2]) -> Int { v[0] = Pt { x: 9, y: 9 }
+ 3 }
+fn W.rep(mut self) -> Int { self = W { a: [5, 5, 5, 5], p: Pt { x: 5, y: 5 }, ps: [Pt { x: 5, y: 5 }; 2], n: 2 }
+ self.a[0] }
+fn rp(w: &mut W) -> Int { *w = W { a: [6, 6, 6, 6], p: Pt { x: 6, y: 6 }, ps: [Pt { x: 6, y: 6 }; 2], n: 3 }
+ w.a[0] }
+fn rpm(a: &mut [Int; 3]) -> Int { *a = [7, 7, 7]
+ a[0] }
+fn setAll(w: &mut W) -> Int { w.ps = [Pt { x: 7, y: 7 }; 2]
+ 6 }
+fn setP(w: &mut W) -> Int { w.p = Pt { x: 9, y: 9 }
+ 4 }
+fn swp(a: &mut [Pt; 2]) -> Int { let t = a[0]
+ a[0] = a[1]
+ a[1] = t
+ 8 }
+fn go(fx: &mut [W; 2]) { fx[1].n = fx[1].rep() }
+fn go2(h: &mut H) { h.fx[0].a[0] = rp(&mut h.fx[0]) }
+fn mkW() -> W { W { a: [1, 2, 3, 4], p: Pt { x: 1, y: 1 }, ps: [Pt { x: 2, y: 2 }; 2], n: 0 } }
+
+let mut a = [Pt { x: 1, y: 1 }; 2]
+a[0].x = put(&mut a)
+print "element ${a[0].x} ${a[0].y} ${a[1].x}"
+let mut m = [[1, 2, 3]; 2]
+m[1][0] = rpm(&mut m[1])
+print "nested ${m[1][0]} ${m[0][0]}"
+let mut fx = [mkW(), mkW()]
+fx[0].n = fx[0].rep()
+print "self ${fx[0].n} ${fx[0].a[3]}"
+fx[1].n = rp(&mut fx[1])
+print "refmut ${fx[1].n} ${fx[1].a[3]} ${fx[0].n}"
+go(&mut fx)
+print "fn ${fx[1].n} ${fx[1].a[3]}"
+let mut h = H { fx: fx, k: 0 }
+go2(&mut h)
+print "inside ${h.fx[0].a[0]} ${h.fx[0].n}"
+let mut w = mkW()
+w.p.x = setP(&mut w)
+print "field ${w.p.x} ${w.p.y}"
+w.ps[1] = Pt { x: setAll(&mut w), y: 1 }
+print "whole ${w.ps[1].x} ${w.ps[1].y} ${w.ps[0].x}"
+w.ps[0].y = swp(&mut w.ps)
+print "swap ${w.ps[0].x} ${w.ps[0].y} ${w.ps[1].x}"
+-- stdout --
+element 3 9 1
+nested 7 1
+self 5 5
+refmut 6 6 5
+fn 5 5
+inside 6 3
+field 4 9
+whole 6 1 7
+swap 6 8 7

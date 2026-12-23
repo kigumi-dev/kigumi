@@ -44,6 +44,9 @@ func LayoutFrame(r *sem.Result, f *midir.Func) {
 func slotLayout(r *sem.Result, f *midir.Func, l midir.LocalID) (int64, int64) {
 	t := f.Locals[l].Type
 	switch {
+	case f.IsAddr(l):
+		w := wordBytes(r)
+		return w, w
 	case f.IsDirect(l):
 		return AggLayout(r, t)
 	case r.RegScalar(t):

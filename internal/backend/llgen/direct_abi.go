@@ -27,7 +27,17 @@ func (e *emitter) byValueAgg(a *aggInfo) bool {
 // A nil entry means that position stays a val.
 type aggSig struct {
 	Params []*aggInfo
+	Refs   []midir.RefKind
 	Ret    *aggInfo
+}
+
+func (s *aggSig) byAddress(i int) bool {
+	return s != nil && i < len(s.Refs) && s.Refs[i] != midir.ByValue
+}
+
+func (e *emitter) passesByValue(s *aggSig, i int) bool {
+	a := s.param(i)
+	return a != nil && !s.byAddress(i) && e.byValueAgg(a)
 }
 
 func (s *aggSig) param(i int) *aggInfo {
@@ -53,10 +63,11 @@ func (e *emitter) computeSig(f *midir.Func) *aggSig {
 	if d == nil {
 		return nil
 	}
-	s := &aggSig{Params: make([]*aggInfo, len(f.Params))}
+	s := &aggSig{Params: make([]*aggInfo, len(f.Params)), Refs: make([]midir.RefKind, len(f.Params))}
 	for i := range f.Params {
 		if t := d.Param(i); t != 0 {
 			s.Params[i], _ = e.agg(t)
+			s.Refs[i] = d.Ref(i)
 		}
 	}
 	if d.Ret != 0 {
@@ -87,8 +98,8 @@ func (e *emitter) sigHeader(f *midir.Func, s *aggSig) string {
 			params = append(params, fmt.Sprintf("%s %%p%d", info.Ty, i))
 			continue
 		}
-		if a := s.param(i); a != nil && e.byValueAgg(a) {
-			params = append(params, fmt.Sprintf("%s %%p%d", a.Name, i))
+		if e.passesByValue(s, i) {
+			params = append(params, fmt.Sprintf("%s %%p%d", s.param(i).Name, i))
 			continue
 		}
 		params = append(params, fmt.Sprintf("ptr %%p%d", i))
@@ -119,6 +130,10 @@ func (e *emitter) storeParams(sb *strings.Builder, f *midir.Func, s *aggSig) {
 			continue
 		}
 		e.requireDirect(prm, "parameter")
+		if s.byAddress(i) {
+			e.addrParam(sb, prm, i)
+			continue
+		}
 		if e.byValueAgg(a) {
 			fmt.Fprintf(sb, "  store %s %%p%d, ptr %s\n", a.Name, i, aggPtr(prm))
 			continue

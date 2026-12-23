@@ -43,6 +43,12 @@ func (p *planner) markDirectUse(f *midir.Func, in midir.Inst, out []bool) {
 		out[in.Dst] = len(in.Args) > 0 || out[in.Dst]
 	case midir.OpField, midir.OpFieldMove, midir.OpSetField:
 		out[in.Args[0]] = true
+	case midir.OpBorrow:
+		out[in.Args[0]] = f.IsAddr(in.Dst) || out[in.Args[0]]
+	case midir.OpCellTake:
+		out[in.Dst] = f.IsAddr(in.Args[0]) || out[in.Dst]
+	case midir.OpCellSet:
+		out[in.Args[1]] = f.IsAddr(in.Args[0]) || out[in.Args[1]]
 	case midir.OpCall:
 		if p.SimdCall(in) {
 			out[in.Dst] = true
@@ -82,7 +88,7 @@ func (p *planner) spreadDirectUse(f *midir.Func, out, cand []bool) {
 						join(in.Dst, in.Args[0])
 					}
 				case midir.OpIndex, midir.OpBuiltin:
-					if (in.Op == midir.OpIndex || mir.IterBuiltin(in)) && cand[in.Dst] && p.R.IsFixedArray(f.Locals[in.Args[0]].Type) {
+					if (in.Op == midir.OpIndex || mir.IterBuiltin(in)) && cand[in.Dst] && p.R.IsFixedArray(p.target(f.Locals[in.Args[0]].Type)) {
 						join(in.Dst, in.Args[0])
 					}
 				case midir.OpMove, midir.OpCopy, midir.OpShare, midir.OpAlias:

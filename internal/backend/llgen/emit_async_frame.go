@@ -14,7 +14,7 @@ func (e *emitter) frameLocal(sb *strings.Builder, l midir.LocalID) {
 		return
 	}
 	if a, ok := e.direct[l]; ok {
-		if _, elided := e.elide[l]; elided || e.inPlace[l] {
+		if _, elided := e.elide[l]; elided || e.inPlace[l] || e.addr[l] {
 			return
 		}
 		fmt.Fprintf(sb, "  %%l%d = alloca %s\n", l, a.Name)

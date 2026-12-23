@@ -10008,6 +10008,182 @@
       ]
     },
     {
+      "id": "run/direct_ref_async_frame",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_async_frame.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_boxed_callers",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_boxed_callers.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_for_boxed_roots",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_for_boxed_roots.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_for_each",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_for_each.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_for_each_calls",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_for_each_calls.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_generic_views",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_generic_views.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_mut_self_const_store",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_mut_self_const_store.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_nested_lends",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_nested_lends.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_nested_lends_panic",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_nested_lends_panic.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_replace_direct_roots",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_replace_direct_roots.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_replace_inside_store",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_replace_inside_store.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_scalar_layouts",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_scalar_layouts.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_shapes",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_shapes.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_shared_copy",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_shared_copy.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_shared_copy_write_back",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_shared_copy_write_back.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/direct_ref_store_target_first",
+      "kind": "run",
+      "group": "types",
+      "stage": "run",
+      "path": "testdata/run/types/direct_ref_store_target_first.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/direct_result_loop",
       "kind": "run",
       "group": "compiler",
@@ -15660,6 +15836,17 @@
       "group": "ownership",
       "stage": "run",
       "path": "testdata/run/ownership/mut_self_async_frame.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/mut_self_chain_through_borrowed_param",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/mut_self_chain_through_borrowed_param.txtar",
       "mode": [
         "vm",
         "native"
@@ -23613,6 +23800,16 @@
       "group": "effects",
       "stage": "check",
       "path": "testdata/sem/effects/effects_noalloc_protocol.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/effects_noalloc_ref_in_place",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "planned",
+      "path": "testdata/sem/effects/effects_noalloc_ref_in_place.txtar",
       "mode": [
         "check"
       ]

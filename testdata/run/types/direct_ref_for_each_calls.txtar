@@ -1,0 +1,23 @@
+-- src --
+type Pt = { pub mut x Int
+ pub mut y Int }
+fn bump(p: &mut Pt) { p.x = p.x + 1 }
+let mut ps = [Pt { x: 0, y: 0 }; 3]
+for p in &mut ps { bump(p) }
+print "A ${ps[0].x} ${ps[1].x} ${ps[2].x}"
+let mut qs = [Pt { x: 0, y: 0 }; 3]
+for i in 0..3 { bump(&mut qs[i]) }
+print "B ${qs[0].x} ${qs[1].x} ${qs[2].x}"
+let mut rs = [Pt { x: 0, y: 0 }; 3]
+for i in 0..3 { bump(&mut rs[i])
+ bump(&mut rs[i]) }
+print "C ${rs[0].x} ${rs[1].x} ${rs[2].x}"
+let mut ss = [Pt { x: 0, y: 0 }; 3]
+for p in &mut ss { bump(p)
+ bump(p) }
+print "D ${ss[0].x} ${ss[1].x} ${ss[2].x}"
+-- stdout --
+A 1 1 1
+B 1 1 1
+C 2 2 2
+D 2 2 2

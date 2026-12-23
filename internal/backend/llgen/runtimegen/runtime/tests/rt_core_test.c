@@ -214,6 +214,18 @@ static void test_fixed_raw_and_inflate(void) {
 #endif
 }
 
+// rt_fixed_set reaches a raw payload through its vals, and a cell around the array.
+static void test_fixed_set(void) {
+    int64_t live = g_general.live;
+    val a = raw_ints(3);
+    val cell = rt_cell(rt_retain(a));
+    rt_fixed_set(cell, 1, rt_int(55, 64));
+    CHECK(rt_fixed_data(a) == NULL && rt_int_val(a->u.fix.items[1]) == 55 && rt_int_val(a->u.fix.items[0]) == 100);
+    rt_release(cell);
+    rt_release(a);
+    CHECK_LIVE(live);
+}
+
 static void test_fixed_empty_raw(void) {
     int64_t live = g_general.live;
     val a = rt_fixed_raw(&int_elem, 0);
@@ -393,6 +405,7 @@ int main(int argc, char** argv) {
         test_unwind();
         test_fixed_raw_and_inflate();
         test_fixed_empty_raw();
+        test_fixed_set();
         test_fixed_partial_release();
         test_block_bounds();
         test_iter_unsigned_range_wrap();

@@ -1,0 +1,45 @@
+-- src --
+type W = { pub mut a [Int; 4]
+ pub mut n Int }
+
+fn d0(a: &[Int; 4]) -> Int { a[0] + a[3] }
+fn d1(w: &W) -> Int { d0(&w.a) + w.n }
+fn d2(ws: &[W; 3]) -> Int { d1(&ws[1]) + d1(&ws[2]) }
+fn d3(g: &[[W; 3]; 2]) -> Int { d2(&g[0]) + d2(&g[1]) }
+fn d4(g: &[[[W; 3]; 2]; 2], k: usize) -> Int { d3(&g[k]) + d3(&g[1]) }
+
+fn early(w: &W, stop: Bool) -> Int {
+    if stop { return d1(w) }
+    let t = d0(&w.a)
+    t + d1(w)
+}
+
+fn pick(ws: &[W; 3], i: usize) -> Int? {
+    if i >= 3 { return None }
+    Some(d1(&ws[i]) + 1)
+}
+
+fn bumpAll(g: &mut [[W; 3]; 2]) {
+    for i in 0..2 {
+        for j in 0..3 { g[i][j].n = g[i][j].n + 1 }
+    }
+}
+
+fn bumpRow(r: &mut [W; 3]) { r[0].n = r[0].n + 10 }
+
+let w0 = W { a: [4, 1, 0, 2], n: 3 }
+let mut g = [[w0; 3]; 2]
+let h = [g; 2]
+print "d ${d1(&w0)} ${d2(&g[0])} ${d3(&g)} ${d4(&h, 0)} ${d4(&h, 1)}"
+print "again ${d4(&h, 0)} ${d3(&h[1])} ${d1(&g[1][2])}"
+print "early ${early(&g[0][1], true)} ${early(&g[1][2], false)} ${early(&g[0][1], true)}"
+print "pick ${pick(&g[0], 1) || -1} ${pick(&g[0], 7) || -1} ${pick(&g[1], 2) || -1}"
+bumpAll(&mut g)
+for row in &mut g { bumpRow(row) }
+print "bumped ${g[0][0].n} ${g[1][2].n} ${d3(&g)}"
+-- stdout --
+d 9 18 36 72 72
+again 72 36 9
+early 9 15 9
+pick 10 -1 10
+bumped 14 4 40

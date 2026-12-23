@@ -100,6 +100,10 @@ func (p *Program) aliasClasses(f *midir.Func) *aliasSet {
 	}
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
+			if in.Op.Yields() && f.IsAddr(in.Dst) && len(in.Args) > 0 {
+				s.join(in.Dst, in.Args[0])
+				s.taint(in.Dst)
+			}
 			switch in.Op {
 			case midir.OpAlias, midir.OpMove:
 				s.join(in.Dst, in.Args[0])

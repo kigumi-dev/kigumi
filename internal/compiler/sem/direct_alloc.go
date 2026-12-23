@@ -65,12 +65,25 @@ func (c *checker) crossRecv(n syntax.NodeID, fn EntityID, recv TypeID, recvNode 
 		return
 	}
 	self := c.r.Fn(fn).SelfParam
+	from := len(*c.edges)
 	c.crossDirectBut(n, recv, c.r.DirectParamType(fn, self), c.r.genericSlot(fn, c.r.Entities[self].Type))
+	if recvNode != 0 && c.r.Fn(fn).Body != 0 && c.r.DirectRefParamSlot(fn, self) && c.addrChain(recvNode) {
+		c.retagCross(from, n)
+	}
 }
 
 // crossStore claims the box a store needs when the place is someone else's
 // storage: a container slot, a static, or a view a write reaches the owner through.
 func (c *checker) crossStore(lhs, rhs syntax.NodeID, t TypeID) bool {
+	from := len(*c.edges)
+	boxed := c.crossStoreEdges(lhs, rhs, t)
+	if c.addrStore(lhs) {
+		c.retagCross(from, lhs)
+	}
+	return boxed
+}
+
+func (c *checker) crossStoreEdges(lhs, rhs syntax.NodeID, t TypeID) bool {
 	_, coerced := c.info.Coerce[rhs]
 	nullary := !coerced && c.nullaryValue(rhs)
 	// A payload-free variant is the shared immortal, so the slot costs no box; only the chain's root does.
@@ -135,9 +148,10 @@ func (c *checker) lentPlace(n syntax.NodeID) bool {
 // crossBorrow claims the box a reference needs: it names the owner's
 // storage, which the unboxed form does not have.
 func (c *checker) crossBorrow(inner syntax.NodeID) {
-	if !c.nullaryValue(inner) {
-		c.crossDirect(inner, c.placeRootType(inner))
+	if c.nullaryValue(inner) {
+		return
 	}
+	c.crossDirect(inner, c.placeRootType(inner))
 }
 
 // A payload-free variant's boxed form is the one immortal every site reads, so lending it costs nothing.

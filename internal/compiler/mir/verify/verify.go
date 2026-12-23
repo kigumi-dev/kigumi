@@ -68,7 +68,7 @@ func (p *verifier) verifyFunc(f *midir.Func) error {
 			return err
 		}
 	}
-	if err := runRules(f, []func(*midir.Func) *Error{p.verifyDirect, p.verifyDirectSig, p.verifyBoxedEntry, p.verifyDirectForms, p.verifyCrossLocals, p.verifyCounted, p.verifyFixedBoxes, p.verifyAllocClaim}); err != nil {
+	if err := runRules(f, []func(*midir.Func) *Error{p.verifyDirect, p.verifyDirectSig, p.verifyBoxedEntry, p.verifyDirectForms, p.verifyAddr, p.verifyCrossLocals, p.verifyCounted, p.verifyFixedBoxes, p.verifyAllocClaim}); err != nil {
 		return err
 	}
 	p.rememberFlow(f, hash)

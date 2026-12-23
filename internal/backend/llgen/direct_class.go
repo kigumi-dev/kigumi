@@ -15,12 +15,15 @@ func (e *emitter) isDirect(l midir.LocalID) bool {
 // unboxed, and where a crossing into the boxed model is.
 func (e *emitter) classifyDirect(f *midir.Func) map[midir.LocalID]*aggInfo {
 	out := map[midir.LocalID]*aggInfo{}
+	e.addr = map[midir.LocalID]bool{}
 	for i := range f.Locals {
-		if !f.IsDirect(midir.LocalID(i)) {
+		l := midir.LocalID(i)
+		if !f.IsDirect(l) {
 			continue
 		}
-		if a, ok := e.agg(f.Locals[i].Type); ok {
-			out[midir.LocalID(i)] = a
+		if a, ok := e.agg(e.p.Target(f.Locals[i].Type)); ok {
+			out[l] = a
+			e.addr[l] = f.IsAddr(l)
 		}
 	}
 	return out

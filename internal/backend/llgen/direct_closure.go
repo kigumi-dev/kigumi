@@ -19,8 +19,8 @@ func (e *emitter) closureCall(sb *strings.Builder, in midir.Inst, a *aggInfo) {
 	args, out := e.retSlot(sb, s)
 	args = append(args, "ptr "+aggPtr(in.Args[0]))
 	for k, l := range in.Args[1:] {
-		if p := s.param(midir.ArgParam(midir.BoundTrails(midir.OpClosure), len(a.Fields), k)); p != nil {
-			args = append(args, e.aggArg(sb, p, l))
+		if i := midir.ArgParam(midir.BoundTrails(midir.OpClosure), len(a.Fields), k); s.param(i) != nil {
+			args = append(args, e.aggArg(sb, s, i, l))
 			continue
 		}
 		args = append(args, "ptr "+e.load(sb, l))

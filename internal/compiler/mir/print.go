@@ -64,7 +64,7 @@ func (p *Program) inst(f *midir.Func, in midir.Inst) string {
 	}
 	head := ""
 	switch in.Op {
-	case midir.OpDrop, midir.OpSetField, midir.OpSetIndex, midir.OpCellSet, midir.OpGlobalSet, midir.OpPanic, midir.OpNop, midir.OpCancelDone:
+	case midir.OpDrop, midir.OpSetField, midir.OpSetIndex, midir.OpCellSet, midir.OpGlobalSet, midir.OpPanic, midir.OpNop, midir.OpCancelDone, midir.OpStoreBack:
 	default:
 		head = p.LocalName(f, in.Dst) + " = "
 	}

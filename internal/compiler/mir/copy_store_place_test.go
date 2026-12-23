@@ -46,8 +46,8 @@ func TestCopyStoreThroughAPlaceFillsTheSlotInPlace(t *testing.T) {
 		if got := mirfixture.CountOp(f, midir.OpBoxDirect); got != 0 {
 			t.Errorf("%s boxes %d times:\n%s", name, got, p.Dump())
 		}
-		if got := len(p.CopyStores(f)); got != 1 {
-			t.Errorf("%s has %d in-place copy stores, want 1:\n%s", name, got, p.Dump())
+		if got := len(p.CopyStores(f)); got != 0 {
+			t.Errorf("%s has %d in-place copy stores, want none for a slot held by address:\n%s", name, got, p.Dump())
 		}
 	}
 	found := false
@@ -115,8 +115,8 @@ func TestCopyStoreBetweenFieldsFillsTheDestinationInPlace(t *testing.T) {
 		if got := mirfixture.CountOp(f, midir.OpBoxDirect); got != 0 {
 			t.Errorf("%s boxes %d times:\n%s", name, got, p.Dump())
 		}
-		if got := len(p.CopyStores(f)); got != 1 {
-			t.Errorf("%s has %d in-place copy stores, want 1:\n%s", name, got, p.Dump())
+		if got := len(p.CopyStores(f)); got != 0 {
+			t.Errorf("%s has %d in-place copy stores, want none for a slot held by address:\n%s", name, got, p.Dump())
 		}
 	}
 }

@@ -43,7 +43,7 @@ func (p *verifier) verifyDirectReturn(f *midir.Func, bid midir.BlockID, blk midi
 }
 
 func (p *verifier) verifyDirectInst(f *midir.Func, bid midir.BlockID, i int, in midir.Inst) *Error {
-	if in.Op == midir.OpBoxDirect || in.Op == midir.OpUnboxDirect {
+	if in.Op == midir.OpBoxDirect || in.Op == midir.OpUnboxDirect || in.Op == midir.OpLoadBox {
 		boxing := in.Op == midir.OpBoxDirect
 		if f.IsDirect(in.Args[0]) != boxing || f.IsDirect(in.Dst) == boxing {
 			return fail("direct", bid, i, "%s must read the one form and yield the other", in.Op)

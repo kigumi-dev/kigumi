@@ -12,6 +12,9 @@ import (
 func crossTemp(f *midir.Func, t sem.TypeID, direct bool) midir.LocalID {
 	f.Locals = append(f.Locals, midir.Local{Name: fmt.Sprintf("x%d", len(f.Locals)), Type: t, Cross: true})
 	f.Direct = append(f.Direct, direct)
+	if len(f.Addr) > 0 {
+		f.Addr = append(f.Addr, false)
+	}
 	if len(f.Slot) > 0 {
 		f.Slot = append(f.Slot, -1)
 	}

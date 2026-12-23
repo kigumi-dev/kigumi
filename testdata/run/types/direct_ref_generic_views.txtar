@@ -1,0 +1,56 @@
+-- src --
+type Pt = {
+    pub mut x Int
+    pub mut y Int
+}
+
+fn bumpPt(p: &mut Pt) { p.x = p.x + 1 }
+
+fn fillG[T: Copy, const N: usize](a: &mut [T; N], v: T) {
+    for i in 0..N { a[i] = v }
+}
+
+fn sumG[const N: usize](a: &[Int; N]) -> Int {
+    let mut s = 0
+    for i in 0..N { s = s + a[i] }
+    s
+}
+
+fn byValue(mut a: [Int; 4]) -> Int {
+    fillG(&mut a, 3)
+    a[0] + a[3]
+}
+
+fn loopViews(ps: &mut [Pt; 3]) {
+    for i in 0..3 { bumpPt(&mut ps[i]) }
+    for i in 0..3 {
+        let p = &mut ps[i]
+        p.y = p.y + (i.toInt() || 0)
+    }
+}
+
+fn two(a: &mut [Int; 4], b: &mut [Int; 4]) {
+    a[0] = b[0] + 1
+    b[1] = a[0] + 1
+}
+
+let mut a: [Int; 4] = [1, 2, 3, 4]
+print "byValue ${byValue(a)} ${a[0]}"
+let mut ps = [Pt { x: 0, y: 10 }; 3]
+loopViews(&mut ps)
+print "views ${ps[0].x} ${ps[2].x} ${ps[0].y} ${ps[2].y}"
+let mut b: [Int; 8] = [0; 8]
+fillG(&mut b, 2)
+print "generic ${sumG(&b)} ${sumG(&a)}"
+let mut c: [Int; 4] = [9; 4]
+two(&mut a, &mut c)
+print "two ${a[0]} ${c[1]}"
+let mut fs: [Float; 2] = [0.5; 2]
+fillG(&mut fs, 1.5)
+print "float ${fs[1]}"
+-- stdout --
+byValue 6 1
+views 1 1 10 12
+generic 16 10
+two 10 11
+float 1.5

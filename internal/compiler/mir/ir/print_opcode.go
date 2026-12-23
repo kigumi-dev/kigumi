@@ -12,7 +12,7 @@ var opNames = [...]string{
 	OpGlobalGet: "globalget", OpGlobalSet: "globalset",
 	OpFutureNew: "future", OpAwait: "await", OpFutureDone: "complete",
 	OpCancelled: "cancelled", OpCancelDone: "cancel",
-	OpBoxDirect: "boxdirect", OpUnboxDirect: "unboxdirect",
+	OpBoxDirect: "boxdirect", OpUnboxDirect: "unboxdirect", OpLoadBox: "loadbox", OpStoreBack: "storeback",
 }
 
 func (o Opcode) String() string { return opNames[o] }
