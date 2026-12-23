@@ -66,6 +66,7 @@ func New() *cobra.Command {
 	root.PersistentFlags().String("stack-profile", "", "stack policy: hosted-growable (default, reports the resource summary only) or strict (rejects an entry whose call chain is unbounded or unknown)")
 	root.PersistentFlags().Int("stack-budget-kib", 0, "with --stack-profile strict, the available stack capacity in KiB a bounded entry must additionally fit under (default: no numeric budget)")
 	root.PersistentFlags().String("color", "auto", "color diagnostics: auto (a terminal without NO_COLOR), always, or never")
+	root.PersistentFlags().String("pretty", "auto", "pretty terminal output: auto (a terminal), always, or never")
 	root.PersistentFlags().Bool("offline", false, "never fetch toolchains or dependencies on demand; report a diagnostic instead")
 	root.PersistentPreRunE = func(cmd *cobra.Command, _ []string) error {
 		mode, _ := cmd.Flags().GetString("color")
@@ -74,6 +75,12 @@ func New() *cobra.Command {
 			return &exit.ValueError{Err: err}
 		}
 		diag.UseColor(color)
+		pretty, _ := cmd.Flags().GetString("pretty")
+		if err := diag.UsePrettyMode(pretty); err != nil {
+			return &exit.ValueError{Err: err}
+		}
+		opts := session.CompilerOptions()
+		diag.UsePathRoots(opts.Cwd, opts.Home)
 		return session.ValidateWorkspaceFlags(cmd)
 	}
 	root.Version = version.Display()

@@ -23,10 +23,13 @@ var stdFS embed.FS
 func main() { os.Exit(run()) }
 
 func run() (code int) {
-	mode, debug := clicolor.Flags(os.Args[1:])
+	mode, pretty, debug := clicolor.Flags(os.Args[1:])
 	if enabled, err := clicolor.Enabled(mode, os.Stderr); err == nil {
 		diag.UseColor(enabled)
 	}
+	_ = diag.UsePrettyMode(pretty)
+	opts := session.CompilerOptions()
+	diag.UsePathRoots(opts.Cwd, opts.Home)
 	defer func() {
 		if r := recover(); r != nil {
 			exit.PrintInternal(os.Stderr, r, debug)

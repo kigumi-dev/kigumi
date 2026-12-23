@@ -32,9 +32,9 @@ func Enabled(mode string, f *os.File) (bool, error) {
 	return err == nil && st.Mode()&os.ModeCharDevice != 0, nil
 }
 
-// Flags extracts the root --color and --debug values before Cobra parses them, so early errors can still be styled.
-func Flags(args []string) (mode string, debug bool) {
-	mode = "auto"
+// Flags extracts the root --color, --pretty and --debug values before Cobra parses them, so early errors can still be styled.
+func Flags(args []string) (mode, pretty string, debug bool) {
+	mode, pretty = "auto", "auto"
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if a == "--" {
@@ -48,6 +48,13 @@ func Flags(args []string) (mode string, debug bool) {
 			}
 		case strings.HasPrefix(a, "--color="):
 			mode = strings.TrimPrefix(a, "--color=")
+		case a == "--pretty":
+			if i+1 < len(args) {
+				i++
+				pretty = args[i]
+			}
+		case strings.HasPrefix(a, "--pretty="):
+			pretty = strings.TrimPrefix(a, "--pretty=")
 		case a == "--debug" || a == "-d":
 			debug = true
 		case strings.HasPrefix(a, "--debug="):
@@ -55,5 +62,5 @@ func Flags(args []string) (mode string, debug bool) {
 			debug = v != "false" && v != "0"
 		}
 	}
-	return mode, debug
+	return mode, pretty, debug
 }

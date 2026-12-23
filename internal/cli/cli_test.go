@@ -84,6 +84,34 @@ func TestRootErrorsRespectColorFlag(t *testing.T) {
 	}
 }
 
+func TestPrettyFlagAndNonTerminalDefault(t *testing.T) {
+	std, _ := filepath.Abs("../../std")
+	dir := t.TempDir()
+	file := filepath.Join(dir, "bad.kg")
+	if err := os.WriteFile(file, []byte("fn main() {\n    let x: Int = \"s\"\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plain := func(args ...string) (int, string, string) {
+		t.Helper()
+		base := []string{"--std", std}
+		return clitest.Execute(t, append(base, args...)...)
+	}
+	if code, _, errOut := plain("--color", "always", "check", file); code != 1 || !strings.Contains(errOut, "\x1b[") || strings.Contains(errOut, diagIconError) || strings.Contains(errOut, "┌─▶") {
+		t.Fatalf("non-terminal --color always must stay plain without pretty format: exit %d, stderr %q", code, errOut)
+	}
+	if code, _, errOut := plain("--pretty", "always", "check", file); code != 1 || !strings.Contains(errOut, diagIconError) || !strings.Contains(errOut, "┌─▶") || strings.Contains(errOut, "\x1b[") {
+		t.Fatalf("--pretty always: exit %d, stderr %q", code, errOut)
+	}
+	if code, _, errOut := plain("--pretty", "never", "check", file); code != 1 || strings.Contains(errOut, diagIconError) || strings.Contains(errOut, "┌─▶") {
+		t.Fatalf("--pretty never: exit %d, stderr %q", code, errOut)
+	}
+	if code, _, errOut := plain("--pretty", "banana", "check", file); code != 2 || !strings.Contains(errOut, "--pretty") {
+		t.Fatalf("--pretty banana: exit %d, stderr %q", code, errOut)
+	}
+}
+
+const diagIconError = "❌"
+
 func TestMissingEntryFile(t *testing.T) {
 	std, _ := filepath.Abs("../../std")
 	dir := t.TempDir()

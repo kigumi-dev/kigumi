@@ -84,16 +84,17 @@ func applyRootColor(root *cobra.Command) {
 	if root == nil {
 		return
 	}
-	flag := root.PersistentFlags().Lookup("color")
-	if flag == nil || !flag.Changed {
-		return
+	if flag := root.PersistentFlags().Lookup("color"); flag != nil && flag.Changed {
+		if mode, err := root.PersistentFlags().GetString("color"); err == nil {
+			if on, err := clicolor.Enabled(mode, os.Stderr); err == nil {
+				diag.UseColor(on)
+			}
+		}
 	}
-	mode, err := root.PersistentFlags().GetString("color")
-	if err != nil {
-		return
-	}
-	if on, err := clicolor.Enabled(mode, os.Stderr); err == nil {
-		diag.UseColor(on)
+	if flag := root.PersistentFlags().Lookup("pretty"); flag != nil && flag.Changed {
+		if mode, err := root.PersistentFlags().GetString("pretty"); err == nil {
+			_ = diag.UsePrettyMode(mode)
+		}
 	}
 }
 
