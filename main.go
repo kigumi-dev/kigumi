@@ -10,6 +10,7 @@ import (
 	clicolor "kigumi/internal/cli/color"
 	"kigumi/internal/cli/exit"
 	"kigumi/internal/cli/session"
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/manager"
 )
@@ -28,6 +29,7 @@ func run() (code int) {
 		diag.UseColor(enabled)
 	}
 	_ = diag.UsePrettyMode(pretty)
+	sem.ConfigureStdUnit(session.StdUnit())
 	opts := session.CompilerOptions()
 	diag.UsePathRoots(opts.Cwd, opts.Home)
 	defer func() {

@@ -31,6 +31,8 @@ type Tree struct {
 	// spanCache memoizes Span per node id, since every hir/sem/mir lookup calls it and an uncached chain of D nested nodes would cost O(D²) total.
 	spanCache []token.Span
 	spanKnown []bool
+	// sealed trees are read by many checks at once and reject growth.
+	sealed bool
 }
 
 func newTree(f *token.File, toks []token.Token) *Tree {
@@ -38,6 +40,7 @@ func newTree(f *token.File, toks []token.Token) *Tree {
 }
 
 func (t *Tree) add(n rawNode) NodeID {
+	t.mustGrow()
 	t.nodes = append(t.nodes, n)
 	return NodeID(len(t.nodes) - 1)
 }
@@ -96,6 +99,7 @@ func (t *Tree) TokText(idx uint32) string {
 // DropRootItems removes the first n items of the root list, so a script's
 // leading manifest records never reach the checker.
 func (t *Tree) DropRootItems(n int) {
+	t.mustGrow()
 	t.nodes[t.Root].Lhs += uint32(n)
 	if int(t.Root) < len(t.spanKnown) {
 		t.spanKnown[t.Root] = false

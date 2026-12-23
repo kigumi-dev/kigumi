@@ -7,16 +7,6 @@ import (
 	"kigumi/internal/lang/token"
 )
 
-// check runs the declaration phases over std alone, then over the user
-// packages, then the whole-program phases once over both.
-func check(mod *Module) *Result {
-	r := buildStdUnit(mod)
-	if r.Cancelled() {
-		return r
-	}
-	return checkUser(r, mod)
-}
-
 func runPhases(r *Result, phases []func()) bool {
 	for _, phase := range phases {
 		if r.Cancelled() {

@@ -10,12 +10,7 @@ import (
 // addPackages sorts packages and files here so ids and diagnostics are
 // deterministic.
 func (r *Result) addPackages(pkgs []*Package) {
-	pkgs = slices.Clone(pkgs)
-	slices.SortStableFunc(pkgs, func(a, b *Package) int {
-		return cmp.Or(cmp.Compare(moduleRank(a.Module), moduleRank(b.Module)),
-			cmp.Compare(a.Module, b.Module), cmp.Compare(a.Path, b.Path))
-	})
-	for _, p := range pkgs {
+	for _, p := range sortPackages(pkgs) {
 		id := PackageID(len(r.Packages))
 		info := PackageInfo{Path: p.Path, Module: p.Module, Std: p.Std, AllocNone: p.AllocNone, Header: p.Header, ImportPrefixes: p.ImportPrefixes, Unavailable: p.Unavailable}
 		info.Scope = r.newScope(ScopePackage, r.prelude, 0, 0)
@@ -38,4 +33,13 @@ func (r *Result) addPackages(pkgs []*Package) {
 			r.pathIndex[p.Path] = id
 		}
 	}
+}
+
+func sortPackages(pkgs []*Package) []*Package {
+	pkgs = slices.Clone(pkgs)
+	slices.SortStableFunc(pkgs, func(a, b *Package) int {
+		return cmp.Or(cmp.Compare(moduleRank(a.Module), moduleRank(b.Module)),
+			cmp.Compare(a.Module, b.Module), cmp.Compare(a.Path, b.Path))
+	})
+	return pkgs
 }

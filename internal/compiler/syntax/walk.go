@@ -100,7 +100,7 @@ func (t *Tree) StringParts(id NodeID) []StringPart {
 	exprs := t.View(id).AsStringLit().Interps()
 	var parts []StringPart
 	pos := int(tk.Start) + 1
-	for i, r := range interpolationRanges(t.File.Src, int(tk.Start), int(tk.End), t.interp) {
+	for i, r := range interpolationRanges(t.File.Src, int(tk.Start), int(tk.End), t.interpCache()) {
 		if start := r[0] - 2; start > pos {
 			parts = append(parts, StringPart{Text: token.Span{Start: token.Pos(pos), End: token.Pos(start)}})
 		}

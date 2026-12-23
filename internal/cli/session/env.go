@@ -3,6 +3,7 @@ package session
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	clicolor "kigumi/internal/cli/color"
@@ -30,6 +31,12 @@ func PackageCache() string {
 
 // UnitCheck is off with KIGUMI_PKG_UNITS=off, which makes `kigumi check` check the whole module instead of skipping packages whose cached outcome is clean, and every command check every std body.
 func UnitCheck() bool { return os.Getenv("KIGUMI_PKG_UNITS") != "off" }
+
+// StdUnit is KIGUMI_STD_UNIT ("off" or "verify") and KIGUMI_STD_UNIT_CACHE, the number of std units to keep.
+func StdUnit() (mode string, cache int) {
+	cache, _ = strconv.Atoi(os.Getenv("KIGUMI_STD_UNIT_CACHE"))
+	return os.Getenv("KIGUMI_STD_UNIT"), cache
+}
 
 // NoAccel reports KIGUMI_NO_ACCEL, which runs std bodies in Kigumi.
 func NoAccel() bool { return os.Getenv("KIGUMI_NO_ACCEL") != "" }

@@ -39,3 +39,8 @@ func (f *File) Source(id SourceID) *File {
 	}
 	return nil
 }
+
+// Clone returns a store with the same files at the same IDs, so a check can add its own files without disturbing the original.
+func (s *SourceStore) Clone() *SourceStore {
+	return &SourceStore{files: append([]*File(nil), s.files...)}
+}

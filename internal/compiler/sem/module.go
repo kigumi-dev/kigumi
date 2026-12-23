@@ -52,6 +52,8 @@ type Module struct {
 	deriveGen DeriveGenerator
 	// bodyOrder lets a test reorder the body work-list.
 	bodyOrder func(*Result, []EntityID) []EntityID
+	// unit picks how the std unit is used; the zero value follows KIGUMI_STD_UNIT.
+	unit unitMode
 	// BuildProgram is the path of the package whose `configure` the build VM enters with no provider bound.
 	BuildProgram string
 	// TestFiles marks the loaded test helper files (`_test.kg`); only their bodies and test blocks may use print/eprint.
