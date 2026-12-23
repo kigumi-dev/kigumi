@@ -31,7 +31,7 @@ var pinnedRCCalls = map[string]int{
 	"rt_retain":        49414,
 	"rt_release":       163844,
 	"rt_release_outer": 132583,
-	"rt_drop":          126618,
+	"rt_drop":          127142,
 	"rt_cell_init":     15785,
 	"rt_cell_take":     5889,
 	"rt_setfield_swap": 1920,

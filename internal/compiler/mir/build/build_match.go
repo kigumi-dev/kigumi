@@ -68,7 +68,8 @@ func (b *builder) bindPattern(p *hir.Pat, v midir.LocalID) {
 		if p.IsType {
 			if len(p.Subs) == 1 {
 				b.openArgs(p, v)
-				b.bindPattern(p.Subs[0], b.emit(midir.Inst{Op: midir.OpUnbox, Dst: b.temp(p.Subs[0].Type), Args: []midir.LocalID{v}, Node: p.Node}))
+				val := b.emit(midir.Inst{Op: midir.OpUnbox, Dst: b.temp(p.Subs[0].Type), Args: []midir.LocalID{v}, Node: p.Node})
+				b.bindExtracted(p.Subs[0], val, p.Node)
 			}
 			return
 		}
@@ -80,25 +81,60 @@ func (b *builder) bindPattern(p *hir.Pat, v midir.LocalID) {
 				b.bindPattern(s, b.unreached(s.Node))
 				continue
 			}
-			b.bindPattern(s, b.emit(midir.Inst{Op: midir.OpPayload, Dst: b.temp(s.Type), Args: []midir.LocalID{v}, Index: i, Node: s.Node}))
+			val := b.emit(midir.Inst{Op: midir.OpPayload, Dst: b.temp(s.Type), Args: []midir.LocalID{v}, Index: i, Node: s.Node})
+			b.bindExtracted(s, val, s.Node)
 		}
 	case hir.PatRecord:
 		for _, f := range p.Fields {
 			var val midir.LocalID
+			moved := false
 			if b.takesField(p, f, v) {
 				val = b.emit(midir.Inst{Op: midir.OpFieldMove, Dst: b.temp(f.Type), Args: []midir.LocalID{v}, Index: f.Index, Node: f.Node})
+				moved = true
 			} else {
 				val = b.fieldOf(f, v)
 			}
 			if f.Sub != nil {
-				b.bindPattern(f.Sub, val)
+				if moved {
+					b.bindPattern(f.Sub, val)
+				} else {
+					b.bindExtracted(f.Sub, val, f.Node)
+				}
 				continue
 			}
 			id := b.declare(f.Bind)
 			b.bindLocal(id, val, f.Node)
+			if !moved && !b.localTakesValue(id, val) {
+				b.emit(midir.Inst{Op: midir.OpDrop, Args: []midir.LocalID{val}, Node: f.Node})
+			}
 			b.ownIfCounted(id)
 		}
 	}
+}
+
+func (b *builder) bindExtracted(p *hir.Pat, val midir.LocalID, n syntax.NodeID) {
+	b.bindPattern(p, val)
+	if !b.patternTakesValue(p, val) {
+		b.emit(midir.Inst{Op: midir.OpDrop, Args: []midir.LocalID{val}, Node: n})
+	}
+}
+
+func (b *builder) patternTakesValue(p *hir.Pat, val midir.LocalID) bool {
+	if p == nil || p.Kind != hir.PatBind {
+		return false
+	}
+	return b.typesTakeValue(b.r.Entity(p.Ent).Type, b.fn.Locals[val].Type)
+}
+
+func (b *builder) localTakesValue(id, val midir.LocalID) bool {
+	return b.typesTakeValue(b.fn.Locals[id].Type, b.fn.Locals[val].Type)
+}
+
+func (b *builder) typesTakeValue(idT, valT sem.TypeID) bool {
+	if b.r.Types.Kind(idT) != sem.KRef {
+		return true
+	}
+	return b.r.Types.Kind(valT) == sem.KRef
 }
 
 // bindLocal initializes a pattern binding: a `&mut ScalarT` binding of a

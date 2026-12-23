@@ -57,6 +57,7 @@ fn lib.steal(%h: &mut Holder) -> String {
   b1:
     %t3 = payload 0(%t1)
     %r = borrow 0(%t3)
+    drop(%t3)
     jump b2
   b2:
     drop(%t1)
@@ -83,6 +84,7 @@ fn lib.stealOuter(%o: &mut Outer) -> String {
     %t1 = field 0(%o)
     %t2 = field 0(%t1)
     %slot = borrow 0(%t2)
+    drop(%t2)
     %t4 = const "r": String
     %t5 = record lib.Res(%t4)
     %t6 = record lib.Full(%t5)
@@ -99,6 +101,7 @@ fn lib.peek(%h: &mut Holder) -> String {
   b1:
     %t3 = payload 0(%t1)
     %r = borrow 0(%t3)
+    drop(%t3)
     jump b2
   b2:
     drop(%t1)

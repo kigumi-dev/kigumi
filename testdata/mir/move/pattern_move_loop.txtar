@@ -72,6 +72,7 @@ fn lib.tupleInLoop(%t: (Handle, Handle)) -> Void {
     jump b3
   b6:
     %t10 = field 0(%t)
+    drop(%t10)
     %t11 = fieldmove 1(%t)
     %b = copy(%t11)
     %t13 = move(%b)
@@ -117,6 +118,7 @@ fn lib.recordInLoop(%p: Pack) -> Void {
     %t10 = fieldmove 1(%p)
     %other = copy(%t10)
     %t12 = field 0(%p)
+    drop(%t12)
     %t13 = move(%other)
     %t14 = call lib.Handle.close(%t13)
     %t8 = copy(%t14)

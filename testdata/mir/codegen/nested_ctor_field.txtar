@@ -44,6 +44,7 @@ fn main.tuplePayload(%x: (Int, Int?)) -> Int {
     %t8 = field 1(%x)
     %t9 = payload 0(%t8)
     %r = copy(%t9)
+    drop(%t8)
     %t11 = bin +(%a, %r)
     %t1 = copy(%t11)
     drop(%r)
@@ -64,6 +65,7 @@ fn main.tuplePayload(%x: (Int, Int?)) -> Int {
     %t16 = field 0(%x)
     %a = copy(%t16)
     %t18 = field 1(%x)
+    drop(%t18)
     %t19 = copy(%a)
     %t1 = copy(%t19)
     drop(%a)
@@ -91,6 +93,7 @@ fn main.recordPayload(%x: R) -> Int {
     %t6 = field 1(%x)
     %t7 = payload 0(%t6)
     %v = copy(%t7)
+    drop(%t6)
     %t9 = field 0(%x)
     %a = copy(%t9)
     %t11 = bin +(%a, %v)
@@ -131,6 +134,7 @@ fn main.letElse(%x: (Int, Int?)) -> Int {
     %t10 = field 1(%t1)
     %t11 = payload 0(%t10)
     %b = copy(%t11)
+    drop(%t10)
     %t13 = bin +(%a, %b)
     drop(%b)
     drop(%a)
@@ -169,6 +173,7 @@ fn main.isTest(%x: (Int, Int?)) -> Int {
     %t7 = field 1(%x)
     %t8 = payload 0(%t7)
     %r = copy(%t8)
+    drop(%t7)
     jump b4
   b4:
     branch %t2 ? b5 : b6

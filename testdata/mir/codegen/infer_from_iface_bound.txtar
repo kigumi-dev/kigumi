@@ -40,6 +40,7 @@ fn main.run(%v: V, %$w:V:build: fn() -> (E, S)) -> E {
     %t4 = field 0(%t2)
     %elem = copy(%t4)
     %t6 = field 1(%t2)
+    drop(%t6)
     %t7 = move(%elem)
     nop
     drop(%$w:V:build)
