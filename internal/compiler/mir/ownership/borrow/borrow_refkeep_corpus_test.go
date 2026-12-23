@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -27,9 +28,8 @@ func TestWitnessSetsKeepNoLess(t *testing.T) {
 		t.Skip("the corpus pin is checked in the plain build; it keeps no results but is the heaviest borrow test")
 	}
 	var mu sync.Mutex
-	// current is the fixture being checked: holding the sem.Result instead would keep every program's trees and types
-	// alive, which is more memory than the runner has.
-	current := ""
+	// current names the fixture each running check belongs to; entries are dropped when the check ends so no Result stays alive.
+	current := map[*sem.Result]string{}
 	hits, narrowed, programs := 0, 0, map[string]bool{}
 	var flips []string
 	witnessProbe = func(c *borrowCheck, narrow, wide []boundFn) {
@@ -40,15 +40,20 @@ func TestWitnessSetsKeepNoLess(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		hits++
-		programs[current] = true
+		name := current[c.p.R]
+		programs[name] = true
 		if n && !w {
-			flips = append(flips, current+" fn="+c.f.Name)
+			flips = append(flips, name+" fn="+c.f.Name)
 		}
 		if n != w {
 			narrowed++
 		}
 	}
-	std := semfixture.LoadStd(t, "../../../../../std")
+	workers := min(runtime.GOMAXPROCS(0), 8)
+	pool := make(chan []*sem.Package, workers)
+	for range workers {
+		pool <- semfixture.LoadStd(t, "../../../../../std")
+	}
 	run, err := devfixture.Corpus("../../../../..", "run")
 	if err != nil {
 		t.Fatal(err)
@@ -67,11 +72,11 @@ func TestWitnessSetsKeepNoLess(t *testing.T) {
 			if !ok {
 				continue
 			}
-			// std's trees are shared by every check, so the subtests run one at a time.
+			// A check mutates std's trees, so each worker owns a private copy.
 			t.Run(filepath.Base(path), func(t *testing.T) {
-				mu.Lock()
-				current = filepath.Base(path)
-				mu.Unlock()
+				t.Parallel()
+				std := <-pool
+				defer func() { pool <- std }()
 				main := &sem.Package{Path: "main"}
 				main.Entry = syntax.Parse(token.NewFile("main/main.kg", []byte(src)))
 				main.Files = []*syntax.Tree{main.Entry}
@@ -79,7 +84,13 @@ func TestWitnessSetsKeepNoLess(t *testing.T) {
 				if res.HasErrors() {
 					return
 				}
+				mu.Lock()
+				current[res] = filepath.Base(path)
+				mu.Unlock()
 				buildTypedFixture(res)
+				mu.Lock()
+				delete(current, res)
+				mu.Unlock()
 			})
 		}
 	})
