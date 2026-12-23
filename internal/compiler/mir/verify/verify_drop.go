@@ -1,8 +1,6 @@
 package verify
 
 import (
-	"slices"
-
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
 )
@@ -21,7 +19,7 @@ func (p *verifier) verifyDropOwned(f *midir.Func) *Error {
 			if in.Op != midir.OpDrop && in.Op != midir.OpRelease {
 				continue
 			}
-			if in.Op == midir.OpRelease && f.Async && slices.Contains(f.Params, in.Args[0]) {
+			if in.Op == midir.OpRelease && f.Async && isParam(f, in.Args[0]) {
 				continue
 			}
 			if len(in.Args) == 1 && !midir.Immortal(f.Locals[in.Args[0]].Type) && (lent[in.Args[0]] || f.Locals[in.Args[0]].Borrowed || (origin != nil && origin[in.Args[0]])) {
