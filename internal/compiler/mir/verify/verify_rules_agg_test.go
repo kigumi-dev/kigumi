@@ -125,6 +125,35 @@ func TestVerifyCellOpsAndBuiltins(t *testing.T) {
 		{"iteration by a string", "main.sum", "builtins", "iter.at indexes with String", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			nth(t, f, midir.OpBuiltin, 1).Args[1] = newString(f)
 		}},
+		{"type param yields a non-runtime type", "main.add", "builtins", "type.param yields Int, not a runtime type", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.param", Dst: addLocal(f, "t", sem.TyI64), Args: []midir.LocalID{0}})
+		}},
+		{"type param without an environment", "main.add", "builtins", "type.param reads an environment this function does not have", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			rt := p.R.Types.RtType()
+			arg := addLocal(f, "rt", rt)
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.of", Dst: arg, Type: sem.TyI64})
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.param", Dst: addLocal(f, "t", rt), Args: []midir.LocalID{arg}})
+		}},
+		{"type arg reads a scalar", "main.add", "builtins", "type.arg reads Int, which is not a boxed value", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			tp := entityNamed(t, p, sem.EntTypeParam, "T")
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.arg", Dst: addLocal(f, "t", p.R.Types.RtType()), Args: []midir.LocalID{0}, Holes: []sem.EntityID{tp}})
+		}},
+		{"type arg out of range", "main.add", "builtins", "type.arg indexes type argument 0 of Point", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			show := p.R.Types.Iface(entityNamed(t, p, sem.EntInterface, "Show"), nil)
+			arg := addLocal(f, "box", show)
+			appendInst(f, midir.Inst{Op: midir.OpBox, Dst: arg, Type: sem.TyI64, Args: []midir.LocalID{0}})
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.arg", Dst: addLocal(f, "t", p.R.Types.RtType()), Ent: entityNamed(t, p, sem.EntType, "Point"), Index: 0, Args: []midir.LocalID{arg}, Holes: []sem.EntityID{entityNamed(t, p, sem.EntTypeParam, "T")}})
+		}},
+		{"type const opens a type parameter", "main.add", "builtins", "type.const opens type parameter T, not a const", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			show := p.R.Types.Iface(entityNamed(t, p, sem.EntInterface, "Show"), nil)
+			arg := addLocal(f, "box", show)
+			appendInst(f, midir.Inst{Op: midir.OpBox, Dst: arg, Type: sem.TyI64, Args: []midir.LocalID{0}})
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.const", Dst: addLocal(f, "c", sem.TyI64), Ent: entityNamed(t, p, sem.EntType, "Point"), Index: 0, Args: []midir.LocalID{arg}, Holes: []sem.EntityID{entityNamed(t, p, sem.EntTypeParam, "T")}})
+		}},
+		{"type of omits a parameter", "main.add", "builtins", "type.of omits parameter T of T", func(t *testing.T, p *mir.Program, f *midir.Func) {
+			tp := entityNamed(t, p, sem.EntTypeParam, "T")
+			appendInst(f, midir.Inst{Op: midir.OpBuiltin, Str: "type.of", Dst: addLocal(f, "t", p.R.Types.RtType()), Type: p.R.Types.Param(tp)})
+		}},
 		{"drop of a lent receiver", "main.Point.total", "droplent", "a reference this frame does not own", func(t *testing.T, p *mir.Program, f *midir.Func) {
 			appendInst(f, midir.Inst{Op: midir.OpDrop, Args: []midir.LocalID{f.Params[0]}})
 		}},
