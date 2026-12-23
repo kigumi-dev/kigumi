@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"kigumi/internal/compiler/mir"
+	"kigumi/internal/lang/diag"
 )
 
 // TestRunOptions configures `kigumi test`'s surface over RunTests: stable ids, --list, one filter, per-test/suite deadlines and a JSON event stream.
@@ -88,6 +89,23 @@ func eventType(outcome string) string {
 }
 
 func writePlainLine(out io.Writer, outcome, name string) error {
+	if diag.PrettyFor(out) {
+		var line string
+		switch outcome {
+		case "pass":
+			line = diag.Green(diag.IconSuccess + " ok   " + name)
+		case "fail":
+			line = diag.Red(diag.IconError + " FAIL " + name)
+		case "timeout":
+			line = diag.Yellow(diag.IconTime + " TIME " + name)
+		case "build":
+			line = diag.Yellow(diag.IconBuild + " BUILD " + name)
+		default:
+			return nil
+		}
+		_, err := fmt.Fprintln(out, line)
+		return err
+	}
 	switch outcome {
 	case "pass":
 		_, err := fmt.Fprintf(out, "ok   %s\n", name)
@@ -103,4 +121,13 @@ func writePlainLine(out io.Writer, outcome, name string) error {
 		return err
 	}
 	return nil
+}
+
+func writeSkipLine(out io.Writer, name, reason string) error {
+	if diag.PrettyFor(out) {
+		_, err := fmt.Fprintln(out, diag.Yellow(fmt.Sprintf("%s SKIP %s (%s)", diag.IconSkip, name, reason)))
+		return err
+	}
+	_, err := fmt.Fprintf(out, "SKIP %s (%s)\n", name, reason)
+	return err
 }

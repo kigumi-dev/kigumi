@@ -31,12 +31,22 @@ func RunTests(prog *mir.Program, opts Options, out, errOut io.Writer) (failed in
 			return failed, cerr
 		}
 		if ok {
-			_, werr := fmt.Fprintf(out, "ok   %s\n", name)
-			noteOutputError(&writeErr, werr)
+			if diag.PrettyFor(out) {
+				_, werr := fmt.Fprintln(out, diag.Green(diag.IconSuccess+" ok   "+name))
+				noteOutputError(&writeErr, werr)
+			} else {
+				_, werr := fmt.Fprintf(out, "ok   %s\n", name)
+				noteOutputError(&writeErr, werr)
+			}
 		} else {
 			failed++
-			_, werr := fmt.Fprintf(out, "FAIL %s\n", name)
-			noteOutputError(&writeErr, werr)
+			if diag.PrettyFor(out) {
+				_, werr := fmt.Fprintln(out, diag.Red(diag.IconError+" FAIL "+name))
+				noteOutputError(&writeErr, werr)
+			} else {
+				_, werr := fmt.Fprintf(out, "FAIL %s\n", name)
+				noteOutputError(&writeErr, werr)
+			}
 		}
 	}
 	if f := m.writeFailureOf(); f != nil {

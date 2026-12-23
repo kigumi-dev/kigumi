@@ -90,8 +90,7 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 			skipped++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: "suite timeout exceeded"})
 			if !opts.JSON {
-				_, werr := fmt.Fprintf(out, "SKIP %s (suite timeout exceeded)\n", tc.ID.Name)
-				noteOutputError(&writeErr, werr)
+				noteOutputError(&writeErr, writeSkipLine(out, tc.ID.Name, "suite timeout exceeded"))
 			}
 			continue
 		}
@@ -107,8 +106,7 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 			nativeOnly++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: NativeOnlyMessage})
 			if !opts.JSON {
-				_, werr := fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, NativeOnlyMessage)
-				noteOutputError(&writeErr, werr)
+				noteOutputError(&writeErr, writeSkipLine(out, tc.ID.Name, NativeOnlyMessage))
 			}
 			continue
 		}
@@ -116,8 +114,7 @@ func ReportTests(prog *mir.Program, opts TestRunOptions, run CaseRunner, out, er
 			skipped++
 			w.emit(testCaseEvent{FormatVersion: TestEventFormatVersion, Type: "testSkip", ID: tc.ID.String(), File: tc.Site.File, Line: tc.Site.Line, Message: res.Message})
 			if !opts.JSON {
-				_, werr := fmt.Fprintf(out, "SKIP %s (%s)\n", tc.ID.Name, res.Message)
-				noteOutputError(&writeErr, werr)
+				noteOutputError(&writeErr, writeSkipLine(out, tc.ID.Name, res.Message))
 			}
 			continue
 		}

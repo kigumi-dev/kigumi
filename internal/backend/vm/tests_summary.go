@@ -3,6 +3,8 @@ package vm
 import (
 	"fmt"
 	"io"
+
+	"kigumi/internal/lang/diag"
 )
 
 // NoTestsMatch is a --filter that selects no test, which fails the run instead of passing it vacuously.
@@ -25,7 +27,24 @@ func writeSummary(out io.Writer, passed, failed, skipped, nativeOnly int, failur
 	if nativeOnly > 0 {
 		extra = fmt.Sprintf(", %d native-only", nativeOnly)
 	}
-	if _, err := fmt.Fprintf(out, "%s: %d passed, %d failed, %d skipped%s\n", head, passed, failed, skipped, extra); err != nil {
+	line := fmt.Sprintf("%s: %d passed, %d failed, %d skipped%s", head, passed, failed, skipped, extra)
+	if diag.PrettyFor(out) {
+		icon, color := diag.IconSuccess, diag.Green
+		if failed > 0 || skipped > 0 {
+			icon, color = diag.IconError, diag.Red
+		}
+		if _, err := fmt.Fprintf(out, "%s %s %s\n", diag.Cyan("╭─"), icon, color(line)); err != nil {
+			return err
+		}
+		for _, f := range failures {
+			if _, err := fmt.Fprintf(out, "%s %s\n", diag.Cyan("│"), diag.Red(fmt.Sprintf("failed %s (%s:%d)", f.id, f.file, f.line))); err != nil {
+				return err
+			}
+		}
+		_, err := fmt.Fprintf(out, "%s\n", diag.Cyan("╰─"))
+		return err
+	}
+	if _, err := fmt.Fprintln(out, line); err != nil {
 		return err
 	}
 	for _, f := range failures {

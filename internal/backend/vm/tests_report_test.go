@@ -11,6 +11,7 @@ import (
 	"kigumi/internal/compiler/mir"
 	mirbuild "kigumi/internal/compiler/mir/build"
 	mirplan "kigumi/internal/compiler/mir/plan"
+	"kigumi/internal/lang/diag"
 )
 
 const testsReportSrc = `import test from std/test
@@ -76,6 +77,32 @@ func TestRunTestsReportingFilter(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), `ok   "first passes"`) {
 		t.Errorf("filter: missing the ok line:\n%s", out.String())
+	}
+}
+
+func TestRunTestsReportingPretty(t *testing.T) {
+	diag.UseColor(true)
+	diag.UsePretty(true)
+	defer func() {
+		diag.UseColor(false)
+		diag.UsePretty(false)
+	}()
+	prog := buildTestsProgram(t)
+	var out, errOut bytes.Buffer
+	failed, err := vm.RunTestsReporting(prog, vm.TestRunOptions{Module: "app"}, &out, &errOut)
+	if err != nil || failed != 1 {
+		t.Fatalf("pretty run: failed=%d err=%v", failed, err)
+	}
+	for _, want := range []string{
+		diag.IconSuccess + ` ok   "first passes"`,
+		diag.IconError + ` FAIL "second fails"`,
+		"╭─",
+		"╰─",
+		"FAIL: 1 passed, 1 failed, 0 skipped",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("pretty test output lacks %q:\n%s", want, out.String())
+		}
 	}
 }
 
