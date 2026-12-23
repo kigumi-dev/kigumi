@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/driver"
 )
 
@@ -13,7 +14,7 @@ func nativeLines(reports map[string]driver.BuildReport) []string {
 	var lines []string
 	for _, name := range slices.Sorted(maps.Keys(reports)) {
 		for _, input := range reports[name].NativeInputs {
-			value := input.Path
+			value := diag.ShortPath(input.Path)
 			if input.Kind == "link" {
 				var flags []string
 				if input.Search != "" {

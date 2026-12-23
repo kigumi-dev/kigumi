@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/contract/schema"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/policy"
@@ -42,6 +43,39 @@ func TestSummaryRender(t *testing.T) {
 	}
 	if !strings.Contains(out, "derive generators: none\n") {
 		t.Fatalf("missing empty derive generators line:\n%s", out)
+	}
+}
+
+func TestSummaryRenderPretty(t *testing.T) {
+	diag.UseColor(true)
+	diag.UsePretty(true)
+	defer func() {
+		diag.UseColor(false)
+		diag.UsePretty(false)
+	}()
+	s := driver.Summary{
+		Policy:              policy.Release(),
+		Dependencies:        []string{"greet v1.0.0"},
+		ReproducibleChecked: true,
+		Reproducible:        true,
+	}
+	out := s.Render()
+	for _, want := range []string{
+		diag.IconBuild,
+		"╭─",
+		"╰─",
+		"│",
+		"build summary",
+		"policy:",
+		"release-v1",
+		"dependencies:",
+		"greet v1.0.0",
+		"reproducibility:",
+		"verified (two independent builds produced identical output)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("pretty summary lacks %q in:\n%s", want, out)
+		}
 	}
 }
 

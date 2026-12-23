@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"path/filepath"
 	"strings"
+
+	"kigumi/internal/lang/diag"
 )
 
 func LocalReplaceViolation(name, path, provenance string) Violation {
@@ -20,7 +22,7 @@ func LocalReplaceViolation(name, path, provenance string) Violation {
 func UnusedLocalReplaceViolation(name, hint, provenance string) Violation {
 	return Violation{
 		ID:      "local-replace-unused",
-		Subject: fmt.Sprintf("Replace %s (%s) names a module nothing in the dependency graph requires%s", name, provenance, hint),
+		Subject: fmt.Sprintf("Replace %s (%s) names a module nothing in the dependency graph requires%s", name, diag.ShortPath(provenance), hint),
 	}
 }
 
@@ -39,7 +41,7 @@ func SourceFilesSkippedViolation(module, dir, kind string, skipped []string) Vio
 	return Violation{
 		ID: "source-files-skipped",
 		Subject: fmt.Sprintf("Source { %s: %q } in %s builds only %s files and skips %s (extensions %s); name them directly, or use the Source kind that matches them",
-			kind, dir, module, want, strings.Join(skipped, ", "), strings.Join(exts, ", ")),
+			kind, diag.ShortPath(dir), module, want, strings.Join(skipped, ", "), strings.Join(exts, ", ")),
 	}
 }
 

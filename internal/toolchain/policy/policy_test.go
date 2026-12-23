@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/policy"
 )
 
@@ -40,14 +41,47 @@ func TestReportRenderShape(t *testing.T) {
 	out := report.Render()
 	for _, want := range []string{
 		"warning[release-local-replace]: github.com/acme/codec is resolved from a local directory\n",
-		"  selected by: /work/mod.local.kg:3\n",
-		"  replacement: /work/codec\n",
+		"  selected by: …/work/mod.local.kg:3\n",
+		"  replacement: …/work/codec\n",
 		"  release policy: rejected because the content is not the locked module tree\n",
 		"  help: update and lock the dependency, or keep this as a development build\n",
 		"release readiness: 1 warning(s); would fail with --release\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("render missing %q in:\n%s", want, out)
+		}
+	}
+}
+
+func TestReportRenderPretty(t *testing.T) {
+	diag.UseColor(true)
+	diag.UsePretty(true)
+	defer func() {
+		diag.UseColor(false)
+		diag.UsePretty(false)
+	}()
+	report := policy.Evaluate([]policy.Violation{{
+		ID:      "release-local-replace",
+		Subject: "github.com/acme/codec is resolved from a local directory",
+		Detail:  []policy.KV{{Key: "selected by", Value: "/work/mod.local.kg:3"}},
+		Policy:  "rejected because the content is not the locked module tree",
+		Help:    "update and lock the dependency, or keep this as a development build",
+	}}, policy.Development())
+	out := report.Render()
+	for _, want := range []string{
+		diag.IconWarning,
+		diag.IconShield,
+		diag.IconNote,
+		"╭─",
+		"╰─",
+		"│",
+		"release-local-replace",
+		"selected by:",
+		"help:",
+		"release readiness: 1 warning(s); would fail with --release",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("pretty report lacks %q in:\n%s", want, out)
 		}
 	}
 }

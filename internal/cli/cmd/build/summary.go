@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"kigumi/internal/cli/session"
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/contract/schema"
 	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/policy"
@@ -12,9 +13,9 @@ import (
 func buildSummary(s session.Session, m *driver.Module, pol policy.BuildPolicy, reproducible bool, tools []string, reports map[string]driver.BuildReport) driver.Summary {
 	var inputs []string
 	if path, ambient := s.AmbientStd(); ambient {
-		inputs = append(inputs, "std: "+path+" (from $KIGUMI_STD)")
+		inputs = append(inputs, "std: "+diag.ShortPath(path)+" (from $KIGUMI_STD)")
 	} else {
-		inputs = append(inputs, "std: "+s.StdRoot())
+		inputs = append(inputs, "std: "+diag.ShortPath(s.StdRoot()))
 	}
 	if flags, ambient := session.AmbientCFlags(); ambient {
 		inputs = append(inputs, "cflags: "+strings.Join(flags, " ")+" (from $KIGUMI_CFLAGS)")
