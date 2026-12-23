@@ -501,7 +501,7 @@ b0:
   %v34 = load ptr, ptr %l9
   %v35 = getelementptr ptr, ptr %v6, i32 0
   store ptr %v34, ptr %v35
-  %v36 = call ptr @rt_std_id(i32 55, i32 1, ptr %v6)
+  %v36 = call ptr @rt_std_id(i32 50, i32 1, ptr %v6)
   store ptr %v36, ptr %l10
   %v37 = getelementptr i64, ptr %umask, i64 0
   store i64 0, ptr %v37
@@ -740,7 +740,7 @@ entry:
 b0:
   %v7 = getelementptr i64, ptr %umask, i64 0
   store i64 0, ptr %v7
-  %v8 = call ptr @rt_std_id(i32 53, i32 0, ptr %v1)
+  %v8 = call ptr @rt_std_id(i32 48, i32 0, ptr %v1)
   store ptr %v8, ptr %l0
   %v9 = load ptr, ptr %l0
   store ptr %v9, ptr %l1
@@ -763,7 +763,7 @@ ucont14:
   store ptr %v17, ptr %v19
   %v20 = getelementptr ptr, ptr %v4, i32 1
   store ptr %v18, ptr %v20
-  %v21 = call ptr @rt_std_id(i32 54, i32 2, ptr %v4)
+  %v21 = call ptr @rt_std_id(i32 49, i32 2, ptr %v4)
   store ptr %v21, ptr %l5
   %v22 = getelementptr i64, ptr %umask, i64 0
   store i64 17, ptr %v22

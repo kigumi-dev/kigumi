@@ -11,13 +11,12 @@ import (
 )
 
 var (
-	enumBlockRe    = regexp.MustCompile(`(?s)enum std_op \{(.*?)\};`)
-	retiredCasesRe = regexp.MustCompile(`(?m)^#define RT_STD_OPS_RETIRED_CASES (.*)$`)
-	enumEntryRe    = regexp.MustCompile(`OP_([A-Z0-9_]+)`)
-	caseLabelRe    = regexp.MustCompile(`case OP_([A-Z0-9_]+):`)
-	ppIfRe         = regexp.MustCompile(`^#\s*(if|ifdef|ifndef)\b`)
-	ppElseRe       = regexp.MustCompile(`^#\s*(elif|else)\b`)
-	ppEndifRe      = regexp.MustCompile(`^#\s*endif\b`)
+	enumBlockRe = regexp.MustCompile(`(?s)enum std_op \{(.*?)\};`)
+	enumEntryRe = regexp.MustCompile(`OP_([A-Z0-9_]+)`)
+	caseLabelRe = regexp.MustCompile(`case OP_([A-Z0-9_]+):`)
+	ppIfRe      = regexp.MustCompile(`^#\s*(if|ifdef|ifndef)\b`)
+	ppElseRe    = regexp.MustCompile(`^#\s*(elif|else)\b`)
+	ppEndifRe   = regexp.MustCompile(`^#\s*endif\b`)
 )
 
 // ppFrame is one open #if/#ifdef/#ifndef: group identifies the directive
@@ -65,7 +64,7 @@ func exclusive(a, b []ppFrame) bool {
 }
 
 // TestStdOpsMatchC checks the generated `enum std_op` carries the registry's
-// ids in order, and that rt_std_id has one case per live op (real, or a capability-guarded panic stub) across every runtime file, none per retired op.
+// ids in order, and that rt_std_id has one case per live op (real, or a capability-guarded panic stub) across every runtime file.
 func TestStdOpsMatchC(t *testing.T) {
 	t.Parallel()
 	src := []byte(RuntimeSource())
@@ -89,26 +88,11 @@ func TestStdOpsMatchC(t *testing.T) {
 			t.Errorf("enum std_op: %s is not at id %d", op.Name, op.ID)
 		}
 	}
-	retiredCases := retiredCasesRe.FindSubmatch(src)
-	if retiredCases == nil {
-		t.Fatal("RT_STD_OPS_RETIRED_CASES not defined in the runtime")
-	}
-	for i, name := range enumNames {
-		if want := "case OP_" + name + ":"; opdef.Registry.Ops[i].Retired != strings.Contains(string(retiredCases[1]), want) {
-			t.Errorf("OP_%s: retired=%v but RT_STD_OPS_RETIRED_CASES disagrees", name, opdef.Registry.Ops[i].Retired)
-		}
-	}
-	cases := caseSites(retiredCasesRe.ReplaceAll(src, nil))
+	cases := caseSites(src)
 	declared := map[string]bool{}
-	for i, name := range enumNames {
+	for _, name := range enumNames {
 		declared[name] = true
 		sites := cases[name]
-		if opdef.Registry.Ops[i].Retired {
-			if len(sites) != 0 {
-				t.Errorf("OP_%s is retired but rt_std_id still has a case for it", name)
-			}
-			continue
-		}
 		if len(sites) == 0 {
 			t.Errorf("OP_%s is declared but rt_std_id has no case for it", name)
 			continue

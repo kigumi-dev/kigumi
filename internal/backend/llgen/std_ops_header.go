@@ -30,7 +30,7 @@ func runtimeOps(reg *opdef.StdOpRegistry) []runtimegen.Op {
 				macros = append(macros, need.Macro())
 			}
 		}
-		ops[i] = runtimegen.Op{ID: op.ID, Name: op.Name, Retired: op.Retired, Provider: op.Provider, Cap: string(op.Cap), CapMacros: macros, Keys: op.Keys, Suffixes: op.Suffixes, Prefixes: op.Prefixes}
+		ops[i] = runtimegen.Op{ID: op.ID, Name: op.Name, Provider: op.Provider, Cap: string(op.Cap), CapMacros: macros, Keys: op.Keys, Suffixes: op.Suffixes, Prefixes: op.Prefixes}
 	}
 	return ops
 }

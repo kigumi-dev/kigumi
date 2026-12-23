@@ -960,7 +960,7 @@ b0:
   store ptr %v5, ptr %v7
   %v8 = getelementptr ptr, ptr %v1, i32 1
   store ptr %v6, ptr %v8
-  %v9 = call ptr @rt_d_try(i32 126, i32 2, ptr %v1)
+  %v9 = call ptr @rt_d_try(i32 109, i32 2, ptr %v1)
   call void @llvm.memset.p0.i64(ptr %l4, i8 0, i64 ptrtoint (ptr getelementptr (%"kg.adt.Result[std/map.Map[golden.Point,String],std/prelude.AllocError]", ptr null, i32 1) to i64), i1 false)
   %v10 = icmp ne ptr %v9, null
   %v11 = select i1 %v10, i32 0, i32 1
@@ -1132,7 +1132,7 @@ b3:
   store ptr %v33, ptr %v35
   %v36 = getelementptr ptr, ptr %v1, i32 1
   store ptr %v34, ptr %v36
-  %v37 = call ptr @rt_std_id(i32 21, i32 2, ptr %v1)
+  %v37 = call ptr @rt_std_id(i32 16, i32 2, ptr %v1)
   store ptr %v37, ptr %l26
   call void @rt_release(ptr %v34)
   %v38 = load ptr, ptr %l26

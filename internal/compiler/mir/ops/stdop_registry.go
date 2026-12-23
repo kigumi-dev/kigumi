@@ -30,8 +30,6 @@ type StdOpEntry struct {
 	ScalarBox *ScalarBoxSource
 	// Isr is the reviewed interrupt contract (`isr` line); isr.None when the op has none.
 	Isr isr.Contract
-	// Retired keeps the id taken after the std function gained a Kigumi body; nothing resolves to it.
-	Retired bool
 }
 
 // BodilessGroup is a `bodiless` entry: std functions lowered without an op that still carry a reviewed contract.
@@ -92,9 +90,6 @@ func (reg *StdOpRegistry) addLine(line string) error {
 		if len(reg.Ops) == 0 || (rest == "" && word != "elem") {
 			return fmt.Errorf("%s needs an op above it and a value", word)
 		}
-		if last := reg.Ops[len(reg.Ops)-1]; last.Retired {
-			return fmt.Errorf("%s: op %s is retired and takes no attributes", word, last.Name)
-		}
 		return reg.attach(&reg.Ops[len(reg.Ops)-1], word, rest)
 	}
 	return fmt.Errorf("unknown directive %q", word)
@@ -102,8 +97,8 @@ func (reg *StdOpRegistry) addLine(line string) error {
 
 func (reg *StdOpRegistry) addOp(rest string) error {
 	fields := strings.SplitN(rest, " ", 4)
-	if len(fields) < 3 || (len(fields) == 3) != (fields[2] == "retired") {
-		return fmt.Errorf("op wants ID NAME KIND (args) -> result, or ID NAME retired")
+	if len(fields) < 4 {
+		return fmt.Errorf("op wants ID NAME KIND (args) -> result")
 	}
 	id, err := strconv.Atoi(fields[0])
 	if err != nil || id != len(reg.Ops) {
@@ -113,10 +108,6 @@ func (reg *StdOpRegistry) addOp(rest string) error {
 		if o.Name == fields[1] {
 			return fmt.Errorf("op %s appears twice", o.Name)
 		}
-	}
-	if fields[2] == "retired" {
-		reg.Ops = append(reg.Ops, StdOpEntry{ID: id, Callback: -1, Name: fields[1], Retired: true})
-		return nil
 	}
 	if fields[2] != "primitive" && fields[2] != "provider" {
 		return fmt.Errorf("op %s: kind %q is neither primitive nor provider", fields[1], fields[2])

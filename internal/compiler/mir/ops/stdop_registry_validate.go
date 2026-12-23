@@ -18,9 +18,6 @@ func (reg *StdOpRegistry) validate() error {
 		if _, ok := directPrimByName[op.Direct]; op.Direct != "" && !ok {
 			return fmt.Errorf("op %s: %q is not a direct primitive", op.Name, op.Direct)
 		}
-		if op.Retired && (op.Cap != "" || op.Direct != "" || op.Elem || op.Callback >= 0 || op.ScalarBox != nil || len(op.Keys)+len(op.Suffixes)+len(op.Prefixes)+len(op.Types) > 0) {
-			return fmt.Errorf("op %s is retired but still has attributes", op.Name)
-		}
 		var claims []string
 		for _, k := range op.Keys {
 			claims = append(claims, "key "+k)

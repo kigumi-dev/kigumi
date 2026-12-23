@@ -55,9 +55,7 @@ func (u stdUse) macros() []string {
 		out = append(out, "KIGUMI_STD_DYNAMIC")
 	}
 	for _, op := range slices.Sorted(maps.Keys(u.ops)) {
-		if entry := opdef.Registry.Ops[op]; !entry.Retired {
-			out = append(out, OpMacro(entry.Name))
-		}
+		out = append(out, OpMacro(opdef.Registry.Ops[op].Name))
 	}
 	return out
 }

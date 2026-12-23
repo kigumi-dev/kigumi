@@ -16,9 +16,6 @@ const stdDispatchHead = `val rt_std_id(int op, int n, val* a) {
     val a0 = n > 0 ? rt_deref(a[0]) : NULL, a1 = n > 1 ? rt_deref(a[1]) : NULL, a2 = n > 2 ? rt_deref(a[2]) : NULL;
     if (a0 && a0->kind == K_BOX && !op_stores_a0(op)) a0 = a0->u.box.v;
     switch ((enum std_op)op) {
-    RT_STD_OPS_RETIRED_CASES
-        rt_panic("retired std op");
-        return NULL;
 #ifdef KIGUMI_OP_SELECT
     default: break;
 #endif
@@ -57,10 +54,9 @@ var stdCapMacroRe = regexp.MustCompile(`^KIGUMI_CAP_[A-Z0-9_]+$`)
 
 // StdDispatch renders the runtime's rt_std_dispatch.inc from the op registry and the hand-written
 // C bodies in std_dispatch_bodies.txt: for every live op one `case OP_<NAME>` under
-// `#if defined(KIGUMI_OP_<NAME>)`, the capability groups with their absence stubs, the retired
-// cases (RT_STD_OPS_RETIRED_CASES, which rt_std_ops.h expands) and the bad-op default panic.
+// `#if defined(KIGUMI_OP_<NAME>)`, the capability groups with their absence stubs, the bad-op default panic.
 // The table is keyed by exact op name and holds the only hand-written C: the generator checks it
-// answers every live registry op exactly once, and no retired or unknown op.
+// answers every live registry op exactly once, and no unknown op.
 // The directive lines of the table are `@section text`, `@op name`, `@cap macro capability`,
 // `@arm name...`, `@stub name...`, `@endcap` and the ignored `@note text`; every other line is C
 // belonging to the `@op`/`@arm` above it, and a single-name body's first line is appended to the
@@ -167,13 +163,11 @@ func parseStdDispatchBodies(text string) ([]stdDispatchBlock, error) {
 	return blocks, nil
 }
 
-// checkStdDispatchBlocks proves the table answers the registry: every live op exactly once, no retired or unknown op, and every capability arm stubbed for the builds without it.
+// checkStdDispatchBlocks proves the table answers every registry op once, names no unknown op, and stubs each capability arm.
 func checkStdDispatchBlocks(ops []Op, blocks []stdDispatchBlock) error {
 	live := make(map[string]bool, len(ops))
 	for _, op := range ops {
-		if !op.Retired {
-			live[op.Name] = true
-		}
+		live[op.Name] = true
 	}
 	seen := map[string]bool{}
 	claim := func(name string) error {
@@ -268,7 +262,7 @@ func checkStdDispatchBlocks(ops []Op, blocks []stdDispatchBlock) error {
 	}
 	var missing []string
 	for _, op := range ops {
-		if !op.Retired && !seen[op.Name] {
+		if !seen[op.Name] {
 			missing = append(missing, op.Name)
 		}
 	}

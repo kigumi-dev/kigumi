@@ -122,9 +122,6 @@ func vmOpImplementations(t *testing.T, ops []runtimegen.Op, res *sem.Result, pro
 	decls := vmDecls(t)
 	impls := map[string]runtimegen.VMImpl{}
 	for _, op := range ops {
-		if op.Retired {
-			continue
-		}
 		byKind := kinds[op.Name]
 		if len(byKind) == 0 {
 			t.Errorf("op %s: no bodiless std function resolves to it, so the VM column cannot be derived", op.Name)
@@ -164,9 +161,6 @@ func vmOpImplementations(t *testing.T, ops []runtimegen.Op, res *sem.Result, pro
 	}
 	live := map[string]bool{}
 	for _, op := range ops {
-		if op.Retired {
-			continue
-		}
 		live[op.Name] = true
 		for _, key := range op.Keys {
 			if !keys[key] {

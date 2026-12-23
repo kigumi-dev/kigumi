@@ -9,9 +9,8 @@ import (
 // fix `enum std_op`, the KIGUMI_OP_ case guards, the key resolver, and the
 // capability that guards the op's C body.
 type Op struct {
-	ID      int
-	Name    string
-	Retired bool
+	ID   int
+	Name string
 	// Provider marks an op needing a Target/Capability (the VM's host table).
 	Provider bool
 	// Cap is the registry capability, "" for an op every target provides.
@@ -22,7 +21,7 @@ type Op struct {
 	Keys, Suffixes, Prefixes []string
 }
 
-// StdOpHeader renders the registry as rt_std_ops.h: `enum std_op`, the retired case labels, the live ops' KIGUMI_OP_<NAME>
+// StdOpHeader renders the registry as rt_std_ops.h: `enum std_op`, the live ops' KIGUMI_OP_<NAME>
 // case guards (all on without KIGUMI_OP_SELECT) and rt_std_op_of, the key resolver that mirrors ops.StdOpFor.
 func StdOpHeader(ops []Op) string {
 	var sb strings.Builder
@@ -33,12 +32,9 @@ func StdOpHeader(ops []Op) string {
 		fmt.Fprintf(&sb, "    OP_%s = %d,\n", op.Name, op.ID)
 	}
 	sb.WriteString("};\n")
-	writeRetiredCases(&sb, ops)
 	sb.WriteString("#ifndef KIGUMI_OP_SELECT\n")
 	for _, op := range ops {
-		if !op.Retired {
-			fmt.Fprintf(&sb, "#define %s\n", OpMacro(op.Name))
-		}
+		fmt.Fprintf(&sb, "#define %s\n", OpMacro(op.Name))
 	}
 	sb.WriteString("#define KIGUMI_STD_DYNAMIC\n#endif\n#ifdef KIGUMI_STD_DYNAMIC\n")
 	sb.WriteString("static int rt_std_op_of(const char* key) {\n    const char* k = key;\n    if (!strncmp(k, \"std/\", 4)) k += 4;\n")
@@ -57,20 +53,6 @@ func StdOpHeader(ops []Op) string {
 	}
 	sb.WriteString("    return -1;\n}\n#endif\n#endif\n")
 	return sb.String()
-}
-
-// writeRetiredCases defines the case labels of retired ops so rt_std_id keeps -Wswitch complete.
-func writeRetiredCases(sb *strings.Builder, ops []Op) {
-	var labels []string
-	for _, op := range ops {
-		if op.Retired {
-			labels = append(labels, "case OP_"+op.Name+":")
-		}
-	}
-	if len(labels) == 0 {
-		labels = []string{"default:"}
-	}
-	fmt.Fprintf(sb, "#define RT_STD_OPS_RETIRED_CASES %s\n", strings.Join(labels, " "))
 }
 
 func writeMatch(sb *strings.Builder, indent, subject string, values []string, op string) {

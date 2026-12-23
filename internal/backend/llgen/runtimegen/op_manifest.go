@@ -109,9 +109,6 @@ func opBodies(ops []Op, text string) (map[string]OpBody, error) {
 		}
 	}
 	for _, op := range ops {
-		if op.Retired {
-			continue
-		}
 		body := index[op.Name]
 		if op.Cap == "" {
 			if ev := body.evidence(); len(ev) > 0 {
@@ -158,9 +155,7 @@ func runtimeManifest(ops []Op, vm map[string]VMImpl, bodies string) (string, err
 	}
 	live := map[string]bool{}
 	for _, op := range ops {
-		if !op.Retired {
-			live[op.Name] = true
-		}
+		live[op.Name] = true
 	}
 	var unknown []string
 	for name := range vm {
@@ -175,10 +170,6 @@ func runtimeManifest(ops []Op, vm map[string]VMImpl, bodies string) (string, err
 	var sb strings.Builder
 	sb.WriteString(manifestHeader)
 	for _, op := range ops {
-		if op.Retired {
-			fmt.Fprintf(&sb, "op %d %s retired\n", op.ID, op.Name)
-			continue
-		}
 		if len(op.Keys)+len(op.Suffixes)+len(op.Prefixes) == 0 {
 			return "", fmt.Errorf("op %s has no key, suffix or prefix, so no std function resolves to it", op.Name)
 		}

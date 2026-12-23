@@ -28,8 +28,7 @@ func testVM() map[string]VMImpl {
 func TestRuntimeManifestRenders(t *testing.T) {
 	ops := []Op{
 		{ID: 0, Name: "A", Keys: []string{"a.key"}, Cap: "host.shell", CapMacros: []string{"KIGUMI_CAP_HOST_SHELL"}},
-		{ID: 1, Name: "B", Retired: true},
-		{ID: 2, Name: "C", Provider: true, Keys: []string{"c.key"}, Suffixes: []string{"c"}},
+		{ID: 1, Name: "C", Provider: true, Keys: []string{"c.key"}, Suffixes: []string{"c"}},
 	}
 	bodies := "@section prelude\n@cap KIGUMI_CAP_HOST_SHELL host.shell\n@arm A\n return a;\n@stub A\n@endcap\n@op C\n return c;\n"
 	vm := map[string]VMImpl{
@@ -42,8 +41,7 @@ func TestRuntimeManifestRenders(t *testing.T) {
 	}
 	want := manifestHeader +
 		"op 0 A primitive cap=host.shell c=rt_std_dispatch.inc:prelude guard=KIGUMI_CAP_HOST_SHELL vm=host:registerShell keys=a.key\n" +
-		"op 1 B retired\n" +
-		"op 2 C provider cap=- c=rt_std_dispatch.inc:prelude guard=- vm=gap:- reason=\"the VM cannot reach it\" keys=c.key suffixes=c\n"
+		"op 1 C provider cap=- c=rt_std_dispatch.inc:prelude guard=- vm=gap:- reason=\"the VM cannot reach it\" keys=c.key suffixes=c\n"
 	if got != want {
 		t.Fatalf("manifest =\n%s\nwant\n%s", got, want)
 	}
@@ -59,7 +57,7 @@ func TestRuntimeManifestRejects(t *testing.T) {
 		want   string
 	}{
 		{"missing body", ops(), testVM(), "@op A\n return a;\n", "no body for live op(s) B"},
-		{"retired body", append(ops(), Op{ID: 2, Name: "C", Retired: true}), testVM(), testBodies + "@op C\n return c;\n", "op C is not a live registry op"},
+		{"unregistered body", ops(), testVM(), testBodies + "@op C\n return c;\n", "op C is not a live registry op"},
 		{"no std key", []Op{{ID: 0, Name: "A"}}, map[string]VMImpl{"A": {Kind: VMStd, Symbol: "std"}}, "@op A\n return a;\n", "has no key, suffix or prefix"},
 		{"missing VM", ops(), map[string]VMImpl{"A": {Kind: VMStd, Symbol: "std"}}, testBodies, "op B has no VM implementation"},
 		{"unknown VM", ops(), map[string]VMImpl{"A": {Kind: VMStd, Symbol: "std"}, "B": {Kind: VMStd, Symbol: "std"}, "Z": {Kind: VMStd, Symbol: "std"}}, testBodies, "VM op table names Z"},

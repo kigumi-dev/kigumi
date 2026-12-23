@@ -100,7 +100,7 @@ b0:
   %v9 = load ptr, ptr %l0
   %v10 = getelementptr ptr, ptr %v2, i32 0
   store ptr %v9, ptr %v10
-  %v11 = call ptr @rt_std_id(i32 44, i32 1, ptr %v2)
+  %v11 = call ptr @rt_std_id(i32 39, i32 1, ptr %v2)
   store ptr %v11, ptr %l1
   %v12 = load ptr, ptr %l0
   call void @rt_release(ptr %v12)

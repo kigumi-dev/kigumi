@@ -27,9 +27,8 @@ func TestParseStdOpRegistryRejects(t *testing.T) {
 		{"scalar-box argument", "op 0 A primitive (named) -> any\nscalar-box 1 0\n", "named argument"},
 		{"scalar-box class", "op 0 A primitive (int) -> int\nscalar-box 0 0\n", "named argument"},
 		{"scalar-box duplicate", "op 0 A primitive (named) -> any\nscalar-box 0 0\nscalar-box 0 0\n", "twice"},
-		{"scalar-box retired", "op 0 A retired\nscalar-box 0 0\n", "retired"},
-		{"retired with attributes", "op 0 A retired\nkey x.y\n", "retired"},
-		{"retired with descriptor", "op 0 A retired () -> unit\n", "retired"},
+		{"retired row", "op 0 A retired\n", "ID NAME KIND"},
+		{"retired kind", "op 0 A retired () -> unit\n", "neither primitive nor provider"},
 		{"builtin flag", "builtin print (string) -> unit nope\n", "unknown flag"},
 		{"builtin min", "builtin print (string) -> unit min=2\n", "exceeds"},
 	}
@@ -87,19 +86,6 @@ func TestStdOpRegistryRoundTrip(t *testing.T) {
 	}
 }
 
-func TestRetiredOpKeepsItsIdAndResolvesNothing(t *testing.T) {
-	reg, err := ops.ParseStdOpRegistry("op 0 A retired\nop 1 B primitive () -> unit\nkey b\n")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !reg.Ops[0].Retired || reg.Ops[1].Retired || reg.Ops[1].ID != 1 || len(reg.Ops[0].Keys) != 0 {
-		t.Fatalf("parsed ops = %+v", reg.Ops)
-	}
-	if got := reg.Canonical(); !strings.Contains(got, "op 0 A retired\n") {
-		t.Errorf("canonical form drops the retired row: %q", got)
-	}
-}
-
 func TestRegistryAttributesMatchTheirUses(t *testing.T) {
 	want := map[string]bool{"ARRAY_GET": true, "ARRAY_FIRST": true, "ARRAY_LAST": true}
 	for _, op := range ops.Registry.Ops {
@@ -114,7 +100,7 @@ func TestRegistryAttributesMatchTheirUses(t *testing.T) {
 
 // wantCallback is the index of the op's fn argument; the blocking pool and the driver keep their closure instead of calling it.
 func wantCallback(op ops.StdOpEntry) int {
-	if op.Name == "BLOCKING_POOL_RUN" || op.Name == "EXECUTOR_DRIVER" || op.Retired {
+	if op.Name == "BLOCKING_POOL_RUN" || op.Name == "EXECUTOR_DRIVER" {
 		return -1
 	}
 	for i, a := range op.Desc.Args {
