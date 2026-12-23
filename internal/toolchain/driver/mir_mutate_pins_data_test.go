@@ -30,7 +30,7 @@ operand "main.Point.choose[main.Point]" b1/0 move | i0 l"self"
 entity "main" b11/1 istype | i1 i5 ealias:"||byte"
 `},
 	{"direct_fixed_array", "structure", `
-local-flag "std/math.min#(i8,i8)" b0/0 bin | i0 i0
+local-flag "std/math.min#(i8,i8)" b0/0 alias | i0 i0
 func "main.Point.hash" b0/0 builtin | i3 l+0
 `},
 	{"direct_closure", "types", `
