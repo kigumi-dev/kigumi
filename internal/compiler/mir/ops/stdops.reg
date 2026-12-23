@@ -272,7 +272,7 @@ op 62 BUILD_ONLY provider (any) -> any
 alloc may
 prefix build.
 op 63 ARGS_LEN provider (named) -> int
-alloc none
+alloc may
 cap host.args
 key os.Args.len
 op 64 MATH_SQRT primitive (float) -> float
@@ -769,7 +769,7 @@ op 160 BLOCK_TRY_NEW primitive (int) -> result
 alloc may
 key alloc.Block.tryNew
 op 161 BLOCK_LEN primitive (named) -> int
-alloc none
+alloc may
 key alloc.Block.len
 op 162 BLOCK_GET primitive (named, int) -> int
 alloc none

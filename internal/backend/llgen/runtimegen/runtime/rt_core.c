@@ -53,7 +53,14 @@ static inline void kg_stack_need(size_t room) {
 }
 #define kg_stack_check() kg_stack_need(KG_STACK_RESERVE)
 #define kg_stack_check_locked() kg_stack_need(2 * KG_STACK_RESERVE)
+#ifdef KIGUMI_ALLOC_COUNT
+static int64_t g_alloc_libc;
+#define KG_COUNT_LIBC() (g_alloc_libc++)
+#else
+#define KG_COUNT_LIBC() ((void)0)
+#endif
 static inline void* kg_malloc(size_t n) {
+    KG_COUNT_LIBC();
     kg_stack_check();
     rt_in_libc++;
     void* p = malloc(n);
@@ -61,6 +68,7 @@ static inline void* kg_malloc(size_t n) {
     return p;
 }
 static inline void* kg_calloc(size_t n, size_t m) {
+    KG_COUNT_LIBC();
     kg_stack_check();
     rt_in_libc++;
     void* p = calloc(n, m);
@@ -68,6 +76,7 @@ static inline void* kg_calloc(size_t n, size_t m) {
     return p;
 }
 static inline void* kg_realloc(void* q, size_t n) {
+    KG_COUNT_LIBC();
     kg_stack_check();
     rt_in_libc++;
     void* p = realloc(q, n);

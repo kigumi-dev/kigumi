@@ -58,7 +58,15 @@ static KG_TLS int g_alloc_sp = 0;
 static rt_allocator* cur_alloc(void) {
     return g_alloc_stack[g_alloc_sp];
 }
+#ifdef KIGUMI_ALLOC_COUNT
+// Test-only: allocations through the ambient allocator and through a handed one, read by the allocation contract probe.
+static int64_t g_alloc_default, g_alloc_explicit;
+#define KG_COUNT_ALLOC(a) ((a) == &g_general ? g_alloc_default++ : g_alloc_explicit++)
+#else
+#define KG_COUNT_ALLOC(a) ((void)0)
+#endif
 static void* amalloc(rt_allocator* a, size_t n) {
+    KG_COUNT_ALLOC(a);
     if (fault_tick()) return NULL;
     KG_ADD(a->bytes, (int64_t)n);
     return a->alloc(a, n);
