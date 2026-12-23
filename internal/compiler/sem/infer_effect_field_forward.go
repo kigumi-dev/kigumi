@@ -16,7 +16,7 @@ type fieldForwardEdge struct {
 // forwarded through more than one function before its callee is checked.
 func (r *Result) closeFieldParamForwarding() {
 	var edges []fieldForwardEdge
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind != EntFn || e.Flags&EfPoison != 0 || e.File == 0 {
 			continue

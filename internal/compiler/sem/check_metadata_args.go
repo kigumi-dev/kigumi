@@ -6,7 +6,7 @@ import (
 )
 
 func (r *Result) checkMetadataArguments() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue

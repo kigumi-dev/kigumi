@@ -60,7 +60,8 @@ func (r *Result) checkCSymbols() {
 			continue
 		}
 		here := cSymbolSite{id, exportAbi != "", shape}
-		if here.export && exportAbi != "interrupt" {
+		fromUnit := r.userPass() && int(id) < r.lo.ent
+		if here.export && exportAbi != "interrupt" && !fromUnit {
 			if libcSymbols[name] && !(r.bareTarget() && compilerCalledSymbols[name]) {
 				r.errAt(e.File, e.Node, cCSymbolConflict, name, "is already defined by the C library")
 				continue
@@ -73,6 +74,9 @@ func (r *Result) checkCSymbols() {
 		prev, seen := first[name]
 		if !seen {
 			first[name] = here
+			continue
+		}
+		if fromUnit && int(prev.ent) < r.lo.ent {
 			continue
 		}
 		at, other := here, prev

@@ -8,9 +8,9 @@ import (
 
 // must run before every other pass.
 func (r *Result) prepareProgram() {
-	r.pkgEntity = make([]EntityID, len(r.Packages))
-	r.fileScopes = make([]ScopeID, len(r.Files))
-	for id := 1; id < len(r.Packages); id++ {
+	r.pkgEntity = append(r.pkgEntity, make([]EntityID, len(r.Packages)-len(r.pkgEntity))...)
+	r.fileScopes = append(r.fileScopes, make([]ScopeID, len(r.Files)-len(r.fileScopes))...)
+	for id := r.loPkg(); id < len(r.Packages); id++ {
 		p := &r.Packages[id]
 		p.Parent = r.findParent(PackageID(id))
 		r.pkgEntity[id] = r.newEntity(Entity{Kind: EntPackage, Name: p.Path, Pkg: PackageID(id), Vis: Visibility{Level: VisPub}})

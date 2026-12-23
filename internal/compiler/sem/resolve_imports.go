@@ -8,9 +8,11 @@ import (
 )
 
 func (r *Result) resolveImports() {
-	r.stdImportGraph = r.buildStdImportGraph()
-	r.importEdges = make([][]PackageID, len(r.Packages))
-	for id := 1; id < len(r.Packages); id++ {
+	if !r.userPass() {
+		r.stdImportGraph = r.buildStdImportGraph()
+	}
+	r.importEdges = append(r.importEdges, make([][]PackageID, len(r.Packages)-len(r.importEdges))...)
+	for id := r.loPkg(); id < len(r.Packages); id++ {
 		for _, f := range r.Packages[id].Files {
 			for _, d := range r.topDecls(f) {
 				if r.tree(f).Kind(d) == syntax.ImportDecl {

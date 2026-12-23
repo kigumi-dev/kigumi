@@ -42,7 +42,7 @@ func checkedReach(t *testing.T) (*sem.Result, *mir.Program) {
 func entNamed(t *testing.T, r *sem.Result, name string) sem.EntityID {
 	t.Helper()
 	for id := 1; id < len(r.Entities); id++ {
-		if e := r.Entity(sem.EntityID(id)); e.Kind == sem.EntFn && e.Name == name {
+		if e := r.Entity(sem.EntityID(id)); e.Kind == sem.EntFn && e.Name == name && !r.Packages[e.Pkg].Std {
 			return sem.EntityID(id)
 		}
 	}

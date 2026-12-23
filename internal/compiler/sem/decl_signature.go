@@ -9,7 +9,7 @@ import (
 // declareSignatures runs as pass 4.
 func (r *Result) declareSignatures() {
 	var fns []EntityID
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind == EntFn && e.File != 0 && e.Flags&EfPoison == 0 && r.Entities[e.Parent].Kind != EntInterface {
 			fns = append(fns, EntityID(id))

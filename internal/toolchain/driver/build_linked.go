@@ -26,7 +26,7 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 	}
 	eo := emitOptionsFor(t)
 	eo.PerOp = perOpRuntime(t, opts)
-	code, ok, err := compile(m, stderr, t, eo, opts.Root)
+	code, ok, err := compile(m, stderr, t, eo, opts.Root, opts.Decl)
 	if err != nil || !ok {
 		return linked{code: code}, ok, err
 	}

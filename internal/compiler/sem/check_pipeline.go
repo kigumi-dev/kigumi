@@ -7,18 +7,28 @@ import (
 	"kigumi/internal/lang/token"
 )
 
+// check runs the declaration phases over std alone, then over the user
+// packages, then the whole-program phases once over both.
 func check(mod *Module) *Result {
-	r := newResult(mod)
-	for _, phase := range r.phases() {
+	r := buildStdUnit(mod)
+	if r.Cancelled() {
+		return r
+	}
+	return checkUser(r, mod)
+}
+
+func runPhases(r *Result, phases []func()) bool {
+	for _, phase := range phases {
 		if r.Cancelled() {
-			return r
+			return false
 		}
 		phase()
 	}
-	return r
+	return true
 }
 
-func (r *Result) phases() []func() {
+// declPhases declare everything a body needs, for the packages added since the last pass.
+func (r *Result) declPhases() []func() {
 	return []func(){
 		r.prepareProgram,
 		r.collect,
@@ -36,8 +46,16 @@ func (r *Result) phases() []func() {
 		r.checkImpls,
 		r.checkMetadataArguments,
 		r.closeFieldParamForwarding,
-		r.planLazyBodies,
-		r.checkBodies,
+	}
+}
+
+func (r *Result) bodyPhases() []func() {
+	return []func(){r.planLazyBodies, r.checkBodies}
+}
+
+// postPhases look at the whole program and run once per check.
+func (r *Result) postPhases() []func() {
+	return []func(){
 		r.markForwardedFieldCalls,
 		r.bindLateFieldCalls,
 		r.resolveRefCells,
@@ -83,16 +101,9 @@ func (r *Result) Cancelled() bool {
 	return r.cancelled
 }
 
-func newResult(mod *Module) *Result {
+func newResult(mod *Module, pkgs []*Package) *Result {
 	if mod.Sources == nil {
 		mod.Sources = &token.SourceStore{}
-	}
-	for _, p := range mod.Packages {
-		for _, t := range p.Files {
-			if t.File.ID == 0 {
-				mod.Sources.Add(t.File)
-			}
-		}
 	}
 	types := newTypeTable(cmp.Or(mod.PtrBits, 64))
 	types.align64 = cmp.Or(mod.Align64, 8)
@@ -152,6 +163,6 @@ func newResult(mod *Module) *Result {
 	r.universe = r.newScope(ScopeUniverse, 0, 0, 0)
 	r.prelude = r.newScope(ScopePrelude, r.universe, 0, 0)
 	r.declareUniverse()
-	r.addPackages(mod)
+	r.addPackages(pkgs)
 	return r
 }

@@ -9,8 +9,8 @@ import (
 
 // addPackages sorts packages and files here so ids and diagnostics are
 // deterministic.
-func (r *Result) addPackages(mod *Module) {
-	pkgs := slices.Clone(mod.Packages)
+func (r *Result) addPackages(pkgs []*Package) {
+	pkgs = slices.Clone(pkgs)
 	slices.SortStableFunc(pkgs, func(a, b *Package) int {
 		return cmp.Or(cmp.Compare(moduleRank(a.Module), moduleRank(b.Module)),
 			cmp.Compare(a.Module, b.Module), cmp.Compare(a.Path, b.Path))
@@ -22,6 +22,9 @@ func (r *Result) addPackages(mod *Module) {
 		files := slices.Clone(p.Files)
 		slices.SortStableFunc(files, func(a, b *syntax.Tree) int { return cmp.Compare(a.File.Name, b.File.Name) })
 		for _, t := range files {
+			if t.File.ID == 0 {
+				r.sources.Add(t.File)
+			}
 			fid := FileID(len(r.Files))
 			r.Files = append(r.Files, newFileInfo(t, id))
 			r.fileIndex[t] = fid
@@ -31,7 +34,7 @@ func (r *Result) addPackages(mod *Module) {
 			}
 		}
 		r.Packages = append(r.Packages, info)
-		if _, dup := r.pathIndex[p.Path]; !dup {
+		if old, dup := r.pathIndex[p.Path]; !dup || r.Packages[old].Std && !p.Std {
 			r.pathIndex[p.Path] = id
 		}
 	}

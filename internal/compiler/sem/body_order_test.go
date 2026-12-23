@@ -74,6 +74,7 @@ func TestBodyOrderIndependent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	files = devfixture.ShardPaths(files)
 	var picked []string
 	for _, path := range files {
 		if bodyOrderSubset.MatchString(filepath.Base(path)) {

@@ -3,7 +3,7 @@ package sem
 // checkOverloadSets rejects two members with the same parameter types
 // and members of one set with different visibility.
 func (r *Result) checkOverloadSets() {
-	for set := 1; set < len(r.Overloads); set++ {
+	for set := max(r.lo.set, 1); set < len(r.Overloads); set++ {
 		members := r.Overloads[set].Members
 		for i := 1; i < len(members); i++ {
 			m := members[i]

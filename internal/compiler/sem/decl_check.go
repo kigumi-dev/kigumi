@@ -4,7 +4,7 @@ import "kigumi/internal/compiler/syntax"
 
 // checkDeclarations runs pass 4's cross-declaration rules.
 func (r *Result) checkDeclarations() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue
@@ -43,7 +43,7 @@ func (r *Result) checkDeclarations() {
 // their types are resolved; the earlier cross-declaration pass cannot inspect
 // a const or static signature.
 func (r *Result) checkConstStaticVisibility() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue

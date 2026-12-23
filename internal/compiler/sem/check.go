@@ -174,7 +174,7 @@ func (r *Result) checkBodies() {
 		r.checkImplicitMain(id)
 	}
 	var work []EntityID
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.bodyStart(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 || r.BodySkipped(EntityID(id)) {
 			continue
@@ -198,6 +198,10 @@ func (r *Result) checkBodies() {
 			r.checkFnBody(id)
 		}
 	}
+	for _, settle := range r.stdDeferred {
+		settle()
+	}
+	r.stdDeferred = nil
 	r.checkOpaqueHolders()
 	r.bodiesChecked = true
 }

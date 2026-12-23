@@ -9,7 +9,7 @@ import (
 
 // declareConsts runs as pass 5.
 func (r *Result) declareConsts() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind == EntConst && e.File != 0 && e.Flags&EfPoison == 0 {
 			r.evalConstDecl(EntityID(id))

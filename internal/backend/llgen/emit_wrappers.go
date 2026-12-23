@@ -1,6 +1,7 @@
 package llgen
 
 import (
+	"slices"
 	"strings"
 
 	midir "kigumi/internal/compiler/mir/ir"
@@ -115,6 +116,15 @@ func (e *emitter) dataTypes() []sem.EntityID {
 		}
 		ents = append(ents, ent)
 	}
+	slices.SortStableFunc(ents, func(a, b sem.EntityID) int {
+		switch {
+		case e.r.EntityBefore(a, b):
+			return -1
+		case e.r.EntityBefore(b, a):
+			return 1
+		}
+		return 0
+	})
 	return ents
 }
 

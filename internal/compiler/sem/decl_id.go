@@ -95,3 +95,17 @@ func (r *Result) ownerPath(owner EntityID, pkg PackageID) string {
 	}
 	return o.Name
 }
+
+// EntityOfDecl finds the entity a DeclID names, 0 when the module has none; it is how a caller reaches in one check what it read from another.
+func (r *Result) EntityOfDecl(d DeclID) EntityID {
+	for i := 1; i < len(r.Entities); i++ {
+		e := &r.Entities[i]
+		if e.File == 0 || r.Packages[e.Pkg].Path != d.Package {
+			continue
+		}
+		if r.DeclID(EntityID(i)) == d {
+			return EntityID(i)
+		}
+	}
+	return 0
+}

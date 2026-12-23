@@ -70,11 +70,11 @@ type compiled struct {
 	Abi string
 }
 
-func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitOptions, root sem.EntityID) (compiled, bool, error) {
+func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitOptions, root sem.EntityID, decl sem.DeclID) (compiled, bool, error) {
 	if m.ReportDiagnostics(stderr) {
 		return compiled{}, false, nil
 	}
-	a, err := analyzeEntry(m, root)
+	a, err := analyzeEntry(m, root, decl)
 	if err != nil {
 		return compiled{}, false, err
 	}
@@ -83,7 +83,7 @@ func compile(m *Module, stderr io.Writer, t buildconfig.Target, opts llgen.EmitO
 		io.WriteString(stderr, a.Res.Render())
 		return compiled{}, false, nil
 	}
-	if a.Prog.Entry == nil && root != 0 {
+	if a.Prog.Entry == nil && (root != 0 || !decl.IsZero()) {
 		return compiled{}, false, fmt.Errorf("entry function %d was not lowered", root)
 	}
 	reach := a.checkProvision(t)
@@ -116,8 +116,10 @@ type BuildOptions struct {
 	Link LinkMode
 	// SizeMin is --size-min: -Os, LTO, no unwind tables and a stripped executable.
 	SizeMin bool
-	// Root builds the function with this entity as the program's entry instead of main; 0 keeps main.
+	// Root builds the function with this entity as the program's entry instead of main; 0 keeps main. The entity must come from this module's own check.
 	Root sem.EntityID
+	// Decl names that function by declaration instead, for a caller that read it from another check, whose ids can differ.
+	Decl sem.DeclID
 	// Report, when set, receives what the build resolved for the build summary.
 	Report *BuildReport
 	// Progress, when set, receives the build's high-level stages.
@@ -169,9 +171,9 @@ func buildReproducible(m *Module, out string, stderr io.Writer, opts BuildOption
 	})
 }
 
-func analyzeEntry(m *Module, root sem.EntityID) (*Analysis, error) {
-	if root == 0 {
+func analyzeEntry(m *Module, root sem.EntityID, decl sem.DeclID) (*Analysis, error) {
+	if root == 0 && decl.IsZero() {
 		return Analyze(m)
 	}
-	return analyzeRootOpen(m, root)
+	return analyzeRootOpen(m, root, decl)
 }

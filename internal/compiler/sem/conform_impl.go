@@ -2,7 +2,7 @@ package sem
 
 // checkImpls (pass 6) verifies every `@impl` assertion.
 func (r *Result) checkImpls() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind != EntType || e.File == 0 || e.Flags&EfPoison != 0 {
 			continue

@@ -87,8 +87,12 @@ func (c *checker) settleExclusive() {
 	c.exclusiveArgs = c.exclusiveArgExprs()
 	for _, call := range c.outsideCalls {
 		if !call.byRef && !call.async {
-			// ReplacesSelf is only final once every body is checked.
-			c.r.ctxDeferred = append(c.r.ctxDeferred, func() { c.settleOutsideCall(call) })
+			// ReplacesSelf is only final once every body is checked; a std body's answer does not wait for user code.
+			if c.r.Packages[c.pkg].Std {
+				c.r.stdDeferred = append(c.r.stdDeferred, func() { c.settleOutsideCall(call) })
+			} else {
+				c.r.ctxDeferred = append(c.r.ctxDeferred, func() { c.settleOutsideCall(call) })
+			}
 			continue
 		}
 		c.settleOrDefer(call.roots, func() { c.settleOutsideCall(call) })

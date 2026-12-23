@@ -2,7 +2,7 @@ package sem
 
 // declareStatics resolves each static's type and compile-time initializer, right after declareConsts.
 func (r *Result) declareStatics() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind == EntStatic && e.File != 0 && e.Flags&EfPoison == 0 {
 			r.declareStatic(EntityID(id))

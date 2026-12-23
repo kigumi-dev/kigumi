@@ -25,6 +25,11 @@ print "ok"
 
 func entType(t *testing.T, r *sem.Result, name string) sem.EntityID {
 	t.Helper()
+	for id := 1; id < len(r.Entities); id++ {
+		if e := r.Entity(sem.EntityID(id)); e.Kind == sem.EntType && e.Name == name && !r.Packages[e.Pkg].Std {
+			return sem.EntityID(id)
+		}
+	}
 	if pkg := r.PackageByPath("std/prelude"); pkg != 0 {
 		if ent := r.PackageMember(pkg, name); ent != 0 && r.Entity(ent).Kind == sem.EntType {
 			return ent

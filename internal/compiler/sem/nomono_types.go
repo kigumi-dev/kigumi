@@ -24,7 +24,7 @@ type typeEdge struct {
 func (r *Result) checkTypeNomono() {
 	g := &instGraph{r: r, index: map[instVertex]int{}, adj: map[int][]int{}}
 	var edges []typeEdge
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		if r.Entities[id].Kind == EntType {
 			edges = r.typeEdges(EntityID(id), edges)
 		}

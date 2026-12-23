@@ -8,15 +8,15 @@ import (
 // collect (pass 1) creates entities for every top-level declaration and fills
 // package scopes; signatures and bodies resolve later.
 func (r *Result) collect() {
-	for id := 1; id < len(r.Packages); id++ {
+	for id := r.loPkg(); id < len(r.Packages); id++ {
 		for _, f := range r.Packages[id].Files {
 			r.collectFile(f)
 		}
 	}
-	for id := 1; id < len(r.Packages); id++ {
+	for id := r.loPkg(); id < len(r.Packages); id++ {
 		r.collectEntry(PackageID(id))
 	}
-	if pre, ok := r.pathIndex["std/prelude"]; ok {
+	if pre, ok := r.pathIndex["std/prelude"]; ok && !r.userPass() {
 		r.fillPrelude(pre)
 	}
 }

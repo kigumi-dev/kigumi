@@ -18,8 +18,14 @@ func (r *Result) buildPackageGraph() {
 	onStack := make([]bool, n)
 	var stack []PackageID
 	counter := 1
-	r.order = r.order[:0]
 	sccCount := 0
+	if r.userPass() {
+		for i := 1; i < r.loPkg(); i++ {
+			sccCount = max(sccCount, r.Packages[i].SCC)
+		}
+	} else {
+		r.order = r.order[:0]
+	}
 	var strong func(v PackageID)
 	strong = func(v PackageID) {
 		index[v], low[v] = counter, counter
@@ -27,6 +33,9 @@ func (r *Result) buildPackageGraph() {
 		stack = append(stack, v)
 		onStack[v] = true
 		for _, w := range r.importEdges[v] {
+			if int(w) < r.loPkg() {
+				continue
+			}
 			if index[w] == 0 {
 				strong(w)
 				low[v] = min(low[v], low[w])
@@ -55,7 +64,7 @@ func (r *Result) buildPackageGraph() {
 		}
 		r.checkModuleCycle(comp)
 	}
-	for v := 1; v < n; v++ {
+	for v := r.loPkg(); v < n; v++ {
 		if index[v] == 0 {
 			strong(PackageID(v))
 		}

@@ -5,7 +5,7 @@ import "kigumi/internal/compiler/syntax"
 // declareNominalAttrs runs before declareAttrs so isSchema and deriveIface
 // see every nominal declaration regardless of entity order.
 func (r *Result) declareNominalAttrs() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue
@@ -37,7 +37,7 @@ func (r *Result) declareNominalAttrs() {
 // declareAttrs validates `@impl(...)` targets and `layout(...)` clauses and
 // rejects every other attribute.
 func (r *Result) declareAttrs() {
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue

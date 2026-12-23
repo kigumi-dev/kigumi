@@ -98,13 +98,17 @@ type Result struct {
 	pkgEntityCount  int
 	fileScopes      []ScopeID
 	// testFiles indexes the syntax trees of loaded `_test.kg` files.
-	testFiles       map[*syntax.Tree]bool
-	implicitMain    map[PackageID]EntityID
-	importEdges     [][]PackageID
-	stdImportGraph  map[PackageID][]PackageID
-	pendingImports  []pendingImport
-	order           []PackageID
-	bodiesChecked   bool
+	testFiles      map[*syntax.Tree]bool
+	implicitMain   map[PackageID]EntityID
+	importEdges    [][]PackageID
+	stdImportGraph map[PackageID][]PackageID
+	pendingImports []pendingImport
+	order          []PackageID
+	bodiesChecked  bool
+	// lo marks where the user pass starts; phases 1-18 scan from it, so the std pass is the same code with zero marks.
+	lo stageMarks
+	// lazyStdBodies defers the std bodies to the user pass, whose tokens decide which ones a lazy check needs.
+	lazyStdBodies   bool
 	bodyState       map[EntityID]bool
 	demandBodies    bool
 	letBindings     []EntityID
@@ -213,7 +217,9 @@ type Result struct {
 	// ctxImplicit: closures that capture a provider local only through a call's hidden argument.
 	ctxImplicit map[EntityID][]EntityID
 	// ctxDeferred: exclusive-access judgements on a provider, run once ctxImplicit is complete.
-	ctxDeferred     []func()
+	ctxDeferred []func()
+	// stdDeferred are exclusive-access judgements of std bodies that wait only for every std body; checkBodies settles them.
+	stdDeferred     []func()
 	selfWholeAssign map[EntityID]bool
 	// refCell* decide `&mut` cell lowering (resolve_ref_cells.go); the fixpoint runs once every body is checked.
 	refCellRecvs              []refCellRecv

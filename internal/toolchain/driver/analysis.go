@@ -97,11 +97,11 @@ func (m *Module) analyze(mod *sem.Module, gen sem.DeriveGenerator) (*Analysis, e
 
 // analyzeCore is analyze without recording artifacts; keep, when set, limits which own packages are lowered up front.
 func (m *Module) analyzeCore(mod *sem.Module, gen sem.DeriveGenerator, keep func(path string) bool) (*Analysis, error) {
-	return m.analyzeCoreRoot(mod, gen, keep, 0)
+	return m.analyzeCoreRoot(mod, gen, keep, 0, sem.DeclID{})
 }
 
-// analyzeCoreRoot is analyzeCore with an entry function that is not main.
-func (m *Module) analyzeCoreRoot(mod *sem.Module, gen sem.DeriveGenerator, keep func(path string) bool, root sem.EntityID) (*Analysis, error) {
+// analyzeCoreRoot is analyzeCore with an entry other than main: root is an id, decl a declaration for a function found in another check.
+func (m *Module) analyzeCoreRoot(mod *sem.Module, gen sem.DeriveGenerator, keep func(path string) bool, root sem.EntityID, decl sem.DeclID) (*Analysis, error) {
 	m.stats.Check++
 	if gen == nil {
 		gen = schema.GenerateDerive
@@ -111,6 +111,11 @@ func (m *Module) analyzeCoreRoot(mod *sem.Module, gen sem.DeriveGenerator, keep 
 	m.lastAnalysis = a
 	if res.HasErrors() {
 		return a, nil
+	}
+	if !decl.IsZero() {
+		if root = res.EntityOfDecl(decl); root == 0 {
+			return nil, fmt.Errorf("entry function %s is not in the checked module", decl)
+		}
 	}
 	m.stats.MIR++
 	var err error
@@ -279,7 +284,7 @@ func (m *Module) LastAnalysis() *Analysis { return m.lastAnalysis }
 // AnalyzeRoot checks and lowers m with root as the entry function. It is the
 // REPL's cell path: the generated cell has no implicit or explicit main.
 func AnalyzeRoot(m *Module, root sem.EntityID) (*Analysis, error) {
-	a, err := analyzeRootOpen(m, root)
+	a, err := analyzeRootOpen(m, root, sem.DeclID{})
 	if a != nil {
 		a.Snapshot()
 	}
@@ -287,12 +292,12 @@ func AnalyzeRoot(m *Module, root sem.EntityID) (*Analysis, error) {
 }
 
 // analyzeRootOpen is AnalyzeRoot before the snapshot, so the caller can still add diagnostics.
-func analyzeRootOpen(m *Module, root sem.EntityID) (*Analysis, error) {
+func analyzeRootOpen(m *Module, root sem.EntityID, decl sem.DeclID) (*Analysis, error) {
 	mod, err := m.semModule()
 	if err != nil {
 		return nil, err
 	}
-	a, err := m.analyzeCoreRoot(mod, nil, nil, root)
+	a, err := m.analyzeCoreRoot(mod, nil, nil, root, decl)
 	if a != nil {
 		m.recordPackages(a.Res, a.Prog != nil)
 	}

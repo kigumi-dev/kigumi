@@ -5,7 +5,7 @@ import "kigumi/internal/compiler/syntax"
 // declareTypes resolves type declarations, interfaces, and aliases (pass 3).
 func (r *Result) declareTypes() {
 	var types, ifaces, aliases, defined []EntityID
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 {
 			continue

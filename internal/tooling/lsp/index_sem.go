@@ -27,6 +27,8 @@ type semIndex struct {
 	decls map[*syntax.Tree][]declTok
 	// imports lists the selected-import bindings that forward to an entity.
 	imports map[sem.EntityID][]sem.EntityID
+	// fileRank orders files the way the result lists them: user files before std, then by number.
+	fileRank []int
 }
 
 func (snap *snapshot) semIndex() *semIndex {
@@ -43,7 +45,10 @@ func (snap *snapshot) semIndexFor(res *sem.Result) *semIndex {
 }
 
 func buildSemIndex(res *sem.Result) *semIndex {
-	ix := &semIndex{uses: map[sem.EntityID][]useSite{}, decls: map[*syntax.Tree][]declTok{}, imports: map[sem.EntityID][]sem.EntityID{}}
+	ix := &semIndex{uses: map[sem.EntityID][]useSite{}, decls: map[*syntax.Tree][]declTok{}, imports: map[sem.EntityID][]sem.EntityID{}, fileRank: make([]int, len(res.Files))}
+	for rank, f := range res.FileOrder() {
+		ix.fileRank[f] = rank
+	}
 	for i := 1; i < len(res.Files); i++ {
 		f := &res.Files[i]
 		if f.Tree.File.Generated {
@@ -97,7 +102,7 @@ func (ix *semIndex) usesOf(targets []sem.EntityID) []useSite {
 	}
 	slices.SortStableFunc(out, func(a, b useSite) int {
 		if a.file != b.file {
-			return a.file - b.file
+			return ix.fileRank[a.file] - ix.fileRank[b.file]
 		}
 		return int(a.node) - int(b.node)
 	})

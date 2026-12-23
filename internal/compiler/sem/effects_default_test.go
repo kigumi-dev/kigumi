@@ -35,7 +35,7 @@ func TestNoDefaultAllocator(t *testing.T) {
 		t.Fatalf("check errors:\n%s", scoped.Render())
 	}
 	for id := 1; id < len(scoped.Entities); id++ {
-		if e := scoped.Entities[id]; e.Kind == sem.EntFn && e.Name == "run" {
+		if e := scoped.Entities[id]; e.Kind == sem.EntFn && e.Name == "run" && !scoped.Packages[e.Pkg].Std {
 			if !scoped.Fn(sem.EntityID(id)).Summary.Default {
 				t.Fatal("an allocator block must satisfy the default-allocator requirement")
 			}

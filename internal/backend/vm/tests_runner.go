@@ -10,11 +10,14 @@ import (
 
 	"kigumi/internal/compiler/mir"
 	midir "kigumi/internal/compiler/mir/ir"
+	"kigumi/internal/compiler/sem"
 )
 
 type Case struct {
 	Func *midir.Func
 	ID   TestID
+	// Decl names the test's function by declaration, so another check of the module finds it.
+	Decl sem.DeclID
 	Site mir.Site
 }
 
@@ -44,7 +47,7 @@ type CaseRunner func(Case) (Result, error)
 func selectTests(prog *mir.Program, module, pkg, filter string) []Case {
 	var out []Case
 	for _, f := range testFuncs(prog) {
-		tc := Case{Func: f, ID: testIDOf(prog, module, f), Site: prog.EntitySite(f)}
+		tc := Case{Func: f, ID: testIDOf(prog, module, f), Decl: prog.R.DeclID(f.Ent), Site: prog.EntitySite(f)}
 		if pkg != "" && tc.ID.Package != pkg {
 			continue
 		}

@@ -67,7 +67,7 @@ func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 
 func runNativeTest(m *Module, tc vm.Case, exe string, opts TestRunOptions) (vm.Result, error) {
 	build := *opts.Native
-	build.Root = tc.Func.Ent
+	build.Decl = tc.Decl
 	build.CFlags = append(append([]string{}, build.CFlags...), "-DKIGUMI_TEST_HARNESS")
 	if opts.NativeBuildEvidence != nil && build.Report == nil {
 		build.Report = &BuildReport{}

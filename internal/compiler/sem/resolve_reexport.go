@@ -29,7 +29,7 @@ func (r *Result) resolveReexports() {
 		r.errAt(e.File, e.Node, cReexportCycle, e.Name)
 		e.Flags |= EfPoison
 	}
-	for id := 1; id < len(r.Entities); id++ {
+	for id := r.loEnt(); id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.Kind == EntImport && e.Flags&EfReexport != 0 && e.Flags&EfPoison == 0 {
 			r.checkReexportWidening(EntityID(id))
