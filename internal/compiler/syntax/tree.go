@@ -33,6 +33,8 @@ type Tree struct {
 	spanKnown []bool
 	// sealed trees are read by many checks at once and reject growth.
 	sealed bool
+	// baseNodes and baseExtra are the sizes a fork started from, so AdoptGrowth can tell which nodes it grew.
+	baseNodes, baseExtra int
 }
 
 func newTree(f *token.File, toks []token.Token) *Tree {

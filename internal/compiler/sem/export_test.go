@@ -120,6 +120,3 @@ func FieldCopyTimes(r *Result) map[string]time.Duration {
 	}
 	return out
 }
-
-// UnitCacheStats counts the checks that found a cached std unit and the units built for the cache.
-func UnitCacheStats() (hits, builds int64) { return unitCache.hits.Load(), unitCache.builds.Load() }
