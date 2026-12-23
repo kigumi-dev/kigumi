@@ -100,7 +100,7 @@ func (s *Server) build(ctx context.Context, in *analysisInput) *snapshot {
 		snap.err = in.resolutionErr
 		return snap
 	}
-	mod, err := driver.LoadModule(in.root, driver.LoadOptions{Test: true, StdRoot: s.stdRoot, Overlay: in.overlay, Target: s.target, AllPackages: true, DeferParse: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd, Workspace: in.workspace})
+	mod, err := driver.LoadModule(in.root, driver.LoadOptions{Test: true, StdRoot: s.stdRoot, Overlay: in.overlay, Target: s.target, AllPackages: true, DeferParse: true, StdUnit: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd, Workspace: in.workspace})
 	if err == nil && in.ctx.Err() != nil {
 		err = in.ctx.Err()
 	}

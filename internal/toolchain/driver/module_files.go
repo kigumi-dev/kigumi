@@ -178,6 +178,11 @@ func (m *Module) parsePackage(ip *indexedPackage) error {
 	if ip.parsed {
 		return nil
 	}
+	if ip.std && m.stdUnit {
+		if ok, err := m.parseStdShared(ip); ok || err != nil {
+			return err
+		}
+	}
 	trees := make([]*syntax.Tree, 0, len(ip.files))
 	testFiles := map[*syntax.Tree]bool{}
 	for _, f := range ip.files {

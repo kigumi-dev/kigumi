@@ -11,13 +11,14 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
+// generatedModule loads without the shared std unit: the tests measure what one analysis costs.
 func generatedModule(t *testing.T, src string) *driver.Module {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "main"), 0o755)
 	if err := os.WriteFile(filepath.Join(root, "main", "main.kg"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", NoStdUnit: true})
 	if err != nil {
 		t.Fatal(err)
 	}

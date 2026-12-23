@@ -92,6 +92,10 @@ type LoadOptions struct {
 	NoSettled bool
 	// SessionCell names the REPL cell functions of the generated entry; their top-level `let` bindings outlive the cell.
 	SessionCell func(fn string) bool
+	// StdUnit loads std once per process and shares one checked std unit between checks, even where LazyStd would apply; it is the editor's setting.
+	StdUnit bool
+	// NoStdUnit keeps the module on its own std parse and the lazy or whole-std check.
+	NoStdUnit bool
 	// LazyStd checks a std body only when the module names it; Check does so under UnitCheck too.
 	LazyStd bool
 	// PackageCache is the directory holding the index memo, package API artifacts and settled check results; "" turns persistence off.
@@ -128,6 +132,8 @@ func (m *Module) loadOptions() LoadOptions {
 		ZigNotice:     m.opts.ZigNotice,
 		VerifyPasses:  m.opts.VerifyPasses,
 		PackageCache:  m.opts.PackageCache,
+		StdUnit:       m.opts.StdUnit,
+		NoStdUnit:     m.opts.NoStdUnit,
 		Compiler:      m.compiler,
 	}
 }

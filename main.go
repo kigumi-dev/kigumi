@@ -12,6 +12,7 @@ import (
 	"kigumi/internal/cli/session"
 	"kigumi/internal/compiler/sem"
 	"kigumi/internal/lang/diag"
+	"kigumi/internal/toolchain/driver"
 	"kigumi/internal/toolchain/manager"
 )
 
@@ -30,6 +31,7 @@ func run() (code int) {
 	}
 	_ = diag.UsePrettyMode(pretty)
 	sem.ConfigureStdUnit(session.StdUnit())
+	driver.SetStdUnitDefault(false)
 	opts := session.CompilerOptions()
 	diag.UsePathRoots(opts.Cwd, opts.Home)
 	defer func() {

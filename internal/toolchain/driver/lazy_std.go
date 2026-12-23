@@ -4,7 +4,7 @@ import "kigumi/internal/compiler/sem"
 
 // analyzeForCheck is Analyze for a caller that needs only diagnostics, so units allow lazy std bodies too.
 func (m *Module) analyzeForCheck() (*Analysis, error) {
-	if m.unitCheck && !m.lazyStd && !m.lowerAll {
+	if m.unitCheck && !m.lazyStd && !m.stdUnit && !m.lowerAll {
 		if a, ok, err := m.analyzeLazyStd(nil); ok || err != nil {
 			return a, err
 		}

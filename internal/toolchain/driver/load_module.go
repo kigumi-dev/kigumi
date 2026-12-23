@@ -4,11 +4,21 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"time"
 
+	"kigumi/internal/compiler/sem"
 	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/policy"
 )
+
+// stdUnitDefault says whether a load that checks every std body shares the std unit; a one-shot command turns it off.
+var stdUnitDefault atomic.Bool
+
+func init() { stdUnitDefault.Store(true) }
+
+// SetStdUnitDefault sets whether loads that do not say otherwise use the shared std unit.
+func SetStdUnitDefault(on bool) { stdUnitDefault.Store(on) }
 
 // loadModule indexes every package under root (or, under ScriptOnly, only the entry file) and the std stubs, then parses the packages the root set reaches. Parse diagnostics stay on each Tree; loading itself only fails on I/O.
 func loadModule(root string, opts LoadOptions) (*Module, error) {
@@ -23,6 +33,7 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 	if entry != "" {
 		entry = filepath.ToSlash(entry)
 	}
+	stdUnit := opts.StdRoot != "" && !opts.NoStdUnit && (opts.StdUnit || stdUnitDefault.Load() && !opts.LazyStd) && sem.StdUnitEnabled()
 	m := &Module{
 		Root:          root,
 		Entry:         entry,
@@ -50,7 +61,8 @@ func loadModule(root string, opts LoadOptions) (*Module, error) {
 		displayPrefix: opts.DisplayPrefix,
 		deferred:      opts.DeferParse,
 		unitCheck:     opts.UnitCheck,
-		lazyStd:       opts.LazyStd,
+		lazyStd:       opts.LazyStd && !stdUnit,
+		stdUnit:       stdUnit,
 		test:          opts.Test,
 		keyEntry:      opts.Entry,
 		keyExplicit:   opts.Entry != "",

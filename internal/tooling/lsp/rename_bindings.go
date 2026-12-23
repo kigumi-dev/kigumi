@@ -66,7 +66,7 @@ func (s *Server) checkRenameBindings(ctx context.Context, snap *snapshot, change
 	}
 	module, err := driver.LoadModule(snap.root, driver.LoadOptions{
 		Test: true, StdRoot: s.stdRoot, Entry: snap.mod.Entry, Overlay: overlay,
-		Target: s.target, AllPackages: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd, Workspace: workspaceSnapshot,
+		Target: s.target, AllPackages: true, StdUnit: true, PackageCache: s.cache, Compiler: s.compiler, LazyStd: s.lazyStd, Workspace: workspaceSnapshot,
 	})
 	if err != nil {
 		return errors.NewErrf("cannot check rename bindings: %v", err)

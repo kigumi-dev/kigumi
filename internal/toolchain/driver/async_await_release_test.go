@@ -28,7 +28,7 @@ func awaitLoopModule(t *testing.T, n string) *driver.Module {
 		t.Fatal(err)
 	}
 	os.WriteFile(main, []byte(strings.Replace(string(src), "20000", n, 1)), 0o644)
-	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
+	m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg", NoStdUnit: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,27 @@ func TestAotAwaitedChildrenStayBounded(t *testing.T) {
 	}
 }
 
+// TestRunAwaitedChildrenStayBounded measures the heap in a fresh copy of the test binary: other tests keep std units and parses resident.
 func TestRunAwaitedChildrenStayBounded(t *testing.T) {
+	if os.Getenv("KIGUMI_HEAP_PROBE") != "" {
+		fmt.Printf("heap-probe %d\n", awaitedChildrenPeakHeap(t))
+		return
+	}
+	probe := exec.Command(os.Args[0], "-test.run=^TestRunAwaitedChildrenStayBounded$", "-test.count=1")
+	probe.Env = append(os.Environ(), "KIGUMI_HEAP_PROBE=1")
+	report, err := probe.CombinedOutput()
+	var top uint64
+	if i := bytes.Index(report, []byte("heap-probe ")); err != nil || i < 0 {
+		t.Fatalf("probe: %v\n%s", err, report)
+	} else if _, err := fmt.Sscanf(string(report[i:]), "heap-probe %d", &top); err != nil {
+		t.Fatalf("probe output: %v\n%s", err, report)
+	}
+	if !raceDetector && top > 192<<20 {
+		t.Fatalf("heap in use peaked at %d MiB after 600000 awaited children; an awaited child is not released", top>>20)
+	}
+}
+
+func awaitedChildrenPeakHeap(t *testing.T) uint64 {
 	m := awaitLoopModule(t, "600000")
 	debug.FreeOSMemory()
 	done := make(chan struct{})
@@ -102,7 +122,5 @@ func TestRunAwaitedChildrenStayBounded(t *testing.T) {
 	if err != nil || code != 0 || out.String() != "total 600000\n" {
 		t.Fatalf("run: %v, exit %d, stdout %q", err, code, out.String())
 	}
-	if !raceDetector && top > 192<<20 {
-		t.Fatalf("heap in use peaked at %d MiB after 600000 awaited children; an awaited child is not released", top>>20)
-	}
+	return top
 }

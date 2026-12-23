@@ -134,6 +134,10 @@ type Module struct {
 	pkgStatus   []PackageStatus
 	unitCheck   bool
 	lazyStd     bool
+	// stdUnit loads std from the process-wide parse and lets the checker share a checked std unit.
+	stdUnit        bool
+	stdShared      *sharedStd
+	stdSharedTried bool
 	// scriptOnly marks a manifest-less load whose sole own package file is Entry.
 	scriptOnly    bool
 	displayPrefix string

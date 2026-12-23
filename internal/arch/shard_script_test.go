@@ -143,6 +143,7 @@ func TestShardScriptSplitsAOTAndVMCorpus(t *testing.T) {
 		"TestRunCorpusVMCoverage",
 		"TestSemDriverFixtures",
 		"TestStaticFixturesEmitNatively",
+		"TestStdUnitMatchesOwnStdOnTheSweep",
 		"TestTextAcceleratorsMatchKigumiBodies",
 		"TestUnitSweepSemFixtures",
 	}

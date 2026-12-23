@@ -53,6 +53,9 @@ func (m *Module) indexTree(root, prefix string, std, test bool, skip func(string
 func (m *Module) fileStore() *token.SourceStore {
 	if m.FileStore == nil {
 		m.FileStore = &token.SourceStore{}
+		if m.stdUnit {
+			m.FileStore.Reserve(stdReserve)
+		}
 	}
 	return m.FileStore
 }

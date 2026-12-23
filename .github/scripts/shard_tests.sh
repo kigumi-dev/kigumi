@@ -34,6 +34,7 @@ TestRunCorpusEngines
 TestRunCorpusVMCoverage
 TestSemDriverFixtures
 TestStaticFixturesEmitNatively
+TestStdUnitMatchesOwnStdOnTheSweep
 TestTextAcceleratorsMatchKigumiBodies
 TestUnitSweepSemFixtures'
 fixture_tests=$aot_tests$'\n'$vm_tests
