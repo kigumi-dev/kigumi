@@ -11,7 +11,7 @@ import (
 )
 
 // GeneratorVersion must be bumped whenever any derive generator's output changes; TestGeneratorVersionPinsOutput fails until it is.
-const GeneratorVersion = 4
+const GeneratorVersion = 5
 
 // DeriveCache memoizes generated derive source on disk, keyed by the generator version and the declaration's Schema IR.
 type DeriveCache struct {
