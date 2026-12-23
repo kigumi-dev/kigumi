@@ -33,6 +33,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	if err != nil || !ok {
 		return ok, err
 	}
+	reportBuildStage(opts.Progress, StageLinking)
 	m, code, t, linkage, cc, cflags, lflags := l.m, l.code, l.t, l.link, l.cc, l.cflags, l.lflags
 	if opts.Report != nil {
 		*opts.Report = BuildReport{

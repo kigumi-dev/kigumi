@@ -99,7 +99,7 @@ func runProgram(io session.IO, opts options, file *driver.ParsedBuildFile) error
 		}
 	}
 	reports := map[string]driver.BuildReport{}
-	exec := driver.ExecOptions{CacheTools: opts.cacheTools, Secrets: secrets, CFlags: session.CFlags(), ToolEnv: session.ToolEnv(), ToolEnvSource: os.Environ(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Reports: reports}
+	exec := driver.ExecOptions{CacheTools: opts.cacheTools, Secrets: secrets, CFlags: session.CFlags(), ToolEnv: session.ToolEnv(), ToolEnvSource: os.Environ(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Reports: reports, Progress: opts.progress.stage}
 	if err := driver.ExecuteGraph(p, rg, opts.outDir, exec, io.Err); err != nil {
 		exit.PrintError(io.Err, errors.WrapErr(err, "build"), false)
 		return exit.Code(1)

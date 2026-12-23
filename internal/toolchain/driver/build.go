@@ -10,6 +10,20 @@ import (
 	buildconfig "kigumi/internal/toolchain/config"
 )
 
+type BuildStage string
+
+const (
+	StageResolving BuildStage = "resolving"
+	StageBuilding  BuildStage = "building"
+	StageLinking   BuildStage = "linking"
+)
+
+func reportBuildStage(fn func(BuildStage), stage BuildStage) {
+	if fn != nil {
+		fn(stage)
+	}
+}
+
 // Compile type-checks and lowers m to MIR, returning the LLVM IR a default BuildWith for m's own target links.
 func Compile(m *Module, stderr io.Writer) (string, bool, error) {
 	return CompileWith(m, stderr, BuildOptions{Target: m.target})
@@ -17,6 +31,7 @@ func Compile(m *Module, stderr io.Writer) (string, bool, error) {
 
 // CompileWith is the IR BuildWith links under opts, Header records included, so --emit-llvm matches the binary.
 func CompileWith(m *Module, stderr io.Writer, opts BuildOptions) (string, bool, error) {
+	reportBuildStage(opts.Progress, StageBuilding)
 	l, ok, err := compileLinked(m, stderr, opts, true)
 	if ok && opts.Report != nil {
 		*opts.Report = BuildReport{
@@ -101,6 +116,8 @@ type BuildOptions struct {
 	Root sem.EntityID
 	// Report, when set, receives what the build resolved for the build summary.
 	Report *BuildReport
+	// Progress, when set, receives the build's high-level stages.
+	Progress func(BuildStage)
 	// pinCompDir and ccEnv are set only by buildReproducible's nested builds, for the cmd.Dir treatment buildArchive always uses; a plain build leaves both zero.
 	pinCompDir bool
 	ccEnv      []string
@@ -117,6 +134,7 @@ func BuildWith(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	if err != nil {
 		return false, err
 	}
+	reportBuildStage(opts.Progress, StageBuilding)
 	if opts.Reproducible {
 		return buildReproducible(m, out, stderr, opts)
 	}
@@ -131,6 +149,18 @@ func buildReproducible(m *Module, out string, stderr io.Writer, opts BuildOption
 		once.Reproducible = false
 		once.pinCompDir = true
 		once.ccEnv = env
+		if opts.Progress != nil {
+			original, linked := opts.Progress, false
+			once.Progress = func(stage BuildStage) {
+				if stage == StageLinking {
+					if linked {
+						return
+					}
+					linked = true
+				}
+				original(stage)
+			}
+		}
 		return buildOnce(m, buildOut, stderr, once)
 	})
 }

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/buildgraph"
 	buildconfig "kigumi/internal/toolchain/config"
 	"kigumi/internal/toolchain/module"
@@ -93,7 +94,7 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 		return err
 	}
 	var built BuildReport
-	buildOpts := BuildOptions{Target: t, CFlags: append(append([]string{}, opts.CFlags...), a.CFlags...), LinkFlags: append(append([]string{}, a.LinkFlags...), inputs.linkFiles...), Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built}
+	buildOpts := BuildOptions{Target: t, CFlags: append(append([]string{}, opts.CFlags...), a.CFlags...), LinkFlags: append(append([]string{}, a.LinkFlags...), inputs.linkFiles...), Entry: a.Entry, Reproducible: opts.Reproducible, Env: opts.Env, Link: link, SizeMin: opts.SizeMin, Report: &built, Progress: opts.Progress}
 	if a.LinkerScript != nil {
 		buildOpts.LinkerScript = filePath(*a.LinkerScript)
 	}
@@ -108,9 +109,20 @@ func buildArtifact(p *BuildProgram, rg *ResolvedGraph, idx int, filePath func(in
 		opts.Reports[a.Name] = built
 	}
 	if report := ResourceReport(m.LastAnalysis()); len(report) > 0 {
-		fmt.Fprintf(stderr, "artifact %s resources:\n", a.Name)
-		for _, line := range report {
-			fmt.Fprintf(stderr, "  %s\n", line)
+		if diag.PrettyFor(stderr) {
+			fmt.Fprintf(stderr, "%s %s %s %s\n", diag.Cyan("╭─"), diag.IconResource, diag.Bold("artifact "+a.Name), "resources")
+			for i, line := range report {
+				connector := "├─"
+				if i == len(report)-1 {
+					connector = "╰─"
+				}
+				fmt.Fprintf(stderr, "%s %s %s\n", diag.Cyan("│"), diag.Cyan(connector), line)
+			}
+		} else {
+			fmt.Fprintf(stderr, "artifact %s resources:\n", a.Name)
+			for _, line := range report {
+				fmt.Fprintf(stderr, "  %s\n", line)
+			}
 		}
 	}
 	return nil

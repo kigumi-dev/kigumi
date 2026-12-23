@@ -45,6 +45,11 @@ func TestBuildRunsGetAutomatically(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("build with automatic get failed: exit %d\n%s%s", code, out, errOut)
 	}
+	for _, stage := range []string{"Resolving...", "Building..."} {
+		if !strings.Contains(errOut, stage) {
+			t.Errorf("build progress lacks %q:\n%s", stage, errOut)
+		}
+	}
 	lock, err := module.ReadLock(app)
 	if err != nil {
 		t.Fatal(err)

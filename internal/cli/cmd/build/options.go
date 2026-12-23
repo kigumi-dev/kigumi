@@ -22,6 +22,7 @@ type options struct {
 	cacheTools   bool
 	programOnly  bool
 	shape        outputShape
+	progress     *buildProgress
 }
 
 func parseOptions(cmd *cobra.Command, args []string) (options, error) {

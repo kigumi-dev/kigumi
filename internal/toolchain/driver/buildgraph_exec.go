@@ -11,6 +11,7 @@ import (
 	"syscall"
 	"time"
 
+	"kigumi/internal/lang/diag"
 	"kigumi/internal/toolchain/artifact"
 	"kigumi/internal/toolchain/buildgraph"
 	"kigumi/internal/toolchain/module"
@@ -34,7 +35,8 @@ type ExecOptions struct {
 	Link    LinkMode
 	SizeMin bool
 	// Reports, when set, receives each artifact's BuildReport by artifact name.
-	Reports map[string]BuildReport
+	Reports  map[string]BuildReport
+	Progress func(BuildStage)
 }
 
 func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOptions, stderr io.Writer) error {
@@ -51,6 +53,7 @@ func ExecuteGraph(p *BuildProgram, rg *ResolvedGraph, outDir string, opts ExecOp
 		return err
 	}
 	g := rg.Graph
+	reportBuildStage(opts.Progress, StageBuilding)
 	var cache *actionCache
 	if opts.CacheTools {
 		cache = newActionCache(filepath.Join(outDir, actionCacheDirName))
@@ -315,7 +318,11 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 		key := action.Key()
 		if cache.lookup(key, outPaths) {
 			cache.stats.Hits++
-			fmt.Fprintf(stderr, "build: tool %s reuses cached outputs (action %s)\n", name, artifact.ShortHash(key))
+			if diag.PrettyFor(stderr) {
+				fmt.Fprintf(stderr, "%s %s build: tool %s reuses cached outputs (action %s)\n", diag.Cyan("│"), diag.IconReuse, diag.Green(name), diag.Dim("("+string(artifact.ShortHash(key))+")"))
+			} else {
+				fmt.Fprintf(stderr, "build: tool %s reuses cached outputs (action %s)\n", name, artifact.ShortHash(key))
+			}
 			return nil
 		}
 		cache.stats.Misses++
@@ -326,7 +333,11 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	if err != nil {
 		return fmt.Errorf("tool %s: quarantine a stale output: %w", name, err)
 	}
-	fmt.Fprintf(stderr, "build: tool %s runs trusted (no sandbox), env %s\n", name, envNames(env))
+	if diag.PrettyFor(stderr) {
+		fmt.Fprintf(stderr, "%s %s build: tool %s runs trusted (no sandbox), env %s\n", diag.Cyan("│"), diag.IconBuild, diag.Bold(name), diag.Dim(envNames(env)))
+	} else {
+		fmt.Fprintf(stderr, "build: tool %s runs trusted (no sandbox), env %s\n", name, envNames(env))
+	}
 	var runErr error
 	for attempt := 0; attempt < 100; attempt++ {
 		cmd := exec.Command(program, fullArgs...)
@@ -359,7 +370,11 @@ func runToolStep(rg *ResolvedGraph, idx int, filePath func(int) string, opts Exe
 	artifact.DropQuarantined(quarantined)
 	if cacheable {
 		if err := cache.store(action.Key(), outPaths, outNames); err != nil {
-			fmt.Fprintf(stderr, "note: tool %s: its action was not recorded for reuse: %v\n", name, err)
+			if diag.PrettyFor(stderr) {
+				fmt.Fprintf(stderr, "%s %s note: tool %s: its action was not recorded for reuse: %v\n", diag.Cyan("│"), diag.IconNote, diag.Bold(name), err)
+			} else {
+				fmt.Fprintf(stderr, "note: tool %s: its action was not recorded for reuse: %v\n", name, err)
+			}
 		} else {
 			cache.stats.Stores++
 		}

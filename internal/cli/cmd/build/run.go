@@ -15,6 +15,10 @@ import (
 )
 
 func run(io session.IO, opts options) error {
+	if !opts.plan {
+		opts.progress = newBuildProgress(io.Err)
+		opts.progress.stage(driver.StageResolving)
+	}
 	if opts.session.WorkspaceFile != "" {
 		ctx, err := opts.session.WorkspaceContext(opts.session.WorkspaceFile)
 		if err != nil {
@@ -86,7 +90,7 @@ func runModule(io session.IO, opts options) error {
 	}
 	if opts.emit {
 		var emitted driver.BuildReport
-		ir, ok, err := driver.CompileWith(m, io.Err, driver.BuildOptions{Target: target, CFlags: session.CFlags(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Report: &emitted})
+		ir, ok, err := driver.CompileWith(m, io.Err, driver.BuildOptions{Target: target, CFlags: session.CFlags(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Report: &emitted, Progress: opts.progress.stage})
 		if err != nil {
 			return errors.WrapErr(err, "compile module")
 		}
@@ -105,7 +109,7 @@ func runModule(io session.IO, opts options) error {
 		}
 	}
 	var built driver.BuildReport
-	ok, err := driver.BuildWith(m, out, io.Err, driver.BuildOptions{Target: target, CFlags: session.CFlags(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Report: &built})
+	ok, err := driver.BuildWith(m, out, io.Err, driver.BuildOptions{Target: target, CFlags: session.CFlags(), Reproducible: opts.reproducible, Env: session.CCEnv(), Link: opts.shape.link, SizeMin: opts.shape.sizeMin, Report: &built, Progress: opts.progress.stage})
 	if err != nil {
 		return errors.WrapErr(err, "build module")
 	}

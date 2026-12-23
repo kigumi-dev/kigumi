@@ -29,7 +29,7 @@ func TestBuildPlainBuildNative(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("plain build without those flags should still work: exit %d, stderr %q", code, errOut)
 	}
-	for _, line := range []string{"\n  linking: ", "\n  size: "} {
+	for _, line := range []string{"Resolving...", "Building...", "Linking...", "\n  linking: ", "\n  size: "} {
 		if !strings.Contains(errOut, line) {
 			t.Errorf("the build summary lacks %q:\n%s", strings.TrimSpace(line), errOut)
 		}
