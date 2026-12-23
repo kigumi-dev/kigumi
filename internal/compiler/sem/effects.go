@@ -1,6 +1,9 @@
 package sem
 
-import "slices"
+import (
+	"cmp"
+	"slices"
+)
 
 // Effect summaries: a bodiless or declared-`pure` node is fixed (a pure body still infers allocation);
 // every other body starts pure and allocation-free and loses what its edges deny.
@@ -41,7 +44,26 @@ func (r *Result) effectNodes() []EntityID {
 			out = append(out, EntityID(id))
 		}
 	}
+	slices.SortStableFunc(out, r.compareBySource)
 	return out
+}
+
+// compareBySource orders entities by non-std, then position, so closures minted during body checks sort the same in any body order.
+func (r *Result) compareBySource(a, b EntityID) int {
+	ea, eb := &r.Entities[a], &r.Entities[b]
+	switch {
+	case ea.File == 0 || eb.File == 0:
+		if ea.File != eb.File {
+			return cmp.Compare(ea.File, eb.File) * -1
+		}
+		return cmp.Compare(a, b)
+	case ea.File != eb.File || ea.Node != eb.Node:
+		if r.siteBefore(ea.File, ea.Node, eb.File, eb.Node) {
+			return -1
+		}
+		return 1
+	}
+	return cmp.Compare(a, b)
 }
 
 // dropSharedValueAllocs drops the construction edges nothing allocates for.

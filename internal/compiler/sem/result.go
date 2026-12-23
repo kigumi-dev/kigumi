@@ -105,6 +105,8 @@ type Result struct {
 	pendingImports  []pendingImport
 	order           []PackageID
 	bodiesChecked   bool
+	bodyState       map[EntityID]bool
+	demandBodies    bool
 	letBindings     []EntityID
 	unresolvedNames map[unresolvedKey]bool
 	resolveMisses   int
@@ -189,6 +191,7 @@ type Result struct {
 	taskFutureUse       map[taskEscapeKey]uint8
 	taskHidden          []hiddenTaskSite
 	taskImplementers    map[TypeID][]taskImpl
+	taskConvSorted      int
 	taskConversions     []taskConversion
 	taskInsts           map[EntityID][]taskInst
 	taskContainerNeeds  map[EntityID]map[EntityID]string

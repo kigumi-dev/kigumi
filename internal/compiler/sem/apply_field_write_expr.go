@@ -51,6 +51,14 @@ func (r *Result) joinKnownFieldFn(key fieldFnKey, add []EntityID) bool {
 // fieldBindOwners lets poisonFieldKeyGlobal retract an edge added before a later site poisons the key.
 func (r *Result) addFieldBindEdge(fn EntityID, kind EdgeKind, target EntityID, key fieldFnKey, file FileID, node syntax.NodeID) bool {
 	param := r.fieldParamEnt(key)
+	if r.fieldWitnessPoisoned[key] {
+		hist := histBind{owner: fn, edge: EffectEdge{Kind: kind, Target: target, Param: param, File: file, Node: node}}
+		if slices.Contains(r.flow.bindHist[param], hist) {
+			return false
+		}
+		r.noteBindHist(param, fn, hist.edge)
+		return true
+	}
 	info := r.Fn(fn)
 	for _, e := range info.Edges {
 		if e.Kind == kind && e.Target == target && e.Param == param {

@@ -131,13 +131,7 @@ func (r *Result) joinLocalWitness(ent EntityID, add []EntityID) bool {
 // poisonFieldKey wipes key's known set and blocks any later write from
 // re-establishing it: a write's position in the source doesn't bound runtime order.
 func (c *checker) poisonFieldKey(key fieldFnKey) {
-	delete(c.r.knownFieldFn, key)
-	delete(c.r.fieldWitnessOf, key)
-	if ent, ok := c.r.fieldParamEnts[key]; ok {
-		delete(c.r.localWitness, ent)
-	}
-	c.r.fieldWitnessPoisoned[key] = true
-	c.r.noteFieldKey(key)
+	c.r.poisonFieldKeyGlobal(key)
 	if len(c.pendingFieldEdges) > 0 {
 		for _, p := range c.pendingFieldEdges {
 			if p.key == key {

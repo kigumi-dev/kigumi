@@ -1,6 +1,10 @@
 package sem
 
 import (
+	"cmp"
+	"slices"
+	"strings"
+
 	"kigumi/internal/compiler/syntax"
 	"kigumi/internal/lang/token"
 )
@@ -65,13 +69,34 @@ func (r *Result) requestDerive(t, iface TypeID) bool {
 	return true
 }
 
+// sortedDerives orders the requests by declaration, so the generated text does not follow the order bodies were checked in.
+func (r *Result) sortedDerives() []deriveRequest {
+	out := slices.Clone(r.derives)
+	slices.SortStableFunc(out, func(a, b deriveRequest) int {
+		if a.decl != b.decl {
+			ea, eb := &r.Entities[a.decl], &r.Entities[b.decl]
+			switch {
+			case r.Packages[ea.Pkg].Std != r.Packages[eb.Pkg].Std:
+				return cmp.Compare(boolInt(r.Packages[ea.Pkg].Std), boolInt(r.Packages[eb.Pkg].Std))
+			case r.siteBefore(ea.File, ea.Node, eb.File, eb.Node):
+				return -1
+			case r.siteBefore(eb.File, eb.Node, ea.File, ea.Node):
+				return 1
+			}
+			return cmp.Or(strings.Compare(ea.Name, eb.Name), cmp.Compare(a.decl, b.decl))
+		}
+		return strings.Compare(a.iface, b.iface)
+	})
+	return out
+}
+
 func isProto(iface string) bool { return iface == "Eq" || iface == "Hash" }
 
 // deriveSources generates one JSON file, one protocol file and one display
 // file per package, covering the requested types and their fields transitively.
 func (r *Result) deriveSources() []generatedFile {
 	g := &deriver{r: r, gen: r.mod.deriveGen, done: map[deriveRequest]bool{}, texts: map[PackageID]string{}, protos: map[PackageID]string{}, displays: map[PackageID]string{}}
-	for _, d := range r.derives {
+	for _, d := range r.sortedDerives() {
 		g.derive(d)
 	}
 	var out []generatedFile
@@ -147,4 +172,11 @@ func CheckWith(mod *Module, gen DeriveGenerator) *Result {
 	// mod.derived is set), so provenance carries the first pass's answer.
 	r2.derives, r2.generated = r.derives, generated
 	return r2
+}
+
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }

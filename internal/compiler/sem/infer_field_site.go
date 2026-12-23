@@ -26,9 +26,10 @@ type fnSiteSrc struct {
 }
 
 func (r *Result) joinKnownFieldFnAt(key fieldFnKey, add []EntityID, s fnSiteSrc) bool {
+	poisoned := r.fieldWitnessPoisoned[key]
 	changed := false
 	for _, f := range add {
-		if !slices.Contains(r.knownFieldFn[key], f) {
+		if !poisoned && !slices.Contains(r.knownFieldFn[key], f) {
 			r.knownFieldFn[key] = append(r.knownFieldFn[key], f)
 			r.noteFieldKey(key)
 			changed = true

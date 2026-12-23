@@ -8,10 +8,10 @@ type DeriveRequest struct {
 }
 
 // DeriveRequests lists every derive request the check settled, in request
-// order.
+// order, sorted by declaration.
 func (r *Result) DeriveRequests() []DeriveRequest {
 	out := make([]DeriveRequest, len(r.derives))
-	for i, d := range r.derives {
+	for i, d := range r.sortedDerives() {
 		out[i] = DeriveRequest{Decl: d.decl, Interface: d.iface}
 	}
 	return out

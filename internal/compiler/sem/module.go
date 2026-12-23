@@ -50,6 +50,8 @@ type Module struct {
 	// deriveGen produces derive source; CheckWith always sets it (Check's
 	// own is noDeriveGenerator).
 	deriveGen DeriveGenerator
+	// bodyOrder lets a test reorder the body work-list.
+	bodyOrder func(*Result, []EntityID) []EntityID
 	// BuildProgram is the path of the package whose `configure` the build VM enters with no provider bound.
 	BuildProgram string
 	// TestFiles marks the loaded test helper files (`_test.kg`); only their bodies and test blocks may use print/eprint.

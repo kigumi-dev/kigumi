@@ -143,7 +143,7 @@ func (r *Result) rootRunBind(id EntityID, rr *rootRun) bool {
 		if e.Kind != EdgeCallback || e.Param == 0 || !rr.invoked[e.Param] {
 			continue
 		}
-		if d := rr.hops(e.Target); d > 0 && (rr.dist[e.Param] == 0 || d < rr.dist[e.Param]) {
+		if d := rr.hops(e.Target); d > 0 && r.bindsEarlier(rr, e, d) {
 			rr.dist[e.Param], rr.bind[e.Param] = d, e
 			changed = true
 		}
@@ -159,12 +159,22 @@ func (r *Result) rootRunFieldBind(id EntityID, rr *rootRun) bool {
 		if e.Kind != EdgeFieldBind || e.Param == 0 || rr.poisonedPlace(r, e.Target) {
 			continue
 		}
-		if d := rr.hops(e.Target); d > 0 && (rr.dist[e.Param] == 0 || d < rr.dist[e.Param]) {
+		if d := rr.hops(e.Target); d > 0 && r.bindsEarlier(rr, e, d) {
 			rr.dist[e.Param], rr.bind[e.Param] = d, e
 			changed = true
 		}
 	}
 	return changed
+}
+
+// bindsEarlier says e replaces the binding of e.Param: it is nearer, or as near and written earlier in the source.
+func (r *Result) bindsEarlier(rr *rootRun, e EffectEdge, d int) bool {
+	cur := rr.dist[e.Param]
+	if cur == 0 || d < cur {
+		return true
+	}
+	old, ok := rr.bind[e.Param]
+	return d == cur && ok && r.siteBefore(e.File, e.Node, old.File, old.Node)
 }
 
 func (r *Result) rootRunDist(id EntityID, rr *rootRun) int {

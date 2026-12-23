@@ -1,6 +1,7 @@
 package sem
 
 import (
+	"cmp"
 	"slices"
 
 	"kigumi/internal/compiler/syntax"
@@ -34,6 +35,24 @@ func (r *Result) noteTaskConversions(owner EntityID, f FileID, n syntax.NodeID, 
 	}
 }
 
+// sortTaskConversions puts the conversions in source order, so the first implementer a note names does not depend on body order.
+func (r *Result) sortTaskConversions() {
+	if r.taskConvSorted == len(r.taskConversions) {
+		return
+	}
+	slices.SortStableFunc(r.taskConversions, func(a, b taskConversion) int {
+		switch {
+		case a.f == b.f && a.n == b.n:
+			return cmp.Or(cmp.Compare(r.TypeString(a.from), r.TypeString(b.from)), cmp.Compare(r.TypeString(a.iface), r.TypeString(b.iface)),
+				cmp.Compare(a.from, b.from), cmp.Compare(a.iface, b.iface))
+		case r.siteBefore(a.f, a.n, b.f, b.n):
+			return -1
+		}
+		return 1
+	})
+	r.taskConvSorted = len(r.taskConversions)
+}
+
 func (r *Result) bodyOwner(e EntityID) EntityID {
 	for e != 0 && r.Entities[e].Kind == EntClosure {
 		e = r.Entities[e].Parent
@@ -45,6 +64,7 @@ func (r *Result) ifaceImplementers(iface TypeID) []taskImpl {
 	if out, ok := r.taskImplementers[iface]; ok {
 		return out
 	}
+	r.sortTaskConversions()
 	var out []taskImpl
 	for _, cv := range r.taskConversions {
 		if r.Types.Node(cv.iface).Ent != r.Types.Node(iface).Ent {

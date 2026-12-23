@@ -173,22 +173,29 @@ func (r *Result) checkBodies() {
 	for _, id := range r.implicitMain {
 		r.checkImplicitMain(id)
 	}
+	var work []EntityID
 	for id := 1; id < len(r.Entities); id++ {
 		e := &r.Entities[id]
 		if e.File == 0 || e.Flags&EfPoison != 0 || r.BodySkipped(EntityID(id)) {
 			continue
 		}
+		if e.Kind == EntFn && r.Fn(EntityID(id)).Body != 0 && r.Entities[e.Parent].Kind != EntInterface || e.Kind == EntTest {
+			work = append(work, EntityID(id))
+		}
+	}
+	if r.mod.bodyOrder != nil {
+		work = r.mod.bodyOrder(r, work)
+	}
+	r.demandBodies = true
+	defer func() { r.demandBodies = false }()
+	for _, id := range work {
 		if r.Cancelled() {
 			return
 		}
-		switch e.Kind {
-		case EntFn:
-			info := r.Fn(EntityID(id))
-			if info.Body != 0 && r.Entities[e.Parent].Kind != EntInterface {
-				r.checkFnBody(EntityID(id))
-			}
-		case EntTest:
-			r.checkTestBody(EntityID(id))
+		if r.Entities[id].Kind == EntTest {
+			r.checkTestBody(id)
+		} else {
+			r.checkFnBody(id)
 		}
 	}
 	r.checkOpaqueHolders()
@@ -201,7 +208,22 @@ func (r *Result) newChecker(f FileID, fn EntityID, scope ScopeID, ret TypeID, ed
 		captureSites: map[EntityID][]captureSite{}, scope: scope, edges: edges, vars: newVarStore(r)}
 }
 
+// checkFnBody checks a body once. A call site reads what its callee's body
+// declared (called fields, forwarded parameters), so the callee is checked
+// first and the result does not depend on the order bodies are visited in.
+// A call cycle falls back to the order the cycle was entered in.
 func (r *Result) checkFnBody(id EntityID) {
+	if r.bodyState[id] || r.Entities[id].Flags&EfPoison != 0 || r.BodySkipped(id) {
+		return
+	}
+	if r.bodyState == nil {
+		r.bodyState = map[EntityID]bool{}
+	}
+	r.bodyState[id] = true
+	r.checkFnBodyNow(id)
+}
+
+func (r *Result) checkFnBodyNow(id EntityID) {
 	e := &r.Entities[id]
 	info := r.Fn(id)
 	var edges []EffectEdge

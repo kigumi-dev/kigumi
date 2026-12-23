@@ -8,6 +8,9 @@ import (
 
 func (c *checker) callFn(n syntax.NodeID, fn EntityID, typeArgs []TypeID, args []syntax.NodeID, want TypeID, recv TypeID, recvBase syntax.NodeID) TypeID {
 	info := c.r.Fn(fn)
+	if c.r.demandBodies && fn != c.fn && info.Body != 0 && c.r.Entities[c.r.Entities[fn].Parent].Kind != EntInterface {
+		c.r.checkFnBody(fn)
+	}
 	name := c.r.Entities[fn].Name
 	async := info.Declared&EffAsync != 0
 	if async {

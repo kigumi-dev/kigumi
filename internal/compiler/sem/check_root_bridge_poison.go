@@ -59,7 +59,7 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 				rr.unresolved = r.unresolvedEntity()
 			}
 			rr.dist[ent] = 1
-			rr.poisonedFnField[ent] = r.poisonedFieldHop(key)
+			rr.setPoisonHop(r, ent, r.poisonedFieldHop(key))
 			if rr.poisonedPlaces == nil {
 				rr.poisonedPlaces = map[EntityID]bool{}
 			}
@@ -69,7 +69,7 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 	for _, late := range r.lateFieldEdges {
 		if late.kind == EdgeKnownCall && r.fieldWitnessPoisoned[late.src] && r.fnTypedFieldKey(late.src) && rr.dist[late.caller] == 0 {
 			rr.dist[late.caller] = 1
-			rr.poisonedFnField[late.caller] = r.poisonedFieldHop(late.src)
+			rr.setPoisonHop(r, late.caller, r.poisonedFieldHop(late.src))
 		}
 	}
 	for _, fwd := range r.fieldPoisonForwards {
@@ -77,6 +77,14 @@ func (r *Result) rootRunPoisonedFnFields(rr *rootRun) {
 			rr.markPoisonedBind(r, fwd)
 		}
 	}
+}
+
+// setPoisonHop keeps the earliest source site, so the cited write does not depend on map or body order.
+func (rr *rootRun) setPoisonHop(r *Result, ent EntityID, hop OpHop) {
+	if old := rr.poisonedFnField[ent]; old != (OpHop{}) && !r.siteBefore(hop.File, hop.Node, old.File, old.Node) {
+		return
+	}
+	rr.poisonedFnField[ent] = hop
 }
 
 func (r *Result) poisonedFieldHop(key fieldFnKey) OpHop {
@@ -125,7 +133,7 @@ func (rr *rootRun) markPoisonedBind(r *Result, fwd fieldPoisonForward) {
 		rr.unresolved = r.unresolvedEntity()
 	}
 	hop := r.poisonedFieldHop(fwd.src)
-	rr.poisonedFnField[fwd.dst] = hop
+	rr.setPoisonHop(r, fwd.dst, hop)
 	rr.poisonAt[bindSite{fwd.file, fwd.node, fwd.dst}] = hop
 	if rr.poisonBySite == nil {
 		rr.poisonBySite = map[siteLoc][]EntityID{}
