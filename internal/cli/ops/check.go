@@ -26,7 +26,7 @@ func RunCheck(io session.IO, opts CheckOptions) error {
 		return runCheckReport(io, opts)
 	}
 	s := opts.Session
-	m, err := s.LoadSettled(opts.Target, false, io.Err)
+	m, err := s.LoadSettled(opts.Target, true, io.Err)
 	if err != nil {
 		return err
 	}
@@ -100,7 +100,7 @@ func runCheckReport(io session.IO, opts CheckOptions) error {
 
 func addModuleReport(io session.IO, opts CheckOptions, rep *session.Report) error {
 	s := opts.Session
-	m, err := s.LoadReport(opts.Target, false)
+	m, err := s.LoadReport(opts.Target, true)
 	if err != nil {
 		return err
 	}

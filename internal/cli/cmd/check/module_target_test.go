@@ -115,3 +115,20 @@ func TestCheckPackageDirectorySelectsOnlyThatPackage(t *testing.T) {
 		t.Fatalf("check . = exit %d, stderr %q; want other package checked", code, errOut)
 	}
 }
+
+func TestCheckTypechecksTestFiles(t *testing.T) {
+	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())
+	root := t.TempDir()
+	writeTree(t, root, map[string]string{
+		"mod.kg":         "Module {\n    name: \"example.com/app\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n",
+		"main.kg":        "fn main() {}\n",
+		"broken_test.kg": "fn broken() {\n    let n: Int = \"s\"\n}\n",
+	})
+	std := stdRoot(t)
+	for _, args := range [][]string{{"check", root}, {"check", "--format", "json", root}} {
+		code, out, errOut := clitest.Execute(t, append([]string{"--std", std}, args...)...)
+		if code != 1 || !strings.Contains(out+errOut, "broken_test.kg") || !strings.Contains(out+errOut, "E400") {
+			t.Fatalf("%v = exit %d, stdout %q, stderr %q; want E400 in broken_test.kg", args, code, out, errOut)
+		}
+	}
+}
