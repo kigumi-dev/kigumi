@@ -39,7 +39,9 @@ func (c *checker) noteContainerIntrinsic(n syntax.NodeID, fn EntityID, args []sy
 	}
 	// A view, not a copy: a param's element place must reach its callers.
 	res := c.r.callResultEnt(c.f, n, fn)
-	c.r.fieldWitnessOf[fieldFnKey{Ent: res, Field: c.r.containerField(fieldPayload)}] = elemPlace
+	key := fieldFnKey{Ent: res, Field: c.r.containerField(fieldPayload)}
+	c.r.fieldWitnessOf[key] = elemPlace
+	c.r.noteFieldKey(key)
 }
 
 func (c *checker) trackLoopPlaces(pat, head syntax.NodeID) {

@@ -51,24 +51,25 @@ func (r *Result) recordParamOwner(param EntityID) (EntityID, bool) {
 	return 0, false
 }
 
+func (r *Result) noteFieldKey(key fieldFnKey) {
+	if r.fieldsByEnt == nil {
+		r.fieldsByEnt = map[EntityID][]EntityID{}
+	}
+	if !slices.Contains(r.fieldsByEnt[key.Ent], key.Field) {
+		r.fieldsByEnt[key.Ent] = append(r.fieldsByEnt[key.Ent], key.Field)
+	}
+}
+
 func (r *Result) writtenFields(ent EntityID) []EntityID {
 	var fields []EntityID
-	add := func(k fieldFnKey) {
-		if k.Ent == ent && !slices.Contains(fields, k.Field) {
-			fields = append(fields, k.Field)
+	for _, f := range r.fieldsByEnt[ent] {
+		k := fieldFnKey{Ent: ent, Field: f}
+		_, known := r.knownFieldFn[k]
+		_, param := r.fieldParamEnts[k]
+		_, witness := r.fieldWitnessOf[k]
+		if known || param || witness || r.fieldWitnessPoisoned[k] {
+			fields = append(fields, f)
 		}
-	}
-	for k := range r.knownFieldFn {
-		add(k)
-	}
-	for k := range r.fieldWitnessPoisoned {
-		add(k)
-	}
-	for k := range r.fieldParamEnts {
-		add(k)
-	}
-	for k := range r.fieldWitnessOf {
-		add(k)
 	}
 	slices.Sort(fields)
 	return fields

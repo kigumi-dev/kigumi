@@ -127,10 +127,8 @@ func (r *Result) nestedTopField(ent, root EntityID) (EntityID, bool) {
 			return 0, false
 		}
 		if e.Parent == root {
-			for key, id := range r.fieldParamEnts {
-				if id == ent {
-					return key.Field, true
-				}
+			if key, ok := r.fieldKeyByEnt[ent]; ok {
+				return key.Field, true
 			}
 			return 0, false
 		}

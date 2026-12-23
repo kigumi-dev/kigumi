@@ -144,6 +144,8 @@ type Result struct {
 	// fieldWitnessPoisoned sticks once a field write isn't statically known, so
 	// a later known write can't resurrect it; read indirectly via absence.
 	fieldWitnessPoisoned map[fieldFnKey]bool
+	// fieldsByEnt lists the fields of every key ever put in the four maps above, so writtenFields need not scan them.
+	fieldsByEnt map[EntityID][]EntityID
 	// methodFieldCalls stage a `mut self` method call site for
 	// closeMethodFieldWrites, run once every body is checked.
 	methodFieldCalls []methodFieldCallSite

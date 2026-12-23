@@ -30,6 +30,7 @@ func (r *Result) joinKnownFieldFnAt(key fieldFnKey, add []EntityID, s fnSiteSrc)
 	for _, f := range add {
 		if !slices.Contains(r.knownFieldFn[key], f) {
 			r.knownFieldFn[key] = append(r.knownFieldFn[key], f)
+			r.noteFieldKey(key)
 			changed = true
 		}
 		if !slices.Contains(r.flow.fnHist[key], f) {

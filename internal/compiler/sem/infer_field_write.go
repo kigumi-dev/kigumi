@@ -49,6 +49,7 @@ func (c *checker) recordNestedFieldWrite(key fieldFnKey, init syntax.NodeID) {
 	if c.r.Entities[key.Ent].Kind == EntLocal && c.r.Entities[key.Ent].Flags&EfMut == 0 {
 		if src := c.fieldChainEnt(init); src != 0 {
 			c.r.fieldWitnessOf[key] = src
+			c.r.noteFieldKey(key)
 			return
 		}
 	}
@@ -90,6 +91,7 @@ func (c *checker) recordWitnessFieldWrite(key fieldFnKey, init syntax.NodeID) {
 	if c.r.Entities[key.Ent].Kind == EntLocal && c.r.Entities[key.Ent].Flags&EfMut == 0 {
 		if src := c.fieldChainEnt(init); src != 0 {
 			c.r.fieldWitnessOf[key] = src
+			c.r.noteFieldKey(key)
 			return
 		}
 		c.poisonFieldKey(key)
@@ -135,6 +137,7 @@ func (c *checker) poisonFieldKey(key fieldFnKey) {
 		delete(c.r.localWitness, ent)
 	}
 	c.r.fieldWitnessPoisoned[key] = true
+	c.r.noteFieldKey(key)
 	if len(c.pendingFieldEdges) > 0 {
 		for _, p := range c.pendingFieldEdges {
 			if p.key == key {

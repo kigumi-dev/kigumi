@@ -16,6 +16,7 @@ func (r *Result) fieldParamEnt(key fieldFnKey) EntityID {
 	name := p.Name + "." + r.Entities[key.Field].Name
 	id := r.newEntity(Entity{Kind: EntFieldParam, Name: name, Pkg: p.Pkg, File: p.File, Node: p.Node, Parent: key.Ent})
 	r.fieldParamEnts[key] = id
+	r.noteFieldKey(key)
 	if r.fieldKeyByEnt == nil {
 		r.fieldKeyByEnt = map[EntityID]fieldFnKey{}
 	}

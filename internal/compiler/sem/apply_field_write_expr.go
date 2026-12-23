@@ -103,6 +103,7 @@ func (r *Result) poisonFieldKeyGlobal(key fieldFnKey) bool {
 		delete(r.fieldBindOwners, ent)
 	}
 	r.fieldWitnessPoisoned[key] = true
+	r.noteFieldKey(key)
 	return true
 }
 
