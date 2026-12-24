@@ -104,3 +104,30 @@ fn main() {
 		t.Errorf("startSlot boxes the seed:\n%s", body)
 	}
 }
+
+// Block.len and Args.len return an unbounded Int, so a boxed call would reach the allocator under the strict profiles.
+func TestBlockAndArgsLenComeBackWithoutABox(t *testing.T) {
+	t.Parallel()
+	ir := emitIR(t, `
+import alloc from std/alloc
+import os from std/os
+
+fn blockLen(b: &alloc.Block) -> usize {
+    b.len()
+}
+
+fn argsLen(a: &os.Args) -> usize {
+    a.len()
+}
+
+fn main() {
+    let _ = argsLen(&host.args())
+}
+`)
+	for fn, direct := range map[string]string{`@"main.blockLen"(`: "@rt_d_block_len(", `@"main.argsLen"(`: "@rt_d_args_len("} {
+		body := bodyOf(t, ir, fn)
+		if !strings.Contains(body, direct) || strings.Contains(body, "@rt_std_id(") || strings.Contains(body, "@rt_int(") {
+			t.Errorf("%s boxes its result:\n%s", fn, body)
+		}
+	}
+}

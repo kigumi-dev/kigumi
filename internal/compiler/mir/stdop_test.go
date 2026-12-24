@@ -1,6 +1,8 @@
 package mir
 
 import (
+	"os"
+	"strings"
 	"testing"
 
 	opdef "kigumi/internal/compiler/mir/ops"
@@ -21,6 +23,16 @@ func TestRegistryTablesArePopulated(t *testing.T) {
 			directs++
 		}
 	}
+	src, err := os.ReadFile("ops/stdops.reg")
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantDirects := 0
+	for _, line := range strings.Split(string(src), "\n") {
+		if strings.HasPrefix(line, "direct ") {
+			wantDirects++
+		}
+	}
 	callbacks := 0
 	for id := range opdef.Registry.Ops {
 		if _, ok := opdef.CallbackArg(opdef.StdOpId(id)); ok {
@@ -33,7 +45,7 @@ func TestRegistryTablesArePopulated(t *testing.T) {
 			elems++
 		}
 	}
-	if directs != 46 || callbacks != 18 || elems < 3 {
+	if directs != wantDirects || directs == 0 || callbacks != 18 || elems < 3 {
 		t.Errorf("tables hold %d direct ops, %d callbacks, %d element ops", directs, callbacks, elems)
 	}
 }

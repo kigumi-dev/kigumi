@@ -24,6 +24,7 @@ var directOps = map[string]string{
 	"ARRAY_GET": "Option result: sem charges the element copy and box per type", "ARRAY_FIRST": "Option result: sem charges the element copy and box per type",
 	"ARRAY_LAST": "Option result: sem charges the element copy and box per type", "BYTES_GET": "Option of a scalar: sem charges the box per type",
 	"CHAR_FROM_INT": "Option of a scalar: sem charges the box per type",
+	"BLOCK_LEN":     "scalar result, lowered inline", "ARGS_LEN": "scalar result, lowered inline",
 }
 
 // probedOps are the ops rt_alloc_contract_test.c runs; an `alloc none` op must be one of them or be listed in directOps.

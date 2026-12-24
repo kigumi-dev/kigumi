@@ -29,9 +29,9 @@ var rcCallSites = map[string]*regexp.Regexp{
 var pinnedRCCalls = map[string]int{
 	"fixtures":         1459,
 	"rt_retain":        49484,
-	"rt_release":       161939,
-	"rt_release_outer": 131788,
-	"rt_drop":          127442,
+	"rt_release":       161937,
+	"rt_release_outer": 131786,
+	"rt_drop":          127441,
 	"rt_cell_init":     15758,
 	"rt_cell_take":     5946,
 	"rt_setfield_swap": 1863,

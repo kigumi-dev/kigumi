@@ -108,7 +108,7 @@ func TestAllocNoneOpsReachNoAllocator(t *testing.T) {
 	bodies := opCText()
 	checked := 0
 	for _, op := range opdef.Registry.Ops {
-		if op.Alloc != opdef.AllocNone || op.Direct != "" {
+		if op.Alloc != opdef.AllocNone {
 			continue
 		}
 		body, ok := bodies[op.Name]
@@ -117,7 +117,7 @@ func TestAllocNoneOpsReachNoAllocator(t *testing.T) {
 			continue
 		}
 		checked++
-		if smallResultOps[op.Name] {
+		if smallResultOps[op.Name] || (op.Direct != "" && directFallbackOps[op.Name] != "") {
 			continue
 		}
 		for _, c := range cCallName.FindAllStringSubmatch(body, -1) {
@@ -127,7 +127,52 @@ func TestAllocNoneOpsReachNoAllocator(t *testing.T) {
 			}
 		}
 	}
+	for name := range directFallbackOps {
+		found := false
+		for _, op := range opdef.Registry.Ops {
+			found = found || op.Name == name && op.Direct != ""
+		}
+		if !found {
+			t.Errorf("directFallbackOps lists %s, which is not an inline op", name)
+		}
+	}
 	if checked < 10 {
 		t.Fatalf("only %d alloc none ops were scanned", checked)
 	}
+}
+
+// directFallbackOps are inline-lowered ops whose C body is reached only through a function value, which boxes its result
+// and is charged by sem; the reason names why that body may box.
+const fb = "boxes only as a function value or in a non-register shape, which sem charges"
+
+var directFallbackOps = map[string]string{
+	"LEN":                     fb,
+	"ARRAY_LEN":               fb,
+	"ARRAY_GET":               fb,
+	"BYTES_GET":               fb,
+	"ARGS_LEN":                fb,
+	"MATH_SQRT":               fb,
+	"MATH_FLOOR":              fb,
+	"MATH_CEIL":               fb,
+	"MATH_ROUND":              fb,
+	"WRAPPING_ADD":            fb,
+	"WRAPPING_SUB":            fb,
+	"WRAPPING_MUL":            fb,
+	"WRAPPING_SHL":            fb,
+	"WRAPPING_SHR":            fb,
+	"ROTATE_LEFT":             fb,
+	"ROTATE_RIGHT":            fb,
+	"CHAR_FROM_INT":           fb,
+	"ARRAY_FIRST":             fb,
+	"ARRAY_LAST":              fb,
+	"MAP_SEED":                fb,
+	"SECRET_BARRIER_U64":      fb,
+	"SECRET_MASK_NONZERO_U64": fb,
+	"SECRET_MASK_LT_U64":      fb,
+	"SECRET_SELECT_U64":       fb,
+	"MATH_TO_BITS":            fb,
+	"MATH_FROM_BITS":          fb,
+	"BLOCK_LEN":               fb,
+	"BYTE_BUFFER_GET_U64":     fb,
+	"U64_MUL_HIGH":            fb,
 }
