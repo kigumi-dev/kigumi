@@ -1,0 +1,13 @@
+-- src --
+fn low(p: Int) -> u8 {
+    let b: u8 = (p & 0x7f).toU8() //~ ERROR expected `u8`, found `u8?`
+    b
+}
+-- expect --
+error[E400]: expected `u8`, found `u8?`
+ --> main/main.kg:2:17
+  |
+2 |     let b: u8 = (p & 0x7f).toU8() //~ ERROR expected `u8`, found `u8?`
+  |                 ^^^^^^^^^^^^^^^^
+  = help: keep the low bits with `.truncate[u8]()`, or handle None with `?`, `|| fail` or `match`
+

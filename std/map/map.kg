@@ -329,6 +329,11 @@ pub pure fn Map[K, V].len(self) -> usize {
     self.keyList.len()
 }
 
+/// Number of entries as an Int.
+pub pure fn Map[K, V].count(self) -> Int {
+    self.keyList.count()
+}
+
 /// Copies of all entries in insertion order.
 pub pure fn Map[K: Copy, V: Copy].entries(self) -> Array[Entry[K, V]] {
     self.tryEntries() || panic("out of memory")

@@ -18,19 +18,19 @@ error[E405]: `usize` and `Int` cannot be mixed
   |
 3 |     let b = u + i //~ ERROR `usize` and `Int` cannot be mixed
   |             ^^^^^
-  = help: convert the `Int` with `.toUsize()` or the `usize` with `.toInt()`; both return an `Option`
+  = help: convert the `Int` with `.toIndex()` or `.toUsize()`, or take the length as `Int` with `.count()`; `.toUsize()` and `.toInt()` return an `Option`
 
 error[E400]: expected `usize`, found `Int`
  --> main/main.kg:4:20
   |
 4 |     let c: usize = i //~ ERROR expected `usize`, found `Int`
   |                    ^
-  = help: convert with `.toUsize()`, which returns `usize?`
+  = help: for an index use `.toIndex()` (a negative value is out of range); `.toUsize()` returns `usize?`
 
 error[E615]: index must be `usize` or `Range[usize]`, found `Int`
  --> main/main.kg:5:16
   |
 5 |     let d = xs[i] //~ ERROR index must be `usize` or `Range[usize]`, found `Int`
   |                ^
-  = help: convert with `.toUsize()`, which returns `usize?`
+  = help: for an index use `.toIndex()` (a negative value is out of range); `.toUsize()` returns `usize?`
 

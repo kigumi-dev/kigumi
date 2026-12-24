@@ -1,0 +1,22 @@
+-- src --
+fn at(xs: &Array[String], i: Int) -> String {
+    xs.with(i.toIndex(), (s) => s.clone()) || "none"
+}
+
+let xs = Array.of("a", "b")
+let n: Int = xs.count()
+print "array ${n} ${Array.empty[Int]().count()}"
+print "string ${"héllo".count()} ${"".count()}"
+print "bytes ${"abc".toBytes().count()} ${Bytes.zeros(0).count()}"
+print "fixed ${[1, 2, 3].count()}"
+print "at ${at(&xs, 1)} ${at(&xs, 2)} ${at(&xs, -1)} ${at(&xs, 0)}"
+print "get ${xs.get((0 - 5).toIndex()) || "neg"}"
+print "idx ${(7).toIndex()} ${(0).toIndex() == 0} ${((0 - 1).toIndex() > 1000000)}"
+-- stdout --
+array 2 0
+string 6 0
+bytes 3 0
+fixed 3
+at b none none a
+get neg
+idx 7 true true

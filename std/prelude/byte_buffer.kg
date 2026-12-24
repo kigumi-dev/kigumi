@@ -8,6 +8,9 @@ pub pure fn ByteBuffer.tryNew(n: usize) -> Result[ByteBuffer, AllocError]
 /// Number of bytes.
 pub pure fn ByteBuffer.len(self) -> usize
 
+/// Number of bytes as an Int.
+pub pure fn ByteBuffer.count(self) -> Int
+
 /// Byte at index, or None past the end.
 pub pure fn ByteBuffer.get(self, index: usize) -> u8?
 

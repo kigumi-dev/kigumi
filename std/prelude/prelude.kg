@@ -457,6 +457,9 @@ pub pure fn isize.rotateRight(self, count: isize) -> isize
 /// Length in bytes.
 pub pure fn String.len(self) -> usize
 
+/// Length in bytes as an Int.
+pub pure fn String.count(self) -> Int
+
 /// Another handle to the same immutable bytes; nothing is copied.
 pub pure fn String.clone(self) -> String {
     self
@@ -710,6 +713,9 @@ pub pure fn String.compareTo(self, other: &String) -> Ordering
 
 /// Number of bytes.
 pub pure fn Bytes.len(self) -> usize
+
+/// Number of bytes as an Int.
+pub pure fn Bytes.count(self) -> Int
 
 /// Another handle to the same immutable bytes; nothing is copied.
 pub pure fn Bytes.clone(self) -> Bytes {

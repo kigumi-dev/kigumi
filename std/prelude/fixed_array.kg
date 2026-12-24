@@ -74,6 +74,11 @@ pub pure fn [T; N].len(self) -> usize {
     N
 }
 
+/// Number of elements as an Int.
+pub pure fn [T; N].count(self) -> Int {
+    N.truncate[Int]()
+}
+
 /// A copy of the element at index, or None when index is out of range.
 pub pure fn [T: Copy; N].get(self, index: usize) -> T? {
     if index >= N {

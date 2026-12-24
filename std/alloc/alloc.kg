@@ -67,6 +67,9 @@ pub fn Block.new(n: usize) -> Block {
 /// The byte count of the block.
 pub pure fn Block.len(self) -> usize
 
+/// The byte count of the block as an Int.
+pub pure fn Block.count(self) -> Int
+
 /// The byte at index; panics when index is past the end.
 pub pure fn Block.get(self, index: usize) -> u8
 

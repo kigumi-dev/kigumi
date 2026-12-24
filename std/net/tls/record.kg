@@ -46,13 +46,11 @@ pub type Record = {
 
 /// A record's five-byte header.
 pub pure fn recordHeader(typ: u8, length: usize) -> Result[Bytes, Error] {
-    if length > 65535 {
-        fail Error.RecordOverflow
-    }
+    let size = length.toU16() || fail Error.RecordOverflow
     let mut out = Array.empty[u8]()
     putU8(&mut out, typ)
     putU16(&mut out, legacyVersion)
-    putU16(&mut out, length.toU16() || 0)
+    putU16(&mut out, size)
     Ok(freeze(&out))
 }
 

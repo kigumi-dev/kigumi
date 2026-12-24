@@ -75,7 +75,7 @@ func (m *Machine) std(key string, a []*obj) *obj {
 		}
 	}
 	switch key {
-	case "prelude.String.len", "prelude.Bytes.len", "prelude.ByteBuffer.len":
+	case "prelude.String.len", "prelude.Bytes.len", "prelude.ByteBuffer.len", "prelude.String.count", "prelude.Bytes.count", "prelude.ByteBuffer.count":
 		return mkInt(int64(len(a0.str())), 64)
 	case "prelude.String.toBytes", "prelude.String.bytes":
 		return mkBytes(append([]byte{}, a0.str()...))

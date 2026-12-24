@@ -46,6 +46,11 @@ pub pure fn OsString.len(self) -> usize {
     self.units.len()
 }
 
+/// Length in native units as an Int.
+pub pure fn OsString.count(self) -> Int {
+    self.units.count()
+}
+
 /// Whether the OS string has no units.
 pub pure fn OsString.isEmpty(self) -> Bool {
     self.units.len() == 0

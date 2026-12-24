@@ -69,6 +69,11 @@ pub fn Headers.len(self) -> usize {
     self.items.len()
 }
 
+/// Number of fields as an Int.
+pub fn Headers.count(self) -> Int {
+    self.items.count()
+}
+
 /// The fields in arrival order.
 pub fn Headers.entries(self) -> Array[Header] {
     let mut out = Array.empty[Header]()

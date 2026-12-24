@@ -1,0 +1,5 @@
+ModuleLock {
+    format: "2"
+    resolver: "ordered-v1"
+    inputs: "sha256-Smz9ogqWyvwimOOS2Q+OWeUWF09V6+w4lpH+FB3CfkY="
+}

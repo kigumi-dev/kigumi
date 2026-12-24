@@ -18,16 +18,16 @@ func (c *checker) errAtHelp(n syntax.NodeID, help string, code Code, args ...any
 func usizeHelp(want, got TypeID) string {
 	switch {
 	case want == TyUsize && got == TyI64:
-		return "convert with `.toUsize()`, which returns `usize?`"
+		return "for an index use `.toIndex()` (a negative value is out of range); `.toUsize()` returns `usize?`"
 	case want == TyI64 && got == TyUsize:
-		return "convert with `.toInt()`, which returns `Int?`"
+		return "for a length use `.count()`, the length as `Int`; `.toInt()` returns `Int?`"
 	}
 	return ""
 }
 
 func mixedUsizeHelp(a, b TypeID) string {
 	if (a == TyUsize && b == TyI64) || (a == TyI64 && b == TyUsize) {
-		return "convert the `Int` with `.toUsize()` or the `usize` with `.toInt()`; both return an `Option`"
+		return "convert the `Int` with `.toIndex()` or `.toUsize()`, or take the length as `Int` with `.count()`; `.toUsize()` and `.toInt()` return an `Option`"
 	}
 	return ""
 }
@@ -77,4 +77,12 @@ func (c *checker) fnMutCallableHelp(want TypeID, name string) string {
 		return h
 	}
 	return "a plain `fn` cannot run the captured `FnMut` callable `" + name + "`; take the callback as `F: FnMut[...]` and declare the parameter `mut callback: F`"
+}
+
+// narrowOptionHelp is for a checked narrowing used where the plain integer is wanted.
+func (c *checker) narrowOptionHelp(want, got TypeID) string {
+	if inner, ok := c.r.Types.IsOption(got); ok && inner == want && c.r.Types.IsInteger(want) {
+		return "keep the low bits with `.truncate[" + c.r.TypeString(want) + "]()`, or handle None with `?`, `|| fail` or `match`"
+	}
+	return ""
 }

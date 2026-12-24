@@ -31,6 +31,11 @@ pub pure fn BoundedArray[T, N].len(self) -> usize {
     self.used
 }
 
+/// Number of elements held as an Int.
+pub pure fn BoundedArray[T, N].count(self) -> Int {
+    self.used.truncate[Int]()
+}
+
 /// N, whatever the length.
 pub pure fn BoundedArray[T, N].capacity(self) -> usize {
     N

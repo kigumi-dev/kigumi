@@ -44,6 +44,11 @@ pub pure fn StringBuilder.len(self) -> usize {
     self.bytes.len()
 }
 
+/// Number of bytes appended so far as an Int.
+pub pure fn StringBuilder.count(self) -> Int {
+    self.bytes.count()
+}
+
 /// Whether no bytes have been appended.
 pub pure fn StringBuilder.isEmpty(self) -> Bool {
     self.bytes.len() == 0

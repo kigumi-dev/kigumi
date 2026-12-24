@@ -27,6 +27,9 @@ direct Len
 key prelude.Bytes.len
 key prelude.String.len
 key prelude.ByteBuffer.len
+key prelude.String.count
+key prelude.Bytes.count
+key prelude.ByteBuffer.count
 op 1 STRING_TO_BYTES primitive (string) -> bytes
 alloc may
 facts panic
@@ -92,6 +95,7 @@ facts none
 isr inert
 direct ArrayLen
 key array.Array.len
+key array.Array.count
 op 16 ARRAY_GET primitive (array, int) -> option
 alloc none
 facts none
@@ -340,6 +344,7 @@ direct ArgsLen
 facts none
 cap host.args
 key os.Args.len
+key os.Args.count
 op 64 MATH_SQRT primitive (float) -> float
 alloc none
 facts none
@@ -941,6 +946,7 @@ alloc none
 direct BlockLen
 facts none
 key alloc.Block.len
+key alloc.Block.count
 op 162 BLOCK_GET primitive (named, int) -> int
 alloc none
 facts none

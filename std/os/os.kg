@@ -76,6 +76,9 @@ pub fn Host.stdin(self) -> Stdin
 /// as in `kigumi test`.
 pub pure fn Args.len(self) -> usize
 
+/// Same as len, as an Int.
+pub pure fn Args.count(self) -> Int
+
 /// Standard output of the process, obtained from `host.stdout()`.
 /// Safety: holds no state of its own; it may be handed off to one other thread at a time (writes through a shared reference are not coordinated, so Sync is not claimed).
 @unsafeGuarantee(Send)

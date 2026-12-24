@@ -47,6 +47,17 @@ pub pure fn i64.toU16(self) -> u16?
 pub pure fn i64.toU32(self) -> u32?
 pub pure fn i64.toU64(self) -> u64?
 pub pure fn i64.toUsize(self) -> usize?
+
+/// The value as an index: a negative value becomes the largest usize, which is out of range for every container, so `get` and `with` return None and `[]` traps.
+pub pure fn i64.toIndex(self) -> usize {
+    let max = usizeMaxValue()
+    if self < 0 || self.truncate[u64]() > max.truncate[u64]() {
+        max
+    } else {
+        self.truncate[usize]()
+    }
+}
+
 pub pure fn i64.toFloat(self) -> Float
 pub pure fn i64.toF32(self) -> f32
 

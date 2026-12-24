@@ -1,0 +1,18 @@
+-- src --
+import tls from std/net/tls
+
+fn header(n: usize) -> String {
+    match tls.recordHeader(23, n) {
+        Ok(h) -> "ok ${h.len()}"
+        Err(tls.Error.RecordOverflow) -> "overflow"
+        Err(_) -> "other"
+    }
+}
+
+print header(65535)
+print header(65536)
+print header(70000)
+-- stdout --
+ok 5
+overflow
+overflow

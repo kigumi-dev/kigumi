@@ -134,21 +134,17 @@ pub pure fn isIpLiteral(name: String) -> Bool {
 
 // A vector body: its byte length followed by the bytes.
 pure fn wrap16(body: &Array[u8]) -> Result[Array[u8], Error] {
-    if body.len() > 65535 {
-        fail Error.MalformedHandshake("vector of ${body.len()} bytes does not fit a 16-bit length")
-    }
+    let size = body.len().toU16() || fail Error.MalformedHandshake("vector of ${body.len()} bytes does not fit a 16-bit length")
     let mut out = Array.empty[u8]()
-    putU16(&mut out, body.len().toU16() || 0)
+    putU16(&mut out, size)
     append(&mut out, freeze(body))
     Ok(out)
 }
 
 pure fn wrap8(body: &Array[u8]) -> Result[Array[u8], Error] {
-    if body.len() > 255 {
-        fail Error.MalformedHandshake("vector of ${body.len()} bytes does not fit an 8-bit length")
-    }
+    let size = body.len().toU8() || fail Error.MalformedHandshake("vector of ${body.len()} bytes does not fit an 8-bit length")
     let mut out = Array.empty[u8]()
-    putU8(&mut out, body.len().toU8() || 0)
+    putU8(&mut out, size)
     append(&mut out, freeze(body))
     Ok(out)
 }
@@ -1158,9 +1154,10 @@ pure fn derInteger(raw: Bytes) -> Result[Array[u8], Error] {
     if body.len() > 127 {
         fail Error.BadSignature
     }
+    let size = body.len().toU8() || fail Error.BadSignature
     let mut out = Array.empty[u8]()
     putU8(&mut out, 2)
-    putU8(&mut out, body.len().toU8() || 0)
+    putU8(&mut out, size)
     append(&mut out, freeze(&body))
     Ok(out)
 }
@@ -1179,9 +1176,10 @@ pure fn derSignature(signature: Bytes) -> Result[Bytes, Error] {
     if body.len() > 127 {
         fail Error.BadSignature
     }
+    let size = body.len().toU8() || fail Error.BadSignature
     let mut out = Array.empty[u8]()
     putU8(&mut out, 0x30)
-    putU8(&mut out, body.len().toU8() || 0)
+    putU8(&mut out, size)
     append(&mut out, freeze(&body))
     Ok(freeze(&out))
 }
