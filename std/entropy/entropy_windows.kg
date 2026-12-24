@@ -15,7 +15,7 @@ fn fillEntropy(buf: *mut u8, n: usize) -> Void! {
             0x40000000
         }
         let status = unsafe {
-            BCryptGenRandom(ffi.toMut(ffi.null[u8]()), ffi.toMut(ffi.offset(ffi.toConst(buf), off.toInt() || 0)), chunk.toU32() || 0, 2)
+            BCryptGenRandom(ffi.toMut(ffi.null[u8]()), ffi.toMut(ffi.offset(ffi.toConst(buf), off.toInt() || 0)), chunk.truncate[u32](), 2)
         }
         if status != 0 {
             fail ffi.CError {

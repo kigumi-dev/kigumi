@@ -31,7 +31,7 @@ fn fillFromUrandom(buf: *mut u8, start: usize, n: usize) -> Void! {
             }
             fail ffi.lastError()
         }
-        off = off + (got.toUsize() || 0)
+        off = off + got.truncate[usize]()
     }
     _ = unsafe {
         close(fd)
@@ -51,7 +51,7 @@ fn fillEntropy(buf: *mut u8, n: usize) -> Void! {
         if got <= 0 {
             break
         }
-        off = off + (got.toUsize() || 0)
+        off = off + got.truncate[usize]()
     }
     if off < n {
         fillFromUrandom(buf, off, n)?
