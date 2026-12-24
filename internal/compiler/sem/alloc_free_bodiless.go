@@ -4,6 +4,7 @@ package sem
 // allocFreeBodiless lists the bodiless std fns whose runtime implementation never calls the allocator.
 var allocFreeBodiless = map[string]bool{
 	"alloc.Block.get":                   true,
+	"alloc.Block.len":                   true,
 	"alloc.Block.set":                   true,
 	"alloc.Box.get":                     true,
 	"alloc.Box.into":                    true,
@@ -42,6 +43,7 @@ var allocFreeBodiless = map[string]bool{
 	"mem.volatileReadAt":                true,
 	"mem.volatileWrite":                 true,
 	"mem.volatileWriteAt":               true,
+	"os.Args.len":                       true,
 	"prelude.Bool.branch":               true,
 	"prelude.Bool.compareTo":            true,
 	"prelude.Bool.equals":               true,

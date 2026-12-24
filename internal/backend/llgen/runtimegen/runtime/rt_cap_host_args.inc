@@ -16,3 +16,7 @@ static val cap_args_get_bytes(val a1) {
 static val cap_args_len(void) {
     return rt_int(g_argc, 64);
 }
+int64_t rt_d_args_len(val a) {
+    (void)a;
+    return g_argc;
+}

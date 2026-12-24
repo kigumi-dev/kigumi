@@ -51,7 +51,7 @@ func (p *Program) PrimTypesFit(f *midir.Func, in midir.Inst, kind opdef.DirectPr
 	arg := func(i int) sem.TypeID { return f.Locals[in.Args[i]].Type }
 	shape := p.resultShape(f.Locals[in.Dst].Type)
 	switch kind {
-	case opdef.DPLen, opdef.DPArrayLen:
+	case opdef.DPLen, opdef.DPArrayLen, opdef.DPBlockLen, opdef.DPArgsLen:
 		return len(in.Args) == 1 && shape == shapeScalar
 	case opdef.DPMapSeed:
 		return len(in.Args) == 0 && shape == shapeScalar

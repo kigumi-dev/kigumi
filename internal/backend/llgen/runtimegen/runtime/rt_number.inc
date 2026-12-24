@@ -316,6 +316,9 @@ static uint64_t leaf_bits(val v) {
 int64_t rt_d_len(val s) {
     return direct_arg(s)->u.s.len;
 }
+int64_t rt_d_block_len(val b) {
+    return (int64_t)((rt_block*)direct_arg(b)->u.op.data)->len;
+}
 int64_t rt_d_array_len(val a) {
     return direct_arg(a)->u.arr.len;
 }

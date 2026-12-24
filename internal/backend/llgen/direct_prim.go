@@ -11,6 +11,8 @@ import (
 var (
 	rtDLen        = RuntimeFn{Name: "rt_d_len", Params: []Type{TPtr}, Ret: TI64}
 	rtDArrayLen   = RuntimeFn{Name: "rt_d_array_len", Params: []Type{TPtr}, Ret: TI64}
+	rtDBlockLen   = RuntimeFn{Name: "rt_d_block_len", Params: []Type{TPtr}, Ret: TI64}
+	rtDArgsLen    = RuntimeFn{Name: "rt_d_args_len", Params: []Type{TPtr}, Ret: TI64}
 	rtDMapSeed    = RuntimeFn{Name: "rt_d_map_seed", Params: nil, Ret: TI64}
 	rtDBytesGet   = RuntimeFn{Name: "rt_d_bytes_get", Params: []Type{TPtr, TI64, TPtr}, Ret: TI32}
 	rtDArrayGet   = RuntimeFn{Name: "rt_d_array_get", Params: []Type{TPtr, TI64, TPtr}, Ret: TI32}
@@ -49,6 +51,12 @@ func (e *emitter) directPrimCall(sb *strings.Builder, f *midir.Func, in midir.In
 		return
 	case opdef.DPArrayLen:
 		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDArrayLen, args[0]).Text)
+		return
+	case opdef.DPBlockLen:
+		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDBlockLen, args[0]).Text)
+		return
+	case opdef.DPArgsLen:
+		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDArgsLen, args[0]).Text)
 		return
 	case opdef.DPMapSeed:
 		e.storeScalarBits(sb, f, in.Dst, b.Call(rtDMapSeed).Text)
