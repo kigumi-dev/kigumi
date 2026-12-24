@@ -155,11 +155,16 @@ async fn tally() -> Int {
     })
     print("atomic: ${workers} workers, counter ${total}, swap saw ${seen}")
 
+    total.toInt() || 0
+}
+
+// Once.call sleeps on a lock while another caller runs the closure, so it is
+// called from plain code, not from an async body.
+fn onceDemo() {
     let once = sync.Once.new()
     _ = once.call(() => print("once: first caller ran it"))
     _ = once.call(() => print("once: second caller skipped it"))
     print("once: done=${once.done()}")
-    total.toInt() || 0
 }
 
 let ex = task.currentThreadExecutor()
@@ -167,4 +172,6 @@ print("futures: ${ex.runToCompletion(futures())}")
 print("structured: ${ex.runToCompletion(structured())}")
 print("explicit: ${ex.runToCompletion(explicit())}")
 print("offload: ${ex.runToCompletion(offload())}")
-print("tally: ${ex.runToCompletion(tally())}")
+let tallied = ex.runToCompletion(tally())
+onceDemo()
+print("tally: ${tallied}")
