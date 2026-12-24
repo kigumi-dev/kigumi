@@ -108,7 +108,7 @@ pub fn Tagged.expect(value: Value, typeName: String) -> Tagged! {
 /// Checks the payload count of the variant named in the JSON.
 /// Internal SPI: validates arity in a derived `fromJson`.
 pub fn Tagged.arity(self, count: Int) -> Void! {
-    if (self.payload.len().toInt() || 0) != count {
+    if self.payload.count() != count {
         fail error.text("`${self.name}` takes ${count} payload value(s), found ${self.payload.len()}")
     }
 }
