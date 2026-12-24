@@ -59,6 +59,7 @@ static int failures;
 
 // run calls op once and reports the three counters: the ambient allocator, a handed one, and every libc allocation.
 static void run(const char* name, int op, int n, val* args, int explicit_op) {
+    for (int i = 0; i < n; i++) rt_retain(args[i]);  // ops consume their arguments; the checked runtime poisons a freed one
     int64_t d0 = g_alloc_default, e0 = g_alloc_explicit, l0 = g_alloc_libc, w0 = g_wrapped;
     val r = rt_std_id(op, n, args);
     int64_t d = g_alloc_default - d0, e = g_alloc_explicit - e0, l = g_alloc_libc - l0, w = g_wrapped - w0;
