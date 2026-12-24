@@ -1,7 +1,6 @@
 -- module --
 blocking: single-thread-event-loop
 -- src --
-import fs from std/fs
 import {Path} from std/path
 
 async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
@@ -9,15 +8,15 @@ async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
 }
 -- expect --
 error[E1320]: `readIt` reaches a direct-blocking operation from its async body, which profile single-thread-event-loop forbids
-   --> main/main.kg:4:7
+   --> main/main.kg:3:7
     |
-  4 | async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
+  3 | async fn readIt() -> String! { //~ ERROR reaches a direct-blocking operation
     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     = help: run it through a blocking execution provider or use an async-native operation instead
 note: calls `read`
-   --> main/main.kg:5:5
+   --> main/main.kg:4:5
     |
-  5 |     host.files().read(Path.fromString("x")?)?
+  4 |     host.files().read(Path.fromString("x")?)?
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `read`
    --> std/fs/fs_hosted.kg:243:5

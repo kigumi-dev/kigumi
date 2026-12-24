@@ -1,7 +1,6 @@
 -- module --
 blocking: single-thread-event-loop
 -- src --
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 
@@ -15,20 +14,20 @@ async fn useProvider() -> Result[String, task.BlockingError] { //~ ERROR reaches
 }
 -- expect --
 error[E1320]: `useProvider` reaches a direct-blocking operation from its async body, which profile single-thread-event-loop forbids
-   --> main/main.kg:6:7
+   --> main/main.kg:5:7
     |
-  6 | async fn useProvider() -> Result[String, task.BlockingError] { //~ ERROR reaches a direct-blocking operation
+  5 | async fn useProvider() -> Result[String, task.BlockingError] { //~ ERROR reaches a direct-blocking operation
     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     = help: run it through a blocking execution provider or use an async-native operation instead
 note: calls `closure`
-   --> main/main.kg:8:24
+   --> main/main.kg:7:24
     |
-  8 |     let fut = pool.run(() => {
+  7 |     let fut = pool.run(() => {
     |                        ^^^^^^^
 note: calls `read`
-   --> main/main.kg:9:9
+   --> main/main.kg:8:9
     |
-  9 |         host.files().read(Path.fromString("x").unwrap()).unwrap()
+  8 |         host.files().read(Path.fromString("x").unwrap()).unwrap()
     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 note: calls `read`
    --> std/fs/fs_hosted.kg:243:5

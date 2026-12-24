@@ -29,8 +29,7 @@ const (
 // vmFSHostSrc checks the file system and working-directory answers that used
 // to differ from native: a new append file's mode, the error for a directory
 // size, and cwd after its directory is removed.
-const vmFSHostSrc = `import fs from std/fs
-import {Path} from std/path
+const vmFSHostSrc = `import {Path} from std/path
 
 fn main() -> Void {
     let files = host.files()

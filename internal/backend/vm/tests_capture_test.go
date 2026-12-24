@@ -79,7 +79,6 @@ test "slow panic" {
 func TestRunTestsReportingTimeoutRefusesLateSideEffects(t *testing.T) {
 	prog := buildRunnableProgram(t, `import test from std/test
 import time from std/time
-import fs from std/fs
 import {Path} from std/path
 
 pub fn touch() -> Void! {

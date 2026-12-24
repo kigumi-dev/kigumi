@@ -147,7 +147,6 @@ let n = 1
 func TestOpSummaryBlockCauseOrderIndependent(t *testing.T) {
 	t.Parallel()
 	offloadedFirst := checkOp(t, `
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 
@@ -161,7 +160,6 @@ async fn mixed() -> String! {
 let n = 1
 `)
 	directFirst := checkOp(t, `
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 
@@ -186,7 +184,6 @@ let n = 1
 func TestOpSummaryBlockOffloadedThroughPoolClosure(t *testing.T) {
 	t.Parallel()
 	r := checkOp(t, `
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 

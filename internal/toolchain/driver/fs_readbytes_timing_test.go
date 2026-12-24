@@ -33,8 +33,7 @@ func TestReadBytesNativeTiming(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(main), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	src := fmt.Sprintf(`import fs from std/fs
-import {Path} from std/path
+	src := fmt.Sprintf(`import {Path} from std/path
 
 let files = host.files()
 let p = Path.fromString(%q)?

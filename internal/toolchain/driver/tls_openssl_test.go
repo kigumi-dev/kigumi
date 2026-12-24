@@ -18,8 +18,7 @@ import (
 // tlsInteropSrc connects to a local `openssl s_server`, validates its chain
 // against a root supplied through TLS_ROOT, sends one HTTP/1.1 request and
 // prints the ALPN protocol, status line and whether the page body arrived.
-const tlsInteropSrc = `import fs from std/fs
-import {Path} from std/path
+const tlsInteropSrc = `import {Path} from std/path
 import net from std/net
 import task from std/task
 import text from std/text

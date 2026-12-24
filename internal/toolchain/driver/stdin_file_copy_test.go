@@ -12,8 +12,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-const stdinToFileCopySrc = `import fs from std/fs
-import {Path} from std/path
+const stdinToFileCopySrc = `import {Path} from std/path
 import io from std/io
 
 let files = host.files()

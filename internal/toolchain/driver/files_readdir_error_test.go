@@ -11,8 +11,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-const filesListSrc = `import fs from std/fs
-import {Path} from std/path
+const filesListSrc = `import {Path} from std/path
 
 let files = host.files()
 let dirPath = Path.fromString("sub")?

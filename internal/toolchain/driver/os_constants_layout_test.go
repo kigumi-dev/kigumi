@@ -291,7 +291,7 @@ func TestWasi32PlatformFilesCheck(t *testing.T) {
 	t.Parallel()
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "mod.kg"), []byte("Module {\n    name: \"wasichk\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n"), 0o644)
-	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import net from std/net\nimport shell from std/shell\nimport entropy from std/entropy\nimport fs from std/fs\nimport os from std/os\nprint \"ok\"\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "main.kg"), []byte("import net from std/net\nimport shell from std/shell\nimport entropy from std/entropy\nimport os from std/os\nprint \"ok\"\n"), 0o644)
 	std, err := filepath.Abs("../../../std")
 	if err != nil {
 		t.Fatal(err)

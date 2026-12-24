@@ -28,8 +28,7 @@ func TestBuildProgramRunArtifactEnvironment(t *testing.T) {
 		t.Fatal(err)
 	}
 	writeFile(t, root, "mod.kg", manifest("artifactenv", ""))
-	writeFile(t, root, "cmd/writer/main.kg", []byte(`import fs from std/fs
-import {Path} from std/path
+	writeFile(t, root, "cmd/writer/main.kg", []byte(`import {Path} from std/path
 let input = host.env("KIGUMI_ARTIFACT_INPUT") || "unset"
 let hidden = host.env("KIGUMI_ARTIFACT_HIDDEN") || "unset"
 let empty = host.env("KIGUMI_ARTIFACT_EMPTY") || "unset"

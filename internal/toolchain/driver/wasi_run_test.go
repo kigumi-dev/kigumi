@@ -20,7 +20,6 @@ process.exitCode = wasi.start(inst);
 `
 
 const wasiHostedProgram = `import task from std/task
-import fs from std/fs
 import {Path} from std/path
 import ffi from std/ffi
 

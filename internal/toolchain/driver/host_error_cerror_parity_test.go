@@ -22,7 +22,6 @@ func TestHostErrorTypesMatchNative(t *testing.T) {
 	}
 	src := fmt.Sprintf(`import error from std/error
 import ffi from std/ffi
-import fs from std/fs
 import {Path} from std/path
 
 fn report(e: Error) {

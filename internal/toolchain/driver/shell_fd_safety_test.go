@@ -14,7 +14,6 @@ import (
 )
 
 const shellFdSafetyBadRedirect = `import shell from std/shell
-import fs from std/fs
 import {Path} from std/path
 
 fn countFds() -> Int! {
@@ -38,7 +37,6 @@ print "errs=${errs} before=${before} after=${after}"
 `
 
 const shellFdSafetyLowNofile = `import shell from std/shell
-import fs from std/fs
 import {Path} from std/path
 
 fn countFds() -> Int! {
@@ -65,7 +63,6 @@ for m in msgs {
 `
 
 const shellFdSafetyPipeSetup = `import shell from std/shell
-import fs from std/fs
 import {Path} from std/path
 
 fn countFds() -> Int! {

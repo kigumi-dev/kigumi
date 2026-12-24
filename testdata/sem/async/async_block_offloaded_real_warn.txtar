@@ -1,5 +1,4 @@
 -- src --
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 

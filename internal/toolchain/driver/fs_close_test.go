@@ -10,8 +10,7 @@ import (
 	"testing"
 )
 
-const fsCloseErrSrc = `import fs from std/fs
-import {Path} from std/path
+const fsCloseErrSrc = `import {Path} from std/path
 
 extern(C) {
     fn kg_test_fclose_calls() -> i32

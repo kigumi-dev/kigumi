@@ -12,7 +12,6 @@ import (
 )
 
 const blockingAsyncSrc = `
-import fs from std/fs
 import {Path} from std/path
 
 async fn readIt() -> String! {
@@ -61,7 +60,6 @@ func TestAsyncDirectBlockHostedWarns(t *testing.T) {
 func TestAsyncDirectBlockMixedOffloadedThenDirect(t *testing.T) {
 	t.Parallel()
 	const src = `
-import fs from std/fs
 import {Path} from std/path
 import task from std/task
 

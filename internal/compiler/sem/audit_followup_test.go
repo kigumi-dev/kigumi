@@ -51,7 +51,7 @@ fn makeResult(f: escaping fn() -> Bool) -> Holder! { Holder { call: f } }
 		"factoryResult": "let holder = makeResult(blocking)?\n (holder.call)()",
 	}
 	for name, body := range bodies {
-		src := "import fs from std/fs\nimport {Path} from std/path\nlet marker = 0\nfn blocking() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }\n" + callers + "\nasync fn run() -> Bool! {\n" + body + "\n}"
+		src := "import {Path} from std/path\nlet marker = 0\nfn blocking() -> Bool { host.files().exists(Path.fromString(\"/tmp\").unwrap()) }\n" + callers + "\nasync fn run() -> Bool! {\n" + body + "\n}"
 		out := checkBlocking(t, "single-thread-event-loop", src).Render()
 		if !strings.Contains(out, "E1320") {
 			t.Errorf("%s: expected E1320, got:\n%s", name, out)
@@ -146,7 +146,6 @@ fn main() -> Void { print "${f(true)}" }
 func TestHTTPHandlerCallbackReachesServe(t *testing.T) {
 	t.Parallel()
 	const src = `
-import fs from std/fs
 import {Path} from std/path
 import net from std/net
 import http from std/net/http
@@ -215,7 +214,6 @@ fn main() -> Void {
 func TestBlockingReachesInterfaceDispatch(t *testing.T) {
 	t.Parallel()
 	const decls = `
-import fs from std/fs
 import {Path} from std/path
 interface Probe {
     fn probe(self) -> Bool

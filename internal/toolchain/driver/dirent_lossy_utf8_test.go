@@ -12,8 +12,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-const direntLossyUtf8Src = `import fs from std/fs
-import {Path} from std/path
+const direntLossyUtf8Src = `import {Path} from std/path
 
 let files = host.files()
 let dirPath = Path.fromString("sub")?
@@ -91,8 +90,7 @@ func TestDirentLossyUtf8(t *testing.T) {
 	})
 }
 
-const direntBytesIdentitySrc = `import fs from std/fs
-import {Path} from std/path
+const direntBytesIdentitySrc = `import {Path} from std/path
 import os from std/os
 
 let files = host.files()
@@ -214,8 +212,7 @@ func TestDirentBytesIdentity(t *testing.T) {
 	})
 }
 
-const pathNulRejectionSrc = `import fs from std/fs
-import {Path} from std/path
+const pathNulRejectionSrc = `import {Path} from std/path
 import os from std/os
 
 let nul = os.OsString.fromUnixBytes(b"a\x00b")

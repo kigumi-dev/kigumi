@@ -10,7 +10,6 @@ import (
 func TestCErrorDowncastMatchesNative(t *testing.T) {
 	const src = `import error from std/error
 import ffi from std/ffi
-import fs from std/fs
 import {Path} from std/path
 
 let files = host.files()

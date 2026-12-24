@@ -26,7 +26,7 @@ func TestBuildProgramRunArtifact(t *testing.T) {
 		os.WriteFile(filepath.Join(root, rel), []byte(body), 0o644)
 	}
 	write("mod.kg", "Module {\n    name: \"ra\"\n}\nToolchain { kigumi: Kigumi { version: \">=0.1\" } }\n")
-	write("cmd/writer/main.kg", "import fs from std/fs\nimport {Path} from std/path\n\n"+
+	write("cmd/writer/main.kg", "import {Path} from std/path\n\n"+
 		"let out = host.args().get(1) || \"missing\"\n"+
 		"host.files().writeText(Path.fromString(out)?, \"ran\\n\")?\n")
 	program := "import build from std/build\n\nfn configure(b: build.Builder) -> Void! {\n" +

@@ -10,7 +10,6 @@ import (
 const callbackWrapperSrc = `
 import {Box, Shared, Local} from std/alloc
 import ffi from std/ffi
-import fs from std/fs
 import {Path} from std/path
 
 fn boxPure(b: &Box[Int]) -> Bool { b.with((x: &Int) => x == 1) }
@@ -112,7 +111,6 @@ func TestInterruptHandlerSharedWithBlockingCallback(t *testing.T) {
 	t.Parallel()
 	res := checkIsr(t, `
 import {Shared} from std/alloc
-import fs from std/fs
 import {Path} from std/path
 
 fn slurp() -> Bool! {
