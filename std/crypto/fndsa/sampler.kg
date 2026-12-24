@@ -62,8 +62,8 @@ pure fn prgBlock(s: [u32; 14], ctr: u64) -> [u32; 16] {
         st[4 + i] = s[i]
         i = i + 1
     }
-    st[14] = s[10] ^ ((ctr & 0xFFFFFFFF).toU32() || 0)
-    st[15] = s[11] ^ ((ctr >> 32).toU32() || 0)
+    st[14] = s[10] ^ (ctr & 0xFFFFFFFF).truncate[u32]()
+    st[15] = s[11] ^ (ctr >> 32).truncate[u32]()
     let init = st
     let mut round: usize = 0
     for round < 10 {
@@ -151,10 +151,10 @@ pure fn Prg.refill(mut self) {
     let mut at: usize = 0
     for at < 128 {
         let v = words[at]
-        self.buf.push((v & 0xFF).toU8() || 0)
-        self.buf.push(((v >> 8) & 0xFF).toU8() || 0)
-        self.buf.push(((v >> 16) & 0xFF).toU8() || 0)
-        self.buf.push(((v >> 24) & 0xFF).toU8() || 0)
+        self.buf.push((v & 0xFF).truncate[u8]())
+        self.buf.push(((v >> 8) & 0xFF).truncate[u8]())
+        self.buf.push(((v >> 16) & 0xFF).truncate[u8]())
+        self.buf.push(((v >> 24) & 0xFF).truncate[u8]())
         at = at + 1
     }
 }
@@ -255,7 +255,7 @@ pure fn berExp(x: Float, ccs: Float, prg: &mut Prg) -> Bool {
     let mut i: i64 = 56
     for i >= 0 {
         let p = prg.byte().toI32()
-        w = p - (((z >> (i.toU64() || 0).toUsize()) & 0xFF).toI32() || 0)
+        w = p - ((z >> i.toIndex()) & 0xFF).truncate[i32]()
         if w != 0 {
             break
         }

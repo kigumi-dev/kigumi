@@ -373,7 +373,7 @@ pure fn putSigned(mut out: Array[u8], mut pos: usize, v: i64, bits: usize) -> (A
         if bit {
             let at = pos >> 3
             let shift = 7 - (pos & 7)
-            out[at] = out[at] | ((1 << shift).toU8() || 0)
+            out[at] = out[at] | (1 << shift).truncate[u8]()
         }
         pos = pos + 1
         i = i + 1
@@ -451,7 +451,7 @@ pub pure fn generateKeyPair(seed: Bytes) -> Result[KeyPair, Error] {
     let mut attempt: usize = 0
     for attempt < 32 {
         let mut mix = Array.empty[u8]()
-        mix.push(attempt.toU8() || 0)
+        mix.push(attempt.truncate[u8]())
         let aseed = sha3.shake256(baseSeed.concat(Bytes.fromArray(&mix)), seedSize)
         let mut prg = Prg.new(aseed)
         let f = genPoly(&mut prg)

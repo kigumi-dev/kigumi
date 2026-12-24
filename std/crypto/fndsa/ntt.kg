@@ -15,12 +15,12 @@ pure fn modQ(v: i64) -> u16 {
     if r < 0 {
         r = r + qi
     }
-    r.toU16() || 0
+    r.truncate[u16]()
 }
 
 /// x mod q for an unsigned product below 2^32.
 pure fn modQu(v: u32) -> u16 {
-    (v % q).toU16() || 0
+    (v % q).truncate[u16]()
 }
 
 /// The modular inverse of a non-zero residue.

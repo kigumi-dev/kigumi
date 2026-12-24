@@ -39,7 +39,7 @@ pub pure fn toPoly(v: [i32; n]) -> [u16; n] {
     for i < n {
         let x = v[i]
         if x < 0 {
-            out[i] = (x + (q.toI32() || 0)).toU16() || 0
+            out[i] = (x + q.truncate[i32]()).toU16() || 0
         } else {
             out[i] = x.toU16() || 0
         }

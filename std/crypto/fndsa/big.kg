@@ -43,9 +43,9 @@ pub pure fn bigFromI64(v: i64) -> Big {
     }
     if v < 0 {
         b.neg = true
-        b.limbs[0] = (0 - v).toU64() || 0
+        b.limbs[0] = (0 - v).truncate[u64]()
     } else {
-        b.limbs[0] = v.toU64() || 0
+        b.limbs[0] = v.truncate[u64]()
     }
     b.n = 1
     b
@@ -566,9 +566,9 @@ pub pure fn bigToI64(a: &Big) -> i64? {
     }
     let v = a.limbs[0]
     if a.neg {
-        Some(0 - (v.toInt() || 0))
+        Some(0 - (v.toInt() || return None))
     } else {
-        Some(v.toInt() || 0)
+        Some(v.toInt() || return None)
     }
 }
 
@@ -581,7 +581,7 @@ pub pure fn bigFromI128(v: i128) -> Big {
     let neg = v < 0
     let mut mag: u128 = v.toU128() || 0
     if neg {
-        mag = (0 - v).toU128() || 0
+        mag = (0 - v).truncate[u128]()
     }
     b.neg = neg
     b.limbs[0] = (mag & 0xFFFFFFFFFFFFFFFF).truncate[u64]()

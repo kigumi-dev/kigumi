@@ -58,7 +58,7 @@ pure fn toModQ(v: i64) -> u16 {
     if r < 0 {
         r = r + q.toInt()
     }
-    r.toU16() || 0
+    r.truncate[u16]()
 }
 
 /// The exact negacyclic integer product of two small polynomials.
@@ -175,7 +175,7 @@ pure fn encodePublicKey(h: Array[u16]) -> Bytes {
             if bit != 0 {
                 let at = pos + b
                 let shift = 7 - (at & 7)
-                out[at >> 3] = out[at >> 3] | ((1 << shift).toU8() || 0)
+                out[at >> 3] = out[at >> 3] | (1 << shift).truncate[u8]()
             }
             b = b + 1
         }
@@ -226,7 +226,7 @@ pure fn putBit(mut out: Array[u8], pos: usize, bit: Bool) -> Array[u8] {
     if bit {
         let at = pos >> 3
         let shift = 7 - (pos & 7)
-        out[at] = out[at] | ((1 << shift).toU8() || 0)
+        out[at] = out[at] | (1 << shift).truncate[u8]()
     }
     out
 }
@@ -345,7 +345,7 @@ pub pure fn signMessage(secretKey: Bytes, message: Bytes, salt: Bytes) -> Result
     let mut attempt: usize = 0
     for attempt < 64 {
         let mut mix = Array.empty[u8]()
-        let v = attempt.toU8() || 0
+        let v = attempt.truncate[u8]()
         mix.push(v)
         let attemptSeed = sha3.shake256(copyBytes(&baseSeed).concat(Bytes.fromArray(&mix)), seedSize)
         let mut prg = Prg.new(attemptSeed)
