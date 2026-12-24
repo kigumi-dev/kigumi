@@ -368,7 +368,7 @@ pure fn isizeMaxValue() -> isize {
     let zero: usize = 0
     let one: usize = 1
     let allOnes = zero.wrappingSub(one)
-    allOnes.wrappingShiftRight(1).toIsize() || 0
+    allOnes.wrappingShiftRight(1).truncate[isize]()
 }
 
 pure fn isizeMinValue() -> isize {
