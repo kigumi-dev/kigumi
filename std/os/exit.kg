@@ -28,5 +28,5 @@ pub pure fn ExitError.new(code: Int) -> Result[ExitError, ExitCodeError] {
     if code < 1 || code > 255 {
         fail ExitCodeError { code: code }
     }
-    ExitError { code: (code.toU8() || 1) }
+    ExitError { code: code.truncate[u8]() }
 }

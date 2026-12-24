@@ -58,7 +58,7 @@ export(C) {
                 }
                 return
             }
-            off = off + (w.toUsize() || 0)
+            off = off + w.truncate[usize]()
         }
     }
 
@@ -115,7 +115,7 @@ pub fn Stdin.readAll(self) -> String! {
             break
         }
         acc = acc.concat(unsafe {
-            ffi.bytesFrom(ffi.toConst(buf), got.toUsize() || 0)
+            ffi.bytesFrom(ffi.toConst(buf), got.truncate[usize]())
         })
     }
     unsafe {
@@ -201,7 +201,7 @@ pub fn Stdin.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
             fail ffi.lastError()
         }
     }
-    let n = got.toUsize() || 0
+    let n = got.truncate[usize]()
     let data = unsafe {
         ffi.bytesFrom(ffi.toConst(buf), n)
     }
@@ -245,7 +245,7 @@ fn Stdin.readSomeMillis(self, timeoutMs: Int) -> Bytes! {
             })
         }
         let r = unsafe {
-            poll(pfd, 1, clampedMs.toI32() || 0)
+            poll(pfd, 1, clampedMs.truncate[i32]())
         }
         if r < 0 {
             if ffi.errno() == platform.eintr() {
@@ -292,7 +292,7 @@ fn Stdin.readSomeMillis(self, timeoutMs: Int) -> Bytes! {
         }
     }
     let out = unsafe {
-        ffi.bytesFrom(ffi.toConst(buf), got.toUsize() || 0)
+        ffi.bytesFrom(ffi.toConst(buf), got.truncate[usize]())
     }
     unsafe {
         free(buf)
@@ -320,7 +320,7 @@ pub fn Stdout.write(mut self, data: Bytes) -> usize! {
             fail ffi.lastError()
         }
     }
-    w.toUsize() || 0
+    w.truncate[usize]()
 }
 
 /// Writes data to standard error as-is, on the same terms as Stdout.write.
@@ -338,7 +338,7 @@ pub fn Stderr.write(mut self, data: Bytes) -> usize! {
             fail ffi.lastError()
         }
     }
-    w.toUsize() || 0
+    w.truncate[usize]()
 }
 
 /// Value of the environment variable name, or None when it is unset or not valid UTF-8;
