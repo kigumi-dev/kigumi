@@ -1,0 +1,32 @@
+-- main/main.kg --
+import c from std/pc //~ WARNING unused import `c`
+import a from std/pa
+import pb from std/pb
+
+fn use() {
+    let x = pb.get()
+    _ = x.own()
+    _ = x.show()
+}
+
+-- std/pc/pc.kg --
+pub type Box = { pub n Int }
+pub fn Box.own(self) -> Int { self.n }
+
+-- std/pa/pa.kg --
+import {Box} from std/pc
+pub interface Showy {
+    fn show(self) -> String
+}
+pub fn Box.show(self) -> String { "a" }
+
+-- std/pb/pb.kg --
+import {Box} from std/pc
+pub fn get() -> Box { Box { n: 1 } }
+-- expect --
+warning[W100]: unused import `c`
+ --> main/main.kg:1:8
+  |
+1 | import c from std/pc //~ WARNING unused import `c`
+  |        ^
+

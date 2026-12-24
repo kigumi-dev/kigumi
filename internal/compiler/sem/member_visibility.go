@@ -11,10 +11,14 @@ func (r *Result) memberVisibleIn(f FileID, m EntityID) bool {
 	return ok
 }
 
-// A member reached through an import counts as a use of that import.
+// An extension member reached through an import counts as a use of that import.
 func (r *Result) noteMemberImport(f FileID, ent EntityID) {
 	e := &r.Entities[ent]
-	if e.Kind != EntFn || e.Pkg == r.packageOf(f) || r.Fn(ent).Owner == 0 {
+	if e.Kind != EntFn || e.Pkg == r.packageOf(f) {
+		return
+	}
+	owner := r.Fn(ent).Owner
+	if owner == 0 || e.Pkg == r.homeOf(owner) {
 		return
 	}
 	if imp, ok := r.Files[f].Imported[e.Pkg]; ok {
