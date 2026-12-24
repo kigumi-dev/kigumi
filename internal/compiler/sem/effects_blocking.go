@@ -54,10 +54,6 @@ var trustedOpSummaries = map[string]OpSummary{
 	"task.BlockingPool.new": {Known: true, Facts: [numOpFacts]OpFactState{
 		FactAlloc: {Maybe: true},
 	}},
-	"task.BlockingPool.run": {Known: true, Facts: [numOpFacts]OpFactState{
-		FactAlloc: {Maybe: true},
-		FactBlock: {Maybe: true, Offloaded: true},
-	}},
 	"sync.openChannel":       ownFacts(FactAlloc, FactPanic),
 	"sync.Sender.sendWait":   ownFacts(FactAlloc, FactPanic),
 	"sync.Receiver.recvWait": ownFacts(FactAlloc, FactPanic),

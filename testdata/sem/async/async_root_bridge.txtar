@@ -5,7 +5,7 @@ async fn inner() -> Int {
     0
 }
 
-async fn nestedRoot() -> Int {
+async fn nestedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let ex = task.currentThreadExecutor()
     ex.runToCompletion(inner()) //~ ERROR cannot run inside an `async fn`
 }
@@ -19,11 +19,11 @@ fn bridgeHop() -> Int {
     syncRoot()
 }
 
-async fn indirectRoot() -> Int {
+async fn indirectRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     bridgeHop() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn closureRoot() -> Int {
+async fn closureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let drive = () => syncRoot()
     drive() //~ ERROR cannot run inside an `async fn`
 }
@@ -36,7 +36,7 @@ fn hopB(n: Int) -> Int {
     hopA(n - 1)
 }
 
-async fn recursiveRoot() -> Int {
+async fn recursiveRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     hopA(3) //~ ERROR cannot run inside an `async fn`
 }
 
@@ -80,7 +80,7 @@ fn callDyn(d: Driver) -> Int {
     d.drive()
 }
 
-async fn ifaceRoot() -> Int {
+async fn ifaceRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let d: Driver = Direct { n: 7 }
     callDyn(d) //~ ERROR cannot run inside an `async fn`
 }
@@ -111,7 +111,7 @@ fn callCalc(c: Calc) -> Int {
 
 // callCalc is shared with unrelatedRiskyCalc; safeIfaceCall's own receiver
 // never holds RiskyCalc, so it must still compile clean.
-async fn safeIfaceCall() -> Int {
+async fn safeIfaceCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 1 }
     callCalc(c)
 }
@@ -131,12 +131,12 @@ fn callCalcOuter(c: Calc) -> Int {
 
 // callCalcOuter forwards c through callCalcInner, two hops from the
 // receiver to the interface call; narrowing must follow the whole chain.
-async fn safeTwoHop() -> Int {
+async fn safeTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 3 }
     callCalcOuter(c)
 }
 
-async fn riskyTwoHop() -> Int {
+async fn riskyTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 4 }
     callCalcOuter(c) //~ ERROR cannot run inside an `async fn`
 }
@@ -150,12 +150,12 @@ fn callCalcOuterOuter(c: Calc) -> Int {
     callCalcOuter(c)
 }
 
-async fn safeThreeHop() -> Int {
+async fn safeThreeHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 6 }
     callCalcOuterOuter(c)
 }
 
-async fn riskyThreeHop() -> Int {
+async fn riskyThreeHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 7 }
     callCalcOuterOuter(c) //~ ERROR cannot run inside an `async fn`
 }
@@ -170,12 +170,12 @@ fn mutB(c: Calc) -> Int {
 
 // mutA and mutB forward c to each other; narrowing must not loop forever
 // chasing that cycle, and must not let it leak the global union either.
-async fn safeMutRoot() -> Int {
+async fn safeMutRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 8 }
     mutA(c)
 }
 
-async fn riskyMutRoot() -> Int {
+async fn riskyMutRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 9 }
     mutA(c) //~ ERROR cannot run inside an `async fn`
 }
@@ -191,12 +191,12 @@ fn callCalcField(c: Calc) -> Int {
     b.c.value()
 }
 
-async fn safeFieldCall() -> Int {
+async fn safeFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 10 }
     callCalcField(c)
 }
 
-async fn riskyFieldCall() -> Int {
+async fn riskyFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 11 }
     callCalcField(c) //~ ERROR cannot run inside an `async fn`
 }
@@ -213,12 +213,12 @@ fn callCalcClosure(c: Calc) -> Int {
     run()
 }
 
-async fn safeClosureCall() -> Int {
+async fn safeClosureCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 13 }
     callCalcClosure(c)
 }
 
-async fn riskyClosureCall() -> Int {
+async fn riskyClosureCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 14 }
     callCalcClosure(c) //~ ERROR cannot run inside an `async fn`
 }
@@ -228,7 +228,7 @@ fn unrelatedRiskyClosureCall() -> Int {
     callCalcClosure(c)
 }
 
-async fn capturedRoot() -> Int {
+async fn capturedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let g = syncRoot
     let run = () => g()
     run() //~ ERROR cannot run inside an `async fn`
@@ -270,7 +270,7 @@ fn callWitness2(w: Witness2) -> Int {
     w.m()
 }
 
-async fn deepWitnessRoot() -> Int {
+async fn deepWitnessRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let w: Witness2 = Deep { n: 1 }
     callWitness2(w) //~ ERROR cannot run inside an `async fn`
 }
@@ -284,15 +284,15 @@ fn callFnBound[F: Fn[fn() -> Int]](f: F) -> Int {
     f()
 }
 
-async fn fnBoundNamedRoot() -> Int {
+async fn fnBoundNamedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     callFnBound(syncRoot) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn fnBoundClosureRoot() -> Int {
+async fn fnBoundClosureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     callFnBound(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn fnBoundCaptureRoot() -> Int {
+async fn fnBoundCaptureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let n = 1
     callFnBound(() => n + syncRoot()) //~ ERROR cannot run inside an `async fn`
 }
@@ -317,7 +317,7 @@ fn callFnBoundForward[G: Fn[fn() -> Int]](g: G) -> Int {
 
 // callFnBoundForward forwards g through its own Fn-bound parameter into
 // callFnBound's; narrowing must follow both generic hops.
-async fn fnBoundTwoHopRoot() -> Int {
+async fn fnBoundTwoHopRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     callFnBoundForward(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
 }
 
@@ -354,7 +354,7 @@ async fn safeFieldReassign() -> Int {
     callMutField(h)
 }
 
-async fn riskyFieldReassign() -> Int {
+async fn riskyFieldReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     h.cb = syncRoot
     callMutField(h) //~ ERROR cannot run inside an `async fn`
@@ -376,14 +376,14 @@ fn callMutBoxField(b: MutBox) -> Int {
 
 // Same as above, for an interface-typed field's witness set instead of a
 // fn value's knownFieldFn.
-async fn safeWitnessReassign() -> Int {
+async fn safeWitnessReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 20 } }
     let c: Calc = SafeCalc { n: 21 }
     b.c = c
     callMutBoxField(b)
 }
 
-async fn riskyWitnessReassign() -> Int {
+async fn riskyWitnessReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 22 } }
     let c: Calc = RiskyCalc { n: 23 }
     b.c = c
@@ -398,13 +398,13 @@ fn unrelatedRiskyWitnessReassign() -> Int {
 }
 
 // A whole-value reassignment re-registers the new literal's fields.
-async fn safeWholeValueReassign() -> Int {
+async fn safeWholeValueReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 40 } }
     b = MutBox { c: SafeCalc { n: 41 } }
     callMutBoxField(b)
 }
 
-async fn riskyWholeValueReassign() -> Int {
+async fn riskyWholeValueReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 42 } }
     b = MutBox { c: RiskyCalc { n: 43 } }
     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
@@ -426,12 +426,12 @@ fn callFieldOuter(o: FieldOuter) -> Int {
 
 // An interface-typed field crossing a plain-fn call boundary (passed by
 // value): the callee's own field-param entity narrows per call site too.
-async fn safeOuterFieldCall() -> Int {
+async fn safeOuterFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 30 }
     callFieldOuter(FieldOuter { c: c })
 }
 
-async fn riskyOuterFieldCall() -> Int {
+async fn riskyOuterFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 31 }
     callFieldOuter(FieldOuter { c: c }) //~ ERROR cannot run inside an `async fn`
 }
@@ -446,13 +446,13 @@ fn callFieldOuterRef(o: &FieldOuter) -> Int {
 }
 
 // Same, passed by reference instead of by value.
-async fn safeOuterFieldRefCall() -> Int {
+async fn safeOuterFieldRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 33 }
     let o = FieldOuter { c: c }
     callFieldOuterRef(&o)
 }
 
-async fn riskyOuterFieldRefCall() -> Int {
+async fn riskyOuterFieldRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 34 }
     let o = FieldOuter { c: c }
     callFieldOuterRef(&o) //~ ERROR cannot run inside an `async fn`
@@ -473,12 +473,12 @@ fn callFieldTwoHop(w: FieldWrap) -> Int {
 }
 
 // Two field hops crossing the call boundary: w.inner.c, not w.c.
-async fn safeFieldTwoHop() -> Int {
+async fn safeFieldTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 36 }
     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: c } })
 }
 
-async fn riskyFieldTwoHop() -> Int {
+async fn riskyFieldTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 37 }
     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: c } }) //~ ERROR cannot run inside an `async fn`
 }
@@ -490,12 +490,12 @@ fn unrelatedRiskyFieldTwoHop() -> Int {
 
 // A non-mut local's field set straight from a record literal, not an ident:
 // fieldChainEnt can't trace it, so this needs its own CoerceWitness lookup.
-async fn safeOneHopLiteralField() -> Int {
+async fn safeOneHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
     let o = FieldOuter { c: SafeCalc { n: 50 } }
     callFieldOuter(o)
 }
 
-async fn riskyOneHopLiteralField() -> Int {
+async fn riskyOneHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
     let o = FieldOuter { c: RiskyCalc { n: 51 } }
     callFieldOuter(o) //~ ERROR cannot run inside an `async fn`
 }
@@ -506,11 +506,11 @@ fn unrelatedRiskyOneHopLiteralField() -> Int {
 }
 
 // Same gap, two field hops deep: the leaf is a literal, not an ident.
-async fn safeTwoHopLiteralField() -> Int {
+async fn safeTwoHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: SafeCalc { n: 53 } } })
 }
 
-async fn riskyTwoHopLiteralField() -> Int {
+async fn riskyTwoHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: RiskyCalc { n: 54 } } }) //~ ERROR cannot run inside an `async fn`
 }
 
@@ -530,7 +530,7 @@ async fn safeSetterCall() -> Int {
     callMutField(h)
 }
 
-async fn riskySetterCall() -> Int {
+async fn riskySetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     h.setCb(syncRoot)
     callMutField(h) //~ ERROR cannot run inside an `async fn`
@@ -558,7 +558,7 @@ async fn safeSetterRefCall() -> Int {
     setAndReadRefSafe(&mut h)
 }
 
-async fn riskySetterRefCall() -> Int {
+async fn riskySetterRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     setAndReadRefRisky(&mut h) //~ ERROR cannot run inside an `async fn`
 }
@@ -583,7 +583,7 @@ async fn safeSetterChainCall() -> Int {
     callMutField(h)
 }
 
-async fn riskySetterChainCall() -> Int {
+async fn riskySetterChainCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     h.setCbChainRisky()
     callMutField(h) //~ ERROR cannot run inside an `async fn`
@@ -605,7 +605,7 @@ fn unknownCalc() -> Calc {
     SafeCalc { n: 60 }
 }
 
-async fn unknownSetterCall() -> Int {
+async fn unknownSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 61 } }
     b.setC(unknownCalc())
     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
@@ -619,13 +619,13 @@ fn unrelatedUnknownSetterCall() -> Int {
 
 // A setter's argument passed as a bare record literal, not through an ident:
 // the same call site is revisited every closeMethodFieldWrites pass, so it must resolve the same way each time.
-async fn safeLiteralSetterCall() -> Int {
+async fn safeLiteralSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 70 } }
     b.setC(SafeCalc { n: 71 })
     callMutBoxField(b)
 }
 
-async fn riskyLiteralSetterCall() -> Int {
+async fn riskyLiteralSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = MutBox { c: SafeCalc { n: 72 } }
     b.setC(RiskyCalc { n: 73 })
     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
@@ -647,13 +647,13 @@ fn callNestBoxField(o: NestBox) -> Int {
 
 // A setter called on a nested field receiver (`o.inner.setC(...)`), not a
 // bare local: the receiver must resolve through the same field-chain lookup a read uses.
-async fn safeNestedSetterCall() -> Int {
+async fn safeNestedSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = NestBox { inner: MutBox { c: SafeCalc { n: 76 } } }
     o.inner.setC(SafeCalc { n: 77 })
     callNestBoxField(o)
 }
 
-async fn riskyNestedSetterCall() -> Int {
+async fn riskyNestedSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = NestBox { inner: MutBox { c: SafeCalc { n: 78 } } }
     o.inner.setC(RiskyCalc { n: 79 })
     callNestBoxField(o) //~ ERROR cannot run inside an `async fn`
@@ -684,7 +684,7 @@ async fn safeGBoxConstructCall() -> Int {
     callGBoxField(g)
 }
 
-async fn riskyGBoxConstructCall() -> Int {
+async fn riskyGBoxConstructCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let g = GBox[fn() -> Int] { cb: syncRoot }
     callGBoxField(g) //~ ERROR cannot run inside an `async fn`
 }
@@ -700,7 +700,7 @@ async fn safeGBoxSetterCall() -> Int {
     callGBoxField(g)
 }
 
-async fn riskyGBoxSetterCall() -> Int {
+async fn riskyGBoxSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut g = GBox[fn() -> Int] { cb: safeFnBoundValue }
     g.setCb(syncRoot)
     callGBoxField(g) //~ ERROR cannot run inside an `async fn`
@@ -713,14 +713,14 @@ fn unrelatedRiskyGBoxSetterCall() -> Int {
 }
 
 // Chained lets through a record-typed field narrow to the inner record's own witnesses.
-async fn safeFieldTwoHopLet() -> Int {
+async fn safeFieldTwoHopLet() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = SafeCalc { n: 90 }
     let o = FieldOuter { c: c }
     let w = FieldWrap { inner: o }
     callFieldTwoHop(w)
 }
 
-async fn riskyFieldTwoHopLet() -> Int {
+async fn riskyFieldTwoHopLet() -> Int { //~ WARNING reaches a direct-blocking operation
     let c: Calc = RiskyCalc { n: 91 }
     let o = FieldOuter { c: c }
     let w = FieldWrap { inner: o }
@@ -745,7 +745,7 @@ async fn safeBorrowFieldWrite() -> Int {
     callMutField(h)
 }
 
-async fn riskyBorrowFieldWrite() -> Int {
+async fn riskyBorrowFieldWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     setHolderFieldViaRef(&mut h, syncRoot)
     callMutField(h) //~ ERROR cannot run inside an `async fn`
@@ -800,7 +800,7 @@ async fn safeForwardBorrowFieldWrite() -> Int {
     callMutField(h)
 }
 
-async fn riskyForwardBorrowFieldWrite() -> Int {
+async fn riskyForwardBorrowFieldWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = MutHolder { cb: safeFnBoundValue }
     forwardRiskyHolderFieldViaRef(&mut h)
     callMutField(h) //~ ERROR cannot run inside an `async fn`
@@ -984,12 +984,46 @@ export(C) {
     }
 }
 -- expect --
+warning[W1320]: `nestedRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+ --> app/t/t.kg:7:7
+  |
+7 | async fn nestedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `runToCompletion`
+ --> app/t/t.kg:9:5
+  |
+9 |     ex.runToCompletion(inner()) //~ ERROR cannot run inside an `async fn`
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
  --> app/t/t.kg:9:5
   |
 9 |     ex.runToCompletion(inner()) //~ ERROR cannot run inside an `async fn`
   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
   = help: `await` the future instead
+
+warning[W1320]: `indirectRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:21:7
+   |
+21 | async fn indirectRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `bridgeHop`
+  --> app/t/t.kg:22:5
+   |
+22 |     bridgeHop() //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:18:5
+   |
+18 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:14:5
+   |
+14 |     ex.runToCompletion(inner())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:22:5
@@ -1008,6 +1042,28 @@ note: drives a new root task here
 14 |     ex.runToCompletion(inner())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `closureRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:25:7
+   |
+25 | async fn closureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `closure`
+  --> app/t/t.kg:27:5
+   |
+27 |     drive() //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:26:23
+   |
+26 |     let drive = () => syncRoot()
+   |                       ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:14:5
+   |
+14 |     ex.runToCompletion(inner())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:27:5
    |
@@ -1020,6 +1076,28 @@ note: calls `syncRoot`
 26 |     let drive = () => syncRoot()
    |                       ^^^^^^^^^
 note: drives a new root task here
+  --> app/t/t.kg:14:5
+   |
+14 |     ex.runToCompletion(inner())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `recursiveRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:38:7
+   |
+38 | async fn recursiveRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `hopA`
+  --> app/t/t.kg:39:5
+   |
+39 |     hopA(3) //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:31:17
+   |
+31 |     if n <= 0 { syncRoot() } else { hopB(n - 1) }
+   |                 ^^^^^^^^^
+note: calls `runToCompletion`
   --> app/t/t.kg:14:5
    |
 14 |     ex.runToCompletion(inner())
@@ -1108,6 +1186,33 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `ifaceRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:82:7
+   |
+82 | async fn ifaceRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callDyn`
+  --> app/t/t.kg:84:5
+   |
+84 |     callDyn(d) //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^^
+note: calls `drive`
+  --> app/t/t.kg:79:5
+   |
+79 |     d.drive()
+   |     ^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:75:5
+   |
+75 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:14:5
+   |
+14 |     ex.runToCompletion(inner())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:84:5
    |
@@ -1134,6 +1239,97 @@ note: drives a new root task here
    |
 14 |     ex.runToCompletion(inner())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeIfaceCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:113:7
+    |
+113 | async fn safeIfaceCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalc`
+   --> app/t/t.kg:115:5
+    |
+115 |     callCalc(c)
+    |     ^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:108:5
+    |
+108 |     c.value()
+    |     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:133:7
+    |
+133 | async fn safeTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcOuter`
+   --> app/t/t.kg:135:5
+    |
+135 |     callCalcOuter(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `callCalcInner`
+   --> app/t/t.kg:128:5
+    |
+128 |     callCalcInner(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:124:5
+    |
+124 |     c.value()
+    |     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:138:7
+    |
+138 | async fn riskyTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcOuter`
+   --> app/t/t.kg:140:5
+    |
+140 |     callCalcOuter(c) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^
+note: calls `callCalcInner`
+   --> app/t/t.kg:128:5
+    |
+128 |     callCalcInner(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:124:5
+    |
+124 |     c.value()
+    |     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:140:5
@@ -1162,6 +1358,80 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeThreeHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:152:7
+    |
+152 | async fn safeThreeHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcOuterOuter`
+   --> app/t/t.kg:154:5
+    |
+154 |     callCalcOuterOuter(c)
+    |     ^^^^^^^^^^^^^^^^^^^^
+note: calls `callCalcOuter`
+   --> app/t/t.kg:149:5
+    |
+149 |     callCalcOuter(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `callCalcInner`
+   --> app/t/t.kg:128:5
+    |
+128 |     callCalcInner(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:124:5
+    |
+124 |     c.value()
+    |     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyThreeHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:157:7
+    |
+157 | async fn riskyThreeHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcOuterOuter`
+   --> app/t/t.kg:159:5
+    |
+159 |     callCalcOuterOuter(c) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^
+note: calls `callCalcOuter`
+   --> app/t/t.kg:149:5
+    |
+149 |     callCalcOuter(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `callCalcInner`
+   --> app/t/t.kg:128:5
+    |
+128 |     callCalcInner(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:124:5
+    |
+124 |     c.value()
+    |     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1204,6 +1474,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeMutRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:172:7
+    |
+172 | async fn safeMutRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `mutA`
+   --> app/t/t.kg:174:5
+    |
+174 |     mutA(c)
+    |     ^^^^^^
+note: calls `value`
+   --> app/t/t.kg:163:8
+    |
+163 |     if c.value() > 0 { mutB(c) } else { 0 }
+    |        ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyMutRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:177:7
+    |
+177 | async fn riskyMutRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `mutA`
+   --> app/t/t.kg:179:5
+    |
+179 |     mutA(c) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^
+note: calls `value`
+   --> app/t/t.kg:163:8
+    |
+163 |     if c.value() > 0 { mutB(c) } else { 0 }
+    |        ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:179:5
     |
@@ -1231,6 +1555,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeFieldCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:193:7
+    |
+193 | async fn safeFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcField`
+   --> app/t/t.kg:195:5
+    |
+195 |     callCalcField(c)
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:190:5
+    |
+190 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyFieldCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:198:7
+    |
+198 | async fn riskyFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcField`
+   --> app/t/t.kg:200:5
+    |
+200 |     callCalcField(c) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:190:5
+    |
+190 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:200:5
     |
@@ -1253,6 +1631,70 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeClosureCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:215:7
+    |
+215 | async fn safeClosureCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcClosure`
+   --> app/t/t.kg:217:5
+    |
+217 |     callCalcClosure(c)
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `closure`
+   --> app/t/t.kg:212:5
+    |
+212 |     run()
+    |     ^^^^
+note: calls `value`
+   --> app/t/t.kg:211:21
+    |
+211 |     let run = () => c.value()
+    |                     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyClosureCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:220:7
+    |
+220 | async fn riskyClosureCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callCalcClosure`
+   --> app/t/t.kg:222:5
+    |
+222 |     callCalcClosure(c) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `closure`
+   --> app/t/t.kg:212:5
+    |
+212 |     run()
+    |     ^^^^
+note: calls `value`
+   --> app/t/t.kg:211:21
+    |
+211 |     let run = () => c.value()
+    |                     ^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1290,6 +1732,18 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `capturedRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:230:7
+    |
+230 | async fn capturedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `closure`
+   --> app/t/t.kg:233:5
+    |
+233 |     run() //~ ERROR cannot run inside an `async fn`
+    |     ^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:233:5
     |
@@ -1302,6 +1756,33 @@ note: calls `syncRoot`
 232 |     let run = () => g()
     |                     ^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `deepWitnessRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:272:7
+    |
+272 | async fn deepWitnessRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callWitness2`
+   --> app/t/t.kg:274:5
+    |
+274 |     callWitness2(w) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^
+note: calls `m`
+   --> app/t/t.kg:269:5
+    |
+269 |     w.m()
+    |     ^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:245:5
+    |
+245 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1349,6 +1830,23 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fnBoundNamedRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:286:7
+    |
+286 | async fn fnBoundNamedRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+   --> app/t/t.kg:287:17
+    |
+287 |     callFnBound(syncRoot) //~ ERROR cannot run inside an `async fn`
+    |                 ^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:287:17
     |
@@ -1356,6 +1854,28 @@ error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor c
     |                 ^^^^^^^^
     = help: `await` the future instead
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `fnBoundClosureRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:290:7
+    |
+290 | async fn fnBoundClosureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `closure`
+   --> app/t/t.kg:291:17
+    |
+291 |     callFnBound(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                 ^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:291:23
+    |
+291 |     callFnBound(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                       ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1378,6 +1898,28 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fnBoundCaptureRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:294:7
+    |
+294 | async fn fnBoundCaptureRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `closure`
+   --> app/t/t.kg:296:17
+    |
+296 |     callFnBound(() => n + syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                 ^^^^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:296:27
+    |
+296 |     callFnBound(() => n + syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                           ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:296:17
     |
@@ -1390,6 +1932,28 @@ note: calls `syncRoot`
 296 |     callFnBound(() => n + syncRoot()) //~ ERROR cannot run inside an `async fn`
     |                           ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `fnBoundTwoHopRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:319:7
+    |
+319 | async fn fnBoundTwoHopRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `closure`
+   --> app/t/t.kg:320:24
+    |
+320 |     callFnBoundForward(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                        ^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:320:30
+    |
+320 |     callFnBoundForward(() => syncRoot()) //~ ERROR cannot run inside an `async fn`
+    |                              ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1412,6 +1976,13 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyFieldReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:356:7
+    |
+356 | async fn riskyFieldReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:359:5
     |
@@ -1429,6 +2000,60 @@ note: `syncRoot` is bound to `h.cb` here
 359 |     callMutField(h) //~ ERROR cannot run inside an `async fn`
     |     ^^^^^^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeWitnessReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:378:7
+    |
+378 | async fn safeWitnessReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:382:5
+    |
+382 |     callMutBoxField(b)
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyWitnessReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:385:7
+    |
+385 | async fn riskyWitnessReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:389:5
+    |
+389 |     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1461,6 +2086,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeWholeValueReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:400:7
+    |
+400 | async fn safeWholeValueReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:403:5
+    |
+403 |     callMutBoxField(b)
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyWholeValueReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:406:7
+    |
+406 | async fn riskyWholeValueReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:409:5
+    |
+409 |     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:409:5
     |
@@ -1483,6 +2162,60 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeOuterFieldCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:428:7
+    |
+428 | async fn safeOuterFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuter`
+   --> app/t/t.kg:430:5
+    |
+430 |     callFieldOuter(FieldOuter { c: c })
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:423:5
+    |
+423 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyOuterFieldCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:433:7
+    |
+433 | async fn riskyOuterFieldCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuter`
+   --> app/t/t.kg:435:5
+    |
+435 |     callFieldOuter(FieldOuter { c: c }) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:423:5
+    |
+423 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1515,6 +2248,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeOuterFieldRefCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:448:7
+    |
+448 | async fn safeOuterFieldRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuterRef`
+   --> app/t/t.kg:451:5
+    |
+451 |     callFieldOuterRef(&o)
+    |     ^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:444:5
+    |
+444 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyOuterFieldRefCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:454:7
+    |
+454 | async fn riskyOuterFieldRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuterRef`
+   --> app/t/t.kg:457:5
+    |
+457 |     callFieldOuterRef(&o) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:444:5
+    |
+444 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:457:5
     |
@@ -1537,6 +2324,60 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeFieldTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:475:7
+    |
+475 | async fn safeFieldTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:477:5
+    |
+477 |     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: c } })
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyFieldTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:480:7
+    |
+480 | async fn riskyFieldTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:482:5
+    |
+482 |     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: c } }) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1569,6 +2410,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeOneHopLiteralField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:492:7
+    |
+492 | async fn safeOneHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuter`
+   --> app/t/t.kg:494:5
+    |
+494 |     callFieldOuter(o)
+    |     ^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:423:5
+    |
+423 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyOneHopLiteralField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:497:7
+    |
+497 | async fn riskyOneHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldOuter`
+   --> app/t/t.kg:499:5
+    |
+499 |     callFieldOuter(o) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:423:5
+    |
+423 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:499:5
     |
@@ -1591,6 +2486,60 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeTwoHopLiteralField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:508:7
+    |
+508 | async fn safeTwoHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:509:5
+    |
+509 |     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: SafeCalc { n: 53 } } })
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyTwoHopLiteralField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:512:7
+    |
+512 | async fn riskyTwoHopLiteralField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:513:5
+    |
+513 |     callFieldTwoHop(FieldWrap { inner: FieldOuter { c: RiskyCalc { n: 54 } } }) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1623,6 +2572,13 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskySetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:532:7
+    |
+532 | async fn riskySetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:535:5
     |
@@ -1643,6 +2599,18 @@ note: drives a new root task here
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskySetterRefCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:560:7
+    |
+560 | async fn riskySetterRefCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `setAndReadRefRisky`
+   --> app/t/t.kg:562:5
+    |
+562 |     setAndReadRefRisky(&mut h) //~ ERROR cannot run inside an `async fn`
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
@@ -1667,6 +2635,13 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskySetterChainCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:585:7
+    |
+585 | async fn riskySetterChainCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:588:5
     |
@@ -1684,6 +2659,33 @@ note: `syncRoot` is bound to `h.cb` here
 588 |     callMutField(h) //~ ERROR cannot run inside an `async fn`
     |     ^^^^^^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `unknownSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:607:7
+    |
+607 | async fn unknownSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:610:5
+    |
+610 |     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1716,6 +2718,60 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeLiteralSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:621:7
+    |
+621 | async fn safeLiteralSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:624:5
+    |
+624 |     callMutBoxField(b)
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyLiteralSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:627:7
+    |
+627 | async fn riskyLiteralSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callMutBoxField`
+   --> app/t/t.kg:630:5
+    |
+630 |     callMutBoxField(b) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:373:5
+    |
+373 |     b.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:630:5
     |
@@ -1738,6 +2794,60 @@ note: calls `syncRoot`
 104 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeNestedSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:649:7
+    |
+649 | async fn safeNestedSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callNestBoxField`
+   --> app/t/t.kg:652:5
+    |
+652 |     callNestBoxField(o)
+    |     ^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:644:5
+    |
+644 |     o.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyNestedSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:655:7
+    |
+655 | async fn riskyNestedSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callNestBoxField`
+   --> app/t/t.kg:658:5
+    |
+658 |     callNestBoxField(o) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:644:5
+    |
+644 |     o.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1770,6 +2880,13 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyGBoxConstructCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:686:7
+    |
+686 | async fn riskyGBoxConstructCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:688:5
     |
@@ -1797,6 +2914,13 @@ note: drives a new root task here
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyGBoxSetterCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:702:7
+    |
+702 | async fn riskyGBoxSetterCall() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:705:5
     |
@@ -1819,6 +2943,60 @@ note: `syncRoot` is stored in the field here
 704 |     g.setCb(syncRoot)
     |             ^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeFieldTwoHopLet` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:715:7
+    |
+715 | async fn safeFieldTwoHopLet() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:719:5
+    |
+719 |     callFieldTwoHop(w)
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:14:5
+    |
+ 14 |     ex.runToCompletion(inner())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyFieldTwoHopLet` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:722:7
+    |
+722 | async fn riskyFieldTwoHopLet() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callFieldTwoHop`
+   --> app/t/t.kg:726:5
+    |
+726 |     callFieldTwoHop(w) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:471:5
+    |
+471 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:104:5
+    |
+104 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:14:5
     |
  14 |     ex.runToCompletion(inner())
@@ -1850,6 +3028,13 @@ note: drives a new root task here
     |
  14 |     ex.runToCompletion(inner())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyBorrowFieldWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:747:7
+    |
+747 | async fn riskyBorrowFieldWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:750:5
@@ -1889,6 +3074,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
     |
 771 |     h.cb = pickCb(true)
     |            ^^^^^^^^^^^
+
+warning[W1320]: `riskyForwardBorrowFieldWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:802:7
+    |
+802 | async fn riskyForwardBorrowFieldWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:805:5

@@ -7,7 +7,7 @@ async fn first(c: Bool) -> Int {
     h.cb()
 }
 -- app/t/b.kg --
-async fn second(c: Bool) -> Int {
+async fn second(c: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: syncRoot }
     if c {
         let u0 = 0
@@ -35,6 +35,13 @@ type Holder = {
     pub mut cb fn() -> Int
 }
 -- expect --
+warning[W1320]: `second` reaches a direct-blocking operation from its async body, occupying the current executor worker
+ --> app/t/b.kg:1:7
+  |
+1 | async fn second(c: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
  --> app/t/b.kg:7:5
   |

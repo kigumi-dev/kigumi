@@ -2,7 +2,7 @@
 import sync from std/sync
 import task from std/task
 
-async fn suspends(m: sync.Mutex[Int]) -> Int {
+async fn suspends(m: sync.Mutex[Int]) -> Int { //~ WARNING reaches a direct-blocking operation
     m.withLock((v: &mut Int) => {
         await task.yieldNow() //~ ERROR `await` is only allowed inside an `async fn`
         *v
@@ -22,6 +22,18 @@ fn reads(m: sync.Mutex[Int]) -> Int {
     })
 }
 -- expect --
+warning[W1320]: `suspends` reaches a direct-blocking operation from its async body, occupying the current executor worker
+ --> main/main.kg:4:7
+  |
+4 | async fn suspends(m: sync.Mutex[Int]) -> Int { //~ WARNING reaches a direct-blocking operation
+  |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `withLock`
+ --> main/main.kg:5:5
+  |
+5 |     m.withLock((v: &mut Int) => {
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E925]: `await` is only allowed inside an `async fn`
  --> main/main.kg:6:9
   |

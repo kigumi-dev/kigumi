@@ -3,6 +3,7 @@ package ops
 import (
 	_ "embed"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -39,6 +40,32 @@ func parseAllocFact(value string) (AllocFact, error) {
 	return AllocUnset, fmt.Errorf("alloc wants none, may, copy or explicit, got %q", value)
 }
 
+// FactRow is the reviewed non-allocation operation facts of an op or bodiless group (`facts` line): the words
+// of the sem summary vocabulary it may perform, empty for `facts none`. Set is false until a row is written.
+type FactRow struct {
+	Set   bool
+	Words []string
+}
+
+var factWords = []string{"release", "block", "suspend", "panic", "io", "sync", "spawn"}
+
+func parseFactRow(value string) (FactRow, error) {
+	row := FactRow{Set: true}
+	if value == "none" {
+		return row, nil
+	}
+	for _, w := range strings.Fields(value) {
+		if !slices.Contains(factWords, w) {
+			return FactRow{}, fmt.Errorf("facts wants none or words from %s, got %q", strings.Join(factWords, " "), w)
+		}
+		row.Words = append(row.Words, w)
+	}
+	return row, nil
+}
+
+// Has reports whether the row names the fact word.
+func (f FactRow) Has(word string) bool { return slices.Contains(f.Words, word) }
+
 // StdOpEntry is one op of the registry.
 type StdOpEntry struct {
 	ID       int
@@ -59,6 +86,9 @@ type StdOpEntry struct {
 	Isr isr.Contract
 	// Alloc is the reviewed allocation fact (`alloc none|may` line): none means the op never calls the allocator on any backend.
 	Alloc AllocFact
+	// Facts is the reviewed set of the other operations the op may perform (`facts` line).
+	Facts    FactRow
+	FactsSet bool
 }
 
 // BodilessGroup is a `bodiless` entry: std functions lowered without an op that still carry a reviewed contract.
@@ -68,6 +98,7 @@ type BodilessGroup struct {
 	Prefixes []string
 	Isr      isr.Contract
 	Alloc    AllocFact
+	Facts    FactRow
 }
 
 // StdOpRegistry is the parsed registry: ops in id order, plus the builtins and the bodiless groups.
@@ -116,7 +147,7 @@ func (reg *StdOpRegistry) addLine(line string) error {
 		return reg.attachGroup(&reg.Bodiless[len(reg.Bodiless)-1], word, rest)
 	}
 	switch word {
-	case "cap", "key", "suffix", "prefix", "type", "direct", "elem", "callback", "isr", "scalar-box", "alloc":
+	case "cap", "key", "suffix", "prefix", "type", "direct", "elem", "callback", "isr", "scalar-box", "alloc", "facts":
 		if len(reg.Ops) == 0 || (rest == "" && word != "elem") {
 			return fmt.Errorf("%s needs an op above it and a value", word)
 		}
@@ -183,3 +214,23 @@ func mustParseStdOpRegistry() *StdOpRegistry {
 
 // Registry is the parsed embedded registry, shared read-only.
 var Registry = mustParseStdOpRegistry()
+
+// FactRowFor resolves a std key to its `facts` row: an op first, then a bodiless group.
+func FactRowFor(key string) (FactRow, bool) {
+	if id, ok := StdOpFor(key); ok && int(id) < len(Registry.Ops) {
+		return Registry.Ops[id].Facts, true
+	}
+	for _, g := range Registry.Bodiless {
+		for _, k := range g.Keys {
+			if k == key {
+				return g.Facts, true
+			}
+		}
+		for _, p := range g.Prefixes {
+			if strings.HasPrefix(key, p) {
+				return g.Facts, true
+			}
+		}
+	}
+	return FactRow{}, false
+}

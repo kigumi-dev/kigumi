@@ -106,31 +106,31 @@ async fn sibResultUnknown() -> Int {
     callIt(mkUnknown(false)) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn sibBoth() -> Int {
+async fn sibBoth() -> Int { //~ WARNING reaches a direct-blocking operation
     let x = Holder { cb: syncRoot }
     let y = Holder { cb: syncRoot }
     callBoth(x, y) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn sibSecondRisky() -> Int {
+async fn sibSecondRisky() -> Int { //~ WARNING reaches a direct-blocking operation
     let x = Holder { cb: syncRoot }
     let y = Holder { cb: safeFn }
     callBoth(y, x) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn sibSecondOnly() -> Int {
+async fn sibSecondOnly() -> Int { //~ WARNING reaches a direct-blocking operation
     let x = Holder { cb: syncRoot }
     let y = Holder { cb: syncRoot }
     callSecond(x, y) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn sibFirstOfTwo() -> Int {
+async fn sibFirstOfTwo() -> Int { //~ WARNING reaches a direct-blocking operation
     let x = Holder { cb: syncRoot }
     let y = Holder { cb: syncRoot }
     callSecondFirst(x, y) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn sibFirstRisky() -> Int {
+async fn sibFirstRisky() -> Int { //~ WARNING reaches a direct-blocking operation
     let x = Holder { cb: syncRoot }
     let y = Holder { cb: safeFn }
     callSecondFirst(x, y) //~ ERROR cannot run inside an `async fn`
@@ -203,6 +203,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
  39 |     Holder { cb: sel(b) }
     |                  ^^^^^
 
+warning[W1320]: `sibBoth` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:108:7
+    |
+108 | async fn sibBoth() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:111:5
     |
@@ -229,6 +236,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `sibSecondRisky` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:114:7
+    |
+114 | async fn sibSecondRisky() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:117:5
@@ -257,6 +271,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `sibSecondOnly` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:120:7
+    |
+120 | async fn sibSecondOnly() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:123:5
     |
@@ -284,6 +305,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `sibFirstOfTwo` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:126:7
+    |
+126 | async fn sibFirstOfTwo() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:129:5
     |
@@ -310,6 +338,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `sibFirstRisky` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:132:7
+    |
+132 | async fn sibFirstRisky() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:135:5

@@ -24,14 +24,14 @@ fn generic[T](value: T) -> sync.Mutex[T] {
     sync.Mutex.new(value) //~ ERROR `T` does not satisfy `Send`
 }
 
-async fn bump(m: sync.Mutex[Int]) -> Int {
+async fn bump(m: sync.Mutex[Int]) -> Int { //~ WARNING reaches a direct-blocking operation
     m.withLock((v: &mut Int) => {
         *v = *v + 1
         *v
     })
 }
 
-async fn copies() -> Int {
+async fn copies() -> Int { //~ WARNING reaches a direct-blocking operation
     let m = sync.Mutex.new(0)
     let a = task.spawn(bump(m))
     let b = task.spawn(bump(m))
@@ -49,4 +49,33 @@ error[E300]: `T` does not satisfy `Send`: it cannot move to another thread
    |
 23 |     sync.Mutex.new(value) //~ ERROR `T` does not satisfy `Send`
    |     ^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `bump` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> main/main.kg:26:7
+   |
+26 | async fn bump(m: sync.Mutex[Int]) -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `withLock`
+  --> main/main.kg:27:5
+   |
+27 |     m.withLock((v: &mut Int) => {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `copies` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> main/main.kg:33:7
+   |
+33 | async fn copies() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `bump`
+  --> main/main.kg:35:24
+   |
+35 |     let a = task.spawn(bump(m))
+   |                        ^^^^^^
+note: calls `withLock`
+  --> main/main.kg:27:5
+   |
+27 |     m.withLock((v: &mut Int) => {
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

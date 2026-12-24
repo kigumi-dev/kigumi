@@ -46,7 +46,7 @@ async fn calledAfterCopy() -> Int {
     h.cb()
 }
 
-async fn riskCalledBeforeCopy() -> Int {
+async fn riskCalledBeforeCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let setIt = () => {
         w.inner.cb = syncRoot
@@ -56,7 +56,7 @@ async fn riskCalledBeforeCopy() -> Int {
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskCalledOnBothSides() -> Int {
+async fn riskCalledOnBothSides() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let setIt = () => {
         w.inner.cb = syncRoot
@@ -67,7 +67,7 @@ async fn riskCalledOnBothSides() -> Int {
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskCalledInLoop() -> Int {
+async fn riskCalledInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let setIt = () => {
         w.inner.cb = syncRoot
@@ -83,7 +83,7 @@ async fn riskCalledInLoop() -> Int {
     total
 }
 
-async fn riskRebound() -> Int {
+async fn riskRebound() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let setIt = () => {
         w.inner.cb = syncRoot
@@ -94,6 +94,13 @@ async fn riskRebound() -> Int {
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 -- expect --
+warning[W1320]: `riskCalledBeforeCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:48:7
+   |
+48 | async fn riskCalledBeforeCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:55:5
    |
@@ -110,6 +117,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskCalledOnBothSides` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:58:7
+   |
+58 | async fn riskCalledOnBothSides() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:66:5
@@ -128,6 +142,13 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskCalledInLoop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:69:7
+   |
+69 | async fn riskCalledInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:78:25
    |
@@ -144,6 +165,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskRebound` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:85:7
+   |
+85 | async fn riskRebound() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:93:5

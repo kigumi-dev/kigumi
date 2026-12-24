@@ -39,14 +39,14 @@ type Holder = {
 }
 
 // Declared before the types and fns it uses: the verdict must not depend on order.
-async fn riskyEarlyLiteralBorrow() -> Int {
+async fn riskyEarlyLiteralBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     lateMutate(&mut o)
     let w = W { inner: o }
     call2(w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyEarlyAlias() -> Int {
+async fn riskyEarlyAlias() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     let r = &mut h
     lateSetSync(r)
@@ -113,14 +113,14 @@ fn setSafe(h: &mut Holder) {
     h.cb = safeFn
 }
 
-async fn riskyLiteralMethodNested() -> Int {
+async fn riskyLiteralMethodNested() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     o.arm()
     let w = W { inner: o }
     call2(w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn safeLiteralMethodNested() -> Int {
+async fn safeLiteralMethodNested() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     o.calm()
     let w = W { inner: o }
@@ -134,20 +134,20 @@ fn unrelatedRiskyLiteralMethodNested() -> Int {
     call2(w)
 }
 
-async fn riskyLiteralMethodFlat() -> Int {
+async fn riskyLiteralMethodFlat() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     o.arm()
     callO(o) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyLiteralBorrowNested() -> Int {
+async fn riskyLiteralBorrowNested() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     mutate(&mut o)
     let w = W { inner: o }
     call2(w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn safeLiteralBorrowNested() -> Int {
+async fn safeLiteralBorrowNested() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     soothe(&mut o)
     let w = W { inner: o }
@@ -161,7 +161,7 @@ fn unrelatedRiskyLiteralBorrowNested() -> Int {
     call2(w)
 }
 
-async fn riskyLiteralBorrowDirect() -> Int {
+async fn riskyLiteralBorrowDirect() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     mutate(&mut o)
     o.c.value() //~ ERROR cannot run inside an `async fn`
@@ -179,7 +179,7 @@ fn unrelatedRiskyLiteralBorrowDirect() -> Int {
     o.c.value()
 }
 
-async fn riskyBorrowAlias() -> Int {
+async fn riskyBorrowAlias() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     let r = &mut h
     setSync(r)
@@ -200,7 +200,7 @@ fn unrelatedRiskyBorrowAlias() -> Int {
     callH(h)
 }
 
-async fn riskyBorrowAliasWrite() -> Int {
+async fn riskyBorrowAliasWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     let r = &mut h
     r.cb = syncRoot
@@ -214,7 +214,7 @@ async fn safeBorrowAliasWrite() -> Int {
     callH(h)
 }
 
-async fn riskyFnValueBorrow() -> Int {
+async fn riskyFnValueBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     let f = setSync
     f(&mut h)
@@ -235,7 +235,7 @@ fn unrelatedRiskyFnValueBorrow() -> Int {
     callH(h)
 }
 
-async fn riskyNestedPlaceBorrow() -> Int {
+async fn riskyNestedPlaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = HW { inner: Holder { cb: safeFn } }
     setSync(&mut w.inner)
     callH(w.inner) //~ ERROR cannot run inside an `async fn`
@@ -253,7 +253,7 @@ fn unrelatedRiskyNestedPlaceBorrow() -> Int {
     callH(w.inner)
 }
 
-async fn riskyNestedDirectRead() -> Int {
+async fn riskyNestedDirectRead() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = Holder { cb: syncRoot }
     let w = HR { inner: h }
     w.inner.cb() //~ ERROR cannot run inside an `async fn`
@@ -299,6 +299,33 @@ fn supply() -> Int {
         unrelatedRiskyNestedDirectRead()
 }
 -- expect --
+warning[W1320]: `riskyEarlyLiteralBorrow` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:41:7
+   |
+41 | async fn riskyEarlyLiteralBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `call2`
+  --> app/t/t.kg:45:5
+   |
+45 |     call2(w) //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^
+note: calls `value`
+  --> app/t/t.kg:80:5
+   |
+80 |     w.inner.c.value()
+   |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:33:5
+   |
+33 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:45:5
    |
@@ -325,6 +352,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyEarlyAlias` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:48:7
+   |
+48 | async fn riskyEarlyAlias() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:52:5
@@ -353,6 +387,33 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyLiteralMethodNested` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:115:7
+    |
+115 | async fn riskyLiteralMethodNested() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `call2`
+   --> app/t/t.kg:119:5
+    |
+119 |     call2(w) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:80:5
+    |
+ 80 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:119:5
     |
@@ -375,6 +436,60 @@ note: calls `syncRoot`
  33 |     syncRoot()
     |     ^^^^^^^^^
 note: drives a new root task here
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `safeLiteralMethodNested` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:122:7
+    |
+122 | async fn safeLiteralMethodNested() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `call2`
+   --> app/t/t.kg:126:5
+    |
+126 |     call2(w)
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:80:5
+    |
+ 80 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyLiteralMethodFlat` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:136:7
+    |
+136 | async fn riskyLiteralMethodFlat() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callO`
+   --> app/t/t.kg:139:5
+    |
+139 |     callO(o) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:84:5
+    |
+ 84 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
    --> app/t/t.kg:9:5
     |
   9 |     ex.runToCompletion(work())
@@ -407,6 +522,33 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyLiteralBorrowNested` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:142:7
+    |
+142 | async fn riskyLiteralBorrowNested() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `call2`
+   --> app/t/t.kg:146:5
+    |
+146 |     call2(w) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:80:5
+    |
+ 80 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:146:5
     |
@@ -434,6 +576,55 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `safeLiteralBorrowNested` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:149:7
+    |
+149 | async fn safeLiteralBorrowNested() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `call2`
+   --> app/t/t.kg:153:5
+    |
+153 |     call2(w)
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:80:5
+    |
+ 80 |     w.inner.c.value()
+    |     ^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyLiteralBorrowDirect` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:163:7
+    |
+163 | async fn riskyLiteralBorrowDirect() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `value`
+   --> app/t/t.kg:166:5
+    |
+166 |     o.c.value() //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:33:5
+    |
+ 33 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:166:5
     |
@@ -455,6 +646,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyBorrowAlias` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:181:7
+    |
+181 | async fn riskyBorrowAlias() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:185:5
@@ -482,6 +680,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyBorrowAliasWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:202:7
+    |
+202 | async fn riskyBorrowAliasWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:206:5
@@ -510,6 +715,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyFnValueBorrow` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:216:7
+    |
+216 | async fn riskyFnValueBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:220:5
     |
@@ -537,6 +749,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyNestedPlaceBorrow` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:237:7
+    |
+237 | async fn riskyNestedPlaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:240:5
     |
@@ -563,6 +782,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyNestedDirectRead` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:255:7
+    |
+255 | async fn riskyNestedDirectRead() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:258:5

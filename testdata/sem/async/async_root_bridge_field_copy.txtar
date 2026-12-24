@@ -37,7 +37,7 @@ async fn safeCopyThroughLocal() -> Int {
     h.cb()
 }
 
-async fn riskyCopy() -> Int {
+async fn riskyCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let g = Holder { cb: syncRoot }
     let mut h = Holder { cb: safeFn }
     h.cb = g.cb
@@ -53,7 +53,7 @@ async fn poisonedCopy() -> Int {
     h.cb()
 }
 
-async fn resolvedCopy() -> Int {
+async fn resolvedCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut g = Holder { cb: safeFn }
     g.cb = pickCb(true)
     let mut h = Holder { cb: safeFn }
@@ -89,6 +89,13 @@ fn supply() -> Int {
     a + b + c + d + e + f
 }
 -- expect --
+warning[W1320]: `riskyCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:39:7
+   |
+39 | async fn riskyCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:43:5
    |
@@ -117,6 +124,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
    |
 49 |     g.cb = all[1] //~ ERROR cannot run inside an `async fn`
    |            ^^^^^
+
+warning[W1320]: `resolvedCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:55:7
+   |
+55 | async fn resolvedCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:60:5

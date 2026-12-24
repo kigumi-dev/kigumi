@@ -32,14 +32,14 @@ async fn reassignSafe() -> Int {
     a[0].cb()
 }
 
-async fn reassignBefore() -> Int {
+async fn reassignBefore() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let first = a[0].cb() //~ ERROR cannot run inside an `async fn`
     a = Array.of(Holder { cb: safeFn })
     first + a[0].cb()
 }
 
-async fn reassignRisky() -> Int {
+async fn reassignRisky() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: safeFn })
     a = Array.of(Holder { cb: syncRoot })
     a[0].cb() //~ ERROR cannot run inside an `async fn`
@@ -51,7 +51,7 @@ async fn reassignUnknown() -> Int {
     a[0].cb()
 }
 
-async fn reassignConditional(flag: Bool) -> Int {
+async fn reassignConditional(flag: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     if flag {
         a = Array.of(Holder { cb: safeFn })
@@ -59,7 +59,7 @@ async fn reassignConditional(flag: Bool) -> Int {
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn reassignInLoop() -> Int {
+async fn reassignInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let mut s = 0
     for i in 0..3 {
@@ -69,7 +69,7 @@ async fn reassignInLoop() -> Int {
     s
 }
 
-async fn reassignThroughClosure() -> Int {
+async fn reassignThroughClosure() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: safeFn })
     let arm = () => {
         a = Array.of(Holder { cb: syncRoot })
@@ -85,31 +85,31 @@ async fn overwriteOnly() -> Int {
     a[0].cb()
 }
 
-async fn overwriteWithRisk() -> Int {
+async fn overwriteWithRisk() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: safeFn })
     a[0] = Holder { cb: syncRoot }
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn overwriteTwoElements() -> Int {
+async fn overwriteTwoElements() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot }, Holder { cb: safeFn })
     a[0] = Holder { cb: safeFn }
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn overwriteSecondOfOne() -> Int {
+async fn overwriteSecondOfOne() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     a[1] = Holder { cb: safeFn }
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn overwriteDynamic(i: usize) -> Int {
+async fn overwriteDynamic(i: usize) -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     a[i] = Holder { cb: safeFn }
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn overwriteAfterUse() -> Int {
+async fn overwriteAfterUse() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let _ = a.insertAt(0, Holder { cb: safeFn })
     a[0] = Holder { cb: safeFn }
@@ -123,7 +123,7 @@ async fn takeAtSafe() -> Int {
     a[0].cb()
 }
 
-async fn takeAtResult() -> Int {
+async fn takeAtResult() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     match a.takeAt(0) {
         Some(h) -> h.cb() //~ ERROR cannot run inside an `async fn`
@@ -131,20 +131,20 @@ async fn takeAtResult() -> Int {
     }
 }
 
-async fn takeAtOther() -> Int {
+async fn takeAtOther() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let _ = a.takeAt(1)
     a.push(Holder { cb: safeFn })
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn takeAtTwoElements() -> Int {
+async fn takeAtTwoElements() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot }, Holder { cb: safeFn })
     let _ = a.takeAt(0)
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn takeAtAfterInsert() -> Int {
+async fn takeAtAfterInsert() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let _ = a.insertAt(0, Holder { cb: safeFn })
     let _ = a.takeAt(0)
@@ -157,7 +157,7 @@ async fn fieldReplaceSafe() -> Int {
     b.items[0].cb()
 }
 
-async fn fieldReplaceRisky() -> Int {
+async fn fieldReplaceRisky() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = Bag { items: Array.of(Holder { cb: safeFn }) }
     b.items = Array.of(Holder { cb: syncRoot })
     b.items[0].cb() //~ ERROR cannot run inside an `async fn`
@@ -169,7 +169,7 @@ async fn fieldReplaceUnknown() -> Int {
     b.items[0].cb()
 }
 
-async fn fieldReplaceOther() -> Int {
+async fn fieldReplaceOther() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = Bag { items: Array.of(Holder { cb: syncRoot }) }
     let mut c = Bag { items: Array.of(Holder { cb: safeFn }) }
     c.items = Array.of(Holder { cb: safeFn })
@@ -194,7 +194,7 @@ async fn optionReassign() -> Int {
     o.unwrap().cb()
 }
 
-async fn copyBeforeReassign() -> Int {
+async fn copyBeforeReassign() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let h = a[0]
     a = Array.of(Holder { cb: safeFn })
@@ -227,7 +227,7 @@ async fn passBeforeReassign() -> Int {
     n + callOn(&a)
 }
 
-async fn fieldCopyBeforeOverwrite() -> Int {
+async fn fieldCopyBeforeOverwrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: syncRoot }
     let f = h.cb
     h.cb = safeFn
@@ -241,7 +241,7 @@ async fn fieldCopyAfterOverwrite() -> Int {
     f()
 }
 
-async fn fieldCopyBothSides() -> Int {
+async fn fieldCopyBothSides() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: syncRoot }
     let v = h.cb
     h.cb = safeFn
@@ -260,14 +260,14 @@ fn apply(g: fn() -> Int) -> Int {
     g()
 }
 
-async fn elementFieldCopyBeforeReplace() -> Int {
+async fn elementFieldCopyBeforeReplace() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut b = Bag { items: Array.of(Holder { cb: syncRoot }) }
     let f = b.items[0].cb
     b.items = Array.of(Holder { cb: safeFn })
     f() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn takeAtKept() -> Int {
+async fn takeAtKept() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let t = a.takeAt(0)
     match t {
@@ -276,7 +276,7 @@ async fn takeAtKept() -> Int {
     }
 }
 
-async fn takeAtKeptUnwrap() -> Int {
+async fn takeAtKeptUnwrap() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     let t = a.takeAt(0)
     if t is Some(_) {
@@ -286,24 +286,31 @@ async fn takeAtKeptUnwrap() -> Int {
     }
 }
 
-async fn overwriteWithSelf() -> Int {
+async fn overwriteWithSelf() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     a[0] = a[0]
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn overwriteWithOwnField() -> Int {
+async fn overwriteWithOwnField() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut a = Array.of(Holder { cb: syncRoot })
     a[0] = Holder { cb: a[0].cb }
     a[0].cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn fieldOverwriteWithSelf() -> Int {
+async fn fieldOverwriteWithSelf() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: syncRoot }
     h.cb = h.cb
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 -- expect --
+warning[W1320]: `reassignBefore` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:34:7
+   |
+34 | async fn reassignBefore() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:36:17
    |
@@ -320,6 +327,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `reassignRisky` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:41:7
+   |
+41 | async fn reassignRisky() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:44:5
@@ -338,6 +352,13 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `reassignConditional` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:53:7
+   |
+53 | async fn reassignConditional(flag: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:58:5
    |
@@ -354,6 +375,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `reassignInLoop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:61:7
+   |
+61 | async fn reassignInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:65:17
@@ -372,6 +400,13 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `reassignThroughClosure` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:71:7
+   |
+71 | async fn reassignThroughClosure() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:78:5
    |
@@ -388,6 +423,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `overwriteWithRisk` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:87:7
+   |
+87 | async fn overwriteWithRisk() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:90:5
@@ -406,6 +448,13 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `overwriteTwoElements` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:93:7
+   |
+93 | async fn overwriteTwoElements() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:96:5
    |
@@ -422,6 +471,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `overwriteSecondOfOne` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:99:7
+   |
+99 | async fn overwriteSecondOfOne() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:102:5
@@ -440,6 +496,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `overwriteDynamic` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:105:7
+    |
+105 | async fn overwriteDynamic(i: usize) -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:108:5
     |
@@ -456,6 +519,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `overwriteAfterUse` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:111:7
+    |
+111 | async fn overwriteAfterUse() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:115:5
@@ -474,6 +544,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `takeAtResult` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:125:7
+    |
+125 | async fn takeAtResult() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:128:20
     |
@@ -490,6 +567,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `takeAtOther` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:133:7
+    |
+133 | async fn takeAtOther() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:137:5
@@ -508,6 +592,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `takeAtTwoElements` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:140:7
+    |
+140 | async fn takeAtTwoElements() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:143:5
     |
@@ -524,6 +615,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `takeAtAfterInsert` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:146:7
+    |
+146 | async fn takeAtAfterInsert() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:150:5
@@ -542,6 +640,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fieldReplaceRisky` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:159:7
+    |
+159 | async fn fieldReplaceRisky() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:162:5
     |
@@ -559,6 +664,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fieldReplaceOther` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:171:7
+    |
+171 | async fn fieldReplaceOther() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:175:5
     |
@@ -575,6 +687,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `copyBeforeReassign` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:196:7
+    |
+196 | async fn copyBeforeReassign() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:200:5
@@ -620,6 +739,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fieldCopyBeforeOverwrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:229:7
+    |
+229 | async fn fieldCopyBeforeOverwrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:233:5
     |
@@ -636,6 +762,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `fieldCopyBothSides` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:243:7
+    |
+243 | async fn fieldCopyBothSides() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:248:11
@@ -681,6 +814,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `elementFieldCopyBeforeReplace` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:262:7
+    |
+262 | async fn elementFieldCopyBeforeReplace() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:266:5
     |
@@ -697,6 +837,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `takeAtKept` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:269:7
+    |
+269 | async fn takeAtKept() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:273:20
@@ -715,6 +862,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `takeAtKeptUnwrap` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:278:7
+    |
+278 | async fn takeAtKeptUnwrap() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:282:9
     |
@@ -731,6 +885,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `overwriteWithSelf` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:288:7
+    |
+288 | async fn overwriteWithSelf() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:291:5
@@ -749,6 +910,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `overwriteWithOwnField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:294:7
+    |
+294 | async fn overwriteWithOwnField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:297:5
     |
@@ -765,6 +933,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `fieldOverwriteWithSelf` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:300:7
+    |
+300 | async fn fieldOverwriteWithSelf() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:303:5

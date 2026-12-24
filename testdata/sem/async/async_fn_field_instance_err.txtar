@@ -17,11 +17,18 @@ async fn later(x: Int) -> Int {
 
 type W = { pub f fn(Int) -> Int }
 
-async fn go() -> Int {
+async fn go() -> Int { //~ WARNING reaches a direct-blocking operation
     let v = W { f: idb[Int] }
     v.f(2) //~ ERROR `runToCompletion` cannot run inside an `async fn`
 }
 -- expect --
+warning[W1320]: `go` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> main/main.kg:19:7
+   |
+19 | async fn go() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> main/main.kg:21:5
    |

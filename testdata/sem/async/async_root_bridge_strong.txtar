@@ -108,36 +108,43 @@ async fn otherFieldOverwritten() -> Int {
     p.left() + p.right()
 }
 
-async fn riskWrittenSyncRoot() -> Int {
+async fn riskWrittenSyncRoot() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = bumpPoisoned(Holder { cb: safeFn })
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskConditionalWrite() -> Int {
+async fn riskConditionalWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = bumpIf(Holder { cb: syncRoot }, true)
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskEarlyReturn() -> Int {
+async fn riskEarlyReturn() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = bumpEarly(Holder { cb: syncRoot }, true)
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskLoopWrite() -> Int {
+async fn riskLoopWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = bumpLoop(Holder { cb: syncRoot }, 2)
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskOtherField() -> Int {
+async fn riskOtherField() -> Int { //~ WARNING reaches a direct-blocking operation
     let p = bumpLeft(Pair { left: safeFn, right: syncRoot })
     p.right() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskCopyBeforeWrite() -> Int {
+async fn riskCopyBeforeWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = bumpAfterCopy(Holder { cb: syncRoot })
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 -- expect --
+warning[W1320]: `riskWrittenSyncRoot` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:110:7
+    |
+110 | async fn riskWrittenSyncRoot() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:112:5
     |
@@ -154,6 +161,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskConditionalWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:115:7
+    |
+115 | async fn riskConditionalWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:117:5
@@ -172,6 +186,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskEarlyReturn` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:120:7
+    |
+120 | async fn riskEarlyReturn() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:122:5
     |
@@ -188,6 +209,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskLoopWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:125:7
+    |
+125 | async fn riskLoopWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:127:5
@@ -206,6 +234,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskOtherField` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:130:7
+    |
+130 | async fn riskOtherField() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:132:5
     |
@@ -222,6 +257,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskCopyBeforeWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:135:7
+    |
+135 | async fn riskCopyBeforeWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:137:5

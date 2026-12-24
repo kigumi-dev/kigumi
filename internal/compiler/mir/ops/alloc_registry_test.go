@@ -13,7 +13,35 @@ import (
 	"kigumi/internal/devkit/semfixture"
 )
 
-const allocFreeFile = "../../sem/alloc_free_bodiless.go"
+const (
+	allocFreeFile = "../../sem/alloc_free_bodiless.go"
+	opFactsFile   = "../../sem/op_facts_bodiless.go"
+)
+
+var factConst = map[string]string{
+	"release": "FactRelease", "block": "FactBlock", "suspend": "FactSuspend", "panic": "FactPanic",
+	"io": "FactIO", "sync": "FactSync", "spawn": "FactSpawn",
+}
+
+// factRowOf resolves a std key to its `facts` row the way allocFactOf resolves its allocation fact.
+func factRowOf(key string) (ops.FactRow, bool) {
+	if id, ok := ops.StdOpFor(key); ok && int(id) < len(ops.Registry.Ops) {
+		return ops.Registry.Ops[id].Facts, true
+	}
+	for _, g := range ops.Registry.Bodiless {
+		for _, k := range g.Keys {
+			if k == key {
+				return g.Facts, true
+			}
+		}
+		for _, p := range g.Prefixes {
+			if strings.HasPrefix(key, p) {
+				return g.Facts, true
+			}
+		}
+	}
+	return ops.FactRow{}, false
+}
 
 // allocFactOf resolves a std key the way the backends do: an op first, then a bodiless group.
 func allocFactOf(key string) (ops.AllocFact, bool) {
@@ -40,6 +68,7 @@ func allocFactOf(key string) (ops.AllocFact, bool) {
 func TestEveryBodilessStdFnHasAnAllocFact(t *testing.T) {
 	res := sem.CheckWith(&sem.Module{Packages: semfixture.LoadStd(t, "../../../../std")}, nil)
 	var free, explicit []string
+	rows := map[string]ops.FactRow{}
 	for id := range res.Entities {
 		e := res.Entity(sem.EntityID(id))
 		if e.Kind != sem.EntFn || !res.Packages[e.Pkg].Std || res.Fn(sem.EntityID(id)).Body != 0 {
@@ -50,6 +79,11 @@ func TestEveryBodilessStdFnHasAnAllocFact(t *testing.T) {
 		}
 		key := ops.StdKey(res, sem.EntityID(id), true)
 		fact, _ := allocFactOf(key)
+		if row, _ := factRowOf(key); !row.Set {
+			t.Errorf("%s has no `facts` line in stdops.reg", key)
+		} else {
+			rows[key] = row
+		}
 		switch fact {
 		case ops.AllocUnset:
 			t.Errorf("%s has no registry op or bodiless group with an `alloc none|may` line in stdops.reg", key)
@@ -78,15 +112,45 @@ func TestEveryBodilessStdFnHasAnAllocFact(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	checkGenerated(t, allocFreeFile, src)
+	checkGenerated(t, opFactsFile, opFactsSource(t, rows))
+}
+
+func opFactsSource(t *testing.T, rows map[string]ops.FactRow) []byte {
+	keys := make([]string, 0, len(rows))
+	for k := range rows {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	var b strings.Builder
+	b.WriteString("package sem\n\n// Generated from the `facts` lines of internal/compiler/mir/ops/stdops.reg by TestEveryBodilessStdFnHasAnAllocFact; do not edit.\n")
+	b.WriteString("// bodilessOpFacts lists, per bodiless std fn, the operations besides allocation it may perform.\nvar bodilessOpFacts = map[string][]OpFact{\n")
+	for _, k := range keys {
+		var cs []string
+		for _, w := range rows[k].Words {
+			cs = append(cs, factConst[w])
+		}
+		fmt.Fprintf(&b, "\t%q: {%s},\n", k, strings.Join(cs, ", "))
+	}
+	b.WriteString("}\n")
+	src, err := format.Source([]byte(b.String()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return src
+}
+
+func checkGenerated(t *testing.T, file string, src []byte) {
+	t.Helper()
 	if os.Getenv("UPDATE") != "" {
-		if err := os.WriteFile(allocFreeFile, src, 0o644); err != nil {
+		if err := os.WriteFile(file, src, 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return
 	}
-	got, err := os.ReadFile(allocFreeFile)
+	got, err := os.ReadFile(file)
 	if err != nil || string(got) != string(src) {
-		t.Fatalf("%s is stale; run UPDATE=1 go test ./internal/compiler/mir/ops -run TestEveryBodilessStdFnHasAnAllocFact", allocFreeFile)
+		t.Fatalf("%s is stale; run UPDATE=1 go test ./internal/compiler/mir/ops -run TestEveryBodilessStdFnHasAnAllocFact", file)
 	}
 }
 

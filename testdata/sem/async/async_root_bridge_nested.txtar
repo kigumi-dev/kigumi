@@ -99,27 +99,27 @@ async fn unrelatedSafe() -> Int {
     h.cb()
 }
 
-async fn riskyCopy() -> Int {
+async fn riskyCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let w = Wrap { inner: Holder { cb: syncRoot } }
     let h = w.inner
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyCopyOfCopy() -> Int {
+async fn riskyCopyOfCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let w = Wrap { inner: Holder { cb: syncRoot } }
     let h = w.inner
     let g = h
     g.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyWrite() -> Int {
+async fn riskyWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     w.inner.cb = syncRoot
     let h = w.inner
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyWholeWrite() -> Int {
+async fn riskyWholeWrite() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     w.inner = Holder { cb: syncRoot }
     let h = w.inner
@@ -133,32 +133,32 @@ async fn riskyUnresolved() -> Int {
     h.cb()
 }
 
-async fn riskyDeep() -> Int {
+async fn riskyDeep() -> Int { //~ WARNING reaches a direct-blocking operation
     let d = Deep { wrap: Wrap { inner: Holder { cb: syncRoot } } }
     let h = d.wrap.inner
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyDirect() -> Int {
+async fn riskyDirect() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     w.inner.cb = syncRoot
     w.inner.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyArg() -> Int {
+async fn riskyArg() -> Int { //~ WARNING reaches a direct-blocking operation
     let w = Wrap { inner: Holder { cb: syncRoot } }
     let h = w.inner
     callH(h) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyBorrowSummary() -> Int {
+async fn riskyBorrowSummary() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     setRisky(&mut w)
     let h = w.inner
     h.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyMethodSummary() -> Int {
+async fn riskyMethodSummary() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     w.armRisky()
     let h = w.inner
@@ -208,14 +208,14 @@ async fn safeAssignThenCopy() -> Int {
     g.cb()
 }
 
-async fn riskyAssignLocal() -> Int {
+async fn riskyAssignLocal() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let h = Holder { cb: syncRoot }
     w.inner = h
     w.inner.cb() //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyAssignResult() -> Int {
+async fn riskyAssignResult() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     let h = mkHolder()
     w.inner = h
@@ -233,6 +233,13 @@ async fn riskyAssignUnknown() -> Int {
     w.inner.cb()
 }
 -- expect --
+warning[W1320]: `riskyCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:101:7
+    |
+101 | async fn riskyCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:104:5
     |
@@ -249,6 +256,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyCopyOfCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:107:7
+    |
+107 | async fn riskyCopyOfCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:111:5
@@ -267,6 +281,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:114:7
+    |
+114 | async fn riskyWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:118:5
     |
@@ -283,6 +304,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyWholeWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:121:7
+    |
+121 | async fn riskyWholeWrite() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:125:5
@@ -313,6 +341,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
 130 |     w.inner.cb = pickCb(true) //~ ERROR cannot run inside an `async fn`
     |                  ^^^^^^^^^^^
 
+warning[W1320]: `riskyDeep` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:135:7
+    |
+135 | async fn riskyDeep() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:138:5
     |
@@ -330,6 +365,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyDirect` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:141:7
+    |
+141 | async fn riskyDirect() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:144:5
     |
@@ -346,6 +388,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyArg` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:147:7
+    |
+147 | async fn riskyArg() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:150:5
@@ -374,6 +423,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyBorrowSummary` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:153:7
+    |
+153 | async fn riskyBorrowSummary() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:157:5
     |
@@ -390,6 +446,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyMethodSummary` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:160:7
+    |
+160 | async fn riskyMethodSummary() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:164:5
@@ -408,6 +471,13 @@ note: drives a new root task here
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyAssignLocal` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:210:7
+    |
+210 | async fn riskyAssignLocal() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:214:5
     |
@@ -424,6 +494,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyAssignResult` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:217:7
+    |
+217 | async fn riskyAssignResult() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:221:5

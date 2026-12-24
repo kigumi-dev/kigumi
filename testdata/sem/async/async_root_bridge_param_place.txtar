@@ -93,17 +93,17 @@ async fn riskBoundBeforeRestore() -> Int {
     copyThenRestore(&mut w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskWriteThenCopy() -> Int {
+async fn riskWriteThenCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     writeThenCopy(&mut w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskCalleeThenCopy() -> Int {
+async fn riskCalleeThenCopy() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     calleeThenCopy(&mut w) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskCopyInLoop() -> Int {
+async fn riskCopyInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut w = Wrap { inner: Holder { cb: safeFn } }
     copyInLoop(&mut w, 2) //~ ERROR cannot run inside an `async fn`
 }
@@ -157,6 +157,18 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskWriteThenCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:95:7
+   |
+95 | async fn riskWriteThenCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `writeThenCopy`
+  --> app/t/t.kg:97:5
+   |
+97 |     writeThenCopy(&mut w) //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:97:5
    |
@@ -179,6 +191,18 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskCalleeThenCopy` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:100:7
+    |
+100 | async fn riskCalleeThenCopy() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `calleeThenCopy`
+   --> app/t/t.kg:102:5
+    |
+102 |     calleeThenCopy(&mut w) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:102:5
     |
@@ -200,6 +224,18 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskCopyInLoop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:105:7
+    |
+105 | async fn riskCopyInLoop() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `copyInLoop`
+   --> app/t/t.kg:107:5
+    |
+107 |     copyInLoop(&mut w, 2) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:107:5

@@ -71,6 +71,12 @@ func (reg *StdOpRegistry) attach(op *StdOpEntry, word, value string) error {
 			return fmt.Errorf("op %s: %w", op.Name, err)
 		}
 		op.Alloc = f
+	case "facts":
+		row, err := parseFactRow(value)
+		if err != nil {
+			return fmt.Errorf("op %s: %w", op.Name, err)
+		}
+		op.Facts, op.FactsSet = row, true
 	}
 	return nil
 }
@@ -93,8 +99,14 @@ func (reg *StdOpRegistry) attachGroup(g *BodilessGroup, word, value string) erro
 			return fmt.Errorf("bodiless %s: %w", g.Name, err)
 		}
 		g.Alloc = f
+	case "facts":
+		row, err := parseFactRow(value)
+		if err != nil {
+			return fmt.Errorf("bodiless %s: %w", g.Name, err)
+		}
+		g.Facts = row
 	default:
-		return fmt.Errorf("bodiless %s takes key, prefix, isr and alloc lines, not %q", g.Name, word)
+		return fmt.Errorf("bodiless %s takes key, prefix, isr, alloc and facts lines, not %q", g.Name, word)
 	}
 	return nil
 }

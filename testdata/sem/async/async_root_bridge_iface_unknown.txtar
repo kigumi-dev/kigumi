@@ -51,17 +51,17 @@ async fn fromCallResult() -> Int {
     makeSafe().value()
 }
 
-async fn fromEitherResult() -> Int {
+async fn fromEitherResult() -> Int { //~ WARNING reaches a direct-blocking operation
     makeEither(false).value() //~ ERROR cannot run inside an `async fn`
 }
 
 // A result the callee passes on from another call is not tracked, so any conformer may be behind it.
-async fn fromForwardedResult() -> Int {
+async fn fromForwardedResult() -> Int { //~ WARNING reaches a direct-blocking operation
     makeForwarded().value() //~ ERROR cannot run inside an `async fn`
 }
 
 // A receiver whose witnesses are not tracked may be any conformer, so a conformer that drives a root task is a bridge.
-async fn fromMutLocal() -> Int {
+async fn fromMutLocal() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut c: Calc = SafeCalc { n: 3 }
     c = SafeCalc { n: 4 }
     c.value() //~ ERROR cannot run inside an `async fn`
@@ -88,6 +88,28 @@ fn supply() -> Int {
     a + b + c + d + f + risky.value()
 }
 -- expect --
+warning[W1320]: `fromEitherResult` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:53:7
+   |
+53 | async fn fromEitherResult() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `value`
+  --> app/t/t.kg:54:5
+   |
+54 |     makeEither(false).value() //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:29:5
+   |
+29 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:25:5
+   |
+25 |     ex.runToCompletion(leaf(7))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:54:5
    |
@@ -110,6 +132,28 @@ note: drives a new root task here
 25 |     ex.runToCompletion(leaf(7))
    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `fromForwardedResult` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:58:7
+   |
+58 | async fn fromForwardedResult() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `value`
+  --> app/t/t.kg:59:5
+   |
+59 |     makeForwarded().value() //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:29:5
+   |
+29 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:25:5
+   |
+25 |     ex.runToCompletion(leaf(7))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:59:5
    |
@@ -127,6 +171,28 @@ note: calls `syncRoot`
 29 |     syncRoot()
    |     ^^^^^^^^^
 note: drives a new root task here
+  --> app/t/t.kg:25:5
+   |
+25 |     ex.runToCompletion(leaf(7))
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `fromMutLocal` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:63:7
+   |
+63 | async fn fromMutLocal() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `value`
+  --> app/t/t.kg:66:5
+   |
+66 |     c.value() //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:29:5
+   |
+29 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
   --> app/t/t.kg:25:5
    |
 25 |     ex.runToCompletion(leaf(7))

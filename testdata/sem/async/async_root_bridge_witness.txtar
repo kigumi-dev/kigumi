@@ -51,7 +51,7 @@ fn armViaTwice[S: Armable](s: &mut S) {
 }
 
 // Declared before the generic fns it calls: the verdict must not depend on order.
-async fn riskyWitnessEarly() -> Int {
+async fn riskyWitnessEarly() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = RiskyHolder { cb: safeFn }
     armViaLate(&mut h)
     callRisky(h) //~ ERROR cannot run inside an `async fn`
@@ -67,7 +67,7 @@ async fn safeWitnessCall() -> Int {
     callSafe(h)
 }
 
-async fn riskyWitnessCall() -> Int {
+async fn riskyWitnessCall() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = RiskyHolder { cb: safeFn }
     armVia(&mut h)
     callRisky(h) //~ ERROR cannot run inside an `async fn`
@@ -85,7 +85,7 @@ async fn safeWitnessTwoHop() -> Int {
     callSafe(h)
 }
 
-async fn riskyWitnessTwoHop() -> Int {
+async fn riskyWitnessTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = RiskyHolder { cb: safeFn }
     armViaTwice(&mut h)
     callRisky(h) //~ ERROR cannot run inside an `async fn`
@@ -111,7 +111,7 @@ async fn safeForwardedFnArg() -> Int {
     callSafe(h)
 }
 
-async fn riskyForwardedFnArg() -> Int {
+async fn riskyForwardedFnArg() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = SafeHolder { cb: safeFn }
     forwardSet(&mut h, syncRoot)
     callSafe(h) //~ ERROR cannot run inside an `async fn`
@@ -173,6 +173,13 @@ fn supply() -> Int {
         unrelatedRiskyForwardedFnArg() + unrelatedRiskyDirectFieldRead()
 }
 -- expect --
+warning[W1320]: `riskyWitnessEarly` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:53:7
+   |
+53 | async fn riskyWitnessEarly() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:56:5
    |
@@ -199,6 +206,13 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyWitnessCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:69:7
+   |
+69 | async fn riskyWitnessCall() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:72:5
@@ -227,6 +241,13 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `riskyWitnessTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:87:7
+   |
+87 | async fn riskyWitnessTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:90:5
    |
@@ -253,6 +274,23 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyForwardedFnArg` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:113:7
+    |
+113 | async fn riskyForwardedFnArg() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+   --> app/t/t.kg:115:24
+    |
+115 |     forwardSet(&mut h, syncRoot)
+    |                        ^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:116:5

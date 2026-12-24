@@ -16,10 +16,18 @@ func (r *Result) opFixedSummary(id EntityID) (OpSummary, bool) {
 	if info.Body != 0 {
 		return OpSummary{}, false
 	}
-	if s, ok := trustedOpSummaries[r.stdKey(id)]; ok {
-		if offloadingCallbacks[r.stdKey(id)] && !r.workerThreads() {
-			s.Facts[FactBlock] = OpFactState{}
+	if offloadingCallbacks[r.stdKey(id)] {
+		if s, ok := r.registryOpSummary(id); ok {
+			if s.Facts[FactBlock].Maybe {
+				s.Facts[FactBlock].Offloaded = true
+			}
+			if !r.workerThreads() {
+				s.Facts[FactBlock] = OpFactState{}
+			}
+			return s, true
 		}
+	}
+	if s, ok := trustedOpSummaries[r.stdKey(id)]; ok {
 		return s, true
 	}
 	if s, ok := callbackOpSummaries[r.stdKey(id)]; ok {
@@ -28,11 +36,13 @@ func (r *Result) opFixedSummary(id EntityID) (OpSummary, bool) {
 	if c, ok := r.isrContractOf(id); ok {
 		return contractSummary(c), true
 	}
+	if s, ok := r.registryOpSummary(id); ok {
+		return s, true
+	}
 	s := OpSummary{Known: true, Untrusted: true}
-	trusted := info.AllocNone || r.bodilessAllocFree(id)
-	s.Facts[FactAlloc] = OpFactState{Maybe: !trusted}
+	s.Facts[FactAlloc] = OpFactState{Maybe: !info.AllocNone}
 	for f := OpFact(0); f < numOpFacts; f++ {
-		if f == FactAlloc || trusted {
+		if f == FactAlloc || info.AllocNone {
 			continue
 		}
 		s.Facts[f] = OpFactState{Maybe: true, Cause: OpCause{Unknown: true}}
@@ -70,4 +80,25 @@ func unionContracts(a, b string) string {
 		}
 	}
 	return joinContracts(set)
+}
+
+// registryOpSummary is a bodiless std fn's summary from its stdops.reg row: allocation from the `alloc` line,
+// every other fact from the `facts` line. A requirement of an interface has no facts of its own; call sites merge its implementations.
+func (r *Result) registryOpSummary(id EntityID) (OpSummary, bool) {
+	if r.isIfaceRequirement(id) {
+		return OpSummary{Known: true, Untrusted: true}, true
+	}
+	if !r.Packages[r.Entities[id].Pkg].Std {
+		return OpSummary{}, false
+	}
+	words, ok := bodilessOpFacts[r.stdKey(id)]
+	if !ok {
+		return OpSummary{}, false
+	}
+	s := OpSummary{Known: true, Untrusted: true}
+	s.Facts[FactAlloc] = OpFactState{Maybe: !r.bodilessAllocFree(id)}
+	for _, f := range words {
+		s.Facts[f] = OpFactState{Maybe: true}
+	}
+	return s, true
 }

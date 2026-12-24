@@ -18,7 +18,7 @@ fn forwardIgnore(f: escaping fn() -> Int) {
     keepIgnore(f)
 }
 
-async fn okForwardIgnore() {
+async fn okForwardIgnore() { //~ WARNING reaches a direct-blocking operation
     forwardIgnore(syncRoot)
 }
 
@@ -30,7 +30,7 @@ fn forwardCall(f: escaping fn() -> Int) -> Int {
     callIt(f)
 }
 
-async fn badForwardCall() -> Int {
+async fn badForwardCall() -> Int { //~ WARNING reaches a direct-blocking operation
     forwardCall(syncRoot) //~ ERROR cannot run inside an `async fn`
 }
 
@@ -42,7 +42,7 @@ fn outer(f: escaping fn() -> Int) -> Int {
     mid(f)
 }
 
-async fn badTwoHop() -> Int {
+async fn badTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
     outer(syncRoot) //~ ERROR cannot run inside an `async fn`
 }
 
@@ -55,10 +55,44 @@ fn midDrop(f: escaping fn() -> Int) {
     dropsIt(f)
 }
 
-async fn okTwoHopDrop() {
+async fn okTwoHopDrop() { //~ WARNING reaches a direct-blocking operation
     midDrop(syncRoot)
 }
 -- expect --
+warning[W1320]: `okForwardIgnore` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:20:7
+   |
+20 | async fn okForwardIgnore() { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+  --> app/t/t.kg:21:19
+   |
+21 |     forwardIgnore(syncRoot)
+   |                   ^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `badForwardCall` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:32:7
+   |
+32 | async fn badForwardCall() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+  --> app/t/t.kg:33:17
+   |
+33 |     forwardCall(syncRoot) //~ ERROR cannot run inside an `async fn`
+   |                 ^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:33:17
    |
@@ -71,6 +105,23 @@ note: drives a new root task here
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning[W1320]: `badTwoHop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:44:7
+   |
+44 | async fn badTwoHop() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+  --> app/t/t.kg:45:11
+   |
+45 |     outer(syncRoot) //~ ERROR cannot run inside an `async fn`
+   |           ^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:45:11
    |
@@ -78,6 +129,23 @@ error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor c
    |           ^^^^^^^^
    = help: `await` the future instead
 note: drives a new root task here
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `okTwoHopDrop` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:57:7
+   |
+57 | async fn okTwoHopDrop() { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `syncRoot`
+  --> app/t/t.kg:58:13
+   |
+58 |     midDrop(syncRoot)
+   |             ^^^^^^^^
+note: calls `runToCompletion`
   --> app/t/t.kg:9:5
    |
  9 |     ex.runToCompletion(work())

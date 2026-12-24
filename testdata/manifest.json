@@ -25475,6 +25475,16 @@
       ]
     },
     {
+      "id": "sem/import_inherent_method_unused",
+      "kind": "sem",
+      "group": "modules",
+      "stage": "check",
+      "path": "testdata/sem/modules/import_inherent_method_unused.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/import_rename_err",
       "kind": "sem",
       "group": "modules",
@@ -25820,6 +25830,16 @@
       "group": "ownership",
       "stage": "driver",
       "path": "testdata/sem/ownership/lent_view_spawned.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/let_generic_later_use",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/let_generic_later_use.txtar",
       "mode": [
         "check"
       ]

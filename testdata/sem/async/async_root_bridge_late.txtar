@@ -92,13 +92,13 @@ async fn riskyLateMethod() -> Int {
     callH(h) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyLateIfaceBorrow() -> Int {
+async fn riskyLateIfaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     setCalcLate(&mut o, mkCalc())
     callO(o) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyLateIfaceMethod() -> Int {
+async fn riskyLateIfaceMethod() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: SafeCalc { n: 1 } }
     o.armLate()
     callO(o) //~ ERROR cannot run inside an `async fn`
@@ -111,7 +111,7 @@ async fn riskyWriteAfterCall() -> Int {
     r
 }
 
-async fn riskyInitialThenSafeWrite(flip: Bool) -> Int {
+async fn riskyInitialThenSafeWrite(flip: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: syncRoot }
     if flip {
         h.cb = safeFn
@@ -119,7 +119,7 @@ async fn riskyInitialThenSafeWrite(flip: Bool) -> Int {
     callH3(h) //~ ERROR cannot run inside an `async fn`
 }
 
-async fn riskyWriteThenInitial(flip: Bool) -> Int {
+async fn riskyWriteThenInitial(flip: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     if flip {
         h.cb = syncRoot
@@ -187,7 +187,7 @@ async fn safeLateMethod() -> Int {
     callH(h)
 }
 
-async fn safeLateIfaceBorrow() -> Int {
+async fn safeLateIfaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut o = O { c: RiskyCalcFree { n: 1 } }
     setCalcSafeLate(&mut o, SafeCalc { n: 2 })
     callO(o)
@@ -354,6 +354,33 @@ note: `cb` was written to an unresolved value here, and could hold any fn
 154 |     self.cb = mk()
     |               ^^^
 
+warning[W1320]: `riskyLateIfaceBorrow` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:94:7
+   |
+94 | async fn riskyLateIfaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callO`
+  --> app/t/t.kg:97:5
+   |
+97 |     callO(o) //~ ERROR cannot run inside an `async fn`
+   |     ^^^^^^^
+note: calls `value`
+  --> app/t/t.kg:62:5
+   |
+62 |     o.c.value()
+   |     ^^^^^^^^^^
+note: calls `syncRoot`
+  --> app/t/t.kg:42:5
+   |
+42 |     syncRoot()
+   |     ^^^^^^^^^
+note: calls `runToCompletion`
+  --> app/t/t.kg:9:5
+   |
+ 9 |     ex.runToCompletion(work())
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:97:5
    |
@@ -380,6 +407,33 @@ note: drives a new root task here
    |
  9 |     ex.runToCompletion(work())
    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyLateIfaceMethod` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:100:7
+    |
+100 | async fn riskyLateIfaceMethod() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callO`
+   --> app/t/t.kg:103:5
+    |
+103 |     callO(o) //~ ERROR cannot run inside an `async fn`
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:62:5
+    |
+ 62 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:42:5
+    |
+ 42 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:103:5
@@ -425,6 +479,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
 109 |     h.cb = mk()
     |            ^^^
 
+warning[W1320]: `riskyInitialThenSafeWrite` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:113:7
+    |
+113 | async fn riskyInitialThenSafeWrite(flip: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:118:5
     |
@@ -451,6 +512,13 @@ note: drives a new root task here
     |
   9 |     ex.runToCompletion(work())
     |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning[W1320]: `riskyWriteThenInitial` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:121:7
+    |
+121 | async fn riskyWriteThenInitial(flip: Bool) -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:126:5
@@ -512,6 +580,33 @@ note: `cb` was written to an unresolved value here, and could hold any fn
     |
 146 |     self.cb = mk()
     |               ^^^
+
+warning[W1320]: `safeLateIfaceBorrow` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:189:7
+    |
+189 | async fn safeLateIfaceBorrow() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `callO`
+   --> app/t/t.kg:192:5
+    |
+192 |     callO(o)
+    |     ^^^^^^^
+note: calls `value`
+   --> app/t/t.kg:62:5
+    |
+ 62 |     o.c.value()
+    |     ^^^^^^^^^^
+note: calls `syncRoot`
+   --> app/t/t.kg:42:5
+    |
+ 42 |     syncRoot()
+    |     ^^^^^^^^^
+note: calls `runToCompletion`
+   --> app/t/t.kg:9:5
+    |
+  9 |     ex.runToCompletion(work())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:218:12

@@ -36,7 +36,7 @@ async fn firstSafe() -> Int {
     firstRead(h)
 }
 
-async fn firstRiskyKnown() -> Int {
+async fn firstRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = Holder { cb: syncRoot }
     firstRead(h) //~ ERROR cannot run inside an `async fn`
 }
@@ -58,7 +58,7 @@ async fn midSafe() -> Int {
     midRead(h)
 }
 
-async fn midRiskyKnown() -> Int {
+async fn midRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = Holder { cb: syncRoot }
     midRead(h) //~ ERROR cannot run inside an `async fn`
 }
@@ -84,7 +84,7 @@ async fn lastSafe() -> Int {
     lastRead(h)
 }
 
-async fn lastRiskyKnown() -> Int {
+async fn lastRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
     let h = Holder { cb: syncRoot }
     lastRead(h) //~ ERROR cannot run inside an `async fn`
 }
@@ -111,7 +111,7 @@ async fn lastClosureSafe() -> Int {
     lastRead(h)
 }
 
-async fn lastClosureRisky() -> Int {
+async fn lastClosureRisky() -> Int { //~ WARNING reaches a direct-blocking operation
     let mut h = Holder { cb: safeFn }
     h.cb = () => syncRoot()
     lastRead(h) //~ ERROR cannot run inside an `async fn`
@@ -144,6 +144,13 @@ fn supply() -> Int {
         v0 + v1 + v2 + v3 + v4 + v5 + v6 + v7 + v8
 }
 -- expect --
+warning[W1320]: `firstRiskyKnown` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:38:7
+   |
+38 | async fn firstRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:40:5
    |
@@ -182,6 +189,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
    |
 45 |     h.cb = pickCb(true)
    |            ^^^^^^^^^^^
+
+warning[W1320]: `midRiskyKnown` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:60:7
+   |
+60 | async fn midRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> app/t/t.kg:62:5
@@ -222,6 +236,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
 67 |     h.cb = pickCb(true)
    |            ^^^^^^^^^^^
 
+warning[W1320]: `lastRiskyKnown` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> app/t/t.kg:86:7
+   |
+86 | async fn lastRiskyKnown() -> Int { //~ WARNING reaches a direct-blocking operation
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:88:5
     |
@@ -260,6 +281,13 @@ note: `cb` was written to an unresolved value here, and could hold any fn
     |
  93 |     h.cb = pickCb(true)
     |            ^^^^^^^^^^^
+
+warning[W1320]: `lastClosureRisky` reaches a direct-blocking operation from its async body, occupying the current executor worker
+   --> app/t/t.kg:113:7
+    |
+113 | async fn lastClosureRisky() -> Int { //~ WARNING reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
 
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
    --> app/t/t.kg:116:5
