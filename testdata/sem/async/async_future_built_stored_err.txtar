@@ -1,0 +1,64 @@
+-- module --
+blocking: single-thread-event-loop
+-- src --
+import http from std/net/http
+
+async fn fill(c: http.Client, mut a: Array[Future[http.Response!]]) { //~ ERROR reaches a direct-blocking operation
+    let f = c.get("x")
+    a.push(f)
+}
+
+async fn user(a: Array[Future[http.Response!]]) -> Int {
+    for f in a {
+        let _ = await f
+    }
+    1
+}
+-- expect --
+error[E1320]: `fill` reaches a direct-blocking operation from its async body, which profile single-thread-event-loop forbids
+   --> main/main.kg:3:7
+    |
+  3 | async fn fill(c: http.Client, mut a: Array[Future[http.Response!]]) { //~ ERROR reaches a direct-blocking operation
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: run it through a blocking execution provider or use an async-native operation instead
+note: calls `get`
+   --> main/main.kg:4:13
+    |
+  4 |     let f = c.get("x")
+    |             ^^^^^^^^^
+note: calls `send`
+   --> std/net/http/client_hosted.kg:143:11
+    |
+143 |     await self.send(url, Request.new("GET", "/"))
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `open`
+   --> std/net/http/client_hosted.kg:133:30
+    |
+133 |     let mut session = (await self.open(url))?
+    |                              ^^^^^^^^^^^^^
+note: calls `closure`
+   --> std/net/http/client_hosted.kg:74:33
+    |
+ 74 |     let pending = self.pool.run(() => connectOnPool(n, host, port))?
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `connectOnPool`
+   --> std/net/http/client_hosted.kg:74:39
+    |
+ 74 |     let pending = self.pool.run(() => connectOnPool(n, host, port))?
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `connect`
+   --> std/net/http/client_hosted.kg:62:11
+    |
+ 62 |     match n.connect(host, port) {
+    |           ^^^^^^^^^^^^^^^^^^^^
+note: calls `connectTo`
+   --> std/net/net_hosted.kg:453:14
+    |
+453 |     let fd = connectTo(host, "${port}", 0)?
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `getaddrinfo`
+   --> std/net/net_hosted.kg:189:9
+    |
+189 |         getaddrinfo(h.ptr(), p.ptr(), ffi.toConst(hints.ptr()), slot.ptr())
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+

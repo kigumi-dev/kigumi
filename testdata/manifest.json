@@ -20845,6 +20845,26 @@
       ]
     },
     {
+      "id": "sem/async_future_built_returned_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/async_future_built_returned_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/async_future_built_stored_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "check",
+      "path": "testdata/sem/async/async_future_built_stored_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/async_method_value_arity_err",
       "kind": "sem",
       "group": "async",
