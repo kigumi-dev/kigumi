@@ -15,7 +15,7 @@ pub fn readLinkRaw(path: *const u8, buf: *mut u8, cap: usize) -> Result[usize, f
     if n < 0 {
         return Err(ffi.lastError())
     }
-    Ok(n.toUsize() || 0)
+    Ok(n.truncate[usize]())
 }
 
 /// realpath(3) into buf: the byte length of the canonical path, or the errno error.

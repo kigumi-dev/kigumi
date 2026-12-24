@@ -288,7 +288,7 @@ fn blankStartupInfo() -> StartupInfoA {
         stdOutput: 0
         stdError: 0
     }
-    info.cb = ffi.sizeOf(&info).toU32() || 0
+    info.cb = ffi.sizeOf(&info).truncate[u32]()
     info
 }
 
@@ -427,7 +427,7 @@ pub fn signalProcess(pid: i32, sig: i32) -> Void! {
     let status = signalStatus(sig)?
     let handle = tokenHandle(pid)
     if unsafe {
-        TerminateProcess(handle, status.toU32() || 0)
+        TerminateProcess(handle, status.truncate[u32]())
     } != 0 {
         return
     }
