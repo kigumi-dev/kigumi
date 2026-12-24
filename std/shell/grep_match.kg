@@ -41,7 +41,7 @@ fn isRegexDigit(c: Int) -> Bool {
 
 fn setClassBit(bits: &mut [Bool; 256], byte: Int) {
     if byte >= 0 && byte < 256 {
-        bits[byte.toUsize() || 0] = true
+        bits[byte.truncate[usize]()] = true
     }
 }
 
@@ -350,17 +350,17 @@ fn compileOptional(ast: &RegexAst, states: &mut Array[NState], child: i64) -> Re
 }
 
 fn compileNode(ast: &RegexAst, states: &mut Array[NState], id: i64) -> RegexFrag {
-    let at = id.toUsize() || 0
+    let at = id.toIndex()
     let kind = ast.kinds[at]
     if kind == 0 {
-        let byte = ast.p1[at].toU8() || 0
+        let byte = ast.p1[at].truncate[u8]()
         return atomFrag(states, 3, byte, 0)
     }
     if kind == 1 {
         return atomFrag(states, 4, 0, 0)
     }
     if kind == 2 {
-        let class = ast.p1[at].toUsize() || 0
+        let class = ast.p1[at].toIndex()
         return atomFrag(states, 5, 0, class)
     }
     if kind == 3 {

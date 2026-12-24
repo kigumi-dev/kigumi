@@ -282,7 +282,7 @@ fn cutLines(lines: &Array[Bytes], delim: &Bytes, fields: &Array[Int]) -> Bytes {
             if field < 1 {
                 continue
             }
-            let index = field.toUsize() || 0
+            let index = field.toIndex()
             if index > pieces.len() {
                 continue
             }
@@ -300,7 +300,7 @@ fn cutLines(lines: &Array[Bytes], delim: &Bytes, fields: &Array[Int]) -> Bytes {
 fn indexOfByte(data: &Bytes, byte: u8) -> Int {
     for i in 0..data.len() {
         if (data.get(i) || 0) == byte {
-            return i.toInt() || 0
+            return i.truncate[i64]()
         }
     }
     -1
@@ -322,7 +322,7 @@ fn translateBytes(input: &Bytes, from: &Bytes, to: &Bytes, squeeze: Bool, delete
         }
         let mut translated = b
         if at >= 0 && to.len() > 0 {
-            let index = at.toUsize() || 0
+            let index = at.truncate[usize]()
             let pick = if index < to.len() {
                 index
             } else {

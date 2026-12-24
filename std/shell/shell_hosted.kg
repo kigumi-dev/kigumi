@@ -199,7 +199,7 @@ fn writeAll(fd: i32, data: Bytes) -> Bool {
     let mut off: usize = 0
     for off < n {
         let w = unsafe {
-            write(fd, ffi.offset(ffi.bytesPtr(&data), off.toInt() || 0), n - off)
+            write(fd, ffi.offset(ffi.bytesPtr(&data), off.truncate[i64]()), n - off)
         }
         if w <= 0 {
             if w < 0 && ffi.errno() == platform.eintr() {
@@ -207,7 +207,7 @@ fn writeAll(fd: i32, data: Bytes) -> Bool {
             }
             return false
         }
-        off = off + (w.toUsize() || 0)
+        off = off + w.truncate[usize]()
     }
     true
 }
@@ -228,7 +228,7 @@ fn readAll(fd: i32) -> Bytes {
             break
         }
         acc = acc.concat(unsafe {
-            ffi.bytesFrom(ffi.toConst(buf), got.toUsize() || 0)
+            ffi.bytesFrom(ffi.toConst(buf), got.truncate[usize]())
         })
     }
     unsafe {
@@ -252,7 +252,7 @@ fn readSome(fd: i32) -> Bytes? {
     }
     let out = if got > 0 {
         Some(unsafe {
-            ffi.bytesFrom(ffi.toConst(buf), got.toUsize() || 0)
+            ffi.bytesFrom(ffi.toConst(buf), got.truncate[usize]())
         })
     } else {
         None
@@ -342,7 +342,7 @@ fn applyRedirs(redirs: &Array[ProcessRedir], statusfd: i32) -> Bool {
         if r.op == 4 || r.op == 5 {
             let n = parseFd(String.fromBytes(r.target) || "") || -1
             if n < 0 || n > 2 || unsafe {
-                dup2(n.toI32() || -1, r.fd.toI32() || -1)
+                dup2(n.truncate[i32](), r.fd.truncate[i32]())
             } < 0 {
                 report(statusfd, "`${os.OsString.fromUnixBytes(r.target).toStringLossy()}` is not a file descriptor that can be duplicated")
                 return false
@@ -376,7 +376,7 @@ fn applyRedirs(redirs: &Array[ProcessRedir], statusfd: i32) -> Bool {
             report(statusfd, "cannot open ${os.OsString.fromUnixBytes(r.target).toStringLossy()}: ${ffi.errorText(err)}")
             return false
         }
-        let want = r.fd.toI32() || -1
+        let want = r.fd.truncate[i32]()
         if fd != want && unsafe {
             dup2(fd, want)
         } < 0 {
@@ -428,12 +428,12 @@ fn lineMatches(re: *const u8, input: &Bytes, start: usize, end: usize) -> Bool {
             return false
         }
         unsafe {
-            ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(buf), at.toInt() || 0)), b)
+            ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(buf), at.truncate[i64]())), b)
         }
         at += 1
     }
     unsafe {
-        ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(buf), at.toInt() || 0)), 0)
+        ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(buf), at.truncate[i64]())), 0)
     }
     let hit = unsafe {
         regexec(re, ffi.toConst(buf), 0, ffi.toMut(ffi.null[u8]()), 0)

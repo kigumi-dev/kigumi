@@ -9,7 +9,7 @@ fn cBytes(bytes: Bytes) -> *mut u8 {
     }
     for i in 0..bytes.len() {
         unsafe {
-            ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(out), i.toInt() || 0)), bytes.get(i) || 0)
+            ffi.writeU8(ffi.toMut(ffi.offset(ffi.toConst(out), i.truncate[i64]())), bytes.get(i) || 0)
         }
     }
     unsafe {
