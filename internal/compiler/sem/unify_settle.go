@@ -25,11 +25,7 @@ func (v *varStore) settle(c *checker) {
 			v.setBinding(uint32(i), TyPoison)
 		case c.deferInference(uint32(i)):
 		default:
-			hint := "explicit type arguments or an annotation"
-			if note, ok := v.notes[uint32(i)]; ok {
-				hint = note
-			}
-			c.errAt(v.origin[i], cInferUnresolved, v.names[i], hint)
+			c.reportUnresolvedVar(uint32(i))
 			v.setBinding(uint32(i), TyPoison)
 		}
 	}
@@ -48,6 +44,15 @@ func (v *varStore) settle(c *checker) {
 			}
 		}
 	}
+}
+
+func (c *checker) reportUnresolvedVar(i uint32) {
+	v := c.vars
+	hint := "explicit type arguments or an annotation"
+	if note, ok := v.notes[i]; ok {
+		hint = note
+	}
+	c.errAt(v.origin[i], cInferUnresolved, v.names[i], hint)
 }
 
 // settleLiterals binds the pending literal variables inside t to their

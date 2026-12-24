@@ -1,0 +1,33 @@
+-- src --
+type Node[M] =
+    | Text(s: String)
+    | OnKey(msg: M)
+
+fn useNode(n: Node[Int]) -> Int {
+    match n {
+        Text(s) -> s.len().toInt() || 0
+        OnKey(m) -> m
+    }
+}
+
+fn wrap[M](n: Node[M]) -> Node[M] {
+    n
+}
+
+fn view() -> Int {
+    let title = Node.Text(" title ") //~ TYPE title : Node[Int]
+    useNode(title)
+}
+
+fn wrapped() -> Node[Int] {
+    let title = wrap(Node.Text(" title ")) //~ TYPE title : Node[Int]
+    title
+}
+
+fn main() {
+    let n = None //~ TYPE n : Int?
+    let m: Int? = n
+    _ = m
+    print("${view()}")
+}
+-- expect --

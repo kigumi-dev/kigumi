@@ -26,6 +26,8 @@ type varStore struct {
 	emptyArrays map[uint32]bool
 	// keepOpen variables wait for a body boundary instead of settling at each statement.
 	keepOpen []bool
+	// letOpen variables are unannotated let type parameters that later uses may resolve.
+	letOpen []bool
 	// intLocal variables are unannotated integer-literal locals inferred from their uses.
 	intLocal []bool
 	// intDepth is the lambda/function boundary depth that declared an intLocal variable.
@@ -46,6 +48,7 @@ type varTrail struct {
 	oldPending uint8
 	oldLits    int
 	oldKeep    bool
+	oldLet     bool
 	oldLocal   bool
 	oldDepth   int
 }
@@ -62,6 +65,7 @@ func (v *varStore) fresh(origin syntax.NodeID, name string) TypeID {
 	v.lifetimeDefault = append(v.lifetimeDefault, 0)
 	v.lifetimeLabel = append(v.lifetimeLabel, 0)
 	v.keepOpen = append(v.keepOpen, false)
+	v.letOpen = append(v.letOpen, false)
 	v.intLocal = append(v.intLocal, false)
 	v.intDepth = append(v.intDepth, 0)
 	v.localInit = append(v.localInit, 0)

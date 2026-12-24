@@ -436,9 +436,25 @@ func (c *checker) closeKeepVars() {
 			if !v.keepOpen[i] || v.binding[i] != 0 {
 				continue
 			}
-			if v.intLocal[i] {
+			switch {
+			case v.intLocal[i]:
 				v.setBinding(uint32(i), TyI64)
-			} else {
+			case v.letOpen[i]:
+				switch {
+				case v.pending[i] == 1:
+					v.setBinding(uint32(i), TyI64)
+				case v.pending[i] == 2:
+					v.setBinding(uint32(i), TyF64)
+				case v.lifetimeDefault[i] != 0:
+					v.setBinding(uint32(i), v.lifetimeDefault[i])
+				case v.emptyArrays[uint32(i)]:
+					c.errAt(v.origin[i], cArrayEmptyNoTyp)
+					v.setBinding(uint32(i), TyPoison)
+				default:
+					c.reportUnresolvedVar(uint32(i))
+					v.setBinding(uint32(i), TyPoison)
+				}
+			default:
 				v.setBinding(uint32(i), TyPoison)
 			}
 			changed = true

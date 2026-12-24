@@ -71,7 +71,7 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 	case n.Kind == KVar:
 		undo := varTrail{from: i, to: n.Var, hasTo: true,
 			oldPending: v.pending[n.Var], oldLits: len(v.lits[n.Var]),
-			oldKeep: v.keepOpen[n.Var], oldLocal: v.intLocal[n.Var], oldDepth: v.intDepth[n.Var]}
+			oldKeep: v.keepOpen[n.Var], oldLet: v.letOpen[n.Var], oldLocal: v.intLocal[n.Var], oldDepth: v.intDepth[n.Var]}
 		if v.pending[i] != 0 && v.pending[n.Var] == 0 {
 			v.pending[n.Var] = v.pending[i]
 			v.lits[n.Var] = append(v.lits[n.Var], v.lits[i]...)
@@ -82,6 +82,9 @@ func (v *varStore) bindVar(i uint32, t TypeID, n typeNode) bool {
 		}
 		if v.keepOpen[i] {
 			v.keepOpen[n.Var] = true
+		}
+		if v.letOpen[i] {
+			v.letOpen[n.Var] = true
 		}
 		if v.intLocal[i] {
 			if !v.intLocal[n.Var] {

@@ -119,6 +119,9 @@ func (c *checker) letStmt(n syntax.NodeID) {
 		if !borrow {
 			c.rejectFieldValue(s.Init)
 		}
+		if annotated == 0 {
+			c.markLetInfer(typ)
+		}
 		c.info.Pats[s.Pattern] = PatInfo{Kind: PatBinding, Type: got, Borrow: borrow}
 		c.noteLetBinding(c.declareLocal(s.Pattern, c.t.View(s.Pattern).Tok().Text(), typ, mut))
 		c.noteIntegerOrigin(n, c.info.Defs[s.Pattern], s, typ)

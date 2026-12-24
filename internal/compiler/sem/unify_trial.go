@@ -22,6 +22,7 @@ func (v *varStore) rollback(mark int) {
 				v.lits[j] = v.lits[j][:entry.oldLits]
 			}
 			v.keepOpen[j] = entry.oldKeep
+			v.letOpen[j] = entry.oldLet
 			v.intLocal[j] = entry.oldLocal
 			v.intDepth[j] = entry.oldDepth
 		}
