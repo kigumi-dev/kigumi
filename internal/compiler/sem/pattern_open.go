@@ -75,12 +75,13 @@ func (c *checker) openParam(p syntax.NodeID, decl EntityID) EntityID {
 	return param
 }
 
-// openLocalName is unique per test: a const one is found as constParamLocalName finds a declared one.
+// openLocalName is unique per test; it uses the node, not the entity id, which differs between the lazy and eager std paths.
+// A const one is found as constParamLocalName finds a declared one.
 func openLocalName(r *Result, param EntityID) string {
 	if r.typeParam(param).IsConst {
 		return constParamLocalName(r, param)
 	}
-	return "$type:" + r.Entities[param].Name + "#" + strconv.Itoa(int(param))
+	return "$type:" + r.Entities[param].Name + "#" + strconv.Itoa(int(r.Entities[param].Node))
 }
 
 // bindsNames reports whether scope binds a name the source can write, past the hidden locals of opened parameters.

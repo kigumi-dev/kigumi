@@ -72,7 +72,7 @@ func (r *Result) ownerConstParamsOf(id EntityID) []EntityID {
 // declScope.
 func constParamLocalName(r *Result, param EntityID) string {
 	if r.typeParam(param).Opened {
-		return "$const:" + r.Entities[param].Name + "#" + itoa(int(param))
+		return "$const:" + r.Entities[param].Name + "#" + itoa(int(r.Entities[param].Node))
 	}
 	return "$const:" + r.Entities[param].Name
 }

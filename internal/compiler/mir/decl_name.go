@@ -16,8 +16,9 @@ func (p *Program) FuncName(ent sem.EntityID) string {
 	case sem.EntTest:
 		// A test's name is an arbitrary string literal; keep it out of the
 		// LLVM symbol grammar and append the entity so two names that
-		// sanitize alike still get distinct symbols.
-		return "test." + symbolText(e.Name) + "." + strconv.Itoa(int(ent))
+		// sanitize alike still get distinct symbols. The node, not the entity id, keeps the
+		// symbol equal between the lazy and eager std paths.
+		return "test." + symbolText(e.Name) + "." + symbolText(p.R.Tree(e.File).File.Name) + "." + strconv.Itoa(int(e.Node))
 	case sem.EntClosure:
 		return fmt.Sprintf("%s.closure%d", p.FuncName(e.Parent), p.R.ClosureOrdinal(ent))
 	}
