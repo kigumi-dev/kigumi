@@ -197,9 +197,9 @@ pub fn i128.toJson(self) -> Value! {
         return Ok(Value.Unsigned(u))
     }
     if self > 0 {
-        return Ok(Value.Wide(false, self.toU128() || 0))
+        return Ok(Value.Wide(false, self.truncate[u128]()))
     }
-    let below = (0 - (self + 1)).toU128() || 0
+    let below = (0 - (self + 1)).truncate[u128]()
     Ok(Value.Wide(true, below + 1))
 }
 
@@ -213,12 +213,12 @@ pub fn i128.fromJson(value: Value) -> i128! {
                 fail error.text("${wideText(negative, m)} does not fit i128")
             }
             if !negative {
-                return Ok(m.toI128() || 0)
+                return Ok(m.truncate[i128]())
             }
             if m == limit {
                 return Ok(-170141183460469231731687303715884105727 - 1)
             }
-            Ok(0 - (m.toI128() || 0))
+            Ok(0 - m.truncate[i128]())
         }
         other -> mismatch("integer", other)
     }

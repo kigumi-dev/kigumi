@@ -15,7 +15,7 @@ fn Cursor.string(mut self) -> String! {
             fail invalid()
         }
         if b != 92 {
-            out.bytes.push(b.toU8() || 0)
+            out.bytes.push(b.truncate[u8]())
             continue
         }
         let e = self.peek()
@@ -34,7 +34,7 @@ fn Cursor.string(mut self) -> String! {
             let cp = self.codePoint()?
             out.codePoint(cp)
         } else if e == 34 || e == 92 || e == 47 {
-            out.bytes.push(e.toU8() || 0)
+            out.bytes.push(e.truncate[u8]())
         } else {
             fail invalid()
         }
