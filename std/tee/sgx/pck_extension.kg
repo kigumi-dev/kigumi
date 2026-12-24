@@ -114,13 +114,13 @@ pure fn tcbOf(e: asn1.Element) -> Result[PckTcb, Error] {
     for index <= 16 {
         let element = fieldNamed(&fields, "${sgxExtensionOid}.2.${index}", "TCB component ${index}")?
         let svn = smallInteger(element, 255, "TCB component ${index}")?
-        components.push(svn.toU8() || 0)
+        components.push(svn.truncate[u8]())
         index = index + 1
     }
     let pceSvn = smallInteger(fieldNamed(&fields, "${sgxExtensionOid}.2.17", "PCESVN")?, 65535, "PCESVN")?
     Ok(PckTcb {
         components: Bytes.fromArray(&components)
-        pceSvn: pceSvn.toU16() || 0
+        pceSvn: pceSvn.truncate[u16]()
         cpuSvn: octetsOfLength(fieldNamed(&fields, "${sgxExtensionOid}.2.18", "CPUSVN")?, 16, "CPUSVN")?
     })
 }
