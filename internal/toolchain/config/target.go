@@ -348,6 +348,10 @@ func (t Target) Mobile() bool { return t.OS == "android" || t.OS == "ios" }
 // static library archive for a native app embedder rather than an executable.
 func (t Target) MobileHosted() bool { return t.Mobile() && !t.Archive() }
 
+// EntrylessLibrary reports a target whose library archive an embedder enters
+// through export(C) functions: hosted mobile and console device targets.
+func (t Target) EntrylessLibrary() bool { return t.MobileHosted() || t.Device() }
+
 // ArchiveOutput reports a target that builds a static library archive instead
 // of a linked executable.
 func (t Target) ArchiveOutput() bool { return t.Archive() || t.MobileHosted() }

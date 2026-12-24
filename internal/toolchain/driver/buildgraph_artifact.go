@@ -141,7 +141,7 @@ func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildcon
 	lo.ExtraSources, lo.ExtraLinks, lo.nativeUses = extras.sources, extras.links, extras.uses
 	lo.Deny, lo.Ceiling, lo.ArtifactName = a.Deny, a.Ceiling, a.Name
 	dir := cleanArtifactDir(a.Dir)
-	if a.Kind == "library" && target.MobileHosted() && dir != "" {
+	if a.Kind == "library" && target.EntrylessLibrary() && dir != "" {
 		root, err := p.Module.compiler.Abs(p.Module.Root)
 		if err != nil {
 			return nil, err
@@ -159,7 +159,7 @@ func loadArtifactModule(p *BuildProgram, a *buildgraph.Artifact, target buildcon
 	if err != nil {
 		return nil, err
 	}
-	if a.Kind == "library" && target.MobileHosted() {
+	if a.Kind == "library" && target.EntrylessLibrary() {
 		entry, found, nested, err := mobileLibraryEntry(m, dir)
 		if err != nil {
 			return nil, fmt.Errorf("artifact %s: %w", a.Name, err)

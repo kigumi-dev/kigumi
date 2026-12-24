@@ -66,8 +66,8 @@ pub fn Builder.write(self, name: String, content: String) -> FilePath!
 pub fn Builder.executable(self, name: String, dir: String, target: Target) -> Artifact!
 
 /// Declares a library: a freestanding or `--sys none` archive with a `kigumi_main` entry for an embedder,
-/// or a hosted mobile (`android` / `ios`) archive whose entry points are `export(C)` functions. A mobile
-/// library is entryless unless its artifact directory itself contains an entry script.
+/// or a hosted mobile (`android` / `ios`) or console SDK archive whose entry points are `export(C)` functions.
+/// An entryless library is inferred unless its artifact directory itself contains an entry script.
 pub fn Builder.library(self, name: String, dir: String, target: Target) -> Artifact!
 
 /// This artifact's compiled output, usable as a later step's input.
