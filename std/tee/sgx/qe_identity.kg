@@ -117,7 +117,7 @@ pure fn wordBytes(word: u32) -> Bytes {
     let mut out = Array.empty[u8]()
     let mut shift: usize = 0
     for shift < 32 {
-        out.push(((word >> shift) & 0xFF).toU8() || 0)
+        out.push(((word >> shift) & 0xFF).truncate[u8]())
         shift = shift + 8
     }
     Bytes.fromArray(&out)
