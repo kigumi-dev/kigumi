@@ -1014,6 +1014,10 @@ func TestRCCallCounts(t *testing.T) {
 			t.Errorf("addedAfterBaseline lists %s, which is not a run fixture", name)
 		}
 	}
+	var siteNames []string
+	for name, re := range rcCallSites {
+		siteNames = append(siteNames, name+"="+re.String())
+	}
 	var mu sync.Mutex
 	totals := map[string]int{}
 	baseline := map[string]int{}
@@ -1026,24 +1030,31 @@ func TestRCCallCounts(t *testing.T) {
 			}
 			t.Run(filepath.Base(path), func(t *testing.T) {
 				t.Parallel()
-				root, _, _, _ := loadRunFixture(t, path)
-				m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
-				if err != nil {
-					t.Fatal(err)
-				}
-				var stderr bytes.Buffer
-				ir, ok, err := driver.Compile(m, &stderr)
-				if err != nil || !ok {
-					t.Fatalf("no IR: %v %s", err, stderr.String())
-				}
+				counts := cachedCounts(countsKey(path, siteNames), func() map[string]int {
+					root, _, _, _ := loadRunFixture(t, path)
+					m, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: "../../../std", Entry: "main/main.kg"})
+					if err != nil {
+						t.Fatal(err)
+					}
+					var stderr bytes.Buffer
+					ir, ok, err := driver.Compile(m, &stderr)
+					if err != nil || !ok {
+						t.Fatalf("no IR: %v %s", err, stderr.String())
+					}
+					got := map[string]int{}
+					for name, re := range rcCallSites {
+						got[name] = len(re.FindAllStringIndex(ir, -1))
+					}
+					return got
+				})
 				mu.Lock()
 				defer mu.Unlock()
 				compiled++
 				if !addedAfterBaseline[filepath.Base(path)] {
 					baseline["fixtures"]++
 				}
-				for name, re := range rcCallSites {
-					n := len(re.FindAllStringIndex(ir, -1))
+				for name := range rcCallSites {
+					n := counts[name]
 					totals[name] += n
 					if !addedAfterBaseline[filepath.Base(path)] {
 						baseline[name] += n
