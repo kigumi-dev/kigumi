@@ -1,0 +1,12 @@
+-- src --
+fn main() {
+    let x: u64 = 5
+    let m = (x | (0).wrappingSub(x)) >> 63
+    let y: u8 = 7
+    let b = (0).saturatingSub(y)
+    let n = 4
+    let k = (0).wrappingSub(n)
+    print("${m} ${b} ${k}")
+}
+-- stdout --
+1 0 -4

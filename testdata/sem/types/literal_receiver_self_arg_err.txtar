@@ -1,0 +1,11 @@
+-- src --
+fn f(x: u64) -> i32 {
+    (0).wrappingSub(x) //~ ERROR expected `i32`, found `u64`
+}
+-- expect --
+error[E400]: expected `i32`, found `u64`
+ --> main/main.kg:2:5
+  |
+2 |     (0).wrappingSub(x) //~ ERROR expected `i32`, found `u64`
+  |     ^^^^^^^^^^^^^^^^^
+

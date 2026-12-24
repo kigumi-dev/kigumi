@@ -232,3 +232,23 @@ func TestSecretSanOffByDefault(t *testing.T) {
 		t.Errorf("stdout %q, want %q", got, "20\n")
 	}
 }
+
+func TestSecretSanEqMaskU64NoSecretBranch(t *testing.T) {
+	t.Parallel()
+	prog := secretSanProgram(t, `import subtle from std/crypto/subtle
+
+fn eq_mask(a: u64, b: u64) -> u64 {
+    subtle.eqMaskU64(a, b)
+}
+
+fn main() {
+    eq_mask(1, 1)
+}
+`)
+	for _, args := range [][]int64{{5, 5}, {5, 6}} {
+		var out, errOut bytes.Buffer
+		if _, err := vm.SecretSanRun(prog, vm.Options{}, "eq_mask", args, []bool{true, true}, &out, &errOut); err != nil {
+			t.Fatalf("eqMaskU64 %v on secret inputs: %v\n%s", args, err, errOut.String())
+		}
+	}
+}

@@ -1,0 +1,14 @@
+-- src --
+fn mask(x: u64) -> u64 {
+    (x | (0).wrappingSub(x)) >> 63
+}
+fn narrow(b: u8, w: i32) -> u8 {
+    let n: Int = 4
+    let k = (0).wrappingSub(n)
+    let j: i32 = (0).wrappingSub(w)
+    let e: Int = 3
+    let p: Int = (2).wrappingShiftLeft(e)
+    let _ = (k, j, p)
+    (0).saturatingSub(b)
+}
+-- expect --

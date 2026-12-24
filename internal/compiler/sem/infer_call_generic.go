@@ -23,7 +23,7 @@ func (c *checker) callBracketMethod(n, callee syntax.NodeID, args []syntax.NodeI
 	if !c.replaying && c.receiverOpen(recv) {
 		return c.deferBracketMethod(n, callee, args, want), true
 	}
-	recv, valueType, ok := c.settleReceiver(base, recv, name)
+	recv, valueType, ok := c.settleReceiver(base, recv, name, nil)
 	if !ok {
 		c.synthArgs(args)
 		return TyPoison, true
@@ -77,7 +77,7 @@ func (c *checker) callBracketMethod(n, callee syntax.NodeID, args []syntax.NodeI
 }
 
 // settleReceiver fixes the type of a still-untyped literal receiver by the method it names.
-func (c *checker) settleReceiver(base syntax.NodeID, recv TypeID, name string) (TypeID, TypeID, bool) {
+func (c *checker) settleReceiver(base syntax.NodeID, recv TypeID, name string, args []syntax.NodeID) (TypeID, TypeID, bool) {
 	tt := c.r.Types
 	if c.vars.pendingLiteral(recv) {
 		recv = c.vars.settleLiterals(recv)
@@ -89,10 +89,14 @@ func (c *checker) settleReceiver(base syntax.NodeID, recv TypeID, name string) (
 	if c.vars.pendingIntLocal(valueType) || c.vars.openKeep(valueType) {
 		return recv, valueType, true
 	}
-	recv, valueType = c.settlePendingReceiver(recv, valueType, name)
+	recv, valueType = c.settlePendingReceiver(recv, valueType, name, args)
 	if tt.Kind(valueType) == KUntyped {
 		if lit := c.literalNode(base); c.isConstLiteral(lit) {
-			if resolved, ok := c.resolveLiteralReceiver(valueType, name); ok {
+			resolved, ok := c.resolveLiteralReceiver(valueType, name)
+			if hinted, hok := c.selfArgReceiver(valueType, name, args); hok {
+				resolved, ok = hinted, true
+			}
+			if ok {
 				if recv = c.adopt(lit, resolved); recv == TyPoison {
 					return recv, valueType, false
 				}
@@ -113,4 +117,32 @@ func (c *checker) receiverOpen(t TypeID) bool {
 		return c.vars.openKeep(c.vars.resolve(n.Elem))
 	}
 	return false
+}
+
+// selfArgReceiver types an untyped integer literal receiver as the integer type of a plain first argument when that
+// type has the method with a first parameter of its own type, as in `(0).wrappingSub(x)`.
+func (c *checker) selfArgReceiver(untyped TypeID, name string, args []syntax.NodeID) (TypeID, bool) {
+	if untyped != TyUntypedInt || len(args) == 0 {
+		return 0, false
+	}
+	switch c.t.Kind(args[0]) {
+	case syntax.Ident, syntax.MemberExpr:
+	default:
+		return 0, false
+	}
+	t := c.vars.resolve(c.synth(args[0]))
+	if !c.r.Types.IsInteger(t) {
+		return 0, false
+	}
+	set := c.memberSetHere(t, name)
+	if set == 0 {
+		return 0, false
+	}
+	for _, m := range c.visibleMembersFor(t, set) {
+		ps := c.r.Fn(m).Params
+		if len(ps) == 0 || c.r.Entities[ps[0]].Type != t {
+			return 0, false
+		}
+	}
+	return t, true
 }

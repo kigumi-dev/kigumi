@@ -388,7 +388,7 @@ func (c *checker) replayDeferredActions() {
 				c.vars.poison(a.result)
 				continue
 			}
-			recv, valueType, ok := c.settleReceiver(base, recv, member.Member().Text())
+			recv, valueType, ok := c.settleReceiver(base, recv, member.Member().Text(), a.args)
 			if !ok {
 				c.vars.poison(a.result)
 				continue

@@ -78,7 +78,7 @@ func (c *checker) callMethod(n, callee syntax.NodeID, args []syntax.NodeID, want
 	if !c.replaying && c.receiverOpen(recv) {
 		return c.deferMethodCall(n, callee, args, want)
 	}
-	recv, valueType, ok := c.settleReceiver(base, recv, name)
+	recv, valueType, ok := c.settleReceiver(base, recv, name, args)
 	if !ok {
 		c.synthArgs(args)
 		return TyPoison

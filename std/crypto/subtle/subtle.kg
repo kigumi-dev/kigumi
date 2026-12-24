@@ -7,7 +7,7 @@ pub pure fn constantTimeEq(a: Bytes, b: Bytes) -> Bool
 /// Mask all ones when equal, all zero otherwise, with no data-dependent branch.
 pub pure fn eqMaskU64(a: u64, b: u64) -> u64 {
     let x = a ^ b
-    ((x | (0.toU64() || 0).wrappingSub(x)) >> 63).wrappingSub(1)
+    ((x | (0).wrappingSub(x)) >> 63).wrappingSub(1)
 }
 
 /// `a` when mask is all ones and `b` when it is all zero; other masks blend bit by bit.
