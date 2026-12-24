@@ -47,6 +47,7 @@ func shardReference(index, count int, mode string, list []string) string {
 		"TestRunCorpusVMCoverage",
 		"TestSemDriverFixtures",
 		"TestStaticFixturesEmitNatively",
+		"TestStdUnitMatchesOwnStdOnTheSweep",
 		"TestTextAcceleratorsMatchKigumiBodies",
 		"TestUnitSweepSemFixtures",
 	}
