@@ -23,7 +23,7 @@ func (r *Result) inferOpSummaries(nodes []EntityID) {
 			next := r.computeOpSummary(id, reqImpls)
 			cur := r.opSummaryPtr(id)
 			// Full equality, not just Maybe: a cause can still refine after Maybe itself stops changing.
-			if *cur != next {
+			if !cur.sameAs(next) {
 				*cur, changed = next, true
 			}
 		}
@@ -34,15 +34,24 @@ func (r *Result) inferOpSummaries(nodes []EntityID) {
 // pass, keeping the recorded first cause independent of iteration order.
 func (r *Result) computeOpSummary(id EntityID, reqImpls map[EntityID][]EntityID) OpSummary {
 	s := OpSummary{Known: true}
+	var own []OpDep
 	if r.Entities[id].Kind == EntFn {
 		info := r.Fn(id)
-		if len(info.CalledParams) > 0 || len(info.CalledFieldParams) > 0 || len(info.CalledWitnessReqs) > 0 {
-			s.Unresolved = true
+		for _, p := range info.CalledParams {
+			own = insertDep(own, OpDep{Kind: DepParam, Ent: p})
+		}
+		for _, k := range info.CalledFieldParams {
+			own = insertDep(own, OpDep{Kind: DepField, Ent: k.Param, Field: k.Field})
+		}
+		for _, k := range info.CalledWitnessReqs {
+			own = insertDep(own, OpDep{Kind: DepWitness, Req: k.Req})
 		}
 	}
-	for _, e := range r.edgesOf(id) {
+	edges := r.edgesOf(id)
+	for _, e := range edges {
 		r.applyOpEdge(&s, e, reqImpls)
 	}
+	s.Deps = unionDeps(own, settleDeps(s.Deps, own, edges, r))
 	if r.Entities[id].Kind == EntFn && nonBlockingStd[r.stdKey(id)] {
 		s.Facts[FactBlock] = OpFactState{}
 	}
@@ -94,7 +103,7 @@ func (r *Result) applyOpEdge(s *OpSummary, e EffectEdge, reqImpls map[EntityID][
 		mergeInto(s, r.dropOpSummary(e.Type), e, false)
 	case EdgeCall, EdgeWitness, EdgeKnownCall:
 		if e.Target != 0 {
-			mergeInto(s, r.opSummary(e.Target), e, false)
+			mergeInto(s, r.instantiateDrops(r.opSummary(e.Target), e), e, false)
 			if e.Kind == EdgeCall && r.isIfaceRequirement(e.Target) {
 				r.mergeRequirementImpls(s, e, reqImpls)
 			}
@@ -103,10 +112,10 @@ func (r *Result) applyOpEdge(s *OpSummary, e EffectEdge, reqImpls map[EntityID][
 		r.applyCallbackOpEdge(s, e)
 	case EdgeFieldBind:
 		r.applyFieldBindOpEdge(s, e)
-	case EdgeParamCall, EdgeWitnessCall:
-		// Deferred to whichever call site resolves the parameter/witness
-		// with a concrete argument; see OpSummary's Unresolved doc.
-		s.Unresolved = true
+	case EdgeParamCall:
+		s.Deps = insertDep(s.Deps, OpDep{Kind: DepParam, Ent: e.Target})
+	case EdgeWitnessCall:
+		s.Deps = insertDep(s.Deps, OpDep{Kind: DepWitness, Req: e.Target})
 	case EdgeAsm:
 		r.applyAsmOpEdge(s, e)
 	}
@@ -160,12 +169,10 @@ func setUnknown(s *OpSummary, f OpFact, e EffectEdge, offloaded bool) {
 	takeCause(&s.Facts[f], OpFactState{Maybe: true, Cause: OpCause{Edge: e, Unknown: true}, Offloaded: offloaded})
 }
 
-// mergeInto folds a callee/drop-glue summary into s under edge e, recording e as the cause; Unresolved
-// propagates transitively, and offloaded forces every fact Offloaded regardless of from's own cause.
+// mergeInto folds a callee/drop-glue summary into s under edge e, recording e as the cause; Deps
+// propagate transitively, and offloaded forces every fact Offloaded regardless of from's own cause.
 func mergeInto(s *OpSummary, from OpSummary, e EffectEdge, offloaded bool) {
-	if from.Unresolved {
-		s.Unresolved = true
-	}
+	s.Deps = unionDeps(s.Deps, from.Deps)
 	s.Untrusted = s.Untrusted || from.Untrusted
 	s.Contracts = unionContracts(s.Contracts, from.Contracts)
 	for f := OpFact(0); f < numOpFacts; f++ {

@@ -65,7 +65,7 @@ fn useDeadAllocating() {
 let n = 1
 `)
 	callIt := findFn(t, r, "callIt")
-	if s := r.Fn(callIt).Ops; s.Facts[sem.FactAlloc].Maybe || !s.Unresolved {
+	if s := r.Fn(callIt).Ops; s.Facts[sem.FactAlloc].Maybe || !s.Unresolved() {
 		t.Fatalf("callIt's own summary must stay clean and Unresolved, got %+v", s)
 	}
 	if got := r.Fn(findFn(t, r, "useQuiet")).Ops.Facts[sem.FactAlloc].Maybe; got {

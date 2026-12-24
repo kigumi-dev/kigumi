@@ -19,7 +19,7 @@ func (r *Result) dropOpSummary(t TypeID) OpSummary {
 }
 
 func unknownOp() OpSummary {
-	s := OpSummary{Known: true, Unresolved: true}
+	s := OpSummary{Known: true}
 	for f := OpFact(0); f < numOpFacts; f++ {
 		s.Facts[f] = OpFactState{Maybe: true, Cause: OpCause{Unknown: true}}
 	}
@@ -30,8 +30,10 @@ func (r *Result) computeDropOp(t TypeID) OpSummary {
 	tt := r.Types
 	n := tt.Node(t)
 	switch n.Kind {
-	case KIface, KParam:
+	case KIface:
 		return unknownOp()
+	case KParam:
+		return OpSummary{Known: true, Deps: []OpDep{{Kind: DepDrop, Ent: n.Ent}}}
 	case KClosure:
 		if n.Ent == 0 {
 			return OpSummary{Known: true}
@@ -87,7 +89,7 @@ func (r *Result) isHeapCell(ent EntityID) bool {
 // mergeOp ORs two summaries; the first state found wins as the cause, same
 // rule applyOpEdge uses, so drop composition stays deterministic too.
 func mergeOp(a, b OpSummary) OpSummary {
-	out := OpSummary{Known: true, Unresolved: a.Unresolved || b.Unresolved, Untrusted: a.Untrusted || b.Untrusted, Contracts: unionContracts(a.Contracts, b.Contracts)}
+	out := OpSummary{Known: true, Deps: unionDeps(a.Deps, b.Deps), Untrusted: a.Untrusted || b.Untrusted, Contracts: unionContracts(a.Contracts, b.Contracts)}
 	for f := OpFact(0); f < numOpFacts; f++ {
 		switch {
 		case a.Facts[f].Maybe && !(a.Facts[f].Contract && b.Facts[f].Maybe && !b.Facts[f].Contract):

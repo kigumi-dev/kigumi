@@ -76,6 +76,7 @@ var resultFieldClass = map[string]fieldClass{
 	"langItemSites":           fieldCopied,
 	"dropMemo":                fieldCopied,
 	"opDropMemo":              fieldCopied,
+	"opSites":                 fieldFresh,
 	"fatalFamily":             fieldCopied,
 	"thread":                  fieldCopied,
 	"pkgEntity":               fieldCopied,

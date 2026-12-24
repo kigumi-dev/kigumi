@@ -49,11 +49,31 @@ func (r *Result) opHops(cause OpCause, f OpFact, visited map[EntityID]bool) []Op
 		}
 		head := OpHop{e.File, e.Node, "calls `" + r.Entities[e.Target].Name + "`"}
 		visited[e.Target] = true
-		sub := r.opSummary(e.Target).Facts[f]
+		callee := r.opSummary(e.Target)
+		sub := callee.Facts[f]
 		if !sub.Maybe {
 			return []OpHop{head}
 		}
 		return append([]OpHop{head}, r.opHops(sub.Cause, f, visited)...)
 	}
 	return nil
+}
+
+// OpConditions says in words what id's summary still waits on a caller to settle.
+func (r *Result) OpConditions(id EntityID) []string {
+	var out []string
+	for _, d := range r.opSummary(id).Deps {
+		name := r.depName(d)
+		switch d.Kind {
+		case DepParam:
+			out = append(out, "calls parameter `"+name+"`")
+		case DepField:
+			out = append(out, "calls the function field `"+name+"`")
+		case DepWitness:
+			out = append(out, "calls requirement `"+name+"` through the caller's witness")
+		case DepDrop:
+			out = append(out, "drops a value of type parameter `"+name+"`")
+		}
+	}
+	return out
 }

@@ -30,7 +30,7 @@ var isrFacts = [...]OpFact{FactAlloc, FactRelease, FactBlock, FactSuspend, FactP
 
 // summaryOK reads the converged shared OpSummary; Unresolved has no caller here, so it is unsafe.
 func (sc *isrScope) summaryOK(s OpSummary) bool {
-	if s.Unresolved || s.Untrusted {
+	if s.Unresolved() || s.Untrusted {
 		return false
 	}
 	for _, f := range isrFacts {

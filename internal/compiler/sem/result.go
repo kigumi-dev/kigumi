@@ -91,6 +91,7 @@ type Result struct {
 	langItemSites   map[string]langItemSite
 	dropMemo        map[TypeID]EffectSummary
 	opDropMemo      map[TypeID]OpSummary
+	opSites         map[opSiteKey]map[EntityID]TypeID
 	fatalFamily     map[string]bool
 	thread          threadState
 	pkgEntity       []EntityID

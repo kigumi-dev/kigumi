@@ -9,12 +9,20 @@ type OpFactJSON struct {
 	Offloaded       bool   `json:"offloaded,omitempty"`
 }
 
+// OpDepJSON is one pending dependency of a summary: what kind it is and the name it waits on.
+type OpDepJSON struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+}
+
 // OpSummaryJSON is one function's cross-package-visible artifact entry. A
 // reader on an unrecognized Schema must treat Facts as unknown, not empty.
 type OpSummaryJSON struct {
 	Schema     int          `json:"schema"`
 	Unresolved bool         `json:"unresolved"`
 	Facts      []OpFactJSON `json:"facts"`
+	// Conditional lists what a caller's argument must still settle; the facts hold under any argument that adds nothing.
+	Conditional []OpDepJSON `json:"conditional,omitempty"`
 	// Mobility, Executor and BoundBy describe an async fn's Future: how it
 	// may move, where it runs, and the first type pinning it. Else absent.
 	Mobility string `json:"mobility,omitempty"`
@@ -27,7 +35,10 @@ type OpSummaryJSON struct {
 
 func (r *Result) opSummaryArtifact(id EntityID) OpSummaryJSON {
 	s := r.opSummary(id)
-	out := OpSummaryJSON{Schema: OpSummarySchemaVersion, Unresolved: s.Unresolved, Untrusted: s.Untrusted, Contracts: splitContracts(s.Contracts)}
+	out := OpSummaryJSON{Schema: OpSummarySchemaVersion, Unresolved: s.Unresolved(), Untrusted: s.Untrusted, Contracts: splitContracts(s.Contracts)}
+	for _, d := range s.Deps {
+		out.Conditional = append(out.Conditional, OpDepJSON{Kind: d.Kind.String(), Name: r.depName(d)})
+	}
 	for f := OpFact(0); f < numOpFacts; f++ {
 		st := s.Facts[f]
 		if !st.Maybe {
