@@ -1,0 +1,13 @@
+import alloc from std/alloc
+
+pub fn dropWeak(w: alloc.Weak[Int]) {
+}
+
+pub fn dropShared(s: alloc.Shared[Int]) {
+}
+
+fn main() {
+    let s = alloc.Shared.new(1)
+    dropWeak(s.downgrade())
+    dropShared(s)
+}

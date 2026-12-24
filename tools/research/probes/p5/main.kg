@@ -1,0 +1,17 @@
+pub fn applyTo(x: Int, f: fn(Int) -> Int) -> Int {
+    f(x)
+}
+
+fn ident(x: Int) -> Int {
+    x
+}
+
+export(interrupt) {
+    pub fn tick() {
+        _ = applyTo(1, ident)
+    }
+}
+
+fn main() {
+    tick()
+}

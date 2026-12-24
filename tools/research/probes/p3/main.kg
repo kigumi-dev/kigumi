@@ -1,0 +1,16 @@
+pub async fn body() -> Int {
+    print("io in body")
+    1
+}
+
+pub fn makeOnly() -> Future[Int] {
+    body()
+}
+
+pub fn makeAndDrop() {
+    let f = body()
+}
+
+fn main() {
+    makeAndDrop()
+}

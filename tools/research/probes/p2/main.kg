@@ -1,0 +1,23 @@
+pub type Loud = resource {
+    pub id Int
+}
+
+fn Loud.drop(move self) {
+    print("flush ${self.id}")
+}
+
+pub fn consume[T](v: T) {
+}
+
+pub fn useLoud() {
+    consume(Loud { id: 1 })
+}
+
+pub fn useInt() {
+    consume(1)
+}
+
+fn main() {
+    useLoud()
+    useInt()
+}

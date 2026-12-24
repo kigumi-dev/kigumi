@@ -1,0 +1,21 @@
+pub fn fresh() -> Array[Int] {
+    Array.empty()
+}
+
+pub fn listed() -> Array[Int] {
+    Array.of(1, 2)
+}
+
+pub fn grow(xs: &mut Array[Int]) {
+    xs.push(1)
+}
+
+pub fn measure(xs: &Array[Int]) -> usize {
+    xs.len()
+}
+
+fn main() {
+    let mut xs = fresh()
+    grow(&mut xs)
+    print("${measure(&xs)} ${listed().len()}")
+}

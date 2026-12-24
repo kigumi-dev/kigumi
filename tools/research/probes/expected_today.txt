@@ -1,0 +1,252 @@
+=== p1 check ===
+exit: 0
+=== p1 explain p1.dropWeak ===
+p1.dropWeak
+  no operation in this closed vocabulary
+exit: 0
+=== p1 explain p1.dropShared ===
+p1.dropShared
+  may release
+    drops `Shared[Int]`, which may release
+exit: 0
+=== p2 check ===
+exit: 0
+=== p2 explain p2.consume ===
+p2.consume
+  may allocate
+    reaches an unverified or dynamic operation (allocate)
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p2 explain p2.useLoud ===
+p2.useLoud
+  may allocate
+    may allocate here
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p2 explain p2.useInt ===
+p2.useInt
+  may allocate
+    reaches an unverified or dynamic operation (allocate)
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p3 check ===
+exit: 0
+=== p3 explain p3.body ===
+p3.body
+  may perform I/O
+    may perform I/O here
+exit: 0
+=== p3 explain p3.makeOnly ===
+p3.makeOnly
+  may perform I/O
+    calls `body`
+    may perform I/O here
+exit: 0
+=== p3 explain p3.makeAndDrop ===
+p3.makeAndDrop
+  may perform I/O
+    calls `body`
+    may perform I/O here
+exit: 0
+=== p4 check ===
+exit: 0
+=== p4 explain p4.applyTo ===
+p4.applyTo
+  may allocate
+    may allocate here
+exit: 0
+=== p4 explain p4.usePure ===
+p4.usePure
+  may allocate
+    calls `applyTo`
+    may allocate here
+  may panic
+    calls `inc`
+    may panic here
+exit: 0
+=== p4 explain p4.useLoud ===
+p4.useLoud
+  may allocate
+    calls `applyTo`
+    may allocate here
+  may perform I/O
+    calls `closure`
+    may perform I/O here
+exit: 0
+=== p5 check ===
+error[E1083]: export(interrupt) handler `tick` reaches a call whose target is not known until run time
+  --> main.kg:10:5
+   |
+10 |     pub fn tick() {
+   |     ^^^^^^^^^^^^^^^
+   = help: interrupt handlers may only call statically resolvable functions
+   = help: `tick` uses the root common interrupt configuration, which permits no MMIO or synchronization operation
+note: calls `applyTo`
+  --> main.kg:11:13
+   |
+11 |         _ = applyTo(1, ident)
+   |             ^^^^^^^^^^^^^^^^
+note: dispatches dynamically; the target is not known until run time
+  --> main.kg:2:5
+   |
+ 2 |     f(x)
+   |     ^^^
+
+exit: 1
+=== p5 explain p5.applyTo ===
+p5.applyTo
+  may allocate
+    may allocate here
+exit: 0
+=== p5 explain p5.tick ===
+p5.tick
+  may allocate
+    calls `applyTo`
+    may allocate here
+  interrupt handler, checked under the root common configuration
+    permits: no MMIO or synchronization operation
+    root limit: no MMIO or synchronization operation
+    reaches: no MMIO or synchronization operation
+exit: 0
+=== p6 check ===
+exit: 0
+=== p6 explain p6.fresh ===
+p6.fresh
+  may allocate
+    calls `empty`
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p6 explain p6.listed ===
+p6.listed
+  may allocate
+    calls `of`
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p6 explain p6.grow ===
+p6.grow
+  may allocate
+    calls `push`
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p6 explain p6.measure ===
+p6.measure
+  no operation in this closed vocabulary
+exit: 0
+=== p7 check ===
+exit: 0
+=== p7 explain p7.fresh ===
+p7.fresh
+  may allocate
+    calls `empty`
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0
+=== p7 explain p7.consume ===
+p7.consume
+  may allocate
+    reaches an unverified or dynamic operation (allocate)
+  may release
+    reaches an unverified or dynamic operation (release)
+  may block
+    reaches an unverified or dynamic operation (block)
+  may suspend
+    reaches an unverified or dynamic operation (suspend)
+  may panic
+    reaches an unverified or dynamic operation (panic)
+  may perform I/O
+    reaches an unverified or dynamic operation (perform I/O)
+  may synchronize
+    reaches an unverified or dynamic operation (synchronize)
+  may spawn a task
+    reaches an unverified or dynamic operation (spawn a task)
+exit: 0

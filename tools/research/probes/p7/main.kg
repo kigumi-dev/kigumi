@@ -1,0 +1,11 @@
+pub fn fresh() -> Array[Int] {
+    Array.empty()
+}
+
+pub fn consume[T](v: T) {
+}
+
+fn main() {
+    _ = fresh()
+    consume(1)
+}

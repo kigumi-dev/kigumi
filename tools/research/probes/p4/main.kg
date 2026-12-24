@@ -1,0 +1,22 @@
+pub fn applyTo(x: Int, f: fn(Int) -> Int) -> Int {
+    f(x)
+}
+
+fn inc(x: Int) -> Int {
+    x + 1
+}
+
+pub fn usePure() -> Int {
+    applyTo(1, inc)
+}
+
+pub fn useLoud() -> Int {
+    applyTo(1, (x: Int) => {
+        print("loud")
+        x
+    })
+}
+
+fn main() {
+    print("${usePure()} ${useLoud()}")
+}
