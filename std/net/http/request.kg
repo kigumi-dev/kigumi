@@ -155,7 +155,7 @@ fn decodeEscapes(text: String, plusIsSpace: Bool) -> String? {
         if c == 37 {
             let hi = hexValue(bytes.get(i + 1) || 0) || return None
             let lo = hexValue(bytes.get(i + 2) || 0) || return None
-            out.push((hi * 16 + lo).toU8() || 0)
+            out.push((hi * 16 + lo).truncate[u8]())
             i = i + 3
         } else {
             out.push(if plusIsSpace && c == 43 {

@@ -180,7 +180,7 @@ fn parseHex(text: String) -> usize? {
         if scaled.overflowed {
             return None
         }
-        let next = scaled.value.addWithOverflow(v.toUsize() || 0)
+        let next = scaled.value.addWithOverflow(v.truncate[usize]())
         if next.overflowed {
             return None
         }

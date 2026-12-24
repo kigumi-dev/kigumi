@@ -87,7 +87,7 @@ fn parseAuthority(url: String, schemeBytes: usize, defaultPort: usize) -> Target
     }
     Target {
         host: host
-        port: port.toInt() || 0
+        port: port.truncate[i64]()
         authority: hostField(host, authority.startsWith("["), port, defaultPort)
         path: path
     }

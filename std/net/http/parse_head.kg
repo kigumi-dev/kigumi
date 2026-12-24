@@ -41,8 +41,8 @@ fn obsText(raw: Bytes) -> String {
         if c < 0x80 {
             out.push(b)
         } else {
-            out.push((0xC0 | (c >> 6)).toU8() || 0)
-            out.push((0x80 | (c & 0x3F)).toU8() || 0)
+            out.push((0xC0 | (c >> 6)).truncate[u8]())
+            out.push((0x80 | (c & 0x3F)).truncate[u8]())
         }
     }
     String.fromBytes(Bytes.fromArray(&out)) || ""
