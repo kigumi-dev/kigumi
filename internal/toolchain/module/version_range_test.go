@@ -265,3 +265,10 @@ func TestVersionRangeBelowMinimum(t *testing.T) {
 		}
 	}
 }
+
+func TestParseVersionRequestHexCommitNamesSRIForm(t *testing.T) {
+	_, err := module.ParseVersionRequest("ca072d34a42aa3828f412119e9b00db939383086")
+	if err == nil || !strings.Contains(err.Error(), "sha1-ygctNKQqo4KPQSEZ6bANuTk4MIY=") {
+		t.Fatalf("hex commit error = %v; want the sha1- spelling", err)
+	}
+}

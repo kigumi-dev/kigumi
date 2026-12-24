@@ -5,6 +5,8 @@ import (
 	"math"
 	"strconv"
 	"strings"
+
+	"kigumi/internal/toolchain/sri"
 )
 
 // VersionRange is a parsed semver constraint. It supports the forms package
@@ -45,7 +47,14 @@ func ParseVersionRequest(v string) (*VersionRange, error) {
 	if _, err := ParseVersionTag(v); err == nil {
 		return nil, nil
 	}
-	return ParseVersionRange(v)
+	if sriForm, err := sri.CommitFromHex(v); err == nil {
+		return nil, fmt.Errorf("version %q is a hex commit id; write it as %q", v, sriForm)
+	}
+	rng, err := ParseVersionRange(v)
+	if err != nil {
+		return nil, fmt.Errorf("%w (accepted: a tag like v0.1.0, a range like >=0.1, or a commit as sha1-<base64>)", err)
+	}
+	return rng, nil
 }
 
 // ValidateVersionRequest accepts an exact revision or a semver range.
