@@ -74,19 +74,22 @@ func TestBodyOrderIndependent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files = devfixture.ShardPaths(files)
-	var picked []string
+	var matched []string
 	for _, path := range files {
 		if bodyOrderSubset.MatchString(filepath.Base(path)) {
-			picked = append(picked, path)
+			matched = append(matched, path)
 		}
 	}
-	if len(picked) < 100 {
-		t.Fatalf("only %d fixtures match", len(picked))
+	if len(matched) < 100 {
+		t.Fatalf("only %d sem fixtures have a name matching %q, want at least 100", len(matched), bodyOrderSubset)
 	}
-	step := max(1, len(picked)/100)
-	for i := 0; i < len(picked); i += step {
-		path := picked[i]
+	step := max(1, len(matched)/100)
+	var picked []string
+	for i := 0; i < len(matched); i += step {
+		picked = append(picked, matched[i])
+	}
+	picked = devfixture.ShardPaths(picked)
+	for _, path := range picked {
 		t.Run(filepath.Base(path), func(t *testing.T) {
 			t.Parallel()
 			fx := parseFixture(t, path)
