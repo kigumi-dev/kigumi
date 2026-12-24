@@ -108,13 +108,11 @@ func layoutFlags(cflags []string) []string {
 func runtimeFingerprint(t buildconfig.Target, flags, cflags []string) string {
 	inputs := append(slices.Clone(flags), "target="+targetIdentity(t))
 	inputs = append(inputs, layoutFlags(cflags)...)
-	if t.Mobile() {
-		inputs = append(inputs, sysrootFingerprintFlags(cflags)...)
-	}
+	inputs = append(inputs, sysrootFingerprintFlags(cflags)...)
 	return llgen.CurrentAbiFingerprint(version.AbiRevision, inputs)
 }
 
-// sysrootFingerprintFlags keeps different mobile SDK paths from sharing artifacts.
+// sysrootFingerprintFlags keeps different sysroot paths from sharing artifacts.
 func sysrootFingerprintFlags(cflags []string) []string {
 	var out []string
 	for i := range len(cflags) {

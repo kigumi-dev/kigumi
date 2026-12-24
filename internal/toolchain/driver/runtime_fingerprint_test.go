@@ -30,6 +30,8 @@ func TestRuntimeFingerprintCoversTargetAndLayout(t *testing.T) {
 		{"-fpack-struct=1"},
 		{"-m32"},
 		{"-mabi=ilp32"},
+		{"--sysroot", "/sdk/a"},
+		{"-isysroot", "/sdk/b"},
 	} {
 		if runtimeFingerprint(host, flags, cflags) == base {
 			t.Errorf("%v must move the runtime fingerprint", cflags)
@@ -43,8 +45,8 @@ func TestRuntimeFingerprintCoversTargetAndLayout(t *testing.T) {
 		if runtimeFingerprint(mobile, flags, pair[0]) == runtimeFingerprint(mobile, flags, pair[1]) {
 			t.Errorf("different sysroots must not share a mobile runtime fingerprint: %v vs %v", pair[0], pair[1])
 		}
-		if runtimeFingerprint(host, flags, pair[0]) != runtimeFingerprint(host, flags, pair[1]) {
-			t.Errorf("a sysroot must not move a non-mobile runtime fingerprint: %v vs %v", pair[0], pair[1])
+		if runtimeFingerprint(host, flags, pair[0]) == runtimeFingerprint(host, flags, pair[1]) {
+			t.Errorf("different sysroots must not share a runtime fingerprint: %v vs %v", pair[0], pair[1])
 		}
 	}
 	for _, cflags := range [][]string{{"-O2"}, {"-Wall"}, {"-I/usr/include"}, {"-DFOO=1"}} {
