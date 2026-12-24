@@ -3,6 +3,7 @@ package llgen
 import (
 	midir "kigumi/internal/compiler/mir/ir"
 	opdef "kigumi/internal/compiler/mir/ops"
+	"kigumi/internal/compiler/sem"
 )
 
 // keepsUnboxed: a boxed parameter is reused for free, so a register one pays only if no copy of it is ever boxed.
@@ -71,6 +72,32 @@ func (e *emitter) unboxedUse(f *midir.Func, in midir.Inst, i int) bool {
 		return i > 0 && e.isDirect(in.Args[0])
 	case midir.OpBuiltin:
 		return e.inPlaceBuiltin(in)
+	case midir.OpGlobalSet:
+		return e.storesDirect(f, in)
+	case midir.OpAsm:
+		return e.asmRegInput(f, in, i)
+	}
+	return false
+}
+
+func (e *emitter) storesDirect(f *midir.Func, in midir.Inst) bool {
+	st, ok := e.directStatic(in.Ent)
+	at, isScalar := e.scalarType(f.Locals[in.Args[0]].Type)
+	return ok && isScalar && st == at
+}
+
+// asmRegInput: input i of an asm block that tryDirectStaticInst-style register reads can feed without a box.
+func (e *emitter) asmRegInput(f *midir.Func, in midir.Inst, i int) bool {
+	n := 0
+	for _, op := range e.r.AsmOf(f.File, in.Node).Operands {
+		if op.Kind != sem.AsmIn && op.Kind != sem.AsmInOut {
+			continue
+		}
+		if n == i {
+			ty, ok := e.scalarType(f.Locals[in.Args[i]].Type)
+			return !op.Bytes && ok && ty == TI64
+		}
+		n++
 	}
 	return false
 }

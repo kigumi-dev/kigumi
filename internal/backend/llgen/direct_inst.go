@@ -169,6 +169,10 @@ func (e *emitter) instArgs(sb *strings.Builder, in midir.Inst) ([]string, []bool
 		if e.isScalar(a) {
 			// classifyArgs only lets a scalar-classified local reach here
 			// at a non-retaining read; released below, in releaseScalarArgs.
+			if in.Op == midir.OpAsm {
+				args = append(args, "")
+				continue
+			}
 			if in.Op == midir.OpInterp {
 				args = append(args, e.scalarFrameBox(sb, a))
 				continue

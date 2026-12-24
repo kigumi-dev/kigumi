@@ -173,8 +173,14 @@ func (e *emitter) classifyArgs(f *midir.Func, in midir.Inst, disqualify func(mid
 		}
 	case midir.OpDrop, midir.OpRelease:
 	case midir.OpGlobalSet:
-		if _, ok := e.directStatic(in.Ent); !ok {
+		if !e.storesDirect(f, in) {
 			disqualify(in.Args[0])
+		}
+	case midir.OpAsm:
+		for i, a := range in.Args {
+			if !e.asmRegInput(f, in, i) {
+				disqualify(a)
+			}
 		}
 	case midir.OpCall:
 		if e.volatileReadCall(in) {

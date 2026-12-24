@@ -183,7 +183,7 @@ func (e *emitter) litSlot(l midir.LocalID) (string, bool) {
 // scalar-classified argument; nothing else will ever release these.
 func (e *emitter) releaseScalarArgs(sb *strings.Builder, in midir.Inst, args []string) {
 	for i, a := range in.Args {
-		if e.isScalar(a) {
+		if e.isScalar(a) && args[i] != "" {
 			e.releaseScalarBox(sb, e.scalar[a].Ty, args[i])
 		}
 	}

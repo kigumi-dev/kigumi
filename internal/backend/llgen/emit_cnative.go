@@ -14,11 +14,11 @@ func (e *emitter) cForeign(in midir.Inst) bool {
 	if in.Op != midir.OpCall || in.DPrim != opdef.DPNone || e.r.Entity(in.Ent).Kind != sem.EntFn {
 		return false
 	}
-	if _, ok := e.p.ByEnt[in.Ent]; ok {
+	info := e.r.Fn(in.Ent)
+	if _, ok := e.p.ByEnt[in.Ent]; ok && !info.Naked {
 		return false
 	}
-	info := e.r.Fn(in.Ent)
-	return info.Abi != "" && !info.Naked && !e.byValue(info.Sig) && e.r.Types.Node(info.Sig).Flags&sem.FnCVariadic == 0
+	return (info.Abi != "" || info.Naked) && !e.byValue(info.Sig) && e.r.Types.Node(info.Sig).Flags&sem.FnCVariadic == 0
 }
 
 // cNative reports a call whose C scalar arguments and result stay in registers.

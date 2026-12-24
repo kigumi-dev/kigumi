@@ -37,7 +37,11 @@ func (e *emitter) asm(sb *strings.Builder, f *midir.Func, in midir.Inst, args []
 			} else {
 				cons = append(cons, fmt.Sprint(index[i]))
 			}
-			vals = append(vals, ct+" "+e.asmUnbox(sb, args[argi], op, ct))
+			if args[argi] == "" {
+				vals = append(vals, ct+" "+e.asmArg(sb, f, in, argi, op, ct))
+			} else {
+				vals = append(vals, ct+" "+e.asmUnbox(sb, args[argi], op, ct))
+			}
 			argi++
 		case sem.AsmConst:
 			index[i] = len(outs) + len(vals)
