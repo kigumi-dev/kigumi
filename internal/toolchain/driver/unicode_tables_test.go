@@ -9,10 +9,7 @@ import (
 	"testing"
 )
 
-// TestUnicodeTablesArePinned guards the generated std/text tables. Their
-// generator lives in exp/unicode/tools, so this repository cannot regenerate
-// them; pinning the UCD version and content catches a hand edit or a partial
-// regeneration. Update both pins in the same change that ships new UCD data.
+// TestUnicodeTablesArePinned guards the std/text tables; generator lives in tools/unicode.
 func TestUnicodeTablesArePinned(t *testing.T) {
 	t.Parallel()
 	const ucd = "UCD 18.0.0"
