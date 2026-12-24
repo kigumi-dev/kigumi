@@ -85,7 +85,7 @@ func parseFixture(t *testing.T, path string) fixture {
 	}
 	for k := range fx.opts {
 		switch k {
-		case "entry", "test", "std", "deps", "target", "ptr", "pending", "blocking", "mir", "allocator", "profile", "stage", "triple", "sys", "send-bounds":
+		case "entry", "test", "std", "deps", "target", "ptr", "pending", "blocking", "mir", "allocator", "profile", "stage", "triple", "sys", "send-bounds", "lint":
 		default:
 			t.Fatalf("%s: unknown module option %q", path, k)
 		}
@@ -174,7 +174,7 @@ func buildModule(t *testing.T, fx fixture) *sem.Module {
 			p.Entry = tree
 		}
 	}
-	mod := &sem.Module{BlockingProfile: fx.opt("blocking", ""), IsrContracts: opdef.IsrContracts, TestFiles: testFiles}
+	mod := &sem.Module{Lint: fx.opt("lint", "") == "true", BlockingProfile: fx.opt("blocking", ""), IsrContracts: opdef.IsrContracts, TestFiles: testFiles}
 	if fx.opt("target", "hosted") == "freestanding" {
 		mod.Target = sem.Freestanding
 	}

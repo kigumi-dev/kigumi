@@ -1,0 +1,38 @@
+-- module --
+lint: true
+-- src --
+fn pick(p: Int) -> u8 {
+    if p >= 0 && p < 200 {
+        return p.toU8() || 0 //~ WARNING conversion fallback `p.toU8() || 0` (guarded): the enclosing range check already makes the value fit `u8`
+    }
+    p.toU8() || 0
+}
+
+fn reassigned(p: Int) -> u8 {
+    let mut x = p
+    if x >= 0 && x < 200 {
+        x = x + 1000
+        return x.toU8() || 0
+    }
+    1
+}
+
+fn shadowed(p: Int) -> u8 {
+    if p >= 0 && p < 200 {
+        let p = p + 1000
+        return p.toU8() || 0
+    }
+    1
+}
+
+fn main() -> Void {
+    print("${pick(7)}")
+}
+-- expect --
+warning[W603]: conversion fallback `p.toU8() || 0` (guarded): the enclosing range check already makes the value fit `u8`
+ --> main/main.kg:3:16
+  |
+3 |         return p.toU8() || 0 //~ WARNING conversion fallback `p.toU8() || 0` (guarded): the enclosing range check already makes the value fit `u8`
+  |                ^^^^^^^^^^^^^
+  = help: state that a misfit is a bug with `|| fail`, or keep the low bits with `.truncate[u8]()`
+

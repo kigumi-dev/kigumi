@@ -46,7 +46,9 @@ type Module struct {
 	Entry string
 	// ExplicitEntry marks that the caller picked one root rather than the whole module; it narrows checking to that entry's build scope.
 	ExplicitEntry bool
-	overlay       map[string][]byte
+	// Lint asks the check for the extra lints of `kigumi lint`.
+	Lint    bool
+	overlay map[string][]byte
 	// diagsReported marks that reportDiagnostics already wrote m's diagnostics once, so a build's later compile() call skips the write shared.Load made.
 	diagsReported bool
 	// FileStore numbers every parsed source so diagnostics can point

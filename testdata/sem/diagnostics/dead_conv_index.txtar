@@ -1,0 +1,53 @@
+-- module --
+lint: true
+-- src --
+import map from std/map
+
+pub fn lookup(m: map.Map[usize, Int], i: Int) -> Int {
+    m.get(&(i.toUsize() || 0)) || 0
+}
+
+fn main() -> Void {
+    let xs = [10, 20, 30]
+    let i: Int = 1
+    let a = xs[i.toUsize() || 0] //~ WARNING conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+    let b = xs.get(i.toUsize() || 0) || 0 //~ WARNING conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+    let c = xs[(i & 3).toUsize() || 0] //~ WARNING conversion fallback `(i & 3).toUsize() || 0` (index): the value is never negative and fits `usize`
+    let d = xs[i.toIndex()]
+    let e = i.toUsize() || 0
+    let f = 0
+    let mut bits = [false; 256]
+    if i >= 0 && i < 256 {
+        bits[i.toUsize() || 0] = true //~ WARNING conversion fallback `i.toUsize() || 0` (guarded): the enclosing range check already makes the value fit `usize`
+    }
+    print("${f} ${a} ${b} ${c} ${d} ${e}")
+}
+-- expect --
+warning[W603]: conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+  --> main/main.kg:10:16
+   |
+10 |     let a = xs[i.toUsize() || 0] //~ WARNING conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+   |                ^^^^^^^^^^^^^^^^
+   = help: use `.toIndex()`; a negative value is out of range
+
+warning[W603]: conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+  --> main/main.kg:11:20
+   |
+11 |     let b = xs.get(i.toUsize() || 0) || 0 //~ WARNING conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+   |                    ^^^^^^^^^^^^^^^^
+   = help: use `.toIndex()`; a negative value is out of range
+
+warning[W603]: conversion fallback `(i & 3).toUsize() || 0` (index): the value is never negative and fits `usize`
+  --> main/main.kg:12:16
+   |
+12 |     let c = xs[(i & 3).toUsize() || 0] //~ WARNING conversion fallback `(i & 3).toUsize() || 0` (index): the value is never negative and fits `usize`
+   |                ^^^^^^^^^^^^^^^^^^^^^^
+   = help: use `.toIndex()`, which cannot fail
+
+warning[W603]: conversion fallback `i.toUsize() || 0` (guarded): the enclosing range check already makes the value fit `usize`
+  --> main/main.kg:18:14
+   |
+18 |         bits[i.toUsize() || 0] = true //~ WARNING conversion fallback `i.toUsize() || 0` (guarded): the enclosing range check already makes the value fit `usize`
+   |              ^^^^^^^^^^^^^^^^
+   = help: state that a misfit is a bug with `|| fail`, or keep the low bits with `.truncate[usize]()`
+

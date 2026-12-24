@@ -63,6 +63,7 @@ func load(opts options) (*driver.Module, *sem.Result, error) {
 	if m.HasParseErrors() {
 		return m, nil, nil
 	}
+	m.Lint = true
 	res, err := driver.Check(m)
 	if err != nil {
 		return nil, nil, errors.WrapErr(err, "check module")

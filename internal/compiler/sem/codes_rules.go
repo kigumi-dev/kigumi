@@ -117,6 +117,7 @@ var (
 	cUnreachableCode       = defineCode("W401", "unreachable-code", "unreachable statement")
 	cEqNoneLint            = defineCode("W600", "eq-none-lint", "prefer `{fix}`")
 	cFallbackOptionBool    = defineCode("W601", "fallback-option-bool", "`Option[Bool] ||`: `Some(false)` is a hit")
+	cDeadConvFallback      = defineCode("W603", "dead-conversion-fallback", "conversion fallback `{site}` ({shape}): {why}; {rewrite}")
 	cEqHashMismatch        = defineCode("W602", "eq-hash-mismatch", "`{name}` defines `{defined}` but `{missing}` is derived; a derived `{missing}` can disagree with a custom `{defined}`; write both from the same rule, or let the compiler derive both")
 	cLetElseIrrefutable    = defineCode("W800", "let-else-irrefutable", "pattern is irrefutable; `else` is never taken")
 	cMatchUnreachable      = defineCode("W801", "match-unreachable", "unreachable pattern")

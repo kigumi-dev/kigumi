@@ -77,6 +77,7 @@ func (r *Result) postPhases() []func() {
 		r.reportUnused,
 		r.reportUnusedLets,
 		r.reportEqHash,
+		r.reportDeadConversions,
 		r.reportLangItemsMissing,
 		r.emit,
 		r.indexPackageEntities,

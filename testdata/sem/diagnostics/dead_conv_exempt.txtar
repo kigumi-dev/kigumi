@@ -1,0 +1,21 @@
+-- module --
+lint: true
+-- src --
+fn main() -> Void {
+    let xs = [1, 2, 3]
+    print("${xs.len().toInt() || 0}") //~ WARNING conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+}
+
+test "a test may assert the fallback" {
+    let xs = [1, 2, 3]
+    let n = xs.len().toInt() || 0
+    print("${n}")
+}
+-- expect --
+warning[W603]: conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+ --> main/main.kg:3:14
+  |
+3 |     print("${xs.len().toInt() || 0}") //~ WARNING conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+  |              ^^^^^^^^^^^^^^^^^^^^^
+  = help: use `.count()`, the length as `Int`
+

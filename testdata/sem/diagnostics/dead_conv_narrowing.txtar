@@ -1,0 +1,28 @@
+-- module --
+lint: true
+-- src --
+fn main() -> Void {
+    let p: Int = 300
+    let a = (p & 0x7f).toU8() || 0 //~ WARNING conversion fallback `(p & 0x7f).toU8() || 0` (narrowing): the value always fits `u8`
+    let b = ((p & 0xffff) % 256).toU8() || 0 //~ WARNING conversion fallback `((p & 0xffff) % 256).toU8() || 0` (narrowing): the value always fits `u8`
+    let c = (p >> 60).toU8() || 0
+    let d = p.toU8() || 0
+    let e = (p & 0x1ff).toU8() || 0
+    let f = (p & 0x7f).truncate[u8]()
+    print("${a} ${b} ${c} ${d} ${e} ${f}")
+}
+-- expect --
+warning[W603]: conversion fallback `(p & 0x7f).toU8() || 0` (narrowing): the value always fits `u8`
+ --> main/main.kg:3:13
+  |
+3 |     let a = (p & 0x7f).toU8() || 0 //~ WARNING conversion fallback `(p & 0x7f).toU8() || 0` (narrowing): the value always fits `u8`
+  |             ^^^^^^^^^^^^^^^^^^^^^^
+  = help: keep the low bits with `.truncate[u8]()`
+
+warning[W603]: conversion fallback `((p & 0xffff) % 256).toU8() || 0` (narrowing): the value always fits `u8`
+ --> main/main.kg:4:13
+  |
+4 |     let b = ((p & 0xffff) % 256).toU8() || 0 //~ WARNING conversion fallback `((p & 0xffff) % 256).toU8() || 0` (narrowing): the value always fits `u8`
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: keep the low bits with `.truncate[u8]()`
+

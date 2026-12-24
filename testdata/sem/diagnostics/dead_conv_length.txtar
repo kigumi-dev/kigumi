@@ -1,0 +1,27 @@
+-- module --
+lint: true
+-- src --
+fn main() -> Void {
+    let xs = [1, 2, 3]
+    let a = xs.len().toInt() || 0 //~ WARNING conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+    let s = "abc"
+    let b = s.len().toInt() || 0 //~ WARNING conversion fallback `s.len().toInt() || 0` (length): a length always fits `Int`
+    let c = (xs.len() + 1).toInt() || 0
+    let d = xs.len().toU8() || 0
+    print("${a} ${b} ${c} ${d}")
+}
+-- expect --
+warning[W603]: conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+ --> main/main.kg:3:13
+  |
+3 |     let a = xs.len().toInt() || 0 //~ WARNING conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+  |             ^^^^^^^^^^^^^^^^^^^^^
+  = help: use `.count()`, the length as `Int`
+
+warning[W603]: conversion fallback `s.len().toInt() || 0` (length): a length always fits `Int`
+ --> main/main.kg:5:13
+  |
+5 |     let b = s.len().toInt() || 0 //~ WARNING conversion fallback `s.len().toInt() || 0` (length): a length always fits `Int`
+  |             ^^^^^^^^^^^^^^^^^^^^
+  = help: use `.count()`, the length as `Int`
+

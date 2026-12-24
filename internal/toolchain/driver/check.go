@@ -175,6 +175,7 @@ func (m *Module) semModuleOf(keep func(path string) bool) (*sem.Module, error) {
 	mod.PtrBits = m.target.Layout().PtrBits
 	mod.Align64 = m.target.Layout().ScalarAlign(false, 64)
 	mod.NoDefaultAllocator = m.target.NoDefaultAllocator()
+	mod.Lint = m.Lint
 	mod.RecoverableOnly = m.target.RecoverableOnly()
 	mod.NoPlatform = !m.target.PlatformAvailable()
 	mod.Console = m.target.Device()

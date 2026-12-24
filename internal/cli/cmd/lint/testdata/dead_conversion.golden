@@ -1,0 +1,28 @@
+warning[W603]: conversion fallback `xs.len().toInt() || 0` (length): a length always fits `Int`
+ --> main.kg:4:13
+  |
+4 |     let n = xs.len().toInt() || 0
+  |             ^^^^^^^^^^^^^^^^^^^^^
+  = help: use `.count()`, the length as `Int`
+
+warning[W603]: conversion fallback `i.toUsize() || 0` (index): a negative value falls back to `0`, which is a valid element
+ --> main.kg:5:16
+  |
+5 |     let a = xs[i.toUsize() || 0]
+  |                ^^^^^^^^^^^^^^^^
+  = help: use `.toIndex()`; a negative value is out of range
+
+warning[W603]: conversion fallback `((i & 0xffff) % 256).toU8() || 0` (narrowing): the value always fits `u8`
+ --> main.kg:6:13
+  |
+6 |     let b = ((i & 0xffff) % 256).toU8() || 0
+  |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  = help: keep the low bits with `.truncate[u8]()`
+
+warning[W603]: conversion fallback `(i & 3).toUsize() || 0` (index): the value is never negative and fits `usize`
+ --> main.kg:7:16
+  |
+7 |     let c = xs[(i & 3).toUsize() || 0]
+  |                ^^^^^^^^^^^^^^^^^^^^^^
+  = help: use `.toIndex()`, which cannot fail
+

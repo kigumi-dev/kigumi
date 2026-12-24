@@ -61,6 +61,8 @@ type Module struct {
 	// NoDefaultAllocator is the `allocator = none` profile: code
 	// reachable from the entry may allocate only inside `allocator` blocks.
 	NoDefaultAllocator bool
+	// Lint turns on the lints `kigumi lint` adds to a plain check; they stay silent otherwise so a check does not nag.
+	Lint bool
 	// RecoverableOnly is the recoverable-only profile: no path reachable
 	// from the entry may terminate non-returning on an allocation failure.
 	RecoverableOnly bool

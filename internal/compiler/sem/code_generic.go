@@ -19,5 +19,6 @@ var (
 )
 
 var codeDetails = map[string]string{
+	"W603": "`kigumi lint` reports `e.toX() || <literal>` where the fallback is dead or hides a negative index, one shape at a time. length: `x.len().toInt() || 0` cannot fail; write `x.count()`. index: a non-negative `Int` used as a `usize` index cannot fail, write `.toIndex()`; an unproven `.toUsize() || 0` in an index position reads element 0 for a negative value, so `.toIndex()` is the safer form (no automatic fix). narrowing: a value proven to fit the target (a mask, a remainder, a right shift) is converted with `.truncate[T]()`. guarded: an enclosing `if` already bounds the value, so say a misfit is a bug with `|| fail`. Only the length, index and narrowing rewrites keep the value and are applied by `kigumi lint --fix`.",
 	"E301": "A parameter that appears only in an interface bound is inferred from the bounded type's witnesses, when they are unique and not generic.",
 }

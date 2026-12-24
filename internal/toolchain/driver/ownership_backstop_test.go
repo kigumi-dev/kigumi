@@ -13,7 +13,7 @@ import (
 	"kigumi/internal/toolchain/driver"
 )
 
-var semOnlyOptions = []string{"pending", "std", "deps", "blocking", "target", "ptr", "send-bounds"}
+var semOnlyOptions = []string{"pending", "std", "deps", "blocking", "target", "ptr", "send-bounds", "lint"}
 
 // TestCorpusOwnershipBeforeVerifier: the verifier, ownership rule included, is a backstop no corpus program reaches.
 func TestCorpusOwnershipBeforeVerifier(t *testing.T) {
