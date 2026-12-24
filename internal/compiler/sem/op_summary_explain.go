@@ -30,7 +30,7 @@ func (r *Result) ExplainOpFact(id EntityID, f OpFact) OpExplain {
 func (r *Result) opHops(cause OpCause, f OpFact, visited map[EntityID]bool) []OpHop {
 	e := cause.Edge
 	if cause.Unknown {
-		return []OpHop{{e.File, e.Node, "reaches an unverified or dynamic operation (" + f.String() + ")"}}
+		return []OpHop{{e.File, e.Node, r.unknownText(e, f)}}
 	}
 	switch e.Kind {
 	case EdgeAlloc, EdgePanic, EdgeIO, EdgeSuspend:
@@ -60,6 +60,20 @@ func (r *Result) opHops(cause OpCause, f OpFact, visited map[EntityID]bool) []Op
 		return append([]OpHop{head}, r.opHops(sub.Cause, f, visited)...)
 	}
 	return nil
+}
+
+// unknownText says why a fact is unknown, naming the callee or callback whose summary is not verified.
+func (r *Result) unknownText(e EffectEdge, f OpFact) string {
+	what := "reaches an unverified or dynamic operation (" + f.String() + ")"
+	switch {
+	case e.Kind == EdgeDrop:
+		return what + ": the drop of `" + r.TypeString(e.Type) + "` is only known at run time"
+	case e.Target != 0 && r.Entities[e.Target].Kind != EntClosure:
+		return what + ": `" + r.Entities[e.Target].Name + "` has no body or reviewed summary"
+	case e.Kind == EdgeCallback:
+		return what + ": the function value passed here is not known"
+	}
+	return what
 }
 
 // OpConditions says in words what id's summary still waits on a caller to settle.
