@@ -1,6 +1,7 @@
 package ops
 
 import (
+	"bytes"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -147,11 +148,12 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 		t.lockPath = t.script + ".lock.kg"
 	}
 	previous := module.EmptyLockState(module.LockKindModule)
+	hadLock := false
 	if t.lockPath != "" {
 		state, err := module.ReadLockStateFile(t.lockPath, module.LockKindModule)
 		switch {
 		case err == nil:
-			previous = state
+			previous, hadLock = state, true
 		case errors.Is(err, module.ErrLockMissing):
 		case module.LockRegenerable(err):
 			// An old headerless lock, or one written by a format this build
@@ -197,10 +199,24 @@ func (t *target) fetch(io session.IO, git vcs.Git, opts GetOptions) error {
 		return errors.NewErrf("dependency inputs changed during get; run `kigumi get` again")
 	}
 	state := result.State
+	if hadLock && len(local.Replaces) > 0 && sameLockRecords(previous, state) {
+		return nil
+	}
 	if err := module.WriteLockStateFile(t.lockPath, state); err != nil {
 		return errors.WrapErr(err, "write lock")
 	}
 	return nil
+}
+
+// sameLockRecords compares resolved records, ignoring local-override header inputs.
+func sameLockRecords(a, b module.LockState) bool {
+	if a.Kind != b.Kind || a.Format != b.Format || a.Resolver != b.Resolver {
+		return false
+	}
+	b.Inputs = a.Inputs
+	left, leftErr := module.EncodeLock(a)
+	right, rightErr := module.EncodeLock(b)
+	return leftErr == nil && rightErr == nil && bytes.Equal(left, right)
 }
 
 // lockInputs digests the bytes that made this fetch's selection: the manifest

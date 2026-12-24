@@ -133,6 +133,12 @@ func (f *fetcher) preserveReplaced(state *module.LockState) {
 	for _, res := range prev.Resolutions {
 		prevResolutions[res.ID] = res
 	}
+	replacedSources := map[string]bool{}
+	for _, lk := range prev.Locks {
+		if f.replaced[lk.Key()] && lk.SourceID != "" {
+			replacedSources[lk.SourceID] = true
+		}
+	}
 	for _, lk := range prev.Locks {
 		key := lk.Key()
 		if !f.replaced[key] || locked[key] {
@@ -170,6 +176,27 @@ func (f *fetcher) preserveReplaced(state *module.LockState) {
 		}
 		state.Locks = append(state.Locks, lk)
 		locked[key] = true
+	}
+	for _, res := range prev.Resolutions {
+		if _, ok := sources[res.SourceID]; !ok && !replacedSources[res.SourceID] {
+			continue
+		}
+		if _, ok := resolutions[res.ID]; ok {
+			continue
+		}
+		src, ok := prevSources[res.SourceID]
+		if !ok {
+			continue
+		}
+		if have, ok := sources[res.SourceID]; ok && have != src {
+			continue
+		}
+		if _, ok := sources[res.SourceID]; !ok {
+			sources[res.SourceID] = src
+			state.Sources = append(state.Sources, src)
+		}
+		resolutions[res.ID] = res
+		state.Resolutions = append(state.Resolutions, res)
 	}
 }
 
