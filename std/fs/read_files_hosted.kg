@@ -259,7 +259,7 @@ pub fn ReadFiles.lstat(self, path: Path) -> Stat! {
     match platform.readLink(c.ptr()) {
         Ok(target) -> Stat {
             kind: Kind.Symlink
-            size: target.len().toInt() || 0
+            size: target.count()
             mode: 0
             mtime: time.fromUnixMillis(0)
         }
