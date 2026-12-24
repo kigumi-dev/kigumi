@@ -15,7 +15,7 @@ func New() *cobra.Command {
 		Args:  cobra.MaximumNArgs(1),
 		RunE:  session.RunE(parseOptions, run),
 	}
-	cmd.Flags().String("fn", "", "print a function's inferred operation summary instead (pkg/path.Name)")
+	cmd.Flags().String("fn", "", "print a function's inferred operation summary instead (pkg/path.Name, or * for every public one as JSON)")
 	cmd.Flags().Bool("capabilities", false, "print a module's or a built artifact's reason graph: every capability its reachable code draws on, whether the target provides it, and the call path that reaches it")
 	return cmd
 }

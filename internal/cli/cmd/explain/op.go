@@ -1,6 +1,7 @@
 package explain
 
 import (
+	"encoding/json"
 	"strings"
 
 	"kigumi/internal/base/errors"
@@ -19,6 +20,11 @@ func explainOp(io session.IO, s session.Session, name, target string) error {
 	res, err := driver.Check(m)
 	if err != nil {
 		return errors.WrapErr(err, "check module")
+	}
+	if name == "*" {
+		enc := json.NewEncoder(io.Out)
+		enc.SetIndent("", "  ")
+		return enc.Encode(res.PublicOpSummaries())
 	}
 	id, ok := findFn(res, name)
 	if !ok {

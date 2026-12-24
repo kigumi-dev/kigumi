@@ -1,6 +1,7 @@
 package explain_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -80,5 +81,36 @@ fn quiet() {}
 	code, _, errOut = clitest.Execute(t, "--std", std, "explain", "--fn", "main.quiet")
 	if code == 0 || !strings.Contains(errOut, "--fn needs exactly one") {
 		t.Fatalf("explain --fn without a module argument must fail: exit %d\n%s", code, errOut)
+	}
+}
+
+func TestExplainFnStarDumpsEverySummaryAsJSON(t *testing.T) {
+	std, _ := filepath.Abs("../../../../std")
+	dir := t.TempDir()
+	os.MkdirAll(filepath.Join(dir, "main"), 0o755)
+	file := filepath.Join(dir, "main", "main.kg")
+	os.WriteFile(file, []byte(`
+pub fn applyTo(x: Int, f: fn(Int) -> Int) -> Int {
+    f(x)
+}
+`), 0o644)
+
+	code, out, errOut := clitest.Execute(t, "--std", std, "explain", "--fn", "*", file)
+	if code != 0 {
+		t.Fatalf("explain --fn *: exit %d\n%s%s", code, out, errOut)
+	}
+	var all map[string]struct {
+		Conditional []struct{ Kind, Name string } `json:"conditional"`
+	}
+	if err := json.Unmarshal([]byte(out), &all); err != nil {
+		t.Fatalf("explain --fn * must print JSON: %v\n%.200s", err, out)
+	}
+	if c := all["main.applyTo"].Conditional; len(c) != 1 || c[0].Name != "f" {
+		t.Fatalf("main.applyTo must carry the call of `f` as a condition: %+v", c)
+	}
+
+	code, out, _ = clitest.Execute(t, "--std", std, "explain", "--fn", "main.applyTo", file)
+	if code != 0 || !strings.Contains(out, "conditional: calls parameter `f`") {
+		t.Fatalf("explain --fn must print the condition: exit %d\n%s", code, out)
 	}
 }
