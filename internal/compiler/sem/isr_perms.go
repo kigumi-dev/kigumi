@@ -16,6 +16,8 @@ type isrScope struct {
 	list    []string
 	limit   []string
 	safe    map[EntityID]bool
+	// settled are the callee parameters the call being traced already binds to a known function.
+	settled map[EntityID]bool
 }
 
 // InterruptPermissions is a handler's resolved configuration, for explain --fn.

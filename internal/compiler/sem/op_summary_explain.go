@@ -37,6 +37,9 @@ func (r *Result) opHops(cause OpCause, f OpFact, visited map[EntityID]bool) []Op
 		if e.Kind == EdgeAlloc && copyWhy(e.Why) {
 			return []OpHop{{e.File, e.Node, r.copyHop(e)}}
 		}
+		if e.Kind == EdgeAlloc && e.Why == whyDynamicResult {
+			return []OpHop{{e.File, e.Node, dynamicResultText}}
+		}
 		return []OpHop{{e.File, e.Node, "may " + f.String() + " here"}}
 	case EdgeDrop:
 		return []OpHop{{e.File, e.Node, "drops `" + r.TypeString(e.Type) + "`, which may " + f.String()}}
@@ -77,3 +80,6 @@ func (r *Result) OpConditions(id EntityID) []string {
 	}
 	return out
 }
+
+// dynamicResultText says what a call through a function value allocates for, whichever function it holds.
+const dynamicResultText = "calls a function value, whose result comes back boxed, so this allocates whichever function it holds"

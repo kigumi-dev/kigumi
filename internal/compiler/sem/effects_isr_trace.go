@@ -43,10 +43,15 @@ func (r *Result) reportIsrPath(sc *isrScope) {
 func (r *Result) isrTrace(id EntityID, sc *isrScope, visited map[EntityID]bool, find *isrFinding) []isrHop {
 	var cycle []isrHop
 	var cycleFind isrFinding
-	for _, e := range r.edgesOf(id) {
+	edges := r.edgesOf(id)
+	bound := knownCallbackParams(edges)
+	for _, e := range edges {
 		switch e.Kind {
 		case EdgeAlloc:
 			find.code = cInterruptAlloc
+			if e.Why == whyDynamicResult {
+				return []isrHop{{e.File, e.Node, dynamicResultText}}
+			}
 			return []isrHop{{e.File, e.Node, "allocates or deallocates here"}}
 		case EdgePanic:
 			find.code = cInterruptPanic
@@ -62,6 +67,9 @@ func (r *Result) isrTrace(id EntityID, sc *isrScope, visited map[EntityID]bool, 
 				return hops
 			}
 		case EdgeWitness, EdgeParamCall, EdgeWitnessCall:
+			if e.Kind == EdgeParamCall && sc.settled[e.Target] {
+				continue
+			}
 			if e.Kind == EdgeWitness && e.Target != 0 {
 				if hops, isCycle := r.isrTraceCall(e.Target, e.File, e.Node, sc, visited, find); hops != nil && !isCycle {
 					return hops
@@ -84,7 +92,11 @@ func (r *Result) isrTrace(id EntityID, sc *isrScope, visited map[EntityID]bool, 
 				}
 			}
 		case EdgeCall:
-			if hops, isCycle := r.isrTraceCall(e.Target, e.File, e.Node, sc, visited, find); hops != nil {
+			outer := sc.settled
+			sc.settled = bound
+			hops, isCycle := r.isrTraceCall(e.Target, e.File, e.Node, sc, visited, find)
+			sc.settled = outer
+			if hops != nil {
 				if !isCycle {
 					return hops
 				}
@@ -125,4 +137,18 @@ func (r *Result) isrTraceCall(target EntityID, file FileID, node syntax.NodeID, 
 		return nil, false
 	}
 	return append([]isrHop{{file, node, "calls `" + name + "`"}}, sub...), false
+}
+
+// knownCallbackParams are the callee parameters these edges bind to a concrete function.
+func knownCallbackParams(edges []EffectEdge) map[EntityID]bool {
+	var out map[EntityID]bool
+	for _, e := range edges {
+		if e.Kind == EdgeCallback && e.Param != 0 && e.Target != 0 {
+			if out == nil {
+				out = map[EntityID]bool{}
+			}
+			out[e.Param] = true
+		}
+	}
+	return out
 }
