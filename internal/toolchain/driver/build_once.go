@@ -79,7 +79,7 @@ func buildOnce(m *Module, out string, stderr io.Writer, opts BuildOptions) (bool
 	for _, f := range llgen.RuntimeFiles(t.Sys, t.OS) {
 		if strings.HasSuffix(f.Name, ".c") && !cached {
 			path := filepath.Join(rtDir, f.Name)
-			if t.MobileHosted() && f.Name == "rt_sys_weak.c" {
+			if f.Name == "rt_sys_weak.c" {
 				weakInputs = append(weakInputs, path)
 			} else {
 				inputs = append(inputs, path)
