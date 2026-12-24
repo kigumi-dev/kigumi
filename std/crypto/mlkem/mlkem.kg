@@ -60,7 +60,7 @@ pure fn expandMatrix(rho: Bytes) -> Array[[u16; n]] {
     for i < k {
         let mut j: usize = 0
         for j < k {
-            a[i * k + j] = sampleNtt(rho, j.toU8() || 0, i.toU8() || 0)
+            a[i * k + j] = sampleNtt(rho, j.truncate[u8](), i.truncate[u8]())
             j = j + 1
         }
         i = i + 1
@@ -103,20 +103,20 @@ pure fn encodeVector(v: Array[[u16; n]]) -> Bytes {
 
 /// K-PKE.KeyGen (FIPS 203 Algorithm 13); returns (ek_PKE, dk_PKE).
 pure fn kPkeKeyGen(d: Bytes) -> (Bytes, Bytes) {
-    let (rho, sigma) = g(d, oneByte(k.toU8() || 0))
+    let (rho, sigma) = g(d, oneByte(k.truncate[u8]()))
     let a = expandMatrix(rho)
     let mut s = zeroVector()
     let mut e = zeroVector()
     let mut nonce: usize = 0
     let mut i: usize = 0
     for i < k {
-        s[i] = samplePolyCbd(sigma, nonce.toU8() || 0, eta1)
+        s[i] = samplePolyCbd(sigma, nonce.truncate[u8](), eta1)
         nonce = nonce + 1
         i = i + 1
     }
     i = 0
     for i < k {
-        e[i] = samplePolyCbd(sigma, nonce.toU8() || 0, eta1)
+        e[i] = samplePolyCbd(sigma, nonce.truncate[u8](), eta1)
         nonce = nonce + 1
         i = i + 1
     }
@@ -147,17 +147,17 @@ pure fn kPkeEncrypt(ek: Bytes, m: Bytes, r: Bytes) -> Bytes {
     let mut nonce: usize = 0
     let mut i: usize = 0
     for i < k {
-        y[i] = samplePolyCbd(r, nonce.toU8() || 0, eta1)
+        y[i] = samplePolyCbd(r, nonce.truncate[u8](), eta1)
         nonce = nonce + 1
         i = i + 1
     }
     i = 0
     for i < k {
-        e1[i] = samplePolyCbd(r, nonce.toU8() || 0, eta2)
+        e1[i] = samplePolyCbd(r, nonce.truncate[u8](), eta2)
         nonce = nonce + 1
         i = i + 1
     }
-    let e2 = samplePolyCbd(r, nonce.toU8() || 0, eta2)
+    let e2 = samplePolyCbd(r, nonce.truncate[u8](), eta2)
     let yhat = nttVector(y)
     let mut u = zeroVector()
     i = 0

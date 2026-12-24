@@ -42,7 +42,7 @@ pure fn byteEncode(f: [u16; n], d: usize) -> Bytes {
         acc = acc | (f[i].toU32() << bits)
         bits = bits + d
         for bits >= 8 {
-            out[at] = (acc & 0xff).toU8() || 0
+            out[at] = (acc & 0xff).truncate[u8]()
             at = at + 1
             acc = acc >> 8
             bits = bits - 8
@@ -136,11 +136,11 @@ pure fn sampleNtt(rho: Bytes, x: u8, y: u8) -> [u16; n] {
             let d1 = c0 | ((c1 & 0x0f) << 8)
             let d2 = (c1 >> 4) | (c2 << 4)
             if d1 < modulusQ.toU32() && j < n {
-                out[j] = d1.toU16() || 0
+                out[j] = d1.truncate[u16]()
                 j = j + 1
             }
             if d2 < modulusQ.toU32() && j < n {
-                out[j] = d2.toU16() || 0
+                out[j] = d2.truncate[u16]()
                 j = j + 1
             }
             at = at + 3
