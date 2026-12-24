@@ -1,0 +1,30 @@
+-- src --
+import cli from std/cli
+import os from std/os
+type Options = {
+    mut keys String
+    mut sd String
+}
+
+type Command = {
+    name String
+    declare fn(&mut cli.Parser, &mut Options) -> Void
+}
+
+fn declareGlobal(p: &mut cli.Parser, opts: &mut Options) {
+    p.flag("keys", &mut opts.keys, "path to keys", short: "k")
+    p.flag("sd", &mut opts.sd, "sd root")
+}
+
+fn configure(p: &mut cli.Parser, cmd: &Command, opts: &mut Options) {
+    (cmd.declare)(p, opts)
+}
+
+let argv = Array.of(os.OsString.fromString("--help"))
+let mut opts = Options { keys: "", sd: "" }
+let mut p = cli.Parser.new("t", &argv, about: "x")
+let root = Command { name: "t", declare: declareGlobal }
+configure(&mut p, &root, &mut opts)
+print("declared")
+-- stdout --
+declared
