@@ -136,19 +136,19 @@ pub pure fn tryGraphemes(s: String) -> Result[Array[String], AllocError] {
         }
         let p = c.toInt()
         if p < 0x80 {
-            cur.tryPushByte((p & 0x7f).toU8() || 0)?
+            cur.tryPushByte((p & 0x7f).truncate[u8]())?
         } else if p < 0x800 {
-            cur.tryPushByte((0xc0 | (p >> 6)).toU8() || 0)?
-            cur.tryPushByte((0x80 | (p & 0x3f)).toU8() || 0)?
+            cur.tryPushByte((0xc0 | (p >> 6)).truncate[u8]())?
+            cur.tryPushByte((0x80 | (p & 0x3f)).truncate[u8]())?
         } else if p < 0x10000 {
-            cur.tryPushByte((0xe0 | (p >> 12)).toU8() || 0)?
-            cur.tryPushByte((0x80 | ((p >> 6) & 0x3f)).toU8() || 0)?
-            cur.tryPushByte((0x80 | (p & 0x3f)).toU8() || 0)?
+            cur.tryPushByte((0xe0 | (p >> 12)).truncate[u8]())?
+            cur.tryPushByte((0x80 | ((p >> 6) & 0x3f)).truncate[u8]())?
+            cur.tryPushByte((0x80 | (p & 0x3f)).truncate[u8]())?
         } else {
-            cur.tryPushByte((0xf0 | (p >> 18)).toU8() || 0)?
-            cur.tryPushByte((0x80 | ((p >> 12) & 0x3f)).toU8() || 0)?
-            cur.tryPushByte((0x80 | ((p >> 6) & 0x3f)).toU8() || 0)?
-            cur.tryPushByte((0x80 | (p & 0x3f)).toU8() || 0)?
+            cur.tryPushByte((0xf0 | (p >> 18)).truncate[u8]())?
+            cur.tryPushByte((0x80 | ((p >> 12) & 0x3f)).truncate[u8]())?
+            cur.tryPushByte((0x80 | ((p >> 6) & 0x3f)).truncate[u8]())?
+            cur.tryPushByte((0x80 | (p & 0x3f)).truncate[u8]())?
         }
         at = advance(&at, next, !cut && !first)
         first = false
