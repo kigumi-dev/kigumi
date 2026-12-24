@@ -82,6 +82,25 @@ func aesCTIR(t *testing.T, triple, std string) (string, string) {
 	return root, ir
 }
 
+// Hand-written asm kernels get inlined into their callers; they are not part of the compiled shape.
+func withoutInlineAsm(body string) string {
+	var kept []string
+	inside := false
+	for _, line := range strings.Split(body, "\n") {
+		switch strings.TrimSpace(line) {
+		case "#APP", "//APP":
+			inside = true
+		case "#NO_APP", "//NO_APP":
+			inside = false
+		default:
+			if !inside {
+				kept = append(kept, line)
+			}
+		}
+	}
+	return strings.Join(kept, "\n")
+}
+
 func conditionalBranch(triple, body string) string {
 	for _, m := range asmConditional[triple].FindAllString(body, -1) {
 		if m != "\tjmp" {
@@ -150,7 +169,7 @@ func TestAesSoftwareCoreHasNoSecretShape(t *testing.T) {
 					if f := irFuncs[aesPrefix+name]; f != nil && f.asm {
 						continue
 					}
-					if op := indexedMemoryOperand(triple, body); op != "" {
+					if op := indexedMemoryOperand(triple, withoutInlineAsm(body)); op != "" {
 						t.Errorf("%s %s: %s addresses memory through an index register: %q", triple, level, name, op)
 					}
 				}
@@ -189,6 +208,12 @@ func TestAesSoftwareCoreHasNoSecretShape(t *testing.T) {
 		if op := indexedMemoryOperand(triple, sample); op != "" {
 			t.Errorf("%s: the addressing matcher flagged %q", triple, op)
 		}
+	}
+	if op := indexedMemoryOperand("x86_64-linux-musl", withoutInlineAsm("\t#APP\n\tmovq 8(%rdi,%rax,8), %rcx\n\t#NO_APP\n")); op != "" {
+		t.Errorf("an inline asm region was checked: %q", op)
+	}
+	if indexedMemoryOperand("x86_64-linux-musl", withoutInlineAsm("\t#APP\n\t#NO_APP\n\tmovq 8(%rdi,%rax,8), %rcx\n")) == "" {
+		t.Error("code after an inline asm region was not checked")
 	}
 	if conditionalBranch("x86_64-linux-musl", "\tjmp .L1\n") != "" {
 		t.Error("an unconditional jump counted as a branch")
