@@ -55,7 +55,7 @@ func (r *Result) opSummaryArtifact(id EntityID) OpSummaryJSON {
 }
 
 // PublicOpSummaries is every exported top-level function's artifact entry,
-// keyed by "pkg/path.Name".
+// keyed by "pkg/path.Name", or "pkg/path.Owner.Name" for a method.
 func (r *Result) PublicOpSummaries() map[string]OpSummaryJSON {
 	out := map[string]OpSummaryJSON{}
 	for id := 1; id < len(r.Entities); id++ {
@@ -63,7 +63,11 @@ func (r *Result) PublicOpSummaries() map[string]OpSummaryJSON {
 		if e.Kind != EntFn || e.Vis.Level != VisPub || e.Flags&EfPoison != 0 {
 			continue
 		}
-		out[r.Packages[e.Pkg].Path+"."+e.Name] = r.opSummaryArtifact(EntityID(id))
+		key := r.Packages[e.Pkg].Path + "."
+		if owner := r.Fn(EntityID(id)).Owner; owner != 0 {
+			key += r.Entities[owner].Name + "."
+		}
+		out[key+e.Name] = r.opSummaryArtifact(EntityID(id))
 	}
 	return out
 }

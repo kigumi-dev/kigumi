@@ -108,6 +108,9 @@ pub fn applyTo(x: Int, f: fn(Int) -> Int) -> Int {
 	if c := all["main.applyTo"].Conditional; len(c) != 1 || c[0].Name != "f" {
 		t.Fatalf("main.applyTo must carry the call of `f` as a condition: %+v", c)
 	}
+	if _, ok := all["std/array.Array.get"]; !ok {
+		t.Fatal("methods are keyed pkg.Owner.Name, so Array.get must not collapse into another get")
+	}
 
 	code, out, _ = clitest.Execute(t, "--std", std, "explain", "--fn", "main.applyTo", file)
 	if code != 0 || !strings.Contains(out, "conditional: calls parameter `f`") {
