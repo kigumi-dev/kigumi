@@ -6,12 +6,12 @@ pub type Rng = {
 /// Generator starting from seed, taken as its two's-complement bits.
 pub pure fn seeded(seed: i64) -> Rng {
     if seed >= 0 {
-        return Rng { state: seed.toU64() || 0 }
+        return Rng { state: seed.truncate[u64]() }
     }
     if seed == -9223372036854775807 - 1 {
         return Rng { state: 9223372036854775808 }
     }
-    let magnitude = (0 - seed).toU64() || 0
+    let magnitude = (0 - seed).truncate[u64]()
     let zero: u64 = 0
     Rng { state: zero.wrappingSub(magnitude) }
 }
@@ -30,14 +30,14 @@ pub fn Rng.nextInt(mut self, bound: Int) -> Int {
     if bound <= 0 {
         panic("Rng.nextInt: bound must be positive")
     }
-    let b = bound.toU64() || 1
+    let b = bound.truncate[u64]()
     let zero: u64 = 0
     // Reject the short top range so every result below bound is equally likely.
     let limit = zero.wrappingSub(b) % b
     for true {
         let step = self.next()
         if step >= limit {
-            return (step % b).toInt() || 0
+            return (step % b).truncate[i64]()
         }
     }
     0
