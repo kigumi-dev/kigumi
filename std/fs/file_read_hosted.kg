@@ -68,7 +68,7 @@ pub fn File.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
         }
         if chunk.tryAppendTo(into) is Err(_) {
             _ = unsafe {
-                fseek(self.f, (0 - (got.toInt() || 0)).toIsize().truncate[ffi.c_long](), 1)
+                fseek(self.f, (0 - got.truncate[i64]()).toIsize().truncate[ffi.c_long](), 1)
             }
             if total > 0 {
                 break
@@ -107,7 +107,7 @@ pub fn File.readAt(self, off: u64, dst: &mut ByteBuffer) -> usize! {
             text: ffi.errorText(code)
         }
     }
-    got.toUsize() || 0
+    got.truncate[usize]()
 }
 
 extern(C) {
