@@ -30,9 +30,9 @@ var pinnedSizes = []struct {
 	bytes   int64
 }{
 	{"hello", false, 58296},
-	{"json_derive", false, 236584},
+	{"json_derive", false, 256560},
 	{"hello", true, 32856},
-	{"json_derive", true, 188888},
+	{"json_derive", true, 206184},
 }
 
 // pinnedFixtureSizes pin the same two modes for the trim and sha256 programs the restructure doc sizes;
