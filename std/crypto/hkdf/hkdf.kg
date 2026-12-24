@@ -24,9 +24,10 @@ pub pure fn extract[D: hash.SecretDigest](salt: &secret.SecretBuffer, ikm: &secr
 /// to public `info`. Fails when `length` exceeds the RFC 5869 §2.3 limit of
 /// 255 digests.
 pub pure fn expand[D: hash.SecretDigest](prk: &secret.SecretBuffer, info: Bytes, length: usize) -> Result[secret.SecretBuffer, error.TextError] {
+    let tooLong = error.text("hkdf: requested length exceeds 255 digests")
     let n = D.size()
     if length > n * 255 {
-        return Err(error.text("hkdf: requested length exceeds 255 digests"))
+        return Err(tooLong)
     }
     let mut out = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
     let mut previous = secret.SecretBuffer.fromBytes(Bytes.zeros(0))
@@ -34,7 +35,7 @@ pub pure fn expand[D: hash.SecretDigest](prk: &secret.SecretBuffer, info: Bytes,
     // on a u8 panics on overflow rather than wrapping.
     let mut i: usize = 0
     for out.len() < length {
-        let block = previous.concat(secret.SecretBuffer.fromBytes(info)).concat(secret.SecretBuffer.fromBytes(Bytes.fill((i + 1).toU8() || 0, 1)))
+        let block = previous.concat(secret.SecretBuffer.fromBytes(info)).concat(secret.SecretBuffer.fromBytes(Bytes.fill((i + 1).toU8() || fail tooLong, 1)))
         previous = hmac.sum[D](prk, &block)
         out = out.concat(previous.copy())
         i = i + 1
