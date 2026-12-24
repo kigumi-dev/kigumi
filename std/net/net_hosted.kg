@@ -160,7 +160,7 @@ fn connectSocket(s: i32, addr: *const u8, addrlen: u32, timeoutSeconds: i32) -> 
 // errno connect() would have failed with.
 fn connectSucceeded(s: i32) -> i32 {
     let errRaw = OptBox { v: 0 }
-    let errLen = ffi.sizeOf(&errRaw).toU32() || 0
+    let errLen = ffi.sizeOf(&errRaw).truncate[u32]()
     let errBoxed = ffi.CValue.new(errRaw)
     let lenBoxed = ffi.CValue.new(LenBox { v: errLen })
     _ = unsafe {
@@ -231,7 +231,7 @@ fn sendAll(fd: i32, data: Bytes) -> Void! {
     let mut off: usize = 0
     for off < n {
         let w = unsafe {
-            send(fd, ffi.offset(ffi.bytesPtr(&data), off.toInt() || 0), n - off, platform.msgNoSignal())
+            send(fd, ffi.offset(ffi.bytesPtr(&data), off.truncate[i64]()), n - off, platform.msgNoSignal())
         }
         if w <= 0 {
             if w < 0 && ffi.errno() == platform.eintr() {
@@ -239,7 +239,7 @@ fn sendAll(fd: i32, data: Bytes) -> Void! {
             }
             fail ffi.lastError()
         }
-        off = off + (w.toUsize() || 0)
+        off = off + w.truncate[usize]()
     }
 }
 
@@ -284,7 +284,7 @@ fn readLine(fd: i32) -> Bytes! {
 // before connect() is not a portable connect timeout on its own).
 fn setTimeout(fd: i32, seconds: i32) {
     let raw = platform.timeoutValue(seconds)
-    let len = ffi.sizeOf(&raw).toU32() || 0
+    let len = ffi.sizeOf(&raw).truncate[u32]()
     let boxed = ffi.CValue.new(raw)
     _ = unsafe {
         setsockopt(fd, platform.solSocket(), platform.soRcvTimeo(), ffi.toConst(boxed.ptr()), len)
@@ -506,7 +506,7 @@ pub fn Net.listen(self, host: String, port: Int) -> Listener! {
         fail err
     }
     let optRaw = OptBox { v: 1 }
-    let optLen = ffi.sizeOf(&optRaw).toU32() || 0
+    let optLen = ffi.sizeOf(&optRaw).truncate[u32]()
     let opt = ffi.CValue.new(optRaw)
     _ = unsafe {
         setsockopt(fd, platform.solSocket(), platform.soReuseAddr(), ffi.toConst(opt.ptr()), optLen)
@@ -562,7 +562,7 @@ pub fn Listener.port(self) -> Int {
         addr: 0
         zero: 0
     }
-    let length = ffi.sizeOf(&blank).toU32() || 0
+    let length = ffi.sizeOf(&blank).truncate[u32]()
     let addr = ffi.CValue.new(blank)
     let lenBox = ffi.CValue.new(LenBox { v: length })
     if unsafe {
@@ -599,7 +599,7 @@ pub fn Conn.read(mut self, into: &mut Array[u8], max: usize) -> usize! {
             fail ffi.lastError()
         }
     }
-    let n = got.toUsize() || 0
+    let n = got.truncate[usize]()
     let data = unsafe {
         ffi.bytesFrom(ffi.toConst(buf), n)
     }
@@ -630,7 +630,7 @@ pub fn Conn.write(mut self, data: Bytes) -> usize! {
             fail ffi.lastError()
         }
     }
-    w.toUsize() || 0
+    w.truncate[usize]()
 }
 
 // setNonBlocking is idempotent, so each try* call can make sure of the mode
@@ -707,7 +707,7 @@ pub fn Conn.pollRead(mut self, into: &mut Array[u8], max: usize) -> usize?! {
             }
         }
     }
-    let n = got.toUsize() || 0
+    let n = got.truncate[usize]()
     let data = unsafe {
         ffi.bytesFrom(ffi.toConst(buf), n)
     }
@@ -735,7 +735,7 @@ pub fn Conn.pollWrite(mut self, data: Bytes) -> usize?! {
             send(self.fd, ffi.bytesPtr(&data), n, platform.msgNoSignal())
         }
         if w >= 0 {
-            return Some(w.toUsize() || 0)
+            return Some(w.truncate[usize]())
         }
         let code = ffi.errno()
         if code == platform.eagain() {
