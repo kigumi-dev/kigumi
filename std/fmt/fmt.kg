@@ -45,7 +45,7 @@ pub pure fn hex(v: u64, width: usize) -> String {
 /// keeps its sign outside the padding.
 pub pure fn int(v: i64, width: usize) -> String {
     if v >= 0 {
-        return uint(v.toU64() || 0, 10, width)
+        return uint(v.truncate[u64](), 10, width)
     }
     // Why not negate first: `0 - v` overflows for the most negative i64, and
     // `i64.toU64` rejects a negative. Taking digits off the negative value
@@ -55,7 +55,7 @@ pub pure fn int(v: i64, width: usize) -> String {
     let mut n = v
     for true {
         let r = 0 - (n % 10)
-        out.push(d[r.toUsize() || 0])
+        out.push(d[r.toIndex()])
         n = n / 10
         if n == 0 {
             break
