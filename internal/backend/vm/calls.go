@@ -29,8 +29,8 @@ func (m *Machine) callEntity(in *midir.Inst, args []*obj) *obj {
 	e := m.r.Entity(ent)
 	if e.Kind == sem.EntFn {
 		info := m.r.Fn(ent)
-		if info.Abi != "" || info.Naked {
-			panic(&Unsupported{What: "foreign call to " + e.Name})
+		if m.isForeign(ent) {
+			panic(&Unsupported{What: "foreign function " + e.Name, Site: m.abortSite()})
 		}
 		if m.r.Entity(e.Parent).Kind == sem.EntInterface {
 			return m.callMethod(args[0], e.Name, args[1:], info.Recv)
@@ -54,6 +54,15 @@ func (m *Machine) callEntity(in *midir.Inst, args []*obj) *obj {
 		return m.call(f, args)
 	}
 	return m.callPrim(ent, m.stdKey(ent), nil, args)
+}
+
+// isForeign reports a C-ABI or naked function: native-only, so the VM traps when one is called.
+func (m *Machine) isForeign(ent sem.EntityID) bool {
+	if m.r.Entity(ent).Kind != sem.EntFn {
+		return false
+	}
+	info := m.r.Fn(ent)
+	return info.Abi != "" || info.Naked
 }
 
 // releaseOwned drops what the lowered body would have consumed.
@@ -108,6 +117,9 @@ func (m *Machine) callValue(fv *obj, args []*obj) *obj {
 	}
 	if fv.async {
 		return m.asyncValueCall(fv, args)
+	}
+	if fv.cstd() != "" && m.isForeign(fv.ent) {
+		panic(&Unsupported{What: "foreign function " + m.r.Entity(fv.ent).Name, Site: m.abortSite()})
 	}
 	if fv.cstd() != "" {
 		return m.callStdValue(fv, args)

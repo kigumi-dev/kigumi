@@ -1,6 +1,7 @@
 package driver
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"kigumi/internal/backend/vm"
@@ -45,8 +46,12 @@ func RunWith(m *Module, opts RunOptions, stdout, stderr io.Writer, args []string
 		io.WriteString(stderr, a.Res.Render())
 		return 1, nil
 	}
-	if err := VMRefusal(a); err != nil {
-		return 1, secretSanRefusal(err, opts.SecretSan)
+	supports := vm.SupportsRun
+	if opts.SecretSan {
+		supports = vm.Supports
+	}
+	if ok, why := supports(a.Prog); !ok {
+		return 1, secretSanRefusal(vmRefusalError(why), opts.SecretSan)
 	}
 	return runVM(m, a, opts, stdout, stderr, args)
 }
@@ -63,6 +68,10 @@ func secretSanRefusal(refusal error, secretSan bool) error {
 func runVM(m *Module, a *Analysis, opts RunOptions, stdout, stderr io.Writer, args []string) (int, error) {
 	code, err := vm.Run(a.Prog, vm.Options{Args: args, Stdin: opts.Stdin, Cwd: m.cwdFor(opts.Cwd), NoAccel: opts.NoAccel, SecretSan: opts.SecretSan, FaultInjectAt: opts.FaultInjectAt}, stdout, stderr)
 	if err != nil {
+		var u *vm.Unsupported
+		if errors.As(err, &u) && nativeOnlyRefusal(u.What) {
+			return 1, fmt.Errorf("%s: native-only, run `kigumi build` instead", u.Text())
+		}
 		return 1, fmt.Errorf("%w", err)
 	}
 	return code, nil
@@ -84,7 +93,7 @@ func RunTestsWith(m *Module, opts RunOptions, stdout, stderr io.Writer) (int, er
 		io.WriteString(stderr, a.Res.Render())
 		return 1, nil
 	}
-	if ok, why := vm.SupportsTests(a.Prog); !ok {
+	if ok, why := vm.SupportsTestsRun(a.Prog); !ok {
 		return 1, vmRefusalError(why)
 	}
 	failed, err := vm.RunTests(a.Prog, vm.Options{Stdin: opts.Stdin, Cwd: m.cwdFor(opts.Cwd), NoAccel: opts.NoAccel, DenySignals: true, DenyExit: true, SecretSan: opts.SecretSan, FaultInjectAt: opts.FaultInjectAt}, stdout, stderr)

@@ -183,7 +183,7 @@ func runOneTest(m *Machine, f *midir.Func, name string, timeout time.Duration, j
 		out.outcome, out.message, out.site = "fail", "panic: "+p.Msg, p.Site
 	case isUnsupported(r.cerr):
 		u := r.cerr.(*Unsupported)
-		text := u.What + " is not supported by the VM"
+		text := u.Text()
 		if !jsonMode {
 			rec.write("stderr", []byte(name+": "+text+"\n"))
 		}

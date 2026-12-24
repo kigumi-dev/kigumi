@@ -26,7 +26,19 @@ type Panic struct {
 func (p *Panic) Error() string { return "panic: " + p.Msg }
 
 // Unsupported reports an instruction or primitive the VM does not run yet.
-type Unsupported struct{ What string }
+type Unsupported struct {
+	What string
+	// Site is the call that reached a native-only function; zero when the gap has no single call.
+	Site mir.Site
+}
+
+// Text is the failure message shared by runs and tests, with the call site when known.
+func (u *Unsupported) Text() string {
+	if u.Site.File == "" {
+		return u.What + " is not supported by the VM"
+	}
+	return fmt.Sprintf("%s is not supported by the VM (called from %s:%d)", u.What, u.Site.File, u.Site.Line)
+}
 
 func (u *Unsupported) Error() string { return "vm: " + u.What + " is not supported" }
 

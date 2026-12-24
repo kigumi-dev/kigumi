@@ -16,12 +16,14 @@ type supportIndex struct {
 	m     *Machine
 	memo  map[*midir.Func]*funcSupport
 	drops []*midir.Func
+	// lazyForeign leaves native-only foreign calls to fail when executed.
+	lazyForeign bool
 }
 
-func newSupportIndex(prog *mir.Program) *supportIndex {
+func newSupportIndex(prog *mir.Program, lazyForeign bool) *supportIndex {
 	m := &Machine{p: prog, r: prog.R, host: map[string]hostFn{}, sh: newShared()}
 	m.registerAll()
-	x := &supportIndex{m: m, memo: map[*midir.Func]*funcSupport{}}
+	x := &supportIndex{m: m, memo: map[*midir.Func]*funcSupport{}, lazyForeign: lazyForeign}
 	for ent, f := range prog.ByEnt {
 		e := m.r.Entity(ent)
 		if e.Kind != sem.EntFn || m.r.TypeDecl(e.Parent).Drop != ent {
@@ -45,7 +47,7 @@ func (x *supportIndex) of(f *midir.Func) *funcSupport {
 	s := &funcSupport{}
 	for _, blk := range f.Blocks {
 		for _, in := range blk.Insts {
-			if why := x.m.supportsInst(&in); why != "" {
+			if why := x.m.supportsInst(&in, x.lazyForeign); why != "" {
 				s.why = why
 				x.memo[f] = s
 				return s

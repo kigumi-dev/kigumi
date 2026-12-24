@@ -15,7 +15,13 @@ import (
 // name for interface calls and includes every drop hook, which over-
 // approximates but never misses a callee.
 func Supports(prog *mir.Program) (bool, string) {
-	return supportsFrom(prog, prog.Entry)
+	return supportsFrom(prog, false, prog.Entry)
+}
+
+// SupportsRun is Supports for executing the program: a native-only foreign
+// call is not a gap, because the VM fails it when the call executes.
+func SupportsRun(prog *mir.Program) (bool, string) {
+	return supportsFrom(prog, true, prog.Entry)
 }
 
 // ImplementationKind says how the VM runs a bodiless std function: a host
@@ -51,7 +57,12 @@ func Implements(prog *mir.Program, fn sem.EntityID) bool {
 
 // SupportsTests is Supports over every test block instead of the entry.
 func SupportsTests(prog *mir.Program) (bool, string) {
-	return supportsFrom(prog, testFuncs(prog)...)
+	return supportsFrom(prog, false, testFuncs(prog)...)
+}
+
+// SupportsTestsRun is SupportsTests for executing the tests, with native-only foreign calls failing the test that executes them.
+func SupportsTestsRun(prog *mir.Program) (bool, string) {
+	return supportsFrom(prog, true, testFuncs(prog)...)
 }
 
 func testFuncs(prog *mir.Program) []*midir.Func {
@@ -64,8 +75,8 @@ func testFuncs(prog *mir.Program) []*midir.Func {
 	return fs
 }
 
-func supportsFrom(prog *mir.Program, roots ...*midir.Func) (bool, string) {
-	return newSupportIndex(prog).check(roots...)
+func supportsFrom(prog *mir.Program, lazyForeign bool, roots ...*midir.Func) (bool, string) {
+	return newSupportIndex(prog, lazyForeign).check(roots...)
 }
 
 // callees lists the functions an instruction can enter: the named function,
@@ -104,7 +115,7 @@ func (m *Machine) callees(in *midir.Inst) []*midir.Func {
 	return fs
 }
 
-func (m *Machine) supportsInst(in *midir.Inst) string {
+func (m *Machine) supportsInst(in *midir.Inst, lazyForeign bool) string {
 	switch in.Op {
 	case midir.OpAsm:
 		return in.Op.String()
@@ -112,7 +123,7 @@ func (m *Machine) supportsInst(in *midir.Inst) string {
 		return ""
 	case midir.OpCFnPtr, midir.OpFnItem:
 		e := m.r.Entity(in.Ent)
-		if _, lowered := m.p.ByEnt[in.Ent]; !lowered && e.Kind == sem.EntFn && m.r.Fn(in.Ent).Abi != "" {
+		if _, lowered := m.p.ByEnt[in.Ent]; !lowered && e.Kind == sem.EntFn && m.r.Fn(in.Ent).Abi != "" && !lazyForeign {
 			return "foreign function " + e.Name
 		}
 		return ""
@@ -123,6 +134,9 @@ func (m *Machine) supportsInst(in *midir.Inst) string {
 		}
 		info := m.r.Fn(in.Ent)
 		if info.Abi != "" || info.Naked {
+			if lazyForeign {
+				return ""
+			}
 			return "foreign function " + e.Name
 		}
 		if _, lowered := m.p.ByEnt[in.Ent]; lowered || m.r.Entity(e.Parent).Kind == sem.EntInterface {
