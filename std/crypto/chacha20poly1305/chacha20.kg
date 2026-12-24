@@ -162,7 +162,7 @@ pure fn fillBlock(mut st: &mut Array[secret.SecretU32], key: &secret.SecretBuffe
 
 /// The `at`-th keystream byte of a filled block, little-endian within each word.
 pure fn blockByte(st: &Array[secret.SecretU32], at: usize) -> secret.SecretU8 {
-    st[at >> 2].shiftRight(((at & 3) * 8).toU32() || 0).truncateU8()
+    st[at >> 2].shiftRight(((at & 3) * 8).truncate[u32]()).truncateU8()
 }
 
 /// Serializes a filled block as its 64 secret keystream bytes.
