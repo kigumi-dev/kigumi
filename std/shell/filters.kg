@@ -117,7 +117,7 @@ fn pushDecimal(out: &mut Array[u8], value: usize) {
     let mut digits = Array.empty[u8]()
     let mut n = value
     for n > 0 {
-        let digit = (n % 10).toU8() || 0
+        let digit = (n % 10).truncate[u8]()
         digits.push(digit + 48)
         n = n / 10
     }

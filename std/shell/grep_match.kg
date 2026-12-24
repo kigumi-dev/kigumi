@@ -93,7 +93,7 @@ fn applyClassName(bits: &mut [Bool; 256], name: String) {
 }
 
 fn RegexAst.push(mut self, kind: u8, p1: i64, p2: i64, p3: i64) -> i64 {
-    let id = self.kinds.len().toInt() || 0
+    let id = self.kinds.count()
     self.kinds.push(kind)
     self.p1.push(p1)
     self.p2.push(p2)
@@ -168,7 +168,7 @@ fn RegexParser.bracket(mut self) -> i64 {
             i += 1
         }
     }
-    let index = self.ast.classes.len().toInt() || 0
+    let index = self.ast.classes.count()
     self.ast.classes.push(RegexClass { bits: bits })
     self.ast.push(2, index, 0, 0)
 }
