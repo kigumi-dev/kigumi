@@ -48,7 +48,7 @@ func (r *taskRun) mapped(st *taskState, ce *taskCallee, in *midir.Inst, bits src
 // Future it takes, a body whose summary returns one it started, or a callee not known here whose result may hold one.
 func (r *taskRun) startsTask(cs taskCallees, in *midir.Inst) bool {
 	t := r.g.Locals[in.Dst].Type
-	if cs.unknown && (r.c.p.R.TypeHoldsTask(t) || r.c.p.R.OpenType(t)) {
+	if cs.unknown && !cs.pure && (r.c.p.R.TypeHoldsTask(t) || r.c.p.R.OpenType(t)) {
 		return true
 	}
 	for i := range cs.known {

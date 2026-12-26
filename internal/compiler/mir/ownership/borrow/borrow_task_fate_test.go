@@ -52,6 +52,20 @@ func TestTaskFateRecursionReportsUnknownCallee(t *testing.T) {
 	}
 }
 
+// A `pure fn` value with no callable parameter starts no Task, so the same recursion checks clean; one handed a
+// callback may run it, so it stays unknown.
+func TestTaskFatePureCalleeStartsNoTask(t *testing.T) {
+	p, _ := srcProgram(t, taskTreeSource(1, "pure fn"))
+	if p.HasErrors() {
+		t.Fatal(p.Render())
+	}
+	src := strings.Replace(taskTreeSource(1, "pure fn"), "pure fn(Int) -> Node[M]", "pure fn(Int, pure fn(Int) -> Int) -> Node[M]", 1)
+	p, _ = srcProgram(t, strings.Replace(src, "build(w)", "build(w, (x: Int) => x)", 1))
+	if want := "error[E2331]: " + detachedTaskMsg + "\n  --> main/main.kg:14:13"; !strings.Contains(p.Render(), want) {
+		t.Errorf("missing %q in:\n%s", want, p.Render())
+	}
+}
+
 // One recursive component of n+2 bodies settles its task fates in rounds linear in n.
 func TestTaskFateRoundsGrowLinearly(t *testing.T) {
 	for _, n := range []int{10, 50, 200} {

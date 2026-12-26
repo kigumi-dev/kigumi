@@ -1,6 +1,8 @@
 package borrow
 
 import (
+	"slices"
+
 	mirflow "kigumi/internal/compiler/mir/flow"
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
@@ -15,10 +17,12 @@ type taskCallee struct {
 }
 
 // taskCallees are what a call may run: known bodies, a parameter of this body its callers bind, or something unseen.
+// pure is a `pure fn` callee value no parameter of which can hold a callable, so it starts no Task to keep one in.
 type taskCallees struct {
 	known   []taskCallee
 	param   bool
 	unknown bool
+	pure    bool
 }
 
 func (r *taskRun) callees(in *midir.Inst) taskCallees {
@@ -72,6 +76,7 @@ func (r *taskRun) resolveCallees(in *midir.Inst) taskCallees {
 			add(e, off)
 		}
 		out.param, out.unknown = v.param, v.unknown || len(v.ents) == 0 && !v.param
+		out.pure = in.Op == midir.OpCallValue && c.pureFnType(r.g.Locals[in.Args[0]].Type)
 	default:
 		out.unknown = true
 	}
@@ -116,4 +121,13 @@ func (c *borrowCheck) takesByValue(e sem.EntityID, j int) bool {
 		return c.byValueParam(c.p.R.Fn(e), params[j])
 	}
 	return c.p.R.Types.Kind(c.p.R.Entity(params[j]).Type) != sem.KRef
+}
+
+// pureFnType rejects a parameter that can hold a callable: a bodiless std pure fn may run the impure callback it gets.
+func (c *borrowCheck) pureFnType(t sem.TypeID) bool {
+	n := c.p.R.Types.Node(t)
+	if n.Kind != sem.KFn || sem.Effects(n.Flags)&sem.EffPure == 0 {
+		return false
+	}
+	return !slices.ContainsFunc(n.Args, func(p sem.TypeID) bool { return c.typeRuns(p, runsCallable) })
 }

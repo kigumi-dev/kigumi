@@ -44,7 +44,7 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 		}
 		if cs.unknown && !r.isRef(a) {
 			r.dropped = r.dropped.or(lost)
-			if r.c.slotKeepsHandle(r.g, *in, k) {
+			if !cs.pure && r.c.slotKeepsHandle(r.g, *in, k) {
 				r.detachArg(in, a, v, true, taskOwner{})
 			}
 		}
