@@ -8,7 +8,7 @@
 # named section of std_dispatch_bodies.txt; guard is the capability macro compiling it.
 # vm=host is a host accelerator registered under the op's keys, vm=std a primitive the
 # VM's key dispatcher answers, and vm=gap an op only kigumi build runs.
-op 0 LEN primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.Bytes.len,prelude.String.len,prelude.ByteBuffer.len
+op 0 LEN primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.Bytes.len,prelude.String.len,prelude.ByteBuffer.len,prelude.String.count,prelude.Bytes.count,prelude.ByteBuffer.count
 op 1 STRING_TO_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.toBytes
 op 2 STRING_FROM_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.fromBytes
 op 3 STRING_TRY_FROM_BYTES primitive cap=- c=rt_std_dispatch.inc:prelude guard=- vm=std:std keys=prelude.String.tryFromBytes
@@ -23,7 +23,7 @@ op 11 ARRAY_EMPTY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:col
 op 12 ARRAY_OF primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.of
 op 13 ARRAY_PUSH primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.push
 op 14 ARRAY_GROW_BY primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.growBy
-op 15 ARRAY_LEN primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.len
+op 15 ARRAY_LEN primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.len,array.Array.count
 op 16 ARRAY_GET primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.get
 op 17 ARRAY_WITH primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.with
 op 18 ARRAY_WITH_MUT primitive cap=- c=rt_std_dispatch.inc:array guard=- vm=std:collection keys=array.Array.withMut,prelude.FixedArray.withMut
@@ -71,7 +71,7 @@ op 59 WEAK_UPGRADE primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- 
 op 60 NET_CONN_DROP provider cap=host.net c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_HOST_NET vm=host:registerNet keys=net.Conn.drop
 op 61 NET_LISTENER_DROP provider cap=host.net c=rt_std_dispatch.inc:task/alloc/net guard=KIGUMI_CAP_HOST_NET vm=host:registerNet keys=net.Listener.drop
 op 62 BUILD_ONLY provider cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=host:registerBuild prefixes=build.
-op 63 ARGS_LEN provider cap=host.args c=rt_std_dispatch.inc:math/misc guard=KIGUMI_CAP_HOST_ARGS vm=host:registerHost keys=os.Args.len
+op 63 ARGS_LEN provider cap=host.args c=rt_std_dispatch.inc:math/misc guard=KIGUMI_CAP_HOST_ARGS vm=host:registerHost keys=os.Args.len,os.Args.count
 op 64 MATH_SQRT primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.sqrt
 op 65 MATH_FLOOR primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.floor
 op 66 MATH_CEIL primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.ceil
@@ -169,7 +169,7 @@ op 157 SECRET_DECLASSIFY_BYTES primitive cap=- c=rt_std_dispatch.inc:ffi/crypto/
 op 158 MATH_TO_BITS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.toBits
 op 159 MATH_FROM_BITS primitive cap=- c=rt_std_dispatch.inc:math/misc guard=- vm=host:mathPrims keys=math.fromBits
 op 160 BLOCK_TRY_NEW primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.tryNew
-op 161 BLOCK_LEN primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.len
+op 161 BLOCK_LEN primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.len,alloc.Block.count
 op 162 BLOCK_GET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.get
 op 163 BLOCK_SET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.Block.set
 op 164 ALLOCATOR_RESET primitive cap=- c=rt_std_dispatch.inc:task/alloc/net guard=- vm=std:alloc keys=alloc.AllocatorHandle.reset

@@ -417,7 +417,7 @@ enum std_op {
 static int rt_std_op_of(const char* key) {
     const char* k = key;
     if (!strncmp(k, "std/", 4)) k += 4;
-    if (!strcmp(k, "prelude.Bytes.len") || !strcmp(k, "prelude.String.len") || !strcmp(k, "prelude.ByteBuffer.len")) return OP_LEN;
+    if (!strcmp(k, "prelude.Bytes.len") || !strcmp(k, "prelude.String.len") || !strcmp(k, "prelude.ByteBuffer.len") || !strcmp(k, "prelude.String.count") || !strcmp(k, "prelude.Bytes.count") || !strcmp(k, "prelude.ByteBuffer.count")) return OP_LEN;
     if (!strcmp(k, "prelude.String.toBytes")) return OP_STRING_TO_BYTES;
     if (!strcmp(k, "prelude.String.fromBytes")) return OP_STRING_FROM_BYTES;
     if (!strcmp(k, "prelude.String.tryFromBytes")) return OP_STRING_TRY_FROM_BYTES;
@@ -429,7 +429,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "array.Array.of")) return OP_ARRAY_OF;
     if (!strcmp(k, "array.Array.push")) return OP_ARRAY_PUSH;
     if (!strcmp(k, "array.Array.growBy")) return OP_ARRAY_GROW_BY;
-    if (!strcmp(k, "array.Array.len")) return OP_ARRAY_LEN;
+    if (!strcmp(k, "array.Array.len") || !strcmp(k, "array.Array.count")) return OP_ARRAY_LEN;
     if (!strcmp(k, "array.Array.get")) return OP_ARRAY_GET;
     if (!strcmp(k, "array.Array.with")) return OP_ARRAY_WITH;
     if (!strcmp(k, "array.Array.withMut") || !strcmp(k, "prelude.FixedArray.withMut")) return OP_ARRAY_WITH_MUT;
@@ -476,7 +476,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "alloc.Weak.upgrade")) return OP_WEAK_UPGRADE;
     if (!strcmp(k, "net.Conn.drop")) return OP_NET_CONN_DROP;
     if (!strcmp(k, "net.Listener.drop")) return OP_NET_LISTENER_DROP;
-    if (!strcmp(k, "os.Args.len")) return OP_ARGS_LEN;
+    if (!strcmp(k, "os.Args.len") || !strcmp(k, "os.Args.count")) return OP_ARGS_LEN;
     if (!strcmp(k, "math.sqrt")) return OP_MATH_SQRT;
     if (!strcmp(k, "math.floor")) return OP_MATH_FLOOR;
     if (!strcmp(k, "math.ceil")) return OP_MATH_CEIL;
@@ -567,7 +567,7 @@ static int rt_std_op_of(const char* key) {
     if (!strcmp(k, "math.toBits")) return OP_MATH_TO_BITS;
     if (!strcmp(k, "math.fromBits")) return OP_MATH_FROM_BITS;
     if (!strcmp(k, "alloc.Block.tryNew")) return OP_BLOCK_TRY_NEW;
-    if (!strcmp(k, "alloc.Block.len")) return OP_BLOCK_LEN;
+    if (!strcmp(k, "alloc.Block.len") || !strcmp(k, "alloc.Block.count")) return OP_BLOCK_LEN;
     if (!strcmp(k, "alloc.Block.get")) return OP_BLOCK_GET;
     if (!strcmp(k, "alloc.Block.set")) return OP_BLOCK_SET;
     if (!strcmp(k, "alloc.AllocatorHandle.reset")) return OP_ALLOCATOR_RESET;
