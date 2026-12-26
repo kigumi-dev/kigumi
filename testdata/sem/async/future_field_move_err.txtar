@@ -1,0 +1,81 @@
+-- module --
+mir: planned
+-- src --
+import task from std/task
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {}
+
+type Inner = {
+    pub b Res
+}
+
+type Holder = {
+    pub r Res
+    pub a Inner
+    pub k Int
+}
+
+async fn key(h: &Holder) -> Int {
+    h.k
+}
+
+fn eat(r: Res) {}
+
+fn viaParam(fetch: fn(&Holder) -> Future[Int], h: Holder) -> Int {
+    let f = fetch(&h)
+    eat(h.r) //~ ERROR `h` is borrowed and `h.r` cannot be moved out of it here
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn direct(h: Holder) -> Int {
+    let f = key(&h)
+    eat(h.r) //~ ERROR `h` is borrowed and `h.r` cannot be moved out of it here
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn nested(h: Holder) -> Int {
+    let f = key(&h)
+    eat(h.a.b) //~ ERROR `h` is borrowed and `h.a.b` cannot be moved out of it here
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn whole(h: Holder) -> Int {
+    let f = key(&h)
+    let g = move h //~ ERROR `h` is borrowed and cannot be moved or dropped here
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+fn main() {}
+-- expect --
+error[E2330]: `h` is borrowed and `h.r` cannot be moved out of it here
+  --> main.kg:27:5
+   |
+27 |     eat(h.r) //~ ERROR `h` is borrowed and `h.r` cannot be moved out of it here
+   |     ^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+
+error[E2330]: `h` is borrowed and `h.r` cannot be moved out of it here
+  --> main.kg:33:5
+   |
+33 |     eat(h.r) //~ ERROR `h` is borrowed and `h.r` cannot be moved out of it here
+   |     ^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+
+error[E2330]: `h` is borrowed and `h.a.b` cannot be moved out of it here
+  --> main.kg:39:5
+   |
+39 |     eat(h.a.b) //~ ERROR `h` is borrowed and `h.a.b` cannot be moved out of it here
+   |     ^^^^^^^^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+
+error[E2330]: `h` is borrowed and cannot be moved or dropped here
+  --> main.kg:45:18
+   |
+45 |     let g = move h //~ ERROR `h` is borrowed and cannot be moved or dropped here
+   |                  ^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+

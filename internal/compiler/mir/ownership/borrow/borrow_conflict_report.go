@@ -4,6 +4,7 @@ import (
 	"slices"
 
 	midir "kigumi/internal/compiler/mir/ir"
+	ownquery "kigumi/internal/compiler/mir/ownership"
 	"kigumi/internal/compiler/syntax"
 )
 
@@ -13,7 +14,8 @@ func (c *borrowCheck) reportTouch(in midir.Inst, holder midir.LocalID, b *borrow
 	if site, ok := c.writeBackSite(in); ok {
 		in.Node = site
 	}
-	moves := c.movesAway(in)
+	_, takenText, taken := c.takenFieldPath(in, o.owner)
+	moves := c.movesAway(in) || taken
 	passes := c.passesMutRef(in, o.owner)
 	_, runs := c.cellRunHit(in, o)
 	mutates := c.writesOwner(in, o.owner) || runs
@@ -34,6 +36,8 @@ func (c *borrowCheck) reportTouch(in midir.Inst, holder midir.LocalID, b *borrow
 	case c.tempScopeEnd(in, holder, b, o):
 	case in.Op == midir.OpDrop && in.EndScope:
 		c.report(in.Node, o.owner, "move-while-borrowed", "`"+name+"` is still borrowed when its scope ends here")
+	case taken && !c.movesAway(in):
+		c.report(in.Node, o.owner, "move-while-borrowed", "`"+name+"` is borrowed and `"+takenText+"` cannot be moved out of it here")
 	case moves:
 		c.report(c.takeNode(in), o.owner, "move-while-borrowed", "`"+name+"` is borrowed and cannot be moved or dropped here")
 	case o.mut:
@@ -51,6 +55,24 @@ func (c *borrowCheck) reportTouch(in midir.Inst, holder midir.LocalID, b *borrow
 	case mutates || in.Dst == o.owner:
 		c.reportHelped(in.Node, o.owner, "borrow-conflict", "`"+name+"` is borrowed and cannot be mutated here", o.at(b), "`"+name+"` is borrowed here", c.dropHeldHelp(holder))
 	}
+}
+
+// takenFieldPath is the path of a non-Copy field of owner that in consumes by value, which moves it out of owner.
+func (c *borrowCheck) takenFieldPath(in midir.Inst, owner midir.LocalID) (ownquery.Path, string, bool) {
+	for i, a := range in.Args {
+		if d := c.definition(a); d == nil || d.Op != midir.OpField || c.p.R.IsCopy(c.f.Locals[a].Type) {
+			continue
+		}
+		if in.Op != midir.OpMove && !ownquery.Constructs(in.Op) && !ownquery.ConsumesArg(c.p.R, c.p.ByEnt, &in, i) && !ownquery.PrimitiveTakes(c.p.R, &in, i) {
+			continue
+		}
+		if root, p, _, ok := c.projectionPlace(a); ok && root == owner {
+			t := c.p.R.Tree(c.f.File)
+			sp := t.Span(c.definition(a).Node)
+			return p, string(t.File.Src[sp.Start:sp.End]), true
+		}
+	}
+	return nil, "", false
 }
 
 func (c *borrowCheck) movesAway(in midir.Inst) bool {

@@ -165,6 +165,9 @@ func (c *borrowCheck) checkInst(in midir.Inst, liveAfter, realAfter map[midir.Lo
 			if hit, _ := c.cellRunHit(in, o); !touched && hit {
 				touched, path = true, o.path
 			}
+			if p, _, ok := c.takenFieldPath(in, o.owner); !touched && ok {
+				touched, path = true, p
+			}
 			if !touched || !ownquery.FieldPathsOverlap(path, o.path) {
 				continue
 			}

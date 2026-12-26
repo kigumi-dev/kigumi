@@ -1,0 +1,59 @@
+-- src --
+import task from std/task
+
+type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {}
+
+type Holder = {
+    pub r Res
+    pub k Int
+}
+
+type Model = {
+    mut n Int
+    name String
+}
+
+async fn key(h: &Holder) -> Int {
+    h.k
+}
+
+async fn count(m: &Model) -> Int {
+    m.n
+}
+
+fn eat(r: Res) {}
+
+fn eatModel(mut m: Model) {
+    m.n = 100
+}
+
+fn afterAwait(h: Holder) -> Int {
+    let f = key(&h)
+    let n = task.currentThreadExecutor().runToCompletion(f)
+    eat(h.r)
+    n
+}
+
+fn readKey(fetch: fn(&Holder) -> Future[Int], h: Holder) -> Int {
+    let f = fetch(&h)
+    let k = h.k
+    task.currentThreadExecutor().runToCompletion(f) + k
+}
+
+fn valueCopy(fetch: fn(&Model) -> Future[Int], m: Model) -> Int {
+    let f = fetch(&m)
+    eatModel(m)
+    task.currentThreadExecutor().runToCompletion(f)
+}
+
+print("${afterAwait(Holder { r: Res { id: 1 }, k: 3 })}")
+print("${readKey(key, Holder { r: Res { id: 1 }, k: 4 })}")
+print("${valueCopy(count, Model { n: 5, name: "a" })}")
+-- stdout --
+3
+8
+5
