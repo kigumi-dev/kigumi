@@ -29,7 +29,7 @@ type Analyzer struct {
 }
 
 func New(p *ownquery.Input, lookup BodyLookup) *Analyzer {
-	return &Analyzer{Input: p, lookup: lookup}
+	return &Analyzer{Input: p, lookup: lookup, declParts: map[sem.TypeID][]sem.TypeID{}}
 }
 
 // Without a lookup, an unseen body cannot prove which argument supplies the result.

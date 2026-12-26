@@ -81,9 +81,6 @@ func (c *borrowCheck) declParts(t sem.TypeID, args []sem.TypeID, d *sem.TypeDecl
 			parts = append(parts, R.Types.Subst(pt, sub))
 		}
 	}
-	if st.declParts == nil {
-		st.declParts = map[sem.TypeID][]sem.TypeID{}
-	}
 	st.declParts[t] = parts
 	return parts
 }

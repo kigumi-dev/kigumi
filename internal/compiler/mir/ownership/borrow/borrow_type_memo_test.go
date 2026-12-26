@@ -47,7 +47,7 @@ func memoProgram(t *testing.T, src string) (*fixture, func(string) sem.TypeID) {
 func queryHolds(t *testing.T, c *borrowCheck, typ func(string) sem.TypeID, names []string, want func(string) bool) {
 	t.Helper()
 	r := c.p.R
-	old := &borrowCheck{p: c.p}
+	old := &borrowCheck{p: c.p, state: New(c.p, nil)}
 	for _, name := range names {
 		oracle := old.typeHolds(typ(name), func(t sem.TypeID) bool {
 			return r.Types.Kind(t) == sem.KRef || slices.ContainsFunc(r.Types.Params(t), func(p sem.EntityID) bool { return r.TypeParam(p).IsLifetime })
