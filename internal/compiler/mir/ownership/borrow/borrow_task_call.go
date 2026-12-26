@@ -1,8 +1,11 @@
 package borrow
 
 import (
+	"slices"
+
 	midir "kigumi/internal/compiler/mir/ir"
 	ownquery "kigumi/internal/compiler/mir/ownership"
+	"kigumi/internal/compiler/sem"
 )
 
 // call hands each argument on by its callee's summary: lost where it may be dropped, detached where it may go into a
@@ -42,6 +45,9 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 			}
 			consumed = consumed || byValue
 		}
+		if cs.unknown || r.hasBodiless(cs) {
+			r.runClosures(in, a, v, lost)
+		}
 		if cs.unknown && !r.isRef(a) {
 			r.dropped = r.dropped.or(lost)
 			if !cs.pure && r.c.slotKeepsHandle(r.g, *in, k) {
@@ -72,6 +78,37 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 		}
 	}
 	st.joined = st.joined.or(joinNow)
+}
+
+// hasBodiless reports a callee whose body is not seen, so it may run any closure it is handed.
+func (r *taskRun) hasBodiless(cs taskCallees) bool {
+	return slices.ContainsFunc(cs.known, func(ce taskCallee) bool {
+		return r.c.p.ByEnt[ce.ent] == nil && r.c.methodOf(ce.ent) == 0
+	})
+}
+
+// runClosures takes each closure argument a of a callee with no seen body as called here: the callee may run it, now
+// or later, so a Task the closure body starts holds the borrows it captured.
+func (r *taskRun) runClosures(in *midir.Inst, a midir.LocalID, v, lost srcSet) {
+	for _, ce := range r.closureArgs(in, a) {
+		r.calleeValue(&ce, v, lost)
+	}
+}
+
+// closureArgs are the closures argument a may be, each with its summary as a callee taking nothing from in.
+func (r *taskRun) closureArgs(in *midir.Inst, a midir.LocalID) []taskCallee {
+	var out []taskCallee
+	if !r.c.typeRuns(r.g.Locals[a].Type, runsCallable) {
+		return nil
+	}
+	for _, e := range r.callablesIn(a).ents {
+		if r.c.p.R.Entity(e).Kind == sem.EntClosure {
+			ce := taskCallee{ent: e, off: len(in.Args)}
+			ce.fate = r.c.taskFateOf(e, r.bindFor(e, in, ce.off))
+			out = append(out, ce)
+		}
+	}
+	return out
 }
 
 // detachBits is what argument v loses into a Task the callee leaves running: everything for a parameter it detaches,

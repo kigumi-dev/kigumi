@@ -1,0 +1,59 @@
+-- module --
+mir: planned
+-- src --
+import alloc from std/alloc
+import array from std/array
+import task from std/task
+
+async fn worker(mut xs: &mut Array[Int]) {
+    await task.yieldNow()
+    xs.push(9)
+}
+
+async fn viaBoxWith() -> Int {
+    let mut xs = Array.of(1)
+    let b = alloc.Box.new(1)
+    _ = b.with((n) => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+    1
+}
+
+async fn viaGenerate() -> Int {
+    let mut xs = Array.of(1)
+    let ts: [task.Task[Void]; 2] = array.generate((i: usize) => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+    _ = ts
+    1
+}
+
+fn apply(f: fn() -> task.Task[Void]) -> task.Task[Void] {
+    f()
+}
+
+async fn viaBodied() -> Int {
+    let mut xs = Array.of(1)
+    _ = apply(() => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+    1
+}
+
+fn main() {}
+-- expect --
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+  --> main.kg:13:9
+   |
+13 |     _ = b.with((n) => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+  --> main.kg:19:36
+   |
+19 |     let ts: [task.Task[Void]; 2] = array.generate((i: usize) => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+
+error[E2331]: a spawned task outlives this borrow; await the task before this body ends, or pass it to a call that awaits it
+  --> main.kg:30:9
+   |
+30 |     _ = apply(() => task.spawn(worker(&mut xs))) //~ ERROR spawned task outlives
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+

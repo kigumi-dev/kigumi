@@ -54,13 +54,29 @@ func (r *taskRun) startsTask(cs taskCallees, in *midir.Inst) bool {
 	for i := range cs.known {
 		ce := &cs.known[i]
 		if r.c.p.ByEnt[ce.ent] == nil && r.c.methodOf(ce.ent) == 0 {
-			if r.c.startsFromFuture(ce.ent) {
+			if r.c.startsFromFuture(ce.ent) || r.runsStarter(in, t) {
 				return true
 			}
 			continue
 		}
 		if ce.fate.all || ce.fate.fresh {
 			return true
+		}
+	}
+	return false
+}
+
+// runsStarter reports a closure argument of a callee with no body that starts a Task, when the call's result type can
+// hold one: the callee may hand that Task back.
+func (r *taskRun) runsStarter(in *midir.Inst, t sem.TypeID) bool {
+	if !r.c.p.R.TypeHoldsTask(t) && !r.c.p.R.OpenType(t) {
+		return false
+	}
+	for _, a := range in.Args {
+		for _, cl := range r.closureArgs(in, a) {
+			if cl.fate.all || cl.fate.fresh {
+				return true
+			}
 		}
 	}
 	return false

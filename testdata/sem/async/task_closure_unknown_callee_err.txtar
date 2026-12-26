@@ -1,0 +1,39 @@
+-- module --
+mir: planned
+-- src --
+import task from std/task
+
+async fn worker(mut xs: &mut Array[Int]) {
+    await task.yieldNow()
+    xs.push(9)
+}
+
+type Ops[T] = { pub go fn(fn(usize) -> T) -> [T; 1] }
+
+fn run[T](ops: &Ops[T], f: fn(usize) -> T) {
+    let g = ops.go
+    _ = g(f)
+}
+
+fn parent(ops: &Ops[task.Task[Void]]) -> Int {
+    let mut xs = Array.of(1)
+    run(ops, (i: usize) => task.spawn(worker(&mut xs)))
+    1
+}
+
+fn first(f: fn(usize) -> task.Task[Void]) -> [task.Task[Void]; 1] {
+    [f(0)]
+}
+
+fn main() {
+    let ops: Ops[task.Task[Void]] = Ops { go: first }
+    _ = parent(&ops) //~ ERROR leaves a task running
+}
+-- expect --
+error[E2331]: with the callables this call passes, the callee leaves a task running that holds a borrow; await the task in the callee, or pass callables that do not start one
+  --> main.kg:27:9
+   |
+27 |     _ = parent(&ops) //~ ERROR leaves a task running
+   |         ^^^^^^^^^^^
+   = help: return or store an owned value (move it or clone it), or take the lender's lifetime as a parameter (`&'a T`)
+
