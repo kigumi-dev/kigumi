@@ -12612,6 +12612,17 @@
       ]
     },
     {
+      "id": "run/fn_value_cli_parser_mut_ref_param",
+      "kind": "run",
+      "group": "ownership",
+      "stage": "run",
+      "path": "testdata/run/ownership/fn_value_cli_parser_mut_ref_param.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fn_value_error_as",
       "kind": "run",
       "group": "language",
