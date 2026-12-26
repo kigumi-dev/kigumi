@@ -1,0 +1,40 @@
+-- module --
+stage: driver
+-- src --
+import task from std/task
+
+type Model = {
+    mut n Int
+    name String
+}
+
+type App = {
+    fetch fn(&Model) -> Future[Int]
+}
+
+async fn count(m: &Model) -> Int {
+    m.n
+}
+
+fn step(app: App, mut m: Model) -> Int {
+    let ex = task.currentThreadExecutor()
+    let f = (app.fetch)(&m)
+    m.n = 5
+    ex.runToCompletion(f)
+}
+
+let app = App { fetch: count }
+print("${step(app, Model { n: 1, name: "a" })}")
+-- expect --
+error[E2198]: `m` is borrowed and cannot be mutated here
+  --> main.kg:19:5
+   |
+19 |     m.n = 5
+   |     ^^^
+   = help: end the borrow first or use a copy
+note: `m` is borrowed here
+  --> main.kg:18:25
+   |
+18 |     let f = (app.fetch)(&m)
+   |                         ^^
+

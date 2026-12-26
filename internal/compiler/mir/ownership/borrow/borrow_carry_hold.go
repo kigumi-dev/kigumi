@@ -87,7 +87,7 @@ func (c *borrowCheck) projectsHeld(in midir.Inst) bool {
 // holdsDeferred reports whether a value of type t can keep a Future, a Task or a capture
 // inside it: through a type argument, an element, or a field or payload of a named type.
 func (c *borrowCheck) holdsDeferred(t sem.TypeID) bool {
-	return c.typeHolds(t, func(t sem.TypeID) bool {
+	return c.pendingHolds(t, func(t sem.TypeID) bool {
 		n := c.p.R.Types.Node(t)
 		return n.Kind == sem.KIface || n.Kind == sem.KClosure || n.Kind == sem.KNamed && (n.Ent == c.p.R.Types.FutureEnt() || c.p.R.IsTaskType(t))
 	})
@@ -95,7 +95,7 @@ func (c *borrowCheck) holdsDeferred(t sem.TypeID) bool {
 
 // holdsAsync reports whether a value of type t can keep a Future or a Task inside it.
 func (c *borrowCheck) holdsAsync(t sem.TypeID) bool {
-	return c.typeHolds(t, func(t sem.TypeID) bool {
+	return c.pendingHolds(t, func(t sem.TypeID) bool {
 		return c.p.R.Types.Kind(t) == sem.KNamed && c.p.R.Types.Node(t).Ent == c.p.R.Types.FutureEnt() || c.p.R.IsTaskType(t)
 	})
 }

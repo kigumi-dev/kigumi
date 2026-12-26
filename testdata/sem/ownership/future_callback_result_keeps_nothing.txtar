@@ -1,0 +1,35 @@
+-- module --
+stage: driver
+-- src --
+type Model = {
+    n Int
+    name String
+}
+
+type Sub[M] = | Run(run: fn(Int) -> Future[M]) | Quiet
+
+type App[Model, M] = {
+    subs pure fn(&Model) -> Sub[M]
+}
+
+pure fn quiet(m: &Model) -> Sub[Int] {
+    let _ = m
+    Sub.Quiet
+}
+
+fn step[Model, M](app: App[Model, M], m: Model) -> Model {
+    let s = (app.subs)(&m)
+    let _ = s
+    m
+}
+
+fn direct(m: Model) -> Model {
+    let s = quiet(&m)
+    let _ = s
+    m
+}
+
+let app = App { subs: quiet }
+print("${step(app, Model { n: 1, name: "a" }).n}")
+print("${direct(Model { n: 2, name: "b" }).n}")
+-- expect --

@@ -6,6 +6,11 @@ func (c *borrowCheck) typeHolds(t sem.TypeID, hit func(sem.TypeID) bool) bool {
 	return c.walkTypes(t, hit, nil, false)
 }
 
+// pendingHolds is typeHolds that does not look into a fn type: calling it builds a Future, a value of it holds none.
+func (c *borrowCheck) pendingHolds(t sem.TypeID, hit func(sem.TypeID) bool) bool {
+	return c.walkTypes(t, hit, func(t sem.TypeID) bool { return c.p.R.Types.Kind(t) == sem.KFn }, false)
+}
+
 func (c *borrowCheck) valueHolds(t sem.TypeID, hit, stop func(sem.TypeID) bool) bool {
 	return c.walkTypes(t, hit, stop, true)
 }
