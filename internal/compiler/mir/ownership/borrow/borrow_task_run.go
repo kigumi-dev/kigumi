@@ -2,6 +2,7 @@ package borrow
 
 import (
 	midir "kigumi/internal/compiler/mir/ir"
+	"kigumi/internal/compiler/sem"
 )
 
 // taskRun follows g's Task handles and the borrows in them: sources are slot handles, slot borrows (nslot on), g's own
@@ -35,6 +36,8 @@ type taskRun struct {
 	bbits    srcSet
 	kinds    []uint8
 	places   map[midir.LocalID]placeOf
+	// handed is what a called closure's captures detach with no report here, by the closure that may report it.
+	handed []taskEvent
 }
 
 type placeOf struct {
@@ -53,13 +56,21 @@ type taskSrc struct {
 	roots []midir.LocalID
 }
 
-// taskEvent is an argument a call may leave in a Task nothing joins, with what it holds.
+// taskEvent is an argument a call may leave in a Task nothing joins, with what it holds, and the callee whose own
+// check may report it instead.
 type taskEvent struct {
 	in     *midir.Inst
 	a      midir.LocalID
 	bits   srcSet
 	unseen bool
 	bound  bool
+	owner  taskOwner
+}
+
+// taskOwner is a callee and its slot (its frame for -1) whose borrow escaping its own check may report.
+type taskOwner struct {
+	ent  sem.EntityID
+	slot int
 }
 
 func (c *borrowCheck) newTaskRun(g *midir.Func, bind taskBind) *taskRun {

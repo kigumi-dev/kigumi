@@ -12,11 +12,7 @@ type taskCallee struct {
 	ent  sem.EntityID
 	fate *taskFate
 	off  int
-	run  *taskRun
 }
-
-// alone is the callee's summary with its callable parameters left to its callers, as its own check sees it.
-func (ce *taskCallee) alone() *taskFate { return ce.run.c.taskFateOf(ce.ent, nil) }
 
 // taskCallees are what a call may run: known bodies, a parameter of this body its callers bind, or something unseen.
 type taskCallees struct {
@@ -38,7 +34,7 @@ func (r *taskRun) resolveCallees(in *midir.Inst) taskCallees {
 	c := r.c
 	var out taskCallees
 	add := func(e sem.EntityID, off int) {
-		ce := taskCallee{ent: e, off: off, run: r}
+		ce := taskCallee{ent: e, off: off}
 		ce.fate = c.taskFateOf(e, r.bindFor(e, in, off))
 		out.known = append(out.known, ce)
 	}

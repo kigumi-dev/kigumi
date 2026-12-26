@@ -17,6 +17,9 @@ type taskFate struct {
 	escapeSelf bool
 	nslot      int
 	all        bool
+	// owned and via, for a body checked on its own, are the escaping borrows its check reports and leaves to callees.
+	owned srcSet
+	via   []taskVia
 }
 
 func (c *borrowCheck) summarizeTasks(g *midir.Func, bind taskBind) *taskFate {
@@ -45,7 +48,19 @@ func (c *borrowCheck) summarizeTasks(g *midir.Func, bind taskBind) *taskFate {
 			f.result = f.result.with(b)
 		}
 	})
+	if bind == nil {
+		f.owned, f.via = r.owners()
+	}
 	return f
+}
+
+// join is f grown by the last round: a may set or flag only gains, joins only loses.
+func (f *taskFate) join(prev *taskFate) *taskFate {
+	out := *f
+	out.drops, out.detaches, out.escapes = f.drops.or(prev.drops), f.detaches.or(prev.detaches), f.escapes.or(prev.escapes)
+	out.stores, out.result, out.joins = f.stores.or(prev.stores), f.result.or(prev.result), f.joins.and(prev.joins)
+	out.fresh, out.escapeSelf, out.all = f.fresh || prev.fresh, f.escapeSelf || prev.escapeSelf, f.all || prev.all
+	return &out
 }
 
 func (f *taskFate) equal(o *taskFate) bool {

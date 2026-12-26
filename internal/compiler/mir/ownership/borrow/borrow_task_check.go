@@ -39,8 +39,11 @@ func (c *borrowCheck) checkTaskJoins() {
 	for _, ev := range r.events {
 		switch {
 		case ev.bound:
-			c.report(ev.in.Node, ev.in.Dst, "borrow-escape", boundTaskMsg)
+			if !c.ownerReports(ev.owner) {
+				c.report(ev.in.Node, ev.in.Dst, "borrow-escape", boundTaskMsg)
+			}
 		case r.reach(ev.bits).and(keep).empty():
+		case ev.owner.ent != 0 && c.ownerReports(ev.owner):
 		case ev.unseen:
 			c.report(ev.in.Node, ev.a, "borrow-escape", unseenTaskMsg)
 		default:

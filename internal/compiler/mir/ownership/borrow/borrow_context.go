@@ -17,6 +17,7 @@ type Analyzer struct {
 	paramStores map[paramSlot]bool
 	ended       map[*midir.Func]*endedFacts
 	taskFates   taskFates
+	taskOwners  map[ownKey]bool
 	taskCalls   map[*midir.Func]srcSet
 	// taskStarts is whether a lowered body names a declaration that starts a Task (0 not known, 1 no, 2 yes), checked
 	// over taskStartsSeen bodies.

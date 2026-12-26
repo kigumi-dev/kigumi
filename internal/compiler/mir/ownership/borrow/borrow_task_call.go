@@ -34,8 +34,8 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 			if byValue && (f.all || f.drops.has(j)) {
 				r.dropped = r.dropped.or(lost)
 			}
-			if bits := r.detachBits(ce, j, v); !bits.empty() {
-				r.detachArg(in, a, bits, f.all)
+			if bits, owner := r.detachBits(ce, j, v); !bits.empty() {
+				r.detachArg(in, a, bits, f.all, owner)
 			}
 			if f.joins.has(j) && !ownquery.IsAsyncBody(r.c.p.R, ce.ent) {
 				joinNow = joinNow.or(r.joins(a, 0))
@@ -45,7 +45,7 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 		if cs.unknown && !r.isRef(a) {
 			r.dropped = r.dropped.or(lost)
 			if r.c.slotKeepsHandle(r.g, *in, k) {
-				r.detachArg(in, a, v, true)
+				r.detachArg(in, a, v, true, taskOwner{})
 			}
 		}
 		if consumed {
@@ -75,16 +75,19 @@ func (r *taskRun) call(st *taskState, in *midir.Inst) {
 }
 
 // detachBits is what argument v loses into a Task the callee leaves running: everything for a parameter it detaches,
-// the borrow for one whose borrow escapes; a borrow the callee checked on its own already reports stays out.
-func (r *taskRun) detachBits(ce *taskCallee, j int, v srcSet) srcSet {
+// the borrow for one whose borrow escapes. The owner is the callee when its own check sees that borrow and so may
+// report it instead of this call; the summary takes the bits either way.
+func (r *taskRun) detachBits(ce *taskCallee, j int, v srcSet) (srcSet, taskOwner) {
 	f := ce.fate
 	switch {
 	case f.all || f.detaches.has(j):
-		return v
-	case f.escapes.has(j) && !(f.visible.has(j) && ce.alone().escapes.has(j)):
-		return v.and(r.borrowBits())
+		return v, taskOwner{}
+	case f.escapes.has(j) && f.visible.has(j):
+		return v.and(r.borrowBits()), taskOwner{ce.ent, j}
+	case f.escapes.has(j):
+		return v.and(r.borrowBits()), taskOwner{}
 	}
-	return nil
+	return nil, taskOwner{}
 }
 
 // calleeValue applies a closure's summary to what it was built with: its captures share the closure value.
@@ -95,24 +98,28 @@ func (r *taskRun) calleeValue(ce *taskCallee, v, lost srcSet) {
 		if f.drops.has(j) {
 			r.dropped = r.dropped.or(lost)
 		}
-		r.detached = r.detached.or(r.detachBits(ce, j, v))
-	}
-}
-
-// boundEscapes takes on a callee that, with the callables this call binds, leaves a Task holding a borrow of its own
-// frame running, when the callee checked on its own does not.
-func (r *taskRun) boundEscapes(cs taskCallees, in *midir.Inst) {
-	for i := range cs.known {
-		if ce := &cs.known[i]; ce.fate.escapeSelf && !ce.alone().escapeSelf {
-			r.detached = r.detached.with(r.self())
-			r.events = append(r.events, taskEvent{in: in, bound: true})
+		bits, owner := r.detachBits(ce, j, v)
+		r.detached = r.detached.or(bits)
+		if owner.ent != 0 && !bits.empty() {
+			r.handed = append(r.handed, taskEvent{bits: bits, owner: owner})
 		}
 	}
 }
 
-func (r *taskRun) detachArg(in *midir.Inst, a midir.LocalID, v srcSet, unseen bool) {
+// boundEscapes takes on a callee that, with the callables this call binds, leaves a Task holding a borrow of its own
+// frame running; the callee's own check reports it instead when it does so without them.
+func (r *taskRun) boundEscapes(cs taskCallees, in *midir.Inst) {
+	for i := range cs.known {
+		if ce := &cs.known[i]; ce.fate.escapeSelf {
+			r.detached = r.detached.with(r.self())
+			r.events = append(r.events, taskEvent{in: in, bound: true, owner: taskOwner{ce.ent, -1}})
+		}
+	}
+}
+
+func (r *taskRun) detachArg(in *midir.Inst, a midir.LocalID, v srcSet, unseen bool, owner taskOwner) {
 	r.detached = r.detached.or(v)
-	r.events = append(r.events, taskEvent{in: in, a: a, bits: v, unseen: unseen})
+	r.events = append(r.events, taskEvent{in: in, a: a, bits: v, unseen: unseen, owner: owner})
 }
 
 func (r *taskRun) lendInto(st *taskState, a midir.LocalID, v srcSet) {

@@ -10,8 +10,9 @@ type fateKey struct {
 	bind string
 }
 
-// taskFates memoizes taskFate per body and binding. A recursion settles by iterating from the optimistic fate; a
-// summary that read one still settling above it stays open, reused until a fate it may read changes and then resumed.
+// taskFates memoizes taskFate per body and binding. A recursion settles by iterating from the optimistic fate, each
+// round joined with the last, so it only climbs the finite fate lattice; a summary that read one still settling above
+// it stays open, reused until a fate it may read changes and then resumed. Rounds never read a fate checked on its own.
 type taskFates struct {
 	done map[fateKey]*taskFate
 	open map[fateKey]*openFate
@@ -21,6 +22,7 @@ type taskFates struct {
 	reach int
 	stamp int
 	seq   int
+	runs  int
 }
 
 // openFate is a summary on the stack (depth >= 0) or one that read the open summary at depth reach, valid while that
@@ -62,7 +64,8 @@ func (c *borrowCheck) settleFate(g *midir.Func, bind taskBind, key fateKey) *tas
 	d := len(m.ids)
 	m.next++
 	m.ids = append(m.ids, m.next)
-	start := &taskFate{joins: allBits(64), nslot: len(c.declaredParams(g.Ent)) + len(c.hiddenLocals(g.Ent))}
+	nslot := len(c.declaredParams(g.Ent)) + len(c.hiddenLocals(g.Ent))
+	start := &taskFate{joins: allBits(max(64, nslot)), nslot: nslot}
 	if stale := m.open[key]; stale != nil {
 		start = stale.f
 	}
@@ -72,7 +75,8 @@ func (c *borrowCheck) settleFate(g *midir.Func, bind taskBind, key fateKey) *tas
 	var f *taskFate
 	for {
 		m.reach, since = d+1, m.seq
-		f = c.summarizeTasks(g, bind)
+		m.runs++
+		f = c.summarizeTasks(g, bind).join(o.f)
 		if m.reach > d || f.equal(o.f) {
 			break
 		}
