@@ -36,6 +36,13 @@ let ex = task.currentThreadExecutor()
 print "got ${ex.runToCompletion(outer())}"
 -- stdout --
 -- stderr --
+warning[W1320]: `outer` reaches a direct-blocking operation from its async body, occupying the current executor worker
+  --> main/main.kg:28:7
+   |
+28 | async fn outer() -> Int {
+   |       ^^^^^^^^^^^^^^^^^^^
+   = help: run it through a blocking execution provider or use an async-native operation instead
+
 error[E1291]: `runToCompletion` cannot run inside an `async fn`: this executor cannot host a task already bound to the running one
   --> main/main.kg:30:5
    |
