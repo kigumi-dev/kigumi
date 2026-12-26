@@ -196,6 +196,7 @@ var resultFieldClass = map[string]fieldClass{
 	"instanceKeys":            fieldCopied,
 	"closureOrigins":          fieldCopied,
 	"ordinalMu":               fieldFresh,
+	"openFixedMemo":           fieldFresh,
 	"varNames":                fieldCopied,
 	"closureOrdinals":         fieldCopied,
 	"lifetimeStandIns":        fieldCopied,
