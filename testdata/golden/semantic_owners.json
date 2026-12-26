@@ -30635,6 +30635,16 @@
     "status": "ok"
   },
   {
+    "key": "secret.SecretLimbs.count",
+    "signature": "pure fn() -\u003e Int",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
     "key": "secret.SecretLimbs.declassify",
     "signature": "pure unsafe fn(usize) -\u003e SecretBuffer",
     "has_body": true,

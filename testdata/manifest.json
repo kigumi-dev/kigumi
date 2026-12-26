@@ -8511,6 +8511,17 @@
       ]
     },
     {
+      "id": "run/count_to_index",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/count_to_index.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/crypto_aes_bulk",
       "kind": "run",
       "group": "std",
@@ -14948,6 +14959,17 @@
       ]
     },
     {
+      "id": "run/literal_receiver_self_arg",
+      "kind": "run",
+      "group": "compiler",
+      "stage": "run",
+      "path": "testdata/run/compiler/literal_receiver_self_arg.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/live_arg_cell_early_exit",
       "kind": "run",
       "group": "runtime",
@@ -19385,6 +19407,17 @@
       ]
     },
     {
+      "id": "run/tls_record_length_limit",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/tls_record_length_limit.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/tls_resumption",
       "kind": "run",
       "group": "std",
@@ -22836,6 +22869,56 @@
       ]
     },
     {
+      "id": "sem/dead_conv_exempt",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/dead_conv_exempt.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/dead_conv_guarded",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/dead_conv_guarded.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/dead_conv_index",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/dead_conv_index.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/dead_conv_length",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/dead_conv_length.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/dead_conv_narrowing",
+      "kind": "sem",
+      "group": "diagnostics",
+      "stage": "check",
+      "path": "testdata/sem/diagnostics/dead_conv_narrowing.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/decl_entry_name_collision",
       "kind": "sem",
       "group": "modules",
@@ -25976,6 +26059,26 @@
       ]
     },
     {
+      "id": "sem/literal_receiver_self_arg",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/literal_receiver_self_arg.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/literal_receiver_self_arg_err",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/literal_receiver_self_arg_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/local_callback_escape",
       "kind": "sem",
       "group": "ownership",
@@ -26631,6 +26734,16 @@
       "group": "ownership",
       "stage": "check",
       "path": "testdata/sem/ownership/narrow_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/narrow_option_help",
+      "kind": "sem",
+      "group": "types",
+      "stage": "check",
+      "path": "testdata/sem/types/narrow_option_help.txtar",
       "mode": [
         "check"
       ]
