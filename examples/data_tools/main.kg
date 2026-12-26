@@ -4,7 +4,6 @@
 
 import cli from std/cli
 import error from std/error
-import fs from std/fs
 import os from std/os
 import {Path} from std/path
 import shell from std/shell
