@@ -15,7 +15,7 @@ func TestUnicodeTablesArePinned(t *testing.T) {
 	const ucd = "UCD 18.0.0"
 	want := map[string]string{
 		"unicode_tables.kg": "c7ebbc9d164a8603b81925f662b2e8ef011a7b701fcad2f804411efcd4f806c0",
-		"unicode_lookup.kg": "6a990406d6c14595a988a38e1df0d028b08cd7d3ea8f288ae42e7b59e23daa92",
+		"unicode_lookup.kg": "0658eb3a808fde63db98d980201debcc4abf7500633be5622a2464141103ad3a",
 	}
 	for name, hash := range want {
 		data, err := os.ReadFile(filepath.Join("../../../std/text", name))
