@@ -59,7 +59,8 @@ func (c *borrowCheck) placeOf(l midir.LocalID) sem.TypeID {
 func (c *borrowCheck) genericFlowSource(in midir.Inst, recvIdx int) (*borrowInfo, bool) {
 	info := c.p.R.Fn(in.Ent)
 	owned := !c.resultMayCarryLifetime(c.f.Locals[in.Dst].Type)
-	if c.fnRetLifetime(info) != 0 || owned && !c.facts().NamesTypeParam(c.f.Locals[in.Dst].Type) {
+	dst := c.f.Locals[in.Dst].Type
+	if c.fnRetLifetime(info) != 0 || owned && !c.facts().NamesTypeParam(dst) && !c.holdsBorrowingClosure(dst) {
 		return nil, false
 	}
 	ret := c.p.R.Types.Node(info.Sig).Elem

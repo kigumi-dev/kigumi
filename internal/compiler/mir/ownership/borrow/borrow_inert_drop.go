@@ -1,6 +1,8 @@
 package borrow
 
 import (
+	"slices"
+
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
 )
@@ -10,7 +12,18 @@ func (c *borrowCheck) inertDrop(l midir.LocalID) bool {
 	if _, ok := c.holders[l]; !ok || c.f.Locals[l].Ent == 0 || c.p.R.Types.Kind(c.f.Locals[l].Type) == sem.KRef {
 		return false
 	}
-	return c.inertType(c.f.Locals[l].Type, map[sem.EntityID]bool{})
+	return c.borrowOnlyClosure(c.f.Locals[l].Type) || c.inertType(c.f.Locals[l].Type, map[sem.EntityID]bool{})
+}
+
+// borrowOnlyClosure reports a closure that owns no capture, so dropping it runs nothing and ends its borrows.
+func (c *borrowCheck) borrowOnlyClosure(t sem.TypeID) bool {
+	n := c.p.R.Types.Node(t)
+	if n.Kind != sem.KClosure || n.Ent == 0 || c.p.R.Entity(n.Ent).Kind != sem.EntClosure {
+		return false
+	}
+	return !slices.ContainsFunc(c.p.R.Closure(n.Ent).Captures, func(cp sem.Capture) bool {
+		return cp.Mode == sem.CapMove || cp.Mode == sem.CapRetain
+	})
 }
 
 func (c *borrowCheck) inertType(t sem.TypeID, seen map[sem.EntityID]bool) bool {

@@ -1,0 +1,26 @@
+-- module --
+stage: driver
+-- src --
+import alloc from std/alloc
+
+fn viaBodied[T, F: Fn[fn(Int) -> T]](f: F) -> T {
+    f(1)
+}
+
+fn bodiless() {
+    let mut xs = Array.of(1)
+    let b = alloc.Box.new(1)
+    let g = b.with((n) => () => xs.len())
+    _ = g()
+    let ys = xs
+    _ = ys
+}
+
+fn bodied() {
+    let mut xs = Array.of(1)
+    let g = viaBodied((n) => () => xs.len())
+    _ = g()
+    let ys = xs
+    _ = ys
+}
+-- expect --

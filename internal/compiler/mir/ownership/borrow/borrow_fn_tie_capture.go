@@ -1,6 +1,8 @@
 package borrow
 
 import (
+	"slices"
+
 	midir "kigumi/internal/compiler/mir/ir"
 	"kigumi/internal/compiler/sem"
 )
@@ -37,7 +39,7 @@ func (c *borrowCheck) returnedCaptures(def *midir.Inst) *borrowInfo {
 // resultMayBorrow also looks into a payload, field or element holding a fn value whose result may borrow.
 func (c *borrowCheck) resultMayBorrow(t sem.TypeID) bool {
 	for range 8 {
-		if c.mayBorrowResult(t) {
+		if c.mayBorrowResult(t) || c.holdsBorrowingClosure(t) {
 			return true
 		}
 		r := c.fnResult(t)
@@ -71,4 +73,17 @@ func (c *borrowCheck) borrowRoots(in midir.Inst) []midir.LocalID {
 		}
 	}
 	return out
+}
+
+// holdsBorrowingClosure reports whether t holds a closure that captures something without owning it.
+func (c *borrowCheck) holdsBorrowingClosure(t sem.TypeID) bool {
+	return c.typeHolds(t, func(u sem.TypeID) bool {
+		n := c.p.R.Types.Node(u)
+		if n.Kind != sem.KClosure || n.Ent == 0 || c.p.R.Entity(n.Ent).Kind != sem.EntClosure {
+			return false
+		}
+		return slices.ContainsFunc(c.p.R.Closure(n.Ent).Captures, func(cp sem.Capture) bool {
+			return cp.Mode != sem.CapCopy && cp.Mode != sem.CapMove && cp.Mode != sem.CapRetain
+		})
+	})
 }

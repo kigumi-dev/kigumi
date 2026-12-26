@@ -1,0 +1,40 @@
+-- module --
+stage: driver
+-- src --
+import alloc from std/alloc
+
+fn viaBodiless() {
+    let mut xs = Array.of(1)
+    let b = alloc.Box.new(1)
+    let g = b.with((n) => () => xs.len())
+    let ys = xs
+    _ = g()
+    _ = ys
+}
+
+fn viaBodied[T, F: Fn[fn(Int) -> T]](f: F) -> T {
+    f(1)
+}
+
+fn viaBodiedCall() {
+    let mut xs = Array.of(1)
+    let g = viaBodied((n) => () => xs.len())
+    let ys = xs
+    _ = g()
+    _ = ys
+}
+-- expect --
+error[E2330]: `xs` is borrowed and cannot be moved or dropped here
+ --> main.kg:7:14
+  |
+7 |     let ys = xs
+  |              ^^
+  = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+
+error[E2330]: `xs` is borrowed and cannot be moved or dropped here
+  --> main.kg:19:14
+   |
+19 |     let ys = xs
+   |              ^^
+   = help: end the borrow first (its last use decides), or hand the callee an owned value instead of a reference
+

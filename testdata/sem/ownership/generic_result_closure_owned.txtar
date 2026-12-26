@@ -1,0 +1,29 @@
+-- module --
+stage: driver
+-- src --
+import alloc from std/alloc
+
+fn main() {
+    let mut xs = Array.of(1)
+    let b = alloc.Box.new(1)
+    let g = b.with((n) => xs.len())
+    let ys = xs
+    _ = g
+    _ = ys
+
+    let mut zs = Array.of(1)
+    let c = alloc.Box.new(1)
+    c.with((n) => {
+        _ = zs.len()
+    })
+    let ws = zs
+    _ = ws
+
+    let mut vs = Array.of(1)
+    let d = alloc.Box.new(1)
+    let k = d.with((n) => () => 3)
+    let us = vs
+    _ = k()
+    _ = us
+}
+-- expect --
