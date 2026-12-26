@@ -1,0 +1,17 @@
+-- src --
+type Bad = resource { tag String }
+fn Bad.drop(move self) { print("IMPURE DROP ${self.tag}") }
+type W = A(Int) | B(Bad)
+fn makeB() -> W { B(Bad { tag: "x" }) }
+pure fn f() -> Int {
+    let w = makeB() //~ ERROR dropping `W` is not `pure`
+    0
+}
+-- expect --
+error[E906]: dropping `W` is not `pure`
+ --> main/main.kg:6:9
+  |
+6 |     let w = makeB() //~ ERROR dropping `W` is not `pure`
+  |         ^
+  = help: dropping `W` here runs the impure destructor of `Bad` (variant `B`)
+

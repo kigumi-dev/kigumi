@@ -1,0 +1,10 @@
+-- src --
+type Quiet = resource { tag Int }
+fn Quiet.drop(move self) { }
+type W = A(Int) | B(Quiet)
+fn makeB() -> W { B(Quiet { tag: 1 }) }
+pure fn f() -> Int { if let A(n) = makeB() { n } else { 0 } }
+pure fn g() -> Int { if makeB() is A(n) { n } else { 0 } }
+type P = A(Int) | B(Int)
+pure fn h(p: P) -> Int { if let A(n) = p { n } else { 0 } }
+-- expect --

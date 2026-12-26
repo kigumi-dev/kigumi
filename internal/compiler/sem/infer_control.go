@@ -210,7 +210,11 @@ func (c *checker) synthIfLet(n syntax.NodeID, want TypeID) TypeID {
 	c.checkPatternOn(s.Pattern, s.Init, init, s.Flags&syntax.FlagMut != 0, c.scope)
 	c.taintPatternBindings(s.Pattern, c.restrictedAliasOf(s.Init))
 	if c.pathMode(s.Init) == pathTemp {
+		before := len(*c.edges)
 		c.dropUnboundPattern(s.Pattern, c.scrutineeOf(init))
+		if len(*c.edges) == before && !c.irrefutable(s.Pattern, init) {
+			c.dropTemporary(s.Init, c.scrutineeOf(init))
+		}
 	}
 	pos, neg := c.patternFacts(s.Pattern, place)
 	c.addFacts(pos)

@@ -150,8 +150,56 @@ func (r *Result) reportContractEdge(e EffectEdge) {
 	case EdgeUnsafe:
 		r.errAt(e.File, e.Node, cImpureUnsafe)
 	case EdgeDrop:
-		r.errAt(e.File, e.Node, cImpureDrop, r.TypeString(e.Type))
+		d, ok := r.diagAt(e.File, e.Node, cImpureDrop, r.TypeString(e.Type))
+		if !ok {
+			return
+		}
+		if why := r.impureDropPart(e.Type, e.Type); why != "" {
+			d.Help = append([]string{why}, d.Help...)
+		}
+		r.emitDiag(e.File, d)
 	}
+}
+
+// impureDropPart names the part of t whose drop is not pure, or "" when t's own drop is the impure one.
+func (r *Result) impureDropPart(root, t TypeID) string {
+	n := r.Types.Node(t)
+	if n.Kind != KNamed || allows(r.dropEffect(t), EffPure) {
+		return ""
+	}
+	info := r.typeDecl(n.Ent)
+	if info.Form == FormResource && info.Drop != 0 && !allows(r.summary(info.Drop), EffPure) {
+		if t == root {
+			return ""
+		}
+		return "dropping `" + r.TypeString(root) + "` here runs the impure destructor of `" + r.TypeString(t) + "`"
+	}
+	subst := map[EntityID]TypeID{}
+	for i, p := range info.Params {
+		if i < len(n.Args) {
+			subst[p] = n.Args[i]
+		}
+	}
+	for _, v := range info.Variants {
+		for _, p := range r.variant(v).Payload {
+			pt := r.Types.Subst(p, subst)
+			if allows(r.dropEffect(pt), EffPure) {
+				continue
+			}
+			if why := r.impureDropPart(root, pt); why != "" {
+				return why + " (variant `" + r.Entities[v].Name + "`)"
+			}
+		}
+	}
+	for _, f := range info.Fields {
+		ft := r.Types.Subst(r.Entities[f].Type, subst)
+		if !allows(r.dropEffect(ft), EffPure) {
+			if why := r.impureDropPart(root, ft); why != "" {
+				return why + " (field `" + r.Entities[f].Name + "`)"
+			}
+		}
+	}
+	return ""
 }
 
 func (r *Result) exprName(f FileID, n syntax.NodeID) string {

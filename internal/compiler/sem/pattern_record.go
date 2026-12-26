@@ -197,7 +197,11 @@ func (c *checker) synthIs(n syntax.NodeID) TypeID {
 		c.taintPatternBindings(pat, rp)
 	}
 	if c.pathMode(subject) == pathTemp {
+		before := len(*c.edges)
 		c.dropUnboundPattern(pat, c.scrutineeOf(scrutinee))
+		if len(*c.edges) == before && !c.irrefutable(pat, scrutinee) {
+			c.dropTemporary(subject, c.scrutineeOf(scrutinee))
+		}
 	}
 	c.info.Narrow[n] = c.snapshotFacts()
 	c.info.Matches[n] = MatchInfo{}

@@ -1,0 +1,6 @@
+-- src --
+type Bad = resource { tag String }
+fn Bad.drop(move self) { print("IMPURE DROP ${self.tag}") }
+fn eat(b: Bad) -> Int { 0 }
+pure fn keep(b: Bad) -> Bad { b }
+-- expect --
