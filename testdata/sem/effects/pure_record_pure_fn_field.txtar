@@ -1,0 +1,20 @@
+-- src --
+type R = {
+    f pure fn(Int) -> Int
+}
+
+pure fn callR(r: R) -> Int {
+    (r.f)(1)
+}
+
+pure fn inc(n: Int) -> Int {
+    n + 1
+}
+
+pure fn useR() -> Int {
+    let r = R { f: inc }
+    callR(r)
+}
+
+print("${useR()}")
+-- expect --

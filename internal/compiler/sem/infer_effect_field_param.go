@@ -78,6 +78,12 @@ func (c *checker) fieldCallbackEdge(expr syntax.NodeID, field EntityID, need Eff
 			return
 		}
 	}
+	if ft := c.r.Entities[field].Type; c.r.Types.Kind(ft) == KFn && !c.r.isEffectPolyField(field) {
+		have := Effects(c.r.Types.Node(ft).Flags)
+		c.edge(EffectEdge{Kind: EdgeCallback, Mods: have, Node: expr})
+		c.deferredValueContract(expr, have, need)
+		return
+	}
 	c.edge(EffectEdge{Kind: EdgeCallback, Node: expr})
 	c.deferredValueContract(expr, 0, need)
 }

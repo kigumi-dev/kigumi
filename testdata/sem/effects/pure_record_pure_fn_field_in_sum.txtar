@@ -1,0 +1,25 @@
+-- src --
+type R = {
+    f pure fn(Int) -> Int
+}
+
+type Box = | Held(r: R) | Empty
+
+pure fn callBox(b: Box) -> Int {
+    match b {
+        Held(r) -> (r.f)(1)
+        Empty -> 0
+    }
+}
+
+pure fn inc(n: Int) -> Int {
+    n + 1
+}
+
+pure fn useBox() -> Int {
+    let r = R { f: inc }
+    callBox(Box.Held(r))
+}
+
+print("${useBox()}")
+-- expect --
