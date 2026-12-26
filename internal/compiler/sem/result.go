@@ -245,6 +245,7 @@ type Result struct {
 	instanceKeys              map[string]EntityID
 	closureOrigins            map[EntityID]EntityID
 	ordinalMu                 sync.Mutex
+	openFixedMemo             sync.Map
 	varNames                  []string
 	closureOrdinals           map[EntityID]int
 	lifetimeStandIns          []EntityID

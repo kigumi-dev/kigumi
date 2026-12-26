@@ -83,3 +83,21 @@ func TestTaskFateRoundsGrowLinearly(t *testing.T) {
 		}
 	}
 }
+
+// Walking the types of n handlers reads each instantiated declaration once, so the cache stays linear in n.
+func TestTypeWalkPartsAreCachedPerType(t *testing.T) {
+	const n = 50
+	src := taskTreeSource(n, "fn")
+	src = src[:strings.Index(src, "async fn spawner")] + src[strings.Index(src, "fn main"):]
+	p, _ := srcProgram(t, src)
+	st := New(p.input, nil)
+	for _, f := range p.Funcs {
+		analyzeBorrows(st, f)
+	}
+	if len(st.declParts) == 0 {
+		t.Fatal("no declaration was walked")
+	}
+	if got, limit := len(st.declParts), 8*(n+8); got > limit {
+		t.Errorf("%d cached declarations, want at most %d", got, limit)
+	}
+}

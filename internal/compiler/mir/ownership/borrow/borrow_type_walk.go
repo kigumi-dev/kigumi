@@ -50,29 +50,40 @@ func (c *borrowCheck) walkTypes(t sem.TypeID, hit, stop func(sem.TypeID) bool, s
 		if d == nil {
 			return false
 		}
-		sub := map[sem.EntityID]sem.TypeID{}
-		for i, p := range d.Params {
-			if i < len(n.Args) {
-				sub[p] = n.Args[i]
-			}
-		}
-		in := func(t sem.TypeID) bool { return walk(c.p.R.Types.Subst(t, sub)) }
-		if in(d.Underlying) {
-			return true
-		}
-		for _, f := range d.Fields {
-			if in(c.p.R.Entity(f).Type) {
+		for _, it := range c.declParts(t, n.Args, d) {
+			if walk(it) {
 				return true
-			}
-		}
-		for _, v := range d.Variants {
-			for _, pt := range c.p.R.Variant(v).Payload {
-				if in(pt) {
-					return true
-				}
 			}
 		}
 		return false
 	}
 	return walk(t)
+}
+
+func (c *borrowCheck) declParts(t sem.TypeID, args []sem.TypeID, d *sem.TypeDeclInfo) []sem.TypeID {
+	st := c.state
+	if parts, ok := st.declParts[t]; ok {
+		return parts
+	}
+	sub := map[sem.EntityID]sem.TypeID{}
+	for i, p := range d.Params {
+		if i < len(args) {
+			sub[p] = args[i]
+		}
+	}
+	R := c.p.R
+	parts := []sem.TypeID{R.Types.Subst(d.Underlying, sub)}
+	for _, f := range d.Fields {
+		parts = append(parts, R.Types.Subst(R.Entity(f).Type, sub))
+	}
+	for _, v := range d.Variants {
+		for _, pt := range R.Variant(v).Payload {
+			parts = append(parts, R.Types.Subst(pt, sub))
+		}
+	}
+	if st.declParts == nil {
+		st.declParts = map[sem.TypeID][]sem.TypeID{}
+	}
+	st.declParts[t] = parts
+	return parts
 }

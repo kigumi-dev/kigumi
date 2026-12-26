@@ -120,3 +120,10 @@ func FieldCopyTimes(r *Result) map[string]time.Duration {
 	}
 	return out
 }
+
+// OpenFixedMemoLen counts the (type, depth) pairs OpenFixed has settled.
+func OpenFixedMemoLen(r *Result) int {
+	n := 0
+	r.openFixedMemo.Range(func(any, any) bool { n++; return true })
+	return n
+}
