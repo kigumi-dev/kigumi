@@ -255,6 +255,35 @@ pub fn ReadFiles.stat(self, path: Path) -> Stat! {
     }
 }
 
+/// Capacity of the file system holding path (statvfs); fails when path is missing or the platform has no such query.
+pub fn ReadFiles.statfs(self, path: Path) -> FsStats! {
+    requireExactPath(&path)?
+    let c = pathCString(&path)
+    let cv = ffi.CValue.new(FsStatsRaw {
+        total: 0
+        free: 0
+        available: 0
+        blockSize: 0
+    })
+    let rc = unsafe {
+        rt_fs_statfs(c.ptr(), cv.ptr())
+    }
+    if rc != 0 {
+        let code = 0 - rc
+        fail ffi.CError {
+            code: code
+            text: ffi.errorText(code)
+        }
+    }
+    let raw = cv.get()
+    FsStats {
+        total: raw.total
+        free: raw.free
+        available: raw.available
+        blockSize: raw.blockSize
+    }
+}
+
 /// Whether path names a directory.
 pub fn ReadFiles.isDir(self, path: Path) -> Bool! {
     let st = self.stat(path)?

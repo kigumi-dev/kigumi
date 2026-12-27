@@ -113,6 +113,15 @@ func (m *Machine) registerFileReads() {
 		}
 		return m.ok(unitObj)
 	}
+	h["fs.ReadFiles.statfs"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		total, free, avail, block, err := statfsOf(m.resolvePath(pathText(a[1])))
+		if err != nil {
+			return m.cError(err)
+		}
+		u64 := m.numKind(sem.TyU64)
+		stats := m.r.Types.Node(m.resultPayload(fn)).Ent
+		return m.ok(mkRecord(stats, []*obj{mkInt(int64(total), u64), mkInt(int64(free), u64), mkInt(int64(avail), u64), mkInt(int64(block), u64)}))
+	}
 	h["fs.ReadFiles.isDir"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		info, err := os.Stat(m.resolvePath(pathText(a[1])))
 		if err != nil {
@@ -260,7 +269,7 @@ func readFileAt(m *Machine, fn sem.EntityID, a []*obj) *obj {
 
 // aliasReadFiles serves Files' read methods with the ReadFiles entries directly, so a call through Files costs no extra frame.
 func (m *Machine) aliasReadFiles() {
-	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readPrefix", "readBytes", "read", "isDir", "isFile", "stat", "lstat", "readLink", "realpath", "sameFile", "size"} {
+	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readPrefix", "statfs", "readBytes", "read", "isDir", "isFile", "stat", "lstat", "readLink", "realpath", "sameFile", "size"} {
 		m.host["fs.Files."+name] = m.host["fs.ReadFiles."+name]
 	}
 }

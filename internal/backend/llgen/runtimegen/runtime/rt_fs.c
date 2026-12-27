@@ -10,6 +10,7 @@ typedef struct _stat64 rt_native_stat;
 #define rt_stat _stat64
 #else
 #include <sys/stat.h>
+#include <sys/statvfs.h>
 #include <unistd.h>
 typedef struct stat rt_native_stat;
 #define rt_stat stat
@@ -34,6 +35,46 @@ int32_t rt_fs_stat(const char* path, rt_fs_meta* out) {
     out->mode = (uint32_t)(st.st_mode & 0777);
     out->mtime_ms = (int64_t)st.st_mtime * 1000;
     return 0;
+}
+
+typedef struct {
+    uint64_t total;
+    uint64_t free_bytes;
+    uint64_t available;
+    uint64_t block_size;
+} rt_fs_stats;
+
+int32_t rt_fs_statfs(const char* path, rt_fs_stats* out) {
+#ifdef _WIN32
+    return -ENOSYS;
+#else
+    struct statvfs sv;
+    if (statvfs(path, &sv) != 0) return -errno;
+    uint64_t unit = sv.f_frsize ? (uint64_t)sv.f_frsize : (uint64_t)sv.f_bsize;
+    out->total = (uint64_t)sv.f_blocks * unit;
+    out->free_bytes = (uint64_t)sv.f_bfree * unit;
+    out->available = (uint64_t)sv.f_bavail * unit;
+    out->block_size = unit;
+    return 0;
+#endif
+}
+
+uint64_t rt_os_page_size(void) {
+#ifdef _WIN32
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    return (uint64_t)si.dwPageSize;
+#else
+    return (uint64_t)sysconf(_SC_PAGESIZE);
+#endif
+}
+
+uint64_t rt_os_clock_ticks(void) {
+#ifdef _WIN32
+    return 100;
+#else
+    return (uint64_t)sysconf(_SC_CLK_TCK);
+#endif
 }
 
 int64_t rt_fs_pread(FILE* f, void* buf, size_t n, int64_t off) {

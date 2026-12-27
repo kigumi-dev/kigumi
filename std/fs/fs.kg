@@ -38,6 +38,18 @@ fn checkedRawPath(raw: Bytes) -> Path! {
     Path.fromBytes(raw)
 }
 
+/// Capacity of the file system holding a path, from `statfs`; all sizes are in bytes.
+pub type FsStats = {
+    /// Size of the file system.
+    pub total u64
+    /// Unused space, including what only a privileged process may use.
+    pub free u64
+    /// Unused space available to an unprivileged process.
+    pub available u64
+    /// Fundamental block size of the file system.
+    pub blockSize u64
+}
+
 /// The portable kind of a file-system entry. `Symlink` is reported by `lstat` for a symbolic link
 /// without following it, including one whose target is missing; `stat` always follows links.
 pub type Kind =

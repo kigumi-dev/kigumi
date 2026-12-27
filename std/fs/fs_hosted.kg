@@ -258,6 +258,11 @@ pub fn Files.readPrefix(self, path: Path, n: usize) -> Bytes! {
     self.readOnly().readPrefix(path, n)
 }
 
+/// Capacity of the file system holding path; see `ReadFiles.statfs`.
+pub fn Files.statfs(self, path: Path) -> FsStats! {
+    self.readOnly().statfs(path)
+}
+
 /// Whether something exists at path.
 pub fn Files.exists(self, path: Path) -> Bool {
     self.readOnly().exists(path)
@@ -424,8 +429,16 @@ fn seekTo(f: *mut u8, offset: i64, whence: i32) -> i64! {
     placed
 }
 
+type FsStatsRaw layout(C) = {
+    total u64
+    free u64
+    available u64
+    blockSize u64
+}
+
 extern(C) {
     fn rt_fs_stat(path: *const u8, out: *mut FsMeta) -> i32
+    fn rt_fs_statfs(path: *const u8, out: *mut FsStatsRaw) -> i32
 }
 
 /// Changes the permission bits of path to mode (before the umask, which chmod does not apply).

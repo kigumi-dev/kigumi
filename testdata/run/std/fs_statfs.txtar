@@ -1,0 +1,18 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+let files = host.files()
+
+let here = files.statfs(Path.fromString(".")?)?
+print "total positive ${here.total > 0}"
+print "free within total ${here.free <= here.total}"
+print "available within free ${here.available <= here.free}"
+print "block size power of two ${here.blockSize > 0 && (here.blockSize & (here.blockSize - 1)) == 0}"
+print "missing ${files.statfs(Path.fromString("no-such-dir")?) is Err(_)}"
+-- stdout --
+total positive true
+free within total true
+available within free true
+block size power of two true
+missing true
