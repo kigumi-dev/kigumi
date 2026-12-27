@@ -15,6 +15,10 @@ import (
 const defaultReadLimit = 268435456
 
 func (m *Machine) readLimited(path string, limit int64) ([]byte, error) {
+	return m.readBytesFile(path, limit, false)
+}
+
+func (m *Machine) readBytesFile(path string, limit int64, prefix bool) ([]byte, error) {
 	f, err := os.Open(m.resolvePath(path))
 	if err != nil {
 		return nil, err
@@ -31,6 +35,8 @@ func (m *Machine) readLimited(path string, limit int64) ([]byte, error) {
 	switch {
 	case err != nil:
 		return nil, err
+	case prefix && limit >= 0 && int64(len(b)) > limit:
+		return b[:limit], nil
 	case limit >= 0 && int64(len(b)) > limit:
 		return nil, &codedError{code: 27, text: fmt.Sprintf("file is larger than the read limit of %d bytes", uint64(limit))}
 	}
@@ -41,6 +47,13 @@ func (m *Machine) registerFileReads() {
 	h := m.host
 	h["fs.ReadFiles.readBytesUpTo"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, err := m.readLimited(pathText(a[1]), m.deref(a[2]).i)
+		if err != nil {
+			return m.cError(err)
+		}
+		return m.ok(mkBytes(b))
+	}
+	h["fs.ReadFiles.readPrefix"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		b, err := m.readBytesFile(pathText(a[1]), m.deref(a[2]).i, true)
 		if err != nil {
 			return m.cError(err)
 		}
@@ -247,7 +260,7 @@ func readFileAt(m *Machine, fn sem.EntityID, a []*obj) *obj {
 
 // aliasReadFiles serves Files' read methods with the ReadFiles entries directly, so a call through Files costs no extra frame.
 func (m *Machine) aliasReadFiles() {
-	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readBytes", "read", "isDir", "isFile", "stat", "lstat", "readLink", "realpath", "sameFile", "size"} {
+	for _, name := range []string{"open", "exists", "list", "readBytesUpTo", "readPrefix", "readBytes", "read", "isDir", "isFile", "stat", "lstat", "readLink", "realpath", "sameFile", "size"} {
 		m.host["fs.Files."+name] = m.host["fs.ReadFiles."+name]
 	}
 }

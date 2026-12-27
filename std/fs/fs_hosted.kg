@@ -253,6 +253,11 @@ pub fn Files.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
     self.readOnly().readBytesUpTo(path, limit)
 }
 
+/// The first n bytes of the file; see `ReadFiles.readPrefix`.
+pub fn Files.readPrefix(self, path: Path, n: usize) -> Bytes! {
+    self.readOnly().readPrefix(path, n)
+}
+
 /// Whether something exists at path.
 pub fn Files.exists(self, path: Path) -> Bool {
     self.readOnly().exists(path)

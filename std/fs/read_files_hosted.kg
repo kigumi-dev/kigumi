@@ -14,8 +14,18 @@ pub fn ReadFiles.readBytes(self, path: Path) -> Bytes! {
     self.readBytesUpTo(path, defaultReadLimit)
 }
 
-/// Whole file as bytes; fails once it turns out to hold more than limit bytes, so a device such as /dev/zero cannot exhaust memory.
+/// Whole file as bytes; fails when the file is longer than limit (a cap, not a prefix read; use `readPrefix` for the first bytes),
+/// so a device such as /dev/zero cannot exhaust memory.
 pub fn ReadFiles.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
+    readFileBytes(path, limit, false)
+}
+
+/// The first n bytes of the file, or all of it when it is shorter; fails for a missing file or a directory like `readBytesUpTo`.
+pub fn ReadFiles.readPrefix(self, path: Path, n: usize) -> Bytes! {
+    readFileBytes(path, n, true)
+}
+
+fn readFileBytes(path: Path, limit: usize, prefix: Bool) -> Bytes! {
     requireExactPath(&path)?
     // fopen happily opens a directory; report it as EISDIR up front.
     let c = pathCString(&path)
@@ -86,6 +96,9 @@ pub fn ReadFiles.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
             break
         }
         len = len + got
+        if prefix && len >= limit {
+            break
+        }
         if len > limit {
             unsafe {
                 free(buf)
@@ -95,6 +108,9 @@ pub fn ReadFiles.readBytesUpTo(self, path: Path, limit: usize) -> Bytes! {
                 text: "file is larger than the read limit of ${limit} bytes"
             }
         }
+    }
+    if prefix && len > limit {
+        len = limit
     }
     let out = unsafe {
         ffi.bytesFrom(ffi.toConst(buf), len)

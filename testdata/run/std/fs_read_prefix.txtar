@@ -1,0 +1,38 @@
+-- src --
+import fs from std/fs
+import {Path} from std/path
+
+let files = host.files()
+
+fn at(name: String) -> Path! {
+    Path.fromString(name)
+}
+
+fn outcome(r: Result[Bytes, Error]) -> String {
+    match r {
+        Ok(b) -> "ok ${b.len()} ${String.fromBytes(b) || "?"}"
+        Err(_) -> "err"
+    }
+}
+
+files.writeText(at("ten.txt")?, "0123456789")?
+print "shorter ${outcome(files.readPrefix(at("ten.txt")?, 4))}"
+print "exact ${outcome(files.readPrefix(at("ten.txt")?, 10))}"
+print "longer ${outcome(files.readPrefix(at("ten.txt")?, 100))}"
+print "zero ${outcome(files.readPrefix(at("ten.txt")?, 0))}"
+files.writeText(at("empty.txt")?, "")?
+print "empty ${outcome(files.readPrefix(at("empty.txt")?, 8))}"
+print "missing ${outcome(files.readPrefix(at("nope.txt")?, 8))}"
+print "dir ${outcome(files.readPrefix(at(".")?, 8))}"
+print "device ${files.readPrefix(at("/dev/zero")?, 70000)?.len()}"
+files.remove(at("ten.txt")?)?
+files.remove(at("empty.txt")?)?
+-- stdout --
+shorter ok 4 0123
+exact ok 10 0123456789
+longer ok 10 0123456789
+zero ok 0 
+empty ok 0 
+missing err
+dir err
+device 70000
