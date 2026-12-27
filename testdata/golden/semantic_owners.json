@@ -15574,6 +15574,16 @@
     "status": "ok"
   },
   {
+    "key": "fs.Files.readPrefix",
+    "signature": "fn(Path, usize) -\u003e Bytes!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "fs.Files.realpath",
     "signature": "fn(Path) -\u003e Path!",
     "has_body": true,
@@ -15636,6 +15646,16 @@
   {
     "key": "fs.Files.stat",
     "signature": "fn(Path) -\u003e Stat!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.Files.statfs",
+    "signature": "fn(Path) -\u003e FsStats!",
     "has_body": true,
     "kind": "",
     "vm": "implemented",
@@ -15774,6 +15794,16 @@
     "status": "ok"
   },
   {
+    "key": "fs.ReadFiles.readPrefix",
+    "signature": "fn(Path, usize) -\u003e Bytes!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "fs.ReadFiles.realpath",
     "signature": "fn(Path) -\u003e Path!",
     "has_body": true,
@@ -15806,6 +15836,16 @@
   {
     "key": "fs.ReadFiles.stat",
     "signature": "fn(Path) -\u003e Stat!",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
+    "key": "fs.ReadFiles.statfs",
+    "signature": "fn(Path) -\u003e FsStats!",
     "has_body": true,
     "kind": "",
     "vm": "implemented",
@@ -15856,6 +15896,16 @@
   {
     "key": "fs.pathCString",
     "signature": "fn(\u0026Path) -\u003e PathCString",
+    "has_body": true,
+    "kind": "",
+    "vm": "gap",
+    "native": "gap",
+    "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "fs.readFileBytes",
+    "signature": "fn(Path, usize, Bool) -\u003e Bytes!",
     "has_body": true,
     "kind": "",
     "vm": "gap",
@@ -23595,6 +23645,16 @@
     "status": "ok"
   },
   {
+    "key": "os.clockTicksPerSecond",
+    "signature": "fn() -\u003e u64",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
+    "status": "ok"
+  },
+  {
     "key": "os.hostStdio",
     "signature": "fn(Host) -\u003e Stdio",
     "has_body": true,
@@ -23602,6 +23662,16 @@
     "vm": "gap",
     "native": "gap",
     "accelerated": false,
+    "status": "ok"
+  },
+  {
+    "key": "os.pageSize",
+    "signature": "fn() -\u003e usize",
+    "has_body": true,
+    "kind": "",
+    "vm": "implemented",
+    "native": "gap",
+    "accelerated": true,
     "status": "ok"
   },
   {
