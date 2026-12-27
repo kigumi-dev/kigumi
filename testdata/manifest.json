@@ -13098,6 +13098,28 @@
       ]
     },
     {
+      "id": "run/fs_read_prefix",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_read_prefix.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/fs_statfs",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/fs_statfs.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/fs_write_readonly_empty",
       "kind": "run",
       "group": "std",
@@ -16165,6 +16187,17 @@
       "group": "language",
       "stage": "run",
       "path": "testdata/run/language/or_pattern_dispatch.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
+      "id": "run/os_page_size_clock_ticks",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/os_page_size_clock_ticks.txtar",
       "mode": [
         "vm",
         "native"
