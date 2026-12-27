@@ -18,7 +18,7 @@ fn useR() -> Int {
 
 print("${useR()}")
 -- expect --
-error[E901]: `(r.f` may be impure
+error[E901]: `r.f` may be impure
  --> main/main.kg:6:5
   |
 6 |     (r.f)(1) //~ ERROR may be impure

@@ -210,6 +210,9 @@ func (r *Result) exprName(f FileID, n syntax.NodeID) string {
 	for t.Kind(n) == syntax.CallExpr || t.Kind(n) == syntax.WsCallExpr {
 		n = t.View(n).AsCallLike().Callee().ID()
 	}
+	for t.Kind(n) == syntax.Paren {
+		n = t.View(n).AsParen().Inner().ID()
+	}
 	sp := t.Span(n)
 	src := t.File.Src
 	if int(sp.End) > len(src) || sp.Start >= sp.End {
