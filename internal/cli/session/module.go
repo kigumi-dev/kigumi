@@ -253,3 +253,19 @@ func moduleRoot(entry string) string {
 	}
 	return filepath.Dir(entry)
 }
+
+// InStd reports whether target is the std root or a path inside it.
+func (s Session) InStd(target string) bool {
+	std := s.StdRoot()
+	if std == "" {
+		return false
+	}
+	o := CompilerOptions()
+	absStd, errS := o.Abs(std)
+	absTarget, errT := o.Abs(target)
+	if errS != nil || errT != nil {
+		return false
+	}
+	rel, err := filepath.Rel(absStd, absTarget)
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+}

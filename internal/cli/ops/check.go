@@ -19,7 +19,17 @@ type CheckOptions struct {
 	Diag    session.DiagOptions
 }
 
+func refuseStd(opts CheckOptions) error {
+	if !opts.Session.InStd(opts.Target) {
+		return nil
+	}
+	return &exit.ValueError{Err: stderrors.New("std is checked through the programs that import it; use `kigumi check <program>` or the std test suite")}
+}
+
 func RunCheck(io session.IO, opts CheckOptions) error {
+	if err := refuseStd(opts); err != nil {
+		return err
+	}
 	// The default path answers from the package-unit cache; a machine format or
 	// acceptance filter needs structured diagnostics, so it checks the whole module.
 	if opts.Diag.Filtering() {
@@ -99,6 +109,9 @@ func runCheckReport(io session.IO, opts CheckOptions) error {
 }
 
 func addModuleReport(io session.IO, opts CheckOptions, rep *session.Report) error {
+	if err := refuseStd(opts); err != nil {
+		return err
+	}
 	s := opts.Session
 	m, err := s.LoadReport(opts.Target, true)
 	if err != nil {

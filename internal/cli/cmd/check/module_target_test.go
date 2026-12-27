@@ -149,3 +149,16 @@ func TestCheckCrossTargetKeepsHostLinkIdentity(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckRefusesStdAsPlainModule(t *testing.T) {
+	std := stdRoot(t)
+	for _, target := range []string{std, filepath.Join(std, "prelude")} {
+		for _, extra := range [][]string{nil, {"--format", "json"}} {
+			args := append([]string{"--std", std, "check"}, extra...)
+			code, _, errOut := clitest.Execute(t, append(args, target)...)
+			if code != 2 || !strings.Contains(errOut, "std is checked through the programs that import it") || strings.Count(errOut, "\n") > 3 {
+				t.Errorf("check %s %v = exit %d, stderr %q; want one refusal with exit 2", target, extra, code, errOut)
+			}
+		}
+	}
+}
