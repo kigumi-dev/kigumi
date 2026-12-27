@@ -13131,6 +13131,17 @@
       ]
     },
     {
+      "id": "run/future_move_after_await",
+      "kind": "run",
+      "group": "async",
+      "stage": "run",
+      "path": "testdata/run/async/future_move_after_await.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/generic_callable_borrow",
       "kind": "run",
       "group": "language",
@@ -25319,6 +25330,36 @@
       ]
     },
     {
+      "id": "sem/future_callback_result_borrows_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "driver",
+      "path": "testdata/sem/ownership/future_callback_result_borrows_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/future_callback_result_keeps_nothing",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "driver",
+      "path": "testdata/sem/ownership/future_callback_result_keeps_nothing.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/future_field_move_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/future_field_move_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/future_local_reassign_err",
       "kind": "sem",
       "group": "async",
@@ -25364,6 +25405,36 @@
       "group": "types",
       "stage": "planned",
       "path": "testdata/sem/types/generic_move_self_escape_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/generic_result_closure_borrow_err",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "driver",
+      "path": "testdata/sem/ownership/generic_result_closure_borrow_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/generic_result_closure_last_use",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "driver",
+      "path": "testdata/sem/ownership/generic_result_closure_last_use.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/generic_result_closure_owned",
+      "kind": "sem",
+      "group": "ownership",
+      "stage": "driver",
+      "path": "testdata/sem/ownership/generic_result_closure_owned.txtar",
       "mode": [
         "check"
       ]
@@ -27309,6 +27380,66 @@
       ]
     },
     {
+      "id": "sem/pure_drop_if_let_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_if_let_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_drop_is_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_is_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_drop_moved_out_ok",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_moved_out_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_drop_pure_destructor_ok",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_pure_destructor_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_drop_reassign_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_reassign_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_drop_scope_end_err",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_drop_scope_end_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
       "id": "sem/pure_holder_deep_type",
       "kind": "sem",
       "group": "effects",
@@ -27354,6 +27485,36 @@
       "group": "effects",
       "stage": "check",
       "path": "testdata/sem/effects/pure_param_erase.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_record_plain_fn_field",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_record_plain_fn_field.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_record_pure_fn_field",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_record_pure_fn_field.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/pure_record_pure_fn_field_in_sum",
+      "kind": "sem",
+      "group": "effects",
+      "stage": "check",
+      "path": "testdata/sem/effects/pure_record_pure_fn_field_in_sum.txtar",
       "mode": [
         "check"
       ]
@@ -28504,6 +28665,36 @@
       "group": "async",
       "stage": "check",
       "path": "testdata/sem/async/task_cancellation_context.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/task_closure_callback_escape_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/task_closure_callback_escape_err.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/task_closure_callback_ok",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/task_closure_callback_ok.txtar",
+      "mode": [
+        "check"
+      ]
+    },
+    {
+      "id": "sem/task_closure_unknown_callee_err",
+      "kind": "sem",
+      "group": "async",
+      "stage": "planned",
+      "path": "testdata/sem/async/task_closure_unknown_callee_err.txtar",
       "mode": [
         "check"
       ]
