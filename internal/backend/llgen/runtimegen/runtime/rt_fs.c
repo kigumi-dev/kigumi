@@ -65,7 +65,8 @@ uint64_t rt_os_page_size(void) {
     GetSystemInfo(&si);
     return (uint64_t)si.dwPageSize;
 #else
-    return (uint64_t)sysconf(_SC_PAGESIZE);
+    long v = sysconf(_SC_PAGESIZE);
+    return v > 0 ? (uint64_t)v : 4096;
 #endif
 }
 
@@ -73,7 +74,8 @@ uint64_t rt_os_clock_ticks(void) {
 #ifdef _WIN32
     return 100;
 #else
-    return (uint64_t)sysconf(_SC_CLK_TCK);
+    long v = sysconf(_SC_CLK_TCK);
+    return v > 0 ? (uint64_t)v : 100;
 #endif
 }
 

@@ -14,6 +14,9 @@ import (
 // defaultReadLimit mirrors std/fs.defaultReadLimit.
 const defaultReadLimit = 268435456
 
+// clockTicksPerSecond is USER_HZ, which is 100 on every Linux architecture; Go has no sysconf.
+const clockTicksPerSecond = 100
+
 func (m *Machine) readLimited(path string, limit int64) ([]byte, error) {
 	return m.readBytesFile(path, limit, false)
 }
@@ -45,6 +48,12 @@ func (m *Machine) readBytesFile(path string, limit int64, prefix bool) ([]byte, 
 
 func (m *Machine) registerFileReads() {
 	h := m.host
+	h["os.pageSize"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(int64(os.Getpagesize()), m.numKind(sem.TyUsize))
+	}
+	h["os.clockTicksPerSecond"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
+		return mkInt(clockTicksPerSecond, m.numKind(sem.TyU64))
+	}
 	h["fs.ReadFiles.readBytesUpTo"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		b, err := m.readLimited(pathText(a[1]), m.deref(a[2]).i)
 		if err != nil {

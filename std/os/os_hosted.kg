@@ -36,6 +36,25 @@ extern(C) {
     fn unsetenv(name: *const u8) -> i32
 }
 
+extern(C) {
+    fn rt_os_page_size() -> u64
+    fn rt_os_clock_ticks() -> u64
+}
+
+/// Size of a virtual memory page in bytes (sysconf _SC_PAGESIZE); a power of two. Answers 4096 when the system cannot tell.
+pub fn pageSize() -> usize {
+    unsafe {
+        rt_os_page_size()
+    }.truncate[usize]()
+}
+
+/// Clock ticks per second as the process times in /proc and times(2) count them (sysconf _SC_CLK_TCK). Answers 100 when the system cannot tell.
+pub fn clockTicksPerSecond() -> u64 {
+    unsafe {
+        rt_os_clock_ticks()
+    }
+}
+
 // struct pollfd, the same shape std/shell/shell_hosted.kg's Pollfd uses.
 type Pollfd layout(C) = {
     pub fd i32

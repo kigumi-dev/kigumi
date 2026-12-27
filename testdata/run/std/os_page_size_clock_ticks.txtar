@@ -1,0 +1,9 @@
+-- src --
+import os from std/os
+
+let page = os.pageSize()
+print "page ${page >= 4096 && (page & (page - 1)) == 0}"
+print "ticks ${os.clockTicksPerSecond() > 0}"
+-- stdout --
+page true
+ticks true
