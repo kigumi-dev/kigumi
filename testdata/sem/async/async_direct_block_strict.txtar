@@ -28,9 +28,14 @@ note: calls `readBytesUpTo`
     |
   9 |     String.fromBytes(self.readBytesUpTo(path, defaultReadLimit)?)
     |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-note: calls `opendir`
-   --> std/fs/read_files_hosted.kg:23:9
+note: calls `readFileBytes`
+   --> std/fs/read_files_hosted.kg:20:5
     |
- 23 |         opendir(c.ptr())
+ 20 |     readFileBytes(path, limit, false)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: calls `opendir`
+   --> std/fs/read_files_hosted.kg:33:9
+    |
+ 33 |         opendir(c.ptr())
     |         ^^^^^^^^^^^^^^
 
