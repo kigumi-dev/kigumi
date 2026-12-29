@@ -8511,6 +8511,17 @@
       ]
     },
     {
+      "id": "run/count_signed",
+      "kind": "run",
+      "group": "std",
+      "stage": "run",
+      "path": "testdata/run/std/count_signed.txtar",
+      "mode": [
+        "vm",
+        "native"
+      ]
+    },
+    {
       "id": "run/count_to_index",
       "kind": "run",
       "group": "std",
