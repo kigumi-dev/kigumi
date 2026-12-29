@@ -1,0 +1,47 @@
+import task from std/task
+
+pub type Res = resource {
+    pub id Int
+}
+
+fn Res.drop(move self) {
+    print("res drop ${self.id}")
+}
+
+pub async fn loudWork(r: Res) -> Int {
+    print("loud work ${r.id}")
+    r.id
+}
+
+pub async fn work(n: Int) -> Int {
+    print("work ${n}")
+    n
+}
+
+pub fn speculate(flag: Bool) -> Int {
+    let f = loudWork(Res { id: 1 })
+    if flag {
+        1
+    } else {
+        2
+    }
+}
+
+pub fn discard() {
+    _ = work(2)
+}
+
+pub async fn pick(flag: Bool) -> Int {
+    let f = loudWork(Res { id: 3 })
+    if flag {
+        await f
+    } else {
+        0
+    }
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    discard()
+    print("${speculate(true)} ${ex.runToCompletion(pick(false))} ${ex.runToCompletion(pick(true))}")
+}

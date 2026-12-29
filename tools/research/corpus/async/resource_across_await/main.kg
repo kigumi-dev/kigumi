@@ -1,0 +1,28 @@
+import task from std/task
+
+pub type Conn = resource {
+    pub id Int
+}
+
+fn Conn.drop(move self) {
+    print("close ${self.id}")
+}
+
+pub async fn session(id: Int) -> Int {
+    let c = Conn { id: id }
+    defer print("session ${id} cleanup")
+    await task.yieldNow()
+    await task.yieldNow()
+    id
+}
+
+pub async fn parentExitsEarly() -> Int {
+    let a = task.spawn(session(1))
+    let b = task.spawn(session(2))
+    await a
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(parentExitsEarly())}")
+}

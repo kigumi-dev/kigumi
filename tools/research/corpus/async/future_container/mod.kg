@@ -1,0 +1,6 @@
+Module { name: "future_container" }
+
+Toolchain {
+    kigumi: Kigumi { version: ">=0.1" }
+    zig: Zig { version: "0.17.0" }
+}

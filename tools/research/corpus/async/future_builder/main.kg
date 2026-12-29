@@ -1,0 +1,43 @@
+import task from std/task
+
+pub async fn work(n: Int) -> Int {
+    print("work ${n}")
+    n
+}
+
+pub async fn silent(n: Int) -> Int {
+    n
+}
+
+pub async fn combine(a: Future[Int], b: Future[Int]) -> Int {
+    let x = await a
+    let y = await b
+    x + y
+}
+
+pub fn fetch(n: Int) -> Future[Int] {
+    work(n)
+}
+
+pub fn fetchPair(n: Int) -> Future[Int] {
+    combine(fetch(n), fetch(n + 1))
+}
+
+pub fn choose(loud: Bool, n: Int) -> Future[Int] {
+    if loud {
+        work(n)
+    } else {
+        silent(n)
+    }
+}
+
+pub async fn run() -> Int {
+    let a = await fetchPair(1)
+    let b = await choose(false, 5)
+    a + b
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(run())}")
+}

@@ -1,0 +1,37 @@
+import task from std/task
+
+pub fn callNow(f: fn(Int) -> Int) -> Int {
+    f(1)
+}
+
+pub async fn callLater(f: escaping fn(Int) -> Int) -> Int {
+    await task.yieldNow()
+    f(1)
+}
+
+pub async fn callInChild(f: escaping fn(Int) -> Int) -> Int {
+    let t = task.spawn(callLater(f))
+    await t
+}
+
+fn loudInc(x: Int) -> Int {
+    print("callback ${x}")
+    x + 1
+}
+
+pub fn useNow() -> Int {
+    callNow(loudInc)
+}
+
+pub async fn useLater() -> Int {
+    await callLater(loudInc)
+}
+
+pub async fn useChild() -> Int {
+    await callInChild(loudInc)
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${useNow()} ${ex.runToCompletion(useLater())} ${ex.runToCompletion(useChild())}")
+}

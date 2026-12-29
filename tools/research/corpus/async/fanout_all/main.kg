@@ -1,0 +1,32 @@
+import task from std/task
+
+pub async fn work(n: Int) -> Int {
+    print("work ${n}")
+    n
+}
+
+pub async fn fanout(n: Int) -> Int {
+    let mut tasks = Array.empty[task.Task[Int]]()
+    for i in 0..n {
+        tasks.push(task.spawn(work(i)))
+    }
+    let results = await task.all(tasks)
+    let mut total = 0
+    for r in results {
+        total += r
+    }
+    total
+}
+
+pub async fn first(n: Int) -> Int {
+    let mut tasks = Array.empty[task.Task[Int]]()
+    for i in 0..n {
+        tasks.push(task.spawn(work(i)))
+    }
+    await task.race(tasks)
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(fanout(3))} ${ex.runToCompletion(first(2))}")
+}

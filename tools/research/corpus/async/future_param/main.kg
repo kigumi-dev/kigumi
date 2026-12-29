@@ -1,0 +1,54 @@
+import task from std/task
+
+pub async fn work(n: Int) -> Int {
+    print("work ${n}")
+    n
+}
+
+pub async fn silent(n: Int) -> Int {
+    n
+}
+
+pub async fn awaitOne(f: Future[Int]) -> Int {
+    await f
+}
+
+pub async fn awaitTwo(f: Future[Int], g: Future[Int]) -> Int {
+    let a = await f
+    let b = await g
+    a + b
+}
+
+pub async fn forward(f: Future[Int]) -> Int {
+    await awaitOne(f)
+}
+
+pub async fn spawnIt(f: Future[Int]) -> Int {
+    let t = task.spawn(f)
+    await t
+}
+
+pub fn dropIt(f: Future[Int]) {
+}
+
+pub async fn useForward() -> Int {
+    await forward(work(1))
+}
+
+pub async fn useTwo() -> Int {
+    await awaitTwo(silent(2), work(3))
+}
+
+pub async fn useSpawn() -> Int {
+    await spawnIt(silent(4))
+}
+
+pub fn useDrop() {
+    dropIt(work(5))
+}
+
+fn main() {
+    useDrop()
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(useForward())} ${ex.runToCompletion(useTwo())} ${ex.runToCompletion(useSpawn())}")
+}

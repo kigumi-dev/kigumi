@@ -1,0 +1,38 @@
+import sync from std/sync
+import task from std/task
+
+pub async fn produce(tx: sync.Sender[Int], n: Int) {
+    for i in 0..n {
+        _ = await tx.send(i)
+    }
+}
+
+pub async fn consume(rx: sync.Receiver[Int]) -> Int {
+    let mut queue = rx
+    let mut sum = 0
+    for {
+        match await queue.recv() {
+            Some(v) -> {
+                sum += v
+            }
+            None -> break
+        }
+    }
+    sum
+}
+
+// The sender copy must leave scope before consume waits for the close, so the channel is made here.
+fn startProducer(n: Int) -> sync.Receiver[Int] {
+    let (tx, rx) = sync.channel[Int](2)
+    let p = task.spawn(produce(tx, n))
+    rx
+}
+
+pub async fn pipeline(n: Int) -> Int {
+    await consume(startProducer(n))
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(pipeline(4))}")
+}

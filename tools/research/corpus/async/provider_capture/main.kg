@@ -1,0 +1,47 @@
+import io from std/io
+import stdio from std/os
+import task from std/task
+import {stdout} from std/os
+
+pub type PrefixedWriter = {
+    pub mut tag String
+}
+
+pub fn PrefixedWriter.write(mut self, data: Bytes) -> usize! {
+    let mut out = host.stdout()
+    _ = out.write(self.tag.toBytes())?
+    out.write(data)
+}
+
+@provides(stdout)
+pub type Prefixed = {
+    pub mut stdout io.Writer
+}
+
+pub fn note(text: String) {
+    _ = stdout.write("${text}\n".toBytes())
+}
+
+pub async fn report(text: String) -> Int {
+    defer note("cleanup ${text}")
+    await task.yieldNow()
+    note(text)
+    1
+}
+
+pub async fn cancelAtFirstAwait(f: Future[Int]) -> Int {
+    let w = task.spawn(f)
+    w.cancel()
+    0
+}
+
+context (stdio.hostStdio(host)) {
+    let completed = report("outer-complete")
+    let cancelled = report("outer-cancel")
+    context (Prefixed { stdout: PrefixedWriter { tag: "[inner] " } }) {
+        note("inner")
+        let ex = task.currentThreadExecutor()
+        _ = ex.runToCompletion(completed)
+        _ = ex.runToCompletion(cancelAtFirstAwait(cancelled))
+    }
+}

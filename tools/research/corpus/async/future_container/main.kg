@@ -1,0 +1,52 @@
+import task from std/task
+
+pub async fn work(n: Int) -> Int {
+    print("work ${n}")
+    n
+}
+
+pub type Job = {
+    pub label String
+    pub fut Future[Int]
+}
+
+pub fn batch() -> Array[Future[Int]] {
+    Array.of(work(1), work(2))
+}
+
+pub fn job() -> Job {
+    Job { label: "j", fut: work(3) }
+}
+
+pub fn maybe(flag: Bool) -> Future[Int]? {
+    if flag {
+        Some(work(4))
+    } else {
+        None
+    }
+}
+
+pub async fn runJob(j: Job) -> Int {
+    let Job { label, fut } = j
+    await fut
+}
+
+pub async fn runBatch(fs: Array[Future[Int]]) -> Int {
+    let mut total = 0
+    for f in fs {
+        total += await f
+    }
+    total
+}
+
+pub async fn runMaybe(flag: Bool) -> Int {
+    match maybe(flag) {
+        Some(f) -> await f
+        None -> 0
+    }
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(runBatch(batch()))} ${ex.runToCompletion(runJob(job()))} ${ex.runToCompletion(runMaybe(true))}")
+}

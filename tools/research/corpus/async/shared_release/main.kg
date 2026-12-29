@@ -1,0 +1,35 @@
+import alloc from std/alloc
+import task from std/task
+
+pub type Logger = resource {
+    pub id Int
+}
+
+fn Logger.drop(move self) {
+    print("logger flush ${self.id}")
+}
+
+pub fn handOff(s: alloc.Shared[Logger]) {
+}
+
+pub fn handOffCopy(s: alloc.Shared[Logger]) {
+    let other = s.clone()
+    handOff(other)
+}
+
+pub fn dropWeak(w: alloc.Weak[Logger]) {
+}
+
+pub async fn holdShared(s: alloc.Shared[Logger]) -> Int {
+    await task.yieldNow()
+    1
+}
+
+fn main() {
+    let s = alloc.Shared.new(Logger { id: 1 })
+    let w = s.downgrade()
+    handOffCopy(s.clone())
+    dropWeak(w)
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(holdShared(s))}")
+}

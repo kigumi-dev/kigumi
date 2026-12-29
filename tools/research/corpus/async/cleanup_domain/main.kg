@@ -1,0 +1,72 @@
+import sync from std/sync
+import task from std/task
+
+pub type InlineLog = resource {
+    pub id Int
+}
+
+fn InlineLog.drop(move self) {
+    print("inline flush ${self.id}")
+}
+
+pub type QueuedLog = resource {
+    pub id Int
+    pub tx sync.Sender[Int]
+}
+
+fn QueuedLog.drop(move self) {
+    _ = self.tx.trySend(self.id)
+}
+
+async fn step() -> Int {
+    0
+}
+
+async fn tick() -> Int {
+    0
+}
+
+pub async fn holdInline() -> Int {
+    let log = InlineLog { id: 1 }
+    await step()
+}
+
+pub async fn holdQueued(tx: sync.Sender[Int]) -> Int {
+    let log = QueuedLog { id: 2, tx: tx }
+    await step()
+}
+
+pub fn flushQueued(rx: &mut sync.Receiver[Int]) -> Int {
+    let mut n = 0
+    for {
+        match rx.tryRecv() {
+            Some(id) -> {
+                print("worker flush ${id}")
+                n += 1
+            }
+            None -> break
+        }
+    }
+    n
+}
+
+pub async fn cancelAfterTick(f: Future[Int]) -> Int {
+    let w = task.spawn(f)
+    let t = task.spawn(tick())
+    _ = await t
+    w.cancel()
+    0
+}
+
+pub async fn scenario() -> Int {
+    let (tx, queue) = sync.channel[Int](4)
+    let mut rx = queue
+    _ = await cancelAfterTick(holdInline())
+    _ = await cancelAfterTick(holdQueued(tx))
+    flushQueued(&mut rx)
+}
+
+fn main() {
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(scenario())}")
+}

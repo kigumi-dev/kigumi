@@ -1,0 +1,53 @@
+import alloc from std/alloc
+import task from std/task
+
+pub type Input = resource {
+    pub id Int
+}
+
+fn Input.drop(move self) {
+    print("input drop ${self.id}")
+}
+
+pub type Handle = resource {
+    pub count alloc.Shared[Int]
+}
+
+fn Handle.drop(move self) {
+    self.count.set(self.count.get() + 1)
+}
+
+pub async fn staged(input: Input, count: alloc.Shared[Int]) -> Int {
+    await task.yieldNow()
+    let h = Handle { count: count }
+    await task.yieldNow()
+    input.id
+}
+
+pub fn dropUnpolled(input: Input, count: alloc.Shared[Int]) {
+    let f = staged(input, count)
+}
+
+async fn tick() -> Int {
+    0
+}
+
+pub async fn cancelAfter(f: Future[Int], ticks: Int) -> Int {
+    let w = task.spawn(f)
+    for i in 0..ticks {
+        let t = task.spawn(tick())
+        _ = await t
+    }
+    w.cancel()
+    0
+}
+
+fn main() {
+    let count = alloc.Shared.new(0)
+    dropUnpolled(Input { id: 1 }, count.clone())
+    let ex = task.currentThreadExecutor()
+    _ = ex.runToCompletion(cancelAfter(staged(Input { id: 2 }, count.clone()), 0))
+    _ = ex.runToCompletion(cancelAfter(staged(Input { id: 3 }, count.clone()), 1))
+    _ = ex.runToCompletion(cancelAfter(staged(Input { id: 4 }, count.clone()), 3))
+    print("handles dropped ${count.get()}")
+}

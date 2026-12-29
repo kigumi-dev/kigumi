@@ -1,0 +1,44 @@
+import task from std/task
+
+pub type Loud = resource {
+    pub id Int
+}
+
+fn Loud.drop(move self) {
+    print("loud drop ${self.id}")
+}
+
+pub type Holder[T] = {
+    pub value T
+}
+
+pub fn consumeHolder[T](h: Holder[T]) {
+}
+
+pub fn quiet() {
+    consumeHolder(Holder { value: 1 })
+}
+
+pub fn loud() {
+    consumeHolder(Holder { value: Loud { id: 1 } })
+}
+
+pub async fn holdAcross[T](h: Holder[T]) -> Int {
+    await task.yieldNow()
+    1
+}
+
+pub async fn quietAcross() -> Int {
+    await holdAcross(Holder { value: 2 })
+}
+
+pub async fn loudAcross() -> Int {
+    await holdAcross(Holder { value: Loud { id: 3 } })
+}
+
+fn main() {
+    quiet()
+    loud()
+    let ex = task.currentThreadExecutor()
+    print("${ex.runToCompletion(quietAcross())} ${ex.runToCompletion(loudAcross())}")
+}
