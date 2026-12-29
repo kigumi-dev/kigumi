@@ -6,20 +6,18 @@ import (
 	midir "kigumi/internal/compiler/mir/ir"
 )
 
-// A literal returns in a register only beside a computed value: literals alone are free as immortal boxes.
 func (e *emitter) returnsInRegister(f *midir.Func, regs map[midir.LocalID]scalarInfo) bool {
-	computed := false
-	for _, blk := range f.Blocks {
-		if blk.Term.Op != midir.TermReturn {
+	live := reachableBlocks(f)
+	for id, blk := range f.Blocks {
+		if !live[midir.BlockID(id)] || blk.Term.Op != midir.TermReturn {
 			continue
 		}
 		l := blk.Term.Args[0]
 		if _, ok := regs[l]; !ok || !e.rawOrLiteral(f, l, map[midir.LocalID]bool{}) {
 			return false
 		}
-		computed = computed || e.raw[l]
 	}
-	return computed
+	return true
 }
 
 func (e *emitter) rawOrLiteral(f *midir.Func, l midir.LocalID, seen map[midir.LocalID]bool) bool {
@@ -41,4 +39,20 @@ func (e *emitter) rawOrLiteral(f *midir.Func, l midir.LocalID, seen map[midir.Lo
 		}
 	}
 	return true
+}
+
+func reachableBlocks(f *midir.Func) map[midir.BlockID]bool {
+	live := map[midir.BlockID]bool{0: true}
+	work := []midir.BlockID{0}
+	for len(work) > 0 {
+		b := work[len(work)-1]
+		work = work[:len(work)-1]
+		for _, t := range f.Blocks[b].Term.Targets {
+			if !live[t] {
+				live[t] = true
+				work = append(work, t)
+			}
+		}
+	}
+	return live
 }

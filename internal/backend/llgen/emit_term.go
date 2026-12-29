@@ -29,6 +29,10 @@ func (e *emitter) term(sb *strings.Builder, t midir.Term) {
 			e.dropCrossSource(sb, x, false)
 		}
 		if _, ok := e.ssig.ret(); ok {
+			if _, reg := e.scalar[t.Args[0]]; !reg {
+				sb.WriteString("  unreachable\n")
+				return
+			}
 			fmt.Fprintf(sb, "  ret %s\n", e.loadNative(sb, t.Args[0]).Render())
 			return
 		}

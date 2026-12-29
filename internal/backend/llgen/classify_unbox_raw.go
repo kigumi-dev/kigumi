@@ -35,7 +35,7 @@ func (e *emitter) rawDef(f *midir.Func, in midir.Inst, raw map[midir.LocalID]boo
 	case midir.OpBinary, midir.OpUnary:
 		return true
 	case midir.OpBuiltin:
-		return in.Str == "direct.hash" || in.Str == "direct.eq"
+		return in.Str == "direct.hash" || in.Str == "direct.eq" || e.atomicValue(in)
 	case midir.OpCallValue:
 		return e.callvI64(f, in)
 	case midir.OpCall:
@@ -59,4 +59,12 @@ func (e *emitter) callvI64(f *midir.Func, in midir.Inst) bool {
 	}
 	ty, ok := e.scalarType(f.Locals[in.Dst].Type)
 	return ok && ty == TI64
+}
+
+func (e *emitter) atomicValue(in midir.Inst) bool {
+	if !isAtomicBuiltin(in) || in.Str == "atomic.store" {
+		return false
+	}
+	_, ok := e.directStatic(in.Ent)
+	return ok
 }
