@@ -43,8 +43,10 @@ func (m *Machine) collection(key string, a []*obj, a0, a1, a2 *obj) *obj {
 		}
 		m.chargeMemory(a0)
 		return mkBool(true)
-	case "array.Array.len", "array.Array.count":
+	case "array.Array.len":
 		return mkInt(int64(len(a0.fields)), 64)
+	case "array.Array.count":
+		return mkInt(int64(len(a0.fields)), 0)
 	case "array.Array.get":
 		if a1.i < 0 || a1.i >= int64(len(a0.fields)) {
 			return m.none()

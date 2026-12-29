@@ -32,7 +32,7 @@ func (m *Machine) registerHost() {
 	h["os.Host.stdin"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Stdin", nil) }
 	h["os.Host.entropy"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkOpaque("Entropy", nil) }
 	h["os.Args.len"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkInt(int64(len(m.opts.Args)), 64) }
-	h["os.Args.count"] = h["os.Args.len"]
+	h["os.Args.count"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj { return mkInt(int64(len(m.opts.Args)), 0) }
 	h["os.Args.get"] = func(m *Machine, fn sem.EntityID, a []*obj) *obj {
 		i := m.deref(a[1]).i
 		if i < 0 || i >= int64(len(m.opts.Args)) || !utf8.ValidString(m.opts.Args[i]) {

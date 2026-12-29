@@ -1,0 +1,26 @@
+-- src --
+import map from std/map
+
+let xs = Array.of[String]("a", "b")
+let by = -1
+print("array ${xs.count() + by} ${xs.count() - 1} ${xs.count() > by} ${xs.count() * by}")
+let empty = Array.empty[Int]()
+print("empty ${empty.count() - 1} ${empty.count() + by} ${empty.count() > by}")
+let s = "ab"
+print("string ${s.count() + by} ${s.count() - 1} ${s.count() > by}")
+let e = ""
+print("estring ${e.count() - 1} ${e.count() + by} ${e.count() > by}")
+let b = "abc".toBytes()
+print("bytes ${b.count() + by} ${b.count() - 4}")
+let mut m = map.empty[String, Int]()
+print("emptymap ${m.count() - 1} ${m.count() + by} ${m.count() > by}")
+m.set("k", 1)
+print("map ${m.count() + by} ${m.count() - 2}")
+-- stdout --
+array 1 1 true -2
+empty -1 -1 true
+string 1 1 true
+estring -1 -1 true
+bytes 2 -1
+emptymap -1 -1 true
+map 0 -1

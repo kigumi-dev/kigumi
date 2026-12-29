@@ -151,7 +151,7 @@ func (m *Machine) alloc(key string, a []*obj, a0, a1 *obj) *obj {
 		m.chargeMemory(out)
 		return m.okPlanned(key, out)
 	case "alloc.Block.count":
-		return mkInt(int64(len(a0.opaqueData().(*blockState).data)), 64)
+		return mkInt(int64(len(a0.opaqueData().(*blockState).data)), 0)
 	case "alloc.Block.len":
 		b := a0.opaqueData().(*blockState)
 		return mkInt(int64(len(b.data)), m.numKind(sem.TyUsize))
