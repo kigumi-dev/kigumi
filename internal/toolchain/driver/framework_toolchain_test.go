@@ -23,7 +23,11 @@ func TestToolchainImageTools(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			fd := toolchainDescriptor(buildconfig.CompilerOptions{PathDirs: []string{dir}}, "cache")
+			argv := []string{filepath.Join(dir, compiler)}
+			if compiler == "zig" {
+				argv = append(argv, "cc")
+			}
+			fd := toolchainDescriptor(buildconfig.CompilerOptions{PathDirs: []string{dir}, CCompilerArgv: argv}, "cache")
 			for name, binary := range map[string]string{"ld": "ld.lld", "lld-link": "lld-link", "objcopy": "llvm-objcopy"} {
 				tp, ok := fd.Tools[name]
 				if !ok {

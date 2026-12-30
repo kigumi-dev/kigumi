@@ -3,6 +3,7 @@ package mod_test
 import (
 	"encoding/json"
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -42,8 +43,8 @@ func TestBuildReleaseRecordedPkgConfig(t *testing.T) {
 	if _, err := exec.LookPath("pkg-config"); err != nil {
 		t.Skip("pkg-config unavailable")
 	}
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("zig unavailable")
 	}
 	root := t.TempDir()
@@ -179,8 +180,8 @@ func TestBuildReleaseRecordedSharedLibrary(t *testing.T) {
 	if _, err := exec.LookPath("pkg-config"); err != nil {
 		t.Skip("pkg-config unavailable")
 	}
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("zig unavailable")
 	}
 	root := t.TempDir()

@@ -25,7 +25,7 @@ func fakeZig(t *testing.T, version string) string {
 
 func TestCheckZigMatch(t *testing.T) {
 	bin := fakeZig(t, "0.17.0")
-	c := zig.CheckZig(nil, bin, "0.17.0")
+	c := zig.CheckZig(bin, "0.17.0")
 	if c.Path != bin || c.Version != "0.17.0" || c.Mismatch || c.Err != nil {
 		t.Fatalf("%+v", c)
 	}
@@ -33,38 +33,15 @@ func TestCheckZigMatch(t *testing.T) {
 
 func TestCheckZigMismatch(t *testing.T) {
 	bin := fakeZig(t, "0.16.0-dev.2287+eb3f16db5")
-	c := zig.CheckZig(nil, bin, "0.17.0")
+	c := zig.CheckZig(bin, "0.17.0")
 	if !c.Mismatch || c.Version != "0.16.0-dev.2287+eb3f16db5" || c.Want != "0.17.0" || c.Err != nil {
 		t.Fatalf("%+v", c)
 	}
 }
 
-func TestCheckZigUnpinnedSkipsVersion(t *testing.T) {
-	bin := fakeZig(t, "0.17.0")
-	c := zig.CheckZig(nil, bin, "")
-	if c.Path != bin || c.Version != "" || c.Mismatch || c.Err != nil {
-		t.Fatalf("an unpinned check must not even run `zig version`: %+v", c)
-	}
-}
-
-func TestCheckZigMissingNoPin(t *testing.T) {
-	c := zig.CheckZig(zig.InDirs([]string{t.TempDir()}), "", "")
-	if c != (zig.Check{}) {
-		t.Fatalf("no override, no pin, no zig on the search path: the zero Check, got %+v", c)
-	}
-}
-
-func TestCheckZigFindsZigOnTheSearchPath(t *testing.T) {
-	bin := fakeZig(t, "0.17.0")
-	c := zig.CheckZig(zig.InDirs([]string{filepath.Dir(bin)}), "", "")
-	if c.Path != bin || c.Err != nil {
-		t.Fatalf("a zig on the search path must be found: %+v", c)
-	}
-}
-
 func TestCheckZigMissingWithPin(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "does-not-exist")
-	c := zig.CheckZig(nil, missing, "0.17.0")
+	c := zig.CheckZig(missing, "0.17.0")
 	if c.Path != "" || c.Err == nil || c.Want != "0.17.0" {
 		t.Fatalf("%+v", c)
 	}
@@ -72,16 +49,15 @@ func TestCheckZigMissingWithPin(t *testing.T) {
 
 func TestCheckZigExplicitOverrideWins(t *testing.T) {
 	bin := fakeZig(t, "0.17.0")
-	// PATH is left untouched; an explicit path must still be the one used.
-	c := zig.CheckZig(nil, bin, "0.17.0")
+	c := zig.CheckZig(bin, "0.17.0")
 	if c.Path != bin {
 		t.Fatalf("explicit override was not used: %+v", c)
 	}
 }
 
-func TestCheckZigExplicitInvalidErrorsEvenUnpinned(t *testing.T) {
+func TestCheckZigExplicitInvalidErrors(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "does-not-exist")
-	c := zig.CheckZig(nil, missing, "")
+	c := zig.CheckZig(missing, "0.17.0")
 	if c.Err == nil {
 		t.Fatal("an explicit KIGUMI_ZIG that does not resolve must error even with no pin")
 	}

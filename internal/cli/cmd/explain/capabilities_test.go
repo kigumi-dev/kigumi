@@ -3,7 +3,6 @@ package explain_test
 import (
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -38,7 +37,7 @@ func TestExplainCapabilitiesResolvesAgainstTarget(t *testing.T) {
 }
 
 func TestExplainCapabilitiesReadsBuiltArtifact(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	std, _ := filepath.Abs("../../../../std")
@@ -58,7 +57,7 @@ func TestExplainCapabilitiesReadsBuiltArtifact(t *testing.T) {
 // TestExplainCapabilitiesRejectsRewrittenTarget: the sidecar is a plain file, so explain checks it against the running toolchain instead
 // of reporting whatever target and capabilities it happens to name.
 func TestExplainCapabilitiesRejectsRewrittenTarget(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	std, _ := filepath.Abs("../../../../std")

@@ -1,8 +1,8 @@
 package cheader
 
 import (
+	"kigumi/internal/devkit/hosttool"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -12,8 +12,8 @@ import (
 
 func zigOrSkip(t *testing.T) string {
 	t.Helper()
-	p, err := exec.LookPath("zig")
-	if err != nil {
+	p, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("no zig")
 	}
 	return p

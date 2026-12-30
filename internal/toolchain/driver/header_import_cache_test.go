@@ -2,8 +2,8 @@ package driver_test
 
 import (
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -12,7 +12,7 @@ import (
 )
 
 // fakeZig records each invocation's subcommand to countFile, then execs realZig.
-func fakeZig(t *testing.T, realZig, countFile string) {
+func fakeZig(t *testing.T, realZig, countFile string) string {
 	t.Helper()
 	dir := t.TempDir()
 	script := "#!/bin/sh\necho \"$1\" >> " + shQuote(countFile) + "\nexec " + shQuote(realZig) + ` "$@"` + "\n"
@@ -20,7 +20,7 @@ func fakeZig(t *testing.T, realZig, countFile string) {
 	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return path
 }
 
 func shQuote(s string) string { return "'" + s + "'" }
@@ -46,12 +46,12 @@ func countSubcommand(t *testing.T, path, subcommand string) int {
 
 // A cache hit still re-runs the cheap `zig cc -M` closure check, to catch a changed #include.
 func TestHeaderImportCache(t *testing.T) {
-	realZig, err := exec.LookPath("zig")
-	if err != nil {
-		t.Skip("no zig")
+	realZig, ok := hosttool.ManagedZig(testCompiler().Home)
+	if !ok {
+		t.Skip("no managed zig")
 	}
 	countFile := filepath.Join(t.TempDir(), "count")
-	fakeZig(t, realZig, countFile)
+	shim := fakeZig(t, realZig, countFile)
 
 	root := t.TempDir()
 	// The nonce keeps this header's content hash unique, so no earlier run's cache entry can false-hit it.
@@ -64,7 +64,7 @@ func TestHeaderImportCache(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std}); err != nil {
+	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, ZigPath: shim}); err != nil {
 		t.Fatalf("first load: %v", err)
 	}
 	first := countSubcommand(t, countFile, "translate-c")
@@ -72,7 +72,7 @@ func TestHeaderImportCache(t *testing.T) {
 		t.Fatal("first import should have invoked translate-c")
 	}
 
-	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std}); err != nil {
+	if _, err := driver.LoadModule(root, driver.LoadOptions{Compiler: testCompiler(), StdRoot: std, ZigPath: shim}); err != nil {
 		t.Fatalf("second load: %v", err)
 	}
 	second := countSubcommand(t, countFile, "translate-c")

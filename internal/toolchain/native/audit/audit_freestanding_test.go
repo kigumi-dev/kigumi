@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"kigumi/internal/devkit/hosttool"
 	"maps"
 	"os"
 	"os/exec"
@@ -13,8 +14,8 @@ import (
 
 func freestandingArchive(t *testing.T, src string) (zig, dir string) {
 	t.Helper()
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("needs zig")
 	}
 	dir = t.TempDir()

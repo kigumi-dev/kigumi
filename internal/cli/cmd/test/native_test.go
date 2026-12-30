@@ -2,7 +2,6 @@ package test_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -28,7 +27,7 @@ test "beta" {
 `
 
 func TestTestNativeMatchesTheVM(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	std, _ := filepath.Abs("../../../../std")
@@ -68,7 +67,7 @@ func TestTestNativeMatchesTheVM(t *testing.T) {
 }
 
 func TestTestPrintInBlocksAndTestFilesMatchesVMAndNative(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	std, _ := filepath.Abs("../../../../std")

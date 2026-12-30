@@ -1,7 +1,7 @@
 package driver_test
 
 import (
-	"os/exec"
+	"kigumi/internal/devkit/hosttool"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -15,7 +15,7 @@ import (
 // surfaces one E994 diagnostic naming every one of them.
 func TestHeaderImportUnsupportedOnly(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/unsupported")
@@ -60,7 +60,7 @@ func TestHeaderImportUnsupportedOnly(t *testing.T) {
 // c/onlyunsupported package.
 func TestHeaderImportUnsupportedOnlyUnreachable(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/unsupported")
@@ -92,7 +92,7 @@ func TestHeaderImportUnsupportedOnlyUnreachable(t *testing.T) {
 // must not print the same *Module's diagnostics again.
 func TestBuildDiagnosticsNotDuplicated(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/unsupported")

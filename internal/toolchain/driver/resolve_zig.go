@@ -1,7 +1,6 @@
 package driver
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -15,23 +14,23 @@ import (
 	"kigumi/internal/toolchain/zig/store"
 )
 
-// ResolveZig resolves zig per zig.ForModule's order (store, explicit,
-// PATH); an unsatisfied pin fetches it on demand unless m.offline (E1563).
+// ResolveZig resolves zig per zig.ForModule's order (KIGUMI_ZIG, managed
+// store); a version missing from the store is fetched on demand unless
+// m.offline (E1563).
 func (m *Module) ResolveZig() (string, error) {
 	storeRoot, _ := m.compiler.ZigStoreRoot(m.zigHome)
-	want := m.Manifest.ZigVersion()
-	r := zig.ForModule(m.compiler.ToolLookup(), storeRoot, m.explicitZig, want)
+	pin := m.Manifest.ZigVersion()
+	r := zig.ForModule(storeRoot, m.explicitZig, pin)
+	want := r.Want
 	switch {
-	case r.Want == "":
-		return r.Path, r.Err
-	case r.Err == nil && !r.Mismatch:
-		return r.Path, nil
 	case r.Source == "$KIGUMI_ZIG" && r.Err != nil && r.Path == "":
 		return "", m.zigPinError(sem.ZigMissing, want, r.Err.Error())
 	case r.Source == "$KIGUMI_ZIG" && r.Err != nil:
 		return "", m.zigPinError(sem.ZigVersionUnknown, r.Path, r.Err.Error(), want)
 	case r.Source == "$KIGUMI_ZIG" && r.Mismatch:
 		return "", m.zigPinError(sem.ZigVersionMismatch, r.Path, r.Version, want)
+	case r.Path != "":
+		return r.Path, nil
 	case m.offline:
 		return "", m.zigPinError(sem.ZigOfflineUnresolved, want, want)
 	}
@@ -89,28 +88,20 @@ func (m *Module) zigPinError(c sem.Code, args ...any) error {
 	return fmt.Errorf("%s: %s", path, diag.RenderAll(f, []diag.Diagnostic{d}))
 }
 
-// CCompilerFor is buildOnce's C compiler: m's pinned zig when its manifest
-// declares one, otherwise the plain zig-then-clang search (CCompiler).
+// CCompilerFor is buildOnce's C compiler: KIGUMI_CC when set, else `zig cc` from ResolveZig, unless an unpinned module was given CCompilerArgv.
 func CCompilerFor(m *Module) ([]string, error) {
+	if m.compiler.CC != "" {
+		if st, err := os.Stat(m.compiler.CC); err != nil || st.IsDir() {
+			return nil, fmt.Errorf("KIGUMI_CC=%s is not a usable C compiler binary", m.compiler.CC)
+		}
+		return []string{m.compiler.CC}, nil
+	}
+	if len(m.compiler.CCompilerArgv) > 0 && m.Manifest.ZigVersion() == "" && m.explicitZig == "" {
+		return m.compiler.CCompiler(), nil
+	}
 	path, err := m.ResolveZig()
 	if err != nil {
 		return nil, err
 	}
-	if path != "" {
-		return []string{path, "cc"}, nil
-	}
-	return m.compiler.CCompiler(), nil
-}
-
-// noCCompilerError adds the unpinned-store hint when the module has no zig pin to read the store with.
-func noCCompilerError(m *Module) error {
-	const msg = "no C compiler found (need zig or clang)"
-	if m.Manifest.ZigVersion() != "" {
-		return errors.New(msg)
-	}
-	storeRoot, _ := m.compiler.ZigStoreRoot(m.zigHome)
-	if hint := zig.UnpinnedStoreHint(storeRoot); hint != "" {
-		return fmt.Errorf("%s\n%s", msg, hint)
-	}
-	return errors.New(msg)
+	return []string{path, "cc"}, nil
 }

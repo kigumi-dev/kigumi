@@ -2,7 +2,6 @@ package test_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -25,7 +24,7 @@ func TestTestNativeReadsCLIStdin(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "mod.kg"), clitest.Manifest("stdin", ""), 0o644)
 	os.WriteFile(filepath.Join(dir, "main.kg"), []byte(stdinTestSrc), 0o644)
 	target := filepath.Join(dir, "main.kg")
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	for _, args := range [][]string{
@@ -73,7 +72,7 @@ test "writes" {
 		{"--std", std, "test", "--json", dir},
 		{"--std", std, "test", "--list", "--json", dir},
 	}
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); ok {
 		modes = append(modes, []string{"--std", std, "test", "--native", "--json", dir})
 	}
 	for _, args := range modes {

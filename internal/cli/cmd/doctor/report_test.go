@@ -69,9 +69,8 @@ func TestDoctorZig(t *testing.T) {
 	}
 	binDir := t.TempDir()
 	writeFakeZig(t, binDir, "0.16.0-dev.2287+eb3f16db5")
-	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("KIGUMI_ZIG_HOME", t.TempDir())
-	t.Setenv("KIGUMI_ZIG", "")
+	t.Setenv("KIGUMI_ZIG", filepath.Join(binDir, "zig"))
 	t.Chdir(dir)
 
 	code, out, _ := clitest.Execute(t, "--std", std, "doctor")
@@ -124,9 +123,8 @@ func TestDoctorCCompilerZigVersionUnknown(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(binDir, "zig"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 	t.Setenv("KIGUMI_ZIG_HOME", t.TempDir())
-	t.Setenv("KIGUMI_ZIG", "")
+	t.Setenv("KIGUMI_ZIG", filepath.Join(binDir, "zig"))
 	t.Chdir(dir)
 
 	code, out, _ := clitest.Execute(t, "--std", std, "doctor", "--format", "json")
@@ -303,7 +301,7 @@ func TestDoctorExplicitZigWithoutPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	zigPath := filepath.Join(t.TempDir(), "zig")
-	if err := os.WriteFile(zigPath, []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+	if err := os.WriteFile(zigPath, []byte("#!/bin/sh\necho 0.17.0\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", t.TempDir())

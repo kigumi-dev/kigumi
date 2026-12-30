@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"kigumi/internal/toolchain/version"
 	"kigumi/internal/toolchain/zig"
 	"kigumi/internal/toolchain/zig/store"
 )
@@ -31,34 +32,46 @@ func installFake(t *testing.T, root, version string) {
 	}
 }
 
-func TestForModulePrefersStoreOverExplicitAndPATH(t *testing.T) {
+func TestForModuleExplicitBeatsStore(t *testing.T) {
 	root := t.TempDir()
 	installFake(t, root, "0.17.0")
-	explicit := fakeZig(t, "0.16.0")
-
-	r := zig.ForModule(nil, root, explicit, "0.17.0")
-	if r.Source != "managed store" || r.Path != filepath.Join(root, "0.17.0", store.BinaryName()) {
-		t.Fatalf("%+v", r)
-	}
-}
-
-func TestForModuleFallsBackToExplicitWhenStoreLacksThePin(t *testing.T) {
-	root := t.TempDir()
 	explicit := fakeZig(t, "0.17.0")
 
-	r := zig.ForModule(nil, root, explicit, "0.17.0")
+	r := zig.ForModule(root, explicit, "0.17.0")
 	if r.Source != "$KIGUMI_ZIG" || r.Path != explicit || r.Mismatch {
 		t.Fatalf("%+v", r)
 	}
 }
 
-func TestForModuleUnpinnedSkipsStore(t *testing.T) {
-	root := t.TempDir()
-	installFake(t, root, "0.17.0")
-	explicit := fakeZig(t, "9.9.9")
+func TestForModuleExplicitMismatchIsReported(t *testing.T) {
+	r := zig.ForModule(t.TempDir(), fakeZig(t, "0.16.0-dev.2287+eb3f16db5"), "0.17.0")
+	if !r.Mismatch || r.Version != "0.16.0-dev.2287+eb3f16db5" {
+		t.Fatalf("%+v", r)
+	}
+}
 
-	r := zig.ForModule(nil, root, explicit, "")
-	if r.Source != "$KIGUMI_ZIG" || r.Path != explicit {
-		t.Fatalf("an unpinned module must not be redirected into the store: %+v", r)
+func TestForModuleUsesStorePin(t *testing.T) {
+	root := t.TempDir()
+	installFake(t, root, "0.16.0")
+	r := zig.ForModule(root, "", "0.16.0")
+	if r.Source != "managed store" || r.Path != filepath.Join(root, "0.16.0", store.BinaryName()) {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestForModuleUnpinnedUsesDefaultVersion(t *testing.T) {
+	root := t.TempDir()
+	installFake(t, root, version.Zig)
+	installFake(t, root, "0.16.0")
+	r := zig.ForModule(root, "", "")
+	if r.Path != filepath.Join(root, version.Zig, store.BinaryName()) {
+		t.Fatalf("%+v", r)
+	}
+}
+
+func TestForModuleMissingFromStoreHasNoPath(t *testing.T) {
+	r := zig.ForModule(t.TempDir(), "", "")
+	if r.Path != "" || r.Err == nil || r.Want != version.Zig {
+		t.Fatalf("%+v", r)
 	}
 }

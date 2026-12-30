@@ -13,7 +13,7 @@ import (
 // A module root is declared by mod.kg alone: directories with a cmd/ child in
 // between still belong to that module, and both directory spellings build.
 func TestBuildManifestOnlyModuleRoot(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	t.Setenv("KIGUMI_PKG_CACHE", t.TempDir())

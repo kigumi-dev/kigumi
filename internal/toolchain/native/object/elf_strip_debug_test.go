@@ -2,6 +2,7 @@ package object
 
 import (
 	"debug/elf"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,8 +15,8 @@ func TestStripELFDebugKeepsSymbols(t *testing.T) {
 	if runtime.GOOS != "linux" {
 		t.Skip("needs an ELF test binary")
 	}
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("needs zig")
 	}
 	dir := t.TempDir()

@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"bytes"
+	"kigumi/internal/devkit/hosttool"
 	"os/exec"
 	"path/filepath"
 	"strings"
@@ -18,7 +19,7 @@ func TestAotHeaderImportBitfieldByValue(t *testing.T) {
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/bitfield_byvalue")

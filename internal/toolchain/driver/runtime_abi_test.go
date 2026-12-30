@@ -3,6 +3,7 @@ package driver_test
 import (
 	"bytes"
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -214,12 +215,13 @@ func TestRegistryChangeInvalidatesRuntime(t *testing.T) {
 	}
 }
 
-// logRuntimeCompiles puts a zig shim first on PATH; the returned func lists the fingerprint every compile of the runtime source so far was given.
+// logRuntimeCompiles makes testCompiler use a logging zig shim as its C compiler;
+// the returned func lists the fingerprint every runtime compile so far was given.
 func logRuntimeCompiles(t *testing.T) func() []string {
 	t.Helper()
-	real, err := exec.LookPath("zig")
-	if err != nil {
-		t.Skip("no zig on PATH")
+	real, ok := hosttool.ManagedZig(testCompiler().Home)
+	if !ok {
+		t.Skip("no managed zig")
 	}
 	dir := t.TempDir()
 	log := filepath.Join(dir, "calls.log")
@@ -227,7 +229,8 @@ func logRuntimeCompiles(t *testing.T) func() []string {
 	if err := os.WriteFile(filepath.Join(dir, "zig"), []byte(shim), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	testCCArgv = []string{filepath.Join(dir, "zig"), "cc"}
+	t.Cleanup(func() { testCCArgv = nil })
 	fingerprint := regexp.MustCompile(`kgabi1:[0-9a-f]{32}`)
 	return func() []string {
 		data, _ := os.ReadFile(log)

@@ -44,8 +44,11 @@ func NoAccel() bool { return os.Getenv("KIGUMI_NO_ACCEL") != "" }
 // VerifyPasses reports KIGUMI_VERIFY=all, which verifies the MIR after every pass instead of only the last.
 func VerifyPasses() bool { return os.Getenv("KIGUMI_VERIFY") == "all" }
 
-// ZigPath returns KIGUMI_ZIG, an explicit zig binary resolved before PATH.
+// ZigPath returns KIGUMI_ZIG, an explicit zig binary, resolved before the managed store.
 func ZigPath() string { return os.Getenv("KIGUMI_ZIG") }
+
+// CCPath returns KIGUMI_CC, an explicit C compiler binary (any version, never searched for) that replaces zig cc.
+func CCPath() string { return os.Getenv("KIGUMI_CC") }
 
 // ZigHome is KIGUMI_ZIG_HOME, else $XDG_DATA_HOME/kigumi/zig; "" defers to the store's own default.
 func ZigHome() string {

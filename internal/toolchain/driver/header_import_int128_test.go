@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"bytes"
+	"kigumi/internal/devkit/hosttool"
 	"os/exec"
 	"path/filepath"
 	"testing"
@@ -15,7 +16,7 @@ func TestAotHeaderImportInt128Fields(t *testing.T) {
 	if testCompiler().CCompiler() == nil {
 		t.Skip("no C compiler")
 	}
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	if buildconfig.HostTarget().Arch != "amd64" && buildconfig.HostTarget().Arch != "arm64" {

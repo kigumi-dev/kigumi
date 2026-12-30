@@ -23,6 +23,7 @@ func CompilerOptions() buildconfig.CompilerOptions {
 		PathDirs: filepath.SplitList(os.Getenv("PATH")),
 		Home:     home,
 		Sysroot:  os.Getenv("KIGUMI_SYSROOT"),
+		CC:       CCPath(),
 	}
 }
 

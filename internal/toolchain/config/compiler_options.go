@@ -21,7 +21,9 @@ type CompilerOptions struct {
 	// Sysroot is the mobile SDK sysroot (KIGUMI_SYSROOT: NDK or iPhoneOS / simulator SDK);
 	// it is passed to the C compiler without walking or hashing the SDK tree.
 	Sysroot string
-	// CCompilerArgv replaces the PATH search in CCompiler when non-empty.
+	// CC is KIGUMI_CC: an explicit C compiler path (clang for sanitizer builds) used instead of the managed zig; never searched for.
+	CC string
+	// CCompilerArgv replaces the C compiler lookup in CCompiler when non-empty.
 	CCompilerArgv []string
 	// PrefixMaps rewrite the directory prefixes the C compiler embeds in its
 	// output (debug info, __FILE__, string literals), so a reproducible build

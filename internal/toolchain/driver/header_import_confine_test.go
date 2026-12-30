@@ -1,8 +1,8 @@
 package driver_test
 
 import (
+	"kigumi/internal/devkit/hosttool"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -17,7 +17,7 @@ func loadHeaderModule(t *testing.T, files map[string]string, links map[string]st
 
 func loadHeaderModuleAt(t *testing.T, files map[string]string, links map[string]string, relative bool) error {
 	t.Helper()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	top := t.TempDir()

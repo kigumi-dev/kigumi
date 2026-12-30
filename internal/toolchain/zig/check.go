@@ -1,6 +1,11 @@
 package zig
 
-// Check is one resolution attempt: the zig Resolve found (if any), the
+import (
+	"fmt"
+	"os"
+)
+
+// Check is one resolution attempt: the zig found (if any), the
 // version it reports when Want is pinned, and whether that matched.
 type Check struct {
 	// Path is "" when no usable zig was found at all.
@@ -17,21 +22,16 @@ type Check struct {
 	Err error
 }
 
-// CheckZig resolves zig (explicit, then PATH) and, when want is pinned,
-// verifies the resolved version matches it exactly; want is "" when unpinned.
-func CheckZig(look Lookup, explicit, want string) Check {
-	path, err := Resolve(look, explicit)
-	if path == "" {
-		if explicit == "" && want == "" {
-			return Check{}
-		}
-		return Check{Want: want, Err: err}
+// CheckZig verifies the explicit zig binary (KIGUMI_ZIG): it must exist and,
+// report exactly want, probed with a timeout so a blocking binary cannot hang the compiler.
+func CheckZig(explicit, want string) Check {
+	c := Check{Path: explicit, Want: want}
+	if st, err := os.Stat(explicit); err != nil {
+		return Check{Want: want, Err: fmt.Errorf("KIGUMI_ZIG=%s: %w", explicit, err)}
+	} else if st.IsDir() {
+		return Check{Want: want, Err: fmt.Errorf("KIGUMI_ZIG=%s is a directory, not the zig binary", explicit)}
 	}
-	c := Check{Path: path, Want: want}
-	if want == "" {
-		return c
-	}
-	v, err := Version(path)
+	v, err := Version(explicit)
 	if err != nil {
 		c.Err = err
 		return c

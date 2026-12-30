@@ -24,7 +24,7 @@ type AuditTotals struct {
 }
 
 // BuildAudit runs every counter in this package and assembles the report.
-func BuildAudit(repoRoot string, look hosttool.Lookup) (*Audit, error) {
+func BuildAudit(repoRoot, home string) (*Audit, error) {
 	pkgs, err := CountGoTests(repoRoot, "testdata", "node_modules", ".git", "docs", "docs-new")
 	if err != nil {
 		return nil, err
@@ -33,7 +33,7 @@ func BuildAudit(repoRoot string, look hosttool.Lookup) (*Audit, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Audit{Packages: pkgs, Fixtures: fixtures, Toolchain: hosttool.DiscoverToolchain(look)}
+	a := &Audit{Packages: pkgs, Fixtures: fixtures, Toolchain: hosttool.DiscoverToolchain(home)}
 	for _, p := range pkgs {
 		a.Totals.Tests += p.Tests
 		a.Totals.Benchmarks += p.Benchmarks

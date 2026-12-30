@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	buildconfig "kigumi/internal/toolchain/config"
-	"kigumi/internal/toolchain/native/link"
 )
 
 func testCompilerAt(cwd string) buildconfig.CompilerOptions {
@@ -15,17 +14,16 @@ func testCompilerAt(cwd string) buildconfig.CompilerOptions {
 	return o
 }
 
+// testCCArgv, when set by a test that cannot run in parallel, replaces the managed zig as the C compiler.
+var testCCArgv []string
+
 // requireZig skips a test that needs what only zig provides: compiler-rt for a
 // freestanding archive, COFF for UEFI, the wasm32-wasi libc, a static musl, or
-// lld. A host build reaching the same code paths still runs through clang.
+// lld.
 func requireZig(t *testing.T) {
 	t.Helper()
-	cc := testCompiler().CCompiler()
-	if cc == nil {
-		t.Skip("no C compiler")
-	}
-	if !link.IsZig(cc) {
-		t.Skipf("needs zig cc; the C compiler here is %s", filepath.Base(cc[0]))
+	if testCompiler().CCompiler() == nil {
+		t.Skip("no managed zig in the store")
 	}
 }
 
@@ -33,5 +31,5 @@ func testCompiler() buildconfig.CompilerOptions {
 	cwd, _ := os.Getwd()
 	home, _ := os.UserHomeDir()
 	cache, _ := os.UserCacheDir()
-	return buildconfig.CompilerOptions{Host: buildconfig.HostTarget(), CacheDir: cache, Cwd: cwd, PathDirs: filepath.SplitList(os.Getenv("PATH")), Home: home}
+	return buildconfig.CompilerOptions{Host: buildconfig.HostTarget(), CacheDir: cache, Cwd: cwd, PathDirs: filepath.SplitList(os.Getenv("PATH")), Home: home, CC: os.Getenv("KIGUMI_CC"), CCompilerArgv: testCCArgv}
 }

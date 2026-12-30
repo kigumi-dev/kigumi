@@ -3,8 +3,8 @@ package driver_test
 import (
 	"bytes"
 	"debug/elf"
+	"kigumi/internal/devkit/hosttool"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -72,7 +72,7 @@ func needLinuxZig(t *testing.T) {
 	if runtime.GOOS != "linux" || (runtime.GOARCH != "amd64" && runtime.GOARCH != "arm64") || testCompiler().CCompiler() == nil {
 		t.Skip("needs a 64-bit Linux host and a C compiler")
 	}
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 }

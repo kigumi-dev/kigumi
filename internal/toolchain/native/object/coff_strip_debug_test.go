@@ -3,6 +3,7 @@ package object
 import (
 	"bytes"
 	"debug/pe"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -23,8 +24,8 @@ unsigned long long EfiMain(void *image, void *system_table) {
 // A zig-built UEFI object keeps its code, data, relocations and symbols through the strip, drops the
 // CodeView that names zig's temp object, and still links to the same image bytes.
 func TestStripCOFFDebugKeepsTheLinkableObject(t *testing.T) {
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("needs zig")
 	}
 	dir := t.TempDir()

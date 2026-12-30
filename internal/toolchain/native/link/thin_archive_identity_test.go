@@ -3,6 +3,7 @@ package link_test
 import (
 	"bytes"
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,8 +14,8 @@ import (
 )
 
 func TestResolveLinkIdentityRejectsThinArchive(t *testing.T) {
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("Zig compiler and archiver unavailable")
 	}
 	root := t.TempDir()

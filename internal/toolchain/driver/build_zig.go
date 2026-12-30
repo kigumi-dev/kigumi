@@ -7,15 +7,12 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"sort"
 	"strings"
 
 	"kigumi/internal/backend/llgen"
 	buildconfig "kigumi/internal/toolchain/config"
-	"kigumi/internal/toolchain/module"
 	"kigumi/internal/toolchain/native/link"
 	"kigumi/internal/toolchain/native/rtcache"
-	"kigumi/internal/toolchain/zig/store"
 )
 
 // zigRuntime is the compiled Zig translation unit of the runtime: its object
@@ -25,46 +22,12 @@ type zigRuntime struct {
 }
 
 // zigCompilerFor picks the zig that compiles the runtime's Zig module: the C
-// compiler when it is zig itself, else the module's pinned/on-PATH zig. A
-// clang-only toolchain has no way to compile Zig source, so it is an error
-// rather than a silent fallback to a second C implementation.
+// compiler when it is zig itself, else the module's resolved zig.
 func zigCompilerFor(m *Module, cc []string) (string, error) {
 	if link.IsZig(cc) {
 		return cc[0], nil
 	}
-	path, err := m.ResolveZig()
-	if err != nil {
-		return "", err
-	}
-	if path != "" {
-		return path, nil
-	}
-	if path, err := m.compiler.LookTool("zig"); err == nil {
-		return path, nil
-	}
-	if path := m.installedZig(); path != "" {
-		return path, nil
-	}
-	return "", fmt.Errorf("the runtime's float module is Zig source and needs a zig compiler; install zig or pin it in the manifest")
-}
-
-// installedZig returns the newest zig in the managed store. An unpinned
-// module does not need one specific version, but a test or toolchain that
-// installed zig in the store should not also have to put it on PATH.
-func (m *Module) installedZig() string {
-	root, err := m.compiler.ZigStoreRoot(m.zigHome)
-	if err != nil || root == "" {
-		return ""
-	}
-	versions, err := store.List(root)
-	if err != nil || len(versions) == 0 {
-		return ""
-	}
-	sort.Slice(versions, func(i, j int) bool {
-		return module.CompareVersions(versions[i], versions[j]) < 0
-	})
-	path, _ := store.Installed(root, versions[len(versions)-1])
-	return path
+	return m.ResolveZig()
 }
 
 // compileZigRuntime builds zig/rt_float.zig (already written under dir) into

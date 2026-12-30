@@ -3,8 +3,8 @@ package driver_test
 import (
 	"encoding/json"
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -194,7 +194,7 @@ func TestNativeConfigSysrootsUseCanonicalIdentity(t *testing.T) {
 }
 
 func TestHeaderConfigSysrootCanonicalizesAndNormalizesFlag(t *testing.T) {
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root := t.TempDir()

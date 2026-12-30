@@ -2,7 +2,7 @@ package driver_test
 
 import (
 	"bytes"
-	"os/exec"
+	"kigumi/internal/devkit/hosttool"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,7 +14,7 @@ import (
 // INT16_MIN is -32768, not -32767; macros that cannot be computed are skipped under E994.
 func TestHeaderImportMacroValues(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/macros")

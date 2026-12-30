@@ -50,6 +50,7 @@ type report struct {
 	Target      field        `json:"target"`
 	CCompiler   field        `json:"cCompiler"`
 	Zig         field        `json:"zig"`
+	PathZig     field        `json:"pathZig"`
 	ModCache    field        `json:"modCache"`
 	Formats     struct {
 		Schema    int `json:"schema"`
@@ -77,6 +78,7 @@ func buildReport(s session.Session) report {
 	zr := resolveZig(s, want)
 	r.CCompiler = ccompilerField(s, want, zr)
 	r.Zig = zigField(want, zr)
+	r.PathZig = pathZigField()
 	r.ModCache = modCacheField()
 	r.Formats.Schema = version.SchemaFormatVersion
 	r.Formats.ModJSON = version.ModJSONFormatVersion
@@ -101,7 +103,7 @@ func resolveZig(s session.Session, want string) zig.Resolved {
 	if err != nil {
 		root = ""
 	}
-	return zig.ForModule(session.CompilerOptions().ToolLookup(), root, session.ZigPath(), want)
+	return zig.ForModule(root, session.ZigPath(), want)
 }
 
 func stdField(s session.Session) field {
@@ -158,18 +160,7 @@ func ccompilerField(s session.Session, want string, r zig.Resolved) field {
 	if r.Err != nil {
 		return field{Value: r.Err.Error(), Source: r.Source, Status: "missing"}
 	}
-	if r.Path != "" {
-		return field{Value: r.Path + " cc", Source: r.Source, Status: "ok"}
-	}
-	argv := session.CompilerOptions().CCompiler()
-	if len(argv) == 0 {
-		return field{Source: "PATH (zig cc, then clang)", Status: "missing"}
-	}
-	name := argv[0]
-	if len(argv) > 1 {
-		name += " " + argv[1]
-	}
-	return field{Value: name, Source: "PATH (zig cc, then clang)", Status: "ok"}
+	return field{Value: r.Path + " cc", Source: r.Source, Status: "ok"}
 }
 
 // zigField reports the shared unpinned or pinned zig resolution without fetching.
@@ -178,7 +169,7 @@ func zigField(want string, r zig.Resolved) field {
 	case r.Path == "":
 		status := "missing"
 		if want == "" {
-			return field{Source: r.Source, Status: status}
+			return field{Value: r.Err.Error(), Source: r.Source, Status: status}
 		}
 		return field{Value: fmt.Sprintf("pin %s not resolved: %s", want, r.Err), Source: r.Source, Status: status}
 	case want == "":
@@ -190,6 +181,15 @@ func zigField(want string, r zig.Resolved) field {
 	default:
 		return field{Value: fmt.Sprintf("%s (%s, satisfies pin %s)", r.Path, r.Version, want), Source: r.Source, Status: "ok"}
 	}
+}
+
+// pathZigField shows the zig on PATH for information only; builds never use it.
+func pathZigField() field {
+	p, err := session.CompilerOptions().ToolLookup()("zig")
+	if err != nil {
+		return field{Source: "PATH (unused)", Status: "absent"}
+	}
+	return field{Value: p, Source: "PATH (unused)", Status: "ok"}
 }
 
 func modCacheField() field {

@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	"kigumi/internal/toolchain/driver"
+	"kigumi/internal/toolchain/version"
+	"kigumi/internal/toolchain/zig/store"
 )
 
 func fakeZigReporting(t *testing.T, version string) string {
@@ -153,15 +155,39 @@ func TestResolveZigOverrideBeatsPath(t *testing.T) {
 	}
 }
 
-func TestResolveZigUnpinnedNeedsNoZig(t *testing.T) {
+func TestResolveZigUnpinnedUsesDefaultFromStore(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
-	m, err := loadPinned(t, "", "")
+	home := t.TempDir()
+	st, err := store.Stage(home, version.Zig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(store.BinaryPath(st.Dir), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	m, err := loadPinnedOpts(t, "", "", driver.LoadOptions{Compiler: testCompiler(), Offline: true, ZigHome: home})
 	if err != nil {
 		t.Fatal(err)
 	}
 	path, err := m.ResolveZig()
-	if path != "" || err != nil {
-		t.Fatalf("an unpinned module with no zig at all falls back to clang silently: path=%q err=%v", path, err)
+	if err != nil || path != store.BinaryPath(filepath.Join(home, version.Zig)) {
+		t.Fatalf("path=%q err=%v", path, err)
+	}
+}
+
+func TestResolveZigOfflineWithEmptyStoreIsE1563(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	for _, pin := range []string{"", "0.17.0"} {
+		m, err := loadPinned(t, pin, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := m.ResolveZig(); err == nil || !strings.Contains(err.Error(), "E1563") {
+			t.Errorf("pin %q: want E1563, got %v", pin, err)
+		}
 	}
 }
 
@@ -174,5 +200,96 @@ func TestCCompilerForRefusesWrongZig(t *testing.T) {
 	}
 	if _, err := driver.CCompilerFor(m); err == nil {
 		t.Fatal("expected CCompilerFor to refuse a zig that does not satisfy the pin")
+	}
+}
+
+func stageDefaultZig(t *testing.T, home string) string {
+	t.Helper()
+	st, err := store.Stage(home, version.Zig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(store.BinaryPath(st.Dir), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.Commit(); err != nil {
+		t.Fatal(err)
+	}
+	return store.BinaryPath(filepath.Join(home, version.Zig))
+}
+
+func TestNoZigPathLookup(t *testing.T) {
+	decoy := fakeZigReporting(t, "9.9.9")
+	t.Setenv("PATH", filepath.Dir(decoy)+string(os.PathListSeparator)+"/nonexistent")
+	home := t.TempDir()
+	want := stageDefaultZig(t, home)
+	for _, pin := range []string{"", version.Zig} {
+		m, err := loadPinnedOpts(t, pin, "", driver.LoadOptions{Compiler: testCompiler(), Offline: true, ZigHome: home})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := m.ResolveZig(); err != nil || got != want {
+			t.Errorf("pin %q: ResolveZig = %q, %v; want the store's %q", pin, got, err, want)
+		}
+		if cc, err := driver.CCompilerFor(m); err != nil || len(cc) != 2 || cc[0] != want {
+			t.Errorf("pin %q: CCompilerFor = %v, %v; want the store's zig", pin, cc, err)
+		}
+	}
+	empty := t.TempDir()
+	m, err := loadPinnedOpts(t, "", "", driver.LoadOptions{Compiler: testCompiler(), Offline: true, ZigHome: empty})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := m.ResolveZig(); err == nil || !strings.Contains(err.Error(), "E1563") {
+		t.Errorf("an empty store with a zig on PATH must not resolve: %q, %v", got, err)
+	}
+}
+
+func TestExplicitCCompilerIsUsedAsIs(t *testing.T) {
+	cc := fakeZigReporting(t, "1.0.0")
+	o := testCompiler()
+	o.CC = cc
+	m, err := loadPinnedOpts(t, "", "", driver.LoadOptions{Compiler: o, Offline: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := driver.CCompilerFor(m); err != nil || len(got) != 1 || got[0] != cc {
+		t.Fatalf("CCompilerFor = %v, %v; want [%s]", got, err, cc)
+	}
+	o.CC = filepath.Join(t.TempDir(), "missing")
+	m, err = loadPinnedOpts(t, "", "", driver.LoadOptions{Compiler: o, Offline: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := driver.CCompilerFor(m); err == nil || !strings.Contains(err.Error(), "KIGUMI_CC") {
+		t.Fatalf("a missing KIGUMI_CC must be an error, got %v", err)
+	}
+}
+
+func TestResolveZigUnpinnedChecksExplicitZig(t *testing.T) {
+	t.Parallel()
+	wrong := fakeZigReporting(t, "9.9.9")
+	m, err := loadPinned(t, "", wrong)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ResolveZig(); err == nil || !strings.Contains(err.Error(), "E1562") {
+		t.Errorf("want E1562 for a wrong-version KIGUMI_ZIG on an unpinned module, got %v", err)
+	}
+	notZig := fakeZigFailing(t)
+	m, err = loadPinned(t, "", notZig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ResolveZig(); err == nil || !strings.Contains(err.Error(), "E1561") {
+		t.Errorf("want E1561 for a KIGUMI_ZIG that does not report a version, got %v", err)
+	}
+	ok := fakeZigReporting(t, version.Zig)
+	m, err = loadPinned(t, "", ok)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := m.ResolveZig(); err != nil || got != ok {
+		t.Errorf("a matching KIGUMI_ZIG must resolve: %q, %v", got, err)
 	}
 }

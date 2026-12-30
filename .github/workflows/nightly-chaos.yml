@@ -106,8 +106,6 @@ jobs:
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
       - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
         if: matrix.toolchain == 'zig'
-      - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
-        if: matrix.toolchain == 'zig'
       - name: run ${{ matrix.suite }} shard ${{ matrix.shard }}
         run: |
           bash .github/scripts/chaos.sh \

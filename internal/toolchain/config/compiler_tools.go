@@ -14,8 +14,16 @@ func (o CompilerOptions) ToolLookup() zig.Lookup { return zig.InDirs(o.PathDirs)
 // the runner image's clang.
 const noCCompilerEnv = "KIGUMI_TEST_NO_CC"
 
-// CCompiler finds a C compiler able to consume LLVM IR: the module's resolved
-// pin when present, else zig cc or clang from the search path.
+// ManagedZig is the store's zig at store.DefaultVersion; PATH is never searched.
+func (o CompilerOptions) ManagedZig() (string, bool) {
+	root, err := o.ZigStoreRoot("")
+	if err != nil || root == "" {
+		return "", false
+	}
+	return store.Installed(root, store.DefaultVersion)
+}
+
+// CCompiler is the explicit CC, else `zig cc` from ManagedZig, or nil when the store lacks it.
 func (o CompilerOptions) CCompiler() []string {
 	if len(o.CCompilerArgv) > 0 {
 		return append([]string(nil), o.CCompilerArgv...)
@@ -23,12 +31,11 @@ func (o CompilerOptions) CCompiler() []string {
 	if os.Getenv(noCCompilerEnv) != "" {
 		return nil
 	}
-	look := o.ToolLookup()
-	if p, err := look("zig"); err == nil {
-		return []string{p, "cc"}
+	if o.CC != "" {
+		return []string{o.CC}
 	}
-	if p, err := look("clang"); err == nil {
-		return []string{p}
+	if p, ok := o.ManagedZig(); ok {
+		return []string{p, "cc"}
 	}
 	return nil
 }

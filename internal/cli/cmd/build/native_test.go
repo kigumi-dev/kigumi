@@ -2,7 +2,6 @@ package build_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -13,7 +12,7 @@ import (
 
 // Split out from TestBuildRejectsBuildProgramFlagsWithoutOne so that one stays hermetic.
 func TestBuildPlainBuildNative(t *testing.T) {
-	name, version, ok := hosttool.CCompiler(exec.LookPath)
+	name, version, ok := hosttool.CCompiler(zigHome())
 	if !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}

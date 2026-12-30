@@ -70,12 +70,12 @@ func TestBuildResolvesOutputAgainstCompilerCwd(t *testing.T) {
 	}
 }
 
-func TestBuildFindsToolsOnlyInCompilerPathDirs(t *testing.T) {
+func TestBuildFindsZigOnlyInTheCompilerHomeStore(t *testing.T) {
 	t.Parallel()
-	m := cwdModule(t, func() buildconfig.CompilerOptions { o := testCompilerAt(t.TempDir()); o.PathDirs = nil; return o }())
+	m := cwdModule(t, func() buildconfig.CompilerOptions { o := testCompilerAt(t.TempDir()); o.Home = ""; return o }())
 	ok, err := driver.BuildWith(m, "prog", &bytes.Buffer{}, driver.BuildOptions{})
-	if ok || err == nil || !strings.Contains(err.Error(), "no C compiler found") {
-		t.Fatalf("an empty PathDirs must find no compiler: %v %v", ok, err)
+	if ok || err == nil || !strings.Contains(err.Error(), "no managed zig") {
+		t.Fatalf("a compiler with no home must find no zig: %v %v", ok, err)
 	}
 }
 

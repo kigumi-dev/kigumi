@@ -2,7 +2,6 @@ package test_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -46,7 +45,7 @@ func TestTestPackageDirectorySelectsOnlyThatPackage(t *testing.T) {
 	if code != 0 || !strings.Contains(out, `"widgets only"`) || strings.Contains(out, "other only") {
 		t.Fatalf("test ./widgets = exit %d\nstdout:\n%s\nstderr:\n%s", code, out, errOut)
 	}
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); ok {
 		t.Run("native", func(t *testing.T) {
 			code, out, errOut := run(t, "--native", "./widgets")
 			if code != 0 || !strings.Contains(out, `"widgets only"`) || strings.Contains(out, "other only") {

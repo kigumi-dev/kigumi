@@ -1,7 +1,7 @@
 package driver_test
 
 import (
-	"os/exec"
+	"kigumi/internal/devkit/hosttool"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -16,7 +16,7 @@ import (
 // names it, which is what this fixture would regress into.
 func TestHeaderImportNoreturnResults(t *testing.T) {
 	t.Parallel()
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	root, err := filepath.Abs("../../../testdata/native/header_import/noreturn")

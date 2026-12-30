@@ -12,7 +12,7 @@ import (
 )
 
 func TestRunE2ESmoke(t *testing.T) {
-	if _, _, ok := hosttool.CCompiler(exec.LookPath); !ok {
+	if _, _, ok := hosttool.CCompiler(zigHome()); !ok {
 		t.Skip("no C toolchain (zig or clang) on PATH")
 	}
 	repoRoot, _ := filepath.Abs("../../..")

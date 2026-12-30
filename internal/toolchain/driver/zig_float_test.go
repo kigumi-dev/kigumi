@@ -16,8 +16,7 @@ func buildZigFloatObject(t *testing.T, dir string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Sanitizer runs keep zig off PATH so clang instruments the C runtime.
-	resolved := zig.ForModule(compiler.ToolLookup(), root, "", version.Zig)
+	resolved := zig.ForModule(root, "", version.Zig)
 	if resolved.Path == "" {
 		t.Skip("needs zig to compile the Zig float runtime")
 	}

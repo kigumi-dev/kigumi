@@ -2,6 +2,7 @@ package build_test
 
 import (
 	"fmt"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,8 +14,8 @@ import (
 )
 
 func TestBuildReleaseNativeDeclarations(t *testing.T) {
-	zig, err := exec.LookPath("zig")
-	if err != nil {
+	zig, ok := hosttool.ManagedZig(zigHome())
+	if !ok {
 		t.Skip("zig unavailable")
 	}
 	t.Setenv("KIGUMI_CFLAGS", "")

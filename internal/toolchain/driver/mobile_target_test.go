@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"bytes"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -169,7 +170,7 @@ func TestMobileArchiveBuildWithSysroot(t *testing.T) {
 }
 
 func TestMobileHeaderImportUsesSysroot(t *testing.T) {
-	if _, err := exec.LookPath("zig"); err != nil {
+	if _, ok := hosttool.ManagedZig(testCompiler().Home); !ok {
 		t.Skip("no zig")
 	}
 	for _, triple := range []string{"aarch64-linux-android26", "aarch64-ios-simulator"} {

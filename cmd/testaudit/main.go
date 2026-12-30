@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"os/exec"
 
 	"kigumi/internal/devkit/audit"
 )
@@ -15,7 +14,8 @@ func main() {
 	out := flag.String("out", "", "output file (default: stdout)")
 	flag.Parse()
 
-	a, err := audit.BuildAudit(*root, exec.LookPath)
+	home, _ := os.UserHomeDir()
+	a, err := audit.BuildAudit(*root, home)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "testaudit:", err)
 		os.Exit(1)

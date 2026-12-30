@@ -1,10 +1,15 @@
 package zig
 
 import (
+	"context"
 	"os/exec"
 	"strings"
 	"sync"
+	"time"
 )
+
+// probeTimeout bounds `zig version`; a binary that blocks fails the probe instead of hanging the build.
+var probeTimeout = 10 * time.Second
 
 var (
 	versionMu    sync.Mutex
@@ -24,7 +29,11 @@ func Version(path string) (string, error) {
 		return v, nil
 	}
 	versionMu.Unlock()
-	out, err := exec.Command(path, "version").Output()
+	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, "version")
+	cmd.WaitDelay = time.Second
+	out, err := cmd.Output()
 	if err != nil {
 		return "", err
 	}

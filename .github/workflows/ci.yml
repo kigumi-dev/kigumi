@@ -182,15 +182,13 @@ jobs:
         with:
           go-version: "1.26"
       # Native driver tests compile Zig's runtime and musl targets; keep the
-      # pinned Zig in the managed store and expose it on PATH for those tests.
+      # pinned Zig in the managed store, which is where the compiler looks.
       - uses: actions/cache@v4
         if: matrix.pkg == 'toolchain/driver'
         with:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
       - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
-        if: matrix.pkg == 'toolchain/driver'
-      - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
         if: matrix.pkg == 'toolchain/driver'
       # The race detector's shadow memory makes the corpus runs several times
       # slower than a plain build, so the default 10m test timeout is too short.
@@ -394,8 +392,8 @@ jobs:
             count: "1"
             driver: "no"
             zig: "yes"
-            # Keep zig off PATH: the sanitizer flags need clang's instrumented runtime, and the
-            # driver finds the pinned zig in its store to compile the runtime's float module.
+            # KIGUMI_CC selects clang for its instrumented runtime; the driver still finds the
+            # pinned zig in its store to compile the runtime's float module.
             # ASan cannot host the deliberate huge allocations (it refuses sizes past its limit and
             # prints a warning that breaks the expected stderr) or the stack-overflow fixtures (the
             # sanitizer's own frames change the depth). Everything else runs instrumented.
@@ -426,10 +424,6 @@ jobs:
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
       - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
         if: matrix.zig == 'yes'
-      # The driver tests pick their C compiler from PATH; the installed store
-      # holds the pinned zig, not the runner image's clang.
-      - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
-        if: matrix.zig == 'yes' && matrix.name != 'sanitizers'
       # linux/386 runs on the amd64 kernel; linux/arm needs the user-mode
       # emulator for the AOT smoke test that executes what it cross-built.
       - if: matrix.driver == 'yes'
@@ -446,6 +440,7 @@ jobs:
         run: go test -timeout 120m -skip '^(TestLazyStd|TestMutatedMIR)' -run "$(bash .github/scripts/shard_tests.sh ${{ matrix.index }} ${{ matrix.count }} kigumi/internal/toolchain/driver aot)" ./internal/toolchain/driver/
         env:
           KIGUMI_CFLAGS: ${{ matrix.cflags }}
+          KIGUMI_CC: ${{ matrix.name == 'sanitizers' && '/usr/bin/clang' || '' }}
           ASAN_OPTIONS: ${{ matrix.asan }}
           KIGUMI_TEST_SHARD: ${{ matrix.index }}/${{ matrix.count }}
       # TestRCCallCounts compiles every run fixture's IR, so it needs the pinned C toolchain and a
@@ -457,6 +452,7 @@ jobs:
         run: ${{ matrix.cmd }}
         env:
           KIGUMI_CFLAGS: ${{ matrix.cflags }}
+          KIGUMI_CC: ${{ matrix.name == 'sanitizers' && '/usr/bin/clang' || '' }}
           ASAN_OPTIONS: ${{ matrix.asan }}
           KIGUMI_TEST_SHARD: ${{ matrix.index }}/${{ matrix.count }}
 
@@ -475,7 +471,6 @@ jobs:
           path: ~/.local/share/kigumi/zig
           key: kigumi-zig-${{ runner.os }}-${{ runner.arch }}-${{ needs.zig-version.outputs.version }}
       - run: bash .github/scripts/prefetch-zig.sh "${{ needs.zig-version.outputs.version }}" go run .
-      - run: echo "$HOME/.local/share/kigumi/zig/${{ needs.zig-version.outputs.version }}" >> "$GITHUB_PATH"
       - run: |
           for _ in 1 2 3; do
             sudo apt-get -o Acquire::Retries=5 update &&

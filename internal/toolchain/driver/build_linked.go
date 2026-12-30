@@ -58,9 +58,6 @@ func compileLinked(m *Module, stderr io.Writer, opts BuildOptions, emit bool) (l
 	if l.cc, err = CCompilerFor(m); err != nil {
 		return l, false, err
 	}
-	if l.cc == nil {
-		return l, false, noCCompilerError(m)
-	}
 	if l.t, l.link, err = resolveLinkage(m, t, opts.Link, link.IsZig(l.cc), l.code, l.cflags, l.lflags); err != nil {
 		return l, false, err
 	}

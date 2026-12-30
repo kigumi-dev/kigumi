@@ -3,43 +3,63 @@ package hosttool
 import (
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
+
+	"kigumi/internal/toolchain/zig/store"
 )
 
-// Lookup finds an executable by name; the caller supplies the search (internal/cli passes its PATH).
+// Lookup finds an executable by name; the caller supplies the search.
 type Lookup func(name string) (string, error)
 
-// Toolchain records which optional build tools this host has on PATH.
+// Toolchain records which C compilers this host has for native builds: the
+// managed store's zig, and an explicit KIGUMI_CC binary. PATH is never searched.
 type Toolchain struct {
 	Zig   bool `json:"zig"`
 	Clang bool `json:"clang"`
 }
 
-// DiscoverToolchain probes look the same way internal/toolchain/driver picks a C
-// compiler (zig cc, falling back to clang), without importing it. KIGUMI_TEST_NO_CC
-// is the hermetic CI job's gate: it must see the no-toolchain path even when the
-// runner image ships clang.
-func DiscoverToolchain(look Lookup) Toolchain {
+// DiscoverToolchain mirrors internal/toolchain/driver's C compiler choice without importing it.
+// KIGUMI_TEST_NO_CC is the hermetic CI job's gate: it must see the no-toolchain path even when
+// the store holds zig or KIGUMI_CC is set.
+func DiscoverToolchain(home string) Toolchain {
 	if os.Getenv("KIGUMI_TEST_NO_CC") != "" {
 		return Toolchain{}
 	}
-	_, zig := look("zig")
-	_, clang := look("clang")
-	return Toolchain{Zig: zig == nil, Clang: clang == nil}
+	_, zig := ManagedZig(home)
+	return Toolchain{Zig: zig, Clang: explicitCC() != ""}
 }
 
-// CCompiler names and versions whichever of zig or clang DiscoverToolchain found; ok is false with neither on PATH.
-func CCompiler(look Lookup) (name, version string, ok bool) {
-	switch t := DiscoverToolchain(look); {
-	case t.Zig:
-		p, _ := look("zig")
-		return "zig", runVersion(p, "version"), true
-	case t.Clang:
-		p, _ := look("clang")
-		return "clang", runVersion(p, "--version"), true
-	default:
+// ManagedZig is the store's default-version zig under home; PATH is never searched.
+func ManagedZig(home string) (string, bool) {
+	root, err := store.Root("", home)
+	if err != nil {
+		return "", false
+	}
+	return store.Installed(root, store.DefaultVersion)
+}
+
+func explicitCC() string {
+	if p := os.Getenv("KIGUMI_CC"); p != "" {
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			return p
+		}
+	}
+	return ""
+}
+
+// CCompiler names and versions the compiler a native build would use: KIGUMI_CC, else the store's zig; ok is false with neither.
+func CCompiler(home string) (name, version string, ok bool) {
+	if os.Getenv("KIGUMI_TEST_NO_CC") != "" {
 		return "", "", false
 	}
+	if p := explicitCC(); p != "" {
+		return filepath.Base(p), runVersion(p, "--version"), true
+	}
+	if p, found := ManagedZig(home); found {
+		return "zig", runVersion(p, "version"), true
+	}
+	return "", "", false
 }
 
 func runVersion(name string, arg string) string {

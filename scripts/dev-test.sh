@@ -140,9 +140,8 @@ zig_store_dir() {
 	printf '%s/%s\n' "${KIGUMI_ZIG_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/kigumi/zig}" "$(pinned_zig_version)"
 }
 
-# ensure_zig puts the zig pinned in ZIG_VERSION first on PATH, installing it into the managed
-# store (the same store CI caches) when it is absent. Never uses sudo and never falls back to a
-# different zig on PATH: AOT and constant-time tests report the compiler they lower with.
+# ensure_zig installs the zig pinned in ZIG_VERSION into the managed store (the same store CI
+# caches) when it is absent. The compiler reads only that store, never PATH.
 ensure_zig() {
 	need_go
 	local pinned dir got
@@ -151,30 +150,11 @@ ensure_zig() {
 	dir=$(zig_store_dir)
 	if [ ! -x "$dir/zig" ]; then
 		note "pinned zig $pinned is not installed; fetching it through the toolchain resolver"
-		local tmp
-		tmp=$(mktemp -d)
-		cat >"$tmp/mod.kg" <<EOF
-Module { name: "dev-zig-setup" }
-Toolchain {
-    kigumi: Kigumi { version: ">=0.1" }
-    zig: Zig { version: "$pinned" }
-}
-EOF
-		printf 'fn main() {\n}\n' >"$tmp/main.kg"
-		cat >"$tmp/build.kg" <<'EOF'
-import build from std/build
-fn configure(b: build.Builder) -> Void! {
-    _ = b.executable("setup", ".", b.request().target())?
-}
-EOF
-		go run . build --plan --out-dir "$tmp/out" "$tmp" >/dev/null || { rm -rf "$tmp"; die "fetching zig $pinned failed (network needed once)"; }
-		rm -rf "$tmp"
+		bash .github/scripts/prefetch-zig.sh "$pinned" go run . || die "fetching zig $pinned failed (network needed once)"
 	fi
 	[ -x "$dir/zig" ] || die "pinned zig $pinned is missing from $dir"
 	got=$("$dir/zig" version) || die "$dir/zig does not run"
 	[ "$got" = "$pinned" ] || die "$dir/zig reports $got, want pinned $pinned"
-	PATH=$dir:$PATH
-	export PATH
 	note "using pinned zig $got ($dir)"
 }
 

@@ -2,6 +2,7 @@ package driver_test
 
 import (
 	"bytes"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -184,10 +185,8 @@ func ctCompiler() []string {
 			return []string{p}
 		}
 	}
-	for _, name := range []string{"zig", "zig-0.17.0"} {
-		if p, err := exec.LookPath(name); err == nil {
-			return []string{p, "cc"}
-		}
+	if p, ok := hosttool.ManagedZig(testCompiler().Home); ok {
+		return []string{p, "cc"}
 	}
 	return nil
 }

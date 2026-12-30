@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"kigumi/internal/devkit/hosttool"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -69,8 +70,8 @@ func emitMutant(p *mir.Program, mu *mutator, focus bool) string {
 }
 
 func compileIR(ir string) string {
-	cc, err := exec.LookPath("zig")
-	if err != nil {
+	cc, ok := hosttool.ManagedZig(testCompiler().Home)
+	if !ok {
 		return ""
 	}
 	dir, err := os.MkdirTemp("", "kigumi-fuzz-ir")

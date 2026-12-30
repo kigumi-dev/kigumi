@@ -138,7 +138,7 @@ func ResolveGraph(o buildconfig.CompilerOptions, g *buildgraph.Graph, descriptor
 		}
 		if _, ok := rg.Frameworks[s.Framework].Tools[s.Tool]; !ok {
 			if rg.Frameworks[s.Framework].Name == builtinToolchainName && isBuiltinToolchainTool(s.Tool) {
-				return nil, fmt.Errorf("toolchain tool %s is unavailable: no zig or clang C compiler was found; pin zig in mod.kg Toolchain, set KIGUMI_ZIG, or put zig/clang on PATH", s.Tool)
+				return nil, fmt.Errorf("toolchain tool %s is unavailable: no managed zig is installed; run `kigumi build` once with fetching enabled, or set KIGUMI_ZIG", s.Tool)
 			}
 			return nil, fmt.Errorf("tool %s is not registered by framework %s (recorded by %s)", s.Tool, rg.Frameworks[s.Framework].Name, s.Provenance.Package)
 		}
